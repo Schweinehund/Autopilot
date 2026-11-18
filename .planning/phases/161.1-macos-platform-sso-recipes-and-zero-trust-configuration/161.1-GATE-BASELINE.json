@@ -1,0 +1,255 @@
+{
+  "phase_baseline": {
+    "sha": "e514a10125ca295c3e41065d8f0eddb440082c2a",
+    "sha_short": "e514a101",
+    "branch": "master",
+    "measured_at": "2026-11-18T22:58:41Z",
+    "structural_gate": {
+      "check-phase-54": {
+        "script": "scripts/validation/check-phase-54.mjs",
+        "invocation": "node scripts/validation/check-phase-54.mjs",
+        "exitCode": 0,
+        "tallyLine": "Summary: 32 passed, 0 failed, 0 skipped"
+      },
+      "check-phase-114": {
+        "script": "scripts/validation/check-phase-114.mjs",
+        "invocation": "node scripts/validation/check-phase-114.mjs",
+        "exitCode": 0,
+        "tallyLine": "Result: 7 PASS, 0 FAIL, 0 SKIPPED"
+      },
+      "check-phase-131": {
+        "script": "scripts/validation/check-phase-131.mjs",
+        "invocation": "node scripts/validation/check-phase-131.mjs",
+        "exitCode": 0,
+        "tallyLine": "Result: 5 PASS, 0 FAIL, 0 SKIPPED"
+      },
+      "check-phase-132": {
+        "script": "scripts/validation/check-phase-132.mjs",
+        "invocation": "node scripts/validation/check-phase-132.mjs",
+        "exitCode": 0,
+        "tallyLine": "Result: 5 PASS, 0 FAIL, 0 SKIPPED"
+      },
+      "check-phase-137": {
+        "script": "scripts/validation/check-phase-137.mjs",
+        "invocation": "node scripts/validation/check-phase-137.mjs",
+        "exitCode": 0,
+        "tallyLine": "Result: 5 PASS, 0 FAIL, 0 SKIPPED"
+      },
+      "check-phase-152": {
+        "script": "scripts/validation/check-phase-152.mjs",
+        "invocation": "node scripts/validation/check-phase-152.mjs",
+        "exitCode": 0,
+        "tallyLine": "Result: 9 PASS, 0 FAIL, 0 SKIPPED"
+      },
+      "check-phase-154": {
+        "script": "scripts/validation/check-phase-154.mjs",
+        "invocation": "node scripts/validation/check-phase-154.mjs",
+        "exitCode": 0,
+        "tallyLine": "Result: 13 PASS, 0 FAIL, 0 SKIPPED"
+      },
+      "check-phase-155": {
+        "script": "scripts/validation/check-phase-155.mjs",
+        "invocation": "node scripts/validation/check-phase-155.mjs",
+        "exitCode": 0,
+        "tallyLine": "Result: 10 PASS, 0 FAIL, 0 SKIPPED"
+      },
+      "check-phase-156": {
+        "script": "scripts/validation/check-phase-156.mjs",
+        "invocation": "node scripts/validation/check-phase-156.mjs",
+        "exitCode": 0,
+        "tallyLine": "Result: 10 PASS, 0 FAIL, 0 SKIPPED"
+      },
+      "check-phase-157": {
+        "script": "scripts/validation/check-phase-157.mjs",
+        "invocation": "node scripts/validation/check-phase-157.mjs",
+        "exitCode": 0,
+        "tallyLine": "Result: 34 PASS, 0 FAIL, 0 SKIPPED"
+      },
+      "check-phase-76": {
+        "script": "scripts/validation/check-phase-76.mjs",
+        "invocation": "node scripts/validation/check-phase-76.mjs",
+        "exitCode": 0,
+        "tallyLine": "Result: 2 PASS, 0 FAIL, 0 SKIPPED"
+      },
+      "check-phase-77": {
+        "script": "scripts/validation/check-phase-77.mjs",
+        "invocation": "node scripts/validation/check-phase-77.mjs",
+        "exitCode": 0,
+        "tallyLine": "Result: 2 PASS, 0 FAIL, 0 SKIPPED"
+      },
+      "check-phase-81": {
+        "script": "scripts/validation/check-phase-81.mjs",
+        "invocation": "node scripts/validation/check-phase-81.mjs",
+        "exitCode": 0,
+        "tallyLine": "Result: 9 PASS, 0 FAIL, 0 SKIPPED"
+      },
+      "check-phase-92": {
+        "script": "scripts/validation/check-phase-92.mjs",
+        "invocation": "node scripts/validation/check-phase-92.mjs",
+        "exitCode": 0,
+        "tallyLine": "Result: 9 PASS, 0 FAIL, 0 SKIPPED"
+      },
+      "check-phase-98": {
+        "script": "scripts/validation/check-phase-98.mjs",
+        "invocation": "node scripts/validation/check-phase-98.mjs",
+        "exitCode": 0,
+        "tallyLine": "Result: 14 PASS, 0 FAIL, 0 SKIPPED"
+      },
+      "check-phase-99": {
+        "script": "scripts/validation/check-phase-99.mjs",
+        "invocation": "node scripts/validation/check-phase-99.mjs",
+        "exitCode": 0,
+        "tallyLine": "Result: 23 PASS, 0 FAIL, 0 SKIPPED"
+      },
+      "check-phase-122": {
+        "script": "scripts/validation/check-phase-122.mjs",
+        "invocation": "node scripts/validation/check-phase-122.mjs",
+        "exitCode": 0,
+        "tallyLine": "Result: 6 PASS, 0 FAIL, 0 SKIPPED"
+      },
+      "c17-eee-contract": {
+        "script": "scripts/validation/c17-eee-contract.mjs",
+        "invocation": "node scripts/validation/c17-eee-contract.mjs",
+        "exitCode": 0,
+        "perAssertionViolations": {
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 0,
+          "9": 0,
+          "10": 0,
+          "11": 0,
+          "12": 0,
+          "13": 0
+        },
+        "tallyLine": "C17 summary: 243 files checked, 0 with violations, 0 total violations"
+      },
+      "check-nav-hub-links": {
+        "script": "scripts/validation/check-nav-hub-links.mjs",
+        "invocation": "node scripts/validation/check-nav-hub-links.mjs",
+        "exitCode": 0,
+        "tallyLine": "check-nav-hub-links summary: 0 hub-presence failure(s), 0 corpus-link failure(s), 0 total"
+      },
+      "check-phase-159": {
+        "script": "scripts/validation/check-phase-159.mjs",
+        "invocation": "node scripts/validation/check-phase-159.mjs",
+        "exitCode": 0,
+        "wallClock": "113s",
+        "tallyLine": "Result: 117 PASS, 0 FAIL, 0 SKIPPED (total checks: 117)",
+        "note": "Un-nested (CHECK_PHASE_NESTED unset), run alone with no other process; wall clock via date +%s before/after. An earlier run overlapped other validators and is discarded."
+      }
+    },
+    "pipeline": {
+      "build-filename-map": {
+        "invocation": "node scripts/pipeline/build-filename-map.mjs --self-test",
+        "tallyLine": "8 passed, 0 failed"
+      },
+      "build-publish-bundle": {
+        "invocation": "node scripts/pipeline/build-publish-bundle.mjs --self-test",
+        "tallyLine": "15 passed, 0 failed"
+      }
+    },
+    "registry": {
+      "rowCountInvocation": "grep -cE '^\\| RE-' docs/_registry/RE-index.md",
+      "rowCount": 237,
+      "approvedCountInvocation": "grep -E '^\\| RE-' docs/_registry/RE-index.md | grep -cE '\\| Approved \\|\\s*$'",
+      "approvedCount": 237,
+      "highestRegistryRe": "RE-237",
+      "highestDocIdInDocs": "RE-243",
+      "re244to246OutsidePhaseDir": {
+        "invocation": "grep -rcE 'RE-24[4-6]' docs scripts .planning, excluding .planning/phases/161.1-*",
+        "count": 3,
+        "where": ".planning/ROADMAP.md lines 143, 149, 152 (the 161.1 plan list the planner wrote; not a collision with any existing doc, registry row or script)"
+      },
+      "docsRecipes11to13Files": 0,
+      "filenameMapCollisions": {
+        "mac-with-passwordless-platform-sso-secure-enclave-key-provisioning": 0,
+        "mac-with-password-sync-platform-sso-fallback-provisioning": 0,
+        "macos-zero-trust-access-compliant-device-and-phishing-resistant-sign-in": 0
+      }
+    },
+    "pin_residency": {
+      "amendment_marker_roadmap": 3,
+      "amendment_marker_requirements": 3,
+      "v5421_literal_roadmap": 0,
+      "v5421_literal_requirements": 0,
+      "sign_into_docs": 0,
+      "ie_cf_docs": 0,
+      "commandForm": "grep -oF|-oE <pattern> <file> | wc -l"
+    },
+    "env_probes": {
+      "claude-auth": {
+        "invocation": "claude auth status",
+        "loggedIn": false,
+        "authMethod": "none",
+        "note": "Expected today (RESEARCH Pitfall 6); recorded, not fixed. 161.1-12 owns the re-login checkpoint (D-36)."
+      },
+      "claude-pong": {
+        "invocation": "claude -p \"reply with exactly the word PONG and nothing else\"",
+        "roundTrip": false,
+        "exitCode": 1,
+        "response": "Failed to authenticate: OAuth session expired and could not be refreshed"
+      },
+      "git-status": {
+        "invocation": "git status --porcelain",
+        "output": [
+          " M .planning/STATE.md",
+          "?? .claude/skills/fireworks-tech-graph/",
+          "?? .planning/milestone.lock",
+          "?? assets/recipes/06-walk-up-avd-kiosk.zip"
+        ],
+        "note": "The untracked .claude/skills/fireworks-tech-graph/ and assets/recipes/06-walk-up-avd-kiosk.zip are pre-existing and out of scope; milestone.lock and the STATE.md edit are orchestrator state."
+      }
+    },
+    "style_residual": {
+      "docs/recipes": {
+        "invocation": "python scripts/docs-style/sweep3.py docs/recipes scripts/docs-style/_CONTENT-PINS.txt",
+        "totalEdits": 0,
+        "pinsLoaded": 563,
+        "protected": {
+          "table row": 400,
+          "validator-pinned string": 42,
+          "cited verbatim quotation": 1
+        },
+        "note": "sweep3 skips lines starting with the pipe character and never tests em dashes; 0 TOTAL edits with nonzero protected counts shows the directory was walked."
+      },
+      "docs/admin-setup-macos": {
+        "invocation": "python scripts/docs-style/sweep3.py docs/admin-setup-macos scripts/docs-style/_CONTENT-PINS.txt",
+        "totalEdits": 0,
+        "pinsLoaded": 563,
+        "protected": {
+          "table row": 537,
+          "heading line": 2,
+          "UI label line": 1
+        },
+        "note": "sweep3 skips lines starting with the pipe character and never tests em dashes; 0 TOTAL edits with nonzero protected counts shows the directory was walked."
+      },
+      "docs/l1-runbooks": {
+        "invocation": "python scripts/docs-style/sweep3.py docs/l1-runbooks scripts/docs-style/_CONTENT-PINS.txt",
+        "totalEdits": 0,
+        "pinsLoaded": 563,
+        "protected": {
+          "table row": 300,
+          "agent speech script": 92,
+          "UI label line": 19,
+          "heading line": 7
+        },
+        "note": "sweep3 skips lines starting with the pipe character and never tests em dashes; 0 TOTAL edits with nonzero protected counts shows the directory was walked."
+      },
+      "docs/decision-trees": {
+        "invocation": "python scripts/docs-style/sweep3.py docs/decision-trees scripts/docs-style/_CONTENT-PINS.txt",
+        "totalEdits": 0,
+        "pinsLoaded": 563,
+        "protected": {
+          "table row": 386,
+          "heading line": 5
+        },
+        "note": "sweep3 skips lines starting with the pipe character and never tests em dashes; 0 TOTAL edits with nonzero protected counts shows the directory was walked."
+      }
+    }
+  }
+}
