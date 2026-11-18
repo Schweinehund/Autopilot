@@ -8,6 +8,7 @@ files:
   - docs/admin-setup-macos/08-auth-methods-deep-dive.md:28
   - docs/admin-setup-macos/03-configuration-profiles.md:142
   - docs/recipes/
+resolves_phase: 161.1
 ---
 
 ## Problem

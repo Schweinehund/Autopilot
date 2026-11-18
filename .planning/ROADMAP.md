@@ -28,7 +28,7 @@
 - ✅ **v1.1 APv2 Documentation & Admin Setup Guides** — Phases 11-19 (shipped 2026-04-13)
 - ✅ **v1.0 Autopilot Documentation & Troubleshooting Guides** — Phases 1-10 (shipped 2026-04-10)
 
-**Active milestone: v1.23.** Roadmap created 2026-09-10 — 27/27 requirements mapped across 8 phases (160-167), zero orphans. Phase numbering continues from the v1.22 close at Phase 159. Next: `/gsd-discuss-phase 160`.
+**Active milestone: v1.23.** Roadmap created 2026-09-10 — 31/31 requirements mapped across 9 phases (160-167 plus the inserted 161.1), zero orphans. Phase numbering continues from the v1.22 close at Phase 159. Next: `/gsd-discuss-phase 160`.
 
 ## Phases
 
@@ -128,8 +128,16 @@ Plans:
 ### Phase 161.1: macOS Platform SSO Recipes and Zero-Trust Configuration (INSERTED)
 
 **Goal:** An admin can build a working ADE-enrolled Mac from either of two device recipes, passwordless Secure Enclave key Platform SSO or password-sync Platform SSO, and apply a zero-trust configuration that ties Platform SSO to compliance policy and Conditional Access; the recipes link to RE-123 and RE-124 rather than repeating them. Source todo: `.planning/todos/pending/2026-11-18-add-macos-platform-sso-recipes-and-zero-trust-configuration.md`.
-**Requirements**: TBD
+**Requirements**: MAC-01, MAC-02, MAC-03, MAC-04
 **Depends on:** Phase 161
+**Success Criteria** (what must be TRUE):
+
+  1. The recipe 11 file (`docs/recipes/11-mac-platform-sso-secure-enclave-key.md`, RE-244) delivers MAC-01's build: an ADE-enrolled Mac registered for Platform SSO with the passwordless Secure Enclave key, path A2 as the main path with an STD-05 branch to path A1, every Settings Catalog field and value in order, FileVault with recovery-key escrow, a Touch ID policy decision, an end-user section, a Verification section and a least-destructive-first rollback ladder.
+  2. The recipe 12 file (`docs/recipes/12-mac-platform-sso-password-sync.md`, RE-245) delivers MAC-02's fallback build for organizations not ready for passwordless, with the method decision block near the top that sends Secure Enclave-eligible readers to the recipe 11 file, and with the per-user MFA blocker and the password-policy match requirement stated as prerequisites.
+  3. The recipe 13 file (`docs/recipes/13-macos-zero-trust-compliant-device-access.md`, RE-246) delivers MAC-03's tenant end state and rollout order: the compliance baseline with each setting paired to its enforcing profile, Conditional Access policy 1 and policy 2, break-glass exclusions confirmed first, and report-only on a pilot group, then the pilot group On, then all users.
+  4. The three recipes are registered in the RE index (Draft unless the owner pilot ran), wired from the six surfaces MAC-04 names, and the `scripts/validation/check-phase-161.1.mjs` leaf passes with both registry canaries equal to the registry.
+  5. Every Microsoft Learn and Apple claim in new and corrected text was checked against re-fetched source bytes and by an independent fresh-process fact check; RE-123, RE-124 and RE-205 claims proven wrong are corrected in scoped edits with a Version History row; and no pilot-only behavior is stated as documented fact.
+
 **Plans:** 13 plans (strictly sequential on master; every plan appends to `161.1-EVIDENCE.md`)
 
 Plans:
@@ -248,7 +256,7 @@ Plans:
 
   1. `MILESTONE_CLOSE_SHAS.V122 = 0399e715` is inserted strictly before the `V14` entry in `scripts/validation/_lib/frozen-at-close.mjs`, re-recovered at plan time via the subject-line pair discriminator at count=1 and regression-checked against V117-V121; `readAtV122Close` and `lsTreeAtV122Close` are exported following the unbroken V18→V121 pattern (seventh link in the V117→V122 chain).
   2. `v1.22-milestone-audit.mjs`'s C1-C16 reads and its C17 spawn convert from live HEAD to the V122 snapshot via `withDocsAtClose`, including the four `existsSync` doc-path gates (the CR-01 class), while the contract-presence guard stays live per the standing v1.21 Phase 153 D-11 ruling.
-  3. The 21st Path-A audit-harness lineage ships: `v1.23-milestone-audit.mjs` forked from the frozen v1.22 blob with its sidecar and a fresh baseline, `check-phase-160..167` content leaves, the apex `check-phase-{last}` generated as `[48..last-1]+[30,31]`, and the 20th CI coexistence workflow (`workflow_dispatch` + `fetch-depth: 0`).
+  3. The 21st Path-A audit-harness lineage ships: `v1.23-milestone-audit.mjs` forked from the frozen v1.22 blob with its sidecar and a fresh baseline, `check-phase-160..167` content leaves, the apex `check-phase-{last}` generated as `[48..last-1]+[30,31]`, and the 20th CI coexistence workflow (`workflow_dispatch` + `fetch-depth: 0`). **[SCOPE NOTE, D-53]** Phase 161.1 (inserted 2026-11-18) authored its own standalone leaf `scripts/validation/check-phase-161.1.mjs`; the integer span [48..last-1] cannot include a decimal phase, so the apex adds `'161.1'` to `CHAIN_EXTRA` beside 30 and 31, and Phase 167 does not regenerate that leaf. The needle list and the count derivation are in 161.1-EVIDENCE.md.
   4. A three-axis terminal re-audit (fresh clone, cross-OS Linux CI dispatch, fresh sub-agent) at one shared commit reports the apex green with predecessor frozen surfaces byte-unchanged, re-measured after archival so archival drift is proven zero (fifth consecutive close if it holds).
   5. The milestone closes through a single close-gate commit, is tagged `v1.23` on the archival commit, and `origin/master` carries both the tag and the commit after `git push origin master v1.23`.
 

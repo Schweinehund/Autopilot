@@ -64,6 +64,15 @@ Per ruling 6, an RE-237 delta. `[SOURCED, configure-single-sign-on, ms.date 2025
 - [ ] **VND-02**: The script is reviewed line-by-line for kiosk-account safety (nothing it removes is on the PROTECTED list — `MicrosoftEdgeUpdate` above all, since it services WebView2) and re-signed with the same Authenticode chain the Baseline package already uses; the review outcome and the pattern-list reconciliation against `Remove-KioskOemBloat.ps1` are recorded in the Baseline `README.md`. **[SUCCESS-CRITERION AMENDMENT, D-27]** The clause "re-signed with the same Authenticode chain the Baseline package already uses" is superseded, not deleted: it is rescoped to **the Baseline `README.md` records the signing step for all three `Files\` scripts using the certificate-thumbprint idiom `Build-WindowsAppPackage.ps1` already documents; the `Get-AuthenticodeSignature` reading (Status on all three and the distinct-thumbprint count, counts only) is `[PILOT]` evidence taken at the Phase 161 pilot checkpoint, and a declined checkpoint is stated in the `README.md` rather than assumed**. The ruling stands on the repository's own signing idiom -- `Build-WindowsAppPackage.ps1` records, under `.PARAMETER CodeSigningCertThumbprint`, "Thumbprint of a code-signing cert in Cert:\CurrentUser\My or Cert:\LocalMachine\My." -- so the chain is supplied at assembly and no committed Baseline byte carries it, not on a measurement. Corroboration only: `[MEASURED 2026-09-15, not guarded]` `grep -rlF '# SIG # Begin signature block' assets/` names no EEE-authored file. See ROADMAP Phase 161 success criterion 2 for the full reading.
 - [ ] **VND-03**: The Baseline package invokes the vendored script in the documented order, RE-237 Step 8 names it, and the change is exercised once on the pilot device with the second-boot block-sensor reading recorded as `[PILOT]`. **[SUCCESS-CRITERION AMENDMENT, D-27]** The clause "the change is exercised once on the pilot device with the second-boot block-sensor reading recorded as `[PILOT]`" is superseded, not deleted: it is rescoped to **the reading is recorded as `[PILOT]` in RE-237 Step 8 and the Baseline `README.md` when the owner runs the Phase 161 checkpoint; a declined checkpoint is stated on both surfaces and carried forward in `STATE.md` as "VND-03 pilot run owed" to Phase 163, never assumed**. The ruling stands on the Phase 160 decline path for the same class of clause -- `160-02-SUMMARY.md` records, under `key-decisions`, "LIC-01 flipped at this plan's boundary regardless" -- not on a measurement. See ROADMAP Phase 161 success criterion 3 for the full reading.
 
+### macOS -- Platform SSO recipes and zero-trust configuration (MAC)
+
+This section was added 2026-11-18 for Phase 161.1, inserted after Phase 161 at the owner's request; the RE IDs, filenames and titles are the owner-confirmed triples in `161.1-EVIDENCE.md`.
+
+- [ ] **MAC-01**: An admin can build an ADE-enrolled Mac registered for Platform SSO with the passwordless Secure Enclave key from `docs/recipes/11-mac-platform-sso-secure-enclave-key.md` (RE-244): path A2 (registration during Setup Assistant, macOS 26 or later) as the main path, an STD-05 branch to path A1 (registration after the desktop appears, macOS 15.3 or later), every Settings Catalog field and value in order, FileVault with recovery-key escrow, a Touch ID policy decision, an end-user section, a Verification section and a least-destructive-first rollback ladder. Approved only if the owner pilot built it, otherwise Draft with a not-pilot-tested statement.
+- [ ] **MAC-02**: An admin can build the same Mac with the password-sync method from `docs/recipes/12-mac-platform-sso-password-sync.md` (RE-245), framed as the fallback for organizations not ready for passwordless, with a decision block near the top that sends readers who qualify for the Secure Enclave key to the MAC-01 recipe, and with the per-user MFA blocker and the password-policy match requirement stated as prerequisites.
+- [ ] **MAC-03**: An admin can apply a macOS zero-trust tenant configuration from `docs/recipes/13-macos-zero-trust-compliant-device-access.md` (RE-246, STD-05 D-08 tenant-configuration form): a compliance baseline with each setting paired to the profile that enforces it, Conditional Access policy 1 (compliant device for macOS on All resources) and policy 2 (phishing-resistant authentication strength for Secure Enclave users), break-glass exclusions confirmed first, and report-only scoped to a pilot group, then the pilot group On, then all users.
+- [ ] **MAC-04**: The three recipes are registered in `docs/_registry/RE-index.md` with both registry canaries matching the registry; are linked from the `docs/index.md` recipe table, the macOS admin-setup overview, RE-123, RE-124, the Conditional Access Cross-Reference in the macOS compliance policy guide (RE-121) and the macOS triage decision tree; and are checked by the standalone structural leaf `scripts/validation/check-phase-161.1.mjs`, which makes no claim about prose truth; its apex wiring is handed to Phase 167.
+
 ### ClickOnce — STORIS SCiX kiosk investigation (CLK)
 
 `[MEASURED]` `Trace-StorisEula.ps1` ships in `assets/recipes/06-walk-up-avd-kiosk/diagnostics/` and RE-237 states it is untested. STORIS SCiX has no public documentation — every claim is `[PILOT]`.
@@ -83,7 +92,7 @@ Per ruling 6, an RE-237 delta. `[SOURCED, configure-single-sign-on, ms.date 2025
 - [ ] **HARN-01**: `MILESTONE_CLOSE_SHAS.V122 = 0399e715` is inserted into `scripts/validation/_lib/frozen-at-close.mjs` strictly **before** the `V14` entry — never appended, because `V-140-V14PIN` regex-asserts that `V14` remains the object's last key. The SHA is re-recovered at plan time with the subject-line pair discriminator at count=1, regression-checked against V117–V121, and never the dual-token `--grep --all-match` form.
 - [ ] **HARN-02**: `readAtV122Close` and `lsTreeAtV122Close` are added following the unbroken V18→V121 single-entry export pattern (seventh link in the V117→V122 chain).
 - [ ] **HARN-03**: `C17-FROZEN-AWARE-RESIDUE-V22` is discharged — `v1.22-milestone-audit.mjs`'s C1–C16 reads and its C17 spawn are converted from live HEAD to the V122 snapshot via `withDocsAtClose`, **including** the four `existsSync` doc-path gates (converted to the frozen set, as `159-REVIEW-FIX.md` did for v1.21's harness), while the contract-presence guard stays live per the standing v1.21 Phase 153 D-11 ruling. Predecessor frozen surfaces stay byte-unchanged.
-- [ ] **HARN-04**: The 21st Path-A audit-harness lineage bump lands — `v1.23-milestone-audit.mjs` forked from the frozen v1.22 blob with its sidecar and a fresh baseline, `check-phase-160..N` per content phase, the apex `check-phase-{last}` at `[48..last-1]+[30,31]` generated by arithmetic, and the **20th** CI workflow born `workflow_dispatch` + `fetch-depth: 0` (`[MEASURED]` 19 workflows today).
+- [ ] **HARN-04**: The 21st Path-A audit-harness lineage bump lands — `v1.23-milestone-audit.mjs` forked from the frozen v1.22 blob with its sidecar and a fresh baseline, `check-phase-160..N` per content phase, the apex `check-phase-{last}` at `[48..last-1]+[30,31]` generated by arithmetic, and the **20th** CI workflow born `workflow_dispatch` + `fetch-depth: 0` (`[MEASURED]` 19 workflows today). **[SCOPE NOTE, D-53]** Phase 161.1 (inserted 2026-11-18) authored its own standalone leaf `scripts/validation/check-phase-161.1.mjs`; the integer span [48..last-1] cannot include a decimal phase, so the apex adds `'161.1'` to `CHAIN_EXTRA` beside 30 and 31, and Phase 167 does not regenerate that leaf. The needle list and the count derivation are in 161.1-EVIDENCE.md.
 - [ ] **HARN-05**: A three-axis terminal re-audit is run at one shared commit — fresh clone, cross-OS Linux CI dispatch, and a fresh sub-agent — with the apex green and predecessor frozen surfaces byte-unchanged; the apex is re-measured **after** archival at `/gsd-complete-milestone` so archival drift is proven zero (fifth consecutive close if it holds).
 - [ ] **HARN-06**: The milestone closes through a single close-gate commit, is tagged `v1.23` on the archival commit, and is pushed with `git push origin master v1.23`. `[MEASURED 2026-09-10]` `origin/master` is 0 ahead / 0 behind at start with tag `v1.22` on the remote — re-measure before the close.
 
@@ -145,6 +154,10 @@ Which phases cover which requirements.
 | VND-01 | Phase 161 | Complete |
 | VND-02 | Phase 161 | Pending |
 | VND-03 | Phase 161 | Pending |
+| MAC-01 | Phase 161.1 | Pending |
+| MAC-02 | Phase 161.1 | Pending |
+| MAC-03 | Phase 161.1 | Pending |
+| MAC-04 | Phase 161.1 | Pending |
 | CLK-01 | Phase 163 | Pending |
 | CLK-02 | Phase 163 | Pending |
 | HYG-01 | Phase 162 | Pending |
@@ -158,8 +171,8 @@ Which phases cover which requirements.
 
 **Coverage:**
 
-- v1.23 requirements: 27 total
-- Mapped to phases: 27
+- v1.23 requirements: 31 total
+- Mapped to phases: 31
 - Unmapped: 0
 
 ---
