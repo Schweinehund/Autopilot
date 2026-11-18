@@ -1111,7 +1111,7 @@
         },
         "161.1": {
           "issueKey": "RTS-1011",
-          "status": "todo",
+          "status": "in_progress",
           "name": "macOS Platform SSO Recipes and Zero-Trust Configuration"
         }
       },
