@@ -2,18 +2,18 @@
 gsd_state_version: "1.0"
 milestone: v1.23
 milestone_name: phase summary (Phases 160-167) — IN PROGRESS
-current_phase: 161
-current_phase_name: Vendor De-Bloat into the Kiosk Baseline
+current_phase: "161.1"
+current_phase_name: macOS Platform SSO Recipes and Zero-Trust Configuration
 status: executing
-stopped_at: Phase 161.1 context gathered (161-04 still owed)
-last_updated: "2026-11-18T20:46:02.703Z"
+stopped_at: Phase 161.1 planned, 13 plans (161-04 still owed)
+last_updated: "2026-11-18T22:27:45.782Z"
 last_activity: 2026-09-16
 last_activity_desc: Phase 161 execution started
-state_head: ed258359fea1d8719d74324a14ee15016df2f30e
+state_head: defc0e449ef76333728de767aafc2d99d5c7ea45
 progress:
   total_phases: 9
   completed_phases: 1
-  total_plans: 7
+  total_plans: 20
   completed_plans: 6
   percent: 11
 ---
@@ -29,8 +29,8 @@ See: .planning/PROJECT.md (updated 2026-09-15 after Phase 160)
 
 ## Current Position
 
-Phase: 161 (Vendor De-Bloat into the Kiosk Baseline) — EXECUTING
-Plan: 4 of 4
+Phase: 161.1 (macOS Platform SSO Recipes and Zero-Trust Configuration) — READY TO EXECUTE
+Plan: 0 of 13 (Phase 161 plan 161-04 still owed)
 Status: Ready to execute
 Last activity: 2026-09-16 — Phase 161 execution started
 
