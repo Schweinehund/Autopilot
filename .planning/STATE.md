@@ -3,18 +3,18 @@ gsd_state_version: "1.0"
 milestone: v1.23
 milestone_name: phase summary (Phases 160-167) — IN PROGRESS
 current_phase: "161.1"
-current_phase_name: macOS Platform SSO Recipes and Zero-Trust Configuration
+current_phase_name: macOS Platform SSO Recipes and Zero-Trust Configuration (INSERTED)
 status: executing
-stopped_at: Phase 161.1 planned, 13 plans (161-04 still owed)
-last_updated: "2026-11-18T22:27:45.782Z"
-last_activity: 2026-09-16
-last_activity_desc: Phase 161 execution started
-state_head: defc0e449ef76333728de767aafc2d99d5c7ea45
+stopped_at: Completed 161.1-01-PLAN.md
+last_updated: "2026-11-18T23:58:46.809Z"
+last_activity: 2026-11-18
+last_activity_desc: Phase 161.1 execution started
+state_head: f53c09643c294b4a4d43c2063564aac8c96a7975
 progress:
   total_phases: 9
   completed_phases: 1
   total_plans: 20
-  completed_plans: 6
+  completed_plans: 7
   percent: 11
 ---
 
@@ -25,14 +25,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-09-15 after Phase 160)
 
 **Core value:** IT teams can independently provision, troubleshoot, and manage Windows, macOS, iOS/iPadOS, Android, and Linux devices through Microsoft Intune / Entra ID without escalating to engineering — and find those answers as clean, correctly-cited results in the Copilot Studio / SharePoint knowledge base. As of v1.22 the corpus reads as one voice under a single adopted writing standard, proven not to have changed any document's meaning, with the standard carried forward into how new documents are authored.
-**Current focus:** Phase 161 — Vendor De-Bloat into the Kiosk Baseline
+**Current focus:** Phase 161.1 — macOS Platform SSO Recipes and Zero-Trust Configuration (INSERTED)
 
 ## Current Position
 
-Phase: 161.1 (macOS Platform SSO Recipes and Zero-Trust Configuration) — READY TO EXECUTE
-Plan: 0 of 13 (Phase 161 plan 161-04 still owed)
+Phase: 161.1 (macOS Platform SSO Recipes and Zero-Trust Configuration (INSERTED)) — EXECUTING
+Plan: 2 of 13
 Status: Ready to execute
-Last activity: 2026-09-16 — Phase 161 execution started
+Last activity: 2026-11-18 — Phase 161.1 execution started
 
 ## Performance Metrics
 
@@ -74,6 +74,7 @@ Last activity: 2026-09-16 — Phase 161 execution started
 | Phase 161 P01 | 16min | 3 tasks | 4 files |
 | Phase 161 P02 | 15min | 3 tasks | 5 files |
 | Phase 161 P03 | 35min | 3 tasks | 3 files |
+| Phase 161.1 P01 | 58 min | 3 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -110,6 +111,8 @@ Last activity: 2026-09-16 — Phase 161 execution started
 - [Phase 161]: Phase 161 Plan 02: E-N3 header wrap used the pre-authorized alternate break to keep the mandated single-line needle intact, producing a zero-deletion NOTICE diff instead of the expected one-line replace
 - [Phase 161]: Phase 161 Plan 02: employer-name scrub needle derived in-process from an out-of-repository staging file (never persisted in the repo, per Phase 155-03's own design); count 0 across all files this plan creates or edits
 - [Phase 161]: Phase 161 Plan 03: three fresh-context confirmation rounds (D-52 cap) all found zero PROTECTED-list breaches in RemoveBloat.ps1; the round-3 residual (a Dell hardcoded-path uninstaller trio and one registry write) was folded into the README and recorded as a named open finding on the README surface itself, not only in the evidence file — D-52 requires a suppressed residual never be the outcome at the round cap
+- [Phase 161.1]: 161.1-01: owner confirmed the published-contract triples as proposed (RE-244/245/246, recipe filenames 11-/12-/13-, three D-08 titles) on 2026-11-18
+- [Phase 161.1]: 161.1-01: the D-53 note on Phase 167 SC3 and HARN-04 uses the marker [SCOPE NOTE, D-53], so the SUCCESS-CRITERION AMENDMENT count stays 3 and 3 for 161-04
 
 ### Pending Todos
 
@@ -170,9 +173,9 @@ docs/android-lifecycle/01-android-prerequisites.md
 
 ## Session Continuity
 
-Last session: 2026-11-18T20:45:57.151Z
-Stopped at: Phase 161.1 context gathered (161-04 still owed)
-Resume file: .planning/phases/161.1-macos-platform-sso-recipes-and-zero-trust-configuration/161.1-CONTEXT.md
+Last session: 2026-11-18T23:58:46.350Z
+Stopped at: Completed 161.1-01-PLAN.md
+Resume file: None
 Next action: `/gsd-discuss-phase 161`
 
 ## Operator Next Steps
