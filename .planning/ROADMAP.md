@@ -130,10 +130,19 @@ Plans:
 **Goal:** An admin can build a working ADE-enrolled Mac from either of two device recipes, passwordless Secure Enclave key Platform SSO or password-sync Platform SSO, and apply a zero-trust configuration that ties Platform SSO to compliance policy and Conditional Access; the recipes link to RE-123 and RE-124 rather than repeating them. Source todo: `.planning/todos/pending/2026-11-18-add-macos-platform-sso-recipes-and-zero-trust-configuration.md`.
 **Requirements**: TBD
 **Depends on:** Phase 161
-**Plans:** 0 plans
+**Plans:** 10 plans (strictly sequential on master; every plan appends to `161.1-EVIDENCE.md`)
 
 Plans:
-- [ ] TBD (run /gsd-plan-phase 161.1 to break down)
+- [ ] 161.1-01-PLAN.md -- pre-edit gate baseline, the owner's checkpoint:decision on the RE ID / filename / title triples (D-34 one-way), and MAC-01..04 plus the 161.1 success criteria and the D-53 Phase 167 scope note, bracketed by check-phase-54 (`requirements: []`)
+- [ ] 161.1-02-PLAN.md -- every cited Learn, Apple and Google page re-fetched as source bytes with ms.date, the `161.1-CLAIMS.md` claim ledger with a committed quote checker, the 25-row re-verification re-run and the A6 Chrome-domain resolution
+- [ ] 161.1-03-PLAN.md -- **Tracer**: recipe 11 (Secure Enclave key) registered RE-244 Draft with the filename-map canary and the standalone `check-phase-161.1.mjs` leaf, then the full A2/A1 build, end-user section, verification and rollback ladder
+- [ ] 161.1-04-PLAN.md -- recipe 12 (password sync) on recipe 11's spine, framed as the fallback, registered RE-245 Draft
+- [ ] 161.1-05-PLAN.md -- recipe 13 (macOS zero trust, tenant form): pre-flight, break-glass, compliance baseline, two Conditional Access policies, browsers and the pilot-first rollout with the conditional bootstrap exclusion, registered RE-246 Draft
+- [ ] 161.1-06-PLAN.md -- the owner's real-Mac pilot checkpoint with a non-halting decline, redacted allowlisted readings, and flip-then-register for any recipe ruled Approved
+- [ ] 161.1-07-PLAN.md -- MAC-04: inbound wiring from all D-10 surfaces, the scoped runbook 14 edits, and the leaf's HUBWIRING check
+- [ ] 161.1-08-PLAN.md -- D-38 scoped corrections to RE-123 (DF-9 remedy and premise, account-creation actor, DF-10 hosts) and to RE-124/RE-205 only where a claim is proven wrong
+- [ ] 161.1-09-PLAN.md -- the independent fresh-process `claude -p` fact check with an owner re-login checkpoint, committed rubric and four complete packets
+- [ ] 161.1-10-PLAN.md -- MAC-01..03: the owner-run adversarial review, the post-wave gate comparison, the Phase 167 needle list, the 161-04 hand-off and the STATE carry-forwards
 
 ### Phase 162: Riders — Glossary & DEFER-121-07-A Cleanup
 
