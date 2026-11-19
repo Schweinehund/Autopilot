@@ -27,6 +27,7 @@
 //   V-161.1-CANARY        the filename-map and publish-bundle canary literals match the registry; the
 //                          filename map has a row for each recipe
 //   V-161.1-NOTWIRED      none of the three barred hubs names a recipe filename
+//   V-161.1-CROSSLINK     recipes 11 and 12 link recipe 13 and each other; recipe 13 links both device recipes
 //   V-161.1-SELF          CHAIN_PHASES excludes 161.1 and CHAIN_SKIP is an empty Set
 //
 // Usage: node scripts/validation/check-phase-161.1.mjs [--verbose]
@@ -55,7 +56,7 @@ const FILENAME_MAP_SCRIPT = 'scripts/pipeline/build-filename-map.mjs';
 const PUBLISH_BUNDLE_SCRIPT = 'scripts/pipeline/build-publish-bundle.mjs';
 const FILENAME_MAP = 'scripts/pipeline/filename-map.md';
 
-// The recipes this leaf covers. 161.1-04 raised minDecisionBlocks for RE-244; 161.1-05 added RE-245 and 161.1-06 added RE-246, whose floor 161.1-07 raises to 3.
+// The recipes this leaf covers. 161.1-04 raised minDecisionBlocks for RE-244; 161.1-05 added RE-245 and 161.1-06 added RE-246 and 161.1-07 raised its floor to 3 (licensing, minimum OS, rollout stage).
 const RECIPES = [
   {
     id: 'RE-244',
@@ -73,7 +74,7 @@ const RECIPES = [
     id: 'RE-246',
     file: 'docs/recipes/13-macos-zero-trust-compliant-device-access.md',
     title: 'macOS Zero-Trust Access: Compliant Device and Phishing-Resistant Sign-In',
-    minDecisionBlocks: 2,
+    minDecisionBlocks: 3,
   },
 ];
 
@@ -556,6 +557,26 @@ checks.push({
     }
     if (problems.length) return { pass: false, detail: problems.join('; ') };
     return { pass: true, detail: BARRED_HUBS.length + ' barred hubs name none of ' + RECIPES.length + ' recipe filename(s)' };
+  }
+});
+
+// === V-161.1-CROSSLINK ===
+// Pins filenames, not prose: the zero-trust recipe and the two device recipes must keep linking each other (D-02, D-35).
+checks.push({
+  id: 'CROSSLINK',
+  name: 'V-161.1-CROSSLINK: recipes 11 and 12 link recipe 13 and each other, and recipe 13 links both device recipes',
+  run() {
+    const base = (id) => RECIPES.find((r) => r.id === id).file.split('/').pop();
+    const need = { 'RE-244': ['RE-245', 'RE-246'], 'RE-245': ['RE-244', 'RE-246'], 'RE-246': ['RE-244', 'RE-245'] };
+    const problems = [];
+    for (const [from, targets] of Object.entries(need)) {
+      const file = RECIPES.find((r) => r.id === from).file;
+      const c = readFile(file);
+      if (c === null) { problems.push(file + ' missing'); continue; }
+      for (const to of targets) if (!c.includes(base(to))) problems.push(from + ' does not link ' + to + ' (' + base(to) + ')');
+    }
+    if (problems.length) return { pass: false, detail: problems.join('; ') };
+    return { pass: true, detail: 'all six directed links among recipes 11, 12 and 13 are present' };
   }
 });
 
