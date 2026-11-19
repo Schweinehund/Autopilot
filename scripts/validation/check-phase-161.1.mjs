@@ -61,7 +61,7 @@ const RECIPES = [
     id: 'RE-244',
     file: 'docs/recipes/11-mac-platform-sso-secure-enclave-key.md',
     title: 'Mac with Passwordless Platform SSO: Secure Enclave Key Provisioning',
-    minDecisionBlocks: 0,
+    minDecisionBlocks: 4,
   },
 ];
 

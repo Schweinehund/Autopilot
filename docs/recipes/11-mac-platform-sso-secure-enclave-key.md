@@ -44,3 +44,186 @@ For the reasoning behind this build, see [macOS Platform SSO Setup](../admin-set
 | **Assigning the Platform SSO policy to device or dynamic groups** | Microsoft states that Platform SSO during enrollment doesn't work with device groups or dynamic groups, and that for devices with user affinity, assigning Platform SSO settings to device groups or filters isn't supported. You can use assignment filters on the static user groups. | Assign the policy to a static user group. See [Assign the Policy to User Groups](../admin-setup-macos/07-platform-sso-setup.md#step-4-assign-the-policy-to-user-groups). |
 | **The macOS 13 Authentication Method (Deprecated) field** | Microsoft states that this field applies to macOS 13 only, and this recipe doesn't cover macOS 13. | Use the Platform SSO Authentication Method setting that applies to macOS 14.0 and later. See [Secure Enclave Key Method](../admin-setup-macos/08-auth-methods-deep-dive.md#secure-enclave-key-method). |
 | **The `preferred_username` and LAPS interaction** | The Account Name value you choose, `com.apple.PlatformSSO.AccountShortName` or `preferred_username`, interacts with the name of the managed local administrator (LAPS) account. Microsoft documents a separate LAPS path that this recipe doesn't cover. | Read the Account Name note in [Create the Settings Catalog Policy](../admin-setup-macos/07-platform-sso-setup.md#step-3-create-the-settings-catalog-policy) before you choose a value. |
+
+## Steps
+
+Create the policies in Steps 3 through 6 and assign them in Step 7 before any Mac enrolls. Microsoft states that you create the Platform SSO policy before devices enroll so that single sign-on is available during Setup Assistant.
+
+### Step 1: Confirm the authentication method
+
+> **Ask the admin:** Which Platform SSO authentication method will these Macs use?
+
+| Option | When to choose | Consequence if wrong | Branch |
+|---|---|---|---|
+| Secure Enclave key | Users sign in without a password, and the key stays hardware-bound. Microsoft recommends this method, and this recipe builds it. | Microsoft states that this method leaves the local account username and password as-is, so the Entra password doesn't replace the local password. | Continue with [Step 2](#step-2-choose-the-registration-path). |
+| Password | The Microsoft Entra password replaces the local account password, and the two stay in sync. | The settings in this recipe build the Secure Enclave key, not password sync. | See [Password Sync Method](../admin-setup-macos/08-auth-methods-deep-dive.md#password-sync-method). |
+| Smart card | Users authenticate with a smart card. | Microsoft states that authenticating with a smart card in Setup Assistant isn't supported, so you complete registration after Setup Assistant. | See [Smart Card Method](../admin-setup-macos/08-auth-methods-deep-dive.md#smart-card-method). |
+
+### Step 2: Choose the registration path
+
+> **Ask the admin:** Which macOS version do your Macs run when users register?
+
+| Option | When to choose | Consequence if wrong | Branch |
+|---|---|---|---|
+| macOS 26 or later | Your Macs run macOS 26 or later, and users register during Setup Assistant. This is the main path. | Microsoft lists macOS 26 and newer for registration during Setup Assistant, so a Mac on an earlier version doesn't qualify for this path. | [Path A2: Register during Setup Assistant](#path-a2-register-during-setup-assistant) |
+| macOS 15.3 or later, before macOS 26 | Your Macs run macOS 15.3 or later but not macOS 26, and users register after the desktop appears. | Microsoft reports that Apple fixed the macOS 15 re-registration loop in 15.3. On an earlier 15.x release, users can see unexpected registration prompts. | [Path A1: Register after the desktop appears](#path-a1-register-after-the-desktop-appears) |
+
+Steps 3 through 7 build both paths. The two path sections after Step 7 describe what differs.
+
+### Step 3: Create the ADE enrollment policy
+
+1. In the Microsoft Intune admin center, go to **Devices**, expand **Device onboarding**, and select **Enrollment**. Select the **macOS** tab, and under **Bulk Enrollment Methods**, select **Enrollment program tokens**. Select your token, and then select **Enrollment policies** > **Create policy** > **macOS**. Microsoft states that the older **Profiles** path will eventually be retired, so create the policy under **Enrollment policies**.
+
+2. On the **Configuration settings** tab, set these four values:
+
+   | Setting | Value |
+   |---|---|
+   | User affinity | Enroll with User Affinity |
+   | Authentication | Setup Assistant with modern authentication |
+   | Await final configuration | Yes |
+   | Locked enrollment | Yes |
+
+   Intune ended support for Setup Assistant (legacy) authentication with the October 2026 (2610) service release, so modern authentication is the only choice. With **Await final configuration** set to Yes, Setup Assistant pauses just before the home screen so that Intune can check in with the Mac. After the Mac enrolls, you can't change **Locked enrollment** without wiping it, so decide this value now.
+
+3. Set the **Account settings** as the [Account Settings](../admin-setup-macos/02-enrollment-profile.md#account-settings-local-admin-and-local-user-accounts) section of the enrollment-profile guide describes.
+
+4. If you require Touch ID in Step 5, leave the **Touch ID and Face ID** Setup Assistant pane shown. Learn describes that pane as the one that gives users the option to set up fingerprint or facial identification. Microsoft states that users need to configure Touch ID to proceed with registration under the Touch ID policy, but it doesn't document whether this pane's visibility matters, and this recipe hasn't tested it.
+
+### Step 4: Add Company Portal as a line-of-business app
+
+1. Download the Company Portal for macOS PKG from `https://go.microsoft.com/fwlink/?linkid=853070`. Path A2 needs Company Portal 5.2604.0 or later, and path A1 needs 5.2404.0 or later. Microsoft states that an older version makes Platform SSO fail, and that the version you download is the version Intune always installs, so update the package periodically.
+
+2. In the Microsoft Intune admin center, go to **Apps** > **All Apps** > **Create**, and add Company Portal as a macOS line-of-business (LOB) app with that PKG.
+
+3. In the **App bundle ID** list, keep only `com.microsoft.CompanyPortalMac`. Remove any bundle ID that isn't related to Company Portal.
+
+4. Set the app to **Required**. You assign it in Step 7.
+
+### Step 5: Create the Platform SSO Settings Catalog policy
+
+1. Go to **Devices** > **Manage devices** > **Configuration** > **Create** > **New policy**. For **Platform**, select **macOS**. For **Profile type**, select **Settings catalog**.
+
+2. In **Configuration settings**, select **Add settings**, expand **Authentication**, and select **Extensible Single Sign On (SSO)**. Add the settings in this table in this order:
+
+   | Setting | Value |
+   |---|---|
+   | Extension Identifier | `com.microsoft.CompanyPortalMac.ssoextension` |
+   | Platform SSO > Authentication Method (macOS 14+) | `UserSecureEnclaveKey` |
+   | Platform SSO > Use Shared Device Keys (macOS 14+) | Enabled |
+   | Registration Token | `{{DEVICEREGISTRATION}}` (include the curly braces) |
+   | Screen Locked Behavior | Do Not Handle |
+   | Token To User Mapping > Account Name | `com.apple.PlatformSSO.AccountShortName` |
+   | Token To User Mapping > Full Name | `name` |
+   | Team Identifier | `UBF8T346G9` |
+   | Type | Redirect |
+   | URLs | `https://login.microsoftonline.com`, `https://login.microsoft.com`, and `https://sts.windows.net` |
+
+   Copy the Extension Identifier, Team Identifier, and Registration Token values exactly. Microsoft states that the Extension Identifier and Team Identifier values work together. For **Account Name**, Microsoft recommends `com.apple.PlatformSSO.AccountShortName`, which uses the UPN prefix as the local account name, and it tells you to set that value for Platform SSO during Automated Device Enrollment.
+
+3. Leave out two settings that appear in Microsoft's list. The **Authentication Method (Deprecated)** setting applies to macOS 13 only, and this recipe doesn't cover macOS 13. The **FileVault Policy** setting applies when you select Password for the Authentication Method.
+
+4. Decide the **Authentication Method** and **Use Shared Device Keys** values before you assign the policy. Microsoft states that devices with an existing Platform SSO policy reregister in Microsoft Entra when you change either value. Apply only one Platform SSO policy to a Mac, and unassign any SSO app extension profile that you created with the Intune Device Features template, because conflicts can occur if you keep both.
+
+5. Set **Enable Registration During Setup** by path:
+
+   - **If you chose path A2,** set **Authentication** > **Extensible single sign-on** > **Platform SSO** > **Enable Registration During Setup** to **Enabled**. Microsoft states that this setting enables the Platform SSO registration process during Setup Assistant.
+   - **If you chose path A1,** leave **Enable Registration During Setup** not configured. The setting turns on registration during Setup Assistant, which path A1 doesn't use.
+
+6. Decide whether to require Touch ID:
+
+   > **Ask the admin:** Do users need Touch ID to use the Platform SSO key?
+
+   | Option | When to choose | Recorded as |
+   |---|---|---|
+   | No biometric requirement (default) | You don't need Touch ID for every use of the key. | No `Extension Data` setting. |
+   | Require Touch ID, no password fallback | Your security policy requires Touch ID, and every Mac has working Touch ID. | `Extension Data` key `enable_se_key_biometric_policy`, type Boolean, value `True`. |
+
+   **If you choose no biometric requirement,** users enter the local account password after a restart, and Microsoft states that Touch ID can unlock the Mac after that initial unlock. A Mac without a Touch ID sensor isn't affected by this choice, because Microsoft's lockout note applies only when the policy is enabled.
+
+   **If you require Touch ID,** add the **Extension Data** setting from the **Extensible Single Sign On (SSO)** category to this policy, and add the key and value from the table. Users are prompted for Touch ID during registration, during browser reauthentication where the key acts as a passkey, and during sign-in to obtain the Platform SSO token. They see extra prompts during registration, and they need to configure Touch ID to proceed. Microsoft states that there's no password fallback, so a user on a Mac without Touch ID biometrics can't authenticate to Microsoft Entra ID. Microsoft advises administrators to ensure that users have a biometric-supported device or an external keyboard that supports Touch ID before enabling the policy. The policy needs macOS 14.6 and later and Company Portal 2504 and later. If you enable it after users register, each user must register again, and Microsoft states that the re-registration must be admin-driven because users don't see a re-registration prompt. Choose before you first assign the policy.
+
+### Step 6: Turn on FileVault and escrow the recovery key
+
+The Secure Enclave method leaves the local account password as-is because FileVault uses that password as the unlock key. FileVault has its own policy, and you escrow its recovery key to Intune.
+
+1. Go to **Devices** > **Manage devices** > **Configuration** > **Create** > **New policy**. For **Platform**, select **macOS**. For **Profile type**, select **Settings catalog**. Select **Add settings** and go to **Full Disk Encryption**.
+
+2. Set these values:
+
+   | Setting | Value |
+   |---|---|
+   | FileVault > Enable | On |
+   | FileVault > Defer | Enabled |
+   | FileVault Recovery Key Escrow > Location | Descriptive guidance that tells users where to retrieve the recovery key |
+
+   Microsoft states that **Defer** set to Enabled is required for FileVault to apply successfully. The [FileVault (Disk Encryption)](../admin-setup-macos/03-configuration-profiles.md#filevault-disk-encryption) section of the configuration-profiles guide lists the other FileVault options.
+
+3. Intune escrows a recovery key when an Intune policy encrypts a Mac. To retrieve a key, sign in to the Intune Company Portal website, go to **Devices**, select the Mac, and then select **Get recovery key**. Admins can view the personal recovery key only for managed Macs that are marked Corporate.
+
+4. Choose when FileVault turns on:
+
+   > **Ask the admin:** When should FileVault turn on for these Macs?
+
+   | Option | When to choose | Recorded as |
+   |---|---|---|
+   | Defer (default) | You want the standard build. | `Defer` = `Enabled`, with `Force Enable in Setup Assistant` not configured. |
+   | Force Enable in Setup Assistant (not pilot-tested) | Your Macs run macOS 14 or later and you accept an untested combination with Platform SSO. | `Force Enable in Setup Assistant` = `Enabled` and `Defer` = `Enabled`. |
+
+   **If you choose Defer,** FileVault doesn't turn on during setup. If you also require encryption through a compliance policy, a Mac that hasn't finished encrypting can fall outside that policy until it does. Microsoft's noncompliance actions let you set a grace period before Intune marks a device noncompliant, and Microsoft states that Conditional Access can block a device once it's marked noncompliant, so plan the grace period.
+
+   **If you choose Force Enable in Setup Assistant,** Microsoft states that it needs macOS 14 or later, **Await final configuration** set to Yes in the enrollment policy, and a device filter that uses the `EnrollmentProfileName` attribute, with **Defer** also set to Enabled. Microsoft doesn't document whether it works with accounts that Platform SSO registers during Setup Assistant, and this recipe hasn't tested that combination.
+
+### Step 7: Assign the three policies to one static user group
+
+Assign the enrollment policy from Step 3, the Company Portal app from Step 4, and the Platform SSO policy from Step 5 to the same **Assigned (static)** user group. Microsoft states that this feature requires these three policies, and that if you assign them to different groups, Platform SSO during enrollment fails. Follow the group rules from Prerequisites:
+
+- Use user groups, not device groups, and static groups, not dynamic groups. Microsoft states that for devices with user affinity, assigning Platform SSO settings to device groups or filters isn't supported.
+- You can use assignment filters on the static user groups.
+- If you assign the settings to device groups or use filters on user-affinity devices, Microsoft states that the user might be unable to access resources that Conditional Access protects.
+
+The three-policy rule covers the policies that Microsoft names. Assign the FileVault policy from Step 6 as the [FileVault (Disk Encryption)](../admin-setup-macos/03-configuration-profiles.md#filevault-disk-encryption) section describes.
+
+### Path A2: Register during Setup Assistant
+
+**Path A2: macOS 26 or later.** Step 2 sends you here when your Macs run macOS 26 or later. This is what happens on the Mac:
+
+1. The user starts Setup Assistant and signs in with their Microsoft Entra credentials. Microsoft states that users enter their credentials at least twice: the first sign-in starts the regular enrollment process, and the second authenticates the identity in Company Portal, which gets the SSO extension.
+2. While Company Portal downloads, Setup Assistant can show an **Unable to sign-in** message. The user selects **Try again** until Company Portal finishes downloading and installing.
+3. Setup Assistant pauses just before the home screen so that Intune can check in with the Mac.
+4. The user arrives at the desktop already signed in to Microsoft Entra resources.
+
+What differs from path A1: **Enable Registration During Setup** is Enabled, Company Portal must be 5.2604.0 or later, and registration happens during setup. If any of the three policies is misconfigured or skipped, Microsoft states that enrollment fails. The Rollback/Recovery section describes the way back.
+
+### Path A1: Register after the desktop appears
+
+**Path A1: macOS 15.3 or later, before macOS 26.** Step 2 sends you here when your Macs run macOS 15.3 or later but not macOS 26. This is what happens on the Mac:
+
+1. The Mac enrolls, and the user reaches the desktop.
+2. When the Mac gets the policy, a **Registration required** notification appears in the Notification Center.
+3. The user selects the notification, signs in to the Microsoft Entra ID plug-in with their organization account, and completes multifactor authentication (MFA), if required.
+4. If the user cancels the sign-in prompt, they sign out of the Mac and sign in again to see the notification again.
+
+What differs from path A2: **Enable Registration During Setup** stays not configured, and Company Portal must be 5.2404.0 or later. Two floors and one note apply to this path:
+
+- **macOS 15.3 or later.** Microsoft states that a macOS 15 concurrency issue can trigger unexpected registration prompts, and that Apple confirmed the fix is deployed in macOS 15.3.
+- **Company Portal 5.2404.0 or later.** Microsoft's Intune page requires this version for devices that use Platform SSO.
+- **Extension framework note.** Microsoft reports that an update to macOS 15.3 prevents the Enterprise SSO extension framework from functioning correctly, and it says affected users can reboot their Mac to recover.
+
+## What the User Sees
+
+The user sees these stages. For the credential at each stage, see [End-User Sign-In Experience (Secure Enclave)](../admin-setup-macos/07-platform-sso-setup.md#end-user-sign-in-experience-secure-enclave).
+
+**During Setup Assistant (path A2).**
+
+- The user signs in with Microsoft Entra credentials at least twice. Each user must be registered for some form of Microsoft Entra multifactor authentication on their mobile device to complete device registration.
+- While Company Portal downloads, an **Unable to sign-in** message can appear. Selecting **Try again** retries until the download and installation finish.
+- If you left the **Touch ID and Face ID** pane shown, it offers to set up fingerprint or facial identification. If you require Touch ID, the user needs to configure Touch ID to proceed with registration.
+- At the desktop, the user is already signed in to Microsoft Entra resources.
+
+**After the desktop appears (path A1).**
+
+- A **Registration required** notification appears in the Notification Center. The user selects it, signs in to the plug-in, and completes MFA, if required.
+
+**At the lock screen and after a restart.**
+
+- Microsoft states that after a restart, users enter the local account password, and Touch ID can unlock the Mac after that initial unlock. The Secure Enclave method leaves the local account username and password as-is.
