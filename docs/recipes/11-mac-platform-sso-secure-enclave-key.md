@@ -24,7 +24,7 @@ For the reasoning behind this build, see [macOS Platform SSO Setup](../admin-set
 
 ## Prerequisites
 
-- **This recipe is NOT:** the password-sync build, which the [Password Sync Method](../admin-setup-macos/08-auth-methods-deep-dive.md#password-sync-method) section covers. It also isn't a smart card build ([Smart Card Method](../admin-setup-macos/08-auth-methods-deep-dive.md#smart-card-method)) or a build for shared Macs ([New User At Login Window](../admin-setup-macos/08-auth-methods-deep-dive.md#new-user-at-login-window-nual)).
+- **This recipe is NOT:** the password-sync build, which [recipe 12](12-mac-platform-sso-password-sync.md) covers and the [Password Sync Method](../admin-setup-macos/08-auth-methods-deep-dive.md#password-sync-method) section explains. It also isn't a smart card build ([Smart Card Method](../admin-setup-macos/08-auth-methods-deep-dive.md#smart-card-method)) or a build for shared Macs ([New User At Login Window](../admin-setup-macos/08-auth-methods-deep-dive.md#new-user-at-login-window-nual)).
 - **Apple Business (formerly Apple Business Manager), with an ADE token synced to Intune and the Macs assigned to the Intune MDM server.** The [ABM Configuration for Automated Device Enrollment](../admin-setup-macos/01-abm-configuration.md) guide describes this starting state, and this recipe starts from it.
 - **Apple silicon Macs.** This recipe targets Apple silicon. At the macOS 26 floor, the only Intel Macs it supports are the four that Apple's [macOS Tahoe 26 compatibility list](https://support.apple.com/en-us/122867) names (published September 14, 2026): MacBook Pro (16-inch, 2019), MacBook Pro (13-inch, 2020, Four Thunderbolt 3 ports), iMac (Retina 5K, 27-inch, 2020), and Mac Pro (2019). All four appear on Apple's [T2 Mac list](https://support.apple.com/en-us/103265), and Apple states that every Mac with Apple silicon and every Intel Mac with the T2 chip has a [Secure Enclave](https://support.apple.com/guide/security/the-secure-enclave-sec59b0b31ff/web).
 - **The OS floor for your path.** Registration during Setup Assistant needs macOS 26 or later and Company Portal 5.2604.0 or later. Registration after enrollment needs macOS 15.3 or later, because Microsoft reports that Apple confirmed a fix for the macOS 15 re-registration loop in 15.3, and it needs Company Portal 5.2404.0 or later. Apple lists the UPN-prefix local account name from macOS 15.4. Microsoft supports Platform SSO on macOS 13 and later, but this recipe doesn't cover macOS 13 or 14.
@@ -56,7 +56,7 @@ Create the policies in Steps 3 through 6 and assign them in Step 7 before any Ma
 | Option | When to choose | Consequence if wrong | Branch |
 |---|---|---|---|
 | Secure Enclave key | Users sign in without a password, and the key stays hardware-bound. Microsoft recommends this method, and this recipe builds it. | Microsoft states that this method leaves the local account username and password as-is, so the Entra password doesn't replace the local password. | Continue with [Step 2](#step-2-choose-the-registration-path). |
-| Password | The Microsoft Entra password replaces the local account password, and the two stay in sync. | The settings in this recipe build the Secure Enclave key, not password sync. | See [Password Sync Method](../admin-setup-macos/08-auth-methods-deep-dive.md#password-sync-method). |
+| Password | The Microsoft Entra password replaces the local account password, and the two stay in sync. | The settings in this recipe build the Secure Enclave key, not password sync. | Build [recipe 12](12-mac-platform-sso-password-sync.md) instead. See also [Password Sync Method](../admin-setup-macos/08-auth-methods-deep-dive.md#password-sync-method). |
 | Smart card | Users authenticate with a smart card. | Microsoft states that authenticating with a smart card in Setup Assistant isn't supported, so you complete registration after Setup Assistant. | See [Smart Card Method](../admin-setup-macos/08-auth-methods-deep-dive.md#smart-card-method). |
 
 ### Step 2: Choose the registration path
@@ -274,6 +274,7 @@ If a compliant-device Conditional Access policy is in force, a Mac that has lost
 
 ## See Also
 
+- [Mac with Password-Sync Platform SSO: Fallback Provisioning](12-mac-platform-sso-password-sync.md)—the fallback build for organizations that aren't ready for passwordless sign-in
 - [macOS Platform SSO Setup](../admin-setup-macos/07-platform-sso-setup.md)—the rationale, the known silent blockers, and the failure trees behind this build
 - [macOS Platform SSO: Auth Method Selection & Deep-Dive](../admin-setup-macos/08-auth-methods-deep-dive.md)—the Secure Enclave key, FileVault, Touch ID, password sync, smart card, and shared Macs
 - [macOS Platform SSO Provisioning Walkthrough: A1 Standard and A2 ADE-during-Setup-Assistant](../macos-lifecycle/01-psso-provisioning-walkthrough.md)—the A1 and A2 path definitions, stage by stage
