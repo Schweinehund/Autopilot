@@ -55,7 +55,7 @@ const FILENAME_MAP_SCRIPT = 'scripts/pipeline/build-filename-map.mjs';
 const PUBLISH_BUNDLE_SCRIPT = 'scripts/pipeline/build-publish-bundle.mjs';
 const FILENAME_MAP = 'scripts/pipeline/filename-map.md';
 
-// The recipes this leaf covers. 161.1-04 raises minDecisionBlocks for RE-244; 161.1-05 and 161.1-07 add RE-245 and RE-246.
+// The recipes this leaf covers. 161.1-04 raised minDecisionBlocks for RE-244; 161.1-05 added RE-245 and 161.1-06 added RE-246, whose floor 161.1-07 raises to 3.
 const RECIPES = [
   {
     id: 'RE-244',
@@ -68,6 +68,12 @@ const RECIPES = [
     file: 'docs/recipes/12-mac-platform-sso-password-sync.md',
     title: 'Mac with Password-Sync Platform SSO: Fallback Provisioning',
     minDecisionBlocks: 3,
+  },
+  {
+    id: 'RE-246',
+    file: 'docs/recipes/13-macos-zero-trust-compliant-device-access.md',
+    title: 'macOS Zero-Trust Access: Compliant Device and Phishing-Resistant Sign-In',
+    minDecisionBlocks: 2,
   },
 ];
 
