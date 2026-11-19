@@ -1,0 +1,50 @@
+[stripped from served HTML locally]
+<meta property="og:title" content="Mac computers with the Apple T2 Security Chip - Apple Support" />
+<time
+                        dateTime=May 27, 2026itemprop='datePublished'>May 27, 2026</time>
+----
+Mac computers with the Apple T2 Security Chip - Apple Support
+Apple
+Store
+Mac
+iPad
+iPhone
+Watch
+Vision
+AirPods
+Home
+Entertainment
+Accessories
+Support
+0 +
+Mac computers with the Apple T2 Security Chip
+The Apple T2 Security Chip is Apple's second-generation, custom silicon for Intel-based Mac computers.
+MacBook Pro introduced in 2018 through 2020, excluding MacBook Pro (13-inch, M1, 2020)
+MacBook Air introduced in 2018 through 2020, excluding MacBook Air (M1, 2020)
+iMac (Retina 5K, 27-inch, 2020) and iMac Pro
+Mac mini (2018)
+Mac Pro introduced in 2019
+On Mac computers with this chip, System Information identifies the chip as &ldquo;Apple T2 chip&rdquo;:
+Press and hold the Option key while choosing Apple menu  > System Information.
+In the sidebar, select either Controller or iBridge, depending on the version of macOS in use.
+If you see &ldquo;Apple T2 chip&rdquo; on the right, your Mac has the Apple T2 Security Chip.
+Starting with certain models introduced in late 2020, Apple began the transition from Intel processors to Apple silicon in Mac computers .
+Published Date: May 27, 2026
+Helpful?
+Yes
+No
+Character limit:
+250
+Maximum character limit is 250.
+Please don’t include any personal information in your comment.
+Submit
+Thanks for your feedback.
+Related topics
+Apple Footer
+
+Apple
+Support
+Mac computers with the Apple T2 Security Chip
+United States
+Copyright © 2026 Apple Inc. All rights reserved.
+Privacy Policy Terms of Use Sales and Refunds Site Map

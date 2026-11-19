@@ -1,0 +1,85 @@
+[stripped from served HTML locally]
+
+
+----
+2. Set policies - Chrome Enterprise and Education Help Skip to main content
+Chrome Enterprise and Education Help
+Sign in
+Google Help
+Help Center
+Community
+Chrome Enterprise and Education
+Privacy Policy
+Terms of Service
+Submit feedback
+Send feedback on...
+This help content & information
+General Help Center experience
+Close Next
+Help Center
+Community
+Chrome Enterprise and Education
+Chrome browser on Mac / Linux (managed on premise)
+Chrome Browser quick start (Mac)
+2. Set policies
+Chrome Browser quick start (Mac)
+2. Set policies
+Next: 3. Install apps
+Not managing Chrome browser? Sign up for Chrome Enterprise Core today.
+The Chrome Browser for the enterprise bundle includes a sample property list (.plist) file that you can customize to define policy settings. You then convert this file to a configuration profile that can be deployed to your user's devices. You can also use Chrome Enterprise Core to set up your browser policies in the cloud and see an overview of browser usage.
+Create a configuration profile
+Download the Chrome Browser bundle for Windows zip file. This file contains both Windows and Mac configuration files.
+Open the bundle and go to the Configuration folder.
+Make a copy of the com.google.Chrome.plist file.
+This MCX .plist (property list) example file contains a sub-set of policies that you can customize for your deployment.
+Open the .plist file in your preferred editor.
+You can edit the file with any text editor. It's usually easier to edit a .plist file using an editing tool that formats the XML code for you, such as Xcode, which is available for free from the Apple developer website .
+Make your required changes and save the file.
+Convert your com.google.Chrome.plist file to a configuration profile using your preferred conversion tool, such as mcxToProfile on github .
+For example, to use mcxToProfile to convert your file to a configuration profile, enter mcxToProfile.py --plist com.google.Chrome --identifier com.google.Chrome .
+The output from this command is an installable configuration profile named com.google.Chrome.mobileconfig .
+Next: 3. Install apps
+Was this helpful?
+How can we improve it?
+Yes No
+Submit
+Need more help?
+Try these next steps:
+Post to the help community Get answers from community members
+true
+Chrome Browser quick start (Mac)
+1 of 5
+Set up Chrome browser on Mac
+2 of 5
+1. Download installer
+3 of 5
+2. Set policies
+4 of 5
+3. Install apps
+5 of 5
+4. Deploy and test
+©2026 Google Privacy Policy
+Terms of Service
+Language Deutsch&lrm; español&lrm; español (Latinoamérica)&lrm; français&lrm; Indonesia&lrm; italiano&lrm; Nederlands&lrm; polski&lrm; português (Brasil)&lrm; svenska&lrm; Türkçe&lrm; русский&lrm; &rlm; العربية 中文（简体）&lrm; 中文（繁體）&lrm; 日本語&lrm; 한국어&lrm; English&lrm; Enable Dark Mode
+Send feedback on...
+This help content & information General Help Center experience
+Search
+Clear search
+Close search
+Google apps
+Main menu
+6023977494714107182
+true
+Search Help Center
+false
+true
+true
+true
+true
+true
+410864
+false
+false
+false
+false
+false
