@@ -72,7 +72,7 @@ Steps 3 through 7 build both paths. The two path sections after Step 7 describe 
 
 ### Step 3: Create the ADE enrollment policy
 
-1. In the Microsoft Intune admin center, go to **Devices**, expand **Device onboarding**, and select **Enrollment**. Select the **macOS** tab, and under **Bulk Enrollment Methods**, select **Enrollment program tokens**. Select your token, and then select **Enrollment policies** > **Create policy** > **macOS**. Microsoft states that the older **Profiles** path will eventually be retired, so create the policy under **Enrollment policies**.
+1. In the Microsoft Intune admin center, go to **Devices**, expand **Device onboarding**, and select **Enrollment**. Select the **macOS** tab, and under **Bulk Enrollment Methods**, select **Enrollment program tokens**. Select your token, and then select **Enrollment policies** > **Create policy** > **macOS**. Microsoft states that the earlier **Profiles** path will eventually be retired, so create the policy under **Enrollment policies**.
 
 2. On the **Configuration settings** tab, set these four values:
 
@@ -83,7 +83,7 @@ Steps 3 through 7 build both paths. The two path sections after Step 7 describe 
    | Await final configuration | Yes |
    | Locked enrollment | Yes |
 
-   Intune ended support for Setup Assistant (legacy) authentication with the October 2026 (2610) service release, so modern authentication is the only choice. With **Await final configuration** set to Yes, Setup Assistant pauses just before the home screen so that Intune can check in with the Mac. After the Mac enrolls, you can't change **Locked enrollment** without wiping it, so decide this value now.
+   Intune ended support for Setup Assistant (legacy) authentication with the October 2026 (2610) service release, so modern authentication is the only choice. With **Await final configuration** set to Yes, Setup Assistant pauses before the home screen so that Intune can check in with the Mac. After the Mac enrolls, you can't change **Locked enrollment** without wiping it, so decide this value now.
 
 3. Set the **Account settings** as the [Account Settings](../admin-setup-macos/02-enrollment-profile.md#account-settings-local-admin-and-local-user-accounts) section of the enrollment-profile guide describes.
 
@@ -91,7 +91,7 @@ Steps 3 through 7 build both paths. The two path sections after Step 7 describe 
 
 ### Step 4: Add Company Portal as a line-of-business app
 
-1. Download the Company Portal for macOS PKG from `https://go.microsoft.com/fwlink/?linkid=853070`. Path A2 needs Company Portal 5.2604.0 or later, and path A1 needs 5.2404.0 or later. Microsoft states that an older version makes Platform SSO fail, and that the version you download is the version Intune always installs, so update the package periodically.
+1. Download the Company Portal for macOS PKG from `https://go.microsoft.com/fwlink/?linkid=853070`. Path A2 needs Company Portal 5.2604.0 or later, and path A1 needs 5.2404.0 or later. Microsoft states that an earlier version makes Platform SSO fail, and that the version you download is the version Intune always installs and may need to be updated periodically.
 
 2. In the Microsoft Intune admin center, go to **Apps** > **All Apps** > **Create**, and add Company Portal as a macOS line-of-business (LOB) app with that PKG.
 
@@ -177,9 +177,8 @@ The Secure Enclave method leaves the local account password as-is because FileVa
 
 Assign the enrollment policy from Step 3, the Company Portal app from Step 4, and the Platform SSO policy from Step 5 to the same **Assigned (static)** user group. Microsoft states that this feature requires these three policies, and that if you assign them to different groups, Platform SSO during enrollment fails. Follow the group rules from Prerequisites:
 
-- Use user groups, not device groups, and static groups, not dynamic groups. Microsoft states that for devices with user affinity, assigning Platform SSO settings to device groups or filters isn't supported.
-- You can use assignment filters on the static user groups.
-- If you assign the settings to device groups or use filters on user-affinity devices, Microsoft states that the user might be unable to access resources that Conditional Access protects.
+- Use user groups, not device groups, and static groups, not dynamic groups.
+- Microsoft's page on Platform SSO during enrollment says you can use assignment filters on the static user groups. Microsoft's Platform SSO page says that for devices with user affinity, assigning Platform SSO settings to device groups or filters isn't supported, and that device group assignment or user group assignment with filters on those devices might leave the user unable to access resources that Conditional Access protects. The three policies in this recipe use no assignment filters.
 
 The three-policy rule covers the policies that Microsoft names. Assign the FileVault policy from Step 6 as the [FileVault (Disk Encryption)](../admin-setup-macos/03-configuration-profiles.md#filevault-disk-encryption) section describes.
 
@@ -189,10 +188,10 @@ The three-policy rule covers the policies that Microsoft names. Assign the FileV
 
 1. The user starts Setup Assistant and signs in with their Microsoft Entra credentials. Microsoft states that users enter their credentials at least twice: the first sign-in starts the regular enrollment process, and the second authenticates the identity in Company Portal, which gets the SSO extension.
 2. While Company Portal downloads, Setup Assistant can show an **Unable to sign-in** message. The user selects **Try again** until Company Portal finishes downloading and installing.
-3. Setup Assistant pauses just before the home screen so that Intune can check in with the Mac.
+3. Setup Assistant pauses before the home screen so that Intune can check in with the Mac.
 4. The user arrives at the desktop already signed in to Microsoft Entra resources.
 
-What differs from path A1: **Enable Registration During Setup** is Enabled, Company Portal must be 5.2604.0 or later, and registration happens during setup. If any of the three policies is misconfigured or skipped, Microsoft states that enrollment fails. The Rollback/Recovery section describes the way back.
+What differs from path A1: **Enable Registration During Setup** is Enabled, Company Portal must be 5.2604.0 or later, and registration happens during setup. If any of the three policies is misconfigured or skipped, Microsoft states that enrollment fails. The [Rollback/Recovery](#rollbackrecovery) section describes the way back.
 
 ### Path A1: Register after the desktop appears
 
@@ -227,3 +226,57 @@ The user sees these stages. For the credential at each stage, see [End-User Sign
 **At the lock screen and after a restart.**
 
 - Microsoft states that after a restart, users enter the local account password, and Touch ID can unlock the Mac after that initial unlock. The Secure Enclave method leaves the local account username and password as-is.
+
+## Verification
+
+- [ ] In the Microsoft Intune admin center, the enrollment policy, the Company Portal app, and the Platform SSO policy show as applied to the Mac.
+- [ ] On the Mac, **Settings** > **Privacy & Security** > **Profiles** lists the Platform SSO profile under `com.apple.extensiblesso Profile`.
+- [ ] In **Settings** > **Users & Groups**, select **Edit** next to **Network Account Server**, and check that **Platform SSO** is listed as **Registered**.
+- [ ] In **Users & Groups**, select the **Information** icon next to the user's name and check the method listed. It should be **Secure enclave**.
+- [ ] In Terminal, run `app-sso platform -s`. Microsoft states that you should see in the bottom of the output that SSO tokens are retrieved.
+- [ ] In Terminal, run `fdesetup status` to check FileVault. The [FileVault (Disk Encryption)](../admin-setup-macos/03-configuration-profiles.md#filevault-disk-encryption) section of the configuration-profiles guide describes the command.
+- [ ] In the Intune admin center, the Mac's recovery key is visible: go to the device, select **Monitor** > **Recovery keys**, and then select **Show Recovery Key**. This works only for Macs that are marked Corporate.
+- [ ] The primary user's local account is present on the Mac, for example in **Users & Groups**.
+
+Verification is on the Mac and in the Intune admin center, and it confirms the profile, the registration, the method, FileVault, and the escrowed key. This recipe hasn't been pilot-tested, so it states no command output beyond what Microsoft documents.
+
+## Rollback/Recovery
+
+Undo this recipe in three rungs, from the least destructive to the most. Stop at the first rung that fixes the problem.
+
+**Rung 1: Unassign the Platform SSO policy and sync.** Microsoft's opt-out steps are to remove the targeting for the SSO profile that has Platform SSO enabled, sync the Mac, target a new SSO profile with Platform SSO disabled, and sync again. Microsoft states that updating the existing profile doesn't disable Platform SSO after registration, and that only a complete removal of the SSO profile from the Mac removes the Platform SSO state.
+
+- **What you lose:** The Platform SSO state on the Mac, which is the registration. The user registers again, and Microsoft states that devices whose Secure Enclave keys are lost must be reregistered to use Platform SSO.
+- **What compliance needs:** Microsoft states that for users who complete Platform SSO registration, the legacy workplace join (WPJ) registration is removed from the keychain. After you remove the profile, that legacy registration must be done again for device compliance to work.
+
+**Rung 2: Repair or deregister the registration on the Mac.** Microsoft's troubleshooting page documents these steps for macOS 14 and macOS 13 only. On macOS 14, go to **Settings** > **Users & Groups** > **Network Account Server**, select **Edit**, and then select **Repair**. To deregister completely, open **Company Portal**, go to **Preferences**, and select **Deregister**. That page has no repair or deregister steps for macOS 15 or later, and this recipe doesn't cover macOS 14, so this recipe states no device step for the Macs it builds. If rung 1 doesn't fix the problem, go to rung 3.
+
+- **What you lose:** The same registration. The user registers again, with the same Secure Enclave key and legacy WPJ consequences as rung 1.
+
+**Rung 3: Wipe and re-enroll.** Microsoft states that a wipe restarts the enrollment process and applies the updated enrollment profiles. For a path A2 misconfiguration, Microsoft's order is to unassign the Platform SSO policy that has **Enable Registration During Setup** enabled and sync, update the policy to disable that setting and sync, and then wipe the Mac. The [Recovery: Wipe and Re-Enroll](../admin-setup-macos/07-platform-sso-setup.md#recovery-wipe-and-re-enroll) section of the Platform SSO setup guide covers the full procedure.
+
+- **What you lose:** Everything on the Mac, plus the registration, the Secure Enclave key, and the legacy WPJ registration. You can't change **Locked enrollment** after the Mac enrolls without a wipe.
+
+If a compliant-device Conditional Access policy is in force, a Mac that has lost its registration can be blocked until it registers again, because Microsoft states that device compliance depends on the legacy registration and that Conditional Access can block a device that's marked noncompliant.
+
+## Configuration-Caused Failures
+
+| Misconfiguration | Symptom | Runbook |
+|------------------|---------|---------|
+| Wrong Extension Identifier or Team Identifier | Setup Assistant sign-in doesn't complete. The Platform SSO setup guide describes a persistent **Try again** loop for a mistyped Extension Identifier. | [Extension Identifier typo](../admin-setup-macos/07-platform-sso-setup.md#extension-identifier-typo--looping-setup-assistant-sign-in) |
+| Enrollment policy, Company Portal app, and Platform SSO policy assigned to different groups | Microsoft states that Platform SSO during enrollment fails. | [Step 7](#step-7-assign-the-three-policies-to-one-static-user-group) |
+| Platform SSO policy assigned to a device group, or to user groups with filters, on user-affinity Macs | Microsoft states that the user might be unable to access resources that Conditional Access protects. | [Step 7](#step-7-assign-the-three-policies-to-one-static-user-group) |
+| Company Portal earlier than the floor for your path | Microsoft states that an earlier Company Portal version makes Platform SSO fail. | [Step 4](#step-4-add-company-portal-as-a-line-of-business-app) |
+| TLS inspection on the login and registration endpoints | Registration and device authentication flows that rely on TLS challenges can fail. Microsoft states that exempting the registration URLs is critical for those flows to complete successfully. | [Prerequisites](#prerequisites) |
+| Entra setting **Users may join devices to Microsoft Entra** not set to All | Microsoft states that no error message is shown when the user lacks permission. | [Prerequisites](#prerequisites) |
+| macOS 15.0 to 15.2 on path A1 | Microsoft states that a macOS 15 issue can cause unexpected registration prompts. Apple fixed it in 15.3. | [Step 2](#step-2-choose-the-registration-path) |
+| Require Touch ID chosen for Macs that have no Touch ID | Microsoft states that users can't authenticate to Microsoft Entra ID without Touch ID biometrics. | [Step 5](#step-5-create-the-platform-sso-settings-catalog-policy) |
+
+## See Also
+
+- [macOS Platform SSO Setup](../admin-setup-macos/07-platform-sso-setup.md)—the rationale, the known silent blockers, and the failure trees behind this build
+- [macOS Platform SSO: Auth Method Selection & Deep-Dive](../admin-setup-macos/08-auth-methods-deep-dive.md)—the Secure Enclave key, FileVault, Touch ID, password sync, smart card, and shared Macs
+- [macOS Platform SSO Provisioning Walkthrough: A1 Standard and A2 ADE-during-Setup-Assistant](../macos-lifecycle/01-psso-provisioning-walkthrough.md)—the A1 and A2 path definitions, stage by stage
+- [ABM Configuration for Automated Device Enrollment](../admin-setup-macos/01-abm-configuration.md)—the starting state this recipe assumes
+- [macOS Enrollment Profile Configuration](../admin-setup-macos/02-enrollment-profile.md)—the enrollment policy fields and Account settings
+- [macOS Configuration Profiles](../admin-setup-macos/03-configuration-profiles.md)—the FileVault options and the commands that check them
