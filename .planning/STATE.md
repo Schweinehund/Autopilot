@@ -5,16 +5,16 @@ milestone_name: phase summary (Phases 160-167) — IN PROGRESS
 current_phase: "161.1"
 current_phase_name: macOS Platform SSO Recipes and Zero-Trust Configuration (INSERTED)
 status: executing
-stopped_at: Completed 161.1-01-PLAN.md
-last_updated: "2026-11-18T23:58:46.809Z"
+stopped_at: Completed 161.1-02-PLAN.md
+last_updated: "2026-11-19T00:18:01.137Z"
 last_activity: 2026-11-18
 last_activity_desc: Phase 161.1 execution started
-state_head: f53c09643c294b4a4d43c2063564aac8c96a7975
+state_head: a7193e1c8600982de95039647b1e5ac026203d57
 progress:
   total_phases: 9
   completed_phases: 1
   total_plans: 20
-  completed_plans: 7
+  completed_plans: 8
   percent: 11
 ---
 
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-09-15 after Phase 160)
 ## Current Position
 
 Phase: 161.1 (macOS Platform SSO Recipes and Zero-Trust Configuration (INSERTED)) — EXECUTING
-Plan: 2 of 13
+Plan: 3 of 13
 Status: Ready to execute
 Last activity: 2026-11-18 — Phase 161.1 execution started
 
@@ -75,6 +75,7 @@ Last activity: 2026-11-18 — Phase 161.1 execution started
 | Phase 161 P02 | 15min | 3 tasks | 5 files |
 | Phase 161 P03 | 35min | 3 tasks | 3 files |
 | Phase 161.1 P01 | 58 min | 3 tasks | 5 files |
+| Phase 161.1 P02 | 45 min | 2 tasks | 42 files |
 
 ## Accumulated Context
 
@@ -113,6 +114,8 @@ Last activity: 2026-11-18 — Phase 161.1 execution started
 - [Phase 161]: Phase 161 Plan 03: three fresh-context confirmation rounds (D-52 cap) all found zero PROTECTED-list breaches in RemoveBloat.ps1; the round-3 residual (a Dell hardcoded-path uninstaller trio and one registry write) was folded into the README and recorded as a named open finding on the README surface itself, not only in the evidence file — D-52 requires a suppressed residual never be the outcome at the round cap
 - [Phase 161.1]: 161.1-01: owner confirmed the published-contract triples as proposed (RE-244/245/246, recipe filenames 11-/12-/13-, three D-08 titles) on 2026-11-18
 - [Phase 161.1]: 161.1-01: the D-53 note on Phase 167 SC3 and HARN-04 uses the marker [SCOPE NOTE, D-53], so the SUCCESS-CRITERION AMENDMENT count stays 3 and 3 for 161-04
+- [Phase 161.1]: 161.1-02: A6 RESOLVED against Google's policy source (array of strings, com.google.Chrome plist and profile identifier); pilot Mac keeps one Chrome extension install test
+- [Phase 161.1]: 161.1-02: D-38 candidate list is exactly three entries (TLS host list WRONG, DF-9 device-group remedy, account-creation-actor claim); recipes state only CONFIRMED or REFINED ledger rows
 
 ### Pending Todos
 
@@ -173,8 +176,8 @@ docs/android-lifecycle/01-android-prerequisites.md
 
 ## Session Continuity
 
-Last session: 2026-11-18T23:58:46.350Z
-Stopped at: Completed 161.1-01-PLAN.md
+Last session: 2026-11-19T00:18:00.690Z
+Stopped at: Completed 161.1-02-PLAN.md
 Resume file: None
 Next action: `/gsd-discuss-phase 161`
 

@@ -138,14 +138,14 @@ Plans:
   4. The three recipes are registered in the RE index (Draft unless the owner pilot ran), wired from the six surfaces MAC-04 names, and the `scripts/validation/check-phase-161.1.mjs` leaf passes with both registry canaries equal to the registry.
   5. Every Microsoft Learn and Apple claim in new and corrected text was checked against re-fetched source bytes and by an independent fresh-process fact check; RE-123, RE-124 and RE-205 claims proven wrong are corrected in scoped edits with a Version History row; and no pilot-only behavior is stated as documented fact.
 
-**Plans:** 1/13 plans executed (strictly sequential on master; every plan appends to `161.1-EVIDENCE.md`)
+**Plans:** 2/13 plans executed (strictly sequential on master; every plan appends to `161.1-EVIDENCE.md`)
 
 Plans:
 **Wave 1**
 - [x] 161.1-01-PLAN.md -- pre-edit gate baseline, the owner's checkpoint:decision on the RE ID / filename / title triples (D-34 one-way), and MAC-01..04 plus the 161.1 success criteria and the D-53 Phase 167 scope note, bracketed by check-phase-54 (`requirements: []`)
 
 **Wave 2** *(blocked on Wave 1 completion)*
-- [ ] 161.1-02-PLAN.md -- every cited Learn, Apple and Google page re-fetched as source bytes with ms.date, the `161.1-CLAIMS.md` claim ledger with a committed quote checker, the 25-row re-verification re-run and the A6 Chrome-domain resolution
+- [x] 161.1-02-PLAN.md -- every cited Learn, Apple and Google page re-fetched as source bytes with ms.date, the `161.1-CLAIMS.md` claim ledger with a committed quote checker, the 25-row re-verification re-run and the A6 Chrome-domain resolution
 
 **Wave 3** *(blocked on Wave 2 completion)*
 - [ ] 161.1-03-PLAN.md -- **Tracer**: recipe 11 (Secure Enclave key) header, Summary, Prerequisites and callouts registered RE-244 Draft with the filename-map canary and the standalone `check-phase-161.1.mjs` leaf
