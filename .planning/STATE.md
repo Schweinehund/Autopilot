@@ -5,16 +5,16 @@ milestone_name: phase summary (Phases 160-167) — IN PROGRESS
 current_phase: "161.1"
 current_phase_name: macOS Platform SSO Recipes and Zero-Trust Configuration (INSERTED)
 status: executing
-stopped_at: Completed 161.1-03-PLAN.md
-last_updated: "2026-11-19T00:26:19.328Z"
+stopped_at: Completed 161.1-04-PLAN.md
+last_updated: "2026-11-19T00:42:19.847Z"
 last_activity: 2026-11-18
 last_activity_desc: Phase 161.1 execution started
-state_head: 772a16b4cd982d81f56e5c41230fe9597783679a
+state_head: 0d5eba58b3259511a25367b9fa98a33113ba383d
 progress:
   total_phases: 9
   completed_phases: 1
   total_plans: 20
-  completed_plans: 9
+  completed_plans: 10
   percent: 11
 ---
 
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-09-15 after Phase 160)
 ## Current Position
 
 Phase: 161.1 (macOS Platform SSO Recipes and Zero-Trust Configuration (INSERTED)) — EXECUTING
-Plan: 4 of 13
+Plan: 5 of 13
 Status: Ready to execute
 Last activity: 2026-11-18 — Phase 161.1 execution started
 
@@ -77,6 +77,7 @@ Last activity: 2026-11-18 — Phase 161.1 execution started
 | Phase 161.1 P01 | 58 min | 3 tasks | 5 files |
 | Phase 161.1 P02 | 45 min | 2 tasks | 42 files |
 | Phase 161.1 P03 | 25 min | 2 tasks | 6 files |
+| Phase 161.1 P04 | 15 min | 2 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -118,6 +119,9 @@ Last activity: 2026-11-18 — Phase 161.1 execution started
 - [Phase 161.1]: 161.1-02: A6 RESOLVED against Google's policy source (array of strings, com.google.Chrome plist and profile identifier); pilot Mac keeps one Chrome extension install test
 - [Phase 161.1]: 161.1-02: D-38 candidate list is exactly three entries (TLS host list WRONG, DF-9 device-group remedy, account-creation-actor claim); recipes state only CONFIRMED or REFINED ledger rows
 - [Phase 161.1]: 161.1-03: RE-244 registered as the first Draft registry row; filename-map canary 238, publish-bundle canary stays 237; check-phase-161.1 leaf is standalone (9 checks, no chain, no process launch)
+- [Phase 161.1]: 161.1-04: Step 7 states both Microsoft assignment-filter statements and recommends no filter on the three policies
+- [Phase 161.1]: 161.1-04: rollback rung 2 states only the macOS 13 and 14 device steps Microsoft documents and says the page has none for macOS 15 or later
+- [Phase 161.1]: 161.1-04: Account settings step links the enrollment-profile guide only so recipe 11 names no creator of the first local account (D-49)
 
 ### Pending Todos
 
@@ -178,8 +182,8 @@ docs/android-lifecycle/01-android-prerequisites.md
 
 ## Session Continuity
 
-Last session: 2026-11-19T00:26:18.870Z
-Stopped at: Completed 161.1-03-PLAN.md
+Last session: 2026-11-19T00:42:19.409Z
+Stopped at: Completed 161.1-04-PLAN.md
 Resume file: None
 Next action: `/gsd-discuss-phase 161`
 
