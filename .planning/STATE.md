@@ -5,16 +5,16 @@ milestone_name: phase summary (Phases 160-167) — IN PROGRESS
 current_phase: "161.1"
 current_phase_name: macOS Platform SSO Recipes and Zero-Trust Configuration (INSERTED)
 status: executing
-stopped_at: Completed 161.1-06-PLAN.md
-last_updated: "2026-11-19T01:06:47.054Z"
+stopped_at: Completed 161.1-07-PLAN.md
+last_updated: "2026-11-19T01:16:50.641Z"
 last_activity: 2026-11-18
 last_activity_desc: Phase 161.1 execution started
-state_head: cb6052ba61074357982c3d1b7be2e4094d2848f7
+state_head: 4427805785804a102dbe33c24495eef2a4fd29d7
 progress:
   total_phases: 9
   completed_phases: 1
   total_plans: 20
-  completed_plans: 12
+  completed_plans: 13
   percent: 11
 ---
 
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-09-15 after Phase 160)
 ## Current Position
 
 Phase: 161.1 (macOS Platform SSO Recipes and Zero-Trust Configuration (INSERTED)) — EXECUTING
-Plan: 7 of 13
+Plan: 8 of 13
 Status: Ready to execute
 Last activity: 2026-11-18 — Phase 161.1 execution started
 
@@ -80,6 +80,7 @@ Last activity: 2026-11-18 — Phase 161.1 execution started
 | Phase 161.1 P04 | 15 min | 2 tasks | 4 files |
 | Phase 161.1 P05 | 30 min | 2 tasks | 7 files |
 | Phase 161.1 P06 | 6 min | 2 tasks | 7 files |
+| Phase 161.1 P07 | 13 min | 2 tasks | 6 files |
 
 ## Accumulated Context
 
@@ -128,6 +129,8 @@ Last activity: 2026-11-18 — Phase 161.1 execution started
 - [Phase 161.1]: D-47 note names the two 2019 iMacs as Macs Apple's T2 list does not name, since the absence row C-127 is an inference
 - [Phase 161.1]: 161.1-06: Step 6 states no until-next-sign-in claim about FileVault Defer; no ledger row says when Defer finishes (C-076, C-284 cited)
 - [Phase 161.1]: 161.1-06: DF-9 conflict class in recipe 13 Step 1 is hedged (found no Microsoft page, C-212 NOT FOUND) and deferred to the rollout sign-in log
+- [Phase 161.1]: 161.1-07: policy 1 starts with Include set to the pilot group and widens to All users at stage 3, resolving the plan's Step 7 action against D-43
+- [Phase 161.1]: 161.1-07: the bootstrap exclusion is a group of users, and the recipe says it found no Microsoft page describing a device-group exclusion (C-218 NOT FOUND) instead of asserting a Conditional Access limit
 
 ### Pending Todos
 
@@ -188,8 +191,8 @@ docs/android-lifecycle/01-android-prerequisites.md
 
 ## Session Continuity
 
-Last session: 2026-11-19T01:06:46.563Z
-Stopped at: Completed 161.1-06-PLAN.md
+Last session: 2026-11-19T01:16:50.170Z
+Stopped at: Completed 161.1-07-PLAN.md
 Resume file: None
 Next action: `/gsd-discuss-phase 161`
 

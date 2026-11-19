@@ -138,7 +138,7 @@ Plans:
   4. The three recipes are registered in the RE index (Draft unless the owner pilot ran), wired from the six surfaces MAC-04 names, and the `scripts/validation/check-phase-161.1.mjs` leaf passes with both registry canaries equal to the registry.
   5. Every Microsoft Learn and Apple claim in new and corrected text was checked against re-fetched source bytes and by an independent fresh-process fact check; RE-123, RE-124 and RE-205 claims proven wrong are corrected in scoped edits with a Version History row; and no pilot-only behavior is stated as documented fact.
 
-**Plans:** 6/13 plans executed (strictly sequential on master; every plan appends to `161.1-EVIDENCE.md`)
+**Plans:** 7/13 plans executed (strictly sequential on master; every plan appends to `161.1-EVIDENCE.md`)
 
 Plans:
 **Wave 1**
@@ -160,7 +160,7 @@ Plans:
 - [x] 161.1-06-PLAN.md -- recipe 13 (macOS zero trust, tenant form) first half: pre-flight, break-glass, licensing and the compliance baseline, registered RE-246 Draft
 
 **Wave 7** *(blocked on Wave 6 completion)*
-- [ ] 161.1-07-PLAN.md -- recipe 13 second half: two Conditional Access policies, browsers and the pilot-first rollout with the conditional bootstrap exclusion, cross-links from recipes 11 and 12, and the leaf's CROSSLINK check
+- [x] 161.1-07-PLAN.md -- recipe 13 second half: two Conditional Access policies, browsers and the pilot-first rollout with the conditional bootstrap exclusion, cross-links from recipes 11 and 12, and the leaf's CROSSLINK check
 
 **Wave 8** *(blocked on Wave 7 completion)*
 - [ ] 161.1-08-PLAN.md -- the owner's real-Mac pilot checkpoint with a non-halting decline, redacted allowlisted readings, and flip-then-register for any recipe ruled Approved
