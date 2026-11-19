@@ -5,16 +5,16 @@ milestone_name: phase summary (Phases 160-167) — IN PROGRESS
 current_phase: "161.1"
 current_phase_name: macOS Platform SSO Recipes and Zero-Trust Configuration (INSERTED)
 status: executing
-stopped_at: Completed 161.1-04-PLAN.md
-last_updated: "2026-11-19T00:42:19.847Z"
+stopped_at: Completed 161.1-05-PLAN.md
+last_updated: "2026-11-19T00:53:47.215Z"
 last_activity: 2026-11-18
 last_activity_desc: Phase 161.1 execution started
-state_head: 0d5eba58b3259511a25367b9fa98a33113ba383d
+state_head: 45d5136e79fd36a573d50de258df2d0d2e1b00f6
 progress:
   total_phases: 9
   completed_phases: 1
   total_plans: 20
-  completed_plans: 10
+  completed_plans: 11
   percent: 11
 ---
 
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-09-15 after Phase 160)
 ## Current Position
 
 Phase: 161.1 (macOS Platform SSO Recipes and Zero-Trust Configuration (INSERTED)) — EXECUTING
-Plan: 5 of 13
+Plan: 6 of 13
 Status: Ready to execute
 Last activity: 2026-11-18 — Phase 161.1 execution started
 
@@ -78,6 +78,7 @@ Last activity: 2026-11-18 — Phase 161.1 execution started
 | Phase 161.1 P02 | 45 min | 2 tasks | 42 files |
 | Phase 161.1 P03 | 25 min | 2 tasks | 6 files |
 | Phase 161.1 P04 | 15 min | 2 tasks | 4 files |
+| Phase 161.1 P05 | 30 min | 2 tasks | 7 files |
 
 ## Accumulated Context
 
@@ -122,6 +123,8 @@ Last activity: 2026-11-18 — Phase 161.1 execution started
 - [Phase 161.1]: 161.1-04: Step 7 states both Microsoft assignment-filter statements and recommends no filter on the three policies
 - [Phase 161.1]: 161.1-04: rollback rung 2 states only the macOS 13 and 14 device steps Microsoft documents and says the page has none for macOS 15 or later
 - [Phase 161.1]: 161.1-04: Account settings step links the enrollment-profile guide only so recipe 11 names no creator of the first local account (D-49)
+- [Phase 161.1]: Recipe 12 states no MFA-registration prerequisite; only DF-3 per-user MFA, scoped to the Password method
+- [Phase 161.1]: D-47 note names the two 2019 iMacs as Macs Apple's T2 list does not name, since the absence row C-127 is an inference
 
 ### Pending Todos
 
@@ -182,8 +185,8 @@ docs/android-lifecycle/01-android-prerequisites.md
 
 ## Session Continuity
 
-Last session: 2026-11-19T00:42:19.409Z
-Stopped at: Completed 161.1-04-PLAN.md
+Last session: 2026-11-19T00:53:46.726Z
+Stopped at: Completed 161.1-05-PLAN.md
 Resume file: None
 Next action: `/gsd-discuss-phase 161`
 
