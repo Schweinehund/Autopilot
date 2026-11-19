@@ -264,7 +264,7 @@ Undo this recipe in three rungs, from the least destructive to the most. Stop at
 
 - **What you lose:** Everything on the Mac, plus the registration and the legacy WPJ registration. You can't change **Locked enrollment** after the Mac enrolls without a wipe.
 
-If a compliant-device Conditional Access policy is in force, a Mac that has lost its registration can be blocked until it registers again, because Microsoft states that device compliance depends on the legacy registration and that Conditional Access can block a device that's marked noncompliant.
+If a compliant-device Conditional Access policy is in force, a Mac that has lost its registration can be blocked until it registers again, because Microsoft states that device compliance depends on the legacy registration and that Conditional Access can block a device that's marked noncompliant. [Recipe 13](13-macos-zero-trust-compliant-device-access.md#rollbackrecovery) describes that policy and its own rollback.
 
 ## Configuration-Caused Failures
 
@@ -290,3 +290,4 @@ If a compliant-device Conditional Access policy is in force, a Mac that has lost
 - [ABM Configuration for Automated Device Enrollment](../admin-setup-macos/01-abm-configuration.md)—the starting state this recipe assumes
 - [macOS Enrollment Profile Configuration](../admin-setup-macos/02-enrollment-profile.md)—the enrollment policy fields and Account settings
 - [macOS Configuration Profiles](../admin-setup-macos/03-configuration-profiles.md)—the FileVault options and the commands that check them
+- [macOS Zero-Trust Access: Compliant Device and Phishing-Resistant Sign-In](13-macos-zero-trust-compliant-device-access.md)—the tenant recipe that requires a compliant device for macOS access, which a Mac that loses its registration can fall outside of

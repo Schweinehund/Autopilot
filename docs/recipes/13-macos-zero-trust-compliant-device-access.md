@@ -155,3 +155,178 @@ Each compliance policy includes **Mark device noncompliant** as a built-in defau
 5. Recipes 11 and 12 set FileVault **Defer** to Enabled, which Microsoft states is required for FileVault to apply successfully, and Microsoft describes standard FileVault encryption as user-interactive deployment with prompts and deferral options. A Mac that hasn't finished encrypting can fall outside the encryption setting for a time, and the grace period gives it that time before Intune marks it noncompliant. This recipe hasn't been pilot-tested, so it doesn't state how long encryption takes or what a Mac in its grace period does under a compliant-device policy.
 
 6. When a user reports being blocked, send the support technician to the [macOS Compliance Failure / Access Blocked](../l1-runbooks/14-macos-compliance-access-blocked.md) runbook.
+
+### Step 7: Create policy 1: require a compliant device
+
+Policy 1 requires a compliant Mac for macOS access to all resources. It starts in report-only mode on your pilot group, so you see what it would block before it blocks anyone. Step 10 moves it to its end state, which is **On** for all users.
+
+**macOS**
+
+1. Sign in to the Microsoft Entra admin center as at least a Conditional Access Administrator. Go to **Entra ID** > **Conditional Access** > **Policies**, and select **New policy**. Give the policy a name that follows your naming standard.
+
+2. Set the policy to the values in this table:
+
+   | Setting | Value |
+   |---|---|
+   | Users, Include | Your pilot group while the policy is in report-only mode and while it's **On** for the pilot. Step 10 changes this to **All users** at the last stage. |
+   | Users, Exclude | Your emergency-access accounts. Microsoft recommends excluding them to prevent lockout from a misconfigured policy. |
+   | Users, Exclude (hybrid tenants only) | **Directory roles** > **Directory Synchronization Accounts**, if you use Microsoft Entra Connect or Microsoft Entra Connect Cloud Sync. Microsoft's compliant-device policy steps list them as an exclusion. The page doesn't state the reason, and this recipe doesn't add one. |
+   | Target resources | **All resources** (formerly **All cloud apps**) |
+   | Conditions, Device platforms | **macOS** |
+   | Grant | **Require device to be marked as compliant** |
+   | Enable policy | **Report-only** |
+
+3. Select **Create**.
+
+4. This step creates no exclusion for users who are registering Platform SSO. Step 10 decides whether you need one from the sign-in log, because this recipe found no Microsoft page that says a compliant-device policy blocks Platform SSO registration. Microsoft states that **Require device to be marked as compliant** doesn't block Intune enrollment.
+
+### Step 8: Create policy 2: require phishing-resistant strength for Secure Enclave users
+
+Policy 2 requires the built-in Phishing-resistant MFA authentication strength for users on Secure Enclave Macs. This recipe found no Microsoft page that lets Conditional Access target users by their Platform SSO method, so policy 2 targets the static group of Secure Enclave users from the Prerequisites, and you maintain that group. Add a user when you register the user's Mac with [recipe 11](11-mac-platform-sso-secure-enclave-key.md), and remove the user if the user's Mac moves to [recipe 12](12-mac-platform-sso-password-sync.md).
+
+**macOS**
+
+1. Go to **Entra ID** > **Conditional Access** > **Policies**, and select **New policy**. Give the policy a name that follows your naming standard.
+
+2. Set the policy to the values in this table:
+
+   | Setting | Value |
+   |---|---|
+   | Users, Include | Your static group of Secure Enclave users. |
+   | Users, Exclude | Your emergency-access accounts. Microsoft recommends excluding them to prevent lockout from a misconfigured policy. |
+   | Target resources | **All resources** |
+   | Conditions, Device platforms | **macOS** |
+   | Grant | **Require authentication strength**, with **Phishing-resistant MFA strength** selected |
+   | Enable policy | **Report-only** |
+
+3. Select **Create**.
+
+4. Keep these limits in mind:
+
+   - Microsoft states that you can't use the **Require multifactor authentication** and **Require authentication strength** grant controls together in the same policy, so policy 2 uses the strength control only.
+   - Microsoft states that Conditional Access policies are evaluated only after the initial authentication, so an authentication strength doesn't restrict the initial authentication.
+   - Microsoft lists **Windows Hello for Business or platform credential** among the combinations that the built-in Phishing-resistant MFA strength allows. This recipe found no Microsoft page that names the Secure Enclave method in the sign-in log, and it hasn't been pilot-tested that a Secure Enclave sign-in satisfies the strength, so Verification checks the result.
+   - Users on password sync, which [recipe 12](12-mac-platform-sso-password-sync.md) builds, stay out of policy 2. The [macOS Platform SSO: Auth Method Selection & Deep-Dive](../admin-setup-macos/08-auth-methods-deep-dive.md) guide states that password sync isn't phishing-resistant. Those users get standard multifactor authentication from the Conditional Access MFA policy that recipe 12's Prerequisites require and that Step 1 listed. Microsoft lists **Multifactor authentication strength** among its three built-in strengths.
+
+### Step 9: Make each browser present the device
+
+Microsoft states that on macOS the device is identified using a client certificate, and each browser reaches that certificate in its own way.
+
+| Browser | What it needs |
+|---|---|
+| Safari | Nothing more in this recipe. Microsoft states that Safari is supported for device-based Conditional Access on a managed device. |
+| Edge | A signed-in browser profile. Microsoft states that Microsoft Edge 85 and later requires the user to be signed in to the browser to properly pass device identity, and that users need to sign in to their Edge profile for browser SSO to work on Platform SSO registered Macs. |
+| Chrome | The Microsoft Single Sign On extension. Microsoft states that macOS devices using the Enterprise SSO plug-in require it to support SSO and device-based Conditional Access in Google Chrome. The steps below force-install it. |
+
+**macOS**
+
+1. Safari and Edge need no tenant setting. Tell Edge users to sign in to their Edge profile.
+
+2. To force-install the [Microsoft Single Sign On extension](https://chromewebstore.google.com/detail/microsoft-single-sign-on/ppnbnpeolgkicgegkbkbjmhlideopiji) in Chrome, go to **Devices** > **Manage devices** > **Configuration** > **Create** > **New policy**. For **Platform**, select **macOS**. For **Profile type**, select **Templates** > **Preference file**.
+
+3. For **Preference domain name**, enter `com.google.Chrome`. Microsoft states that this field takes the bundle ID of the app. Google names its macOS policy file `com.google.Chrome.plist` and its configuration profile identifier `com.google.Chrome`. This recipe hasn't pilot-tested the value on a Mac.
+
+4. For **Property list file**, select a file that holds the content below. Microsoft states that the file should only have key value pairs and shouldn't be wrapped in `<dict>`, `<plist>`, or `<xml>` tags, and that the file must target device channel settings, not user channel settings.
+
+   ```xml
+   <key>ExtensionInstallForcelist</key>
+   <array>
+     <string>ppnbnpeolgkicgegkbkbjmhlideopiji;https://clients2.google.com/service/update2/crx</string>
+   </array>
+   ```
+
+   Google's policy source states that each list item is an extension ID and, optionally, an update URL separated by a semicolon. The item above is the string that Microsoft's Windows example uses for the same extension.
+
+5. Assign the profile to a group that holds the Macs from recipes 11 and 12. Microsoft states that Intune doesn't validate the settings in the property list file, so test the profile on one Mac before you assign it widely: open Chrome on the test Mac and check that the extension is installed.
+
+6. Microsoft documents updating to Chrome 135 or later for automatic Enterprise SSO support as the alternative to installing the extension. This recipe hasn't tested that alternative.
+
+Firefox isn't covered here. The callouts table gives Microsoft's pointer for it.
+
+### Step 10: Roll out in stages
+
+Roll policy 1 out in three stages: report-only for the pilot group only, **On** for the same pilot group, and then **On** for all users. Each stage shows you an effect before it reaches more people.
+
+Microsoft states that policies in report-only mode that require a compliant device can prompt users on macOS, iOS, and Android devices to select a device certificate during policy evaluation, even though device compliance isn't enforced, and that these prompts can repeat until the device is compliant. Microsoft's article on [report-only mode](https://learn.microsoft.com/en-us/entra/identity/conditional-access/concept-conditional-access-report-only) advises excluding the Mac, iOS, and Android device platforms from report-only policies that perform device compliance checks. Policy 1 is for macOS only, so this recipe can't follow that advice. It limits the report-only stage to the pilot group, so only those users see the prompts.
+
+> **Ask the admin:** Which rollout stage is your tenant ready for?
+
+| Option | When to choose | Recorded as |
+|---|---|---|
+| Stage 1: report-only, pilot group only | You have just created policy 1 in Step 7. | Policy 1 **Include** is the pilot group, and **Enable policy** is **Report-only**. Pilot users can see a device certificate prompt. |
+| Stage 2: On, pilot group only | The sign-in log review below shows no would-be block that you haven't explained, and you have settled the bootstrap exclusion. | Policy 1 **Include** is still the pilot group, and **Enable policy** is **On**. |
+| Stage 3: On, all users | The pilot group has used policy 1 while it's **On** for as long as your organization requires, with no block that you haven't explained. | Policy 1 **Include** is **All users**, with the same exclusions as Step 7, and **Enable policy** is **On**. |
+
+**macOS**
+
+1. Before stage 1, warn the pilot users. Microsoft states that when a user first signs in through the browser on a Mac, the user is prompted to select the device certificate, and that the user must select it before using the browser. In report-only mode the prompt can repeat until the Mac is compliant. Tell the pilot users to expect it and to select the certificate.
+
+2. Review the report-only results. Sign in to the Microsoft Entra admin center as at least a Conditional Access Administrator, and go to **Entra ID** > **Monitoring & health** > **Sign-in logs**. Select a sign-in event for a pilot user, and open the **Report-only** tab. Microsoft states that report-only results are logged in the **Conditional Access** and **Report-only** tabs of the sign-in log details. A **Report-only: Failure** result for policy 1 means that the Mac failed the compliant-device requirement. Check each failure against Step 4 and Step 5, because a Mac with no compliance policy counts as noncompliant after Step 5.
+
+3. Decide whether Platform SSO registration needs a bootstrap exclusion. The sign-in log is the evidence. Register one new pilot Mac with recipe 11 or recipe 12 while policy 1 is in report-only mode, and find the sign-in events for that user at the time of the first Platform SSO registration. This recipe hasn't been pilot-tested, so it doesn't name the event.
+
+   - **If** the **Report-only** tab shows policy 1 as **Report-only: Failure** for that registration, policy 1 would block it once the policy is **On**. Create the exclusion:
+
+     1. Create a static group of the users who are enrolling Macs. Name it by role, for example your enrolling-users group.
+     2. Open policy 1, go to **Assignments** > **Users or workload identities** > **Exclude** > **Users and groups**, and select that group. The reason for this exclusion is that a user who registers Platform SSO on a Mac that isn't compliant yet fails policy 1.
+     3. Verify the exclusion. Register the next Mac for a user in the group, and check that the registration succeeds. In the sign-in log, check that policy 1 didn't apply to that user. Microsoft's report-only results table lists **Report-only: Not applied** for a user that the policy excludes.
+     4. Remove each user from the group once the user's Mac is compliant. Run What If for that user on **macOS**, and check that policy 1 now appears in the list of policies that apply.
+
+   - **Otherwise,** create no exclusion. Check again if a later registration produces a failure.
+
+   Policy assignments exclude users and groups of users. This recipe found no Microsoft page that describes excluding a group of devices from a policy's user assignment, so the exclusion is a group of users, not a group of Macs.
+
+4. Move to the stage you chose in the decision block. To move policy 1 from stage 1 to stage 2, set **Enable policy** to **On**. Microsoft's steps say to move the **Enable policy** toggle from **Report-only** to **On** after you confirm your settings in report-only mode. To move to stage 3, change **Users or workload identities** > **Include** to **All users**, and confirm that Step 7's exclusions are still in place.
+
+5. Roll out policy 2 in this order, which is this recipe's choice, not a Microsoft recommendation. Review its report-only results the same way as policy 1, and then set **Enable policy** to **On** after policy 1 is **On** for the pilot group.
+
+## Verification
+
+Run these checks after stage 2, and again after stage 3.
+
+- [ ] In the Microsoft Entra admin center, go to **Entra ID** > **Conditional Access** > **Policies** > **What If**. Enter a test user, a resource that your users reach from a Mac, **macOS** as the device platform, and a client app. Check that the report lists both policies for a Secure Enclave user and policy 1 for a password-sync user. At stage 2, use test users from the pilot group.
+- [ ] Run What If for an emergency-access account, and check that neither policy appears in the list of policies that apply.
+- [ ] On a compliant Mac, sign in to a resource in Safari, and check that access succeeds.
+- [ ] On a compliant Mac, sign in to a resource in Edge with a signed-in browser profile, and check that access succeeds.
+- [ ] On a compliant Mac, sign in to a resource in Chrome with the extension installed, and check that access succeeds. Microsoft states that the device check fails if the browser is running in private mode or if cookies are disabled, so test in a normal window.
+- [ ] On a test Mac that fails one setting from Step 4, for example a Mac with the firewall off, wait for the grace period from Step 6, and check that access is blocked. Fix the setting, sync the Mac, and check that access returns. This recipe hasn't been pilot-tested on how long a Mac takes to be marked compliant again.
+- [ ] In **Sign-in logs**, open a sign-in event and check the **Conditional Access** tab for both policies. Check the result for a Secure Enclave user on policy 2. This recipe states no method name for it.
+
+Verification confirms that each policy applies as designed, that each browser passes the device check, that a noncompliant Mac is blocked and recovers, and that the emergency-access accounts are unaffected. This recipe hasn't been pilot-tested, so it states no sign-in log output beyond what Microsoft documents.
+
+## Rollback/Recovery
+
+Undo this recipe from the least destructive step to the most. Stop at the first step that fixes the problem.
+
+**Set the policy back.** Open the policy and set **Enable policy** back to **Report-only**, or to **Off**. Policy 1 and policy 2 are independent, so you can set either one back without touching the other. Setting policy 1 back to report-only mode prompts pilot users for a device certificate again, as Step 10 describes.
+
+**Use the emergency-access account.** Microsoft states that if all administrators are locked out, an emergency-access administrative account can be used to sign in and recover access. Sign in with it, set the policy that locks you out to **Report-only**, and then investigate.
+
+**Don't rely on unassigning the compliance policy.** With **Mark devices with no compliance policy assigned as** set to **Not compliant** in Step 5, Microsoft states that devices without a compliance policy are considered noncompliant. A Mac that you unassign from the Step 4 compliance policy stays noncompliant, and policy 1 keeps blocking it. Set policy 1 back instead. Don't change the Step 5 setting for one Mac, because it applies to every platform in the tenant.
+
+A Mac that loses its Platform SSO registration can fall outside policy 1 until it registers again. Microsoft states that for users who complete Platform SSO registration, the legacy workplace join (WPJ) registration is removed from the keychain, so after you remove the Platform SSO profile that registration must be done again for device compliance to work. The rollback ladders in [recipe 11](11-mac-platform-sso-secure-enclave-key.md#rollbackrecovery) and [recipe 12](12-mac-platform-sso-password-sync.md#rollbackrecovery) state what each rung removes, and each links back to this section.
+
+## Configuration-Caused Failures
+
+| Misconfiguration | Symptom | Runbook |
+|------------------|---------|---------|
+| An emergency-access account isn't excluded from a policy | If every administrator is locked out by a policy, nobody can sign in to fix it. Microsoft recommends excluding the accounts to prevent this. | [Step 2](#step-2-confirm-the-emergency-access-exclusion) |
+| No compliance policy is assigned to a Mac while Step 5 is set to Not compliant | Microsoft states that devices without a compliance policy are considered noncompliant, so policy 1 blocks the Mac. | [Step 4](#step-4-create-the-macos-compliance-policy) |
+| Step 5 changed without checking the other platforms | A Windows, iOS or iPadOS, or Android device with no compliance policy counts as noncompliant, and a Conditional Access policy that requires compliance can block it. | [Step 5](#step-5-set-the-default-for-devices-with-no-compliance-policy) |
+| Policy 1 report-only mode applied to all users | Microsoft states that report-only compliant-device policies can prompt users on macOS to select a device certificate, and that the prompts can repeat until the device is compliant. | [Step 10](#step-10-roll-out-in-stages) |
+| Edge profile not signed in | Microsoft states that Edge requires the user to be signed in to the browser to properly pass device identity. | [Step 9](#step-9-make-each-browser-present-the-device) |
+| Chrome without the Microsoft Single Sign On extension | Microsoft states that Chrome needs the extension to support SSO and device-based Conditional Access on a Mac with the Enterprise SSO plug-in. | [Step 9](#step-9-make-each-browser-present-the-device) |
+| Chrome in private mode or with cookies disabled | Microsoft states that the device check fails. | [Verification](#verification) |
+| A Mac shows as noncompliant, or a user is blocked from a resource on a Mac | The Mac is noncompliant in Intune, or the user can't reach a Microsoft 365 resource while the Mac appears enrolled. | [macOS Compliance Failure / Access Blocked](../l1-runbooks/14-macos-compliance-access-blocked.md) |
+| A technician doesn't know which runbook fits a Mac symptom | The symptom isn't clearly a compliance failure. | [macOS ADE Triage](../decision-trees/06-macos-triage.md) |
+| A Mac that lost its Platform SSO registration is blocked | Policy 1 blocks the Mac until it registers again. | [Rollback/Recovery](#rollbackrecovery) |
+
+## See Also
+
+- [Mac with Passwordless Platform SSO: Secure Enclave Key Provisioning](11-mac-platform-sso-secure-enclave-key.md)—the build for the Macs whose users policy 2 covers
+- [Mac with Password-Sync Platform SSO: Fallback Provisioning](12-mac-platform-sso-password-sync.md)—the build for the Macs whose users stay out of policy 2
+- [macOS Compliance Policies](../admin-setup-macos/05-compliance-policy.md)—the reasoning behind the compliance baseline and what each setting detects
+- [Conditional Access Enrollment Timing: The Compliance Chicken-and-Egg Problem](../reference/ca-enrollment-timing.md)—the Windows reference on how a policy that requires compliance can block enrollment before a device is compliant
+- [macOS Compliance Failure / Access Blocked](../l1-runbooks/14-macos-compliance-access-blocked.md)—the support runbook for a blocked user
+- [macOS ADE Triage](../decision-trees/06-macos-triage.md)—the decision tree for a Mac that fails during or after enrollment
+- [macOS Platform SSO Setup](../admin-setup-macos/07-platform-sso-setup.md)—the rationale, the known silent blockers, and the failure trees behind the device recipes
