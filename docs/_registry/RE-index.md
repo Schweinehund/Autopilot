@@ -252,6 +252,7 @@
 | RE-236 | docs/operations/patch-management/08-windows-app-updates.md | Windows Application Updates | Guide | Approved |
 | RE-237 | docs/recipes/06-walk-up-avd-kiosk-autologon.md | Walk-Up AVD Kiosk: Autologon Multi-App Assigned Access with Windows App Auto-Launch | Guide | Approved |
 | RE-244 | docs/recipes/11-mac-platform-sso-secure-enclave-key.md | Mac with Passwordless Platform SSO: Secure Enclave Key Provisioning | Guide | Draft |
+| RE-245 | docs/recipes/12-mac-platform-sso-password-sync.md | Mac with Password-Sync Platform SSO: Fallback Provisioning | Guide | Draft |
 
 ## Review Notes
 

@@ -63,6 +63,12 @@ const RECIPES = [
     title: 'Mac with Passwordless Platform SSO: Secure Enclave Key Provisioning',
     minDecisionBlocks: 4,
   },
+  {
+    id: 'RE-245',
+    file: 'docs/recipes/12-mac-platform-sso-password-sync.md',
+    title: 'Mac with Password-Sync Platform SSO: Fallback Provisioning',
+    minDecisionBlocks: 3,
+  },
 ];
 
 // Ratified invariant: recipes are not referenced from these three hubs (check-phase-132/137/152).
