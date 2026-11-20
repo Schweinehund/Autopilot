@@ -58,13 +58,17 @@ Go directly to the section that matches the observation:
    - If the device is on a supported but not-yet-updated macOS version: prompt the user to install macOS updates through **Apple menu** > **System Preferences** (or System Settings on macOS 13+) > **Software Update**.
    - If the required version is ahead of what Apple currently offers: the compliance policy minimum version may be misconfigured. Proceed to [Escalation Criteria](#escalation-criteria).
 
-4. **For password compliance:** Compliance policies require the device to have a password set. Ask the user: "Do you have a login password set on your Mac?" If not, guide them to **System Settings** > **Lock Screen** > **Require password** to set one. Allow up to 15 minutes for the compliance state to update after the password is set, then trigger a sync: **Devices** > **macOS** > [device] > **Sync**.
+4. **For password compliance:** This applies only if your tenant's compliance policy has a password rule, and the Compliance view lists that rule as "Not compliant". If it does not, skip this step: setting a password is not the fix. If it does, ask the user: "Do you have a login password set on your Mac?" If not, guide them to **System Settings** > **Lock Screen** > **Require password** to set one. Allow up to 15 minutes for the compliance state to update after the password is set, then trigger a sync: **Devices** > **macOS** > [device] > **Sync**.
 
 5. **For Gatekeeper non-compliance:** Gatekeeper is controlled by a configuration profile (restrict app downloads). If the Gatekeeper compliance check fails, a Gatekeeper enforcement profile may be missing from the device. Check **Devices** > **macOS** > [device] > **Configuration profiles** for a Gatekeeper or endpoint restriction profile.
 
-6. After addressing any fixable compliance issue, trigger a sync: **Devices** > **macOS** > [device] > **Sync**. Wait 10 minutes and refresh the Compliance view. Compliance state updates require the device to check in.
+6. **For FileVault non-compliance:** FileVault is turned on by a configuration or encryption policy, and standard FileVault encryption is user-interactive with prompts and deferral options. Check **Devices** > **macOS** > [device] > **Configuration profiles** for a FileVault policy assigned to the device. Ask the user whether a FileVault prompt is waiting or was deferred, and have them complete it. If no FileVault policy reaches the device, or the user cannot complete the prompt, proceed to [Escalation Criteria](#escalation-criteria): remediation that needs elevated access is an L2 task.
 
-7. > **Say to the user:** "We've made a change to address the compliance issue. The device will check in with our management system in the next few minutes. I'll confirm once the status updates."
+7. **For firewall non-compliance:** The firewall is set by a configuration profile. Check **Devices** > **macOS** > [device] > **Configuration profiles** for a firewall profile assigned to the device. L1 does not change firewall settings on the device. If the profile is missing or the setting stays off after a sync, proceed to [Escalation Criteria](#escalation-criteria): remediation that needs elevated access is an L2 task.
+
+8. After addressing any fixable compliance issue, trigger a sync: **Devices** > **macOS** > [device] > **Sync**. Wait 10 minutes and refresh the Compliance view. Compliance state updates require the device to check in.
+
+9. > **Say to the user:** "We've made a change to address the compliance issue. The device will check in with our management system in the next few minutes. I'll confirm once the status updates."
 
 ---
 
@@ -84,11 +88,13 @@ Go directly to the section that matches the observation:
 
 5. Check whether a Conditional Access grace period applies. Some CA policies include a "Sign-in frequency" or "Use app enforced restrictions" setting that allows access for a limited time before blocking. Ask the user: "When did you first try to access this resource? Has it ever worked from this device?"
 
-6. Navigate to **Entra ID** > **Security** > **Conditional Access** > **Sign-in logs**. Search for the user's sign-in attempts and look for events with "Failure reason: Device is not compliant" or "Device not registered". Note the policy name listed in the failure reason.
+6. Navigate to **Entra ID** > **Monitoring & health** > **Sign-in logs**. Search for the user's sign-in attempts and look for events with "Failure reason: Device is not compliant" or "Device not registered". Note the policy name listed in the failure reason.
 
 7. > **Say to the user:** "Your device shows as compliant in our system, but there may be a brief delay before access is fully restored. Please try signing out of the application and back in. If that doesn't work, I'll escalate this."
 
 8. Ask the user to sign out of the affected Microsoft 365 app and sign in again. If access is still blocked after re-signing in, proceed to [Escalation Criteria](#escalation-criteria).
+
+**If the Mac lost its Platform SSO registration:** in a tenant that uses the macOS zero-trust setup, a Mac that lost its Platform SSO registration can be blocked by policy 1 until it registers again. Do not treat it as a compliance fault. Escalate to L2 with the details below, and see the [Rollback/Recovery](../recipes/13-macos-zero-trust-compliant-device-access.md#rollbackrecovery) section of the macOS zero-trust recipe.
 
 ---
 
@@ -125,5 +131,6 @@ See [macOS L2 Runbooks](../l2-runbooks/00-index.md) for compliance log investiga
 
 | Date | Change | Author |
 |------|--------|--------|
+| 2026-11-19 | Phase 161.1 (D-30): scoped edits only -- password step limited to tenants with a compliance password rule, FileVault and firewall branches added, sign-in log menu path corrected, Platform SSO registration loss routed to the macOS zero-trust recipe; not a full re-review | -- |
 | 2026-07-04 | v1.15 EEE reformat — content not re-reviewed | — |
 | 2026-04-14 | Initial version | -- |

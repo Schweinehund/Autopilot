@@ -70,6 +70,8 @@ All terminal nodes are within 3 edges of the root node (MAC1):
 - [macOS ADE Lifecycle](../macos-lifecycle/00-ade-lifecycle.md) -- 7-stage enrollment lifecycle
 - [Initial Triage Decision Tree](00-initial-triage.md) -- Windows Autopilot (classic) triage
 - [macOS Glossary](../_glossary-macos.md) -- macOS-specific terminology
+- [Mac with Passwordless Platform SSO: Secure Enclave Key Provisioning](../recipes/11-mac-platform-sso-secure-enclave-key.md) -- known-good Platform SSO build with the Secure Enclave key
+- [Mac with Password-Sync Platform SSO: Fallback Provisioning](../recipes/12-mac-platform-sso-password-sync.md) -- known-good Platform SSO build with password sync
 
 ## Version History
 

@@ -160,6 +160,8 @@ Assign to device groups or user groups as appropriate.
 
 > This is a cross-platform issue documented in detail with Windows and macOS resolution patterns.
 
+> For the macOS zero-trust configuration that requires a compliant Mac, see [macOS Zero-Trust Access](../recipes/13-macos-zero-trust-compliant-device-access.md).
+
 ## Verification
 
 - [ ] Compliance policy shows assigned devices in Intune admin center
