@@ -71,7 +71,7 @@ This section was added 2026-11-18 for Phase 161.1, inserted after Phase 161 at t
 - [ ] **MAC-01**: An admin can build an ADE-enrolled Mac registered for Platform SSO with the passwordless Secure Enclave key from `docs/recipes/11-mac-platform-sso-secure-enclave-key.md` (RE-244): path A2 (registration during Setup Assistant, macOS 26 or later) as the main path, an STD-05 branch to path A1 (registration after the desktop appears, macOS 15.3 or later), every Settings Catalog field and value in order, FileVault with recovery-key escrow, a Touch ID policy decision, an end-user section, a Verification section and a least-destructive-first rollback ladder. Approved only if the owner pilot built it, otherwise Draft with a not-pilot-tested statement.
 - [ ] **MAC-02**: An admin can build the same Mac with the password-sync method from `docs/recipes/12-mac-platform-sso-password-sync.md` (RE-245), framed as the fallback for organizations not ready for passwordless, with a decision block near the top that sends readers who qualify for the Secure Enclave key to the MAC-01 recipe, and with the per-user MFA blocker and the password-policy match requirement stated as prerequisites.
 - [ ] **MAC-03**: An admin can apply a macOS zero-trust tenant configuration from `docs/recipes/13-macos-zero-trust-compliant-device-access.md` (RE-246, STD-05 D-08 tenant-configuration form): a compliance baseline with each setting paired to the profile that enforces it, Conditional Access policy 1 (compliant device for macOS on All resources) and policy 2 (phishing-resistant authentication strength for Secure Enclave users), break-glass exclusions confirmed first, and report-only scoped to a pilot group, then the pilot group On, then all users.
-- [ ] **MAC-04**: The three recipes are registered in `docs/_registry/RE-index.md` with both registry canaries matching the registry; are linked from the `docs/index.md` recipe table, the macOS admin-setup overview, RE-123, RE-124, the Conditional Access Cross-Reference in the macOS compliance policy guide (RE-121) and the macOS triage decision tree; and are checked by the standalone structural leaf `scripts/validation/check-phase-161.1.mjs`, which makes no claim about prose truth; its apex wiring is handed to Phase 167.
+- [x] **MAC-04**: The three recipes are registered in `docs/_registry/RE-index.md` with both registry canaries matching the registry; are linked from the `docs/index.md` recipe table, the macOS admin-setup overview, RE-123, RE-124, the Conditional Access Cross-Reference in the macOS compliance policy guide (RE-121) and the macOS triage decision tree; and are checked by the standalone structural leaf `scripts/validation/check-phase-161.1.mjs`, which makes no claim about prose truth; its apex wiring is handed to Phase 167.
 
 ### ClickOnce — STORIS SCiX kiosk investigation (CLK)
 
@@ -157,7 +157,7 @@ Which phases cover which requirements.
 | MAC-01 | Phase 161.1 | Pending |
 | MAC-02 | Phase 161.1 | Pending |
 | MAC-03 | Phase 161.1 | Pending |
-| MAC-04 | Phase 161.1 | Pending |
+| MAC-04 | Phase 161.1 | Complete |
 | CLK-01 | Phase 163 | Pending |
 | CLK-02 | Phase 163 | Pending |
 | HYG-01 | Phase 162 | Pending |
