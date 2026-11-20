@@ -11,7 +11,7 @@
 9: none link-only, none structural
 10: C-051
 11: none structural
-12: C-003, none structural
+12: C-003
 13: C-104, C-105, C-106, C-087
 14: none reasoning
 15: none structural, none link-only
@@ -174,7 +174,7 @@
 172: none not-pilot-tested, C-079
 173: C-079, C-080
 174: none reasoning
-175: none reasoning, C-197
+175: C-197, none reasoning
 176: C-207, C-210
 177: C-079, C-080
 178: C-081, none reasoning
@@ -259,7 +259,7 @@
 257: C-061
 258: C-265
 259: none structural
-260: none structural
+260: none reasoning
 261: C-063
 262: C-064, C-067
 263: C-064, C-067
@@ -268,44 +268,44 @@
 266: none reasoning
 267: none structural
 268: none structural
-269: C-063
+269: C-063, none reasoning
 270: C-066
 271: C-065, C-265
 272: none link-only
 273: C-066, none reasoning
 274: C-019
 275: C-210, C-063, C-064
-276: none link-only
-277: none structural
-278: none reasoning
-279: none link-only
-280: none structural
-281: C-117
-282: none link-only
-283: none structural
-284: C-115, C-270
-285: none link-only
-286: none structural
-287: C-116, C-267
-288: none link-only
-289: none structural
-290: C-015
-291: none link-only
-292: none structural
-293: C-249, C-044
-294: none link-only
-295: none structural
-296: C-248
-297: none link-only
-298: none structural
-299: C-254, C-056
-300: none link-only
-301: none structural
-302: C-246
-303: none link-only
-304: none structural
-305: C-255, C-004
-306: none link-only
+276: C-210, C-063, C-064, none reasoning
+277: none link-only
+278: none structural
+279: none reasoning
+280: none link-only
+281: none structural
+282: C-117
+283: none link-only
+284: none structural
+285: C-115, C-270
+286: none link-only
+287: C-267, none structural
+288: C-116, C-267
+289: none link-only
+290: none structural
+291: C-015
+292: none link-only
+293: none structural
+294: C-249, C-044
+295: none link-only
+296: none structural
+297: C-248
+298: none link-only
+299: none structural
+300: C-254, C-056
+301: none link-only
+302: none structural
+303: C-246
+304: none link-only
+305: none structural
+306: C-255, C-004
 307: none link-only
 308: none link-only
 309: none link-only
@@ -314,3 +314,4 @@
 312: none link-only
 313: none link-only
 314: none link-only
+315: none structural
