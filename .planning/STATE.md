@@ -5,16 +5,16 @@ milestone_name: phase summary (Phases 160-167) — IN PROGRESS
 current_phase: "161.1"
 current_phase_name: macOS Platform SSO Recipes and Zero-Trust Configuration (INSERTED)
 status: executing
-stopped_at: Completed 161.1-09-PLAN.md
-last_updated: "2026-11-20T05:01:02.051Z"
+stopped_at: Completed 161.1-10-PLAN.md
+last_updated: "2026-11-20T05:11:13.148Z"
 last_activity: 2026-11-18
 last_activity_desc: Phase 161.1 execution started
-state_head: 7b1eae3c5e2dab015e9a84743572991a249bdf7e
+state_head: 1d5e3faf70cad38ef28aa62d8ba6c3fdd17d99e7
 progress:
   total_phases: 9
   completed_phases: 1
   total_plans: 20
-  completed_plans: 15
+  completed_plans: 16
   percent: 11
 ---
 
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-09-15 after Phase 160)
 ## Current Position
 
 Phase: 161.1 (macOS Platform SSO Recipes and Zero-Trust Configuration (INSERTED)) — EXECUTING
-Plan: 10 of 13
+Plan: 11 of 13
 Status: Ready to execute
 Last activity: 2026-11-18 — Phase 161.1 execution started
 
@@ -83,6 +83,7 @@ Last activity: 2026-11-18 — Phase 161.1 execution started
 | Phase 161.1 P07 | 13 min | 2 tasks | 6 files |
 | Phase 161.1 P08 | 20 min | 2 tasks | 5 files |
 | Phase 161.1 P09 | 14 min | 3 tasks | 9 files |
+| Phase 161.1 P10 | 8 min | 2 tasks | 2 files |
 
 ## Accumulated Context
 
@@ -134,6 +135,8 @@ Last activity: 2026-11-18 — Phase 161.1 execution started
 - [Phase 161.1]: 161.1-07: policy 1 starts with Include set to the pilot group and widens to All users at stage 3, resolving the plan's Step 7 action against D-43
 - [Phase 161.1]: 161.1-07: the bootstrap exclusion is a group of users, and the recipe says it found no Microsoft page describing a device-group exclusion (C-218 NOT FOUND) instead of asserting a Conditional Access limit
 - [Phase 161.1]: 161.1-08: pilot run 2026-11-19 on recipe 11 only; RE-244 promoted to Approved (canary 238); recipes 12 and 13 stay Draft, recipe 13 not exercised (policy 1 never created)
+- [Phase 161.1]: 161.1-10: DF-9 premise hedged to not confirmed in Microsoft documentation (pilot item 6 not found, no PILOT tag); remedy is a static user group of enrolling users, conditional on the sign-in log showing the block (D-44)
+- [Phase 161.1]: 161.1-10: RE-124 and RE-205 left byte-unchanged; no WRONG ledger row names either and D-49 reaches RE-123 only
 
 ### Pending Todos
 
@@ -195,8 +198,8 @@ docs/android-lifecycle/01-android-prerequisites.md
 
 ## Session Continuity
 
-Last session: 2026-11-20T05:01:01.570Z
-Stopped at: Completed 161.1-09-PLAN.md
+Last session: 2026-11-20T05:11:12.660Z
+Stopped at: Completed 161.1-10-PLAN.md
 Resume file: None
 Next action: `/gsd-discuss-phase 161`
 
