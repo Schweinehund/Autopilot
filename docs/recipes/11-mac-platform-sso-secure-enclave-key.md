@@ -20,6 +20,8 @@ Following this recipe yields an Automated Device Enrollment (ADE) Mac whose prim
 
 > This recipe was pilot-tested once, on path A2, on an Apple silicon Mac running macOS 26.5. The **[PILOT]** lines in Verification mark what that pilot read. The rest hasn't been pilot-tested.
 
+> Fact-check note: seven sentences were reworded after the last independent check and have not been judged again.
+
 For the reasoning behind this build, see [macOS Platform SSO Setup](../admin-setup-macos/07-platform-sso-setup.md) and [macOS Platform SSO: Auth Method Selection & Deep-Dive](../admin-setup-macos/08-auth-methods-deep-dive.md).
 
 ## Prerequisites
@@ -27,13 +29,13 @@ For the reasoning behind this build, see [macOS Platform SSO Setup](../admin-set
 - **This recipe is NOT:** the password-sync build, which [recipe 12](12-mac-platform-sso-password-sync.md) covers and the [Password Sync Method](../admin-setup-macos/08-auth-methods-deep-dive.md#password-sync-method) section explains. It also isn't a smart card build ([Smart Card Method](../admin-setup-macos/08-auth-methods-deep-dive.md#smart-card-method)) or a build for shared Macs ([New User At Login Window](../admin-setup-macos/08-auth-methods-deep-dive.md#new-user-at-login-window-nual)).
 - **Apple Business (formerly Apple Business Manager, a rename that rests on this repository's [Apple Business glossary](../_glossary-apple-business.md), not on a Microsoft page), with an ADE token synced to Intune and the Macs assigned to the Intune MDM server.** The [ABM Configuration for Automated Device Enrollment](../admin-setup-macos/01-abm-configuration.md) guide describes this starting state, and this recipe starts from it.
 - **Apple silicon Macs.** This recipe targets Apple silicon. At the macOS 26 floor, Apple's [macOS Tahoe 26 compatibility list](https://support.apple.com/en-us/122867) (published September 14, 2026) names four Intel Macs: MacBook Pro (16-inch, 2019), MacBook Pro (13-inch, 2020, Four Thunderbolt 3 ports), iMac (Retina 5K, 27-inch, 2020), and Mac Pro (2019). All four appear on Apple's [T2 Mac list](https://support.apple.com/en-us/103265), and Apple states that every Mac with Apple silicon and every Intel Mac with the T2 chip has a [Secure Enclave](https://support.apple.com/guide/security/the-secure-enclave-sec59b0b31ff/web).
-- **The OS floor for your path.** Registration during Setup Assistant needs macOS 26 or later and Company Portal 5.2604.0 or later. Registration after enrollment needs macOS 15.3 or later, because Microsoft reports that Apple confirmed a fix for the macOS 15 re-registration issue in 15.3, and it needs Company Portal 5.2404.0 or later. Apple lists the UPN-prefix local account name from macOS 15.4. Microsoft supports Platform SSO on macOS 13 and later, but this recipe doesn't cover macOS 13 or 14.
+- **The OS floor for your path.** Registration during Setup Assistant needs macOS 26 or later and Company Portal 5.2604.0 or later. This recipe sets macOS 15.3 as the floor for registration after enrollment, because Microsoft reports that Apple confirmed a fix for the macOS 15 re-registration issue in 15.3, and that path needs Company Portal 5.2404.0 or later. Apple lists the UPN-prefix local account name from macOS 15.4. Microsoft supports Platform SSO on macOS 13 and later, but this recipe doesn't cover macOS 13 or 14.
 - **An Intune role with the permissions the Platform SSO policy needs.** Microsoft names the built-in Policy and Profile Manager role as one that has them.
 - **The Microsoft Entra setting Users may join devices to Microsoft Entra set to All.**
 - **A static user group that holds the users.** Microsoft states that Platform SSO during enrollment works with user groups, not device groups, and with assigned (static) groups, not dynamic groups. You can use assignment filters on the static user groups.
 - **Intune licensing.** Microsoft states that Platform SSO is included with all Microsoft Intune licensing plans.
 - **Multifactor authentication registration.** Each user must be registered for some form of Microsoft Entra multifactor authentication (MFA) on their mobile device to complete device registration.
-- **TLS inspection exemptions.** Microsoft states that these hosts must be exempt from TLS interception or inspection so that token acquisition and refresh succeed: `app-site-association.cdn-apple.com`, `app-site-association.networking.apple`, `login.microsoftonline.com`, `login.microsoft.com`, `sts.windows.net`, and `config.edge.skype.com`. Microsoft calls Apple's app-site-association domains critical for the SSO extension, and it lists sovereign cloud hosts that you need only if you rely on those clouds. The registration flow has its own URL list, and Microsoft notes a recent update to the TLS endpoint it uses, so verify your allow list against Microsoft's [troubleshooting page for macOS Platform SSO](https://learn.microsoft.com/en-us/entra/identity/devices/troubleshoot-macos-platform-single-sign-on-extension).
+- **TLS inspection exemptions.** Microsoft states that these hosts must be exempt from TLS interception or inspection so that token acquisition and refresh succeed: `app-site-association.cdn-apple.com`, `app-site-association.networking.apple`, `login.microsoftonline.com`, `login.microsoft.com`, `sts.windows.net`, and `config.edge.skype.com`. Microsoft calls Apple's app-site-association domains critical for the SSO extension, and it lists sovereign cloud hosts that you need only if you rely on those clouds. Microsoft notes a recent update to the TLS endpoint used in registration flows, so verify your allow list against Microsoft's [troubleshooting page for macOS Platform SSO](https://learn.microsoft.com/en-us/entra/identity/devices/troubleshoot-macos-platform-single-sign-on-extension).
 
 ## Unsupported and Anti-Feature Callouts
 
@@ -87,7 +89,7 @@ Steps 3 through 7 build both paths. The two path sections after Step 7 describe 
 
 3. Set the **Account settings** as the [Account Settings](../admin-setup-macos/02-enrollment-profile.md#account-settings-local-admin-and-local-user-accounts) section of the enrollment-profile guide describes.
 
-4. If you require Touch ID in Step 5, leave the **Touch ID and Face ID** Setup Assistant pane shown. Microsoft doesn't document this pane's effect on Platform SSO, so this is reasoning, not a Microsoft statement. Learn describes that pane as the one that gives users the option to set up fingerprint or facial identification. Microsoft states that users need to configure Touch ID to proceed with registration under the Touch ID policy, but it doesn't document whether this pane's visibility matters, and this recipe hasn't tested it.
+4. If you require Touch ID in Step 5, leave the **Touch ID and Face ID** Setup Assistant pane shown, which is this recipe's reasoning rather than a Microsoft statement, because Microsoft doesn't document that pane's effect on Platform SSO. Learn describes that pane as the one that gives users the option to set up fingerprint or facial identification. Microsoft states that users need to configure Touch ID to proceed with registration under the Touch ID policy, but it doesn't document whether this pane's visibility matters, and this recipe hasn't tested it.
 
 ### Step 4: Add Company Portal as a line-of-business app
 
@@ -215,7 +217,7 @@ The user sees these stages. For the credential at each stage, see [End-User Sign
 **During Setup Assistant (path A2).**
 
 - The user signs in with Microsoft Entra credentials at least twice. Each user must be registered for some form of Microsoft Entra multifactor authentication on their mobile device to complete device registration.
-- While Company Portal downloads, an **Unable to sign-in** message can appear. Selecting **Try again** retries until the download and installation finish.
+- While Company Portal downloads, an **Unable to sign-in** message can appear. The user selects **Try again** until the download and installation finish.
 - If you left the **Touch ID and Face ID** pane shown, it offers to set up fingerprint or facial identification. If you require Touch ID, the user needs to configure Touch ID to proceed with registration.
 - At the desktop, the user is already signed in to Microsoft Entra resources.
 
@@ -246,18 +248,18 @@ Undo this recipe in three rungs, from the least destructive to the most. Stop at
 
 **Rung 1: Unassign the Platform SSO policy and sync.** Microsoft's opt-out steps are to remove the targeting for the SSO profile that has Platform SSO enabled, sync the Mac, target a new SSO profile with Platform SSO disabled, and sync again. Microsoft states that updating the existing profile doesn't disable Platform SSO after registration, and that only a complete removal of the SSO profile from the Mac removes the Platform SSO state.
 
-- **What you lose:** The Platform SSO state on the Mac, which is the registration. The user registers again, and Microsoft states that devices whose Secure Enclave keys are lost must be reregistered to use Platform SSO.
+- **What you lose:** The Platform SSO state on the Mac, which is the registration. The user registers again (reasoning, not pilot-tested). Separately, Microsoft states that devices whose Secure Enclave keys are lost must be reregistered to use Platform SSO.
 - **What compliance needs:** Microsoft states that for users who complete Platform SSO registration, the legacy workplace join (WPJ) registration is removed from the keychain. After you remove the profile, that legacy registration should be done again for device compliance to work.
 
 **Rung 2: Repair or deregister the registration on the Mac.** Microsoft's troubleshooting page documents these steps in tabs for macOS 14 and macOS 13. On macOS 14, go to **Settings** > **Users & Groups** > **Network Account Server**, select **Edit**, and then select **Repair**. On macOS 14, you can also deregister the device completely: open **Company Portal**, go to **Preferences**, and select **Deregister**. Stated as reasoning, not as a Microsoft statement: that page's repair and deregister steps are tabbed for macOS 14 and macOS 13, this recipe doesn't cover macOS 14, and the Macs it builds run macOS 15 or later, so this recipe states no device step for them. If rung 1 doesn't fix the problem, go to rung 3.
 
-- **What you lose:** The same registration. The user registers again, with the same Secure Enclave key and legacy WPJ consequences as rung 1.
+- **What you lose:** The same registration. The user registers again (reasoning, not pilot-tested), with the same legacy WPJ consequence as rung 1.
 
 **Rung 3: Wipe and re-enroll.** Microsoft states that a wipe restarts the enrollment process and applies the updated enrollment profiles. For a path A2 misconfiguration, Microsoft's order is to unassign the Platform SSO policy that has **Enable Registration During Setup** enabled and sync, update the policy to disable that setting and sync, and then wipe the Mac. The [Recovery: Wipe and Re-Enroll](../admin-setup-macos/07-platform-sso-setup.md#recovery-wipe-and-re-enroll) section of the Platform SSO setup guide covers the full procedure.
 
 - **What you lose:** Stated as reasoning, not as a Microsoft statement or a pilot observation: a wipe removes everything on the Mac, so the registration, the Secure Enclave key, and the legacy WPJ registration go with it. You can't change **Locked enrollment** after the Mac enrolls without a wipe.
 
-If a compliant-device Conditional Access policy is in force, a Mac whose legacy workplace join (WPJ) registration has been removed can be blocked until that registration is done again. This is reasoning, not a Microsoft statement: Microsoft states that the legacy registration should be done again for device compliance to work and that Conditional Access can block a device that's marked noncompliant. [Recipe 13](13-macos-zero-trust-compliant-device-access.md#rollbackrecovery) describes that policy and its own rollback.
+If a compliant-device Conditional Access policy is in force, a Mac whose legacy workplace join (WPJ) registration has been removed can, as this recipe's reasoning rather than a Microsoft statement, be blocked until that registration is done again, because Microsoft states that the legacy registration should be done again for device compliance to work and that Conditional Access can block a device that's marked noncompliant. [Recipe 13](13-macos-zero-trust-compliant-device-access.md#rollbackrecovery) describes that policy and its own rollback.
 
 ## Configuration-Caused Failures
 

@@ -20,11 +20,13 @@ Following this recipe yields a Microsoft Entra tenant in which macOS access to a
 
 > This recipe hasn't been pilot-tested in a tenant.
 
+> Fact-check note: five sentences were reworded after the last independent check and have not been judged again.
+
 For the reasoning behind compliance and Conditional Access on Macs, see [macOS Compliance Policies](../admin-setup-macos/05-compliance-policy.md) and [Conditional Access Enrollment Timing](../reference/ca-enrollment-timing.md).
 
 ## Prerequisites
 
-- **This recipe is NOT:** a device build, because [recipe 11](11-mac-platform-sso-secure-enclave-key.md) and [recipe 12](12-mac-platform-sso-password-sync.md) build the Macs. It also isn't a plan for iOS, Windows, or Android, and it builds no access policy for personal or unmanaged Macs, which it blocks by design.
+- **This recipe is NOT:** a device build, because [recipe 11](11-mac-platform-sso-secure-enclave-key.md) and [recipe 12](12-mac-platform-sso-password-sync.md) build the Macs. It also isn't a plan for iOS, Windows, or Android, and it builds no access policy for personal or unmanaged Macs, which it blocks by design (this is reasoning, not a Microsoft statement).
 - **Macs built with recipe 11 or recipe 12.** These are Automated Device Enrollment (ADE) Macs whose primary user is registered for Platform SSO. This recipe's policies evaluate those Macs.
 - **Microsoft Entra ID P1, or a plan that includes it.** Microsoft states that Conditional Access needs a Microsoft Entra ID P1 license, and that Microsoft 365 Business Premium licenses also cover Conditional Access features. Step 3 covers the P2 option.
 - **The Conditional Access Administrator role, at least, and an Intune role that manages compliance policies.** Microsoft's compliant-device policy steps sign in as at least a Conditional Access Administrator. The [macOS Compliance Policies](../admin-setup-macos/05-compliance-policy.md) guide names the Intune Administrator role for compliance policies.
@@ -118,7 +120,7 @@ A compliance policy defines what a compliant Mac is. Microsoft warns that withou
    | Option | When to choose | Recorded as |
    |---|---|---|
    | 26 | Every Mac in your fleet registers during Setup Assistant on macOS 26 or later (path A2 in recipes 11 and 12). | `Minimum OS version` = `26`. Microsoft states that a device that doesn't meet the minimum OS version requirement is noncompliant. |
-   | 15.3 | Your fleet includes Macs that use the registration-after-enrollment branch on macOS 15.3 or later (path A1). | `Minimum OS version` = `15.3`. Macs on macOS 15.3 or later meet this setting. |
+   | 15.3 | Your fleet includes Macs that use the registration-after-enrollment branch on macOS 15.3 or later (path A1). | `Minimum OS version` = `15.3`. Stated as reasoning, not as a Microsoft statement: Macs on macOS 15.3 or later meet this setting. |
 
 4. Leave every password setting out of this policy. Microsoft warns that requiring a password in a compliance policy automatically expires the existing password for all accounts on the device, including those created by LAPS and Platform SSO. The [Local Password Policy (Passcode)](../admin-setup-macos/03-configuration-profiles.md#local-password-policy-passcode) section of the configuration-profiles guide explains why the corpus leaves password expiration not configured.
 
@@ -148,7 +150,7 @@ Each compliance policy includes **Mark device noncompliant** as a built-in defau
 
 2. Open the policy from Step 4. Go to **Devices** > **Compliance**, select the policy, select **Properties**, and then select **Actions for noncompliance** > **Edit**.
 
-3. Add the **Send email to end users** action and choose your template. Set its **Schedule (days after noncompliance)** to `0` so the action runs on the day Intune marks the Mac noncompliant; Microsoft expects compliance notification emails within 6 hours after a device is marked as noncompliant. Microsoft states that Intune uses the email address in the user's profile, not the user principal name (UPN), and that Intune doesn't send the notification if no email address is on file. Microsoft states that compliance notification emails are expected within 6 hours after a device is marked noncompliant. This recipe hasn't been pilot-tested, so it doesn't state when the email arrives relative to the grace period.
+3. Add the **Send email to end users** action and choose your template. Set its **Schedule (days after noncompliance)** to `0`. Microsoft expects compliance notification emails within 6 hours after a device is marked as noncompliant. Microsoft states that Intune uses the email address in the user's profile, not the user principal name (UPN), and that Intune doesn't send the notification if no email address is on file. Microsoft states that compliance notification emails are expected within 6 hours after a device is marked noncompliant. This recipe hasn't been pilot-tested, so it doesn't state when the email arrives relative to the grace period.
 
 4. Change the **Mark device noncompliant** action's **Schedule (days after noncompliance)** to `1`. Microsoft states that the field accepts whole numbers and decimal values in 0.25 increments, and that changing the default schedule gives a user a grace period to remediate issues or become compliant without being marked noncompliant. The one-day value is this recipe's choice, not a Microsoft recommendation.
 
@@ -261,7 +263,7 @@ Microsoft states that policies in report-only mode that require a compliant devi
 
 1. Before stage 1, warn the pilot users. Microsoft states that when a user first signs in through the browser on a Mac, the user is prompted to select the device certificate, and that the user must select it before using the browser. In report-only mode the prompt can repeat until the Mac is compliant. Tell the pilot users to expect it and to select the certificate.
 
-2. Review the report-only results. Sign in to the Microsoft Entra admin center as at least a Conditional Access Administrator, and go to **Entra ID** > **Monitoring & health** > **Sign-in logs**. Select a sign-in event for a pilot user, and open the **Report-only** tab. Microsoft states that report-only results are logged in the **Conditional Access** and **Report-only** tabs of the sign-in log details. A **Report-only: Failure** result for policy 1 means that the Mac failed the compliant-device requirement. Check each failure against Step 4 and Step 5, because a Mac with no compliance policy counts as noncompliant after Step 5.
+2. Review the report-only results. Sign in to the Microsoft Entra admin center as at least a Conditional Access Administrator, and go to **Entra ID** > **Monitoring & health** > **Sign-in logs**. Select a sign-in event for a pilot user, and open the **Report-only** tab. Microsoft states that report-only results are logged in the **Conditional Access** and **Report-only** tabs of the sign-in log details. A **Report-only: Failure** result means that not all the required grant controls or session controls of policy 1 were satisfied; for the registering Mac, the compliant-device requirement is one possible cause (reasoning, not a Microsoft statement). Check each failure against Step 4 and Step 5, because a Mac with no compliance policy counts as noncompliant after Step 5.
 
 3. Decide whether Platform SSO registration needs a bootstrap exclusion. The sign-in log is the evidence. Register one new pilot Mac with recipe 11 or recipe 12 while policy 1 is in report-only mode, and find the sign-in events for that user at the time of the first Platform SSO registration. This recipe hasn't been pilot-tested, so it doesn't name the event.
 
@@ -319,7 +321,7 @@ Stated as reasoning, not as a Microsoft statement: a Mac that loses its Platform
 | Chrome in private mode or with cookies disabled | Microsoft states that the device check fails. | [Verification](#verification) |
 | A Mac shows as noncompliant, or a user is blocked from a resource on a Mac | The Mac is noncompliant in Intune, or the user can't reach a Microsoft 365 resource while the Mac appears enrolled. | [macOS Compliance Failure / Access Blocked](../l1-runbooks/14-macos-compliance-access-blocked.md) |
 | A technician doesn't know which runbook fits a Mac symptom | The symptom isn't clearly a compliance failure. | [macOS ADE Triage](../decision-trees/06-macos-triage.md) |
-| A Mac that lost its Platform SSO registration is blocked | Policy 1 can block the Mac while it is noncompliant; that is reasoning, not a Microsoft statement. | [Rollback/Recovery](#rollbackrecovery) |
+| A Mac that lost its Platform SSO registration is blocked | Policy 1 can block the Mac while it is noncompliant. | [Rollback/Recovery](#rollbackrecovery) |
 
 ## See Also
 

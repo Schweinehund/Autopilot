@@ -105,7 +105,7 @@ The user's local password is a low-frequency fallback (cold-boot FileVault unloc
 - **Company Portal:** Minimum version 5.2404.0 installed on target devices for the standard post-enrollment path (see Step 2).
 - **macOS version:** macOS 13 minimum (macOS 14 recommended for full Platform SSO feature set). Smart Card authentication method requires macOS 14+. For Sequoia fleets: macOS 15.0–15.2 had a re-registration loop bug—fixed in macOS 15.3; upgrade to 15.3+ before deploying.
 
-> **On the standard post-enrollment path, the ADE enrollment profile's Account Settings configure the local user account, not this policy.**
+> **The ADE enrollment profile's Account Settings can configure the local account when "Create a local user account" is Yes; this policy has no such setting (reasoning, not a Microsoft statement).**
 
 > Platform SSO binds the user's Entra identity to an *existing* local account after the desktop loads—it does **not** create the user's login account.
 
@@ -499,6 +499,6 @@ There is no repair path that avoids a device wipe for this specific misconfigura
 
 | Date | Change | Author |
 |------|--------|--------|
-| 2026-11-19 | Phase 161.1-12 (D-36): applied the independent fact-check rewrites to the D-38 corrections (Learn and Apple wording of the first-account actor, reasoning hedges on the DF-9 remedy and the short-name scope note, registration-flow TLS wording). Not a full re-review | — |
+| 2026-11-19 | Phase 161.1-12 (D-36): applied the independent fact-check rewrites to the D-38 corrections (Learn and Apple wording of the first-account actor, reasoning hedges on the DF-9 remedy and the short-name scope note, registration-flow TLS wording). Not a full re-review; the line-108 rewrite after the third fact-check round has not been judged again | — |
 | 2026-11-19 | Phase 161.1 (D-38): corrected the DF-9 remedy to a static user group of enrolling users and hedged its premise as not confirmed in Microsoft documentation (D-44); hedged the first-account-creation actor to Learn's and Apple's wording (D-49); added the missing hosts to both DF-10 TLS inspection lists. Not a full re-review | — |
 | 2026-07-06 | v1.15 EEE reformat — content not re-reviewed | — |

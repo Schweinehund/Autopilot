@@ -22,6 +22,8 @@ This recipe is the fallback for organizations that aren't ready for passwordless
 
 > This recipe hasn't been pilot-tested on a device.
 
+> Fact-check note: two sentences were reworded and one source extract was widened after the last independent check; none has been judged again.
+
 For the reasoning behind this build, see [macOS Platform SSO Setup](../admin-setup-macos/07-platform-sso-setup.md) and [macOS Platform SSO: Auth Method Selection & Deep-Dive](../admin-setup-macos/08-auth-methods-deep-dive.md).
 
 ## Prerequisites
@@ -30,7 +32,7 @@ For the reasoning behind this build, see [macOS Platform SSO Setup](../admin-set
 - **An organization that isn't ready for passwordless sign-in.** Microsoft recommends the Secure Enclave method as the authentication method for Platform SSO. Step 1 asks whether your Macs and users can use it.
 - **Apple Business (formerly Apple Business Manager, a rename that rests on this repository's [Apple Business glossary](../_glossary-apple-business.md), not on a Microsoft page), with an ADE token synced to Intune and the Macs assigned to the Intune MDM server.** The [ABM Configuration for Automated Device Enrollment](../admin-setup-macos/01-abm-configuration.md) guide describes this starting state, and this recipe starts from it.
 - **Hardware at the macOS 26 floor.** The Intel Macs on Apple's [macOS Tahoe 26 compatibility list](https://support.apple.com/en-us/122867) (published September 14, 2026) all appear on Apple's [T2 Mac list](https://support.apple.com/en-us/103265), and Apple states that every Mac with Apple silicon and every Intel Mac with the T2 chip has a [Secure Enclave](https://support.apple.com/guide/security/the-secure-enclave-sec59b0b31ff/web). Stated as reasoning, not as a Microsoft statement: hardware alone therefore doesn't send a Mac that runs macOS 26 to this recipe. The [Path A1](#path-a1-register-after-the-desktop-appears) section covers the one hardware case at the macOS 15.3 floor.
-- **The OS floor for your path.** Registration during Setup Assistant needs macOS 26 or later and Company Portal 5.2604.0 or later. Registration after enrollment needs macOS 15.3 or later, because Microsoft reports that Apple confirmed a fix for the macOS 15 re-registration issue in 15.3, and it needs Company Portal 5.2404.0 or later. Apple lists the UPN-prefix local account name from macOS 15.4. Microsoft supports Platform SSO on macOS 13 and later, but this recipe doesn't cover macOS 13 or 14.
+- **The OS floor for your path.** Registration during Setup Assistant needs macOS 26 or later and Company Portal 5.2604.0 or later. This recipe sets macOS 15.3 as the floor for registration after enrollment, because Microsoft reports that Apple confirmed a fix for the macOS 15 re-registration issue in 15.3, and that path needs Company Portal 5.2404.0 or later. Apple lists the UPN-prefix local account name from macOS 15.4. Microsoft supports Platform SSO on macOS 13 and later, but this recipe doesn't cover macOS 13 or 14.
 - **An Intune role with the permissions the Platform SSO policy needs.** Microsoft names the built-in Policy and Profile Manager role as one that has them.
 - **The Microsoft Entra setting Users may join devices to Microsoft Entra set to All.**
 - **A static user group that holds the users.** Microsoft states that Platform SSO during enrollment works with user groups, not device groups, and with assigned (static) groups, not dynamic groups. You can use assignment filters on the static user groups.
@@ -212,7 +214,7 @@ The user sees these stages. For the method itself, see [Password Sync Method](..
 **During Setup Assistant (path A2).**
 
 - The user signs in with Microsoft Entra credentials at least twice.
-- While Company Portal downloads, an **Unable to sign-in** message can appear. Selecting **Try again** retries until the download and installation finish.
+- While Company Portal downloads, an **Unable to sign-in** message can appear. The user selects **Try again** until the download and installation finish.
 - Microsoft describes **Enable Create First User During Setup** as the setting that enables the password synchronization experience during Setup Assistant. This recipe doesn't describe that experience beyond Microsoft's wording, because it hasn't been pilot-tested.
 - At the desktop, the user is already signed in to Microsoft Entra resources.
 
