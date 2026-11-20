@@ -27,7 +27,7 @@ This guide walks an Intune administrator through configuring [Platform SSO](../_
 
 ## Registration Approach: Decision and Alternatives
 
-Platform SSO can register the user's account at different points in provisioning, and the macOS account can be created by different actors. **This deployment registers PSSO *during Setup Assistant*—Secure Enclave method, single-user.** Microsoft Learn doesn't state which actor creates the first local account on this path, and Apple states that macOS creates a local account after the user authenticates. **[PILOT]** On one Apple silicon Mac running macOS 26.5 (path A2), the account check listed two accounts that aren't system accounts: the managed admin and the Platform SSO user. The pilot didn't read who created them. The user reaches the desktop already PSSO-registered (no post-desktop "Registration Required" step).
+Platform SSO can register the user's account at different points in provisioning, and the macOS account can be created by different actors. **This deployment registers PSSO *during Setup Assistant*—Secure Enclave method, single-user.** Microsoft Learn doesn't state which actor creates the first local account on this path, and Apple states that macOS creates a local account after the user authenticates. **[PILOT]** On one Apple silicon Mac running macOS 26.5 (path A2), the account check listed two accounts that aren't system accounts: the managed administrator and the Platform SSO user. The pilot didn't read who created them. The user reaches the desktop already PSSO-registered (no post-desktop "Registration Required" step).
 
 **Chosen configuration:**
 
