@@ -18,7 +18,7 @@ audience: admin
 
 Following this recipe yields an Automated Device Enrollment (ADE) Mac whose primary user is registered for Microsoft Entra Platform SSO with the passwordless Secure Enclave key. The user registers during Setup Assistant on macOS 26 or later, and a branch covers registration after enrollment on macOS 15.3 or later. You build each Mac for one primary user.
 
-> This recipe hasn't been pilot-tested on a device.
+> This recipe was pilot-tested once, on path A2, on an Apple silicon Mac running macOS 26.5. The **[PILOT]** lines in Verification mark what that pilot read. The rest hasn't been pilot-tested.
 
 For the reasoning behind this build, see [macOS Platform SSO Setup](../admin-setup-macos/07-platform-sso-setup.md) and [macOS Platform SSO: Auth Method Selection & Deep-Dive](../admin-setup-macos/08-auth-methods-deep-dive.md).
 
@@ -233,12 +233,12 @@ The user sees these stages. For the credential at each stage, see [End-User Sign
 - [ ] On the Mac, **Settings** > **Privacy & Security** > **Profiles** lists the Platform SSO profile under `com.apple.extensiblesso Profile`.
 - [ ] In **Settings** > **Users & Groups**, select **Edit** next to **Network Account Server**, and check that **Platform SSO** is listed as **Registered**.
 - [ ] In **Users & Groups**, select the **Information** icon next to the user's name and check the method listed. It should be **Secure enclave**.
-- [ ] In Terminal, run `app-sso platform -s`. Microsoft states that you should see in the bottom of the output that SSO tokens are retrieved.
-- [ ] In Terminal, run `fdesetup status` to check FileVault. The [FileVault (Disk Encryption)](../admin-setup-macos/03-configuration-profiles.md#filevault-disk-encryption) section of the configuration-profiles guide describes the command.
-- [ ] In the Intune admin center, the Mac's recovery key is visible: go to the device, select **Monitor** > **Recovery keys**, and then select **Show Recovery Key**. This works only for Macs that are marked Corporate.
-- [ ] The primary user's local account is present on the Mac, for example in **Users & Groups**.
+- [ ] In Terminal, run `app-sso platform -s`. Microsoft states that you should see in the bottom of the output that SSO tokens are retrieved. **[PILOT]** On the pilot Mac, the output listed `"registrationCompleted" : true` and `"loginType" : "POLoginTypeUserSecureEnclaveKey (2)"` in both the device and the user configuration, and the user configuration also listed `"state" : "POUserStateNormal (0)"`.
+- [ ] In Terminal, run `fdesetup status` to check FileVault. The [FileVault (Disk Encryption)](../admin-setup-macos/03-configuration-profiles.md#filevault-disk-encryption) section of the configuration-profiles guide describes the command. **[PILOT]** On the pilot Mac, the first line of the output was `FileVault is On.`
+- [ ] In the Intune admin center, the Mac's recovery key is visible: go to the device, select **Monitor** > **Recovery keys**, and then select **Show Recovery Key**. This works only for Macs that are marked Corporate. **[PILOT]** On the pilot Mac, the recovery key was visible.
+- [ ] The primary user's local account is present on the Mac, for example in **Users & Groups**. **[PILOT]** On the pilot Mac, `dscl . list /Users` listed two accounts that aren't system accounts: the managed admin and the Platform SSO user.
 
-Verification is on the Mac and in the Intune admin center, and it confirms the profile, the registration, the method, FileVault, and the escrowed key. This recipe hasn't been pilot-tested, so it states no command output beyond what Microsoft documents.
+Verification is on the Mac and in the Intune admin center, and it confirms the profile, the registration, the method, FileVault, and the escrowed key. Apart from the **[PILOT]** lines, which record one pilot, this recipe states no command output beyond what Microsoft documents.
 
 ## Rollback/Recovery
 
