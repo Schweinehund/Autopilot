@@ -1,0 +1,147 @@
+# Fact-check verdicts: 07-platform-sso-setup.md (D-38)
+
+**How I applied the rubric:**
+- **INVERTED** covers both sentences that contradict a source and sentences that assert something no extract in the packet supports. That is the rubric's own definition of the verdict.
+- The class-1 link test applies only where a sentence names an external link. That happens only in Entry 11.
+- When a sentence says a source is silent (for example "Learn doesn't state…"), I judged it as a class-4 "not confirmed" construction.
+- Text that didn't change is not judged, except where a changed clause depends on it.
+
+## Verdicts
+
+**Entry 1 (line 30)**
+1. "This deployment registers PSSO during Setup Assistant…" (clause deleted): class 1, **PRESERVED**. The removed claim that the enrollment profile creates the account had no support (C-239 NOT FOUND).
+2. "Microsoft Learn doesn't state which actor creates…": class 4, **PRESERVED**. It says outright that Learn is silent, and the Learn row C-072 has no quote.
+3. "…Apple states that macOS creates a local account…": class 1, **PRESERVED**. This is C-070 almost word for word, with the same modal.
+4. "**[PILOT]** On one Apple silicon Mac running macOS 26.5 (path A2), `dscl . list /Users`…": class 2, **INVERTED**.
+   - Pilot item 4 records only two non-system accounts, by role.
+   - Apple silicon, macOS 26.5, path A2 and the `dscl` command don't appear in the pilot record supplied in the packet.
+5. "The pilot didn't read who created them.": class 2, **PRESERVED**. This matches "roles only, D-49" in pilot item 4.
+
+**Entry 2 (line 35)**
+6. "not stated by Microsoft Learn for this path": class 4, **PRESERVED**. It is an explicit silence statement.
+7. "Apple states that macOS creates a local account…": class 1, **PRESERVED**. Supported by C-070.
+
+**Entry 3 (line 37)**
+8. "Learn describes it as enabling the password synchronization experience…": class 1, **PRESERVED**. Supported by C-113.
+9. "it isn't required unless you use the Password method": class 1, **WEAKENED**.
+   - C-114 says not to add or configure the setting unless you use Password, which is a prohibition. "Isn't required" turns that into an option.
+   - The wording also implies the setting is required under Password, which no extract says.
+
+**Entry 4 (line 43)**
+10. "Single-user simplicity—no shared-device…" (clause deleted): class 1, **PRESERVED**. The removed actor claim had no support (C-239 NOT FOUND).
+
+**Entry 5 (line 58, table)**
+11. Cell 1, "Password method (password synchronization experience)": class 5→1, **PRESERVED**. Supported by C-113 and C-114.
+12. Cell 2, "…enables the password synchronization experience during Setup Assistant": class 1, **PRESERVED**. Supported by C-113.
+13. Cell 2, "(Learn's wording; Learn doesn't name who creates the account)": class 4, **PRESERVED**. The clause carries its own marker, so cell 2 passes.
+
+**Entry 6 (line 61)**
+14. "neither Learn nor Apple states which actor creates the first local account": class 4, **INVERTED**.
+   - The Apple half contradicts C-070 and C-071, which name macOS as the actor.
+   - C-071: "macOS automatically creates a local account for the user who authenticates the enrollment."
+   - The sentence's own second clause then says the same thing.
+15. "Apple says macOS creates a local account after the user authenticates": class 1, **PRESERVED**. Supported by C-070.
+
+**Entry 7 (line 63)**
+16. "Learn describes `Enable Create First User During Setup` as the password synchronization experience… for the Password method": class 1, **PRESERVED**. Supported by C-113, C-227 and C-114.
+17. "it doesn't call it account creation": class 4, **PRESERVED**, with a caveat.
+   - True of the description in C-113 and C-227.
+   - The setting's own name reads "Create First User", so the clause should be scoped to "its description doesn't".
+
+**Entry 8 (line 69)**
+18. "PSSO registers during Setup Assistant (earlier than on the standard path)": class 1, **PRESERVED**. The meaning is carried over from the Before text. No extract covers registration timing (C-072 is empty).
+19. "no Microsoft source names who creates the first account": class 4, **STRENGTHENED**. The packet checked one Learn page (C-072, empty quote). "No Microsoft source" widens that one page's silence into a claim about all Microsoft documentation.
+
+**Entry 9 (line 108)**
+20. "On the standard post-enrollment path, account creation is owned by the enrollment profile…": class 1, **INVERTED**.
+   - It still states the actor as a plain fact.
+   - C-239 is NOT FOUND, no extract covers the standard path, and C-070 names macOS.
+   - This violates checklist rule 4.
+
+**Entry 10 (line 138)**
+21. Heading "Exclude enrolling users from strict CA… during bootstrap (DF-9)": class 3, **PRESERVED**. It was not promoted during the rewrite. It is still an unconditional instruction sitting above a premise the body now hedges. Consider "If needed, exclude…".
+22. "A Conditional Access policy requiring 'compliant device' might block…": class 3, **PRESERVED**. It is hedged with "might" and "would", uses no must or will, and fits C-212 being NOT FOUND.
+23. "Microsoft documentation doesn't confirm this.": class 4, **PRESERVED**. Consistent with C-212 and C-218 being NOT FOUND.
+24. "If it happens, device registration (Phase 1, silent) succeeds… fails with 'compliant device required.'": class 3, **INVERTED**.
+   - The "if" covers only whether the block occurs.
+   - The Phase 1 / Phase 2 split and the quoted error message read as observed facts.
+   - No extract supports them (C-212 and C-218 are NOT FOUND; C-214 and C-215 cover device filters only), and no pilot item does either.
+25. "**Resolution:** If your sign-in log shows the block, put the users… in a static user group…": class 3, **INVERTED**.
+   - Making it conditional is right.
+   - No extract supports a static user group as the remedy (C-212 and C-218 are NOT FOUND).
+   - It has no not-pilot-tested statement.
+26. "Conditional Access exclusions target users and groups, not device groups.": class 1, **INVERTED**.
+   - No extract states this. C-212 and C-218 are NOT FOUND.
+   - C-214 and C-215 cover device filters only, and C-215 shows that devices can be excluded through a filter.
+27. "Remove the exclusion after enrollment is confirmed; see Step 10…": class 1, **PRESERVED**. Carried over from the Before text. The new link is an internal cross-reference, not a source claim.
+
+**Entry 11 (line 140)**
+28. The three original hosts plus `app-site-association.cdn-apple.com`, `app-site-association.networking.apple` and `config.edge.skype.com`: class 1, **PRESERVED**. Supported by C-057, C-233 and C-058.
+29. "plus `login.partner.microsoftonline.cn`, … if you rely on those sovereign clouds": class 1, **INVERTED**.
+   - The condition matches C-060's modal.
+   - None of the four hostnames appears in any quote; the C-057 quote elides with "...".
+30. "Microsoft also lists separate endpoints for registration flows; see [link]": class 1, **INVERTED** (minor).
+   - C-059 says only that the one TLS endpoint used in registration flows was recently updated. It does not say separate endpoints are listed.
+   - The link's base URL matches the fetched URL. The `#tls-inspection-urls…` anchor can't be checked from the packet.
+
+**Entry 12 (line 152)**
+31. "If your tenant has Conditional Access policies… exclude a static user group…": class 3, **INVERTED**. Same gap as #25: no source for the remedy and no not-pilot-tested statement.
+32. "Microsoft documentation doesn't confirm that such a policy blocks registration.": class 4, **PRESERVED**. Consistent with C-212 being NOT FOUND.
+
+**Entry 13 (line 154)**
+33. The original three hosts plus the Apple and Skype hosts: class 1, **PRESERVED**. Supported by C-057.
+34. The four sovereign-cloud hostnames: class 1, **INVERTED**. Same as #29: none of the hostnames is quoted.
+
+**Entry 14 (line 221)**
+35. "…only in the flows that create the account from this mapping—`Enable Create User At Login`… and ADE-during-Setup-Assistant": class 1, **INVERTED**.
+   - No extract mentions Token To User Mapping, or says either flow builds the account from it.
+   - C-072 is empty, and C-070 doesn't mention the mapping.
+   - Dropping the actor satisfies checklist rule 4, but the mapping mechanism has no source.
+
+**Entry 15 (line 269, table)**
+36. "Duplicate second local account created when the account is created from the mapping": class 5, **FAIL**. The clause has no marker and no source (C-072 is empty, C-070 doesn't mention the mapping), so the cell fails.
+
+**Entry 16 (line 348, table)**
+37. Cell 1, "Password synchronization experience during Setup Assistant (ADE-during-Setup, macOS 26)": class 5→1, **PRESERVED**. Supported by C-113.
+   - Note: the row no longer describes the Secure Enclave, register-during-setup path that Entry 1 says this deployment uses. Check that this scenario still has a row somewhere.
+38. Cell 2, "Learn doesn't name who creates the account": class 4, **PRESERVED**.
+
+**Entry 17 (line 458, table)**
+39. "Learn: the password synchronization experience during Setup Assistant": class 1, **PRESERVED**. Supported by C-113. The unchanged clauses agree with C-114, so the cell passes.
+
+**Entry 18 (line 462)**
+40. "enables the password synchronization experience during Setup Assistant": class 1, **PRESERVED**. Supported by C-113.
+41. "and is for the **Password** method": class 1, **PRESERVED**. It is softer than "solely" in the Before text, but the unchanged "leave it unset with Secure Enclave" still carries C-114's prohibition.
+
+**Entry 19 (line 464)**
+42. "PSSO registers during setup": class 1, **PRESERVED**. Carried over from the Before text.
+43. "neither Learn nor Apple names who creates the first local account on this path": class 4, **INVERTED**. C-070 and C-071 name macOS. It also contradicts the file's own lines 30, 35 and 61.
+
+**Entry 20 (line 502, Version History)**
+44. "corrected the DF-9 remedy to a static user group of enrolling users": class 5, **PRESERVED**. This matches Entries 10 and 12.
+45. "hedged its premise as not confirmed in Microsoft documentation (D-44)": class 5, **PRESERVED**.
+46. "hedged the first-account-creation actor to Learn's and Apple's wording (D-49)": class 5, **FAIL**. Line 108 (#20) still states the actor, and lines 61 and 464 (#14, #43) misstate Apple's wording. The cell fails.
+47. "added the missing hosts to both DF-10 TLS inspection lists": class 5, **PRESERVED**. This matches Entries 11 and 13, though the sovereign hostnames have no source (#29, #34).
+48. "Not a full re-review": class 5, **PRESERVED**.
+
+## Summary
+
+16 of 48 clauses fail: #4, 9, 14, 19, 20, 24, 25, 26, 29, 30, 31, 34, 35, 36, 43, 46.
+
+**Checklist results:**
+1. **Hedge promotion: fails once.** "No Microsoft source" (#19) widens the scope of the claim. Every other hedge was added or kept.
+2. **Not-pilot-tested statement: fails.** The DF-9 remedy in lines 138 and 152 carries no not-pilot-tested statement, and pilot item 4 doesn't cover it.
+3. **Pilot claims: fails.** The hardware, OS version, path and command details in line 30 (#4) aren't in the pilot record the packet provides.
+4. **Account-creation actor and device groups: fails on the actor half** at line 108 (#20). The device-group half passes; line 138 says outright that device groups can't be targeted.
+
+**Quickest fixes:**
+- In lines 61 and 464, change "neither Learn nor Apple" to "Learn doesn't".
+- Hedge line 108.
+- Add source rows for the sovereign-cloud hostnames and for the claim that exclusions target users and groups.
+- Add a not-pilot-tested sentence to the DF-9 remedy.
+
+<!-- SESSION_LOG
+- Fact-checked 161.1 D-38 packet for 07-platform-sso-setup.md: 16/48 clauses fail. Main ones: lines 61/464 contradict Apple C-070/C-071, line 108 still names the account creator, sovereign hostnames and the CA user/group claim are unsourced, line 30 pilot details aren't in the packet.
+-->
+
+Not checked: the full `161.1-EVIDENCE.md` pilot record. If it does include the Apple silicon, macOS 26.5, path A2 and `dscl` details, #4 becomes PRESERVED.
