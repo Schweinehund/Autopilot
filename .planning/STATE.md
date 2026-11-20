@@ -5,16 +5,16 @@ milestone_name: phase summary (Phases 160-167) — IN PROGRESS
 current_phase: "161.1"
 current_phase_name: macOS Platform SSO Recipes and Zero-Trust Configuration (INSERTED)
 status: executing
-stopped_at: Completed 161.1-10-PLAN.md
-last_updated: "2026-11-20T05:11:13.148Z"
+stopped_at: Completed 161.1-11-PLAN.md
+last_updated: "2026-11-20T05:21:31.287Z"
 last_activity: 2026-11-18
 last_activity_desc: Phase 161.1 execution started
-state_head: 1d5e3faf70cad38ef28aa62d8ba6c3fdd17d99e7
+state_head: 6d1c816379f06224eb132957a3dd99ade02ffdc9
 progress:
   total_phases: 9
   completed_phases: 1
   total_plans: 20
-  completed_plans: 16
+  completed_plans: 17
   percent: 11
 ---
 
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-09-15 after Phase 160)
 ## Current Position
 
 Phase: 161.1 (macOS Platform SSO Recipes and Zero-Trust Configuration (INSERTED)) — EXECUTING
-Plan: 11 of 13
+Plan: 12 of 13
 Status: Ready to execute
 Last activity: 2026-11-18 — Phase 161.1 execution started
 
@@ -84,6 +84,7 @@ Last activity: 2026-11-18 — Phase 161.1 execution started
 | Phase 161.1 P08 | 20 min | 2 tasks | 5 files |
 | Phase 161.1 P09 | 14 min | 3 tasks | 9 files |
 | Phase 161.1 P10 | 8 min | 2 tasks | 2 files |
+| Phase 161.1 P11 | 10 min | 2 tasks | 10 files |
 
 ## Accumulated Context
 
@@ -137,6 +138,8 @@ Last activity: 2026-11-18 — Phase 161.1 execution started
 - [Phase 161.1]: 161.1-08: pilot run 2026-11-19 on recipe 11 only; RE-244 promoted to Approved (canary 238); recipes 12 and 13 stay Draft, recipe 13 not exercised (policy 1 never created)
 - [Phase 161.1]: 161.1-10: DF-9 premise hedged to not confirmed in Microsoft documentation (pilot item 6 not found, no PILOT tag); remedy is a static user group of enrolling users, conditional on the sign-in log showing the block (D-44)
 - [Phase 161.1]: 161.1-10: RE-124 and RE-205 left byte-unchanged; no WRONG ledger row names either and D-49 reaches RE-123 only
+- [Phase 161.1]: 161.1-11: sentences stating a source is absent rest on NOT FOUND rows the build script refuses, so they map none reasoning and the judge checks their hedge wording
+- [Phase 161.1]: 161.1-11: D-38 packet is built from the RE-123 git diff (changed line before and after), not retyped EVIDENCE summaries
 
 ### Pending Todos
 
@@ -198,8 +201,8 @@ docs/android-lifecycle/01-android-prerequisites.md
 
 ## Session Continuity
 
-Last session: 2026-11-20T05:11:12.660Z
-Stopped at: Completed 161.1-10-PLAN.md
+Last session: 2026-11-20T05:21:13.970Z
+Stopped at: Completed 161.1-11-PLAN.md
 Resume file: None
 Next action: `/gsd-discuss-phase 161`
 
