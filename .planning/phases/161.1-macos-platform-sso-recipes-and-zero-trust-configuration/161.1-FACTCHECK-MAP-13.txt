@@ -1,6 +1,6 @@
 # 161.1 fact-check map for docs/recipes/13-macos-zero-trust-compliant-device-access.md (recipe 13)
 # One line per entry: N: claim IDs, pilot N, or none <class>. Entry numbers are those of the build script entries output.
-1: C-135, C-136, C-150
+1: C-135, C-136, C-150, none reasoning
 2: none structural
 3: none link-only
 4: none structural
@@ -136,7 +136,7 @@
 134: none structural
 135: C-280
 136: C-280, none structural
-137: C-280, none structural
+137: C-280
 138: C-208, C-283
 139: C-209
 140: none not-pilot-tested
@@ -210,9 +210,9 @@
 208: none structural
 209: C-292
 210: none structural
-211: C-166, C-164
+211: C-166, C-164, none reasoning
 212: C-165
-213: C-168, C-028
+213: C-168, C-028, C-293
 214: C-179
 215: C-179
 216: C-180
@@ -342,7 +342,7 @@
 340: none structural
 341: none link-only
 342: none structural
-343: C-210, none reasoning
+343: C-210
 344: none link-only
 345: none link-only
 346: none link-only

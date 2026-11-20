@@ -39,7 +39,7 @@
 37: none link-only
 38: none structural
 39: C-025, C-243
-40: C-025, none structural
+40: C-025
 41: none structural
 42: C-016, C-044, C-017
 43: none structural
@@ -53,7 +53,7 @@
 51: C-084, C-241
 52: none link-only
 53: C-256
-54: C-256
+54: none reasoning
 55: none structural
 56: none structural
 57: C-051, none structural
@@ -164,7 +164,7 @@
 162: C-262
 163: C-120
 164: C-120, C-271
-165: C-120, none link-only
+165: C-120
 166: none structural
 167: none structural
 168: none structural
@@ -177,7 +177,7 @@
 175: none reasoning, C-197
 176: C-207, C-210
 177: C-079, C-080
-178: C-081, none not-pilot-tested
+178: C-081, none reasoning
 179: C-014, C-015, C-016
 180: C-015
 181: none structural
@@ -242,7 +242,7 @@
 240: C-123
 241: C-123
 242: C-251
-243: none link-only
+243: none structural
 244: C-112
 245: C-112
 246: C-261, C-262
@@ -261,8 +261,8 @@
 259: none structural
 260: none structural
 261: C-063
-262: C-064
-263: C-067
+262: C-064, C-067
+263: C-064, C-067
 264: C-067
 265: C-067
 266: none reasoning
