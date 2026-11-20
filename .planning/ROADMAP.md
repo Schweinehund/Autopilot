@@ -138,7 +138,7 @@ Plans:
   4. The three recipes are registered in the RE index (Draft unless the owner pilot ran), wired from the six surfaces MAC-04 names, and the `scripts/validation/check-phase-161.1.mjs` leaf passes with both registry canaries equal to the registry.
   5. Every Microsoft Learn and Apple claim in new and corrected text was checked against re-fetched source bytes and by an independent fresh-process fact check; RE-123, RE-124 and RE-205 claims proven wrong are corrected in scoped edits with a Version History row; and no pilot-only behavior is stated as documented fact.
 
-**Plans:** 11/13 plans executed (strictly sequential on master; every plan appends to `161.1-EVIDENCE.md`)
+**Plans:** 12/13 plans executed (strictly sequential on master; every plan appends to `161.1-EVIDENCE.md`)
 
 Plans:
 **Wave 1**
@@ -175,7 +175,7 @@ Plans:
 - [x] 161.1-11-PLAN.md -- the fact-check rubric, a tested packet build script, per-recipe sentence-to-claim maps and four complete packets, committed before any dispatch
 
 **Wave 12** *(blocked on Wave 11 completion)*
-- [ ] 161.1-12-PLAN.md -- the independent fresh-process `claude -p` fact check with an owner re-login checkpoint right before dispatch, byte-verbatim process logs and the applied rewrites
+- [x] 161.1-12-PLAN.md -- the independent fresh-process `claude -p` fact check with an owner re-login checkpoint right before dispatch, byte-verbatim process logs and the applied rewrites
 
 **Wave 13** *(blocked on Wave 12 completion)*
 - [ ] 161.1-13-PLAN.md -- MAC-01..03: the owner-run adversarial review, the post-wave gate comparison, the Phase 167 needle list, the 161-04 hand-off and the STATE carry-forwards

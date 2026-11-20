@@ -5,16 +5,16 @@ milestone_name: phase summary (Phases 160-167) — IN PROGRESS
 current_phase: "161.1"
 current_phase_name: macOS Platform SSO Recipes and Zero-Trust Configuration (INSERTED)
 status: executing
-stopped_at: Completed 161.1-11-PLAN.md
-last_updated: "2026-11-20T05:21:31.287Z"
+stopped_at: Completed 161.1-12-PLAN.md
+last_updated: "2026-11-20T06:16:08.214Z"
 last_activity: 2026-11-18
 last_activity_desc: Phase 161.1 execution started
-state_head: 6d1c816379f06224eb132957a3dd99ade02ffdc9
+state_head: 05d99cffc4501a3b9810f228933663bdafbbe91b
 progress:
   total_phases: 9
   completed_phases: 1
   total_plans: 20
-  completed_plans: 17
+  completed_plans: 18
   percent: 11
 ---
 
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-09-15 after Phase 160)
 ## Current Position
 
 Phase: 161.1 (macOS Platform SSO Recipes and Zero-Trust Configuration (INSERTED)) — EXECUTING
-Plan: 12 of 13
+Plan: 13 of 13
 Status: Ready to execute
 Last activity: 2026-11-18 — Phase 161.1 execution started
 
@@ -85,6 +85,7 @@ Last activity: 2026-11-18 — Phase 161.1 execution started
 | Phase 161.1 P09 | 14 min | 3 tasks | 9 files |
 | Phase 161.1 P10 | 8 min | 2 tasks | 2 files |
 | Phase 161.1 P11 | 10 min | 2 tasks | 10 files |
+| Phase 161.1 P12 | 51 min | 2 tasks | 26 files |
 
 ## Accumulated Context
 
@@ -140,6 +141,8 @@ Last activity: 2026-11-18 — Phase 161.1 execution started
 - [Phase 161.1]: 161.1-10: RE-124 and RE-205 left byte-unchanged; no WRONG ledger row names either and D-49 reaches RE-123 only
 - [Phase 161.1]: 161.1-11: sentences stating a source is absent rest on NOT FOUND rows the build script refuses, so they map none reasoning and the judge checks their hedge wording
 - [Phase 161.1]: 161.1-11: D-38 packet is built from the RE-123 git diff (changed line before and after), not retyped EVIDENCE summaries
+- [Phase 161.1]: 161.1-12: an extract-gap fact-check verdict is fixed by widening the ledger quote to the verbatim saved passage and rebuilding the packet, not by rewriting a supported sentence
+- [Phase 161.1]: 161.1-12: rewrites made after the third and last fact-check round carry a one-line note on each recipe and are open finding OF-1 until 161.1-13 re-checks them in a fresh process
 
 ### Pending Todos
 
@@ -201,8 +204,8 @@ docs/android-lifecycle/01-android-prerequisites.md
 
 ## Session Continuity
 
-Last session: 2026-11-20T05:21:13.970Z
-Stopped at: Completed 161.1-11-PLAN.md
+Last session: 2026-11-20T06:16:07.722Z
+Stopped at: Completed 161.1-12-PLAN.md
 Resume file: None
 Next action: `/gsd-discuss-phase 161`
 
