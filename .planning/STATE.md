@@ -6,10 +6,10 @@ current_phase: "161.1"
 current_phase_name: macOS Platform SSO Recipes and Zero-Trust Configuration (INSERTED)
 status: executing
 stopped_at: Completed 161.1-12-PLAN.md
-last_updated: "2026-11-20T06:16:08.214Z"
+last_updated: "2026-11-20T13:41:47.883Z"
 last_activity: 2026-11-18
 last_activity_desc: Phase 161.1 execution started
-state_head: 05d99cffc4501a3b9810f228933663bdafbbe91b
+state_head: 39bfb9fb67b44442dba7cc357305cafe69a7e4e4
 progress:
   total_phases: 9
   completed_phases: 1
@@ -143,6 +143,10 @@ Last activity: 2026-11-18 — Phase 161.1 execution started
 - [Phase 161.1]: 161.1-11: D-38 packet is built from the RE-123 git diff (changed line before and after), not retyped EVIDENCE summaries
 - [Phase 161.1]: 161.1-12: an extract-gap fact-check verdict is fixed by widening the ledger quote to the verbatim saved passage and rebuilding the packet, not by rewriting a supported sentence
 - [Phase 161.1]: 161.1-12: rewrites made after the third and last fact-check round carry a one-line note on each recipe and are open finding OF-1 until 161.1-13 re-checks them in a fresh process
+- [Phase 161.1]: 161.1-13: the owner-run adversarial review (2026-11-20) confirmed 26 findings (1 critical, 11 medium, 14 low) and 14 false positives; 23 fixes applied, 3 accepted as hedges, none declined except recipe 12's part of finding 16; every fix is labeled not independently re-checked because the twelve-process fact-check cap was reached
+- [Phase 161.1]: 161.1-13: phase outcomes in one line: pilot run 2026-11-19 on recipe 11 path A2 only, so RE-244 is Approved and RE-245 and RE-246 stay Draft; the DF-9 variant on RE-123 is hedged with a static user group remedy; the fact check was fresh-process (12 of 12, no NOT RUN)
+- [Phase 161.1]: 161.1-13: recipe 13 makes the policy 2 group order a rule, not a test result: add a user only after Platform SSO registration completes and remove the user before any re-registration; Temporary Access Pass and the onboarding exclusion are not offered as bootstrap paths because no saved source says they meet or bypass the strength
+- [Phase 161.1]: 161.1-13: the '161.1' CHAIN_EXTRA wiring and the apex count 126 (an assumption) are handed to Phase 167 in EVIDENCE; check-phase-159.mjs is byte-identical to the baseline SHA (D-53)
 
 ### Pending Todos
 
@@ -159,6 +163,18 @@ No open blockers. v1.22 shipped clean: 39/39 Validated, 6/6 phases verified, mil
 - **The pilot device is still unactivated.** The owner declined the slmgr reading at 160-02 (still shows the activation watermark). The ruling is worded as the standard PLUS a MAK-entitlement prerequisite; no plan in v1.23 asserts an activation state until a device is actually activated. Shell Launcher re-test stays DEFERRED.
 - **160-REVIEW.md left 2 advisory warnings on RE-237** (WR-01 unlinked "Reversibility notes" reference; WR-02 the new Standard row routes unconditionally to multi-app while the unchanged activation-status table still routes activated Enterprise to Shell Launcher) plus 2 info items. Not gaps against LIC-01/LIC-02; a `/gsd-code-review 160 --fix` or a Phase 161+ HYG task can take them.
 - **`/gsd-secure-phase 160` not yet run** — security enforcement is active and no 160-SECURITY.md exists.
+
+**Phase 161.1 carry-forwards (2026-11-20):**
+
+- **Nothing owed from a declined step.** The pilot ran (2026-11-19, recipe 11, path A2), the fresh-process fact check ran (12 of 12 processes), and the adversarial review ran (2026-11-20, 26 confirmed findings, all dispositioned in `161.1-ADVERSARIAL.md`).
+- **Recipes 12 and 13 are Draft and have no pilot.** Recipe 13's policy 1 was never created on the pilot tenant and policy 2 was never tested. The new recipe 13 Step 10 item 3 test (does policy 2 stop the registration sign-in) is how a tenant settles the ordering rule; promoting either recipe needs a pilot and moves the publish-bundle canary (flip-then-register).
+- **Not independently re-checked (OF-1, extended).** The round 3 rewrites from 161.1-12 and every fix from 161.1-13 were written after the twelve-process cap and were never judged by a fresh process; each recipe's one-line fact-check note says so, and `161.1-FACTCHECK.md` lists each fix with the label. Re-checking needs a new process budget.
+- **RE-123 lines 110 and 112 (OF-2)** assert the ADE enrollment profile as the account source with no first-party page behind it (ledger row C-239 is NOT FOUND); outside the D-38 diff, never judged.
+- **Packets are stale (OF-4) and the judge loaded the owner's user-level instructions (OF-5).** Recorded in `161.1-FACTCHECK.md`; no action unless the fact check is repeated.
+- **Three owner findings from 161.1-10, not edited anywhere:** RE-121 lacks Learn's password-expiry warning (row C-242); RE-123 and RE-205 assert Company Portal is "not VPP" with no first-party source (row C-222); RE-124's pre-2018 non-T2 Intel Mac sentence is unverified for the T1 MacBook Pros. A fourth note: RE-123's Known Silent Blockers intro still counts DF-9 as a certain blocker.
+- **Phase 161 plan 161-04:** its C17 files-checked figure of 237 was already stale before this phase; the live figure is 246 (243 baseline plus the three recipes). The `SUCCESS-CRITERION AMENDMENT` count stays 3 and 3. Detail is in EVIDENCE `## Hand-off to Phase 161 plan 161-04`.
+- **Phase 167:** the needle list in EVIDENCE `## Needle list handed to Phase 167 (HARN-04)` carries the leaf path, its eleven check IDs, the `'161.1'` `CHAIN_EXTRA` addition and why, the apex count 126 as an assumption Phase 167 owns, the registry rows, both canaries (240 and 238), the six wiring surfaces and the 31 of 31 coverage figure.
+- **Jira (D-39):** satisfied by the existing Story RTS-1011 under Epic RTS-1008. Its transitions belong to the Jira Stop hook: In Progress while STATE points at 161.1, Done only after verification. This plan made no Jira call, and the folded todo is left for the harness to close through its `resolves_phase` line.
 
 **Live watch items carried into v1.23:**
 
