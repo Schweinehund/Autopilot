@@ -1,0 +1,352 @@
+# Fact-check verdicts: 11-mac-platform-sso-secure-enclave-key.md
+
+## Flagged entries
+
+| # | Verdict | Defect |
+|---|---|---|
+| 10 | INVERTED (minor) | "(formerly Apple Business Manager)" has no support in any extract. C-003 says only "Apple Business". |
+| 40 | WEAKENED | C-241 says the Account Name setting *overwrites* the LAPS value and the LAPS SamAccountName is ignored. The draft says only that it "interacts with" it, and the "managed local administrator" wording is not in any extract. |
+| 43 | INVERTED (minor) | The hedge covers only "the other policies", so assigning the Platform SSO policy before enrollment reads as backed by Microsoft. C-256 supports only *creating* it before enrollment. |
+| 82 | INVERTED (minor) | The scope "for ADE with user affinity" from C-021 is dropped, so the end-of-support claim reads broader than the source. |
+| 153 | INVERTED (minor) | C-093's extract supports only "re-registration must be admin-driven / users won't see a prompt". The trigger, "if you enable it after users register, each user must register again", is not in the extract. |
+| 211 | INVERTED (minor) | C-075's extract supports only "sign out and sign in again". The condition (the user cancels the prompt) and the purpose (to see the notification again) are not in the extract. |
+| 233 | INVERTED (minor) | This checklist expectation (the three policies "show as applied" in the admin center) has no extract or pilot item behind it. |
+| 271 | STRENGTHENED | This is an inference: a lost registration leads to noncompliance, which leads to a block. It is presented as a sourced causal chain ("because Microsoft states…") without a reasoning marker, unlike the parallel entries 181 and 182. |
+| 292 | STRENGTHENED | "Apple fixed it in 15.3" drops the attribution that C-004 carries and that entries 15, 65 and 214 keep ("Microsoft reports Apple confirmed…"). A reported claim becomes a plain fact. |
+| 304 | STRENGTHENED | The See-also blurb repeats the unhedged inference from 271 ("which a Mac that loses its registration can fall outside of"). |
+
+## Borderline and coherence notes (not failures)
+
+- **86:** The sentence itself has no hedge. Entry 87 supplies one ("so this is reasoning"). If the rubric is read strictly per sentence, 86 fails class 3.
+- **157–159:** These reuse the Platform SSO navigation path from C-028 for the FileVault policy. The FileVault page (C-076) gives a different path ("Devices > By platform > macOS > …").
+- **204:** C-247 says "any of the steps". The draft narrows this to "any of the three policies". That is a subset, so the claim stays supported.
+- **256:** C-103 is quoted accurately, but placing it next to rung 1 implies that removing the profile loses the Secure Enclave keys. No extract states that.
+- **259–263:** Rung 2 gives the macOS 14 device steps. It then says the recipe states no device step for its Macs and tells the reader to go from rung 1 to rung 3. This is consistent with the sources but reads confusingly.
+- **21/190 vs 191/280:** Two Microsoft pages disagree about filters on user groups (C-017 vs C-249). The draft reports both accurately.
+
+## Checklist rules
+
+| Rule | Result |
+|---|---|
+| 1. No hedge is promoted | **FAIL** at 271, 292 and 304 |
+| 2. Not-pilot-tested statement present | PASS (Entry 6) |
+| 3. No pilot claim absent from the record | PASS. Entries 4, 240, 243, 246 and 248 all match pilot items 1–5. |
+| 4. No sentence names the first-account creator or excludes a device group | PASS. No sentence names who creates the first local account. Nothing tells the admin to add a device group as an assignment exclusion; entries 20, 34 and 189 cite C-016 for why device groups don't work. This reading of "excludes" is my interpretation. |
+
+## Full list
+
+Class key: **1s** means class 1 with no external fact to source (structural, link-only or an instruction). **5** means a table cell.
+
+1. "Following this recipe yields an ADE Mac…": 1, PRESERVED. "Passwordless" is supported by C-098, and the rest is structural.
+2. "The user registers during Setup Assistant on macOS 26…": 1, PRESERVED. Supported by C-001 and C-004.
+3. "You build each Mac for one primary user.": 1s, PRESERVED. Structural.
+4. "This recipe was pilot-tested once, on path A2…": 2, PRESERVED. Matches pilot items 1 and 2.
+5. "The [PILOT] lines in Verification mark…": 1s, PRESERVED. Structural.
+6. "The rest hasn't been pilot-tested.": 4, PRESERVED. The not-tested statement is explicit.
+7. "For the reasoning behind this build, see…": 1s, PRESERVED. Link-only.
+8. "This recipe is NOT: the password-sync build…": 1s, PRESERVED. Link-only.
+9. "It also isn't a smart card build…": 1s, PRESERVED. Link-only.
+10. "Apple Business (formerly Apple Business Manager), with an ADE…": 1, INVERTED (minor). C-003 has no "formerly ABM".
+11. "Apple silicon Macs. This recipe targets Apple silicon.": 1s, PRESERVED. Structural.
+12. "At the macOS 26 floor, Apple's macOS Tahoe 26…": 1, PRESERVED. C-104 lists the four models, C-106 gives the date, and the link target matches.
+13. "All four appear on Apple's T2 Mac list…": 1, PRESERVED. C-105 covers all four, C-087 covers Secure Enclave, and both links match.
+14. "The OS floor for your path. Registration during…": 1, PRESERVED. Supported by C-001 and C-009.
+15. "Registration after enrollment needs macOS 15.3 or later…": 1, PRESERVED. C-004 is attributed correctly, and C-007 supports the version.
+16. "Apple lists the UPN-prefix local account name from…": 1, PRESERVED. Supported by C-005.
+17. "Microsoft supports Platform SSO on macOS 13 and later…": 1, PRESERVED. Supported by C-006.
+18. "An Intune role with the permissions the Platform…": 1, PRESERVED. Supported by C-048.
+19. "The Microsoft Entra setting Users may join devices…": 1, PRESERVED. Supported by C-049.
+20. "A static user group that holds the users…": 1, PRESERVED. Supported by C-016.
+21. "You can use assignment filters on the static…": 1, PRESERVED. Supported by C-017.
+22. "Intune licensing. Microsoft states that Platform SSO is…": 1, PRESERVED. Supported by C-162.
+23. "Multifactor authentication registration. Each user must be registered…": 1, PRESERVED. C-050 has the same modal.
+24. "TLS inspection exemptions. Microsoft states that these hosts…": 1, PRESERVED. C-056's "Ensure…exempted" is equivalent to "must", and the hosts appear in C-057.
+25. "Microsoft calls Apple's app-site-association domains critical…": 1, PRESERVED. Supported by C-058 and C-060.
+26. "The registration flow has its own URL list…": 1, PRESERVED. C-056 shows two lists, C-059 supports the update, and the link matches.
+27. "NUAL and shared Macs": 1s, PRESERVED. Heading.
+28. "This recipe builds one primary user per Mac…": 1s, PRESERVED. Structural.
+29. "See New User At Login Window.": 1s, PRESERVED. Link-only.
+30. "Userless Macs": 1s, PRESERVED. Heading.
+31. "Microsoft states that you must not target Platform…": 1, PRESERVED. C-025's "Do not" equals "must not".
+32. "Don't target a Platform SSO profile that enables…": 1, PRESERVED. Supported by C-025; the rest is structural.
+33. "Assigning the Platform SSO policy to device or…": 1s, PRESERVED. Heading.
+34. "Microsoft states that Platform SSO during enrollment doesn't…": 1, PRESERVED. Supported by C-016, C-044 and C-017.
+35. "Assign the policy to a static user group…": 1s, PRESERVED. Instruction.
+36. "The macOS 13 Authentication Method (Deprecated) field": 1s, PRESERVED. Heading.
+37. "Microsoft states that this field applies to macOS…": 1, PRESERVED. Supported by C-041 and C-226.
+38. "Use the Platform SSO Authentication Method setting that…": 1, PRESERVED. Supported by C-040 and C-041.
+39. "The preferred_username and LAPS interaction": 1s, PRESERVED. Heading.
+40. "The Account Name value you choose… interacts with…": 1, WEAKENED. C-241 says the setting overwrites the LAPS value.
+41. "Read the Account Name note in Create the…": 1s, PRESERVED. Link-only.
+42. "Microsoft states that you create the Platform SSO…": 1, PRESERVED. Supported by C-256.
+43. "Create the policies in Steps 3 through 6…": 1/3, INVERTED (minor). C-256 covers creation, not the assignment timing that the sentence implies Microsoft backs.
+44. "Microsoft states that you create the Platform SSO…": 1, PRESERVED. Supported by C-256; duplicates 42.
+45. "Ask the admin: Which Platform SSO authentication method…": 1s, PRESERVED. Structural.
+46. "Secure Enclave key": 5, PRESERVED. Label.
+47. "Microsoft states that this method is considered password-less…": 5, PRESERVED. Supported by C-098 and C-051; the restart clause is supported by C-099, which is missing from the row's sources.
+48. "Microsoft states that this method leaves the local…": 5, PRESERVED. Supported by C-083.
+49. "Continue with Step 2.": 5, PRESERVED. Link-only.
+50. "Password": 5, PRESERVED. Label.
+51. "The Microsoft Entra password replaces the local account…": 5, PRESERVED. Supported by C-108.
+52. "The settings in this recipe build the Secure…": 5, PRESERVED. Structural.
+53. "Build recipe 12 instead…": 5, PRESERVED. Link-only.
+54. "Smart card": 5, PRESERVED. Label.
+55. "Users authenticate with a smart card.": 5, PRESERVED. Structural.
+56. "Microsoft states that authenticating with a smart card…": 5, PRESERVED. Supported by C-086.
+57. "See Smart Card Method.": 5, PRESERVED. Link-only.
+58. "Ask the admin: Which macOS version do your…": 1s, PRESERVED. Structural.
+59. "macOS 26 or later": 5, PRESERVED. Label.
+60. "Your Macs run macOS 26 or later, and…": 5, PRESERVED. Supported by C-001.
+61. "Microsoft lists macOS 26 and newer for registration…": 5, PRESERVED. Supported by C-001 and C-002.
+62. "Path A2: Register during Setup Assistant": 5, PRESERVED. Link-only.
+63. "macOS 15.3 or later, before macOS 26": 5, PRESERVED. Label.
+64. "Your Macs run macOS 15.3 or later but…": 5, PRESERVED. Supported by C-004.
+65. "Microsoft reports that Apple fixed the macOS 15…": 5, PRESERVED. C-004 is attributed, and C-255 keeps "can".
+66. "Path A1: Register after the desktop appears": 5, PRESERVED. Link-only.
+67. "Steps 3 through 7 build both paths.": 1s, PRESERVED. Structural.
+68. "The two path sections after Step 7 describe…": 1s, PRESERVED. Structural.
+69. "In the Microsoft Intune admin center, go to…": 1, PRESERVED. Supported by C-022.
+70. "Select the macOS tab, and under Bulk Enrollment…": 1, PRESERVED. Supported by C-023.
+71. "Select your token, and then select Enrollment policies…": 1, PRESERVED. Supported by C-022.
+72. "Microsoft states that the earlier Profiles path will…": 1, PRESERVED. Supported by C-024.
+73. "On the Configuration settings tab, set these four…": 1, PRESERVED. Supported by C-018.
+74. "User affinity": 5, PRESERVED. Supported by C-018.
+75. "Enroll with User Affinity": 5, PRESERVED. Supported by C-018.
+76. "Authentication": 5, PRESERVED. Supported by C-018.
+77. "Setup Assistant with modern authentication": 5, PRESERVED. Supported by C-018.
+78. "Await final configuration": 5, PRESERVED. Supported by C-018.
+79. "Yes": 5, PRESERVED. Supported by C-018.
+80. "Locked enrollment": 5, PRESERVED. Supported by C-018.
+81. "Yes": 5, PRESERVED. Supported by C-018.
+82. "Intune ended support for Setup Assistant (legacy) authentication…": 1, INVERTED (minor). The scope "for ADE with user affinity" from C-021 is dropped.
+83. "With Await final configuration set to Yes, Setup…": 1, PRESERVED. Supported by C-020.
+84. "After the Mac enrolls, you can't change Locked…": 1, PRESERVED. Supported by C-019.
+85. "Set the Account settings as the Account Settings…": 1s, PRESERVED. Link-only.
+86. "If you require Touch ID in Step 5…": 3, PRESERVED (borderline). The hedge is carried by entry 87. C-097 is pilot-only and has no quote.
+87. "Microsoft doesn't document this pane's effect on Platform…": 3, PRESERVED. Explicit reasoning marker.
+88. "Learn describes that pane as the one that…": 1, PRESERVED. Supported by C-250.
+89. "Microsoft states that users need to configure Touch…": 1/4, PRESERVED. C-094 supports the first clause, and the untested part is stated explicitly.
+90. "Download the Company Portal for macOS PKG from…": 1, PRESERVED. Supported by C-010.
+91. "Path A2 needs Company Portal 5.2604.0 or later…": 1, PRESERVED. Supported by C-009 and C-007.
+92. "Microsoft's page on Platform SSO during enrollment (path…": 1, PRESERVED. C-248 supports the first clause, and C-011 keeps "may".
+93. "In the Microsoft Intune admin center, go to…": 1, PRESERVED. Supported by C-012.
+94. "In the App bundle ID list, keep only…": 1, PRESERVED. Supported by C-013.
+95. "Remove any bundle ID that isn't related to…": 1, PRESERVED. Supported by C-013.
+96. "Set the app to Required.": 1, PRESERVED. Supported by C-014.
+97. "You assign it in Step 7.": 1s, PRESERVED. Structural.
+98. "Go to Devices > Manage devices > Configuration…": 1, PRESERVED. Supported by C-028.
+99. "For Platform, select macOS.": 1, PRESERVED. Supported by C-028.
+100. "For Profile type, select Settings catalog.": 1, PRESERVED. Supported by C-028.
+101. "In Configuration settings, select Add settings, expand Authentication…": 1, PRESERVED. Supported by C-028.
+102. "Add the settings in this table in this…": 1s, PRESERVED. Instruction.
+103. "Extension Identifier": 5, PRESERVED. Supported by C-029.
+104. "com.microsoft.CompanyPortalMac.ssoextension": 5, PRESERVED. Supported by C-029.
+105. "Platform SSO > Authentication Method (macOS 14+)": 5, PRESERVED. Supported by C-040.
+106. "UserSecureEnclaveKey": 5, PRESERVED. Supported by C-040.
+107. "Platform SSO > Use Shared Device Keys (macOS…": 5, PRESERVED. Supported by C-038.
+108. "Enabled": 5, PRESERVED. Supported by C-038.
+109. "Registration Token": 5, PRESERVED. Supported by C-032.
+110. "{{DEVICEREGISTRATION}} (include the curly braces)": 5, PRESERVED. Supported by C-032.
+111. "Screen Locked Behavior": 5, PRESERVED. Supported by C-033.
+112. "Do Not Handle": 5, PRESERVED. Supported by C-033.
+113. "Token To User Mapping > Account Name": 5, PRESERVED. Supported by C-035.
+114. "com.apple.PlatformSSO.AccountShortName": 5, PRESERVED. Supported by C-035.
+115. "Token To User Mapping > Full Name": 5, PRESERVED. Supported by C-037.
+116. "name": 5, PRESERVED. Supported by C-037.
+117. "Team Identifier": 5, PRESERVED. Supported by C-030.
+118. "UBF8T346G9": 5, PRESERVED. Supported by C-030.
+119. "Type": 5, PRESERVED. Supported by C-031.
+120. "Redirect": 5, PRESERVED. Supported by C-031.
+121. "URLs": 5, PRESERVED. Supported by C-034.
+122. "https://login.microsoftonline.com, https://login.microsoft.com, and https://sts.windows.net": 5, PRESERVED. Supported by C-034.
+123. "Copy the Extension Identifier, Team Identifier, and Registration…": 1, PRESERVED. Supported by C-029, C-030 and C-032.
+124. "Microsoft states that the Extension Identifier and Team…": 1, PRESERVED. Supported by C-263.
+125. "For Account Name, Microsoft recommends com.apple.PlatformSSO.AccountShortName, which…": 1, PRESERVED. Supported by C-036 and C-259.
+126. "Leave out two settings that appear in Microsoft's…": 1s, PRESERVED. Structural.
+127. "The Authentication Method (Deprecated) setting applies to macOS…": 1, PRESERVED. Supported by C-041.
+128. "The FileVault Policy setting applies when you select…": 1, PRESERVED. Supported by C-111.
+129. "Decide the Authentication Method and Use Shared Device…": 1, PRESERVED. Derived from C-042.
+130. "Microsoft states that devices with an existing Platform…": 1, PRESERVED. Supported by C-042.
+131. "Apply only one Platform SSO policy to a…": 1, PRESERVED. Supported by C-045 and C-046.
+132. "Set Enable Registration During Setup by path:": 1s, PRESERVED. Structural.
+133. "If you chose path A2, set Authentication >…": 1, PRESERVED. Supported by C-043.
+134. "Microsoft states that this setting enables the Platform…": 1, PRESERVED. Supported by C-043.
+135. "If you chose path A1, leave Enable Registration…": 1s, PRESERVED. Instruction derived from C-043.
+136. "The setting turns on registration during Setup Assistant…": 1, PRESERVED. Supported by C-043.
+137. "Decide whether to require Touch ID:": 1s, PRESERVED. Structural.
+138. "Ask the admin: Do users need Touch ID…": 1s, PRESERVED. Structural.
+139. "No biometric requirement (default)": 5, PRESERVED. Label.
+140. "You don't need Touch ID for every use…": 5, PRESERVED. Structural.
+141. "No Extension Data setting.": 5, PRESERVED. Structural.
+142. "Require Touch ID, no password fallback": 5, PRESERVED. Label, supported by C-091.
+143. "Your security policy requires Touch ID, and every…": 5, PRESERVED. Structural condition.
+144. "Extension Data key enable_se_key_biometric_policy, type Boolean, value…": 5, PRESERVED. Supported by C-089.
+145. "If you choose no biometric requirement, users enter…": 1, PRESERVED. Supported by C-099.
+146. "Stated as reasoning, not as a Microsoft statement…": 3, PRESERVED. Explicit hedge, consistent with the condition in C-091.
+147. "If you require Touch ID, add the Extension…": 1, PRESERVED. Supported by C-090 and C-089.
+148. "Users are prompted for Touch ID during registration…": 1, PRESERVED. Supported by C-252.
+149. "They see extra prompts during registration, and they…": 1, PRESERVED. Supported by C-253 and C-094.
+150. "Microsoft states that there's no password fallback, so…": 1, PRESERVED. Supported by C-091 and C-095.
+151. "Microsoft advises administrators to ensure that users have…": 1, PRESERVED. C-260's "should" equals "advises".
+152. "The policy needs macOS 14.6 and later and…": 1, PRESERVED. Supported by C-092.
+153. "If you enable it after users register, each…": 1, INVERTED (minor). The trigger clause is not in C-093's extract.
+154. "Choose before you first assign the policy.": 1s, PRESERVED. Instruction.
+155. "The Secure Enclave method leaves the local account…": 1, PRESERVED. Supported by C-083.
+156. "FileVault has its own policy, and you escrow…": 1, PRESERVED. Supported by C-076 and C-261.
+157. "Go to Devices > Manage devices > Configuration…": 1, PRESERVED. Supported by C-028, but C-076 gives a different path (see notes).
+158. "For Platform, select macOS.": 1, PRESERVED. Supported by C-028.
+159. "For Profile type, select Settings catalog.": 1, PRESERVED. Supported by C-028 and C-076.
+160. "Select Add settings and go to Full Disk…": 1, PRESERVED. Supported by C-076.
+161. "Set these values:": 1s, PRESERVED. Structural.
+162. "FileVault > Enable": 5, PRESERVED. Supported by C-076.
+163. "On": 5, PRESERVED. Supported by C-076.
+164. "FileVault > Defer": 5, PRESERVED. Supported by C-076.
+165. "Enabled": 5, PRESERVED. Supported by C-076.
+166. "FileVault Recovery Key Escrow > Location": 5, PRESERVED. Supported by C-077.
+167. "Descriptive guidance that tells users where to retrieve…": 5, PRESERVED. Supported by C-077.
+168. "Microsoft states that Defer set to Enabled is…": 1, PRESERVED. Supported by C-076.
+169. "The FileVault (Disk Encryption) section of the configuration-profiles…": 1s, PRESERVED. Link-only.
+170. "Intune escrows a recovery key when an Intune…": 1, PRESERVED. Supported by C-261.
+171. "To retrieve a key, sign in to the…": 1, PRESERVED. Supported by C-078.
+172. "Admins can view the personal recovery key only…": 1, PRESERVED. Supported by C-262.
+173. "Choose when FileVault turns on:": 1s, PRESERVED. Structural.
+174. "Ask the admin: When should FileVault turn on…": 1s, PRESERVED. Structural.
+175. "Defer (default)": 5, PRESERVED. Label.
+176. "You want the standard build.": 5, PRESERVED. Structural.
+177. "Defer = Enabled, with Force Enable in Setup…": 5, PRESERVED. Supported by C-076.
+178. "Force Enable in Setup Assistant (not pilot-tested)": 5/4, PRESERVED. Supported by C-079, with an explicit not-tested marker.
+179. "Your Macs run macOS 14 or later and…": 5, PRESERVED. Supported by C-079, with an "untested" marker.
+180. "Force Enable in Setup Assistant = Enabled and Defer…": 5, PRESERVED. Supported by C-080.
+181. "If you choose Defer, FileVault may not turn…": 3, PRESERVED. Explicit reasoning marker and "may".
+182. "If you also require encryption through a compliance…": 3, PRESERVED. Explicit reasoning marker and "can".
+183. "Microsoft's noncompliance actions let you set a grace…": 1, PRESERVED. Supported by C-207 and C-210.
+184. "If you choose Force Enable in Setup Assistant…": 1, PRESERVED. Supported by C-079 and C-080.
+185. "Microsoft doesn't document whether it works with accounts…": 4, PRESERVED. The untested status is explicit; C-081 has no quote and no pilot item.
+186. "Assign the enrollment policy from Step 3, the…": 1, PRESERVED. Supported by C-014, C-015 and C-016.
+187. "Microsoft states that this feature requires these three…": 1, PRESERVED. Supported by C-015.
+188. "Follow the group rules from Prerequisites:": 1s, PRESERVED. Structural.
+189. "Use user groups, not device groups, and static…": 1, PRESERVED. Supported by C-016.
+190. "Microsoft's page on Platform SSO during enrollment says…": 1, PRESERVED. Supported by C-017.
+191. "Microsoft's Platform SSO page says that for devices…": 1, PRESERVED. C-044 and C-249 support it, and "might" is kept.
+192. "The three policies in this recipe use no…": 1s, PRESERVED. Structural.
+193. "The three-policy rule covers the policies that Microsoft…": 1s, PRESERVED. Structural.
+194. "Assign the FileVault policy from Step 6 as…": 1s, PRESERVED. Link-only.
+195. "Path A2: macOS 26 or later. Step 2…": 1, PRESERVED. Supported by C-001.
+196. "This is what happens on the Mac:": 1s, PRESERVED. Structural.
+197. "The user starts Setup Assistant and signs in…": 1, PRESERVED. Supported by C-026.
+198. "Microsoft states that users enter their credentials at…": 1, PRESERVED. Supported by C-026.
+199. "While Company Portal downloads, Setup Assistant can show…": 1, PRESERVED. Supported by C-027.
+200. "The user selects Try again until Company Portal…": 1, PRESERVED. Supported by C-027.
+201. "Setup Assistant pauses before the home screen so…": 1, PRESERVED. Supported by C-020.
+202. "The user arrives at the desktop already signed…": 1, PRESERVED. Supported by C-257.
+203. "What differs from path A1: Enable Registration During…": 1, PRESERVED. Supported by C-043 and C-009.
+204. "If any of the three policies is misconfigured…": 1, PRESERVED. Supported by C-247; narrowed from "steps" (see notes).
+205. "The Rollback/Recovery section describes the way back.": 1s, PRESERVED. Link-only.
+206. "Path A1: macOS 15.3 or later, before macOS…": 1, PRESERVED. Supported by C-004.
+207. "This is what happens on the Mac:": 1s, PRESERVED. Structural.
+208. "The Mac enrolls, and the user reaches the…": 1s, PRESERVED. Structural.
+209. "When the Mac gets the policy, a Registration…": 1, PRESERVED. Supported by C-073.
+210. "The user selects the notification, signs in to…": 1, PRESERVED. Supported by C-074.
+211. "If the user cancels the sign-in prompt, they…": 1, INVERTED (minor). The condition and purpose are not in C-075's extract.
+212. "What differs from path A2: Enable Registration During…": 1, PRESERVED. Supported by C-043 and C-007.
+213. "Two floors and one note apply to this…": 1s, PRESERVED. Structural.
+214. "macOS 15.3 or later. Microsoft states that a…": 1, PRESERVED. Supported by C-255 and C-004, with attribution kept.
+215. "Company Portal 5.2404.0 or later. Microsoft's Intune page…": 1, PRESERVED. Supported by C-007.
+216. "Extension framework note. Microsoft reports that an update…": 1, PRESERVED. Supported by C-069 and C-244.
+217. "The user sees these stages.": 1s, PRESERVED. Structural.
+218. "For the credential at each stage, see End-User…": 1s, PRESERVED. Link-only.
+219. "During Setup Assistant (path A2).": 1s, PRESERVED. Heading.
+220. "The user signs in with Microsoft Entra credentials…": 1, PRESERVED. Supported by C-026.
+221. "Each user must be registered for some form…": 1, PRESERVED. Supported by C-050.
+222. "While Company Portal downloads, an Unable to sign-in…": 1, PRESERVED. Supported by C-027.
+223. "Selecting Try again retries until the download and…": 1, PRESERVED. Supported by C-027.
+224. "If you left the Touch ID and Face…": 1, PRESERVED. Supported by C-250.
+225. "If you require Touch ID, the user needs…": 1, PRESERVED. Supported by C-094.
+226. "At the desktop, the user is already signed…": 1, PRESERVED. Supported by C-257.
+227. "After the desktop appears (path A1).": 1s, PRESERVED. Heading.
+228. "A Registration required notification appears in the Notification…": 1, PRESERVED. Supported by C-073.
+229. "The user selects it, signs in to the…": 1, PRESERVED. Supported by C-074.
+230. "At the lock screen and after a restart.": 1s, PRESERVED. Heading.
+231. "Microsoft states that after a restart, users enter…": 1, PRESERVED. Supported by C-099.
+232. "The Secure Enclave method leaves the local account…": 1, PRESERVED. Supported by C-083.
+233. "[ ] In the Microsoft Intune admin center, the…": 1, INVERTED (minor). No extract or pilot item supports this expected admin-center state.
+234. "[ ] On the Mac, Settings > Privacy &…": 1, PRESERVED. Supported by C-052.
+235. "[ ] In Settings > Users & Groups, select…": 1, PRESERVED. Supported by C-053.
+236. "[ ] In Users & Groups, select the Information…": 1, PRESERVED. Supported by C-258.
+237. "It should be Secure enclave.": 1, PRESERVED. C-258 supports it, and "should" is kept.
+238. "[ ] In Terminal, run app-sso platform -s.": 1, PRESERVED. Supported by C-054.
+239. "Microsoft states that you should see in the…": 1, PRESERVED. Supported by C-054.
+240. "[PILOT] On the pilot Mac, the output listed…": 2, PRESERVED. Matches pilot item 3 exactly.
+241. "[ ] In Terminal, run fdesetup status to check…": 1s, PRESERVED. The lack of a Microsoft source is disclosed in entry 242.
+242. "The FileVault (Disk Encryption) section of the configuration-profiles…": 1s, PRESERVED. Honest disclosure; C-251 has no quote.
+243. "[PILOT] On the pilot Mac, the FileVault check…": 2, PRESERVED. Matches pilot item 5.
+244. "[ ] In the Intune admin center, the Mac's…": 1, PRESERVED. Supported by C-262.
+245. "This works only for Macs that are marked…": 1, PRESERVED. Supported by C-262.
+246. "[PILOT] On the pilot Mac, the recovery key…": 2, PRESERVED. Matches pilot item 5.
+247. "[ ] The primary user's local account is present…": 1s, PRESERVED. Structural; does not name the creator.
+248. "[PILOT] On the pilot Mac, the account check…": 2, PRESERVED. Matches pilot item 4.
+249. "Verification is on the Mac and in the…": 1s, PRESERVED. Structural.
+250. "Apart from the [PILOT] lines, which record one…": 1s, PRESERVED. True across entries 234–248.
+251. "Undo this recipe in three rungs, from the…": 1s, PRESERVED. Structural.
+252. "Stop at the first rung that fixes the…": 1s, PRESERVED. Structural.
+253. "Rung 1: Unassign the Platform SSO policy and…": 1, PRESERVED. Supported by C-062.
+254. "Microsoft states that updating the existing profile doesn't…": 1, PRESERVED. Supported by C-061.
+255. "What you lose: The Platform SSO state on…": 1s, PRESERVED. Structural gloss of C-061.
+256. "The user registers again, and Microsoft states that…": 1, PRESERVED. C-103 is quoted accurately; the implied link is noted above.
+257. "What compliance needs: Microsoft states that for users…": 1, PRESERVED. Supported by C-063.
+258. "After you remove the profile, that legacy registration…": 1, PRESERVED. C-064 supports it, and "should" is kept.
+259. "Rung 2: Repair or deregister the registration on…": 1, PRESERVED. Supported by C-067.
+260. "On macOS 14, go to Settings > Users…": 1, PRESERVED. Supported by C-067.
+261. "To deregister completely, open Company Portal, go to…": 1, PRESERVED. Supported by C-067.
+262. "Stated as reasoning, not as a Microsoft statement…": 3, PRESERVED. Explicit hedge.
+263. "If rung 1 doesn't fix the problem, go…": 1s, PRESERVED. Structural; see coherence note.
+264. "What you lose: The same registration.": 1s, PRESERVED. Structural.
+265. "The user registers again, with the same Secure…": 1, PRESERVED. Supported by C-063 and C-103.
+266. "Rung 3: Wipe and re-enroll. Microsoft states that…": 1, PRESERVED. Supported by C-066.
+267. "For a path A2 misconfiguration, Microsoft's order is…": 1, PRESERVED. Supported by C-065.
+268. "The Recovery: Wipe and Re-Enroll section of…": 1s, PRESERVED. Link-only.
+269. "What you lose: Stated as reasoning, not as…": 3, PRESERVED. Explicit hedge.
+270. "You can't change Locked enrollment after the Mac…": 1, PRESERVED. Supported by C-019.
+271. "If a compliant-device Conditional Access policy is in…": 3→1, STRENGTHENED. Unhedged inference presented as a sourced causal chain from C-064 and C-210.
+272. "Recipe 13 describes that policy and its own…": 1s, PRESERVED. Link-only.
+273. "Wrong Extension Identifier or Team Identifier": 5, PRESERVED. Label.
+274. "Setup Assistant sign-in may not complete (reasoning, not…": 5, PRESERVED. Clause 1 is hedged, and clause 2 is attributed to the internal guide.
+275. "Extension Identifier typo": 5, PRESERVED. Link-only.
+276. "Enrollment policy, Company Portal app, and Platform SSO…": 5, PRESERVED. Label.
+277. "Microsoft states that Platform SSO during enrollment fails.": 5, PRESERVED. Supported by C-015.
+278. "Step 7": 5, PRESERVED. Link-only.
+279. "Platform SSO policy assigned to a device group…": 5, PRESERVED. Label.
+280. "Microsoft states that the user might be unable…": 5, PRESERVED. C-249 supports it, and "might" is kept.
+281. "Step 7": 5, PRESERVED. Link-only.
+282. "Company Portal earlier than the floor for your…": 5, PRESERVED. Label.
+283. "Microsoft's page on Platform SSO during enrollment (path…": 5, PRESERVED. Supported by C-248.
+284. "Step 4": 5, PRESERVED. Link-only.
+285. "TLS inspection on the login and registration endpoints": 5, PRESERVED. Label.
+286. "Registration and device authentication flows that rely on…": 5, PRESERVED. Supported by C-254 and C-056; "can" is kept.
+287. "Prerequisites": 5, PRESERVED. Link-only.
+288. "Entra setting Users may join devices to Microsoft…": 5, PRESERVED. Label.
+289. "Microsoft states that no error message is shown…": 5, PRESERVED. Supported by C-246.
+290. "Prerequisites": 5, PRESERVED. Link-only.
+291. "macOS 15.0 to 15.2 on path A1": 5, PRESERVED. Label.
+292. "Microsoft states that a macOS 15 issue can…": 5, STRENGTHENED. "Apple fixed it in 15.3" drops C-004's "Microsoft reports Apple confirmed" attribution.
+293. "Step 2": 5, PRESERVED. Link-only.
+294. "Require Touch ID chosen for Macs that have…": 5, PRESERVED. Label.
+295. "Microsoft states that users can't authenticate to Microsoft…": 5, PRESERVED. Supported by C-095 and C-091.
+296. "Step 5": 5, PRESERVED. Link-only.
+297. "Mac with Password-Sync Platform SSO: Fallback Provisioning—the fallback…": 1s, PRESERVED. Link-only.
+298. "macOS Platform SSO Setup—the rationale, the known silent…": 1s, PRESERVED. Link-only.
+299. "macOS Platform SSO: Auth Method Selection & Deep-Dive—the…": 1s, PRESERVED. Link-only.
+300. "macOS Platform SSO Provisioning Walkthrough: A1 Standard and…": 1s, PRESERVED. Link-only.
+301. "ABM Configuration for Automated Device Enrollment—the starting state…": 1s, PRESERVED. Link-only.
+302. "macOS Enrollment Profile Configuration—the enrollment policy fields and…": 1s, PRESERVED. Link-only.
+303. "macOS Configuration Profiles—the FileVault options and the commands…": 1s, PRESERVED. Link-only.
+304. "macOS Zero-Trust Access: Compliant Device and Phishing-Resistant Sign-In—the…": 1s→3, STRENGTHENED. It repeats the unhedged inference from 271.
+
+**Not checked:** I judged only against the packet extracts, so I did not open the linked internal guides cited in 7–9, 85, 169, 242 and 274.
+
+**Severity:** The flags marked "(minor)" are strict readings of partial extracts. The three STRENGTHENED verdicts (271, 292, 304) are the clear rule-1 failures.
+
+<!-- SESSION_LOG
+- Fact-checked recipe 11 (PSSO Secure Enclave) packet, 304 entries, against the 161.1 rubric.
+- Flags: STRENGTHENED 271/292/304; WEAKENED 40; minor unsupported 10/43/82/153/211/233.
+-->

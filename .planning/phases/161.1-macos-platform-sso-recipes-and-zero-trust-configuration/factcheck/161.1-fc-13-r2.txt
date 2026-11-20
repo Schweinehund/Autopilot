@@ -1,0 +1,406 @@
+# Fact-check verdicts: 13-macos-zero-trust-compliant-device-access.md
+
+## Defects found (16)
+
+| # | Verdict | Severity | Problem |
+|---|---|---|---|
+| 21 | STRENGTHENED | Medium | "Access to all resources requires a compliant Mac" drops the macOS scope that Entry 1 and C-135/136 carry. The two opening sentences sit outside the reasoning marker. The cited Microsoft claim is C-141, which is not cited. C-141 actually undercuts "blocks by design", because a Mac whose user agent is not macOS escapes a macOS-platform policy, and Entry 25 says the unknown-platform block is not built. |
+| 24 | STRENGTHENED | Low | "Is user-agent based" flattens C-141's "information provided by the device, such as user agent strings" into an exclusive mechanism. |
+| 30 | INVERTED (extract gap) | Medium | C-188's extract does not contain "native applications", and C-189's does not contain "requirements". The packet cannot verify either label. |
+| 119 | STRENGTHENED | Low | "Passes the compliant-device policy" is an unhedged inference. C-195 supports only "counts as compliant". |
+| 136 | INVERTED (extract gap) | Low | The action label **Send email to end users** appears in no packet extract. |
+| 196 | STRENGTHENED | Low | The "so … doesn't restrict the initial authentication" clause is an unhedged inference. It reads as part of Microsoft's statement, but C-152 says only "evaluated after initial authentication". |
+| 197 | INVERTED (extract gap) | Medium | C-150's extract is the bare string. It does not show that this combination belongs to the Phishing-resistant MFA strength. |
+| 223 | INVERTED (extract gap) | Low | C-293's extract does not show that the string comes from a *Windows* example. |
+| 234 | STRENGTHENED | Low | The entry is tagged reasoning, but "this recipe can't follow that advice" carries no hedge. |
+| 261 | STRENGTHENED | Medium | The entry is tagged reasoning, but "policy 1 would block it once On" carries no hedge. C-147 defines Failure only, not enforcement behavior. This sentence drives the bootstrap-exclusion decision. |
+| 279 | INVERTED (extract gap) | Low | C-291's extract has no "after you confirm your settings in report-only mode" condition. |
+| 312 | INVERTED | Medium | "Can fall outside policy 1" reads as "policy 1 no longer applies", which is the opposite of Entry 343 ("policy 1 can block"). C-063 does not tie losing the registration to noncompliance. |
+| 313 | STRENGTHENED | Medium | The entry drops C-064's two conditions: "registration was done by mistake" and "installs new profile without PSSO". That widens a conditional instruction into a general one. |
+| 316 | FAIL (class 5) | Medium | The clause "nobody can sign in to fix it" is unmarked reasoning. It also inverts C-132's framing ("unlikely scenario … emergency account *can* be used"). |
+| 328 | STRENGTHENED | Low | "Edge requires" drops C-164's "85+" version scope. |
+| 343 | FAIL (class 5) | Low–Medium | "Until it registers again" reads as sourced, but C-210 alone does not link Platform SSO registration loss to blocking. |
+
+## Caveats (verdict PRESERVED, but the extract can't fully confirm)
+
+- **Truncated extracts hide the modal.** C-132 and C-146 begin mid-sentence, so the packet cannot confirm Microsoft's verb behind "recommends" and "advises". This affects entries 60, 159, 184, 233 and 316.
+- **Citation mismatches.** The content is supported by a packet row other than the one cited:
+
+  | Entry | Supporting row |
+  |---|---|
+  | 21 | C-141 |
+  | 84 | C-280 |
+  | 137 | C-209 |
+  | 174, 190 | C-149 |
+  | 256 | C-278 |
+  | 309, 319 | C-210 |
+
+- **Class 2 could not be checked.** `161.1-EVIDENCE.md` is not in the packet. This is moot here, because the draft contains no `**[PILOT]**` sentences. The C-154 citations (198, 297, 298) make no pilot claim.
+- **Checklist.**
+  - Rule 1: the defects marked STRENGTHENED above violate it.
+  - Rule 2: passes; Entry 5 is present.
+  - Rule 3: passes.
+  - Rule 4: passes; Entry 276 explicitly excludes users, not devices.
+
+## Full verdict list
+
+In the class column, "P" means a procedural, structural or link-only entry. These make no sourced factual claim, so each is PRESERVED.
+
+1. "Following this recipe yields a Microsoft Entra tenant…" — 1+4 — PRESERVED — C-135/136 support the policy shape, and the phishing-resistant outcome is marked UNVERIFIED.
+2. "The recipe is macOS-only and configures…" — P — PRESERVED — scope statement.
+3. "Recipe 11 and recipe 12 build the Macs…" — P — PRESERVED — link-only.
+4. "You prepare the tenant, set up compliance…" — P — PRESERVED — outline.
+5. "This recipe hasn't been pilot-tested in a tenant." — 3 — PRESERVED — the not-pilot-tested statement is present.
+6. "For the reasoning behind compliance and Conditional…" — P — PRESERVED — link-only.
+7. "This recipe is NOT: a device build…" — P — PRESERVED — scope.
+8. "It also isn't a plan for iOS…" — P — PRESERVED — states design intent.
+9. "Macs built with recipe 11 or recipe…" — P — PRESERVED — prerequisite.
+10. "This recipe's policies evaluate those Macs." — P — PRESERVED.
+11. "Microsoft Entra ID P1, or a plan…" — 1 — PRESERVED — C-156/C-157/C-158.
+12. "Step 3 covers the P2 option." — P — PRESERVED.
+13. "The Conditional Access Administrator role, at least…" — 1 — PRESERVED — C-273.
+14. "The macOS Compliance Policies guide names the…" — P — PRESERVED — link-only.
+15. "Emergency-access accounts that already exist. Step 2…" — P — PRESERVED.
+16. "If your tenant has none, create them…" — P — PRESERVED.
+17. "Microsoft's compliant-device policy page names an article…" — 1 — PRESERVED — C-286, and the link matches the C-286 URL.
+18. "Static groups, named by role in your…" — P — PRESERVED.
+19. "This recipe found no Microsoft page that…" — 3 — PRESERVED — scoped as the recipe's own finding.
+20. "Unmanaged and personal Macs" — P — PRESERVED.
+21. "This recipe blocks them by design. Access…" — 1+3 — **STRENGTHENED** — macOS scope dropped, and the claim is outside the reasoning marker. C-141 is uncited and cuts against the claim.
+22. "Use a managed Mac that recipe 11…" — P — PRESERVED.
+23. "A block on unknown platforms" — P — PRESERVED.
+24. "The macOS device-platform condition is user-agent based…" — 1 — **STRENGTHENED** — C-141 says "such as", not exclusively user agent.
+25. "Microsoft recommends a Conditional Access policy for unsupported…" — 1 — PRESERVED — C-142/C-285, and the link matches.
+26. "Session controls" — P — PRESERVED.
+27. "This recipe sets none. Sign-in frequency specifies…" — 1 — PRESERVED — C-184/C-185.
+28. "Leave session controls unset, and keep Microsoft…" — 1 — PRESERVED — C-186.
+29. "Token protection" — P — PRESERVED.
+30. "Not covered, and this recipe gives no…" — 1 — **INVERTED (extract gap)** — C-188 lacks "native applications", and C-189 lacks "requirements".
+31. "Read Microsoft's token protection page before you…" — P — PRESERVED — the link matches the C-188 page.
+32. "Userless Macs" — P — PRESERVED.
+33. "Microsoft states that device compliance evaluation isn't…" — 1 — PRESERVED — C-204.
+34. "Build Macs with user affinity, as recipe…" — P — PRESERVED.
+35. "Firefox" — P — PRESERVED.
+36. "Not covered. Microsoft states that Firefox needs…" — 1 — PRESERVED — C-171.
+37. "See Microsoft's Enterprise SSO plug-in page." — P — PRESERVED — the link matches the C-171 page.
+38. "The steps fall into three groups: compliance…" — P — PRESERVED.
+39. "Each step puts its macOS-specific content under…" — P — PRESERVED.
+40. "Stated as reasoning, not as a Microsoft…" — 3 — PRESERVED — explicit hedge.
+41. "Find them before you create anything." — P — PRESERVED.
+42. "macOS" — P — PRESERVED.
+43. "Sign in to the Microsoft Entra admin…" — 1 — PRESERVED — C-273.
+44. "Go to Entra ID > Conditional Access…" — 1 — PRESERVED — C-288.
+45. "Run the What If tool." — P — PRESERVED.
+46. "Go to Entra ID > Conditional Access…What If" — 1 — PRESERVED — C-272.
+47. "Microsoft states that the tool requires an…" — 1 — PRESERVED — C-131.
+48. "Enter a test user, a resource that…" — 1 — PRESERVED — C-131.
+49. "Microsoft states that an evaluation run includes…" — 1 — PRESERVED — C-130.
+50. "Read the result." — P — PRESERVED.
+51. "Microsoft states that the report lists the…" — 1 — PRESERVED — C-274, and "must" appears in the source.
+52. "Note every policy that requires a device…" — P — PRESERVED.
+53. "Check each of these conflict classes, and…" — P — PRESERVED.
+54. "An existing compliant-device policy. Microsoft states that…" — 1 — PRESERVED — C-138.
+55. "This recipe found no Microsoft page that…" — 3 — PRESERVED — scoped finding.
+56. "Per-user multifactor authentication (MFA). Microsoft's troubleshooting page…" — 1 — PRESERVED — C-117.
+57. "See the Prerequisites of recipe 12." — P — PRESERVED.
+58. "A legacy SSO extension profile. Microsoft's Platform…" — 1 — PRESERVED — C-047.
+59. "Apply only one Platform SSO policy to…" — 1 — PRESERVED — C-045.
+60. "Microsoft recommends excluding your emergency-access (break-glass) accounts…" — 1 — PRESERVED* — C-132/C-133. *The truncated extract hides the verb.
+61. "It states that if all administrators are…" — 1 — PRESERVED — C-132.
+62. "Confirm the exclusion here, before you create…" — P — PRESERVED.
+63. "macOS" — P — PRESERVED.
+64. "Confirm that your tenant has emergency-access accounts." — P — PRESERVED.
+65. "If it has none, stop here and…" — P — PRESERVED.
+66. "Confirm that every Conditional Access policy that…" — 1 — PRESERVED — C-133.
+67. "In each policy, go to Assignments >…" — 1 — PRESERVED — C-133.
+68. "If you use a hybrid identity solution…" — 1 — PRESERVED — C-134.
+69. "Don't create a Conditional Access policy until…" — P — PRESERVED.
+70. "Microsoft states that Conditional Access needs a…" — 1 — PRESERVED — C-156.
+71. "Microsoft also states that sign-in-risk and user-risk…" — 1 — PRESERVED — C-159, a close paraphrase of "requires ID Protection (P2)".
+72. "Ask the admin: Which Microsoft Entra license…" — P — PRESERVED.
+73. "Entra ID P1" — P — PRESERVED.
+74. "Your tenant has Microsoft Entra ID P1…" — 1 — PRESERVED — C-156.
+75. "This recipe's baseline: the compliant-device policy and…" — P — PRESERVED.
+76. "Entra ID P2" — P — PRESERVED.
+77. "Your tenant has Microsoft Entra ID P2…" — 1 — PRESERVED — C-159.
+78. "The same baseline, plus a sign-in-risk policy…" — 5 — PRESERVED — C-161, and the link matches.
+79. "macOS" — P — PRESERVED.
+80. "Microsoft states that Platform SSO configuration is…" — 1 — PRESERVED — C-162.
+81. "A compliance policy defines what a compliant…" — P — PRESERVED.
+82. "Microsoft warns that without a compliance policy…" — 1 — PRESERVED — C-275.
+83. "macOS" — P — PRESERVED.
+84. "In the Microsoft Intune admin center, go…" — 1 — PRESERVED — the path is in C-280, not the cited C-279.
+85. "For Platform, select macOS." — 1 — PRESERVED — C-279.
+86. "Set the five values in this table." — P — PRESERVED.
+87. "The macOS Compliance Policies guide states that…" — P — PRESERVED — link-only.
+88. "Require encryption of data storage on device" — 5 — PRESERVED — C-197.
+89. "Require" — 5 — PRESERVED — the value is implied by the C-197 setting name. Minor gap.
+90. "The FileVault Settings Catalog policy in Step…" — P — PRESERVED — link-only.
+91. "Minimum OS version" — 5 — PRESERVED — C-202.
+92. "The value from the block after this…" — P — PRESERVED.
+93. "The macOS update policy. See macOS Update…" — P — PRESERVED.
+94. "Firewall" — 5 — PRESERVED — C-198.
+95. "Enable" — 5 — PRESERVED — C-198.
+96. "The firewall configuration profile. See Firewall." — P — PRESERVED.
+97. "Require a system integrity protection" — 5 — PRESERVED — C-287.
+98. "Require" — 5 — PRESERVED — C-199.
+99. "Nothing enforces it. The compliance guide lists…" — P — PRESERVED — attributed to the linked guide.
+100. "Allow apps downloaded from these locations" — 5 — PRESERVED — C-201.
+101. "Mac App Store and identified developers" — 5 — PRESERVED — C-200.
+102. "The System Policy configuration profile. See Gatekeeper." — P — PRESERVED.
+103. "Choose the minimum OS version:" — P — PRESERVED.
+104. "Ask the admin: Which minimum macOS version…" — P — PRESERVED.
+105. "26" — P — PRESERVED.
+106. "Every Mac in your fleet registers during…" — P — PRESERVED.
+107. "Minimum OS version = 26. Microsoft states…" — 5 — PRESERVED — C-202.
+108. "15.3" — P — PRESERVED.
+109. "Your fleet includes Macs that use the…" — P — PRESERVED.
+110. "Minimum OS version = 15.3. Macs on…" — 5 — PRESERVED — the second clause restates C-202 by definition and adds no substantive reasoning.
+111. "Leave every password setting out of this…" — P — PRESERVED.
+112. "Microsoft warns that requiring a password in…" — 1 — PRESERVED — C-203/C-242.
+113. "The Local Password Policy (Passcode) section of…" — P — PRESERVED.
+114. "Assign the policy to a group that…" — P — PRESERVED.
+115. "Step 5 sets what happens to a…" — P — PRESERVED.
+116. "This setting is tenant-wide." — 1 — PRESERVED — C-276.
+117. "It applies to every platform in the…" — 1 — PRESERVED — follows from "tenant-wide" (C-276).
+118. "Microsoft states that devices that aren't sent…" — 1 — PRESERVED — C-195/C-196.
+119. "Without the change, a Mac with no…" — 1+3 — **STRENGTHENED** — "passes the compliant-device policy" is an unhedged inference beyond C-195.
+120. "Any Windows, iOS or iPadOS, or Android…" — 1 — PRESERVED — C-195/C-278.
+121. "Microsoft states that Conditional Access can block…" — 1 — PRESERVED — C-210.
+122. "macOS" — P — PRESERVED.
+123. "Before you change the setting, check every…" — 1 — PRESERVED — C-276.
+124. "In the Microsoft Intune admin center, go…" — P — PRESERVED.
+125. "Go to Endpoint security > Device compliance…" — 1 — PRESERVED — C-277.
+126. "Set Mark devices with no compliance policy…" — 1 — PRESERVED — C-277/C-196.
+127. "Each compliance policy includes Mark device noncompliant…" — 1 — PRESERVED — C-205.
+128. "Microsoft states that Conditional Access can then…" — 1 — PRESERVED — C-210.
+129. "You email the user and add a…" — P — PRESERVED.
+130. "macOS" — P — PRESERVED.
+131. "Create a notification message template." — 1 — PRESERVED — C-281.
+132. "Go to Endpoint security > Device compliance…Notifications" — 1 — PRESERVED — C-281.
+133. "Microsoft states that you create the template…" — 1 — PRESERVED — C-282.
+134. "Open the policy from Step 4." — P — PRESERVED.
+135. "Go to Devices > Compliance, select the…" — 1 — PRESERVED — C-280.
+136. "Add the Send email to end users…" — 1 — **INVERTED (extract gap)** — the action name appears in no extract.
+137. "Set its Schedule (days after noncompliance) to…" — 1 — PRESERVED — the 6-hour clause is in C-209, not the cited C-280.
+138. "Microsoft states that Intune uses the email…" — 1 — PRESERVED — C-208/C-283.
+139. "Microsoft states that compliance notification emails are…" — 1 — PRESERVED — C-209.
+140. "This recipe hasn't been pilot-tested, so it…" — 3 — PRESERVED.
+141. "Change the Mark device noncompliant action's Schedule…" — 1 — PRESERVED — C-207.
+142. "Microsoft states that the field accepts whole…" — 1 — PRESERVED — C-206/C-207.
+143. "The one-day value is this recipe's choice…" — 3 — PRESERVED — explicit hedge.
+144. "Recipes 11 and 12 set FileVault Defer…" — 1 — PRESERVED — C-076/C-284.
+145. "A Mac that hasn't finished encrypting can…" — 3 — PRESERVED — "(reasoning, not pilot-tested…)" and "can".
+146. "This recipe hasn't been pilot-tested, so it…" — 3 — PRESERVED.
+147. "When a user reports being blocked, send…" — P — PRESERVED.
+148. "Policy 1 requires a compliant Mac for…" — 1 — PRESERVED — C-135/C-136.
+149. "It starts in report-only mode on your…" — 1 — PRESERVED — C-137.
+150. "Step 10 moves it to its end…" — 1 — PRESERVED — C-291. "All users" is the recipe's choice.
+151. "macOS" — P — PRESERVED.
+152. "Sign in to the Microsoft Entra admin…" — 1 — PRESERVED — C-273.
+153. "Go to Entra ID > Conditional Access…New policy" — 1 — PRESERVED — C-288.
+154. "Give the policy a name that follows…" — P — PRESERVED.
+155. "Set the policy to the values in…" — P — PRESERVED.
+156. "Users, Include" — P — PRESERVED.
+157. "Your pilot group while the policy is…" — P — PRESERVED.
+158. "Users, Exclude" — P — PRESERVED.
+159. "Your emergency-access accounts. Microsoft recommends excluding them…" — 5 — PRESERVED* — C-132/C-133. *Same modal caveat as 60.
+160. "Users, Exclude (hybrid tenants only)" — P — PRESERVED.
+161. "Directory roles > Directory Synchronization Accounts, if…" — 5 — PRESERVED — C-134.
+162. "Target resources" — P — PRESERVED.
+163. "All resources (formerly All cloud apps)" — 5 — PRESERVED — C-135.
+164. "Conditions, Device platforms" — P — PRESERVED.
+165. "macOS" — 5 — PRESERVED — C-143.
+166. "Grant" — P — PRESERVED.
+167. "Require device to be marked as compliant" — 5 — PRESERVED — C-136.
+168. "Enable policy" — P — PRESERVED.
+169. "Report-only" — 5 — PRESERVED — C-137.
+170. "Select Create." — P — PRESERVED.
+171. "This step creates no exclusion for users…" — P — PRESERVED.
+172. "Step 10 decides whether you need one…" — 3 — PRESERVED — scoped finding.
+173. "Microsoft states that Require device to be…" — 1 — PRESERVED — C-138.
+174. "Policy 2 requires the built-in Phishing-resistant MFA…" — 1 — PRESERVED — "built-in" is in C-149, which is not cited.
+175. "This recipe found no Microsoft page that…" — 3 — PRESERVED.
+176. "Add a user when you register the…" — P — PRESERVED.
+177. "macOS" — P — PRESERVED.
+178. "Go to Entra ID > Conditional Access…New policy" — 1 — PRESERVED — C-288.
+179. "Give the policy a name that follows…" — P — PRESERVED.
+180. "Set the policy to the values in…" — P — PRESERVED.
+181. "Users, Include" — P — PRESERVED.
+182. "Your static group of Secure Enclave users." — P — PRESERVED.
+183. "Users, Exclude" — P — PRESERVED.
+184. "Your emergency-access accounts. Microsoft recommends excluding them…" — 5 — PRESERVED* — same modal caveat as 60.
+185. "Target resources" — P — PRESERVED.
+186. "All resources" — 5 — PRESERVED — C-135.
+187. "Conditions, Device platforms" — P — PRESERVED.
+188. "macOS" — 5 — PRESERVED — C-143.
+189. "Grant" — P — PRESERVED.
+190. "Require authentication strength, with Phishing-resistant MFA strength…" — 5 — PRESERVED — C-153 and C-149 (C-149 not cited).
+191. "Enable policy" — P — PRESERVED.
+192. "Report-only" — 5 — PRESERVED — C-137.
+193. "Select Create." — P — PRESERVED.
+194. "Keep these limits in mind:" — P — PRESERVED.
+195. "Microsoft states that you can't use the…" — 1 — PRESERVED — C-151.
+196. "Microsoft states that Conditional Access policies are…" — 1+3 — **STRENGTHENED** — the "so…" consequence is unhedged and not in C-152.
+197. "Microsoft lists Windows Hello for Business or…" — 1 — **INVERTED (extract gap)** — C-150 doesn't show which strength lists it.
+198. "This recipe found no Microsoft page that…" — 3 — PRESERVED — hedged. The C-154 citation makes no pilot claim.
+199. "Users on password sync, which recipe 12…" — P — PRESERVED.
+200. "The macOS Platform SSO: Auth Method Selection…" — P — PRESERVED.
+201. "Those users get standard multifactor authentication from…" — P — PRESERVED.
+202. "Microsoft lists Multifactor authentication strength among its…" — 1 — PRESERVED — C-149.
+203. "Microsoft states that on macOS the device…" — 1 — PRESERVED — C-148.
+204. "Safari" — P — PRESERVED.
+205. "Nothing more in this recipe. Microsoft states…" — 5 — PRESERVED — C-166.
+206. "Edge" — P — PRESERVED.
+207. "A signed-in browser profile. Microsoft states that…" — 5 — PRESERVED — C-164/C-165.
+208. "Chrome" — P — PRESERVED.
+209. "The Microsoft Single Sign On extension. Microsoft…" — 5 — PRESERVED — C-292.
+210. "macOS" — P — PRESERVED.
+211. "Stated as reasoning, not as a Microsoft…" — 3 — PRESERVED — explicit hedge.
+212. "Tell Edge users to sign in to…" — 1 — PRESERVED — C-165.
+213. "To force-install the Microsoft Single Sign On…" — 1 — PRESERVED — C-168/C-028/C-293.
+214. "For Platform, select macOS." — 1 — PRESERVED — C-179 page context.
+215. "For Profile type, select Templates > Preference…" — 1 — PRESERVED — C-179.
+216. "For Preference domain name, enter com.google.Chrome." — 1 — PRESERVED — C-180.
+217. "Microsoft states that this field takes the…" — 1 — PRESERVED — C-180.
+218. "Google names its macOS policy file com.google.Chrome.plist…" — 1 — PRESERVED — C-177/C-178.
+219. "This recipe hasn't pilot-tested the value on…" — 3 — PRESERVED.
+220. "For Property list file, select a file…" — 1 — PRESERVED — C-295.
+221. "Microsoft states that the file should only…" — 1 — PRESERVED — C-181/C-183. "Be sure" → "must" is equivalent force, though borderline.
+222. "Google's policy source states that each list…" — 1 — PRESERVED — C-174.
+223. "The item above is the string that…" — 1 — **INVERTED (extract gap)** — C-293 doesn't show "Windows".
+224. "Assign the profile to a group that…" — P — PRESERVED.
+225. "Microsoft states that Intune doesn't validate the…" — 1 — PRESERVED — C-182.
+226. "Microsoft documents updating to Chrome 135 or…" — 1 — PRESERVED — C-169.
+227. "This recipe hasn't tested that alternative." — 3 — PRESERVED.
+228. "Firefox isn't covered here." — P — PRESERVED.
+229. "The callouts table gives Microsoft's pointer for…" — P — PRESERVED.
+230. "Roll policy 1 out in three stages…" — P — PRESERVED.
+231. "Each stage shows you an effect before…" — P — PRESERVED.
+232. "Microsoft states that policies in report-only mode…" — 1 — PRESERVED — C-144/C-145.
+233. "Microsoft's article on report-only mode advises excluding…" — 1 — PRESERVED* — C-146, and the link matches. *The truncated extract hides the verb.
+234. "Policy 1 is for macOS only, so…" — 3 — **STRENGTHENED** — reasoning with no hedge.
+235. "It limits the report-only stage to the…" — 3 — PRESERVED — "(reasoning, not pilot-tested)".
+236. "Ask the admin: Which rollout stage is…" — P — PRESERVED.
+237. "Stage 1: report-only, pilot group only" — P — PRESERVED.
+238. "You have just created policy 1 in…" — P — PRESERVED.
+239. "Policy 1 Include is the pilot group…" — 5 — PRESERVED — C-144 "can".
+240. "Stage 2: On, pilot group only" — P — PRESERVED.
+241. "The sign-in log review below shows no…" — P — PRESERVED — decision condition.
+242. "Policy 1 Include is still the pilot…" — P — PRESERVED.
+243. "Stage 3: On, all users" — P — PRESERVED.
+244. "The pilot group has used policy 1…" — P — PRESERVED.
+245. "Policy 1 Include is All users, with…" — P — PRESERVED.
+246. "macOS" — P — PRESERVED.
+247. "Before stage 1, warn the pilot users." — P — PRESERVED.
+248. "Microsoft states that when a user first…" — 1 — PRESERVED — C-148.
+249. "In report-only mode the prompt can repeat…" — 1 — PRESERVED — C-145.
+250. "Tell the pilot users to expect it…" — P — PRESERVED.
+251. "Review the report-only results." — P — PRESERVED.
+252. "Sign in to the Microsoft Entra admin…Sign-in logs" — 1 — PRESERVED — C-273/C-294.
+253. "Select a sign-in event for a pilot…" — 1 — PRESERVED — C-289.
+254. "Microsoft states that report-only results are logged…" — 1 — PRESERVED — C-289.
+255. "A Report-only: Failure result for policy 1…" — 1 — PRESERVED — C-147 narrowed to policy 1's only grant.
+256. "Check each failure against Step 4 and…" — 1 — PRESERVED — C-196, with C-278 better fitting.
+257. "Decide whether Platform SSO registration needs a…" — P — PRESERVED.
+258. "The sign-in log is the evidence." — P — PRESERVED.
+259. "Register one new pilot Mac with recipe…" — P — PRESERVED.
+260. "This recipe hasn't been pilot-tested, so it…" — 3 — PRESERVED.
+261. "If the Report-only tab shows policy 1…" — 3 — **STRENGTHENED** — the enforcement prediction is unhedged and not in C-147.
+262. "Create the exclusion:" — P — PRESERVED.
+263. "Create a static group of the users…" — P — PRESERVED.
+264. "Name it by role, for example your…" — P — PRESERVED.
+265. "Open policy 1, go to Assignments >…" — P — PRESERVED.
+266. "The reason for this exclusion, stated as…" — 3 — PRESERVED — explicit hedge.
+267. "Verify the exclusion." — P — PRESERVED.
+268. "Register the next Mac for a user…" — P — PRESERVED.
+269. "In the sign-in log, check that policy…" — 1 — PRESERVED — C-290.
+270. "Microsoft's report-only results table lists Report-only: Not…" — 1 — PRESERVED — C-290.
+271. "Remove each user from the group once…" — P — PRESERVED.
+272. "Run What If for that user on…" — 1 — PRESERVED — C-272/C-274.
+273. "Otherwise, create no exclusion." — P — PRESERVED.
+274. "Check again if a later registration produces…" — P — PRESERVED.
+275. "Stated as reasoning, not as a Microsoft…" — 3 — PRESERVED.
+276. "This recipe found no Microsoft page that…" — 3 — PRESERVED — satisfies checklist rule 4.
+277. "Move to the stage you chose in…" — P — PRESERVED.
+278. "To move policy 1 from stage 1…" — 1 — PRESERVED — C-291.
+279. "Microsoft's steps say to move the Enable…" — 1 — **INVERTED (extract gap)** — the "after you confirm your settings in report-only mode" condition is not in C-291.
+280. "To move to stage 3, change Users…" — P — PRESERVED.
+281. "Roll out policy 2 in this order…" — 3 — PRESERVED — explicit hedge.
+282. "Review its report-only results the same way…" — P — PRESERVED.
+283. "Run these checks after stage 2, and…" — P — PRESERVED.
+284. "In the Microsoft Entra admin center, go…What If" — 1 — PRESERVED — C-272.
+285. "Enter a test user, a resource that…" — 1 — PRESERVED — C-131.
+286. "Check that the report lists both policies…" — 1 — PRESERVED — C-274.
+287. "At stage 2, use test users from…" — P — PRESERVED.
+288. "Run What If for an emergency-access account…" — 1 — PRESERVED — C-274/C-133.
+289. "On a compliant Mac, sign in to…Safari" — P — PRESERVED.
+290. "On a compliant Mac, sign in to…Edge" — P — PRESERVED.
+291. "On a compliant Mac, sign in to…Chrome" — P — PRESERVED.
+292. "Microsoft states that the device check fails…" — 1 — PRESERVED — C-172.
+293. "On a test Mac that fails one…" — 1 — PRESERVED — C-207/C-210.
+294. "Fix the setting, sync the Mac, and…" — P — PRESERVED.
+295. "This recipe hasn't been pilot-tested on how…" — 3 — PRESERVED.
+296. "In Sign-in logs, open a sign-in event…" — 1 — PRESERVED — C-289.
+297. "Check the result for a Secure Enclave…" — P — PRESERVED — no pilot claim.
+298. "This recipe states no method name for…" — P — PRESERVED — no pilot claim.
+299. "Verification confirms that each policy applies as…" — P — PRESERVED.
+300. "This recipe hasn't been pilot-tested, so it…" — 3 — PRESERVED.
+301. "Undo this recipe from the least destructive…" — P — PRESERVED.
+302. "Stop at the first step that fixes…" — P — PRESERVED.
+303. "Set the policy back. Open the policy…" — 1 — PRESERVED — C-291. "Off" isn't in the extract, which is minor.
+304. "Policy 1 and policy 2 are independent…" — P — PRESERVED.
+305. "Setting policy 1 back to report-only mode…" — 1 — PRESERVED — C-144/C-145.
+306. "Use the emergency-access account. Microsoft states that…" — 1 — PRESERVED — C-132.
+307. "Sign in with it, set the policy…" — P — PRESERVED.
+308. "Don't rely on unassigning the compliance policy…" — 1 — PRESERVED — C-278/C-196.
+309. "A Mac that you unassign from the…" — 1 — PRESERVED — C-278, with C-210 uncited.
+310. "Set policy 1 back instead." — P — PRESERVED.
+311. "Don't change the Step 5 setting for…" — 1 — PRESERVED — C-276.
+312. "A Mac that loses its Platform SSO…" — 1 — **INVERTED** — "fall outside policy 1" reads as exempt, opposite to 343. C-063 doesn't support the noncompliance link.
+313. "Microsoft states that for users who complete…" — 1 — **STRENGTHENED** — drops C-064's "by mistake" and "installs new profile without PSSO" conditions.
+314. "The rollback ladders in recipe 11 and…" — P — PRESERVED.
+315. "An emergency-access account isn't excluded from a…" — P — PRESERVED.
+316. "If every administrator is locked out by…" — 5 — **FAIL** — clause 1 is unmarked reasoning that contradicts C-132's framing. Clause 2 is PRESERVED*.
+317. "Step 2" — P — PRESERVED.
+318. "No compliance policy is assigned to a…" — P — PRESERVED.
+319. "Microsoft states that devices without a compliance…" — 5 — PRESERVED — C-278, with C-210 for the second clause.
+320. "Step 4" — P — PRESERVED.
+321. "Step 5 changed without checking the other…" — P — PRESERVED.
+322. "A Windows, iOS or iPadOS, or Android…" — 5 — PRESERVED — C-278/C-210.
+323. "Step 5" — P — PRESERVED.
+324. "Policy 1 report-only mode applied to all…" — P — PRESERVED.
+325. "Microsoft states that report-only compliant-device policies can…" — 5 — PRESERVED — C-144/C-145.
+326. "Step 10" — P — PRESERVED.
+327. "Edge profile not signed in" — P — PRESERVED.
+328. "Microsoft states that Edge requires the user…" — 5 — **STRENGTHENED** — drops C-164's "85+" scope.
+329. "Step 9" — P — PRESERVED.
+330. "Chrome without the Microsoft Single Sign On…" — P — PRESERVED.
+331. "Microsoft states that Chrome needs the extension…" — 5 — PRESERVED — C-292.
+332. "Step 9" — P — PRESERVED.
+333. "Chrome in private mode or with cookies…" — P — PRESERVED.
+334. "Microsoft states that the device check fails." — 5 — PRESERVED — C-172.
+335. "Verification" — P — PRESERVED.
+336. "A Mac shows as noncompliant, or a…" — P — PRESERVED.
+337. "The Mac is noncompliant in Intune, or…" — P — PRESERVED.
+338. "macOS Compliance Failure / Access Blocked" — P — PRESERVED.
+339. "A technician doesn't know which runbook fits…" — P — PRESERVED.
+340. "The symptom isn't clearly a compliance failure." — P — PRESERVED.
+341. "macOS ADE Triage" — P — PRESERVED.
+342. "A Mac that lost its Platform SSO…" — P — PRESERVED.
+343. "Policy 1 can block the Mac until…" — 5 — **FAIL** — "until it registers again" is unmarked. C-210 doesn't link it to registration loss.
+344. "Rollback/Recovery" — P — PRESERVED.
+345. "Mac with Passwordless Platform SSO: Secure Enclave…" — P — PRESERVED.
+346. "Mac with Password-Sync Platform SSO: Fallback Provisioning…" — P — PRESERVED.
+347. "macOS Compliance Policies—the reasoning behind the compliance…" — P — PRESERVED.
+348. "Conditional Access Enrollment Timing: The Compliance Chicken-and-Egg…" — P — PRESERVED.
+349. "macOS Compliance Failure / Access Blocked—the support…" — P — PRESERVED.
+350. "macOS ADE Triage—the decision tree for a…" — P — PRESERVED.
+351. "macOS Platform SSO Setup—the rationale, the known…" — P — PRESERVED.
+
+<!-- SESSION_LOG
+- Fact-checked recipe 13 (macOS zero-trust CA) packet, 351 entries: 16 defects (6 STRENGTHENED unhedged inference/scope, 5 extract-gap INVERTED, 1 ambiguous INVERTED at 312, 2 class-5 FAIL at 316/343).
+-->
+
+Not checked: `161.1-EVIDENCE.md` and the linked repo pages were not in the packet, so link-only and cross-recipe claims are taken as given.
+Risk: the five extract-gap verdicts (30, 136, 197, 223, 279) may be fixable by re-quoting the source with more context rather than by rewriting the sentence.
