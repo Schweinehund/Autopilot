@@ -27,6 +27,8 @@
 //   V-161.1-CANARY        the filename-map and publish-bundle canary literals match the registry; the
 //                          filename map has a row for each recipe
 //   V-161.1-NOTWIRED      none of the three barred hubs names a recipe filename
+//   V-161.1-HUBWIRING     each D-10 surface (docs/index.md, the macOS overview, RE-121, RE-123, RE-124, the triage tree)
+//                          names the recipe filenames it must carry
 //   V-161.1-CROSSLINK     recipes 11 and 12 link recipe 13 and each other; recipe 13 links both device recipes
 //   V-161.1-SELF          CHAIN_PHASES excludes 161.1 and CHAIN_SKIP is an empty Set
 //
@@ -557,6 +559,37 @@ checks.push({
     }
     if (problems.length) return { pass: false, detail: problems.join('; ') };
     return { pass: true, detail: BARRED_HUBS.length + ' barred hubs name none of ' + RECIPES.length + ' recipe filename(s)' };
+  }
+});
+
+// === V-161.1-HUBWIRING ===
+// The positive half of the wiring contract (D-10): each surface below must name the recipe filenames it carries.
+// NOTWIRED is the negative half; a link moved to a barred hub fails there and here.
+const WIRING = {
+  'docs/index.md': ['RE-244', 'RE-245', 'RE-246'],
+  'docs/admin-setup-macos/00-overview.md': ['RE-244', 'RE-245', 'RE-246'],
+  'docs/admin-setup-macos/07-platform-sso-setup.md': ['RE-244', 'RE-245', 'RE-246'],
+  'docs/admin-setup-macos/08-auth-methods-deep-dive.md': ['RE-244', 'RE-245'],
+  'docs/admin-setup-macos/05-compliance-policy.md': ['RE-246'],
+  'docs/decision-trees/06-macos-triage.md': ['RE-244', 'RE-245'],
+};
+checks.push({
+  id: 'HUBWIRING',
+  name: 'V-161.1-HUBWIRING: each D-10 surface names the recipe filenames it must carry',
+  run() {
+    const problems = [];
+    let pairs = 0;
+    for (const [surface, ids] of Object.entries(WIRING)) {
+      const c = readFile(surface);
+      if (c === null) { problems.push(surface + ' missing'); continue; }
+      for (const id of ids) {
+        const base = RECIPES.find((r) => r.id === id).file.split('/').pop();
+        pairs++;
+        if (!c.includes(base)) problems.push(surface + ' does not name ' + base);
+      }
+    }
+    if (problems.length) return { pass: false, detail: problems.join('; ') };
+    return { pass: true, detail: Object.keys(WIRING).length + ' surfaces name all ' + pairs + ' required recipe filename(s)' };
   }
 });
 
