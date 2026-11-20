@@ -5,16 +5,16 @@ milestone_name: phase summary (Phases 160-167) — IN PROGRESS
 current_phase: "161.1"
 current_phase_name: macOS Platform SSO Recipes and Zero-Trust Configuration (INSERTED)
 status: executing
-stopped_at: Completed 161.1-07-PLAN.md
-last_updated: "2026-11-19T01:16:50.641Z"
+stopped_at: Completed 161.1-08-PLAN.md
+last_updated: "2026-11-20T04:51:18.497Z"
 last_activity: 2026-11-18
 last_activity_desc: Phase 161.1 execution started
-state_head: 4427805785804a102dbe33c24495eef2a4fd29d7
+state_head: 6cd70a9f3c548993a8038b01aa3a49f96438e352
 progress:
   total_phases: 9
   completed_phases: 1
   total_plans: 20
-  completed_plans: 13
+  completed_plans: 14
   percent: 11
 ---
 
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-09-15 after Phase 160)
 ## Current Position
 
 Phase: 161.1 (macOS Platform SSO Recipes and Zero-Trust Configuration (INSERTED)) — EXECUTING
-Plan: 8 of 13
+Plan: 9 of 13
 Status: Ready to execute
 Last activity: 2026-11-18 — Phase 161.1 execution started
 
@@ -81,6 +81,7 @@ Last activity: 2026-11-18 — Phase 161.1 execution started
 | Phase 161.1 P05 | 30 min | 2 tasks | 7 files |
 | Phase 161.1 P06 | 6 min | 2 tasks | 7 files |
 | Phase 161.1 P07 | 13 min | 2 tasks | 6 files |
+| Phase 161.1 P08 | 20 min | 2 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -131,6 +132,7 @@ Last activity: 2026-11-18 — Phase 161.1 execution started
 - [Phase 161.1]: 161.1-06: DF-9 conflict class in recipe 13 Step 1 is hedged (found no Microsoft page, C-212 NOT FOUND) and deferred to the rollout sign-in log
 - [Phase 161.1]: 161.1-07: policy 1 starts with Include set to the pilot group and widens to All users at stage 3, resolving the plan's Step 7 action against D-43
 - [Phase 161.1]: 161.1-07: the bootstrap exclusion is a group of users, and the recipe says it found no Microsoft page describing a device-group exclusion (C-218 NOT FOUND) instead of asserting a Conditional Access limit
+- [Phase 161.1]: 161.1-08: pilot run 2026-11-19 on recipe 11 only; RE-244 promoted to Approved (canary 238); recipes 12 and 13 stay Draft, recipe 13 not exercised (policy 1 never created)
 
 ### Pending Todos
 
@@ -191,8 +193,8 @@ docs/android-lifecycle/01-android-prerequisites.md
 
 ## Session Continuity
 
-Last session: 2026-11-19T01:16:50.170Z
-Stopped at: Completed 161.1-07-PLAN.md
+Last session: 2026-11-20T04:51:18.012Z
+Stopped at: Completed 161.1-08-PLAN.md
 Resume file: None
 Next action: `/gsd-discuss-phase 161`
 
