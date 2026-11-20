@@ -27,20 +27,20 @@ This guide walks an Intune administrator through configuring [Platform SSO](../_
 
 ## Registration Approach: Decision and Alternatives
 
-Platform SSO can register the user's account at different points in provisioning, and the macOS account can be created by different actors. **This deployment registers PSSO *during Setup Assistant*—Secure Enclave method, single-user, with the local account created by the enrollment profile.** The user reaches the desktop already PSSO-registered (no post-desktop "Registration Required" step).
+Platform SSO can register the user's account at different points in provisioning, and the macOS account can be created by different actors. **This deployment registers PSSO *during Setup Assistant*—Secure Enclave method, single-user.** Microsoft Learn doesn't state which actor creates the first local account on this path, and Apple states that macOS creates a local account after the user authenticates. **[PILOT]** On one Apple silicon Mac running macOS 26.5 (path A2), `dscl . list /Users` listed two accounts that aren't system accounts: the managed admin and the Platform SSO user. The pilot didn't read who created them. The user reaches the desktop already PSSO-registered (no post-desktop "Registration Required" step).
 
 **Chosen configuration:**
 
 - **Authentication method:** Secure Enclave
-- **Account creation:** the ADE [enrollment profile](02-enrollment-profile.md) (single-user—"Model A", see [Optional and Advanced Platform SSO Settings](#optional-and-advanced-platform-sso-settings))
+- **Account creation:** not stated by Microsoft Learn for this path; Apple states that macOS creates a local account after the user authenticates (single-user—"Model A", see [Optional and Advanced Platform SSO Settings](#optional-and-advanced-platform-sso-settings))
 - **Registration timing:** `Enable Registration During Setup = Enabled` (configured per the [Advanced / Optional: ADE-during-Setup-Assistant](#advanced--optional-ade-during-setup-assistant) section)
-- **`Enable Create First User During Setup` is NOT set**—it is the Password-method account-creation piece and does not apply to Secure Enclave.
+- **`Enable Create First User During Setup` is NOT set**—Learn describes it as enabling the password synchronization experience during Setup Assistant, and it isn't required unless you use the Password method.
 
 **Why this approach:**
 
 - **Seamless first-run**—the user finishes Setup Assistant already registered; no post-desktop "Registration Required" notification to chase.
 - **Keeps Secure Enclave**—the passwordless / phishing-resistant hardware-bound credential is retained (no switch to the Password method).
-- **Single-user simplicity**—the enrollment profile owns account creation; no shared-device / login-window account-creation machinery.
+- **Single-user simplicity**—no shared-device / login-window account-creation machinery.
 
 **What this approach requires** (the macOS-26 ADE-during-Setup-Assistant apparatus—all mandatory):
 
@@ -55,18 +55,18 @@ Platform SSO can register the user's account at different points in provisioning
 | Approach | How accounts / registration work | Why not chosen here |
 |----------|----------------------------------|---------------------|
 | **Standard post-enrollment registration** | Enrollment profile creates the account; PSSO registers *after* the desktop via the "Registration Required" notification | Fewer prerequisites (Company Portal 5.2404.0, no three-policy same-group rule), but the user must complete a post-desktop registration step — less seamless. Fully supported and the simplest single-user option; documented in Steps 1–4 as the alternative. |
-| **PSSO creates the account (Password method)** | `Enable Create First User During Setup` synthesizes the local account from the Entra identity (password sync) during Setup Assistant | Requires switching from Secure Enclave to the **Password** method — gives up passwordless / phishing-resistant Secure Enclave. Not worth it for a single-user fleet. |
+| **Password method (password synchronization experience)** | `Enable Create First User During Setup` enables the password synchronization experience during Setup Assistant (Learn's wording; Learn doesn't name who creates the account) | Requires switching from Secure Enclave to the **Password** method — gives up passwordless / phishing-resistant Secure Enclave. Not worth it for a single-user fleet. |
 | **Shared / login-window account creation** | `Enable Create User At Login` — any org user signs in at the login window and PSSO creates their account on the fly | This is the **shared / userless** (Model B) deployment; **Conditional Access isn't supported** on shared multi-user Macs. Wrong model for single-user devices. |
 
-> **Key distinction:** With **Secure Enclave**, PSSO does **not** create the macOS account—it only *registers* an account that the enrollment profile (or Setup Assistant) created.
+> **Key distinction:** For **Secure Enclave**, neither Learn nor Apple states which actor creates the first local account; Apple says macOS creates a local account after the user authenticates.
 
-> PSSO *creating* the account **during Setup Assistant** requires the **Password** method (`Enable Create First User During Setup`, a password-sync experience).
+> Learn describes `Enable Create First User During Setup` as the password synchronization experience during Setup Assistant for the **Password** method; it doesn't call it account creation.
 
 > The shared-device `Enable Create User At Login` *can* create accounts with any method including Secure Enclave (the user supplies a password at first login),
 
 > but that is the **multi-user / userless** model—not single-user.
 
-> So for this single-user Secure Enclave deployment, the account is always created upstream and PSSO registers it (only earlier in the flow, since registration-during-setup is on).
+> So for this single-user Secure Enclave deployment, PSSO registers during Setup Assistant (earlier than on the standard path), and no Microsoft source names who creates the first account.
 
 ## End-User Sign-In Experience (Secure Enclave)
 
@@ -105,7 +105,7 @@ The user's local password is a low-frequency fallback (cold-boot FileVault unloc
 - **Company Portal:** Minimum version 5.2404.0 installed on target devices for the standard post-enrollment path (see Step 2).
 - **macOS version:** macOS 13 minimum (macOS 14 recommended for full Platform SSO feature set). Smart Card authentication method requires macOS 14+. For Sequoia fleets: macOS 15.0–15.2 had a re-registration loop bug—fixed in macOS 15.3; upgrade to 15.3+ before deploying.
 
-> **Account creation is owned by the enrollment profile, not this policy.**
+> **On the standard post-enrollment path, account creation is owned by the enrollment profile, not this policy.**
 
 > Platform SSO binds the user's Entra identity to an *existing* local account after the desktop loads—it does **not** create the user's login account.
 
@@ -135,9 +135,9 @@ The following issues cause Platform SSO registration to fail silently—no error
 
 - **Remove legacy per-user MFA (DF-3):** Legacy per-user MFA (set in Azure AD per-user MFA settings, NOT Conditional Access) silently blocks Password sync PSSO registration. The webview authentication challenge cannot be completed by the PSSO registration host. No error is shown; the flow stalls. **Resolution:** Disable per-user MFA for all PSSO target users and use Conditional Access MFA policy instead.
 
-- **Exclude newly-enrolled devices from strict CA "require compliant device" gating during bootstrap (DF-9):** A Conditional Access policy requiring "compliant device" blocks user PSSO registration on newly enrolled devices, because device compliance depends on PSSO being established first—a circular dependency. Device registration (Phase 1, silent) succeeds; user registration (Phase 2, interactive) fails with "compliant device required." **Resolution:** Temporarily exclude the enrollment device group or user group from strict CA "require compliant device" policies during the PSSO bootstrapping window; remove the exclusion after enrollment is confirmed.
+- **Exclude enrolling users from strict CA "require compliant device" gating during bootstrap (DF-9):** A Conditional Access policy requiring "compliant device" might block user PSSO registration on newly enrolled devices—a circular dependency, because device compliance would depend on PSSO being established first. Microsoft documentation doesn't confirm this. If it happens, device registration (Phase 1, silent) succeeds and user registration (Phase 2, interactive) fails with "compliant device required." **Resolution:** If your sign-in log shows the block, put the users who are enrolling Macs in a static user group and temporarily exclude that group from strict CA "require compliant device" policies during the PSSO bootstrapping window. Conditional Access exclusions target users and groups, not device groups. Remove the exclusion after enrollment is confirmed; see [Step 10 of the compliant-device recipe](../recipes/13-macos-zero-trust-compliant-device-access.md#step-10-roll-out-in-stages).
 
-- **Exempt PSSO / Microsoft login endpoints from TLS break-and-inspect (DF-10):** Corporate proxies performing TLS inspection on Microsoft login endpoints break PSSO token acquisition. PSSO registration and token-refresh flows use certificate-pinned requests; a proxy injecting a non-Apple-root CA breaks these flows. **Resolution:** Exempt the following endpoints from TLS inspection: `login.microsoftonline.com`, `login.microsoft.com`, `sts.windows.net`. Alternatively, use Tenant Restrictions v2 client-side signaling instead of proxy header injection.
+- **Exempt PSSO / Microsoft login endpoints from TLS break-and-inspect (DF-10):** Corporate proxies performing TLS inspection on Microsoft login endpoints break PSSO token acquisition. PSSO registration and token-refresh flows use certificate-pinned requests; a proxy injecting a non-Apple-root CA breaks these flows. **Resolution:** Exempt the following endpoints from TLS inspection: `login.microsoftonline.com`, `login.microsoft.com`, `sts.windows.net`, `app-site-association.cdn-apple.com`, `app-site-association.networking.apple` and `config.edge.skype.com`, plus `login.partner.microsoftonline.cn`, `login.chinacloudapi.cn`, `login.microsoftonline.us` and `login-us.microsoftonline.com` if you rely on those sovereign clouds. Microsoft also lists separate endpoints for registration flows; see [Microsoft's TLS inspection URL list](https://learn.microsoft.com/en-us/entra/identity/devices/troubleshoot-macos-platform-single-sign-on-extension#tls-inspection-urls-to-be-excluded-for-platform-sso). Alternatively, use Tenant Restrictions v2 client-side signaling instead of proxy header injection.
 
 ## Steps
 
@@ -149,9 +149,9 @@ Before creating any Intune policy, confirm the following in the Entra admin cent
 2. Confirm "Users may join devices to Microsoft Entra ID" is set to **All** (or the appropriate scoped group).
 3. Confirm the Intune administrator account has Policy and Profile Manager permissions or equivalent Device Configuration permissions.
 
-**CA exclusion (DF-9 point-of-use):** If your tenant has Conditional Access policies requiring "compliant device," create a CA exclusion for newly enrolling devices or users for the duration of the PSSO bootstrapping window. See the [Known Silent Blockers](#known-silent-blockers--resolve-before-deployment) callout for the circular-dependency detail.
+**CA exclusion (DF-9 point-of-use):** If your tenant has Conditional Access policies requiring "compliant device" and the sign-in log shows one blocking Platform SSO registration, exclude a static user group of the users who are enrolling Macs for the duration of the PSSO bootstrapping window. Microsoft documentation doesn't confirm that such a policy blocks registration. See the [Known Silent Blockers](#known-silent-blockers--resolve-before-deployment) callout for the circular-dependency detail.
 
-**Network requirements (DF-10 point-of-use):** Confirm with your network team that TLS break-and-inspect is disabled for the following PSSO endpoints: `login.microsoftonline.com`, `login.microsoft.com`, `sts.windows.net`. See the [Known Silent Blockers](#known-silent-blockers--resolve-before-deployment) callout for proxy exemption details.
+**Network requirements (DF-10 point-of-use):** Confirm with your network team that TLS break-and-inspect is disabled for the following PSSO endpoints: `login.microsoftonline.com`, `login.microsoft.com`, `sts.windows.net`, `app-site-association.cdn-apple.com`, `app-site-association.networking.apple`, `config.edge.skype.com` and, if you rely on sovereign clouds, `login.partner.microsoftonline.cn`, `login.chinacloudapi.cn`, `login.microsoftonline.us` and `login-us.microsoftonline.com`. See the [Known Silent Blockers](#known-silent-blockers--resolve-before-deployment) callout for proxy exemption details.
 
 **Assignment rule—user groups only:** The Platform SSO Settings Catalog policy must be assigned to **user groups**, NOT device groups and NOT filters on device groups. Microsoft explicitly states this is not supported for devices with user affinity and can result in users being unable to access Conditional Access–protected resources.
 
@@ -218,7 +218,7 @@ The payload is `com.apple.extensiblesso`. Select and configure the following fie
 | `com.apple.PlatformSSO.AccountShortName` (recommended) | An **Apple token** — macOS derives the name from the **UPN prefix**: `jsmith@contoso.com` → `jsmith` | Default. Produces clean short names and is the value most likely to **match an existing local account**, so PSSO binds to it instead of creating a second account. Required value for the ADE-during-Setup-Assistant path. |
 | `preferred_username` | The literal **Entra ID `preferred_username` claim value**, used verbatim — typically the full UPN (`jsmith@contoso.com`) | Only when the macOS account name must equal the exact Entra claim. ⚠️ On the ADE path this value **overwrites the macOS LAPS account name** — the LAPS `SamAccountName` is ignored. |
 
-This mapping is consumed **only at account creation**—changing it later does NOT rename existing local accounts; it affects only newly created ones. **Scope note:** a short-name mismatch produces a duplicate/second account only in the flows where PSSO *creates* the account—`Enable Create User At Login` (shared device) and ADE-during-Setup-Assistant. In the **standard post-enrollment** path (this guide's default), PSSO registers the account the user is already signed into, so an exact match isn't strictly required there—but keeping the short name equal to the UPN prefix is good hygiene and future-proofs you for the create flows.
+This mapping is consumed **only at account creation**—changing it later does NOT rename existing local accounts; it affects only newly created ones. **Scope note:** a short-name mismatch produces a duplicate/second account only in the flows that create the account from this mapping—`Enable Create User At Login` (shared device) and ADE-during-Setup-Assistant. In the **standard post-enrollment** path (this guide's default), PSSO registers the account the user is already signed into, so an exact match isn't strictly required there—but keeping the short name equal to the UPN prefix is good hygiene and future-proofs you for the create flows.
 
 **Exclude the managed administrator from Platform SSO (`Non Platform SSO Accounts`):** If your ADE [enrollment profile](02-enrollment-profile.md#account-settings-local-admin-and-local-user-accounts) creates a managed local administrator account (for example `admin`), list that account name in the **Non Platform SSO Accounts** field. Per Microsoft, accounts in this list aren't prompted to register for Platform SSO and are exempt from the `FileVaultPolicy`, `LoginPolicy`, and `UnlockPolicy`—which is exactly what you want for a break-glass administrator. Omitting it lets the break-glass account get entangled in PSSO registration and FileVault prompts.
 
@@ -266,7 +266,7 @@ Both fields must be present in the **same policy**. Microsoft Learn documents Er
 | `{{DEVICEREGISTRATION}}` registration token mistyped or missing braces | Intune | Profile deploys successfully but no "Registration Required" notification appears; registration never starts | `35-macos-sso-sign-in-failure.md` (Phase 80) |
 | Authentication method changed on existing policy applied to enrolled fleet | Intune | Fleet-wide re-registration triggered for all users | — |
 | Enrollment profile `Create a local primary account = No` on a single-user device | Intune (enrollment profile, not this policy) | Device stuck at managed local-admin login after Setup Assistant; no Entra sign-in option; PSSO never reached. Requires profile fix + wipe/re-enroll | [Enrollment Profile → Account Settings](02-enrollment-profile.md#account-settings-local-admin-and-local-user-accounts) |
-| Prefilled primary account short name ≠ `Token To User Mapping > Account Name` value (create-user-at-login / ADE-during-Setup flows only) | Intune / device | Duplicate second local account created when PSSO provisions the account (not applicable to the standard post-enrollment path, which binds the signed-in account) | [Enrollment Profile → Account Settings](02-enrollment-profile.md#account-settings-local-admin-and-local-user-accounts) |
+| Prefilled primary account short name ≠ `Token To User Mapping > Account Name` value (create-user-at-login / ADE-during-Setup flows only) | Intune / device | Duplicate second local account created when the account is created from the mapping (not applicable to the standard post-enrollment path, which binds the signed-in account) | [Enrollment Profile → Account Settings](02-enrollment-profile.md#account-settings-local-admin-and-local-user-accounts) |
 | Managed local admin account omitted from `Non Platform SSO Accounts` | Intune | Break-glass admin prompted to register for PSSO and subjected to FileVault/Login/Unlock policies | [Common PSSO scenarios](https://learn.microsoft.com/intune/device-configuration/settings-catalog/configure-platform-sso-scenarios-macos) |
 | Extension Identifier field contains a typo (Intune does not validate this free-text field — correct value: `com.microsoft.CompanyPortalMac.ssoextension`) | Intune | Company Portal is Installed and the PSSO policy shows Succeeded, yet Setup Assistant sign-in loops persistently — "Try Again" never resolves it (permanent failure; contrast: if CP is still downloading, "Try Again" resolves once CP finishes) | [→ Extension Identifier typo deep-dive](#extension-identifier-typo--looping-setup-assistant-sign-in) |
 
@@ -345,7 +345,7 @@ Platform SSO supports two ways the macOS login account comes into existence:
 | Account created by | PSSO's role | Model B settings needed? |
 |---|---|---|
 | Enrollment profile (pre-staged) **or** the user typing it in Setup Assistant | Register only | **No** |
-| PSSO during Setup Assistant (ADE-during-Setup, macOS 26) | Create + register | **Yes** — `Enable Registration During Setup` + `Enable Create First User During Setup` (see [Advanced section](#advanced--optional-ade-during-setup-assistant)) |
+| Password synchronization experience during Setup Assistant (ADE-during-Setup, macOS 26) | Learn doesn't name who creates the account | **Yes** — `Enable Registration During Setup` + `Enable Create First User During Setup` (see [Advanced section](#advanced--optional-ade-during-setup-assistant)) |
 | PSSO at the login window (shared devices) | Create + register | **Yes** — the full Model B stack below |
 
 ### Optional settings reference
@@ -455,13 +455,13 @@ In addition to all fields in Step 3, enable the following in the same Settings C
 | Field Path | Value | Notes |
 |-----------|-------|-------|
 | Authentication > Extensible single sign-on > Platform SSO > Enable Registration During Setup | Enabled | Triggers PSSO registration during Setup Assistant. **Required for this path — all auth methods, including Secure Enclave.** |
-| Authentication > Extensible single sign-on > Platform SSO > Enable Create First User During Setup | Enabled | **Password method ONLY** — the password-sync account-creation piece. **Omit on Secure Enclave / Smart Card.** |
+| Authentication > Extensible single sign-on > Platform SSO > Enable Create First User During Setup | Enabled | **Password method ONLY** — Learn: the password synchronization experience during Setup Assistant. **Omit on Secure Enclave / Smart Card.** |
 
 > **Secure Enclave deployments enable only `Enable Registration During Setup`.**
 
-> `Enable Create First User During Setup` synthesizes the local account from the Entra password and applies solely to the **Password** method—leave it unset with Secure Enclave.
+> `Enable Create First User During Setup` enables the password synchronization experience during Setup Assistant and is for the **Password** method—leave it unset with Secure Enclave.
 
-> The enrollment profile (or Setup Assistant) creates the account; PSSO registers it during setup.
+> PSSO registers during setup; neither Learn nor Apple names who creates the first local account on this path.
 
 > This is the configuration described in [Registration Approach: Decision and Alternatives](#registration-approach-decision-and-alternatives).
 
@@ -499,4 +499,5 @@ There is no repair path that avoids a device wipe for this specific misconfigura
 
 | Date | Change | Author |
 |------|--------|--------|
+| 2026-11-19 | Phase 161.1 (D-38): corrected the DF-9 remedy to a static user group of enrolling users and hedged its premise as not confirmed in Microsoft documentation (D-44); hedged the first-account-creation actor to Learn's and Apple's wording (D-49); added the missing hosts to both DF-10 TLS inspection lists. Not a full re-review | — |
 | 2026-07-06 | v1.15 EEE reformat — content not re-reviewed | — |
