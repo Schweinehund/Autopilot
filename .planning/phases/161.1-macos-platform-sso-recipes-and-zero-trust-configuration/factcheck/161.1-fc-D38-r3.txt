@@ -1,0 +1,106 @@
+# Fact-check verdicts: 07-platform-sso-setup.md (D-38 corrections)
+
+**Summary:** 41 clauses judged. 40 are PRESERVED and 1 is STRENGTHENED (Entry 9). No clause is INVERTED, WEAKENED or FAIL. Checklist rules 1–3 hold. Rule 4 holds in the strict sense: every account-creation statement is attributed to Apple or marked as a Learn gap, and no sentence excludes a device group. Entry 14 is close to the rule-4 line and is noted below.
+
+## Verdicts
+
+**Entry 1 (line 30)**
+1. "This deployment registers PSSO *during Setup Assistant*—Secure Enclave method, single-user." — Unchanged except for a deletion — **PRESERVED**. The deleted clause ("local account created by the enrollment profile") had no supporting extract, since C-239 is NOT FOUND, so removing it adds no claim.
+2. "Microsoft Learn doesn't state which actor creates…" — Class 4 — **PRESERVED**. It is an explicit not-stated construction, consistent with C-072's empty Quote (PILOT-ONLY) for the Learn page.
+3. "Apple states that macOS creates a local account…" — Class 1 — **PRESERVED**. C-070 says this almost word for word, with the same modal.
+4. "**[PILOT]** On one Apple silicon Mac running macOS 26.5…" — Class 2 — **PRESERVED**. The Mac class and OS come from Pilot item 1, path A2 from item 2, and the two non-system accounts (managed admin, Platform SSO user) from item 4.
+5. "The pilot didn't read who created them." — Class 4 (pilot-negative) — **PRESERVED**. Pilot item 4 records "roles only, D-49", so this sentence adds no new pilot claim.
+
+**Entry 2 (line 35)**
+6. "not stated by Microsoft Learn for this path" — Class 4 — **PRESERVED**. C-072 has an empty Quote, and C-239 is NOT FOUND.
+7. "Apple states that macOS creates a local account after…" — Class 1 — **PRESERVED**. C-070 supports it, and the claim is attributed to Apple rather than stated by the guide.
+
+**Entry 3 (line 37)**
+8. "Learn describes it as enabling the password synchronization experience…" — Class 1 — **PRESERVED**. C-113 matches.
+9. "Microsoft tells you not to add or configure it unless…" — Class 1 — **PRESERVED**. It is a faithful paraphrase of C-114 ("If you're not using the Password authentication method, don't add or configure"), and the modal is not strengthened.
+
+**Entry 4 (line 43)**
+10. "Single-user simplicity—no shared-device / login-window…" — Deletion only — **PRESERVED**. The removed ownership claim was unsupported (C-239 NOT FOUND), and the remaining text is unchanged.
+
+**Entry 5 (line 58), table row**
+11. Cell 1 "Password method (password synchronization experience)" — Class 5 → 1 — **PRESERVED**. C-113 and C-114 support it.
+12. Cell 2, clause "enables the password synchronization experience during Setup Assistant" — Class 5 → 1 — **PRESERVED**. C-113 matches.
+13. Cell 2, clause "Learn doesn't name who creates the account" — Class 5 → 4 — **PRESERVED**. The marker is inside the cell, and C-113 names no actor. The whole cell passes.
+
+**Entry 6 (line 61)**
+14. "For **Secure Enclave**, Learn doesn't state which actor…" — Class 4 — **PRESERVED**. C-072's Quote is empty, and C-239 is NOT FOUND.
+15. "Apple says macOS creates a local account after…" — Class 1 — **PRESERVED**. C-070 supports it. Caveat: the leading "For Secure Enclave" can be read as scoping Apple's clause too, and C-070 does not name a method. The clause is still accurate as attributed.
+
+**Entry 7 (line 63)**
+16. "Learn describes `Enable Create First User During Setup` as…" — Class 1 — **PRESERVED**. C-113 and C-227 support the description, and C-114 supports the Password-method scope.
+17. "its description doesn't call it account creation." — Class 1 (negative about the quote) — **PRESERVED**. The C-227 Quote contains no account-creation wording. The claim is limited to the description, not the setting name.
+
+**Entry 8 (line 69)**
+18. "PSSO registers during Setup Assistant (earlier than on the standard path)" — Carried over from Before — **PRESERVED**. It has the same meaning as "only earlier in the flow" and introduces no new claim.
+19. "Learn's page for this path doesn't name who…" — Class 4 — **PRESERVED**. C-072's Quote is empty. The removed "always created upstream" claim had no support.
+
+**Entry 9 (line 108)**
+20. "On the standard post-enrollment path, the ADE enrollment profile's…" — Class 1 — **STRENGTHENED**. ADE-LOCAL-ACCOUNT says only that admins can "Select Yes to configure local user account settings", which is optional. The draft turns that into an unconditional statement of ownership. The extract also does not support the path scoping ("standard post-enrollment path") or the exclusion "not this policy", and C-239 is NOT FOUND.
+
+**Entry 10 (line 138)**
+21. "If needed, exclude enrolling users from strict CA…" (heading) — Class 3 — **PRESERVED**. It is conditionally hedged with no must/will, and it targets users, not devices.
+22. "A Conditional Access policy requiring 'compliant device' might block…" — Class 3 — **PRESERVED**. "might" and "would" hedge it, which is warranted because C-212 and C-218 are NOT FOUND. Note: the explicit "not confirmed" marker is in the next sentence, not in this one.
+23. "Microsoft documentation doesn't confirm this." — Class 4 — **PRESERVED**. C-212 and C-218 are NOT FOUND.
+24. "If it happens, this guide's reasoning (not a Microsoft…" — Class 3 — **PRESERVED**. It carries an explicit reasoning and not-pilot-tested hedge, with no must/will.
+25. "**Resolution:** If your sign-in log shows the block…" — Class 3 — **PRESERVED**. It is conditional, and this is not a promotion: Before was already an imperative, and After adds a condition. The hedge comes from item 26. "Static" has no source extract, but it sits under the reasoning marker.
+26. "This remedy is reasoning, not pilot-tested." — Class 3 — **PRESERVED**. The marker is explicit.
+27. "Stated as reasoning, not as a Microsoft statement: Conditional Access exclusions…" — Class 3 — **PRESERVED**. It is hedged and consistent with C-133, where Exclude covers Users and groups and Directory roles. C-215 shows device *filters* in exclude mode, which are not device groups and do not apply to unregistered devices, so the extract does not contradict this sentence.
+28. "Remove the exclusion after enrollment is confirmed; see…" — Unchanged plus an internal link — **PRESERVED**.
+
+**Entry 11 (line 140)**
+29. Endpoint list additions (`app-site-association.*`, `config.edge.skype.com`) — Class 1 — **PRESERVED**. All hosts match C-057, and the cited link goes to the C-057 URL.
+30. "plus `login.partner.microsoftonline.cn`… if you rely on those sovereign clouds" — Class 1 — **PRESERVED**. C-057 lists the hosts, and C-060 has the same conditional.
+31. "Microsoft also notes a recent update to the TLS endpoint…" — Class 1 — **PRESERVED**. C-059 matches, and the link target matches the fetched URL.
+
+**Entry 12 (line 152)**
+32. "If your tenant has Conditional Access policies requiring…" — Class 3 — **PRESERVED**. The marker "(this remedy is reasoning, not pilot-tested)" is in the sentence, and the exclusion is of a user group.
+33. "Microsoft documentation doesn't confirm that such a policy…" — Class 4 — **PRESERVED**. C-212 is NOT FOUND.
+
+**Entry 13 (line 154)**
+34. Endpoint list additions — Class 1 — **PRESERVED**. They match C-057.
+35. "if you rely on sovereign clouds, `login.partner…`" — Class 1 — **PRESERVED**. C-060 supports the conditional.
+
+**Entry 14 (line 221)**
+36. "**Scope note (reasoning, not a Microsoft statement, and…** a short-name mismatch produces…" — Class 3 — **PRESERVED**. The explicit hedge is present with no must/will. Before had an unhedged assertion, so this is a demotion, not a promotion. Rule-4 note: naming ADE-during-Setup-Assistant as a flow that "create[s] the account from this mapping" is a hedged claim about *how* the account is created, not *who* creates it. It still sits uneasily beside items 2, 14 and 19, which say Learn names no actor for this path.
+
+**Entry 15 (line 269), table cell 3**
+37. "Duplicate second local account created when the account…" — Class 5 → 3 — **PRESERVED**. The marker is in the cell.
+38. "not applicable to the standard post-enrollment path…" — Class 5 → 3 — **PRESERVED**. The marker is in the cell. The whole cell passes. Cell 1's unchanged "(create-user-at-login / ADE-during-Setup flows only)" is not on trial.
+
+**Entry 16 (line 348), table row**
+39. Cell 1 "Password synchronization experience during Setup Assistant…" — Class 5 → 1 — **PRESERVED**. C-113 supports it.
+40. Cell 2 "Learn doesn't name who creates the account" — Class 5 → 4 — **PRESERVED**. C-113 names no actor.
+
+**Entry 17 (line 458)**
+41. "Learn: the password synchronization experience during Setup Assistant." — Class 1 — **PRESERVED**. C-113 supports it. The unchanged "Password method ONLY" and "Omit on Secure Enclave" agree with C-114.
+
+**Entry 18 (line 462)**
+42. "enables the password synchronization experience during Setup Assistant" — Class 1 — **PRESERVED**. C-113 matches.
+43. "and is for the **Password** method—leave it unset…" — Class 1 — **PRESERVED**. C-114 supports it. Changing "solely" to "is for" is not WEAKENED, because the unchanged "leave it unset with Secure Enclave" keeps the exclusivity.
+
+**Entry 19 (line 464)**
+44. "PSSO registers during setup;" — Carried over — **PRESERVED**. The meaning is unchanged from Before.
+45. "Learn doesn't name who creates the first local…" — Class 4 — **PRESERVED**. C-072's Quote is empty.
+46. "Apple says macOS creates a local account after…" — Class 1 — **PRESERVED**. C-070 supports it.
+
+**Entry 20 (Version History, lines 502–503)**
+47. "Phase 161.1-12 (D-36): applied the independent fact-check rewrites…" — Changelog — **PRESERVED**. It accurately describes Entries 1–19 and keeps "Not a full re-review".
+48. "Phase 161.1 (D-38): corrected the DF-9 remedy to a static…" — Changelog — **PRESERVED**. It matches Entries 10, 12 and 13 and the actor hedges. "Hedged its premise as not confirmed" agrees with C-212 being NOT FOUND.
+
+## Out-of-scope observations (unchanged text, not judged)
+- **Entry 1, "The user reaches the desktop already PSSO-registered", and Entries 8/19, "registers during setup":** Pilot item 2 records the in-Setup-Assistant registration as an owner statement, not an executor reading. This text is unmarked and reads as if sourced.
+- **Entry 11, "certificate-pinned requests" and "non-Apple-root CA":** The packet has no source extract for these. C-233 is WRONG for the pre-edit host list only.
+
+---
+Not checked: anything outside the packet (the rubric forbids it), the full After file, and the rendered table layout.
+Risk: if the editor reads the ADE-LOCAL-ACCOUNT extract as a full-page quote, Entry 9's STRENGTHENED verdict may look harsher than intended. The fix is to make the claim conditional ("can configure… when 'Create a local user account' is Yes") and drop "not this policy".
+
+<!-- SESSION_LOG
+- Fact-checked 161.1 D-38 packet for 07-platform-sso-setup.md (20 entries) against the rubric.
+- 1 STRENGTHENED (Entry 9: ADE-LOCAL-ACCOUNT optional setting turned into unconditional ownership plus unsourced path scoping); everything else PRESERVED.
+-->
