@@ -1,16 +1,16 @@
 ---
 doc_id: RE-244
-status: Draft
+status: Approved
 owner: Intune Admin Lead
 doc_type: Guide
 platform: macOS
-last_verified: 2026-11-18
-review_by: 2027-02-16
+last_verified: 2026-11-19
+review_by: 2027-02-17
 applies_to: ADE-enrolled Macs registered for Microsoft Entra Platform SSO with the Secure Enclave key method
 audience: admin
 ---
 
-**Platform:** macOS · **Doc Type:** Guide · **Doc ID:** RE-244 · **Status:** Draft
+**Platform:** macOS · **Doc Type:** Guide · **Doc ID:** RE-244 · **Status:** Approved
 
 # Mac with Passwordless Platform SSO: Secure Enclave Key Provisioning
 
