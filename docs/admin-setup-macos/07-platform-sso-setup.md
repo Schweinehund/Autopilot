@@ -408,6 +408,9 @@ Platform SSO supports two ways the macOS login account comes into existence:
 - [macOS ADE Lifecycle Overview](../macos-lifecycle/00-ade-lifecycle.md)
 - [PSSO Provisioning Walkthrough](../macos-lifecycle/01-psso-provisioning-walkthrough.md) -- End-to-end operator walkthrough from enrollment profile through Platform SSO registration (standard post-enrollment and ADE-during-Setup-Assistant paths)
 - [macOS Capability Matrix—Authentication](../reference/macos-capability-matrix.md#authentication) -- macOS vs Windows auth-method capability comparison and hardware/version gates
+- [Mac with Passwordless Platform SSO: Secure Enclave Key Provisioning](../recipes/11-mac-platform-sso-secure-enclave-key.md) -- recipe: build an ADE Mac registered for the passwordless Secure Enclave key
+- [Mac with Password-Sync Platform SSO: Fallback Provisioning](../recipes/12-mac-platform-sso-password-sync.md) -- recipe: build an ADE Mac registered for Platform SSO with password sync
+- [macOS Zero-Trust Access: Compliant Device and Phishing-Resistant Sign-In](../recipes/13-macos-zero-trust-compliant-device-access.md) -- recipe: require a compliant Mac and phishing-resistant sign-in for macOS access
 
 ---
 

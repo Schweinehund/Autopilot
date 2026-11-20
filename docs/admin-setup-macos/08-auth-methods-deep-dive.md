@@ -343,6 +343,8 @@ those sections rather than restating them.
 - [Enterprise SSO Plug-in](../_glossary-macos.md#enterprise-sso-plug-in)
 - [Entra ID SSO](../_glossary.md#entra-id-sso)
 - [Legacy Enterprise SSO Plug-in & Migration Guide](09-enterprise-sso-plugin-migration.md) -- when to migrate from the legacy SSO app extension to Platform SSO, the staged sequence that avoids Error 10002, what breaks during migration, and the mandatory destructive rollback procedure
+- [Mac with Passwordless Platform SSO: Secure Enclave Key Provisioning](../recipes/11-mac-platform-sso-secure-enclave-key.md) -- recipe: build an ADE Mac registered for the passwordless Secure Enclave key
+- [Mac with Password-Sync Platform SSO: Fallback Provisioning](../recipes/12-mac-platform-sso-password-sync.md) -- recipe: build an ADE Mac registered for Platform SSO with password sync
 
 ---
 

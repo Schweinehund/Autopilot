@@ -60,6 +60,9 @@ This guide walks Intune administrators through configuring a complete macOS Auto
 - [macOS ADE Lifecycle Overview](../macos-lifecycle/00-ade-lifecycle.md)
 - [Windows APv1 Admin Setup](../admin-setup-apv1/00-overview.md)
 - [Windows APv2 Admin Setup](../admin-setup-apv2/00-overview.md)
+- [Mac with Passwordless Platform SSO: Secure Enclave Key Provisioning](../recipes/11-mac-platform-sso-secure-enclave-key.md) -- recipe: build an ADE Mac registered for the passwordless Secure Enclave key
+- [Mac with Password-Sync Platform SSO: Fallback Provisioning](../recipes/12-mac-platform-sso-password-sync.md) -- recipe: build an ADE Mac registered for Platform SSO with password sync
+- [macOS Zero-Trust Access: Compliant Device and Phishing-Resistant Sign-In](../recipes/13-macos-zero-trust-compliant-device-access.md) -- recipe: require a compliant Mac and phishing-resistant sign-in for macOS access
 
 ---
 *Next step: [ABM Configuration](01-abm-configuration.md)*

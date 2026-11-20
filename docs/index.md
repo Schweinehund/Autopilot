@@ -283,6 +283,9 @@ Step-by-step, admin-decision-point-driven provisioning recipes -- each yields a 
 | [Android Dedicated Multi-App Kiosk: Managed Home Screen Provisioning](recipes/04-android-dedicated-mhs-multi-app.md) | Lock an Android Enterprise Dedicated device to a curated Managed Home Screen app grid -- MHS assigned as Required, an App Configuration policy carrying the worked JSON payload, and exit-PIN hardening |
 | [Enterprise Update Plan: A Governed Update Posture for the Whole Fleet](recipes/05-enterprise-update-plan.md) | Establish exactly one update authority per surface across the whole fleet -- Windows quality and feature updates, drivers and firmware, BIOS settings, Microsoft 365 Apps and packaged Windows applications, plus the macOS, iOS, Android and Linux update posture -- with each cadence, deadline and exception path chosen deliberately rather than inherited from a tenant default |
 | [Walk-Up AVD Kiosk: Autologon Multi-App Assigned Access with Windows App Auto-Launch](recipes/06-walk-up-avd-kiosk-autologon.md) | Provision a walk-up, self-deploying Windows 11 kiosk that auto-logs on and auto-launches Windows App as an Azure Virtual Desktop client -- internet-only, Entra-joined, no per-user sign-in at the Windows layer |
+| [Mac with Passwordless Platform SSO: Secure Enclave Key Provisioning](recipes/11-mac-platform-sso-secure-enclave-key.md) | Provision an ADE Mac whose primary user is registered for Microsoft Entra Platform SSO with the passwordless Secure Enclave key -- registration during Setup Assistant on macOS 26 or later, with a branch for registration after enrollment on macOS 15.3 or later |
+| [Mac with Password-Sync Platform SSO: Fallback Provisioning](recipes/12-mac-platform-sso-password-sync.md) | Provision an ADE Mac whose primary user is registered for Microsoft Entra Platform SSO with password sync -- the fallback build when the Secure Enclave key cannot be used |
+| [macOS Zero-Trust Access: Compliant Device and Phishing-Resistant Sign-In](recipes/13-macos-zero-trust-compliant-device-access.md) | Configure the Microsoft Entra tenant so macOS access requires an Intune-compliant Mac and Secure Enclave users meet the phishing-resistant authentication strength -- compliance policy, Conditional Access policies, and a staged rollout |
 
 ---
 
@@ -389,6 +392,7 @@ This table cross-links glossaries, capability matrices, lifecycle overviews, and
 
 | Date | Change | Author |
 |------|--------|--------|
+| 2026-11-19 | Phase 161.1: registered RE-244, RE-245 and RE-246 (macOS Platform SSO recipes and the zero-trust recipe) in the Device Configuration Recipes table | -- |
 | 2026-09-03 | Phase 155: registered RE-237 walk-up AVD kiosk recipe (registry row, nav, both canaries) | -- |
 | 2026-08-27 | Phase 152 plan 152-03: appended the firmware and BIOS governance clause to the operational-domain banner paragraph; amended the recipes quick-nav bullet lead-in and appended its enterprise update plan fragment; added the Recipe #5 row to the recipes table; added the ### Firmware and BIOS Governance Operations sub-H3 (3 rows); added the Linux row to the Patch & Update Management sub-table (INT-04) | -- |
 | 2026-07-08 | v1.16 EEE reformat — content not re-reviewed | — |
