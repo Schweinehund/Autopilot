@@ -18,7 +18,7 @@ audience: admin
 
 Following this recipe yields an Automated Device Enrollment (ADE) Mac whose primary user is registered for Microsoft Entra Platform SSO with the passwordless Secure Enclave key. The user registers during Setup Assistant on macOS 26 or later, and a branch covers registration after enrollment on macOS 15.3 or later. You build each Mac for one primary user.
 
-> This recipe was pilot-tested once, on path A2, on an Apple silicon Mac running macOS 26.5. The **[PILOT]** lines in Verification mark what that pilot read. The rest hasn't been pilot-tested.
+> Pilot-tested twice: path A2 on an Apple silicon Mac on macOS 26.5, and path A1 with Touch ID required on macOS 26.5.2. **[PILOT]** lines mark what each read. The rest isn't pilot-tested.
 
 > Fact-check note: seven sentences were reworded, and the adversarial-review fixes were added, after the last independent check. None has been judged again.
 
@@ -91,7 +91,7 @@ Choose per user group. Steps 3 through 7 build one set of policies for one path.
 
 3. Set the **Account settings** as the [Account Settings](../admin-setup-macos/02-enrollment-profile.md#account-settings-local-admin-and-local-user-accounts) section of the enrollment-profile guide describes.
 
-4. If you require Touch ID in Step 5, leave the **Touch ID and Face ID** Setup Assistant pane shown, which is this recipe's reasoning rather than a Microsoft statement, because Microsoft doesn't document that pane's effect on Platform SSO. Learn describes that pane as the one that gives users the option to set up fingerprint or facial identification. Microsoft states that users need to configure Touch ID to proceed with registration under the Touch ID policy, but it doesn't document whether this pane's visibility matters, and this recipe hasn't tested it.
+4. If you require Touch ID in Step 5, leave the **Touch ID and Face ID** Setup Assistant pane shown, which is this recipe's reasoning rather than a Microsoft statement, because Microsoft doesn't document that pane's effect on Platform SSO. Learn describes that pane as the one that gives users the option to set up fingerprint or facial identification. Microsoft states that users need to configure Touch ID to proceed with registration under the Touch ID policy, but it doesn't document whether this pane's visibility matters. **[PILOT]** On the second pilot Mac, with Touch ID required, the pane was shown, the user set up Touch ID in it, and registration then prompted for Touch ID. That's one run with the pane shown; this recipe hasn't tested the pane hidden.
 
 ### Step 4: Add Company Portal as a line-of-business app
 
@@ -214,6 +214,8 @@ What differs from path A2: **Enable Registration During Setup** stays not config
 - **Company Portal 5.2404.0 or later.** Microsoft's Intune page requires this version for devices that use Platform SSO.
 - **Extension framework note.** Microsoft reports that an update to macOS 15.3 prevents the Enterprise SSO extension framework from functioning correctly, and it says affected users can reboot their Mac to recover.
 
+**[PILOT]** The second pilot ran this path on macOS 26.5.2 with Company Portal 5.2604.2, and the user registered. macOS 26.5.2 is newer than the range Step 2 sends to this path, so the pilot doesn't test path A1 on macOS 15 or the macOS 15.3 floor.
+
 ## What the User Sees
 
 The user sees these stages. For the credential at each stage, see [End-User Sign-In Experience (Secure Enclave)](../admin-setup-macos/07-platform-sso-setup.md#end-user-sign-in-experience-secure-enclave).
@@ -237,14 +239,14 @@ The user sees these stages. For the credential at each stage, see [End-User Sign
 
 - [ ] In the Microsoft Intune admin center, the enrollment policy, the Company Portal app, and the Platform SSO policy show as applied to the Mac (reasoning, not a Microsoft statement or a pilot observation).
 - [ ] On the Mac, **Settings** > **Privacy & Security** > **Profiles** lists the Platform SSO profile under `com.apple.extensiblesso Profile`. Microsoft gives this path, and this recipe hasn't checked where **Profiles** sits on macOS 26.
-- [ ] In **Settings** > **Users & Groups**, select **Edit** next to **Network Account Server**, and check that **Platform SSO** is listed as **Registered**.
-- [ ] In **Users & Groups**, select the **Information** icon next to the user's name and check the method listed. It should be **Secure enclave**.
-- [ ] In Terminal, run `app-sso platform -s`. Microsoft states that you should see in the bottom of the output that SSO tokens are retrieved. **[PILOT]** On the pilot Mac, the output listed `"registrationCompleted" : true` and `"loginType" : "POLoginTypeUserSecureEnclaveKey (2)"`; the same login type appeared in the device and the user configuration blocks, and the user block also listed `"state" : "POUserStateNormal (0)"`.
-- [ ] In Terminal, run `fdesetup status` to check FileVault. The [FileVault (Disk Encryption)](../admin-setup-macos/03-configuration-profiles.md#filevault-disk-encryption) section of the configuration-profiles guide describes the command; no Microsoft page in the saved sources does. **[PILOT]** On the pilot Mac, the FileVault check read `FileVault is On.`
-- [ ] In the Intune admin center, the Mac's recovery key is visible: go to the device, select **Monitor** > **Recovery keys**, and then select **Show Recovery Key**. This works only for Macs that are marked Corporate. **[PILOT]** On the pilot Mac, the recovery key was visible.
-- [ ] The primary user's local account is present on the Mac, for example in **Users & Groups**. **[PILOT]** On the pilot Mac, the account check listed two accounts that aren't system accounts: the managed administrator and the Platform SSO user.
+- [ ] In **Settings** > **Users & Groups**, select **Edit** next to **Network Account Server**, and check that **Platform SSO** is listed as **Registered**. **[PILOT]** On the second pilot Mac (macOS 26.5.2), this row read **Mac SSO Extension**, shown as **Registered**.
+- [ ] In **Users & Groups**, select the **Information** icon next to the user's name and check the method listed. It should be **Secure enclave**. **[PILOT]** On the second pilot Mac, the method read **Secure enclave key**.
+- [ ] In Terminal, run `app-sso platform -s`. Microsoft states that you should see in the bottom of the output that SSO tokens are retrieved. **[PILOT]** On the first pilot Mac, the output listed `"registrationCompleted" : true` and `"loginType" : "POLoginTypeUserSecureEnclaveKey (2)"`; the same login type appeared in the device and the user configuration blocks, and the user block also listed `"state" : "POUserStateNormal (0)"`.
+- [ ] In Terminal, run `fdesetup status` to check FileVault. The [FileVault (Disk Encryption)](../admin-setup-macos/03-configuration-profiles.md#filevault-disk-encryption) section of the configuration-profiles guide describes the command; no Microsoft page in the saved sources does. **[PILOT]** On the first pilot Mac, the FileVault check read `FileVault is On.`
+- [ ] In the Intune admin center, the Mac's recovery key is visible: go to the device, select **Monitor** > **Recovery keys**, and then select **Show Recovery Key**. This works only for Macs that are marked Corporate. **[PILOT]** On the first pilot Mac, the recovery key was visible.
+- [ ] The primary user's local account is present on the Mac, for example in **Users & Groups**. **[PILOT]** On the first pilot Mac, the account check listed two accounts that aren't system accounts: the managed administrator and the Platform SSO user.
 
-Verification is on the Mac and in the Intune admin center, and it confirms the profile, the registration, the method, FileVault, and the escrowed key. Apart from the **[PILOT]** lines, which record one pilot, this recipe states no command output beyond what Microsoft documents.
+Verification is on the Mac and in the Intune admin center, and it confirms the profile, the registration, the method, FileVault, and the escrowed key. Apart from the **[PILOT]** lines, which record what the two pilots read, this recipe states no command output beyond what Microsoft documents.
 
 ## Rollback/Recovery
 
