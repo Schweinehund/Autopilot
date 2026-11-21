@@ -22,10 +22,10 @@ progress:
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-09-15 after Phase 160)
+See: .planning/PROJECT.md (updated 2026-11-21 after Phase 161.1)
 
 **Core value:** IT teams can independently provision, troubleshoot, and manage Windows, macOS, iOS/iPadOS, Android, and Linux devices through Microsoft Intune / Entra ID without escalating to engineering — and find those answers as clean, correctly-cited results in the Copilot Studio / SharePoint knowledge base. As of v1.22 the corpus reads as one voice under a single adopted writing standard, proven not to have changed any document's meaning, with the standard carried forward into how new documents are authored.
-**Current focus:** Phase 161.1 — macOS Platform SSO Recipes and Zero-Trust Configuration (INSERTED)
+**Current focus:** Phase 161 — Vendor De-Bloat into the Kiosk Baseline (161-04 paused at the Task 2 pilot checkpoint)
 
 ## Current Position
 
@@ -138,6 +138,7 @@ Last activity: 2026-11-21 — Phase 161.1 complete, transitioned to Phase 161
 - [Phase 161.1]: 161.1-07: policy 1 starts with Include set to the pilot group and widens to All users at stage 3, resolving the plan's Step 7 action against D-43
 - [Phase 161.1]: 161.1-07: the bootstrap exclusion is a group of users, and the recipe says it found no Microsoft page describing a device-group exclusion (C-218 NOT FOUND) instead of asserting a Conditional Access limit
 - [Phase 161.1]: 161.1-08: pilot run 2026-11-19 on recipe 11 only; RE-244 promoted to Approved (canary 238); recipes 12 and 13 stay Draft, recipe 13 not exercised (policy 1 never created)
+- [Phase 161.1]: 2026-11-21 owner ruling: recipes 12 (RE-245) and 13 (RE-246) stay Draft; UAT tests 1 and 2 recorded as deferred follow-ups, test 3 (recipe 11 path A1 + Touch ID, macOS 26.5.2) passed and landed as second-pilot [PILOT] lines (3483a04d, d5bf0f45)
 - [Phase 161.1]: 161.1-10: DF-9 premise hedged to not confirmed in Microsoft documentation (pilot item 6 not found, no PILOT tag); remedy is a static user group of enrolling users, conditional on the sign-in log showing the block (D-44)
 - [Phase 161.1]: 161.1-10: RE-124 and RE-205 left byte-unchanged; no WRONG ledger row names either and D-49 reaches RE-123 only
 - [Phase 161.1]: 161.1-11: sentences stating a source is absent rest on NOT FOUND rows the build script refuses, so they map none reasoning and the judge checks their hedge wording
@@ -165,14 +166,15 @@ No open blockers. v1.22 shipped clean: 39/39 Validated, 6/6 phases verified, mil
 - **160-REVIEW.md left 2 advisory warnings on RE-237** (WR-01 unlinked "Reversibility notes" reference; WR-02 the new Standard row routes unconditionally to multi-app while the unchanged activation-status table still routes activated Enterprise to Shell Launcher) plus 2 info items. Not gaps against LIC-01/LIC-02; a `/gsd-code-review 160 --fix` or a Phase 161+ HYG task can take them.
 - **`/gsd-secure-phase 160` not yet run** — security enforcement is active and no 160-SECURITY.md exists.
 
-**Phase 161.1 carry-forwards (2026-11-20):**
+**Phase 161.1 carry-forwards (2026-11-20; phase COMPLETE 2026-11-21, verification passed, SECURITY 55/55 closed):**
 
 - **Nothing owed from a declined step.** The pilot ran (2026-11-19, recipe 11, path A2), the fresh-process fact check ran (12 of 12 processes), and the adversarial review ran (2026-11-20, 26 confirmed findings, all dispositioned in `161.1-ADVERSARIAL.md`).
-- **Recipes 12 and 13 are Draft and have no pilot.** Recipe 13's policy 1 was never created on the pilot tenant and policy 2 was never tested. The new recipe 13 Step 10 item 3 test (does policy 2 stop the registration sign-in) is how a tenant settles the ordering rule; promoting either recipe needs a pilot and moves the publish-bundle canary (flip-then-register).
+- **Recipes 12 and 13 stay Draft by owner ruling (2026-11-21).** Their UAT items are deferred follow-ups in `161.1-UAT.md`, not promoted to the ROADMAP backlog (owner choice). Recipe 13's policy 1 was never created on the pilot tenant and policy 2 was never tested. The new recipe 13 Step 10 item 3 test (does policy 2 stop the registration sign-in) is how a tenant settles the ordering rule; promoting either recipe needs a pilot and moves the publish-bundle canary (flip-then-register).
 - **Not independently re-checked (OF-1, extended).** The round 3 rewrites from 161.1-12 and every fix from 161.1-13 were written after the twelve-process cap and were never judged by a fresh process; each recipe's one-line fact-check note says so, and `161.1-FACTCHECK.md` lists each fix with the label. Re-checking needs a new process budget.
 - **RE-123 lines 110 and 112 (OF-2)** assert the ADE enrollment profile as the account source with no first-party page behind it (ledger row C-239 is NOT FOUND); outside the D-38 diff, never judged.
 - **Packets are stale (OF-4) and the judge loaded the owner's user-level instructions (OF-5).** Recorded in `161.1-FACTCHECK.md`; no action unless the fact check is repeated.
 - **Three owner findings from 161.1-10, not edited anywhere:** RE-121 lacks Learn's password-expiry warning (row C-242); RE-123 and RE-205 assert Company Portal is "not VPP" with no first-party source (row C-222); RE-124's pre-2018 non-T2 Intel Mac sentence is unverified for the T1 MacBook Pros. A fourth note: RE-123's Known Silent Blockers intro still counts DF-9 as a certain blocker.
+- **Recipe 11 follow-ups:** the second pilot (path A1 + Touch ID, macOS 26.5.2) did not walk the Verification checklist and did not test path A1 on macOS 15 or the 15.3 floor; FileVault Force Enable, the Touch ID pane hidden and the rollback rungs remain untested. The four owner-approved post-phase edits (Unable to Sign-In wording, legacy SSO profile leak via user-group include, `createFirstUserDuringSetupEnabled` quirk, recovery-key menu path "Passwords and keys") are still owed. Code review IN-08 (re-stamp `last_verified`/`review_by`) is an owner decision; WR-01..06 and IN-01..06 (phase scripts) stay open.
 - **Phase 161 plan 161-04:** its C17 files-checked figure of 237 was already stale before this phase; the live figure is 246 (243 baseline plus the three recipes). The `SUCCESS-CRITERION AMENDMENT` count stays 3 and 3. Detail is in EVIDENCE `## Hand-off to Phase 161 plan 161-04`.
 - **Phase 167:** the needle list in EVIDENCE `## Needle list handed to Phase 167 (HARN-04)` carries the leaf path, its eleven check IDs, the `'161.1'` `CHAIN_EXTRA` addition and why, the apex count 126 as an assumption Phase 167 owns, the registry rows, both canaries (240 and 238), the six wiring surfaces and the 31 of 31 coverage figure.
 - **Jira (D-39):** satisfied by the existing Story RTS-1011 under Epic RTS-1008. Its transitions belong to the Jira Stop hook: In Progress while STATE points at 161.1, Done only after verification. This plan made no Jira call, and the folded todo is left for the harness to close through its `resolves_phase` line.
