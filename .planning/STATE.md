@@ -2,20 +2,20 @@
 gsd_state_version: "1.0"
 milestone: v1.23
 milestone_name: phase summary (Phases 160-167) — IN PROGRESS
-current_phase: "161.1"
-current_phase_name: macOS Platform SSO Recipes and Zero-Trust Configuration (INSERTED)
-status: verifying
-stopped_at: Completed 161.1-13-PLAN.md
-last_updated: "2026-11-20T13:43:28.325Z"
-last_activity: 2026-11-18
-last_activity_desc: Phase 161.1 execution started
-state_head: 8c57bc6e9f51b6ddac8970f0769f126991efcfbb
+current_phase: 161
+current_phase_name: Vendor De-Bloat into the Kiosk Baseline
+status: executing
+stopped_at: Phase 161.1 complete; Phase 161 plan 161-04 paused at the Task 2 pilot checkpoint
+last_updated: "2026-11-21T14:23:56.562Z"
+last_activity: 2026-11-21
+last_activity_desc: Phase 161.1 complete, transitioned to Phase 161
+state_head: 0458aee4658138ccec488b58f97500717a23afcb
 progress:
   total_phases: 9
-  completed_phases: 1
+  completed_phases: 2
   total_plans: 20
   completed_plans: 19
-  percent: 11
+  percent: 22
 ---
 
 # Project State
@@ -29,10 +29,10 @@ See: .planning/PROJECT.md (updated 2026-09-15 after Phase 160)
 
 ## Current Position
 
-Phase: 161.1 (macOS Platform SSO Recipes and Zero-Trust Configuration (INSERTED)) — EXECUTING
-Plan: 13 of 13
-Status: Phase complete — ready for verification
-Last activity: 2026-11-18 — Phase 161.1 execution started
+Phase: 161 — Vendor De-Bloat into the Kiosk Baseline
+Plan: 4 of 4 (161-04 Task 1 committed at 2f046761, 0134744d, 5ef61a75; no SUMMARY yet)
+Status: Paused at the 161-04 Task 2 pilot checkpoint (owner pastes the seven items or types decline)
+Last activity: 2026-11-21 — Phase 161.1 complete, transitioned to Phase 161
 
 ## Performance Metrics
 
@@ -222,9 +222,9 @@ docs/android-lifecycle/01-android-prerequisites.md
 ## Session Continuity
 
 Last session: 2026-11-20T13:43:27.834Z
-Stopped at: Completed 161.1-13-PLAN.md
+Stopped at: Phase 161.1 complete; Phase 161 plan 161-04 paused at the Task 2 pilot checkpoint
 Resume file: None
-Next action: `/gsd-discuss-phase 161`
+Next action: `/gsd-execute-phase 161` (resumes 161-04 at Task 2; safe-resume gate will flag the three Task 1 commits)
 
 ## Operator Next Steps
 

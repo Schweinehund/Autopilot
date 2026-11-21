@@ -59,7 +59,7 @@ Full per-phase goals, dependencies, requirements and success criteria are in `##
 
 - [x] **Phase 160: Licensing / Hardware Decision Record** — Rule on MAK-Enterprise vs. OEM-licensed IoT-Enterprise hardware and land the decision in RE-237 and the licensing matrix (completed 2026-09-15)
 - [ ] **Phase 161: Vendor De-Bloat into the Kiosk Baseline** — Vendor `RemoveBloat.ps1` at a pinned, GPL-3.0-compliant commit, review it for kiosk-account safety, and wire it into the Baseline package
-- [ ] **Phase 161.1: macOS Platform SSO Recipes and Zero-Trust Configuration** (INSERTED) — Two macOS device recipes (Secure Enclave key, password sync) and a zero-trust configuration
+- [x] **Phase 161.1: macOS Platform SSO Recipes and Zero-Trust Configuration** (INSERTED) — Two macOS device recipes (Secure Enclave key, password sync) and a zero-trust configuration (completed 2026-11-21)
 - [ ] **Phase 162: Riders — Glossary & DEFER-121-07-A Cleanup** — Add kiosk-class glossary terms and close the recurring `DEFER-121-07-A` open-item resurfacing
 - [ ] **Phase 163: STORIS ClickOnce Investigation** — Investigate the per-user ClickOnce install on the pilot device and record the outcome (positive or documented negative) in RE-237
 - [ ] **Phase 164: L2 Kiosk Block-Dialog Triage Runbook** — Ship and wire the numbered L2 runbook that triages the kiosk block-dialog symptom
@@ -138,7 +138,7 @@ Plans:
   4. The three recipes are registered in the RE index (Draft unless the owner pilot ran), wired from the six surfaces MAC-04 names, and the `scripts/validation/check-phase-161.1.mjs` leaf passes with both registry canaries equal to the registry.
   5. Every Microsoft Learn and Apple claim in new and corrected text was checked against re-fetched source bytes and by an independent fresh-process fact check; RE-123, RE-124 and RE-205 claims proven wrong are corrected in scoped edits with a Version History row; and no pilot-only behavior is stated as documented fact.
 
-**Plans:** 13/13 plans executed (strictly sequential on master; every plan appends to `161.1-EVIDENCE.md`)
+**Plans:** 13/13 plans complete (strictly sequential on master; every plan appends to `161.1-EVIDENCE.md`)
 
 Plans:
 **Wave 1**
