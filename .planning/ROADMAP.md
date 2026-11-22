@@ -392,7 +392,7 @@ Plans:
 
 ### Phase 999.5: Phase 161.2 fact-check tooling and leaf cleanup (BACKLOG)
 
-**Goal:** [Captured for future planning] Tooling-only findings deferred from Phase 161.2 (see 161.2-REVIEW-DISPOSITION.md): WR-04 (no check on the recipe 14 embedded scripts, e.g. a `bash -n` leaf check), WR-06 (fact-check builders cannot reproduce their committed packets; two builders pass PILOT-ONLY/NOT FOUND rows), WR-07 (quote-check skips empty-quote rows; carried from 161.1 WR-01), WR-08 (weak leaf checks; carried from 161.1 WR-05/06), IN-01..IN-05, PT-8 (delete the four one-shot phase scripts after close), PT-9 (shrink CROSSLINK, delete SELF). Any leaf check-count change must update the Phase 167 needles recorded in 161.2-EVIDENCE.md.
+**Goal:** [Captured for future planning] Tooling-only findings deferred from Phase 161.2 (see 161.2-REVIEW-DISPOSITION.md): WR-04 (no check on the recipe 14 embedded scripts, e.g. a `bash -n` leaf check), WR-06 (fact-check builders cannot reproduce their committed packets; two builders pass PILOT-ONLY/NOT FOUND rows), WR-07 (quote-check skips empty-quote rows; carried from 161.1 WR-01), WR-08 (weak leaf checks; carried from 161.1 WR-05/06), IN-01..IN-05, PT-8 (delete the four one-shot phase scripts after close), PT-9 (shrink CROSSLINK, delete SELF). Also from fact-check Process 10 (161.2-FACTCHECK.md advisories): a pre-existing directory at <TOKEN_FILE_PATH> makes `mv -fh` drop the root-owned temp token file inside it (add a non-regular-file refusal to the recipe 14 pre-install script and re-judge); the placeholder guard rejects a token containing `<` or `>` (state it or narrow the guard). Any leaf check-count change must update the Phase 167 needles recorded in 161.2-EVIDENCE.md.
 **Requirements:** TBD
 **Plans:** 0 plans
 
