@@ -389,3 +389,12 @@ Plans:
 
 Plans:
 - [ ] TBD (promote with /gsd-review-backlog when ready)
+
+### Phase 999.5: Phase 161.2 fact-check tooling and leaf cleanup (BACKLOG)
+
+**Goal:** [Captured for future planning] Tooling-only findings deferred from Phase 161.2 (see 161.2-REVIEW-DISPOSITION.md): WR-04 (no check on the recipe 14 embedded scripts, e.g. a `bash -n` leaf check), WR-06 (fact-check builders cannot reproduce their committed packets; two builders pass PILOT-ONLY/NOT FOUND rows), WR-07 (quote-check skips empty-quote rows; carried from 161.1 WR-01), WR-08 (weak leaf checks; carried from 161.1 WR-05/06), IN-01..IN-05, PT-8 (delete the four one-shot phase scripts after close), PT-9 (shrink CROSSLINK, delete SELF). Any leaf check-count change must update the Phase 167 needles recorded in 161.2-EVIDENCE.md.
+**Requirements:** TBD
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (promote with /gsd-review-backlog when ready)
