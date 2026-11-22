@@ -6,7 +6,7 @@ doc_type: Guide
 platform: macOS
 last_verified: 2026-11-22
 review_by: 2027-02-20
-applies_to: Intune-managed Macs on macOS 15 or later receiving the SentinelOne agent
+applies_to: Intune-managed Macs on macOS 15 through macOS 26 receiving the SentinelOne agent
 audience: admin
 ---
 
@@ -20,7 +20,7 @@ This guide explains why the SentinelOne agent build for managed Macs looks the w
 
 > This guide hasn't been pilot-tested on a device.
 
-> Fact-check note: four sentences were reworded after the last independent check. None has been judged again.
+> Fact-check note: eleven sentences were reworded after the last full independent check: four before the round that judged the review fixes, and seven after it. None has been judged again.
 
 ## What This Guide Is NOT
 
@@ -36,7 +36,7 @@ This guide explains why the SentinelOne agent build for managed Macs looks the w
 - **An Intune role that can create apps, configuration profiles and enrollment policies.** Microsoft's [macOS ADE enrollment page](https://learn.microsoft.com/en-us/intune/device-enrollment/apple/setup-automated-macos) (ms.date 2026-10-28) states that setting the **Device group** tab needs the enrollment time device membership assignment permission, under Enrollment programs, in a custom role-based access control (RBAC) role.
 - **Intune management agent for macOS 2309.007 or later, and scripts that fit.** The Add an unmanaged macOS PKG app page states that version 2309.007 or greater is required to configure pre-install and post-install scripts for macOS PKG apps, and that each script must be less than 15360 characters long.
 - **User-approved MDM.** Apple's [system extension policy payload](https://github.com/apple/device-management/blob/release/mdm/profiles/com.apple.system-extension-policy.yaml) (repository commit 09f249a06e, 2026-09-17) states that the payload must be user-approved only.
-- **macOS 15 or later.** The same Apple payload lists `NonRemovableFromUISystemExtensions` as introduced in macOS 15.0, which makes macOS 15 the floor. This guide doesn't cover macOS 14, and it doesn't cover macOS 27.
+- **macOS 15 or later.** The same Apple payload lists `NonRemovableFromUISystemExtensions` as introduced in macOS 15.0, which makes macOS 15 the floor. This guide covers macOS 15 through macOS 26 as its own scope, not as a Microsoft, Apple or SentinelOne support statement. It doesn't cover macOS 14, and it doesn't cover macOS 27.
 
 ## Why the Build Looks This Way
 
@@ -62,13 +62,14 @@ The build writes the token file from the pre-install script, which exits 0 only 
 
 ### One static group named on the enrollment policy
 
-Microsoft's [enrollment time grouping](https://learn.microsoft.com/en-us/intune/device-enrollment/setup-time-grouping) page (ms.date 2026-06-24) states that with enrollment time grouping you add a Microsoft Entra security group in the enrollment policy so that devices are added to the group during enrollment, rather than after, and that without it, it can take up to 8 hours post enrollment for devices to receive all apps and policies. The macOS ADE page states that you can instead use the policy's name field to create a dynamic group, and Microsoft's [filters overview](https://learn.microsoft.com/en-us/intune/fundamentals/filters/overview) (ms.date 2026-05-19) says to use dynamic groups when you need cross-workload targeting. This build names one static group on the enrollment policy and doesn't build a dynamic group on the policy name, because the delay Microsoft states for a device without enrollment time grouping would hold back the six profiles and the app; that link is reasoning, not a Microsoft statement or a pilot observation.
+Microsoft's [enrollment time grouping](https://learn.microsoft.com/en-us/intune/device-enrollment/setup-time-grouping) page (ms.date 2026-06-24) states that with enrollment time grouping you add a Microsoft Entra security group in the enrollment policy so that devices are added to the group during enrollment, rather than after, and that without it, it can take up to 8 hours post enrollment for devices to receive all apps and policies. The macOS ADE page states that you can instead use the policy's name field to create a dynamic group, and Microsoft's [filters overview](https://learn.microsoft.com/en-us/intune/fundamentals/filters/overview) (ms.date 2026-05-19) says to use dynamic groups when you need cross-workload targeting. This build names one static group on the enrollment policy and doesn't build a dynamic group on the policy name, because the delay Microsoft states for a device without enrollment time grouping would hold back the six profiles and the app; that link is reasoning, not a Microsoft statement or a pilot observation. As reasoning, a dynamic group can't take Path B's manual adds, so with the dynamic-group fallback Path B needs its own static group.
 
 The choice carries conditions, each one from Microsoft unless it is marked as reasoning:
 
 - Only static Microsoft Entra security groups are available for selection on the **Device group** tab, and the group maps directly to that enrollment policy.
 - The feature only applies to new device enrollments. As reasoning, not a Microsoft statement or a pilot observation, an already-enrolled Mac then joins the group by hand.
-- You must add the Intune Provisioning Client as an owner of the group, and the page identifies the service principal by AppId `f1346770-5b25-470b-88bd-d5744ab7952c`. Adding that owner needs the Microsoft Entra Group Administrator role, the `microsoft.directory/groups/owners/update` permission, or existing ownership of the group.
+- You must add the Intune Provisioning Client as an owner of the group, and the page identifies the service principal by AppId `f1346770-5b25-470b-88bd-d5744ab7952c`. Microsoft states that in some tenants the service principal might be named Intune Autopilot ConfidentialClient, and that the AppId identifies it. Adding that owner needs the Microsoft Entra Group Administrator role, the `microsoft.directory/groups/owners/update` permission, or existing ownership of the group.
+- The designated group must be configured as a scope group for the administrator to use it in enrollment time grouping configuration.
 - Setting the **Device group** tab needs the custom RBAC permission named in Prerequisites.
 - The **Enrollment time grouping failures** report lists Apple mobile automated device enrollment among its Apple entries and doesn't name macOS ADE. This guide draws no conclusion from that gap, and a failure for a Mac may not show in that report.
 
@@ -77,6 +78,8 @@ The choice carries conditions, each one from Microsoft unless it is marked as re
 The build puts the profiles ahead of the agent so that the user sees no approval prompt. That ordering is a design choice and not a guarantee. Microsoft states that with **Await final configuration** set to **Yes**, Setup Assistant pauses just before the home screen loads and lets Intune check in with the device, that the time a user is held varies and depends on the total number of policies and apps you assign to the device, and that most devices Microsoft tested during product validation were released within 15 minutes. Microsoft states that the Intune management agent checks for new or updated scripts usually every 8 hours; that statement is about scripts, and applying the cadence to the PKG install is reasoning, not a Microsoft statement or a pilot observation.
 
 The only first-party tolerance for a late profile is Apple's: if a system extension has been activated by its containing application but is still in a pending state, installing a payload that specifies the extension as Allowed completes the activation. No first-party page states a tolerance for a Full Disk Access or login-item profile that arrives after the agent starts, so the pilot reads that. On an already-enrolled Mac, the recipe replaces the hold with a status gate: it assigns the app only after every profile reads **Succeeded** in the **Device and user check-in status** report, which Microsoft names as the report that shows the number of devices that checked in with the policy.
+
+As reasoning, not a Microsoft statement or a pilot observation, the status gate protects only the Macs that are in the group before the app is assigned. Once the app is assigned to the group (on Path A, or after a first Path B wave), a Mac added later gets the profiles and the app together, so the user can see approval prompts. The recipe puts later Path B Macs in a separate static group that gets only the six profiles, and it moves each Mac into the main group only after its profiles read **Succeeded**. As reasoning, taking a Mac out of the group withdraws its six profiles while the agent still runs, so the agent comes out first (see Uninstall).
 
 ### Non-removable from the UI, with no removable entry
 
@@ -167,6 +170,8 @@ Profile 4 carries the `com.apple.webcontent-filter` payload, which Apple lists o
 
 `FilterBrowsers` stays unset: Apple lists it as not introduced on macOS, so only `FilterSockets` applies.
 
+`FilterGrade` stays unset too. Apple's `FilterGrade` key (default `firewall`) orders filters: Apple states that `firewall` filters see traffic before `inspector` filters and that the order within a grade isn't defined. Record the other filter's grade in the pilot.
+
 Each callout below says "Apple states" where Apple's definition states the consequence. Any other consequence is reasoning, not a Microsoft statement or a pilot observation.
 
 > **What breaks if misconfigured:** A `FilterType` left at its default, `BuiltIn`, isn't a configuration macOS supports, which Apple states. Symptom appears in: the Mac, as no SentinelOne filter.
@@ -213,6 +218,7 @@ Profile 6 carries the `com.apple.notificationsettings` payload, which Apple list
 | `BundleIdentifier` | String, required | The bundle identifier of the app to which to apply these notification settings. | `<NOTIFICATION_BUNDLE_ID>` |
 | `NotificationsEnabled` | Boolean, default true | If true, enables notifications for this app. | `true` |
 | `ShowInNotificationCenter` | Boolean, default true | If true, enables notifications in the Notification Center for this app. | Your choice |
+| `ShowInLockScreen` | Boolean, default true | If true, enables notifications on the Lock Screen for this app. | Your choice |
 | `AlertType` | Integer, default 1 | `0` None, `1` Temporary Banner or `2` Persistent Banner. | Your choice |
 | `BadgesEnabled`, `SoundsEnabled` | Boolean, default true | If true, enables badges for this app (`BadgesEnabled`) or sounds for this app (`SoundsEnabled`). | Your choice |
 
@@ -234,15 +240,17 @@ The site token is a secret, because it ties an agent to your SentinelOne site (`
 
 ### How the token reaches the Mac
 
-Recipe 14 delivers the token in two steps that use the two scripts Microsoft's PKG page describes. The pre-install script writes the token file, and it exits 0 only after the write, the ownership change and the mode change succeed. The post-install script removes the file on a best-effort basis. The recipe never repackages the token into the package, so the token never sits inside a package file.
+Recipe 14 delivers the token in two steps that use the two scripts Microsoft's PKG page describes. The pre-install script refuses a symlink, removes any file an earlier failed run left, and creates the token file only if nothing exists at that path (the shell's noclobber option), and it exits 0 only after the write, the ownership change and the mode change succeed. As reasoning, not a Microsoft statement or a pilot observation, this makes a file that a local user plants in a shared directory such as `/tmp` harder to use to redirect the write; it narrows the risk and doesn't remove it, because the noclobber option refuses only an existing regular file. The post-install script removes the file on a best-effort basis. The recipe never repackages the token into the package, so the token never sits inside a package file.
 
 Microsoft states that a nonzero return from the pre-install script blocks the install and reports the installation status as "failed", and that Intune runs the script again for failed installations at the next device check-in. Microsoft states that post-install script failure isn't reported. Intune also reports error 2016214710 with the message "The preinstall script provided by the admin failed." for a failed pre-install script.
+
+Microsoft states that the post-install script runs after a successful app installation. As reasoning, not a Microsoft statement or a pilot observation, a failed install therefore leaves the token file on the Mac until a later install succeeds, so check for it by name on a Mac whose install failed.
 
 These details stay `[ASSUMED]` until the pilot reads them from a Mac, so this guide prints none of them:
 
 - The token file's name and path, written as `<TOKEN_FILE_PATH>`. No first-party page in this guide's sources states either one.
 - The file's ownership and mode.
-- That the pre-install script runs as root. Microsoft's [macOS shell scripts](https://learn.microsoft.com/en-us/intune/device-management/tools/run-shell-scripts-macos) page (ms.date 2026-11-02) states that you choose **No** (default) to run the script as the root user, and it says nothing about a run context for PKG pre-install scripts.
+- That the pre-install script runs as root. Microsoft's [macOS shell scripts](https://learn.microsoft.com/en-us/intune/device-management/tools/run-shell-scripts-macos) page (ms.date 2026-11-02) states that for **Run script as signed-in user** you choose **No** (default) to run the script as the root user, and it says nothing about a run context for PKG pre-install scripts.
 - That the installer reads the token from that file, and that it has read it by the time the post-install script removes the file.
 
 Read the file's name and path for your agent version from SentinelOne's documentation for the package you download. This guide's sources don't confirm them.
@@ -323,7 +331,7 @@ Recipe 14's Verification section lists eight readings. This table says what each
 | `systemextensionsctl list` shows `[activated enabled]` for each SentinelOne extension | Microsoft's [Defender for Endpoint system extension page](https://learn.microsoft.com/en-us/defender-endpoint/mac-support-sys-ext) (ms.date 2026-09-18), the first-party analog, states that a healthy active extension reports this state. | `[activated waiting for user]` means macOS installed the extensions but is waiting for local approval, so an approval is missing. |
 | The agent's status command reports the agent loaded and connected | As reasoning, the agent runs and reaches its service. The verbs are `[ASSUMED]`; read them from the tool's help. | As reasoning, a not-loaded or not-connected agent points to a missing approval or a token that didn't register. Don't paste raw status output into a ticket. |
 | The Mac shows as online in the right site in your SentinelOne console | As reasoning, this is the only reading that proves registration, because Microsoft states that an installed app reports success whatever the post-install script did. | A Mac that Intune shows as installed and the console doesn't show points to a token step that failed silently (reasoning; other causes aren't excluded). |
-| No token file remains on the Mac | The post-install removal probably ran (reasoning: a missing file doesn't prove the script ran), and Microsoft states that post-install script failure isn't reported. Check by name: `test -e "<TOKEN_FILE_PATH>" && echo present \|\| echo absent`, and never print the contents. | A file that remains means the best-effort removal didn't run or failed. Remove it by hand and treat the token as readable on that Mac (reasoning). |
+| No token file remains on the Mac | The post-install removal probably ran (reasoning: a missing file doesn't prove the script ran), and Microsoft states that post-install script failure isn't reported. Check by name: `sudo sh -c 'test -e "$1" && echo present \|\| echo absent' _ "<TOKEN_FILE_PATH>"`, and never print the contents. | A file that remains means the best-effort removal didn't run or failed. Remove it by hand and treat the token as readable on that Mac (reasoning). |
 | The user saw no approval prompt | The profiles probably landed ahead of the agent (reasoning; the ordering isn't guaranteed). | A prompt for a system extension, content filter, Full Disk Access or login item points to the profile that was missing or late, as reasoning (a wrong identifier could also cause a prompt). Check the ordering on your path. |
 
 ## Configuration-Caused Failures
@@ -331,8 +339,8 @@ Recipe 14's Verification section lists eight readings. This table says what each
 | Misconfiguration | Portal | Symptom | Runbook |
 |------------------|--------|---------|---------|
 | **Ignore app version** = **No** after a console upgrade of the agent | Intune | Microsoft states that **No** installs the app when the deploying app's version doesn't match the installed version, so an upgraded or downgraded agent can lead to repeated reinstall or downgrade attempts (reasoning, not a Microsoft statement or a pilot observation). Set it to **Yes**. | [App Not Installed](../l1-runbooks/13-macos-app-not-installed.md) |
-| A token step that exits 0 with a wrong path | Intune, then the SentinelOne console | Microsoft states that post-install script failure isn't reported and that an installed app reports success whatever the post-install script did. As reasoning, not a Microsoft statement or a pilot observation, Intune can then show the app installed while the Mac is absent from the SentinelOne console. | [App Not Installed](../l1-runbooks/13-macos-app-not-installed.md) |
-| A pre-install write that fails | Intune | The installation status reads failed, with error 2016214710 "The preinstall script provided by the admin failed." Microsoft states that the script runs again at the next device check-in. | [App Not Installed](../l1-runbooks/13-macos-app-not-installed.md) |
+| A token step that exits 0 with a wrong path | Intune, then the SentinelOne console | Microsoft states that post-install script failure isn't reported and that an installed app reports success whatever the post-install script did. As reasoning, not a Microsoft statement or a pilot observation, Intune can then show the app installed while the Mac is absent from the SentinelOne console. | [App Not Installed](../l1-runbooks/13-macos-app-not-installed.md) (as reasoning, the SentinelOne console reading is what shows registration) |
+| A pre-install write that fails | Intune | The installation status reads failed, with error 2016214710 "The preinstall script provided by the admin failed." Microsoft states that the script runs again at the next device check-in. Because the script removes any file an earlier failed run left, a retry starts clean (reasoning, not a Microsoft statement or a pilot observation). | [App Not Installed](../l1-runbooks/13-macos-app-not-installed.md) |
 | A SentinelOne extension in both `RemovableSystemExtensions` and `NonRemovableFromUISystemExtensions` | Intune or the Mac; no source says which | Apple states that the two sets can't overlap. This guide doesn't state how macOS reports an overlap. | [Profile Not Applied](../l1-runbooks/12-macos-profile-not-applied.md) |
 | The same team ID in `AllowedTeamIdentifiers` and in `AllowedSystemExtensions` | Intune or the Mac; no source says which | Apple states that it's an error. This guide doesn't state how macOS reports it. | [Profile Not Applied](../l1-runbooks/12-macos-profile-not-applied.md) |
 | `AllowUserOverrides` set to false | Intune, then the Mac | Apple states that false restricts users from approving additional system extensions that profiles don't explicitly allow, and that it's false if any profile sets it to false. As reasoning, not an Apple statement or a pilot observation, it can therefore block another vendor's extension. | [Profile Not Applied](../l1-runbooks/12-macos-profile-not-applied.md) |
@@ -340,9 +348,10 @@ Recipe 14's Verification section lists eight readings. This table says what each
 | A Mac without user-approved MDM | Mac | Apple states that the system extension payload must be user-approved only. This guide states no symptom for a Mac without it; check the Mac before you build for it. | [Profile Not Applied](../l1-runbooks/12-macos-profile-not-applied.md) |
 | A second network filter | Mac | Microsoft states that adding multiple network filters can cause network connectivity issues. | — |
 | The Path B gate read from **Device assignment status** | Intune | Microsoft states that the report can take 24-48 hours to reflect recent assignment or group membership changes, so the app can reach a Mac before its profiles (reasoning). Read **Device and user check-in status** instead. | [Profile Not Applied](../l1-runbooks/12-macos-profile-not-applied.md) |
-| A **Sync** from the admin center used to force the install | Intune | Microsoft states that **Sync** initiates an MDM check-in and doesn't force an agent check-in. Use **Check status** in Company Portal on the Mac. | [App Not Installed](../l1-runbooks/13-macos-app-not-installed.md) |
+| A Mac added to the main group after the app is assigned | Intune | The Mac gets the profiles and the app together, so the user may see approval prompts (reasoning, not a Microsoft statement or a pilot observation). Use the separate profiles-only group that the recipe's Path B describes. | [Profile Not Applied](../l1-runbooks/12-macos-profile-not-applied.md) |
+| A **Sync** from the admin center used to force the install | Intune | Microsoft states that **Sync** initiates an MDM check-in and doesn't force an agent check-in. Use **Check status** in Company Portal on the Mac. Microsoft states that the Company Portal app doesn't work on devices enrolled without user affinity, so wait for the next agent check-in on those Macs. | [App Not Installed](../l1-runbooks/13-macos-app-not-installed.md) |
 | An **Included apps** list with an app the package doesn't install | Intune | Microsoft states that if the list contains files that aren't applications, or if all the listed apps aren't installed, the installation status doesn't report success. | [App Not Installed](../l1-runbooks/13-macos-app-not-installed.md) |
-| The profiles removed before the agent | The Mac | Apple states that removing a payload that allowed an active extension deactivates it, so a running agent can lose its extensions (reasoning for the agent). | — |
+| The profiles removed before the agent | The Mac | Apple states that removing a payload that allowed an active extension deactivates it, so a running agent can lose its extensions (reasoning for the agent). Taking a Mac out of the group withdraws its profiles the same way (reasoning), so uninstall the agent first. | — |
 | A Mac below the **Minimum Operating System** | Intune | Error 0x87D30137 "The device doesn't meet the minimum OS requirement set by the admin." Microsoft's remediation is to update macOS to the required version. | [App Not Installed](../l1-runbooks/13-macos-app-not-installed.md) |
 | An empty Full Disk Access list read as a failed profile | Mac | Microsoft states that Full Disk Access granted through a profile isn't shown in **System Settings** > **Privacy & Security** > **Full Disk Access**, so an empty list doesn't mean the profile failed. | [Profile Not Applied](../l1-runbooks/12-macos-profile-not-applied.md) |
 
@@ -351,6 +360,7 @@ Recipe 14's Verification section lists eight readings. This table says what each
 | Component | When to re-check | What breaks if it drifts | What to do |
 |-----------|------------------|--------------------------|------------|
 | Team ID, bundle IDs and designated requirements | After a major agent upgrade (reasoning, not a SentinelOne statement or a pilot observation) | An approval no longer names the new binaries, so a prompt can return (reasoning) | Re-read each value with the commands in recipe 14's Step 1 and compare it with the profiles |
+| The PKG uploaded to Intune | At each `review_by`, or when the console's agent version moves ahead | New Macs install an older agent until the console upgrades it (reasoning, not a SentinelOne statement or a pilot observation) | Upload the newer, unmodified package to the same app, and keep **Ignore app version** at **Yes** |
 | macOS releases | Before you assign the build to a Mac on a later release | This guide covers macOS 15 and later but not macOS 27, so a statement here isn't a statement about it | Re-check the Apple payload definitions and your agent version's supported releases first |
 
 ## See Also
