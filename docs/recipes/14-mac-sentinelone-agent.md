@@ -20,6 +20,8 @@ Following this recipe yields an Intune-managed Mac on macOS 15 or later that run
 
 > This recipe hasn't been pilot-tested on a device.
 
+> Fact-check note: three sentences were reworded after the last independent check. None has been judged again.
+
 For the reasoning behind this build, the payload reference and the full failure table, see [macOS SentinelOne Agent Deployment](../admin-setup-macos/12-sentinelone-agent-deployment.md).
 
 ## Prerequisites
@@ -42,7 +44,7 @@ For the reasoning behind this build, the payload reference and the full failure 
 | **An Uninstall assignment for the unmanaged PKG** | Microsoft states that the Uninstall assignment type isn't available and that only Required and Available assignments are supported. | Remove the agent from your SentinelOne console, or locally on the Mac with the agent's command-line tool, typing by hand any passphrase it asks for (`[ASSUMED]`; Rung 3 says how to confirm this). |
 | **Delivering the token from the post-install script or a set-token command** | Microsoft states that post-install script failure isn't reported and that an installed app reports its installation status as success whatever the post-install script did, so a failed token step looks like a good install, which is a silent token failure. No first-party page confirms a set-token command on the current agent. | Write the token file from the pre-install script, which Microsoft states blocks the install and reports it as failed when it returns a nonzero code. Then confirm in your SentinelOne console that the Mac is online in the right site. As reasoning, not a Microsoft statement or a pilot observation, a script that writes the token to a wrong path still exits 0, so Intune can't show every token failure. |
 | **Repackaging the token into the PKG** | This recipe rules it out. It uploads the package unmodified, so the token never sits inside a package file. | Upload the unmodified package and deliver the token through the pre-install script. |
-| **Putting the uninstall passphrase in an Intune script** | Microsoft states that you can view the contents of macOS shell scripts after you upload them to Intune, so a passphrase in a script stops being a secret that only the Mac holds. | Type the passphrase by hand on the Mac, and keep it out of every Intune script. |
+| **Putting the uninstall passphrase in an Intune script** | Microsoft states that you can view the contents of macOS shell scripts after you upload them to Intune. As reasoning, not a Microsoft statement or a pilot observation, a passphrase in a script then stops being a secret that only the Mac holds. | Type the passphrase by hand on the Mac, and keep it out of every Intune script. |
 | **Macs on macOS 14** | Apple introduces `NonRemovableFromUISystemExtensions` in macOS 15.0, so a Mac on macOS 14 can't take the key this recipe relies on. | Upgrade the Mac to macOS 15 or later before you assign this build, or leave it out of the group. See [macOS app deployment](../admin-setup-macos/04-app-deployment.md) and [macOS configuration profiles](../admin-setup-macos/03-configuration-profiles.md) for the surfaces involved. |
 
 ## Steps
@@ -58,7 +60,7 @@ Steps 1 to 6 build the same six profiles and the same app for both starting path
    | Placeholder | What it is | Where you read it |
    |---|---|---|
    | `<TEAM_ID>` | The team identifier that signs the agent's binaries and extensions | `codesign -dv --verbose=4 <PATH_TO_INSTALLED_BINARY>` on a Mac that has the agent, and `pkgutil --check-signature <PATH_TO_PKG>` on the package |
-   | `<AGENT_APP_BUNDLE_ID>` | The bundle ID of the app that the package installs | `pkgutil --payload-files <PATH_TO_PKG>` lists what the package installs; read the app's bundle ID from the `Info.plist` inside the `.app` entry |
+   | `<AGENT_APP_BUNDLE_ID>` | The bundle ID of the app that the package installs | `pkgutil --payload-files <PATH_TO_PKG>` lists what the package installs; read the app's bundle ID from the `Info.plist` inside the `.app` entry (`[ASSUMED]`; confirm on the Mac) |
    | `<EXTENSION_n_BUNDLE_ID>` and `<EXTENSION_n_TYPE>` | The bundle ID and type of each system extension the agent registers, one row per extension | `systemextensionsctl list` on a Mac that has the agent |
    | `<FILTER_PLUGIN_BUNDLE_ID>` | The bundle ID of the plug-in that provides the content filter | The `Info.plist` of the app that contains the filter extension |
    | `<FILTER_PROVIDER_BUNDLE_ID>` and `<FILTER_PROVIDER_REQUIREMENT>` | The bundle ID of the filter data provider system extension and its designated requirement | The bundle ID from `systemextensionsctl list`; the requirement from `codesign -display -r - <PATH_TO_EXTENSION>` |
@@ -250,7 +252,7 @@ This section is for Macs that enroll through your ADE enrollment policy. Complet
 
 This section is for Macs that are already enrolled. Complete Steps 3 to 6 first.
 
-1. Check that the Intune management agent is on the Mac, and that the Mac has user-approved MDM. Microsoft gives the agent's location as `/Library/Intune/Microsoft Intune Agent.app`. The [macOS terminal commands](../reference/macos-commands.md#profiles) reference describes `profiles status -type enrollment`, which shows the user-approved state.
+1. Check that the Intune management agent is on the Mac, and that the Mac has user-approved MDM. Microsoft gives the agent's location as `/Library/Intune/Microsoft Intune Agent.app`. The [macOS terminal commands](../reference/macos-commands.md#profiles) reference describes `profiles status -type enrollment` and its output.
 
 2. Add each target Mac to the Step 3 group by hand.
 

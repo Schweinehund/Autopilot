@@ -20,6 +20,8 @@ This guide explains why the SentinelOne agent build for managed Macs looks the w
 
 > This guide hasn't been pilot-tested on a device.
 
+> Fact-check note: four sentences were reworded after the last independent check. None has been judged again.
+
 ## What This Guide Is NOT
 
 - **SentinelOne console policy design.** What the agent enforces, and any exclusion you set in the console, is a console decision that this guide doesn't cover.
@@ -247,7 +249,7 @@ Read the file's name and path for your agent version from SentinelOne's document
 
 ### Why Intune can't show a token failure
 
-A pre-install script that writes the token to a wrong path still exits 0, so the install proceeds and Intune reports it as installed (reasoning, not a Microsoft statement or a pilot observation). Microsoft states that post-install script failure isn't reported. Neither script can therefore prove that the agent registered. As reasoning, not a SentinelOne statement or a pilot observation, the proof is a reading in your SentinelOne console: the Mac shows as online in the right site. The recipe's Verification section makes that reading required, and no source in this guide gives a console click path for it.
+A pre-install script that writes the token to a wrong path still exits 0, so the install proceeds and Intune reports it as installed (reasoning, not a Microsoft statement or a pilot observation). Microsoft states that post-install script failure isn't reported. As reasoning, neither script can therefore prove that the agent registered. As reasoning, not a SentinelOne statement or a pilot observation, the proof is a reading in your SentinelOne console: the Mac shows as online in the right site. The recipe's Verification section makes that reading required, and no source in this guide gives a console click path for it.
 
 ### Who can read the token
 
@@ -315,9 +317,9 @@ Recipe 14's Verification section lists eight readings. This table says what each
 
 | Reading | What it proves | What a bad reading means |
 |---|---|---|
-| The app's installation status reads success | Microsoft states that an installed app reports success whatever the post-install script did, and, as reasoning, a success status points to an installed package. It doesn't prove the agent registered. | A failed status means the pre-install script returned nonzero or the install failed. See the pre-install row in Configuration-Caused Failures. |
+| The app's installation status reads success | Microsoft states that an installed app reports success whatever the post-install script did, and, as reasoning, a success status points to an installed package. As reasoning, it doesn't prove the agent registered. | A failed status means the pre-install script returned nonzero or the install failed. See the pre-install row in Configuration-Caused Failures. |
 | Each of the six profiles reads **Succeeded** in **Device and user check-in status** | Microsoft states that **Succeeded** means the policy is applied successfully. It doesn't prove that a requirement or identifier matches the binary (reasoning). | As reasoning, a profile that isn't **Succeeded** hasn't applied. Don't use **Device assignment status** as the gate, because Microsoft states it can take 24-48 hours to reflect changes. |
-| `sudo profiles list` lists the six profiles | The six profiles reached the Mac. How Intune names them on the Mac hasn't been pilot-tested. | A missing profile never arrived. Check its assignment and the Mac's check-in. |
+| `sudo profiles list` lists the six profiles | The six profiles reached the Mac. How Intune names them on the Mac hasn't been pilot-tested. | As reasoning, a missing profile may not have reached the Mac. Check its assignment and the Mac's check-in. |
 | `systemextensionsctl list` shows `[activated enabled]` for each SentinelOne extension | Microsoft's [Defender for Endpoint system extension page](https://learn.microsoft.com/en-us/defender-endpoint/mac-support-sys-ext) (ms.date 2026-09-18), the first-party analog, states that a healthy active extension reports this state. | `[activated waiting for user]` means macOS installed the extensions but is waiting for local approval, so an approval is missing. |
 | The agent's status command reports the agent loaded and connected | As reasoning, the agent runs and reaches its service. The verbs are `[ASSUMED]`; read them from the tool's help. | As reasoning, a not-loaded or not-connected agent points to a missing approval or a token that didn't register. Don't paste raw status output into a ticket. |
 | The Mac shows as online in the right site in your SentinelOne console | As reasoning, this is the only reading that proves registration, because Microsoft states that an installed app reports success whatever the post-install script did. | A Mac that Intune shows as installed and the console doesn't show points to a token step that failed silently (reasoning; other causes aren't excluded). |
@@ -328,7 +330,7 @@ Recipe 14's Verification section lists eight readings. This table says what each
 
 | Misconfiguration | Portal | Symptom | Runbook |
 |------------------|--------|---------|---------|
-| **Ignore app version** = **No** after a console upgrade of the agent | Intune | Repeated reinstall or downgrade attempts. Microsoft states that **No** installs the app when the deploying app's version doesn't match the installed version, so an upgraded or downgraded agent can lead to them (reasoning, not a Microsoft statement or a pilot observation). Set it to **Yes**. | [App Not Installed](../l1-runbooks/13-macos-app-not-installed.md) |
+| **Ignore app version** = **No** after a console upgrade of the agent | Intune | Microsoft states that **No** installs the app when the deploying app's version doesn't match the installed version, so an upgraded or downgraded agent can lead to repeated reinstall or downgrade attempts (reasoning, not a Microsoft statement or a pilot observation). Set it to **Yes**. | [App Not Installed](../l1-runbooks/13-macos-app-not-installed.md) |
 | A token step that exits 0 with a wrong path | Intune, then the SentinelOne console | Microsoft states that post-install script failure isn't reported and that an installed app reports success whatever the post-install script did. As reasoning, not a Microsoft statement or a pilot observation, Intune can then show the app installed while the Mac is absent from the SentinelOne console. | [App Not Installed](../l1-runbooks/13-macos-app-not-installed.md) |
 | A pre-install write that fails | Intune | The installation status reads failed, with error 2016214710 "The preinstall script provided by the admin failed." Microsoft states that the script runs again at the next device check-in. | [App Not Installed](../l1-runbooks/13-macos-app-not-installed.md) |
 | A SentinelOne extension in both `RemovableSystemExtensions` and `NonRemovableFromUISystemExtensions` | Intune or the Mac; no source says which | Apple states that the two sets can't overlap. This guide doesn't state how macOS reports an overlap. | [Profile Not Applied](../l1-runbooks/12-macos-profile-not-applied.md) |
