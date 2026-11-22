@@ -67,7 +67,7 @@ const RECIPES = [
     id: 'RE-247',
     file: 'docs/recipes/14-mac-sentinelone-agent.md',
     title: 'Mac with SentinelOne Agent: Silent Intune Deployment',
-    minDecisionBlocks: 0,
+    minDecisionBlocks: 2,
   },
 ];
 const GUIDES = [];

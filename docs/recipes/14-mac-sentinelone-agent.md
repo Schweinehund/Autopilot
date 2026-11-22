@@ -261,3 +261,55 @@ This section is for Macs that are already enrolled. Complete Steps 3 to 6 first.
 Don't use the **Device assignment status** report as the gate. Microsoft states that it can take 24-48 hours to reflect recent assignment or group membership changes.
 
 To install before the next agent check-in, open Company Portal on the Mac, select the local device, and select **Check status**. Microsoft states that this is how you force a check-in. A **Sync** from the Intune admin center doesn't force the agent check-in; this is this recipe's reasoning, because Microsoft's agent page describes the Company Portal action and no other for the agent.
+
+## Verification
+
+Check these in the Intune admin center and on one pilot Mac before you widen the group. An installed app doesn't prove a registered agent: Microsoft states that an installed app reports its installation status as "success" whatever the post-install script did, and Intune can't show a token failure from either script, so the SentinelOne console reading is required.
+
+- [ ] In the Microsoft Intune admin center, the app's installation status for the Mac reads success, which Microsoft states is how an installed app reports. This alone doesn't show that the agent registered.
+- [ ] Each of the six profiles shows **Succeeded** for the Mac in its **Device and user check-in status** report. Microsoft states that **Succeeded** means the policy is applied successfully.
+- [ ] On the Mac, run `sudo profiles list`. The [macOS terminal commands](../reference/macos-commands.md#profiles) reference describes the command. The output lists the six profiles. This recipe hasn't pilot-tested how Intune names them on the Mac.
+- [ ] On the Mac, run `systemextensionsctl list`. Each SentinelOne extension should read `[activated enabled]`. Microsoft's [Defender for Endpoint system extension page](https://learn.microsoft.com/en-us/defender-endpoint/mac-support-sys-ext) (ms.date 2026-09-18), the first-party analog, states that a healthy active extension reports `[activated enabled]` and that `[activated waiting for user]` indicates that macOS installed the extensions but is waiting for local approval. A `[activated waiting for user]` row means an approval is missing.
+- [ ] Run the agent's status command and check that it reports the agent loaded and connected. `[ASSUMED]` The agent has a command-line tool with a status verb at `<AGENT_CLI_PATH>`. Read the verbs from the tool's own help on the Mac, because this recipe's sources don't confirm them, and don't paste raw status output into a ticket.
+- [ ] In your SentinelOne console, the Mac shows as online in the right site. This is required, not optional: Intune can't show a token failure, so a Mac that Intune reports as installed can be absent from the console. This recipe states no console click path.
+- [ ] No token file remains on the Mac. Check by name and never print the contents: run `test -e "<TOKEN_FILE_PATH>" && echo present || echo absent`, and expect `absent`.
+- [ ] The user saw no approval prompt for a system extension, a content filter, Full Disk Access or a login item, from first sign-in through the first run of the agent.
+
+This recipe hasn't pilot-tested any of these readings, so it states no output beyond what Microsoft and Apple document.
+
+## Rollback/Recovery
+
+Undo this recipe in four rungs, from the least destructive to the most. Stop at the first rung that fixes the problem. Remove the profiles last: each earlier rung keeps the approvals in place so that the agent keeps running until you take it off.
+
+**Rung 1: Unassign the app.** Remove the app's **Required** assignment from the Step 3 group. This stops Intune from installing the agent on more Macs, and it doesn't remove the agent from a Mac that has it. Microsoft states that the Uninstall assignment type isn't available for this app type and that only Required and Available assignments are supported, and that a macOS app deployed with the Intune agent isn't automatically removed from the device when the device is retired. Unassign the app before any uninstall. Microsoft states that failed installations are retried at the next agent check-in if the app remains assigned, and, as reasoning and not a Microsoft statement or a pilot observation, a Mac whose agent you uninstall while the assignment stands can get the package again, because **Ignore app version** is **Yes** and the detection rule only looks for the app bundle ID.
+
+- **What you lose:** Nothing on a Mac that already has the agent. New and replacement Macs in the group no longer get it.
+
+**Rung 2: Uninstall from the SentinelOne console.** Remove the agent from the Mac in your SentinelOne console. This recipe states no console steps. Whether the console uninstall finishes without an administrator prompt when only `NonRemovableFromUISystemExtensions` is deployed is a reading the pilot hasn't taken yet.
+
+- **What you lose:** The agent and its protection on that Mac. The six profiles stay in place.
+
+**Rung 3: Uninstall locally with the passphrase.** On the Mac, run the agent's uninstall verb from its command-line tool, typing the per-agent passphrase by hand. Read the verb and the passphrase form from the tool's own help (`sudo <AGENT_CLI_PATH> help`, `[ASSUMED]`), because this recipe's sources don't confirm them. Never put the passphrase in an Intune script or any other automation. Whether the local uninstall finishes without an administrator prompt is a reading the pilot hasn't taken yet.
+
+- **What you lose:** The agent and its protection on that Mac, and the console record may show the Mac offline until you remove it there (reasoning, not a SentinelOne statement or a pilot observation).
+
+**Rung 4: Remove the six profiles, after the agent is gone.** Unassign the six `SentinelOne - ` profiles from the Step 3 group. Apple states that if a system extension is active, removing a payload that specified the extension as Allowed deactivates the extension, and that you unload an extension by removing the configuration, which also marks it for removal on the next restart of the Mac. So removing the profiles first can stop a running agent from the inside, which is why this rung comes last.
+
+- **What you lose:** Every approval this recipe builds: the system extension allowance, Full Disk Access, the content filter, the managed login items and the notification settings. A Mac that still has the agent loses its extensions and prompts the user again (reasoning, not a Microsoft statement or a pilot observation).
+
+## Configuration-Caused Failures
+
+| Misconfiguration | Symptom | Runbook |
+|------------------|---------|---------|
+| **Ignore app version** set to **No** after a console upgrade of the agent | Microsoft states that **No** installs the app when the deploying app's version doesn't match the installed version, so an upgraded or downgraded agent can lead to repeated reinstall or downgrade attempts (reasoning, not a pilot observation). | [App Not Installed](../l1-runbooks/13-macos-app-not-installed.md) |
+| A token step that fails silently | Intune shows the app installed, and the Mac is absent from the SentinelOne console. Microsoft states that post-install script failure isn't reported and that an installed app reports success whatever the post-install script did. | [App Not Installed](../l1-runbooks/13-macos-app-not-installed.md) |
+| The app assigned on Path B before every profile read **Succeeded** | The user may see approval prompts on first run of the agent (reasoning, not a Microsoft statement or a pilot observation). | [Profile Not Applied](../l1-runbooks/12-macos-profile-not-applied.md) |
+| A SentinelOne extension in both `RemovableSystemExtensions` and `NonRemovableFromUISystemExtensions` | Apple states that the two sets can't overlap. This recipe doesn't state how macOS reports an overlap. | [Profile Not Applied](../l1-runbooks/12-macos-profile-not-applied.md) |
+
+## See Also
+
+- [Mac with Passwordless Platform SSO: Secure Enclave Key Provisioning](11-mac-platform-sso-secure-enclave-key.md)—the Platform SSO build that this recipe doesn't require and doesn't repeat
+- [macOS Enrollment Profile Configuration](../admin-setup-macos/02-enrollment-profile.md)—the ADE enrollment policy fields, including Await final configuration
+- [macOS Configuration Profiles](../admin-setup-macos/03-configuration-profiles.md#privacy-preferences-pppc)—the Privacy Preferences (PPPC) section for Full Disk Access profiles
+- [macOS App Deployment](../admin-setup-macos/04-app-deployment.md#pkg-apps-unmanaged)—the unmanaged PKG app type
+- [macOS App Not Installed](../l1-runbooks/13-macos-app-not-installed.md)—the L1 runbook for an app that doesn't install
