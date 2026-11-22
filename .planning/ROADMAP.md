@@ -398,3 +398,12 @@ Plans:
 
 Plans:
 - [ ] TBD (promote with /gsd-review-backlog when ready)
+
+### Phase 999.6: Recipe 14 Step 1 retrieval walkthrough follow-ups (BACKLOG)
+
+**Goal:** [Captured for future planning] The Step 1 substeps 2a-2h added on 2026-11-22 (edb30f57, revised after a ponytail review) are unjudged by the fact check and every command is [ASSUMED]: judge them in a fresh process or settle them in the owner pilot, then update the recipe's Fact-check note. Ponytail item 10 deferred: if Intune lists the package's app bundle IDs on upload (unverified against Microsoft's PKG page), shrink 2b/2c to a confirm step.
+**Requirements:** TBD
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (promote with /gsd-review-backlog when ready)
