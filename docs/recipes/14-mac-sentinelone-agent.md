@@ -20,7 +20,7 @@ Following this recipe yields an Intune-managed Mac on macOS 15 or later that run
 
 > This recipe hasn't been pilot-tested on a device.
 
-> Fact-check note: sentences changed after the last full check were judged in fresh processes 10 and 11. None is unjudged; one token-script edge case (a directory at the token path) stays open.
+> Fact-check note: Step 1's command walkthrough was added after processes 10 and 11 and is unjudged. A token-script edge case (a directory at the token path) stays open.
 
 For the reasoning behind this build, the payload reference and the full failure table, see [macOS SentinelOne Agent Deployment](../admin-setup-macos/12-sentinelone-agent-deployment.md).
 
@@ -55,17 +55,81 @@ Steps 1 to 6 build the same six profiles and the same app for both starting path
 
 1. In your SentinelOne console, get a site token and download the macOS installer package. This recipe states no console click path, because no first-party page in its sources gives one. Keep the token out of tickets, chat and documents.
 
-2. On a Mac you use to prepare the build, read the values in this table and keep them in your own notes. The later steps use the placeholders. This recipe hasn't pilot-tested these commands against the agent, so check that each one prints a value before you rely on it.
+2. Set up a reference Mac and read the values from it. Most values come from the agent's own binaries, so you read them on one test Mac that has the agent installed by hand. Use a Mac on macOS 15 or later that isn't in the Step 3 group or the profiles-only group, install the package from item 1 the way SentinelOne's documentation describes for a manual install, and approve each prompt yourself. This Mac can't stand in for the pilot, because you approved its prompts by hand (reasoning, not a pilot observation). Keep the values in your own notes, never in a ticket or chat. Every command in this step is `[ASSUMED]`: no pilot has run it against the agent, so check that each one prints a value before you rely on it.
 
-   | Placeholder | What it is | Where you read it |
+   **2a. Read the Team ID from the package.** Run this on the downloaded package, before or after you install it:
+
+   ```sh
+   pkgutil --check-signature <PATH_TO_PKG>
+   ```
+
+   The first certificate in the chain reads `Developer ID Installer: <vendor name> (<TEAM_ID>)`. The 10 characters in parentheses are `<TEAM_ID>`.
+
+   **2b. Find what the package installed.** On the reference Mac, after the install:
+
+   ```sh
+   pkgutil --pkgs | grep -i sentinel
+   pkgutil --pkg-info <PKG_ID>
+   pkgutil --files <PKG_ID> | grep -E '\.app$|\.systemextension$'
+   ```
+
+   The first command lists the package receipts, and each line is a `<PKG_ID>`. If it prints nothing, run `pkgutil --pkgs` without the filter and look for the vendor's receipts. The second command prints a `location` line, the folder that the paths from the third command are relative to. Join the two to get `<PATH_TO_APP>` for each app that the package installed.
+
+   **2c. Read the app's bundle ID and confirm the Team ID.**
+
+   ```sh
+   /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "<PATH_TO_APP>/Contents/Info.plist"
+   codesign -dv --verbose=4 "<PATH_TO_APP>" 2>&1 | grep TeamIdentifier
+   ```
+
+   The first command prints `<AGENT_APP_BUNDLE_ID>`. The second must print `TeamIdentifier=` followed by the same value as 2a. `codesign` writes this output to standard error, which is why the command has `2>&1`. If the package installed more than one app, record each one's bundle ID, and use the app that runs the agent for `<AGENT_APP_BUNDLE_ID>`.
+
+   **2d. List the system extensions.**
+
+   ```sh
+   systemextensionsctl list
+   ```
+
+   The output groups the extensions under category lines such as `--- com.apple.system_extension.network_extension`, and each row shows the team ID, `bundleID (version)`, the name and the state in square brackets. Each SentinelOne row gives one `<EXTENSION_n_BUNDLE_ID>`, and the category line above it gives `<EXTENSION_n_TYPE>`: `network_extension` is Apple's `NetworkExtension` (Microsoft's label `Network`), `endpoint_security` is `EndpointSecurityExtension` (`EndpointSecurity`), and `driver_extension` is `DriverExtension`. That mapping is reasoning, not an Apple or Microsoft statement. If a row reads `[activated waiting for user]`, approve it in **System Settings** and run the command again.
+
+   **2e. Find each extension's file and the filter data provider.** A system extension ships inside its app, in `Contents/Library/SystemExtensions`:
+
+   ```sh
+   ls "<PATH_TO_APP>/Contents/Library/SystemExtensions"
+   /usr/libexec/PlistBuddy -c 'Print :NetworkExtension:NEProviderClasses' "<PATH_TO_EXTENSION>/Contents/Info.plist"
+   ```
+
+   `<PATH_TO_EXTENSION>` is the app path, that folder and the `.systemextension` name joined. Run the second command for each network extension. The one whose output lists `com.apple.networkextension.filter-data` is the filter data provider: its bundle ID from 2d is `<FILTER_PROVIDER_BUNDLE_ID>`, and the bundle ID of the app that contains it is `<FILTER_PLUGIN_BUNDLE_ID>`. If the first command finds no folder, look in the other apps from 2b.
+
+   **2f. Read each designated requirement.**
+
+   ```sh
+   codesign -display -r - "<PATH_TO_EXTENSION>"
+   ```
+
+   The output ends with a line that starts `designated => `. Copy only the text after it, and paste it rather than typing it. For the filter data provider, that text is `<FILTER_PROVIDER_REQUIREMENT>`. Run the same command on each binary from 2g for its `<FDA_n_REQUIREMENT>`.
+
+   **2g. Find the binaries that need Full Disk Access.** Take the list from SentinelOne's documentation for your agent version if it gives one. To read it from the reference Mac after you granted Full Disk Access by hand, give Terminal Full Disk Access too, and run:
+
+   ```sh
+   sudo sqlite3 "/Library/Application Support/com.apple.TCC/TCC.db" "SELECT client, client_type FROM access WHERE service='kTCCServiceSystemPolicyAllFiles';"
+   ```
+
+   Each SentinelOne row is one binary. `client` is `<FDA_n_IDENTIFIER>`, and `client_type` gives `<FDA_n_IDENTIFIER_TYPE>`: `0` is `bundleID` and `1` is `path`. For a bundle ID, run 2f on the app or extension that has it; for a path, run 2f on that path. Remove Terminal's Full Disk Access when you finish. As reasoning, a Mac that already has a privacy preferences profile for the agent shows no row for what the profile grants, so use a reference Mac without one.
+
+   **2h. Find the notification app and check the login items.** After the agent shows its first notification, **System Settings** > **Notifications** lists the app that posts it; read that app's bundle ID as in 2c for `<NOTIFICATION_BUNDLE_ID>`. For profile 5, run `sudo sfltool dumpbtm`, which lists each login and background item with its team identifier and bundle identifier. If the SentinelOne items show `<TEAM_ID>`, the `TeamIdentifier` rule in Step 5 matches them.
+
+   This table maps each placeholder to the substep that reads it.
+
+   | Placeholder | What it is | Substep |
    |---|---|---|
-   | `<TEAM_ID>` | The team identifier that signs the agent's binaries and extensions | `codesign -dv --verbose=4 <PATH_TO_INSTALLED_BINARY>` on a Mac that has the agent, and `pkgutil --check-signature <PATH_TO_PKG>` on the package |
-   | `<AGENT_APP_BUNDLE_ID>` | The bundle ID of the app that the package installs | `[ASSUMED]` `pkgutil --payload-files <PATH_TO_PKG>` lists what the package installs; read the app's bundle ID from the `Info.plist` inside the `.app` entry (confirm on the Mac) |
-   | `<EXTENSION_n_BUNDLE_ID>` and `<EXTENSION_n_TYPE>` | The bundle ID and type of each system extension the agent registers, one row per extension | `systemextensionsctl list` on a Mac that has the agent |
-   | `<FILTER_PLUGIN_BUNDLE_ID>` | The bundle ID of the plug-in that provides the content filter | The `Info.plist` of the app that contains the filter extension |
-   | `<FILTER_PROVIDER_BUNDLE_ID>` and `<FILTER_PROVIDER_REQUIREMENT>` | The bundle ID of the filter data provider system extension and its designated requirement | The bundle ID from `systemextensionsctl list`; the requirement from `codesign -display -r - <PATH_TO_EXTENSION>`, copying only the text after `designated =>` (`[ASSUMED]`; confirm on the Mac) |
-   | `<NOTIFICATION_BUNDLE_ID>` | The bundle ID of the app that shows the agent's notifications | The `Info.plist` of that app; confirm whether it's the same app as `<AGENT_APP_BUNDLE_ID>` |
-   | `<FDA_n_IDENTIFIER>`, `<FDA_n_IDENTIFIER_TYPE>` and `<FDA_n_REQUIREMENT>` | Each binary that needs Full Disk Access: its bundle ID or installation path, which of the two it is, and its designated requirement | `codesign -display -r - <PATH_TO_BINARY>` for the requirement, copying only the text after `designated =>` (`[ASSUMED]`; confirm on the Mac) |
+   | `<TEAM_ID>` | The team identifier that signs the agent's binaries and extensions | 2a, confirmed in 2c |
+   | `<AGENT_APP_BUNDLE_ID>` | The bundle ID of the app that the package installs | 2b and 2c |
+   | `<EXTENSION_n_BUNDLE_ID>` and `<EXTENSION_n_TYPE>` | The bundle ID and type of each system extension the agent registers, one row per extension | 2d |
+   | `<FILTER_PLUGIN_BUNDLE_ID>` | The bundle ID of the app that contains the content filter extension | 2e |
+   | `<FILTER_PROVIDER_BUNDLE_ID>` and `<FILTER_PROVIDER_REQUIREMENT>` | The bundle ID of the filter data provider system extension and its designated requirement | 2e and 2f |
+   | `<NOTIFICATION_BUNDLE_ID>` | The bundle ID of the app that shows the agent's notifications, which can be the same app as `<AGENT_APP_BUNDLE_ID>` | 2h |
+   | `<FDA_n_IDENTIFIER>`, `<FDA_n_IDENTIFIER_TYPE>` and `<FDA_n_REQUIREMENT>` | Each binary that needs Full Disk Access: its bundle ID or installation path, which of the two it is, and its designated requirement | 2g and 2f |
 
    Apple's [system extension payload](https://github.com/apple/device-management/blob/release/mdm/profiles/com.apple.system-extension-policy.yaml) (repository commit 09f249a06e, 2026-09-17) lists the extension types as `DriverExtension`, `NetworkExtension` and `EndpointSecurityExtension`. Microsoft's [Defender for Endpoint on Mac with Intune](https://learn.microsoft.com/en-us/defender-endpoint/mac-install-with-intune) page (ms.date 2026-09-17) says to add `Network` and `EndpointSecurity` under **Allowed System Extension Types**.
 
