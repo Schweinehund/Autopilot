@@ -380,3 +380,12 @@ Plans:
 
 Plans:
 - [ ] TBD (promote with /gsd-review-backlog when ready)
+
+### Phase 999.4: ADE enrollment profile navigation path in 02-enrollment-profile may be stale (BACKLOG)
+
+**Goal:** [Captured for future planning] `docs/admin-setup-macos/02-enrollment-profile.md` should be checked against the Enrollment policies path Microsoft now documents for the macOS ADE page (Phase 161.2 RESEARCH "State of the Art"; recorded as OSF-3 in 161.2-EVIDENCE.md by plan 161.2-08). Re-verify against Learn and correct with a Version History row.
+**Requirements:** TBD
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (promote with /gsd-review-backlog when ready)
