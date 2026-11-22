@@ -1,0 +1,197 @@
+# 161.2 Fact-Check Verdicts: post-cap residue (SC4 close-out)
+
+**Result: 5 entries fail, out of 107.** The failures are entries 4, 12, 16, 27 and 99. Seven more entries pass but carry notes worth an author look.
+
+Where an entry holds more than one sentence or clause, it is split as `Na`, `Nb` and so on, so the numbers stay aligned with the packet.
+
+## Verdicts
+
+1. "This recipe covers macOS 15 through macOS 26…": class 3. **PRESERVED.** The scope is explicitly disclaimed as the recipe's own, not a support statement, and C-031 anchors the macOS 15 floor.
+2. "It doesn't cover macOS 14…": structural. **PRESERVED.** It makes no claim.
+3. a. "Microsoft states that you can view the contents…": class 1. **PRESERVED.** It matches C-058 closely, and "you can" is no stronger than the source.
+   b. "As reasoning… a passphrase in a script then stops…": class 3. **PRESERVED.** It carries a hedge and no must/will.
+   - Note: C-058 comes from the run-shell-scripts-macos page, not the PKG page. Applying it to PKG pre-install scripts rests on the reasoning clause, not on the source.
+4. a. "`pkgutil --payload-files <PATH_TO_PKG>` lists what…": class 5→4. **FAIL.**
+   - No source supports this clause.
+   - The `[ASSUMED]` marker sits after the second `;` clause, so this clause reads as sourced.
+   b. "read the app's bundle ID from the `Info.plist`…": class 4. **PRESERVED.** It carries "`[ASSUMED]`; confirm on the Mac", which is an explicit unconfirmed construction plus a read-it-on-the-Mac instruction.
+5. "Without the per-Mac gate that Path B describes…": class 3. **PRESERVED.** It is hedged and uses "can".
+6. "Microsoft states that in some tenants the service principal…": class 1. **PRESERVED.** It matches C-178 ("might… As long as the AppID…"), and leaving out the AppId value is fine.
+7. "On Path B, you add each enrolled Mac…": structural. **PRESERVED.**
+8. "Create a second static Microsoft Entra security group…": structural. **PRESERVED.**
+9. "Path B starts every Mac in it…": structural. **PRESERVED.**
+10. "No enrollment policy names it, so…": class 3. **PRESERVED.** It is hedged.
+11. "Six caveats apply to the Step 3 group…": structural. **PRESERVED.**
+12. a. "**Removing a Mac from the group can remove its profiles.**": class 3. **STRENGTHENED.**
+    - This bold lead sentence states as a plain assertion what the next sentence hedges.
+    - No cited row says that group removal withdraws profiles.
+    b. "As reasoning… taking a Mac out of the group withdraws…": class 3/1. **PRESERVED.** It is hedged. C-029 supports deactivation of an active extension, and "can" is weaker than C-029's "will" but stays within the reasoning frame.
+13. "Uninstall the agent first with Remove the agent…": structural. **PRESERVED.**
+14. "**A scope group.** Microsoft states that the designated group must…": class 1. **PRESERVED.** It is C-179 nearly verbatim, and "must" is the source's own modal.
+15. "As reasoning… a dynamic group can't take Path B's…": class 3. **PRESERVED.** It is hedged, C-011 supports the dynamic-group fallback, and it has no must/will.
+16. "All six profiles are device-channel profiles…": class 1. **INVERTED (unsupported in part).**
+    - The five cited rows cover five payload types (C-034 to C-038), but the sentence claims six profiles. No row in the packet establishes the sixth profile's channel.
+    - C-038 says the notifications payload is also `userchannel: true`. So "device-channel profile" is a deployment choice, not a property of that payload.
+    - This resolves to PRESERVED if the author shows that two of the six profiles share one cited payload type and rewords the notifications case as an assignment choice.
+17. "If it doesn't, upload a custom configuration profile…": class 1/structural. **PRESERVED.** The container keys match C-164 (`Services` > `SystemPolicyAllFiles`), C-168 (`Rules`) and C-169 (`NotificationSettings`).
+18. "If the app remains assigned, Microsoft states that failed…": class 1. **PRESERVED.** It matches C-004.
+19. "As reasoning… this recipe's sources don't say what…": class 3. **PRESERVED.** It is hedged, and it is accurate: neither C-004 nor C-013 addresses what happens after the third retry.
+20. "Replace `<TOKEN_FILE_PATH>` in both scripts…": structural. **PRESERVED.**
+21. "The pre-install script refuses to run, exiting 1…": class 1. **PRESERVED.** C-001 supports nonzero → "failed", and the code's angle-bracket check blocks any unreplaced placeholder.
+22. "The script refuses a path that doesn't start…": structural. **PRESERVED.** It matches the `case /*`, `*'<'*|*'>'*` and `[ -n ]` lines.
+23. "It writes the token to a temporary file…": structural. **PRESERVED.** The steps and their order match the code.
+24. "It exits 0 only when every step succeeds…": structural. **PRESERVED.**
+    - Note: if `mv` succeeds and the later `-f`/`-L` check fails, `rm -f "$TMP"` does nothing. The token is left at the target path.
+25. "As reasoning… the rename replaces anything a local user planted…": class 3. **PRESERVED** under the rubric, because it is hedged and has no must/will.
+    - Note: "anything" overreaches what the code does. If someone plants a real directory at the target, `mv` moves the file into that directory, and the `[ -f ]` failure path does not clean it up. Narrowing this to "a file or symbolic link" would fix it.
+26. "If your agent version lets you choose the directory…": structural (conditional instruction). **PRESERVED.**
+27. a. "The token sits in single quotes so the shell…": class 3. **PRESERVED.**
+    b. "…a token that contains a single quote needs the shell's `'''` escape": class 3. **INVERTED.**
+    - As written, `'''` drops the quote: `'ab'''cd'` gives `abcd`.
+    - The working idiom is `'\''`.
+    - This may be a rendering artifact where the backslash was stripped. Check the source bytes.
+28. "A path that doesn't start with `/` skips the removal…": structural. **PRESERVED.** It matches the post-install `case` and the Verification command's `bad-path` arm.
+29. "Create an ADE enrollment policy for this build…": structural. **PRESERVED.**
+30. "Set **Await final configuration** to **Yes**…": class 1 (instruction). **PRESERVED.**
+    - C-024 supports the Device group tab.
+    - C-051 describes the pause behavior but does not quote the setting name.
+31. "Don't make it the token's default policy yet.": structural. **PRESERVED.**
+32. "Microsoft states that the default policy is deployed…": class 1. **PRESERVED.** It is C-190 verbatim.
+33. "As reasoning… every Mac that enrolls through this policy…": class 3. **PRESERVED.** It is hedged, and C-024 supports the group-to-policy mapping.
+34. "Assign the six profiles to the Step 3 group…": structural. **PRESERVED.**
+35. "Assign the policy to one pilot Mac.": structural. **PRESERVED.**
+36. "Microsoft states the steps: return to **Enrollment program tokens**…": class 1. **PRESERVED.** It matches C-189 step for step.
+37. "Enroll the pilot Mac and complete…": structural. **PRESERVED.**
+38. "Only after Verification passes, widen the build…": class 1 (instruction). **PRESERVED.** It is supported by C-189 and C-190.
+39. "Assign the six profiles… unless that's already done.": structural. **PRESERVED.**
+40. "As reasoning… no Path B Mac is in the Step 3 group yet…": class 3. **PRESERVED.**
+41. "Add each target Mac to the profiles-only group by hand…": structural. **PRESERVED.**
+42. "Gate each Mac on its own.": structural. **PRESERVED.**
+43. "For each of the six profiles, open the profile…": class 1. **PRESERVED.** It matches C-187.
+44. "Microsoft states that **View report** shows the devices…": class 1. **PRESERVED.** C-187 and C-014 support it.
+45. "The Mac passes when its row reads **Succeeded**…": class 1 (gate definition). **PRESERVED.** It is built on C-014.
+46. a. "Microsoft states that reports which depend on a device's…": class 1. **PRESERVED.** It matches C-188 and keeps the source's "can".
+    b. "…as reasoning… the row's last check-in time should be later…": class 3. **PRESERVED.** It is hedged and uses "should".
+47. "Add each Mac that passes to the Step 3 group…": structural. **PRESERVED.**
+48. "As reasoning… the app then reaches only a Mac whose…": class 3. **PRESERVED.**
+49. "As reasoning… a Mac added straight to the Step 3 group…": class 3. **PRESERVED.** It uses "can".
+50. "That's why Path B always starts a Mac…": structural. **PRESERVED.**
+51. "Check these in the Intune admin center…": structural. **PRESERVED.**
+52. "[ ] The Mac's row reads **Succeeded** in each…": class 1. **PRESERVED.** C-187 and C-028 support it.
+53. "Check by name and never print the contents: run…": structural. **PRESERVED.** The command's logic matches the prose: `$1` is the path, `bad-path` covers a relative path, `-e || -L` gives `present`, and the contents are never read.
+54. "`bad-path` means the placeholder wasn't replaced.": structural. **PRESERVED.**
+55. "A `sudo` error means the check didn't run.": structural. **PRESERVED.**
+56. "As reasoning… the `test -L` arm reports a leftover symbolic link…": class 3. **PRESERVED.** It matches the code.
+57. "The four rungs act on every Mac…": structural. **PRESERVED.**
+58. a. "Microsoft states that failed installations are retried…": class 1. **PRESERVED.** It matches C-004.
+    b. "…as reasoning… a Mac whose agent you uninstall… can get the package again…": class 3. **PRESERVED.** It is hedged, uses "can", and C-005 and C-079 support the bundle-ID-only detection premise.
+59. "**Rung 4: Remove the six profiles, after the agent is gone.**…": class 1/structural. **PRESERVED.** It is an instruction, and C-029 supports the ordering rationale.
+60. "Add the Mac to the profiles-only group if it isn't…": structural. **PRESERVED.**
+61. "Add before you remove, so the Mac never leaves…": structural. **PRESERVED.** This is true of group membership by construction, not a claim about Intune behavior.
+62. "As reasoning… the app's **Required** assignment then no longer targets…": class 3. **PRESERVED.** It is hedged, with no must/will, and C-005 and C-095 are cited for context.
+63. "Uninstall the agent with Rung 2 or Rung 3.": structural. **PRESERVED.**
+64. "Once the agent is gone, remove the Mac…": structural. **PRESERVED.**
+65. "As reasoning… this withdraws the six profiles from that Mac only…": class 3. **PRESERVED.**
+66. "App Not Installed… (as reasoning, the SentinelOne console reading…)": class 3. **PRESERVED.** It carries an explicit "as reasoning" hedge. See checklist rule 4 below.
+67. "A Mac added to the Step 3 group before its row…": structural (symptom cell). **PRESERVED.**
+68. a. "The Mac gets the profiles and the app together… may see…": class 5→3. **PRESERVED.** It carries its own reasoning marker in the cell.
+    b. "Do this: start every already-enrolled Mac…": structural. **PRESERVED.** The cell passes.
+69. "This guide covers macOS 15 through macOS 26…": class 3. **PRESERVED.** It is the same as entry 1.
+70. "It doesn't cover macOS 14…": structural. **PRESERVED.**
+71. "As reasoning… the agent therefore leaves a Mac only through the SentinelOne console…": class 3. **PRESERVED** under the rubric, because it is hedged and C-095 and C-096 support the premise. See checklist rule 4.
+72. "As reasoning, a dynamic group can't take Path B's manual adds…": class 3. **PRESERVED.**
+73. "As reasoning… an already-enrolled Mac then joins the group by hand…": class 3. **PRESERVED.**
+74. "Microsoft states that in some tenants the service principal…": class 1. **PRESERVED.** It is the same as entry 6.
+75. "The designated group must be configured as a scope group…": class 1. **PRESERVED.**
+    - It is C-179 verbatim with the source's own "must".
+    - Note: unlike entry 14, it has no "Microsoft states" attribution, so it reads as the guide's own mandate.
+76. "On an already-enrolled Mac, recipe 14's Path B…": structural. **PRESERVED.**
+77. "Each Mac waits in a profiles-only group until its row…": class 1. **PRESERVED.** It matches the recipe procedure, and C-187 supports **View report**.
+78. "As reasoning… a Mac that joins the app's group directly…": class 3. **PRESERVED.**
+79. "As reasoning, taking a Mac out of that group withdraws…": class 3. **PRESERVED.** This is the hedge that entry 12a's heading lacks.
+80. "Recipe 14's Step 6 prints both scripts…": structural. **PRESERVED.**
+81. "Microsoft states that if the app remains assigned…": class 1. **PRESERVED.** It matches C-004.
+82. "As reasoning, neither script can therefore prove…": class 3. **PRESERVED.** It is hedged and consistent with C-002 and C-003.
+83. "Recipe 14's Rollback/Recovery section gives the four rungs…": structural. **PRESERVED.** It matches entries 60–65.
+84. "Check them in the Intune admin center…": structural. **PRESERVED.**
+85. "Recipe 14's Path A and Path B say how.": structural. **PRESERVED.**
+86. a. "Microsoft states that an installed app reports success whatever…": class 1. **PRESERVED.** It matches C-002.
+    b. "…as reasoning, a success status points to an installed package": class 3. **PRESERVED.**
+    c. "As reasoning, it doesn't prove the agent registered": class 3. **PRESERVED.** The cell passes.
+87. a. "As reasoning, a missing profile may not have reached…": class 3. **PRESERVED.**
+    b. "Check its assignment and the Mac's check-in": structural. **PRESERVED.** The cell passes.
+88. a. "The post-install removal probably ran (reasoning…)": class 3. **PRESERVED.**
+    b. "Microsoft states that post-install script failure isn't reported": class 1. **PRESERVED.** It matches C-003.
+    c. "Check by name with the command…": structural. **PRESERVED.** The cell passes.
+89. a. "Microsoft states that **No** installs the app when…": class 1. **PRESERVED.** It is C-006 with the not-installed half left out, which is acceptable.
+    b. "…can lead to repeated reinstall or downgrade attempts (reasoning…)": class 3. **PRESERVED.**
+    c. "Set it to **Yes**.": structural. **PRESERVED.** It is consistent with C-005, and the cell passes.
+90. "App Not Installed… (as reasoning, the SentinelOne console reading…)": class 3. **PRESERVED.** It is the same as entry 66.
+91. "A pre-install script that exits nonzero: a failed write…": class 1/structural. **PRESERVED.** It matches C-001 and the code.
+    - Note: the list leaves out the empty-token exit.
+92. a. "The installation status reads failed, with error 2016214710…": class 1. **PRESERVED.** C-001 and C-172 support it.
+    b. "Microsoft states that the script runs again at the next device check-in": class 1. **PRESERVED.** It matches C-013.
+    c. "…if the app remains assigned, failed installations are retried…": class 1. **PRESERVED.** It matches C-004.
+    d. "A failed run removes its temporary file, so a retry starts clean (reasoning…)": class 3. **PRESERVED.** It is hedged.
+    - Note: see entry 24. A failure after the rename leaves the token at the target, so "starts clean" is generous. The cell passes.
+93. "A Mac added to the main group before its profiles…": structural. **PRESERVED.**
+94. a. "Apple states that removing a payload that allowed an active extension…": class 1. **PRESERVED.** It matches C-029.
+    b. "…so a running agent can lose its extensions (reasoning for the agent)": class 3. **PRESERVED.**
+    c. "Taking a Mac out of the group withdraws its profiles… (reasoning)…": class 3. **PRESERVED.** The cell passes.
+95. "The site token in the pre-install script": structural. **PRESERVED.**
+96. "When you rotate or revoke the site token…": structural. **PRESERVED.**
+97. "New Macs write a token the console may no longer accept…": class 3. **PRESERVED.** It is hedged with "may" and "(reasoning…)".
+98. "Replace `<SITE_TOKEN>` in the pre-install script with the new site token…": structural (instruction). **PRESERVED.** See checklist rule 4.
+99. Fenced pre-install script, judged line by line. Prose entries 21–24 match the code.
+    - "# Write the site token to a root-only file that the installer reads.": class 4. **FAIL.**
+      - "that the installer reads" states a SentinelOne installer behavior as fact.
+      - The packet cites it as "none ASSUMED", but the comment carries no ASSUMED/UNVERIFIED marker.
+      - The supporting rows C-053 and C-186 are from the shell-scripts page, not the PKG page, so they do not establish that the pre-install script runs as root either.
+    - "# Exit nonzero on any failure so Intune blocks the install and reports it.": class 1. **PRESERVED.** It matches C-001.
+    - "# Refuse a relative path or a placeholder left unreplaced.": structural. **PRESERVED.** It matches the code.
+    - "# Write to an unpredictable name in the same directory, then rename…": structural. **PRESERVED.** It matches the code.
+100. Fenced post-install script, "# Best effort: remove the token file…": class 3/structural. **PRESERVED.**
+     - "Best effort" is consistent with C-003 and with the unconditional `exit 0`.
+     - It matches entry 28.
+101. "Guide roadmap for a complete macOS Automated Device Enrollment deployment…": structural. **PRESERVED.**
+     - Note: "ordering 12 configuration guides" sits slightly awkwardly beside entry 103's "outside the 11-node sequence", but they do not contradict each other.
+102. "12. **SentinelOne Agent Deployment** -- Rationale, payload reference…": structural. **PRESERVED.**
+103. "Guide 12 builds on guides 02 to 04…": structural. **PRESERVED.**
+104. "Mac with SentinelOne Agent: Silent Intune Deployment… (not yet pilot-tested)": class 3. **PRESERVED.** It is hedged ("aiming for", "not yet pilot-tested").
+105. "| 2026-11-22 | Quick task 261122-5pt…": structural. **PRESERVED.** It is consistent with entries 102 and 104.
+106. "| macOS Admin Setup Guides | ABM configuration…": structural. **PRESERVED.**
+107. "| 2026-11-22 | Quick task 261122-5pt: named guide 12…": structural. **PRESERVED.**
+
+## Checklist rules
+
+1. **Hedge promotion: FAIL, 1 instance.** Entry 12a's bold heading flattens reasoning into a plain assertion.
+2. **Not-pilot-tested statement: PASS within scope.** Entry 104 carries it. The recipe's and guide's own body statements are not in this residue packet.
+3. **No new pilot claims: PASS.** No `**[PILOT]**` claims appear anywhere in the packet.
+4. **SentinelOne behavior stated as fact: FAIL, 1 instance.**
+   - The failure is the entry 99 comment, "that the installer reads".
+   - Several entries are labeled reasoning, but they are neither `[PILOT]` nor a read-it-on-the-Mac instruction, which is what the rule asks for:
+     - entry 71: removal "only through the SentinelOne console or a local uninstall"
+     - entries 66 and 90: the console reading shows registration
+     - entry 97: the console may reject an old token
+   - Entry 98 is an instruction to check the console, not the Mac.
+   - Rule 4 is stricter than the class-3 criterion. Decide whether a reasoning label satisfies it here.
+5. **No secrets or identifiers: PASS.**
+   - Only placeholders appear.
+   - The AppId value from C-178 is left out.
+   - "Step 3 group" and "profiles-only group" are role labels, not group names.
+
+## Fixes needed
+
+| Entry | Fix |
+|---|---|
+| 4 | Move `[ASSUMED]` so it covers the `pkgutil` clause too, or add a marker to that clause. |
+| 12a | Hedge the heading, for example "**Removing a Mac from the group can remove its profiles (reasoning).**" |
+| 16 | Add the row for the sixth profile's payload, or show which two profiles share a payload type. Reword the notifications case as an assignment choice. |
+| 27b | Check the source bytes for `'\''`. If the backslash is missing, fix it. |
+| 99 | Mark the installer-reads clause `[ASSUMED]`/UNVERIFIED, or drop it from the comment. |
+
+Optional fixes:
+- Entry 25: narrow "anything" to "a file or symbolic link".
+- Entries 24 and 92d: note that a failure after the rename leaves the token at the target path.
+
+I did not read the Obsidian memory vault for this pass, so the review stays blind to any rationale behind the edits, as the rubric requires. Tell me if you want the session log written.

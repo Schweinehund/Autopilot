@@ -1,0 +1,113 @@
+# 161.2 Fact-Check Verdicts: post-cap residue, round 2
+
+**Result: 0 failures, 0 promotions.** All 7 entries pass. There are 3 advisory notes after the list.
+
+## Verdicts
+
+1. **"`[ASSUMED]` `pkgutil --payload-files <PATH_TO_PKG>` lists what…"**
+   - Class: 4
+   - Verdict: **PRESERVED**
+   - Reason: No source row exists. The sentence carries the `[ASSUMED]` marker, which is this packet's class-4 code. It also ends with an instruction to confirm on the Mac. So the bundle ID is not stated as fact, which satisfies checklist rule 4.
+
+2. **"Removing a Mac from the group can remove…"** (heading)
+   - Class: 3
+   - Verdict: **PRESERVED**
+   - Reason: It carries the "(reasoning)" label and the weak modal "can". No must or will.
+
+3. **"As reasoning… taking a Mac out of the group withdraws the six profiles while the agent still runs"**
+   - Class: 3
+   - Verdict: **PRESERVED**
+   - Reason: It opens with an explicit reasoning, not-Microsoft, not-pilot hedge and uses no must or will. No source row covers group-removal withdrawal, and none is claimed.
+
+4. **"…which Rung 4 warns can deactivate its extensions"**
+   - Class: 1
+   - Verdict: **PRESERVED**
+   - Reason: C-029 says removing the Allowed payload "will deactivate" an active extension. The draft's "can" is weaker than the source, not stronger. "While the agent still runs" stands in for the source's "if active" condition. C-022 (unload on configuration removal) agrees.
+
+5. **"This recipe builds all six profiles on the device channel"**
+   - Class: structural
+   - Verdict: **PRESERVED**
+   - Reason: It describes the document and makes no external claim.
+
+6. **"(Apple's system extensions, privacy preferences, content filter and managed login items payloads are device channel only"**
+   - Class: 1
+   - Verdict: **PRESERVED**
+   - Reason: C-034, C-035, C-036 and C-037 each give `devicechannel: true userchannel: false`.
+
+7. **"…and its notifications payload allows either channel)"**
+   - Class: 1
+   - Verdict: **PRESERVED**
+   - Reason: C-038 gives `devicechannel: true userchannel: true`.
+
+8. **"…you assign each one to the Step 3 group…"**
+   - Class: structural (instruction)
+   - Verdict: **PRESERVED**
+   - Reason: It is an instruction, not a claim.
+
+9. **"As reasoning… the rename replaces a file or a symbolic link…"**
+   - Class: 3
+   - Verdict: **PRESERVED**
+   - Reason: It has an explicit reasoning hedge and no must or will. It matches the code, where `mv -fh "$TMP" "$TOKEN_FILE"` renames over the target and `-h` is present.
+
+10. **"The token sits in single quotes so the shell doesn't expand it, and a token that contains a single quote needs the shell's `'\''` escape"**
+    - Class: 3
+    - Verdict: **PRESERVED**
+    - Reason: It carries a reasoning label and matches the code's `TOKEN='<SITE_TOKEN>'`. "Needs" is firm, but it is not must or will, and it sits inside the reasoning label.
+
+11. **"The installation status reads failed, with error 2016214710…"**
+    - Class: 1
+    - Verdict: **PRESERVED**
+    - Reason: C-001 gives the "failed" status on a nonzero exit. C-172 gives the code and the message verbatim.
+
+12. **"Microsoft states that the script runs again at the next device check-in"**
+    - Class: 1
+    - Verdict: **PRESERVED**
+    - Reason: C-013 says the preinstall script runs again for failed installations at the next device check-in. The modal is unchanged.
+
+13. **"…if the app remains assigned, failed installations are retried… up to three retries"**
+    - Class: 1
+    - Verdict: **PRESERVED**
+    - Reason: C-004 matches, including the condition "if the app remains assigned" and the "agent check-in" wording.
+
+14. **"A failed run removes its temporary file, so a retry doesn't meet a leftover…"**
+    - Class: 3
+    - Verdict: **PRESERVED**
+    - Reason: It carries an explicit reasoning, not-Microsoft, not-pilot label and no must or will. It matches the code's `rm -f "$TMP"` in the failure branch. See note B for one edge case.
+
+15. **Script comment: "Write the site token to a root-only file (path, owner and installer read are [ASSUMED]…)"**
+    - Class: 5 (mixed)
+    - Verdict: **PRESERVED**
+    - Reason: "Root-only" follows from the code itself (`chown root:wheel` and `chmod 600`). The path, owner and installer-read clauses each carry an in-text `[ASSUMED]` marker. The path is the placeholder `<TOKEN_FILE_PATH>`, which satisfies checklist rules 4 and 5.
+
+16. **Script comment: "Exit nonzero on any failure so Intune blocks the install and reports it."**
+    - Class: 1
+    - Verdict: **PRESERVED**
+    - Reason: C-001 says a nonzero exit means the app doesn't install and its status reads failed. Every guard in the code exits 1.
+
+17. **Script comment: "Refuse a relative path or a placeholder left unreplaced."**
+    - Class: structural
+    - Verdict: **PRESERVED**
+    - Reason: It matches the `/*` check and the `<` / `>` checks in the code.
+
+18. **Script comment: "Write to an unpredictable name in the same directory, then rename over the target."**
+    - Class: structural
+    - Verdict: **PRESERVED**
+    - Reason: It matches `mktemp "$(dirname …)/.tok.XXXXXX"` followed by `mv`.
+
+## Advisory notes (not verdicts)
+
+**A. C-053 and C-186 cite the wrong feature.**
+- Both rows come from `run-shell-scripts-macos`, which documents Intune's standalone shell-script "Run script as signed-in user" setting. That is not the unmanaged-PKG preinstall script.
+- No clause in this packet claims the preinstall script runs as root, so nothing fails here.
+- If any prose outside this packet relies on these two rows for "the preinstall script runs as root", that claim is unsupported. The page that supports C-001, C-004 and C-013 says nothing about the execution account.
+
+**B. A possible leftover file in item 14 (beyond the packet's sources).**
+- Suppose a real directory, not a symlink, already exists at `$TOKEN_FILE`. Then `mv` would place the temp file inside that directory, and `[ -f ]` would fail.
+- `rm -f "$TMP"` would then do nothing, because the file has already moved. A `.tok.*` file containing the token would be left inside that directory.
+- The sentence passes as class 3 reasoning. Its premise "a failed run removes its temporary file" may still not hold in this case, so it is worth confirming on the Mac.
+
+**C. A token restriction the prose doesn't mention.**
+- The placeholder guard also rejects any real token containing `<` or `>`.
+- No prose entry mentions this. That is not a contradiction, but it is a gap next to the quoting note in item 10.
+
+I did not read the Obsidian vault for this pass, so that no outside rationale would influence the judging.
