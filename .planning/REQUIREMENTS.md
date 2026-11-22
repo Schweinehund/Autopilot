@@ -77,8 +77,8 @@ This section was added 2026-11-18 for Phase 161.1, inserted after Phase 161 at t
 
 This section was added 2026-11-22 for Phase 161.2, inserted after Phase 161 at the owner's request; the RE IDs, filenames and titles are the owner-confirmed triples in `161.2-EVIDENCE.md`.
 
-- [ ] **EDR-01**: An admin can put the SentinelOne agent on an Intune-managed Mac with no user prompts from `docs/recipes/14-mac-sentinelone-agent.md` (RE-247): an unmanaged macOS PKG app with Ignore app version = Yes, a site token written by the app's pre-install script and removed by its post-install script, six same-prefix configuration profiles written by Apple key name (system extensions, non-removable-from-UI system extensions, privacy preferences, content filter, managed login items, notifications), one static Microsoft Entra security group named on the ADE enrollment policy, a Path A (new ADE build) and Path B (already-enrolled Mac) decision block, a Verification section that includes the console reading showing the Mac online in the right site, and a least-destructive-first rollback ladder, on macOS 15 or later. Approved only if the owner pilot ran on a real Mac with a real SentinelOne site, otherwise Draft.
-- [ ] **EDR-02**: The macOS admin guide `docs/admin-setup-macos/12-sentinelone-agent-deployment.md` (RE-248) holds the rationale, the payload reference, token delivery and secrecy, upgrade from the SentinelOne console, uninstall, and the configuration-caused failure table including the Ignore app version row, and the recipe links it instead of repeating it; the PKG Apps (Unmanaged) step 1 in the macOS app deployment guide (RE-120) loses only its unsupported signing-detection parenthetical, in a scoped edit with a Version History row.
+- [x] **EDR-01**: An admin can put the SentinelOne agent on an Intune-managed Mac with no user prompts from `docs/recipes/14-mac-sentinelone-agent.md` (RE-247): an unmanaged macOS PKG app with Ignore app version = Yes, a site token written by the app's pre-install script and removed by its post-install script, six same-prefix configuration profiles written by Apple key name (system extensions, non-removable-from-UI system extensions, privacy preferences, content filter, managed login items, notifications), one static Microsoft Entra security group named on the ADE enrollment policy, a Path A (new ADE build) and Path B (already-enrolled Mac) decision block, a Verification section that includes the console reading showing the Mac online in the right site, and a least-destructive-first rollback ladder, on macOS 15 or later. Approved only if the owner pilot ran on a real Mac with a real SentinelOne site, otherwise Draft.
+- [x] **EDR-02**: The macOS admin guide `docs/admin-setup-macos/12-sentinelone-agent-deployment.md` (RE-248) holds the rationale, the payload reference, token delivery and secrecy, upgrade from the SentinelOne console, uninstall, and the configuration-caused failure table including the Ignore app version row, and the recipe links it instead of repeating it; the PKG Apps (Unmanaged) step 1 in the macOS app deployment guide (RE-120) loses only its unsupported signing-detection parenthetical, in a scoped edit with a Version History row.
 - [x] **EDR-03**: Both documents are registered in `docs/_registry/RE-index.md` (Draft unless the owner pilot ran) with both registry canaries matching the registry; are linked from the `docs/index.md` recipe table, the macOS admin-setup overview, the PPPC section of the macOS configuration profiles guide, the macOS app deployment guide, the macOS configuration-caused failures reference, L1 runbook 13 and the macOS triage decision tree; and are checked by the standalone structural leaf `scripts/validation/check-phase-161.2.mjs`, which makes no claim about prose truth; its apex wiring is handed to Phase 167.
 
 ### ClickOnce — STORIS SCiX kiosk investigation (CLK)
@@ -166,8 +166,8 @@ Which phases cover which requirements.
 | MAC-02 | Phase 161.1 | Complete |
 | MAC-03 | Phase 161.1 | Complete |
 | MAC-04 | Phase 161.1 | Complete |
-| EDR-01 | Phase 161.2 | Pending |
-| EDR-02 | Phase 161.2 | Pending |
+| EDR-01 | Phase 161.2 | Complete |
+| EDR-02 | Phase 161.2 | Complete |
 | EDR-03 | Phase 161.2 | Complete |
 | CLK-01 | Phase 163 | Pending |
 | CLK-02 | Phase 163 | Pending |
