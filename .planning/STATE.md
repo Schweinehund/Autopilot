@@ -5,11 +5,11 @@ milestone_name: phase summary (Phases 160-167) — IN PROGRESS
 current_phase: 161
 current_phase_name: Vendor De-Bloat into the Kiosk Baseline
 status: executing
-stopped_at: Phase 161.1 complete; Phase 161 plan 161-04 paused at the Task 2 pilot checkpoint
-last_updated: "2026-11-22T05:43:01.433Z"
+stopped_at: Phase 161.2 context gathered (161-04 still paused at Task 2 pilot checkpoint)
+last_updated: "2026-11-22T05:55:28.718Z"
 last_activity: 2026-11-21
 last_activity_desc: Phase 161.1 complete, transitioned to Phase 161
-state_head: 5c0aa86464bc1f658e51878c1a517ff0e2769d2a
+state_head: 995956f0185dba3f75f77f9b9f3b7e995910e5e5
 progress:
   total_phases: 10
   completed_phases: 2
@@ -224,9 +224,9 @@ docs/android-lifecycle/01-android-prerequisites.md
 
 ## Session Continuity
 
-Last session: 2026-11-20T13:43:27.834Z
-Stopped at: Phase 161.1 complete; Phase 161 plan 161-04 paused at the Task 2 pilot checkpoint
-Resume file: None
+Last session: 2026-11-22T05:55:28.056Z
+Stopped at: Phase 161.2 context gathered (161-04 still paused at Task 2 pilot checkpoint)
+Resume file: .planning/phases/161.2-macos-sentinelone-agent-deployment-recipe-and-admin-document/161.2-CONTEXT.md
 Next action: `/gsd-execute-phase 161` (resumes 161-04 at Task 2; safe-resume gate will flag the three Task 1 commits)
 
 ## Operator Next Steps
