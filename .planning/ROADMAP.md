@@ -194,7 +194,7 @@ Plans:
   4. Every Microsoft Learn and Apple claim in new and corrected text was checked against saved source bytes and by an independent fresh-process fact check, and `/adversarial-review` ran on both finished documents or its decline is recorded and carried forward.
   5. No SentinelOne-specific value or behavior (token file path, identifiers, `sentinelctl` verbs, console upgrade, uninstall prompts) is stated as documented fact unless the owner pilot read it, and no committed file carries a token, tenant or device ID, hostname, passphrase, agent UUID or site name.
 
-**Plans:** 5/10 plans executed (strictly sequential on master; every plan appends to `161.2-EVIDENCE.md`)
+**Plans:** 6/10 plans executed (strictly sequential on master; every plan appends to `161.2-EVIDENCE.md`)
 
 Plans:
 **Wave 1**
@@ -213,7 +213,7 @@ Plans:
 - [x] 161.2-05-PLAN.md -- admin guide 12 (rationale, payload reference, token secrecy and fallback, upgrade, uninstall, failure table) registered RE-248 Draft, cross-linked with recipe 14 under the leaf's CROSSLINK check
 
 **Wave 6** *(blocked on Wave 5 completion)*
-- [ ] 161.2-06-PLAN.md -- the owner's real-Mac pilot checkpoint with a non-halting decline and redacted allowlisted readings (records the pilot and the status ruling only)
+- [x] 161.2-06-PLAN.md -- the owner's real-Mac pilot checkpoint with a non-halting decline and redacted allowlisted readings (records the pilot and the status ruling only)
 
 **Wave 7** *(blocked on Wave 6 completion)*
 - [ ] 161.2-07-PLAN.md -- the D-52 scoped deletion in the macOS app deployment guide's unmanaged PKG step, with a Version History row, in its own plan
