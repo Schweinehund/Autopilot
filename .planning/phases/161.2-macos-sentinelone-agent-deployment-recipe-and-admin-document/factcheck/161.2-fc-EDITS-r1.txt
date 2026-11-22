@@ -1,0 +1,67 @@
+# 161.2 Fact-Check Verdicts (18 entries, HEAD 2cd2db9)
+
+I judged this only against the packet's source extracts. I did not read the Obsidian memory vault, because the rubric deliberately withholds rationale and the vault could supply it.
+
+**Summary: 4 entries fail (7, 8, 10, 15). The other 14 are PRESERVED.**
+
+## Verdicts
+
+1. **E1** "Navigate to Apps > macOS > Add >…" (class 1): **PRESERVED**.
+   - C-105 supports the admin selecting macOS, then macOS app (PKG).
+   - C-107 (NOT FOUND) supports removing the auto-detect parenthetical.
+   - The `Apps > macOS > Add` menu path is unchanged from BEFORE. Only the final selection is quoted in C-105.
+2. **E2** "recipe: the SentinelOne agent as an unmanaged…" (link-only): **PRESERVED**. It describes the target document's scope and makes no product claim.
+3. **E3** "guide: the SentinelOne agent build, including its…" (link-only): **PRESERVED**. Same reason as E2.
+4. **E4** changelog cell (class 5):
+   - 4a. "removed the unsupported signing-based auto-detection…": **PRESERVED**. C-107 search finds no auto-detect sentence.
+   - 4b. "Microsoft's unmanaged PKG page has the admin select…": **PRESERVED**. C-105 states it.
+5. **E5** "For the SentinelOne agent's Full Disk Access and…" (link-only): **PRESERVED**. It is a pointer that states no payload values. It does presuppose that the agent needs FDA and system-extension payloads, which no packet source covers. This is acceptable only as navigation.
+6. **E6** changelog (structural): **PRESERVED**.
+7. **E7** config-failures row (class 5): **FAIL**.
+   - 7a. Condition cell "…Ignore app version = No after a console upgrade": PRESERVED as a scenario label.
+   - 7b. "Repeated reinstall or downgrade attempts.": **FAIL**. This is a standalone sentence with no marker, so it reads as sourced. C-006 says nothing about "repeated" attempts or downgrades. The reasoning marker sits inside the *next* sentence, and splitting at the sentence boundary leaves this clause unmarked.
+   - 7c. "Microsoft states that No installs the app when…": **PRESERVED**. It is a faithful subset of C-006.
+   - 7d. "so an upgraded or downgraded agent can lead…": **PRESERVED** (class 3). It uses "can" and carries the explicit "(reasoning, not a Microsoft statement or a pilot observation)" hedge.
+8. **E8** config-failures row (class 5): **FAIL**.
+   - 8a. Condition cell "pre-install token step that exits 0 with a wrong path": PRESERVED as a scenario label.
+   - 8b. "Intune shows the app installed, and the Mac…": **FAIL**.
+     - "Intune shows installed" is an unhedged inference from C-001 and C-002. No source sentence covers the exit-0 case.
+     - "absent from the SentinelOne console" states SentinelOne console behavior as fact. It has no `**[PILOT]**` marker and no reasoning hedge, which violates checklist rule 4.
+   - 8c. "a nonzero pre-install exit blocks the install…": **PRESERVED**. C-001 states it.
+   - 8d. "post-install script failure isn't reported": **PRESERVED**. C-003 states it.
+   - 8e. "an installed app reports success whatever the post-install…": **PRESERVED**. C-002 states it.
+9. **E9** changelog (structural): **PRESERVED**.
+10. **E10** L1 escalation bullet:
+    - 10a. "A SentinelOne agent app shows Installed in…": **PRESERVED**. It is an escalation trigger condition, not a claim.
+    - 10b. "Intune can't report a failed token step": **INVERTED**.
+      - E8 places the token step at pre-install.
+      - C-001 says a failing (nonzero) pre-install script *is* reported as "failed".
+      - C-002 and C-003 cover post-install only.
+      - The source row is tagged "reasoning", but the sentence carries no hedge and uses an absolute "can't", so it also fails class 3.
+    - 10c. "so L1 takes no action beyond this escalation": **PRESERVED** as a runbook instruction, but its "so" rests on the defective 10b.
+11. **E11** changelog (structural): **PRESERVED**.
+12. **E12** "recipe: deploy the SentinelOne agent to an…" (link-only): **PRESERVED**. "With no approval prompt" reads as the recipe's stated goal, not an observed outcome. Adding "not yet pilot-tested" would be safer, for consistency with E14.
+13. **E13** "guide: the rationale, payload reference, token secrecy…" (link-only): **PRESERVED**. It is a contents description.
+14. **E14** "SentinelOne agent build as an unmanaged PKG…" (not-pilot-tested): **PRESERVED**. It carries the explicit "not yet pilot-tested" statement required by checklist rule 2.
+15. **E15** index description cell (class 5): **FAIL**.
+    - 15a. "…on macOS 15 or later as an unmanaged macOS PKG app": **FAIL**. No packet source states the macOS 15 floor, and the clause is unmarked.
+    - 15b. "the system extension, content filter, Full Disk Access…": **FAIL**. The SentinelOne payload set is stated as fact with no source, no `**[PILOT]**` marker and no hedge.
+    - 15c. "so the user sees no approval prompt": **STRENGTHENED**. This is an outcome asserted as fact for an untested recipe (see E14). It promotes an unverified claim to a stated result.
+16. **E16** changelog (structural): **PRESERVED**.
+17. **E17** RE-247 registry row (structural): **PRESERVED**. "Draft" status is consistent with not pilot-tested.
+18. **E18** RE-248 registry row (structural): **PRESERVED**.
+
+## Checklist
+
+1. **No hedge promoted:** fails at E10b and E15c.
+2. **Not-pilot-tested statement present:** present in E14. It is absent from E15, which asserts the outcome anyway.
+3. **No pilot claim absent from the pilot record:** none introduced.
+4. **No SentinelOne fact unmarked:** fails at E8b (console absence) and E15b (payload set).
+5. **No secrets or identifiers:** no tokens, paths, hostnames, site or group names, UUIDs or tenant IDs appear. PASS.
+
+## Minimal fixes
+
+- **E7:** Merge 7b into the hedged sentence, for example: "Possibly repeated reinstall or downgrade attempts (reasoning, …)."
+- **E8:** Mark 8b as reasoning, or as UNVERIFIED for the console half.
+- **E10:** Narrow 10b to "Intune reports a token step that exits 0 as a success" (C-001 and C-002), with a reasoning hedge.
+- **E15:** Remove the macOS 15 floor and the payload list, or mark them UNVERIFIED. Add "not yet pilot-tested" and recast the outcome as a goal ("intended so the user sees no approval prompt").

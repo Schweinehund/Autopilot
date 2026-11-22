@@ -111,7 +111,7 @@ Escalate to L2 if:
 - VPP license count is exhausted
 - App assignment is correct (Required) but the app does not appear after sync
 - User reports app installs and then uninstalls itself repeatedly (possible detection rule loop with a PKG)
-- A SentinelOne agent app shows **Installed** in Intune, but the SentinelOne console doesn't list the Mac. Intune can't report a failed token step, so L1 takes no action beyond this escalation (see [macOS SentinelOne Agent Deployment](../admin-setup-macos/12-sentinelone-agent-deployment.md#token-delivery-and-secrecy))
+- A SentinelOne agent app shows **Installed** in Intune, but the SentinelOne console doesn't list the Mac. Microsoft states that post-install script failure isn't reported, and a pre-install token step that exits 0 with a wrong path isn't reported as a failure either (reasoning, not a Microsoft statement or a pilot observation), so L1 takes no action beyond this escalation (see [macOS SentinelOne Agent Deployment](../admin-setup-macos/12-sentinelone-agent-deployment.md#token-delivery-and-secrecy))
 
 **Before escalating, collect:**
 

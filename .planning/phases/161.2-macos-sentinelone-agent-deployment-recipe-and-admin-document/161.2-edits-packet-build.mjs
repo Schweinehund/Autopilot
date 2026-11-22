@@ -30,8 +30,8 @@ const RULES = [
   [/^- \[.*\]\(.*\) -- /, ['none link-only']],
   [/^For the SentinelOne agent's Full Disk Access/, ['none link-only']],
   [/Ignore app version/, ['C-005', 'C-006', 'none reasoning']],
-  [/pre-install token step that exits 0/, ['C-001', 'C-002', 'C-003']],
-  [/A SentinelOne agent app shows \*\*Installed\*\*/, ['C-002', 'C-003', 'none reasoning']],
+  [/pre-install token step that exits 0/, ['C-001', 'C-002', 'C-003', 'none reasoning']],
+  [/A SentinelOne agent app shows \*\*Installed\*\*/, ['C-001', 'C-002', 'C-003', 'none reasoning']],
   [/^\| \[Mac with SentinelOne Agent/, ['none structural']],
 ];
 

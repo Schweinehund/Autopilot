@@ -1,0 +1,484 @@
+# Fact-check verdicts: 12-sentinelone-agent-deployment.md
+
+## Summary
+
+454 entries judged against the packet's source extracts. **45 are not PRESERVED.** No `**[PILOT]**` sentences appear, so class 2 and checklist rule 3 are met trivially. The not-pilot-tested statement is present (entry 3). No secret, host, site, group, UUID or tenant value appears; the AppId in entry 43 is Microsoft's global first-party ID.
+
+**Defects that most need fixing:**
+
+| Entry | Verdict | Problem |
+|---|---|---|
+| 373, 372 | FAIL | `test -e … && echo present \|\| echo absent`: the unescaped `\|\|` splits the table cell and cuts the command in half. Escape it as `\|\|`. |
+| 384 | STRENGTHENED | Entry 286 hedges "Intune reports it as installed" as reasoning. The failure table states it flatly and backs it with C-002/C-003, which are about the **post**-install script only. |
+| 369 | INVERTED | "Intune can't show a token failure from either script" contradicts the guide's own row 388, where a failed pre-install write shows as failed (C-001). |
+| 391, 395 | FAIL | The "where it appears" cell says **Intune**. Entries 109, 111, 392 and 396 say no source states where the symptom appears. |
+| 42 | INVERTED | C-009 doesn't say the feature "only applies to new device enrollments." The unhedged "joins by hand" clause sits under a lead-in claiming each condition comes from Microsoft. |
+| 268, 331 | STRENGTHENED | SentinelOne behavior is stated as fact ("registers the agent to your site", "per-agent passphrase"). This breaks checklist rule 4. |
+| 318 | STRENGTHENED | Unhedged, and wrong on its own terms: rungs 2 and 3 remove the agent, not approvals. |
+
+**Extract gaps (likely packet truncation, not drafting errors, but they fail as judged):** 37, 121, 133, 145, 215, 234, 238, 242, 246, 254, 276, 305, 388, 432. These are Apple description text and Microsoft error codes or remediation that the quoted extracts don't contain. Either extend the C-row quotes or cut the text.
+
+**Judgment call:** I accepted the section legend in entries 100–101, 149–150, 192–193, 223–224 and 258–259 as the hedge for unmarked "What breaks" callouts. If the rubric requires the hedge inside each sentence, roughly 25 callouts become STRENGTHENED. Adding an inline "(reasoning)" would remove that risk.
+
+**Class key:** 1 sourced · 3 reasoning · 4 unverified · 5 table cell · S = structural or design statement about the guide itself (no external claim; checked only for consistency).
+
+## Verdicts
+
+1. "This guide explains why the SentinelOne agent build…" — S — **PRESERVED** — Scope statement; no external claim.
+2. "It covers Intune-managed Macs on macOS 15…" — S — **PRESERVED** — Scope; consistent with C-031.
+3. "This guide hasn't been pilot-tested on a device." — 4 — **PRESERVED** — Explicit not-pilot-tested statement.
+4. "SentinelOne console policy design. What the agent enforces…" — S — **PRESERVED** — Out-of-scope note.
+5. "Agents for other platforms. This guide covers…" — S — **PRESERVED** — Out-of-scope note.
+6. "Mobile Threat Defense integration. The guide doesn't…" — S — **PRESERVED** — Out-of-scope note.
+7. "Migration from another endpoint detection and response…" — S — **PRESERVED** — Out-of-scope note.
+8. "A SentinelOne site token, not an account…" — S — **PRESERVED** — Instruction; placeholder only (rule 5 met).
+9. "Choosing a site token is reasoning (its scope…" — 3/4 — **PRESERVED** — Explicit reasoning marker plus "the pilot hasn't taken yet."
+10. "The macOS installer package from your SentinelOne console…" — S — **PRESERVED** — Design statement.
+11. "Microsoft's Add an unmanaged macOS PKG app page…" — 1 — **PRESERVED** — C-041 and C-042; URL and ms.date match.
+12. "An Intune role that can create apps…" — 1 — **PRESERVED** — C-025 ("must have" becomes "needs"); URL matches. C-101 is extraneous.
+13. "Intune management agent for macOS 2309.007 or later…" — 1 — **PRESERVED** — C-040 "required" and C-039 "must be less than" keep their modals.
+14. "User-approved MDM. Apple's system extension policy payload…" — 1 — **PRESERVED** — C-060 verbatim; URL and commit match.
+15. "macOS 15 or later. The same Apple payload…" — 1 — **PRESERVED** — C-031; "floor" is a design consequence of using the key.
+16. "This guide doesn't cover macOS 14, and…" — S — **PRESERVED** — Scope.
+17. "Each sub-section names one design choice, gives…" — S — **PRESERVED** — Structure note.
+18. "A statement that no first-party page makes…" — S — **PRESERVED** — Method note.
+19. "Microsoft's PKG page states that the unmanaged…" — 1 — **PRESERVED** — C-155, C-156 and C-157 support it; "may not" is kept.
+20. "The build needs a pre-install script that…" — 1+S — **PRESERVED** — C-040 supports the scripts; the conclusion is a design choice.
+21. "You choose the type yourself: the page tells…" — 1+3 — **PRESERVED** — C-105; the absence claim isn't contradicted by any extract.
+22. "The type has two limits that shape…" — S — **PRESERVED** — Transition.
+23. "Microsoft states that the Uninstall assignment type isn't…" — 1 — **STRENGTHENED (minor)** — C-095 says "currently supported." Dropping "currently" turns a time-bounded statement into a standing one.
+24. "So the agent leaves a Mac only through…" — 3 — **STRENGTHENED** — An inference from C-095/C-096 stated as fact with no reasoning marker.
+25. "Microsoft states that Yes installs the app…" — 1 — **PRESERVED** — C-005.
+26. "Microsoft states that No installs the app when…" — 1 — **PRESERVED** — C-006.
+27. "The build upgrades the agent from the SentinelOne…" — S — **PRESERVED** — Design statement.
+28. "With No, that mismatch is the condition on…" — 1+3 — **PRESERVED** — C-006, with "could" and an explicit reasoning marker.
+29. "With Yes, the detection rule only looks for…" — 1+3 — **STRENGTHENED** — "so a console upgrade doesn't create a mismatch" is the same inference entry 312 marks as reasoning, here unhedged.
+30. "The Configuration-Caused Failures table carries the row…" — S — **PRESERVED** — Cross-reference.
+31. "Microsoft states that if the pre-install script returns…" — 1 — **PRESERVED** — C-001 and C-013.
+32. "Microsoft states that, irrespective of the post-install script…" — 1 — **PRESERVED** — C-002 and C-003.
+33. "So only a pre-install failure is visible in Intune." — 3 — **STRENGTHENED** — An unmarked inference, and too broad: row 355 says a failed install also shows as failed. Write "of the two scripts, only…" and cite C-001.
+34. "The build writes the token file from the…" — S — **PRESERVED** — Design statement.
+35. "It doesn't run a SentinelOne set-token command…" — 1+3 — **PRESERVED** — C-002 supports "would show as success."
+36. "The Token Delivery and Secrecy section carries the…" — S — **PRESERVED** — Cross-reference.
+37. "Microsoft's enrollment time grouping page (ms.date 2026-06-24)…" — 1 — **INVERTED (extract gap)** — C-009 supports clause 1. The 8-hour figure is in C-010, which isn't listed, and no extract contains the "without it" condition.
+38. "The macOS ADE page states that you can…" — 1 — **PRESERVED** — C-011 and C-103; URL matches.
+39. "This build names one static group on the…" — 1+3 — **PRESERVED** — Explicit reasoning marker. The "without enrollment time grouping" condition still isn't in C-010's extract.
+40. "The choice carries conditions, each one from Microsoft:" — S — **PRESERVED** — Lead-in; see 42.
+41. "Only static Microsoft Entra security groups are available…" — 1 — **PRESERVED** — C-019 and C-024.
+42. "The feature only applies to new device enrollments…" — 1+3 — **INVERTED** — C-009 doesn't say this. "Joins the group by hand" is unhedged reasoning under a "from Microsoft" lead-in.
+43. "You must add the Intune Provisioning Client as…" — 1 — **PRESERVED** — C-021 "must"; AppId matches C-027.
+44. "Adding that owner needs the Microsoft Entra Group…" — 1 — **PRESERVED** — C-146.
+45. "Setting the Device group tab needs the custom…" — 1 — **PRESERVED** — C-025.
+46. "The Enrollment time grouping failures report lists Apple…" — 1 — **PRESERVED (partial)** — C-026 supports the listing. "Doesn't name macOS ADE" can't be confirmed from a one-string extract.
+47. "This guide draws no conclusion from that gap…" — 3 — **PRESERVED** — Hedged with "may." It says "draws no conclusion" and then draws a hedged one.
+48. "The build puts the profiles ahead of the…" — S — **PRESERVED** — Design intent.
+49. "That ordering is a design choice and not…" — 3 — **PRESERVED** — Explicit hedge.
+50. "Microsoft states that with Await final configuration set…" — 1 — **PRESERVED** — C-051, C-052 and C-073.
+51. "Microsoft states that the Intune management agent checks…" — 1+3 — **PRESERVED** — C-012 "usually" is kept; reasoning marker present.
+52. "The only first-party tolerance for a late profile…" — 1 — **PRESERVED** — C-008.
+53. "No first-party page states a tolerance for a…" — 4 — **PRESERVED** — Deferred to the pilot.
+54. "On an already-enrolled Mac, the recipe replaces the…" — 1 — **PRESERVED** — C-014 and C-028.
+55. "The build lists each SentinelOne extension under NonRemovableFromUISystemExtensions…" — S — **PRESERVED** — Design statement.
+56. "Apple states that the set of system extensions…" — 1 — **PRESERVED** — C-007.
+57. "Apple describes RemovableSystemExtensions as the list on which…" — 1 — **PRESERVED** — C-030.
+58. "As reasoning, not an Apple statement or a…" — 3 — **PRESERVED** — Explicit marker plus "can."
+59. "Apple states that NonRemovableSystemExtensions covers extensions that can't…" — 1 — **PRESERVED** — C-062. The fragment doesn't name the key itself.
+60. "As reasoning, that would also stop the agent's…" — 1+3 — **PRESERVED** — C-017 plus a reasoning marker.
+61. "Apple's what's new in macOS 15 page…" — 1 — **PRESERVED** — C-100; URL and date match.
+62. "Apple states that when several profiles carry the…" — 1+3 — **STRENGTHENED (minor)** — C-159 says values combine. "So the non-removable key can live in a separate profile" is inference inside "Apple states," and it skips the false-wins exception for AllowUserOverrides.
+63. "As reasoning, a separate profile lets you change…" — 3 — **PRESERVED** — Marked.
+64. "Whether a console uninstall or a local passphrase…" — 4 — **PRESERVED** — Pilot reading.
+65. "The Uninstall section says what happens if the…" — S — **PRESERVED** — Cross-reference.
+66. "Apple introduces NonRemovableFromUISystemExtensions in macOS 15.0, which…" — 1 — **PRESERVED** — C-031.
+67. "For the other keys, Apple introduces RemovableSystemExtensions in…" — 1 — **PRESERVED** — C-032 and C-033.
+68. "The Intune PKG page has a Minimum Operating…" — 1 — **PRESERVED** — C-078.
+69. "No first-party SentinelOne page states which macOS releases…" — 3 — **INVERTED** — "Only a third-party reseller table does" asserts that an uncited source exists, with no extract and no hedge. Drop the clause.
+70. "Read your agent version's supported releases from SentinelOne's…" — S — **PRESERVED** — Instruction.
+71. "This guide covers neither macOS 14 nor macOS…" — S — **PRESERVED** — Scope.
+72. "Profiles 1 and 2 in recipe 14 carry…" — 1 — **PRESERVED** — C-034.
+73. "Apple's system extension policy payload … states that the…" — 1 — **PRESERVED** — C-158; URL matches.
+74. "Catalog status. Microsoft documents the settings catalog for…" — 1 — **PRESERVED** — C-147.
+75. "The Defender for Endpoint system extensions page…" — 1 — **PRESERVED** — C-048 and C-147; URL matches.
+76. "The Defender for Endpoint on Mac with Intune…" — 1 — **PRESERVED** — C-047.
+77. "Whether the settings picker finds NonRemovableFromUISystemExtensions is a…" — 4 — **PRESERVED** — Pilot reading.
+78. "`AllowedSystemExtensions`" — 5 — **PRESERVED** — Key name.
+79. "Dictionary" — 5 — **PRESERVED** — C-081.
+80. "Maps the team identifiers (keys) to arrays…" — 5 — **PRESERVED** — C-081.
+81. "`<TEAM_ID>` mapped to each `<EXTENSION_n_BUNDLE_ID>` (profile 1)" — 5 — **PRESERVED** — Placeholder.
+82. "`AllowedSystemExtensionTypes`" — 5 — **PRESERVED** — Key name.
+83. "Dictionary" — 5 — **PRESERVED** — C-162.
+84. "Maps a team identifier to an array of…" — 5 — **PRESERVED** — C-162, C-075 and C-082 cover every clause.
+85. "`<TEAM_ID>` mapped to each `<EXTENSION_n_TYPE>` (profile 1)" — 5 — **PRESERVED** — Placeholder.
+86. "`AllowUserOverrides`" — 5 — **PRESERVED** — Key name.
+87. "Boolean, default true" — 5 — **PRESERVED** — C-149.
+88. "If false, restricts users from approving additional system…" — 5 — **PRESERVED** — C-059.
+89. "Left at its default (profile 1)" — 5 — **PRESERVED** — Design.
+90. "`AllowedTeamIdentifiers`" — 5 — **PRESERVED** — Key name.
+91. "Array" — 5 — **PRESERVED** — C-163.
+92. "Team identifiers whose signed system extensions are allowable…" — 5 — **PRESERVED** — C-163 and C-044.
+93. "Not set (profile 1)" — 5 — **PRESERVED** — Design.
+94. "`NonRemovableFromUISystemExtensions`" — 5 — **PRESERVED** — Key name.
+95. "Dictionary, macOS 15.0 and later" — 5 — **PRESERVED** — C-031.
+96. "Maps the team identifiers (keys) to arrays…" — 5 — **PRESERVED** — C-017 (same key-binding caveat as 59).
+97. "`<TEAM_ID>` mapped to each `<EXTENSION_n_BUNDLE_ID>` (profile 2)" — 5 — **PRESERVED** — Placeholder.
+98. "Keys left out, and why. RemovableSystemExtensions and…" — S — **PRESERVED** — The reasons appear at 55–60.
+99. "AllowUserOverrides stays at its default of true…" — 1 — **PRESERVED** — C-149 and C-044.
+100. "Each callout below says 'Apple states' where Apple's…" — S — **PRESERVED** — Legend.
+101. "Any other consequence is reasoning, not a Microsoft…" — 3 — **PRESERVED** — Legend hedge, accepted for the callouts below.
+102. "What breaks if misconfigured: A bundle ID missing…" — 3 — **PRESERVED** — Covered by the legend; consistent with C-081.
+103. "Symptom appears in: systemextensionsctl list, as [activated waiting…" — 1 — **PRESERVED** — C-018.
+104. "What breaks if misconfigured: An extension type missing…" — 3 — **PRESERVED** — Covered by the legend; consistent with C-082.
+105. "Symptom appears in: systemextensionsctl list on the Mac." — S — **PRESERVED** — Location.
+106. "What breaks if misconfigured: AllowUserOverrides set to false…" — 1 — **STRENGTHENED** — Attributes "blocks another vendor's extension" to Apple. C-059 covers only extensions "that configuration profiles don't explicitly allow."
+107. "Symptom appears in: System Settings on the Mac." — S — **PRESERVED** — Location.
+108. "What breaks if misconfigured: The Team ID in…" — 1 — **PRESERVED** — C-044.
+109. "Symptom appears in: Intune or the Mac; no…" — 4 — **PRESERVED** — Explicit "no source says which."
+110. "What breaks if misconfigured: An extension in both…" — 1 — **STRENGTHENED (minor)** — C-007 says the sets "can't overlap." "Is an error" is C-044's wording for team IDs. Row 392 has it right.
+111. "Symptom appears in: Intune or the Mac (unread)." — 4 — **FAIL (minor)** — "(unread)" is too terse to count as an explicit unconfirmed marker. Use 109's wording.
+112. "Profile 3 carries the com.apple.TCC.configuration-profile-policy payload…" — 1 — **PRESERVED** — C-035.
+113. "Apple's privacy preferences payload … states that SystemPolicyAllFiles…" — 1 — **PRESERVED** — C-083; URL matches.
+114. "The recipe sets one entry for each binary…" — S — **PRESERVED** — Design.
+115. "Which binaries need an entry is a pilot…" — S — **PRESERVED** — Prints no identifiers (rule 4).
+116. "Catalog status. This guide states no settings catalog…" — 3 — **PRESERVED** — Absence claim.
+117. "Microsoft's Apple settings reference … states that Apple's…" — 1 — **PRESERVED** — C-049; URL matches.
+118. "If the picker doesn't find it, the profile…" — S — **PRESERVED** — Fallback design.
+119. "`Services`" — 5 — **PRESERVED** — Key name.
+120. "Dictionary, required" — 5 — **PRESERVED** — C-164.
+121. "The dictionary of privacy policy control services. When…" — 5 — **FAIL (extract gap)** — The first clause isn't in any extract; C-164 gives only key, type and presence. Clause 2 is PRESERVED by C-066.
+122. "One `SystemPolicyAllFiles` array" — 5 — **PRESERVED** — Design.
+123. "`SystemPolicyAllFiles`" — 5 — **PRESERVED** — Key name.
+124. "Array" — 5 — **PRESERVED** — C-164.
+125. "Allows the application access to all protected files…" — 5 — **PRESERVED** — C-083.
+126. "One entry per binary from Step 1…" — 5 — **PRESERVED** — Design.
+127. "`Identifier`" — 5 — **PRESERVED** — Key name.
+128. "String, required" — 5 — **PRESERVED** — C-164.
+129. "Application bundles are identified by bundle ID and…" — 5 — **WEAKENED** — C-084 says "must be identified." "Are identified" drops the requirement. The case-sensitivity clause is PRESERVED by C-150.
+130. "`<FDA_n_IDENTIFIER>`" — 5 — **PRESERVED** — Placeholder.
+131. "`IdentifierType`" — 5 — **PRESERVED** — Key name.
+132. "String, required: bundleID or path" — 5 — **PRESERVED** — C-164.
+133. "The type of identifier value. Helper tools embedded…" — 5 — **FAIL (extract gap)** — Clause 1 isn't in any extract. Clause 2 is PRESERVED by C-064.
+134. "bundleID or path, as the recipe's Step…" — 5 — **PRESERVED** — Design.
+135. "`CodeRequirement`" — 5 — **PRESERVED** — Key name.
+136. "String, required" — 5 — **PRESERVED** — C-164.
+137. "Obtain this value by running codesign -display -r -." — 5 — **PRESERVED** — C-063.
+138. "`<FDA_n_REQUIREMENT>`" — 5 — **PRESERVED** — Placeholder.
+139. "`StaticCode`" — 5 — **PRESERVED** — Key name.
+140. "Boolean, default false" — 5 — **PRESERVED** — C-151.
+141. "If true, statically validate the code requirement…" — 5 — **PRESERVED** — C-170.
+142. "false (the default)" — 5 — **PRESERVED** — Design.
+143. "`Authorization`" — 5 — **PRESERVED** — Key name.
+144. "String, optional, macOS 11.0 and later" — 5 — **PRESERVED** — C-165.
+145. "Allow, Deny or AllowStandardUserToSetSystemService. Every entry…" — 5 — **FAIL (extract gap)** — The value list isn't in any extract. Clauses 2 and 3 are PRESERVED by C-085 and C-086; C-085 says "payload" where the draft says "entry."
+146. "`Allow`" — 5 — **PRESERVED** — Design.
+147. "Microsoft's Defender for Endpoint on Mac with Intune…" — 1 — **PRESERVED** — C-065; URL matches.
+148. "An empty list there doesn't mean the profile…" — 1 — **PRESERVED** — Direct entailment of C-065.
+149. "Each callout below says 'Apple states'…" — S — **PRESERVED** — Legend.
+150. "Any other consequence is reasoning…" — 3 — **PRESERVED** — Legend hedge.
+151. "What breaks if misconfigured: An Identifier with the…" — 1 — **PRESERVED** — C-150.
+152. "Symptom appears in: the agent's status on the…" — 3 — **PRESERVED** — Covered by the legend.
+153. "What breaks if misconfigured: An IdentifierType that doesn't…" — 3 — **PRESERVED** — Legend; C-084.
+154. "Symptom appears in: the agent's status on the…" — 3 — **PRESERVED** — Covered by the legend.
+155. "What breaks if misconfigured: A CodeRequirement typed by…" — 1+3 — **PRESERVED** — "Can fail"; C-063.
+156. "Symptom appears in: the agent's status and your…" — 3 — **PRESERVED** — Covered by the legend.
+157. "What breaks if misconfigured: StaticCode set to true…" — 1 — **PRESERVED** — C-170.
+158. "Symptom appears in: the Mac, as a failed…" — 3 — **PRESERVED** — Covered by the legend.
+159. "What breaks if misconfigured: An Authorization of Deny…" — 1 — **PRESERVED** — C-066.
+160. "Symptom appears in: the Mac." — 3 — **PRESERVED** — Covered by the legend.
+161. "What breaks if misconfigured: An entry with both…" — 1 — **PRESERVED** — C-085.
+162. "Symptom appears in: Intune or on the Mac…" — 4 — **PRESERVED** — Explicit "no first-party page says which."
+163. "Profile 4 carries the com.apple.webcontent-filter payload…" — 1 — **PRESERVED** — C-036.
+164. "Apple's web content filter payload … lists macOS with…" — 1 — **PRESERVED** — C-148 and C-045; URL matches.
+165. "Whether the SentinelOne filter coexists with another vendor's…" — 4 — **PRESERVED** — Pilot reading.
+166. "Catalog status. Same as Privacy Preferences…" — 3 — **PRESERVED** — Absence claim.
+167. "`FilterType`" — 5 — **PRESERVED** — Key name.
+168. "String: BuiltIn or Plugin, default BuiltIn" — 5 — **PRESERVED** — C-166.
+169. "In macOS, the system only supports the plug-in…" — 5 — **PRESERVED** — C-087.
+170. "`Plugin`" — 5 — **PRESERVED** — Design.
+171. "`UserDefinedName`" — 5 — **PRESERVED** — Key name.
+172. "String" — 5 — **PRESERVED** — C-166.
+173. "The display name for this filtering configuration…" — 5 — **PRESERVED** — C-152.
+174. "A display name such as SentinelOne" — 5 — **PRESERVED** — Design.
+175. "`PluginBundleID`" — 5 — **PRESERVED** — Key name.
+176. "String" — 5 — **PRESERVED** — C-166.
+177. "The bundle ID of the plug-in that provides…" — 5 — **PRESERVED** — C-088 and C-167.
+178. "`<FILTER_PLUGIN_BUNDLE_ID>`" — 5 — **PRESERVED** — Placeholder.
+179. "`FilterSockets`" — 5 — **PRESERVED** — Key name.
+180. "Boolean, default false" — 5 — **PRESERVED** — C-166.
+181. "If true, enables the filtering of socket traffic…" — 5 — **PRESERVED** — C-090 and C-068.
+182. "`true`" — 5 — **PRESERVED** — Design.
+183. "`FilterDataProviderBundleIdentifier`" — 5 — **PRESERVED** — Key name.
+184. "String" — 5 — **PRESERVED** — C-166.
+185. "The bundle identifier string of the filter data…" — 5 — **PRESERVED** — C-091 and C-067.
+186. "`<FILTER_PROVIDER_BUNDLE_ID>`" — 5 — **PRESERVED** — Placeholder.
+187. "`FilterDataProviderDesignatedRequirement`" — 5 — **PRESERVED** — Key name.
+188. "String" — 5 — **PRESERVED** — C-166.
+189. "The designated requirement string that the system embeds…" — 5 — **PRESERVED** — C-166 content plus C-067.
+190. "`<FILTER_PROVIDER_REQUIREMENT>`" — 5 — **PRESERVED** — Placeholder.
+191. "FilterBrowsers stays unset: Apple lists it as not…" — 1 — **PRESERVED** — C-089.
+192. "Each callout below says 'Apple states'…" — S — **PRESERVED** — Legend.
+193. "Any other consequence is reasoning…" — 3 — **PRESERVED** — Legend hedge.
+194. "What breaks if misconfigured: A FilterType left at…" — 1 — **PRESERVED** — C-087 and C-166.
+195. "Symptom appears in: the Mac, as no SentinelOne…" — 3 — **PRESERVED** — Covered by the legend.
+196. "What breaks if misconfigured: A missing UserDefinedName or…" — 1 — **PRESERVED** — C-088 and C-152.
+197. "Symptom appears in: Intune or the Mac; no…" — 4 — **PRESERVED** — Explicit marker.
+198. "What breaks if misconfigured: A PluginBundleID that isn't…" — 3 — **PRESERVED** — Covered by the legend.
+199. "Symptom appears in: the Mac, as a filter…" — 3 — **PRESERVED** — Covered by the legend.
+200. "What breaks if misconfigured: FilterSockets left false leaves…" — 1 — **PRESERVED** — C-068 and C-089.
+201. "Symptom appears in: the Mac, as no filter." — 3 — **PRESERVED** — Covered by the legend.
+202. "What breaks if misconfigured: A missing provider bundle…" — 1 — **PRESERVED** — C-067.
+203. "Symptom appears in: Intune or on the Mac." — 3 — **PRESERVED** — The "or" doesn't commit to either.
+204. "What breaks if misconfigured: A second network filter…" — 1 — **PRESERVED** — C-045.
+205. "Symptom appears in: the Mac, as lost or…" — 3 — **PRESERVED** — Covered by the legend.
+206. "Profile 5 carries the com.apple.servicemanagement payload…" — 1 — **PRESERVED** — C-037 and C-033.
+207. "Apple's managed login items payload … states that the…" — 1 — **PRESERVED** — C-069; URL matches.
+208. "Catalog status. Same as Privacy Preferences…" — 3 — **PRESERVED** — Absence claim.
+209. "`Rules`" — 5 — **PRESERVED** — Key name.
+210. "Array, required" — 5 — **PRESERVED** — C-168.
+211. "An array of service management rules." — 5 — **PRESERVED** — C-168.
+212. "One rule" — 5 — **PRESERVED** — Design.
+213. "`RuleType`" — 5 — **PRESERVED** — Key name.
+214. "String, required: BundleIdentifier, BundleIdentifierPrefix, Label…" — 5 — **PRESERVED** — C-092 and C-168.
+215. "The type of comparison to make." — 5 — **FAIL (extract gap)** — Not in any extract.
+216. "TeamIdentifier ([ASSUMED]; the pilot reads which rule…" — 5 — **PRESERVED** — The [ASSUMED] marker is inside the cell.
+217. "`RuleValue`" — 5 — **PRESERVED** — Key name.
+218. "String, required" — 5 — **PRESERVED** — C-168.
+219. "The value to compare with each login item's…" — 5 — **PRESERVED** — Verbatim in C-168; the source column mislabels it structural.
+220. "`<TEAM_ID>`" — 5 — **PRESERVED** — Placeholder.
+221. "Apple also defines the optional Comment and TeamIdentifier…" — 1 — **PRESERVED** — C-168.
+222. "TeamIdentifier is an additional constraint on the scope…" — 1+S — **PRESERVED** — C-168; mislabelled structural.
+223. "Each callout below says 'Apple states'…" — S — **PRESERVED** — Legend.
+224. "Any other consequence is reasoning…" — 3 — **PRESERVED** — Legend hedge.
+225. "What breaks if misconfigured: A RuleType that doesn't…" — 3 — **PRESERVED** — Legend; consistent with C-069.
+226. "Symptom appears in: System Settings, as a prompt." — 3 — **PRESERVED** — Covered by the legend.
+227. "What breaks if misconfigured: A RuleValue that isn't…" — 3 — **PRESERVED** — Covered by the legend.
+228. "Symptom appears in: System Settings on the Mac…" — 3 — **PRESERVED** — Covered by the legend.
+229. "Profile 6 carries the com.apple.notificationsettings payload…" — 1 — **PRESERVED** — C-038.
+230. "Apple's notifications payload … states that the profile specifies…" — 1 — **PRESERVED** — C-070; URL matches.
+231. "Catalog status. Same as Privacy Preferences…" — 3 — **PRESERVED** — Absence claim.
+232. "`NotificationSettings`" — 5 — **PRESERVED** — Key name.
+233. "Array, required" — 5 — **PRESERVED** — C-169.
+234. "An array of notification settings dictionaries." — 5 — **FAIL (extract gap)** — The C-169 extract has no description text.
+235. "One entry" — 5 — **PRESERVED** — Design.
+236. "`BundleIdentifier`" — 5 — **PRESERVED** — Key name.
+237. "String, required" — 5 — **PRESERVED** — C-169.
+238. "The bundle identifier of the app to which…" — 5 — **FAIL (extract gap)** — Not in the C-169 extract.
+239. "`<NOTIFICATION_BUNDLE_ID>`" — 5 — **PRESERVED** — Placeholder.
+240. "`NotificationsEnabled`" — 5 — **PRESERVED** — Key name.
+241. "Boolean, default true" — 5 — **PRESERVED** — C-153.
+242. "If true, enables notifications for this app." — 5 — **FAIL (extract gap)** — The C-153 extract has no content text.
+243. "`true`" — 5 — **PRESERVED** — Design.
+244. "`ShowInNotificationCenter`" — 5 — **PRESERVED** — Key name.
+245. "Boolean, default true" — 5 — **PRESERVED** — C-169.
+246. "If true, enables notifications in the Notification Center…" — 5 — **FAIL (extract gap)** — Not in the C-169 extract.
+247. "Your choice" — 5 — **PRESERVED** — Design.
+248. "`AlertType`" — 5 — **PRESERVED** — Key name.
+249. "Integer, default 1" — 5 — **PRESERVED** — C-169.
+250. "0 None, 1 Temporary Banner or 2 Persistent…" — 5 — **PRESERVED** — C-093.
+251. "Your choice" — 5 — **PRESERVED** — Design.
+252. "`BadgesEnabled`, `SoundsEnabled`" — 5 — **PRESERVED** — Key names.
+253. "Boolean, default true" — 5 — **PRESERVED** — C-169.
+254. "If true, enables badges or sounds for this…" — 5 — **FAIL (extract gap)** — Not in the C-169 extract.
+255. "Your choice" — 5 — **PRESERVED** — Design.
+256. "CriticalAlertEnabled stays out: Apple introduces it on iOS…" — 1 — **PRESERVED** — C-094 lists only iOS.
+257. "This guide doesn't state which values the agent…" — S — **PRESERVED** — Scope.
+258. "Each callout below says 'Apple states'…" — S — **PRESERVED** — Legend.
+259. "Any other consequence is reasoning…" — 3 — **PRESERVED** — Legend hedge.
+260. "What breaks if misconfigured: A BundleIdentifier that isn't…" — 3 — **PRESERVED** — Covered by the legend.
+261. "Symptom appears in: the Mac, as alerts that…" — 3 — **PRESERVED** — Covered by the legend.
+262. "What breaks if misconfigured: NotificationsEnabled set to false…" — 1+3 — **PRESERVED** — C-070.
+263. "Symptom appears in: the Mac, as no alerts." — 3 — **PRESERVED** — Covered by the legend.
+264. "What breaks if misconfigured: An AlertType of 0…" — 1+3 — **PRESERVED** — C-093 and C-070; the inference sits outside "Apple states."
+265. "Symptom appears in: the Mac." — 3 — **PRESERVED** — Covered by the legend.
+266. "What breaks if misconfigured: ShowInNotificationCenter, BadgesEnabled or…" — 3 — **PRESERVED** — Covered by the legend.
+267. "Symptom appears in: the Mac, as a missing…" — 3 — **PRESERVED** — Covered by the legend.
+268. "The site token registers the agent to your…" — S→4 — **STRENGTHENED** — States SentinelOne token behavior as fact (rule 4). Entry 9 says whether a site token installs the agent hasn't been read.
+269. "This section says how the token reaches the…" — S — **PRESERVED** — Structure note.
+270. "Recipe 14 delivers the token in two steps…" — S — **PRESERVED** — Design.
+271. "The pre-install script writes the token file, and…" — S — **PRESERVED** — Design.
+272. "The post-install script removes the file on a…" — S — **PRESERVED** — Design.
+273. "The recipe never repackages the token into the…" — S — **PRESERVED** — Design.
+274. "Microsoft states that a nonzero return from the pre-install…" — 1 — **PRESERVED** — C-001 and C-013.
+275. "Microsoft states that post-install script failure isn't reported…" — 1+3 — **STRENGTHENED (scope)** — Same overbroad "only a pre-install failure" conclusion as 33.
+276. "Intune also reports error 2016214710 with the message…" — 1 — **INVERTED (extract gap)** — C-172 contains only the message; the number 2016214710 isn't in any extract.
+277. "These details stay [ASSUMED] until the pilot reads…" — 4 — **PRESERVED** — Explicit marker.
+278. "The token file's name and path, written as…" — S — **PRESERVED** — Covered by the 277 lead-in.
+279. "No first-party page in this guide's sources states…" — 3 — **PRESERVED** — Absence claim.
+280. "The file's ownership and mode." — S — **PRESERVED** — Covered by the 277 lead-in.
+281. "That the pre-install script runs as root." — 4 — **PRESERVED** — Completes the [ASSUMED] lead-in grammatically.
+282. "Microsoft's macOS shell scripts page … states that you…" — 1 — **PRESERVED** — C-053; URL matches; the scope limit is stated.
+283. "That the installer reads the token from that…" — 4 — **PRESERVED** — Completes the [ASSUMED] lead-in.
+284. "Read the file's name and path for your…" — S — **PRESERVED** — Instruction.
+285. "This guide's sources don't confirm them." — 3 — **PRESERVED** — Explicit.
+286. "A pre-install script that writes the token to…" — 3 — **PRESERVED** — Explicit reasoning marker.
+287. "A post-install failure never reaches Intune." — 1 — **STRENGTHENED (minor)** — C-003 says "isn't reported." "Never reaches Intune" is stronger.
+288. "Neither script can therefore prove that the agent…" — 3 — **PRESERVED** — Follows from C-002/C-003 and the pre-install script's position; no hedge, but the conclusion is robust.
+289. "The proof is a reading in your SentinelOne…" — S — **PRESERVED** — Instruction to read the console.
+290. "The recipe's Verification section makes that reading required…" — 3 — **PRESERVED** — Absence claim.
+291. "Microsoft states that you can view the contents…" — 1 — **PRESERVED** — C-058.
+292. "Microsoft doesn't state whether the same holds for…" — 3 — **PRESERVED** — Absence claim plus a conservative instruction.
+293. "Microsoft's built-in roles page … states that the Read…" — 1 — **PRESERVED** — C-101; URL matches.
+294. "Whether a role with Mobile apps | Read can…" — 4 — **PRESERVED** — Marked [ASSUMED]. The wording "is [ASSUMED] readable" is awkward.
+295. "This is why the recipe uses a site…" — S — **PRESERVED** — Design.
+296. "If the pre-install token step fails in your…" — S — **PRESERVED** — Fallback design.
+297. "This guide hasn't pilot-tested the fallback." — 4 — **PRESERVED** — Explicit.
+298. "It moves the token out of the PKG…" — 3 — **PRESERVED** — Applies the guide's own rule; design.
+299. "Microsoft's shell scripts page states these constraints…" — S — **PRESERVED** — Lead-in.
+300. "The script file must be less than 1…" — 1 — **PRESERVED** — C-054.
+301. "Shell scripts that run for longer than 60…" — 1 — **PRESERVED** — C-055.
+302. "Devices connect directly to the Internet, and Intune…" — 1 — **PRESERVED** — C-056.
+303. "A script run status of Failed indicates that…" — 1 — **PRESERVED** — C-175.
+304. "You can view the contents of macOS shell…" — 1 — **PRESERVED** — C-058.
+305. "Microsoft's assignment filter workloads page … lists shell scripts…" — 1+3 — **INVERTED (extract gap)** — C-057 is a bare string. Nothing in it shows which list it sits under.
+306. "Microsoft's management agent page … states that the agent…" — 1 — **PRESERVED** — C-176; URL matches.
+307. "Upgrades run from the SentinelOne console, and the…" — S — **PRESERVED** — Design.
+308. "The build doesn't re-upload the package to Intune…" — S — **PRESERVED** — Design.
+309. "This is a design choice, and it's why…" — 1 — **PRESERVED** — C-005 quote is accurate.
+310. "This will only look for the presence of…" — 1 — **PRESERVED** — C-005 verbatim.
+311. "For apps that have an autoupdate mechanism, select…" — 1 — **PRESERVED** — C-005 and C-006 verbatim.
+312. "With Yes, Intune looks only for the bundle…" — 1+3 — **PRESERVED** — Explicit reasoning marker.
+313. "With No, the failure table's first row applies." — S — **PRESERVED** — Cross-reference.
+314. "The console steps for an upgrade, and their…" — 3 — **PRESERVED** — Absence claim.
+315. "No first-party SentinelOne page is public in this…" — 3 — **PRESERVED** — Absence claim.
+316. "Whether a console upgrade completes without a prompt…" — 4 — **PRESERVED** — Pilot reading.
+317. "Remove the agent in four rungs, from the…" — S — **PRESERVED** — Instruction.
+318. "The order matters because each rung depends on…" — 3 — **STRENGTHENED** — No hedge, and inaccurate: rungs 2 and 3 remove the agent, not approvals; only rung 4 removes approvals.
+319. "Remove the app's Required assignment from the group." — S — **PRESERVED** — Instruction.
+320. "This stops Intune from installing the agent on…" — 1 — **STRENGTHENED** — C-096 is about retirement, not unassignment. That unassigning leaves the agent in place is an unmarked inference.
+321. "Microsoft states that the Uninstall assignment type isn't…" — 1 — **STRENGTHENED (minor)** — "Currently" dropped, as in 23.
+322. "Unassign the app before any uninstall: Microsoft states…" — 1 — **PRESERVED** — C-004 and C-013. The retry statement concerns failed installs; the reinstall risk is 323's reasoning.
+323. "As reasoning, not a Microsoft statement or a…" — 1+3 — **PRESERVED** — Marked.
+324. "What you lose: Nothing on a Mac that…" — S — **PRESERVED** — Rests on 320.
+325. "New and replacement Macs in the group no…" — S — **PRESERVED** — Design consequence.
+326. "Remove the agent from the Mac in your…" — S — **PRESERVED** — Instruction.
+327. "This guide states no console steps, because no…" — 3 — **PRESERVED** — Absence claim.
+328. "Whether the console uninstall finishes without an administrator…" — 4 — **PRESERVED** — Pilot reading.
+329. "What you lose: The agent and its protection…" — S — **PRESERVED** — Consequence.
+330. "The six profiles stay in place." — S — **PRESERVED** — Design.
+331. "On the Mac, run the agent's uninstall verb…" — S — **STRENGTHENED** — "Per-agent passphrase" is an unsourced SentinelOne fact. Entry 332 says the sources confirm neither the verb nor the passphrase form.
+332. "Read the verb and the form of the…" — 4 — **PRESERVED** — [ASSUMED] plus an instruction to read the help.
+333. "Never put the passphrase in an Intune script…" — 1 — **PRESERVED** — C-058.
+334. "Whether the local uninstall finishes without an administrator…" — 4 — **PRESERVED** — Pilot reading.
+335. "What you lose: The agent and its protection…" — S — **PRESERVED** — Consequence.
+336. "The console record may show the Mac offline…" — 3 — **PRESERVED** — Marked.
+337. "Unassign the six SentinelOne - profiles from the…" — S — **PRESERVED** — Instruction.
+338. "Apple's system extension policy payload … states that if…" — 1 — **PRESERVED** — C-029.
+339. "Apple's system extensions in macOS page … states that…" — 1 — **PRESERVED** — C-022; URL and date match.
+340. "Removing the profiles first can therefore stop a…" — 1+3 — **STRENGTHENED** — C-029 says the extension deactivates. "Stop a running agent" goes further with no reasoning marker; row 428 hedges the same point.
+341. "What you lose: Every approval the build creates…" — S — **PRESERVED** — Consequence.
+342. "A Mac that still has the agent loses…" — 3 — **PRESERVED** — Marked.
+343. "Apple describes RemovableSystemExtensions this way: 'An application…" — 1 — **PRESERVED** — C-030 and C-007.
+344. "As reasoning, not an Apple statement or a…" — 3 — **PRESERVED** — Marked, plus "may."
+345. "The sentence is an inference from Apple's description." — 3 — **PRESERVED** — Explicit.
+346. "The decommission note. If the pilot reads that…" — 4 — **PRESERVED** — Conditional on the pilot.
+347. "Apple states the two sets can't overlap, so…" — 1+3 — **PRESERVED** — C-007, marked "(reasoning)."
+348. "Whether the agent's uninstaller uses the deactivation API…" — 4 — **PRESERVED** — [ASSUMED].
+349. "Until the pilot reads a prompt, neither document…" — 4 — **PRESERVED** — Explicit.
+350. "Recipe 14's Verification section lists eight readings." — S — **PRESERVED** — The table has 8 rows.
+351. "This table says what each reading proves and…" — S — **PRESERVED** — Structure note.
+352. "Check them in the Intune admin center and…" — S — **PRESERVED** — Instruction.
+353. "The app's installation status reads success" — 5 — **PRESERVED** — Reading label.
+354. "Microsoft states that an installed app reports success…" — 5 — **PRESERVED** — C-002 and C-003.
+355. "A failed status means the pre-install script returned…" — 5 — **PRESERVED** — C-001.
+356. "Each of the six profiles reads Succeeded in…" — 5 — **PRESERVED** — C-014.
+357. "Microsoft states that Succeeded means the policy is…" — 5 — **PRESERVED** — C-014, marked "(reasoning)."
+358. "A profile that isn't Succeeded hasn't applied. Don't…" — 5 — **PRESERVED** — C-015. Scope is slightly widened from "assignment or group membership changes."
+359. "`sudo profiles list` lists the six profiles" — 5 — **PRESERVED** — Reading label.
+360. "The six profiles reached the Mac. How Intune…" — 5 — **PRESERVED** — Explicit not-pilot-tested marker in the cell.
+361. "A missing profile never arrived. Check its assignment…" — 5 — **PRESERVED** — Near-tautological.
+362. "systemextensionsctl list shows [activated enabled] for each…" — 5 — **PRESERVED** — C-018.
+363. "Microsoft's Defender for Endpoint system extension page…" — 1 — **PRESERVED** — C-018; URL and date match.
+364. "[activated waiting for user] means macOS installed the…" — 5 — **PRESERVED** — C-018.
+365. "The agent's status command reports the agent loaded…" — 5 — **PRESERVED** — Expected reading. The status words "loaded/connected" are unsourced; the [ASSUMED] in 366 covers only the verbs.
+366. "The agent runs and reaches its service. The…" — 5 — **PRESERVED** — [ASSUMED] in the cell.
+367. "A not-loaded or not-connected agent points to a…" — 5 — **FAIL** — The diagnostic clause is unmarked reasoning that reads as sourced.
+368. "The Mac shows as online in the right…" — 5 — **PRESERVED** — Reading label.
+369. "This is the only reading that proves registration…" — 5 — **INVERTED** — "Intune can't show a token failure from either script" contradicts C-001 as row 388 uses it. Write "a registration failure."
+370. "A Mac that Intune shows as installed and…" — 5 — **STRENGTHENED** — "Means the token step failed silently" is a definite diagnosis with no reasoning marker; other causes aren't excluded.
+371. "No token file remains on the Mac" — 5 — **PRESERVED** — Reading label.
+372. "The post-install removal ran, which Intune never reports…" — 5 — **FAIL** — "The removal ran" is an unmarked inference, since a missing file doesn't prove the script ran. The unescaped `||` in the command splits this cell.
+373. "echo absent`, and never print the contents." — 5 — **FAIL** — Table artifact: this is the tail of the command, cut off by the unescaped `||`. Escape it as `\|\|`.
+374. "A file that remains means the best-effort removal…" — 5 — **PRESERVED** — Clause 1 is near-tautological; clause 2 is marked.
+375. "The user saw no approval prompt" — 5 — **PRESERVED** — Reading label.
+376. "The profiles landed ahead of the agent." — 5 — **STRENGTHENED** — Presented as proven. Entry 49 says the ordering isn't a guarantee, and C-008 shows a late allow can still complete activation.
+377. "A prompt for a system extension, content filter…" — 5 — **FAIL** — "Names the profile that was missing or late" is unmarked reasoning; a wrong identifier could also cause a prompt.
+378. "Ignore app version = No after a console upgrade…" — 5 — **PRESERVED** — C-006.
+379. "Intune" — 5 — **PRESERVED** — Location.
+380. "Repeated reinstall or downgrade attempts. Microsoft states that…" — 5 — **PRESERVED** — The reasoning marker in the cell covers the symptom via "them."
+381. "App Not Installed" — S — **PRESERVED** — Link.
+382. "A token step that exits 0 with a…" — 5 — **PRESERVED** — Cause label.
+383. "Intune, then the SentinelOne console" — 5 — **PRESERVED** — Location.
+384. "Intune shows the app installed, and the Mac…" — 5 — **STRENGTHENED** — Entry 286 hedges this outcome as reasoning; here it's unhedged and backed by C-002/C-003, which cover only the post-install script. Console absence is also unmarked.
+385. "App Not Installed" — S — **PRESERVED** — Link.
+386. "A pre-install write that fails" — 5 — **PRESERVED** — Cause label.
+387. "Intune" — 5 — **PRESERVED** — Location; C-001.
+388. "The installation status reads failed, with error 2016214710…" — 5 — **INVERTED (extract gap)** — The error number isn't in C-172. The message and the retry clause are PRESERVED by C-172 and C-013.
+389. "App Not Installed" — S — **PRESERVED** — Link.
+390. "A SentinelOne extension in both RemovableSystemExtensions and…" — 5 — **PRESERVED** — Cause label.
+391. "Intune" — 5 — **FAIL** — States a location that 111 ("unread") and 392 ("doesn't state how macOS reports") leave unconfirmed.
+392. "Apple states that the two sets can't overlap…" — 5 — **PRESERVED** — C-007 plus an explicit unstated marker.
+393. "Profile Not Applied" — S — **PRESERVED** — Link.
+394. "The same team ID in AllowedTeamIdentifiers and in…" — 5 — **PRESERVED** — Cause label.
+395. "Intune" — 5 — **FAIL** — Contradicts 109 ("no source says which") and 396.
+396. "Apple states that it's an error. This guide…" — 5 — **PRESERVED** — C-044 plus an explicit marker.
+397. "Profile Not Applied" — S — **PRESERVED** — Link.
+398. "AllowUserOverrides set to false" — 5 — **PRESERVED** — Cause label.
+399. "Intune, then the Mac" — 5 — **PRESERVED** — Where to look.
+400. "Apple states that false restricts users from approving…" — 5 — **STRENGTHENED** — "So it blocks another vendor's extension" sits inside "Apple states" and drops C-059's "not explicitly allowed" qualifier. C-159 clause PRESERVED.
+401. "Profile Not Applied" — S — **PRESERVED** — Link.
+402. "A hand-typed code requirement" — 5 — **PRESERVED** — Cause label.
+403. "Intune, then the Mac" — 5 — **PRESERVED** — Where to look.
+404. "The requirement can fail to match the binary…" — 5 — **PRESERVED** — C-014 and C-063, with "can" and a reasoning marker.
+405. "Profile Not Applied" — S — **PRESERVED** — Link.
+406. "A Mac without user-approved MDM" — 5 — **PRESERVED** — Cause label.
+407. "Mac" — 5 — **PRESERVED** — Location.
+408. "Apple states that the system extension payload must…" — 5 — **PRESERVED** — C-060 plus an explicit no-symptom marker.
+409. "Profile Not Applied" — S — **PRESERVED** — Link.
+410. "A second network filter" — 5 — **PRESERVED** — Cause label.
+411. "Mac" — 5 — **PRESERVED** — Location.
+412. "Microsoft states that adding multiple network filters can…" — 5 — **PRESERVED** — C-045.
+413. "—" — 5 — **PRESERVED** — Empty cell.
+414. "The Path B gate read from Device assignment…" — 5 — **PRESERVED** — Cause label.
+415. "Intune" — 5 — **PRESERVED** — Location.
+416. "Microsoft states that the report can take 24-48…" — 5 — **PRESERVED** — C-015, marked "(reasoning)."
+417. "Profile Not Applied" — S — **PRESERVED** — Link.
+418. "A Sync from the admin center used to…" — 5 — **PRESERVED** — Cause label.
+419. "Intune" — 5 — **PRESERVED** — Location.
+420. "Microsoft states that Sync initiates an MDM check-in…" — 5 — **STRENGTHENED** — "So the install waits for the next agent check-in" is an unmarked inference under "Microsoft states." C-013, which says a failed pre-install reruns at the next device check-in (sync), points the other way.
+421. "App Not Installed" — S — **PRESERVED** — Link.
+422. "An Included apps list with an app the…" — 5 — **PRESERVED** — Cause label.
+423. "Intune" — 5 — **PRESERVED** — Location.
+424. "Microsoft states that if the list contains files…" — 5 — **PRESERVED** — C-043.
+425. "App Not Installed" — S — **PRESERVED** — Link.
+426. "The profiles removed before the agent" — 5 — **PRESERVED** — Cause label.
+427. "Intune" — 5 — **FAIL (minor)** — The location is unsourced; the effect 428 describes happens on the Mac.
+428. "Apple states that removing a payload that allowed…" — 5 — **PRESERVED** — C-029, marked "(reasoning for the agent)."
+429. "—" — 5 — **PRESERVED** — Empty cell.
+430. "A Mac below the Minimum Operating System" — 5 — **PRESERVED** — Cause label.
+431. "Intune" — 5 — **PRESERVED** — Location; C-078.
+432. "Error 0x87D30137 'The device doesn't meet the minimum…" — 5 — **INVERTED (extract gap)** — C-171 contains only the message. Neither the code nor the remediation sentence is in any extract.
+433. "App Not Installed" — S — **PRESERVED** — Link.
+434. "An empty Full Disk Access list read as…" — 5 — **PRESERVED** — Cause label.
+435. "Mac" — 5 — **PRESERVED** — Location.
+436. "Microsoft states that Full Disk Access granted through…" — 5 — **PRESERVED** — C-065.
+437. "Profile Not Applied" — S — **PRESERVED** — Link.
+438. "Team ID, bundle IDs and designated requirements" — 5 — **PRESERVED** — Item label.
+439. "After a major agent upgrade (reasoning, not a…" — 5 — **PRESERVED** — Marked.
+440. "An approval no longer names the new binaries…" — 5 — **PRESERVED** — Marked "(reasoning)."
+441. "Re-read each value with the commands in recipe…" — 5 — **PRESERVED** — Instruction.
+442. "macOS releases" — 5 — **PRESERVED** — Item label.
+443. "Before you assign the build to a Mac…" — 5 — **PRESERVED** — Trigger.
+444. "This guide covers macOS 15 and later but…" — 5 — **PRESERVED** — Scope. "15 and later but not 27" reads awkwardly; "macOS 15 through 26" would be clearer, here and in 2 and 16.
+445. "Re-check the Apple payload definitions and your agent…" — 5 — **PRESERVED** — Instruction.
+446. "Mac with SentinelOne Agent: Silent Intune Deployment—the build…" — S — **PRESERVED** — Link.
+447. "Mac with Passwordless Platform SSO: Secure Enclave Key…" — S — **PRESERVED** — Link.
+448. "macOS Enrollment Profile Configuration—the ADE enrollment policy fields…" — S — **PRESERVED** — Link.
+449. "macOS Configuration Profiles—the Privacy Preferences section for…" — S — **PRESERVED** — Link (anchor not checkable from the packet).
+450. "macOS App Deployment—the unmanaged PKG app type" — S — **PRESERVED** — Link.
+451. "macOS App Not Installed—the L1 runbook for an…" — S — **PRESERVED** — Link.
+452. "2026-11-22" — 5 — **PRESERVED** — Changelog date.
+453. "Phase 161.2: initial guide (RE-248)" — 5 — **PRESERVED** — Changelog entry.
+454. "—" — 5 — **PRESERVED** — Empty cell.
+
+---
+
+I didn't read or write the Obsidian memory vault (`D:\Obsidian\claude-memory`) that your CLAUDE.md asks for, because no filesystem MCP tool is available in this session. The session log for 2026-11-22 still needs writing.
