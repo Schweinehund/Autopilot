@@ -1,0 +1,176 @@
+# 161.2 Fact-Check Verdicts
+
+**Result: 2 entries fail (Entry 1 and Entry 15). The other 16 pass.** One escalation-runbook item and several advisory notes follow the list.
+
+## Entry 1: `04-app-deployment.md`, PKG step 1
+
+1. **"Navigate to Apps > macOS > Add >…"**
+   - Class 1. **INVERTED**, but the defect predates this diff.
+   - The edit itself is correct. C-107 confirms the page has no signing-based auto-detection sentence, so removing the parenthetical is supported.
+   - The remaining navigation path is not supported. C-105 gives **Apps > All Apps > Create**, then *Select app type* > macOS platform > **macOS app (PKG)**. Only the final selection matches.
+   - Fix: change the path to match C-105.
+
+## Entry 2: `04-app-deployment.md`, recipe link
+
+2. **"Mac with SentinelOne Agent: Silent Intune Deployment… unmanaged PKG app"**
+   - Link-only. **PRESERVED.**
+   - It describes the linked recipe and makes no product-behavior claim that needs a source.
+
+## Entry 3: `04-app-deployment.md`, guide link
+
+3. **"macOS SentinelOne Agent Deployment… unmanaged PKG app settings"**
+   - Link-only. **PRESERVED.**
+   - It describes the guide's content only.
+
+## Entry 4: `04-app-deployment.md`, change-log row
+
+4. **Clause: "removed the unsupported signing-based auto-detection parenthetical"**
+   - Class 5, clause class 1. **PRESERVED.**
+   - C-107 (NOT FOUND: 0 hits for "auto-detect" or "automatically detect"; no "sign" hit about detection) supports calling it unsupported.
+5. **Clause: "Microsoft's unmanaged PKG page has the admin select…"**
+   - Class 5, clause class 1. **PRESERVED.**
+   - C-105 says "In the Select app type pane… select macOS app (PKG)".
+
+## Entry 5: `03-configuration-profiles.md`, pointer
+
+6. **"For the SentinelOne agent's Full Disk Access…"**
+   - Link-only. **PRESERVED.**
+   - It is a pointer to the guide. No SentinelOne identifier or behavior is stated as fact.
+
+## Entry 6: `03-configuration-profiles.md`, change-log row
+
+7. **"Phase 161.2: added a pointer in the…"**
+   - Structural. **PRESERVED.**
+   - It accurately describes Entry 5.
+
+## Entry 7: `06-config-failures.md`, Ignore app version row
+
+8. **Cell: "SentinelOne agent PKG app with Ignore app version…"**
+   - Class 5, scenario label. **PRESERVED.**
+   - It is a trigger condition, not an assertion. See advisory note (c).
+9. **Cell: "Intune"**
+   - Structural. **PRESERVED.**
+10. **Clause: "Microsoft states that No installs the app…"**
+    - Class 5, clause class 1. **PRESERVED.**
+    - C-006 ("Select No to install the app… if the deploying app's version number doesn't match…") supports it.
+    - The modal is not stronger than the source. Omitting the "isn't already installed" branch is a faithful subset.
+11. **Clause: "so an upgraded or downgraded agent can lead…"**
+    - Class 5, clause class 3. **PRESERVED.**
+    - It carries an in-cell marker ("reasoning, not a Microsoft statement or a pilot observation"), uses "can", and has no must/will.
+
+## Entry 8: `06-config-failures.md`, pre-install token row
+
+12. **Cell: "SentinelOne pre-install token step that exits 0…"**
+    - Class 5, scenario label. **PRESERVED.**
+    - It is a trigger condition and names no path or token (rules 4 and 5 are satisfied).
+13. **Cell: "Intune, then the SentinelOne console"**
+    - Structural. **PRESERVED.**
+14. **Clause: "Microsoft states that a nonzero pre-install exit…"**
+    - Class 5, clause class 1. **PRESERVED.**
+    - C-001 says "doesn't install and reports… 'failed'".
+15. **Clause: "that post-install script failure isn't reported"**
+    - Class 5, clause class 1. **PRESERVED.**
+    - C-003 is a verbatim match.
+16. **Clause: "an installed app reports success whatever the…"**
+    - Class 5, clause class 1. **PRESERVED.**
+    - C-002 says "Irrespective of the post-install script run status… 'success'".
+17. **Clause: "As reasoning, not a Microsoft statement…, Intune can…"**
+    - Class 5, clause class 3. **PRESERVED.**
+    - The hedge is explicit and inside the cell, it uses "can", and it has no must/will.
+
+## Entry 9: `06-config-failures.md`, change-log row
+
+18. **"Phase 161.2: added two App Deployment Failures rows…"**
+    - Structural. **PRESERVED.**
+    - It accurately describes Entries 7 and 8.
+
+## Entry 10: `13-macos-app-not-installed.md`, escalation criterion
+
+19. **"A SentinelOne agent app shows Installed in…"**
+    - Escalation condition. **PRESERVED.**
+    - It defines the symptom and makes no causal claim.
+20. **Clause: "Microsoft states that post-install script failure isn't…"**
+    - Class 1. **PRESERVED.**
+    - C-003 is a verbatim match.
+21. **Clause: "a pre-install token step that exits 0…"**
+    - Class 3. **PRESERVED.**
+    - The reasoning marker sits directly on this clause. It follows from C-001, which ties the failed status only to a nonzero exit, and it has no must/will.
+22. **Clause: "so L1 takes no action beyond this…"**
+    - Procedural instruction. **PRESERVED.**
+    - It is a runbook directive, not a factual claim.
+
+## Entry 11: `13-macos-app-not-installed.md`, change-log row
+
+23. **"Phase 161.2: added one escalation criterion…"**
+    - Structural. **PRESERVED.**
+    - It accurately describes Entry 10.
+
+## Entry 12: `00-overview.md`, recipe link
+
+24. **"Mac with SentinelOne Agent… with no approval prompt…"**
+    - Link-only. **PRESERVED**, with an advisory.
+    - It is phrased as the recipe's goal in the imperative ("deploy… with no approval prompt"), not as an observed outcome. See advisory note (a).
+
+## Entry 13: `00-overview.md`, guide link
+
+25. **"macOS SentinelOne Agent Deployment… upgrade and uninstall…"**
+    - Link-only. **PRESERVED.**
+    - It lists guide sections only. No uninstall behavior is stated as fact, so rule 4 is satisfied.
+
+## Entry 14: `06-macos-triage.md`, recipe link
+
+26. **"…unmanaged PKG app, not yet pilot-tested"**
+    - Class 3/4 marker. **PRESERVED.**
+    - The not-pilot-tested statement is present, which satisfies rule 2.
+
+## Entry 15: `index.md`, recipe table row (FAIL)
+
+27. **Clause: "Deploy the SentinelOne agent… on macOS 15 or later"**
+    - Class 5, clause class 1 with no source. **FAIL.**
+    - No packet extract supports a macOS 15 floor, and the clause carries no marker, so it reads as sourced.
+28. **Clause: "the system extension, content filter, Full Disk Access…"**
+    - Class 5, description of recipe content. **PRESERVED.**
+    - It lists what the recipe contains and makes no behavioral claim.
+29. **Clause: "so the user sees no approval prompt"**
+    - Class 5, clause class 4. **FAIL.**
+    - It asserts an unhedged outcome. The packet has no source for it, and Entry 14 says the recipe is "not yet pilot-tested".
+    - It needs "not yet pilot-tested" or UNVERIFIED wording inside the cell.
+    - **Overall cell verdict: FAIL** under the aggregation rule.
+
+## Entry 16: `index.md`, change-log row
+
+30. **"Phase 161.2: registered RE-247…"**
+    - Structural. **PRESERVED.**
+    - It matches Entries 15 and 17.
+
+## Entries 17–18: `RE-index.md`, registry rows
+
+31. **"RE-247 | docs/recipes/14-mac-sentinelone-agent.md…"**
+    - Structural. **PRESERVED.**
+    - See advisory note (d).
+32. **"RE-248 | docs/admin-setup-macos/12-sentinelone-agent-deployment.md…"**
+    - Structural. **PRESERVED.**
+
+## Summary
+
+**Fails:**
+- **Entry 1:** the remaining navigation path contradicts C-105. This is pre-existing, but it is still the AFTER text.
+- **Entry 15:** the cell has an unmarked macOS 15 floor and an unmarked "no approval prompt" outcome.
+
+**Promotions:** none found. Every reasoning clause in Entries 7, 8 and 10 keeps its in-cell marker and uses "can" or an indicative with a marker. None uses must/will.
+
+**Checklist results:**
+- **Rule 1 (no hedge promoted):** pass.
+- **Rule 2 (not-pilot-tested statement):** present only in Entry 14. Entries 2, 12 and 15 point to the same recipe without it. It is required in Entry 15 because of the outcome claim, and advisory for 2 and 12.
+- **Rule 3 (no new pilot claims):** pass. No `**[PILOT]**` claims are introduced.
+- **Rule 4 (no SentinelOne specifics as fact):** pass, with note (c).
+- **Rule 5 (no tokens, paths, hostnames or tenant identifiers):** pass. None appear.
+
+## Advisory notes (non-verdict)
+
+- **(a) Missing not-pilot-tested wording:** Entries 2, 12 and 15 link to the recipe without it. Rule 2 most clearly requires it where an outcome is claimed (Entry 15). Adding it to all three would be safest.
+- **(b) Unverifiable anchors:** Entries 7 and 8 link to `#configuration-caused-failures`, and Entry 10 links to `#token-delivery-and-secrecy`. The packet doesn't include the guide, so I couldn't check that these anchors exist.
+- **(c) Implied SentinelOne behavior:** Entry 7's "after a console upgrade" implies that the SentinelOne console upgrades agents in place. It works as a scenario label, but under a strict reading of rule 4 it is unsourced SentinelOne behavior.
+- **(d) Registry type:** Entry 17 registers a recipe (RE-247) with type **Guide**, the same type as the guide (RE-248). The packet doesn't define the registry's type vocabulary, so check whether **Recipe** is the intended value.
+
+I did not consult the Obsidian memory vault for this review. The rubric forbids judging with outside rationale, so the verdicts rest only on the packet.

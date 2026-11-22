@@ -24,7 +24,7 @@
 23: C-062
 24: C-017
 25: none structural
-26: C-059
+26: C-059, none reasoning
 27: none structural
 28: none structural
 29: C-095
@@ -310,46 +310,44 @@
 309: none structural
 310: C-029, none reasoning
 311: none structural
-312: none structural
-313: none reasoning
-314: C-095, C-096
-315: none structural
-316: C-004, C-005, none reasoning
+312: none reasoning
+313: C-095, C-096
+314: none structural
+315: C-004, C-005, none reasoning
+316: none reasoning
 317: none structural
-318: none structural
-319: none structural
-320: none reasoning
-321: none not-pilot-tested
-322: none link-only
+318: none reasoning
+319: none not-pilot-tested
+320: none link-only
+321: none structural
+322: none structural
 323: none structural
-324: none structural
+324: none not-pilot-tested
 325: none structural
 326: none not-pilot-tested
-327: none structural
-328: none not-pilot-tested
-329: none link-only
-330: none reasoning
-331: none structural
-332: C-029, C-022
-333: C-029, none reasoning
-334: none structural
-335: none reasoning
-336: none link-only
-337: C-006
-338: C-006, none reasoning
-339: none link-only
-340: none structural
-341: C-002, C-003
-342: none link-only
-343: none structural
-344: none reasoning
-345: none link-only
-346: none structural
-347: C-007, none not-pilot-tested
+327: none link-only
+328: none reasoning
+329: none structural
+330: C-029, C-022
+331: C-029, none reasoning
+332: none structural
+333: none reasoning
+334: none link-only
+335: C-006
+336: C-006, none reasoning
+337: none link-only
+338: none structural
+339: C-002, C-003, none reasoning
+340: none link-only
+341: none structural
+342: none reasoning
+343: none link-only
+344: none structural
+345: C-007, none not-pilot-tested
+346: none link-only
+347: none link-only
 348: none link-only
 349: none link-only
 350: none link-only
 351: none link-only
 352: none link-only
-353: none link-only
-354: none link-only

@@ -82,7 +82,7 @@ The build lists each SentinelOne extension under `NonRemovableFromUISystemExtens
 
 Apple states that `NonRemovableSystemExtensions` covers extensions that can't be disabled or uninstalled when System Integrity Protection (SIP) is enabled. As reasoning, that would also stop the agent's own uninstaller, so the build uses `NonRemovableFromUISystemExtensions`, which Apple states can't be disabled or uninstalled from System Settings or Finder. Apple's [what's new in macOS 15](https://support.apple.com/en-us/121011) page (published July 29, 2025) states that MDM can prevent system extensions from being disabled in System Settings.
 
-Apple states that when several profiles carry the payload, the keys combine. As reasoning, the non-removable key can live in a separate profile from the allow list, and a separate profile lets you change or withdraw the non-removable key without touching the allow list. Whether a console uninstall or a local passphrase uninstall finishes without an administrator prompt when only this key is deployed is a pilot reading. The Uninstall section says what happens if the pilot reads a prompt.
+Apple states that when several profiles carry the payload, `AllowUserOverrides` is false if any profile sets it to false and all the other values combine. As reasoning, the non-removable key can live in a separate profile from the allow list, and a separate profile lets you change or withdraw the non-removable key without touching the allow list. Whether a console uninstall or a local passphrase uninstall finishes without an administrator prompt when only this key is deployed is a pilot reading. The Uninstall section says what happens if the pilot reads a prompt.
 
 ### The macOS 15 floor
 
@@ -214,7 +214,7 @@ Profile 6 carries the `com.apple.notificationsettings` payload, which Apple list
 | `AlertType` | Integer, default 1 | `0` None, `1` Temporary Banner or `2` Persistent Banner. | Your choice |
 | `BadgesEnabled`, `SoundsEnabled` | Boolean, default true | If true, enables badges for this app (`BadgesEnabled`) or sounds for this app (`SoundsEnabled`). | Your choice |
 
-`CriticalAlertEnabled` stays out: Apple introduces it on iOS 12.0 only. This guide doesn't state which values the agent needs.
+`CriticalAlertEnabled` stays out: Apple's page lists only iOS 12.0 under its supported systems for it, with no macOS entry. This guide doesn't state which values the agent needs.
 
 Each callout below says "Apple states" where Apple's definition states the consequence. Any other consequence is reasoning, not a Microsoft statement or a pilot observation.
 
@@ -247,7 +247,7 @@ Read the file's name and path for your agent version from SentinelOne's document
 
 ### Why Intune can't show a token failure
 
-A pre-install script that writes the token to a wrong path still exits 0, so the install proceeds and Intune reports it as installed (reasoning, not a Microsoft statement or a pilot observation). Microsoft states that post-install script failure isn't reported. Neither script can therefore prove that the agent registered. The proof is a reading in your SentinelOne console: the Mac shows as online in the right site. The recipe's Verification section makes that reading required, and no source in this guide gives a console click path for it.
+A pre-install script that writes the token to a wrong path still exits 0, so the install proceeds and Intune reports it as installed (reasoning, not a Microsoft statement or a pilot observation). Microsoft states that post-install script failure isn't reported. Neither script can therefore prove that the agent registered. As reasoning, not a SentinelOne statement or a pilot observation, the proof is a reading in your SentinelOne console: the Mac shows as online in the right site. The recipe's Verification section makes that reading required, and no source in this guide gives a console click path for it.
 
 ### Who can read the token
 
@@ -281,9 +281,9 @@ Remove the agent in four rungs, from the least destructive to the most, and stop
 
 ### Rung 1: Unassign the app
 
-Remove the app's **Required** assignment from the group. This stops Intune from installing the agent on more Macs. As reasoning, not a Microsoft statement or a pilot observation, it doesn't remove the agent from a Mac that has it. Microsoft states that the Uninstall assignment type isn't available, that only Required and Available assignments are currently supported, and that a macOS app deployed with the Intune agent isn't automatically removed from the device when the device is retired. Unassign the app before any uninstall: Microsoft states that failed installations are retried at the next agent check-in, with up to three retries, if the app remains assigned. As reasoning, not a Microsoft statement or a pilot observation, a Mac whose agent you uninstall while the assignment stands can get the package again, because **Ignore app version** is **Yes** and the detection rule only looks for the app bundle ID.
+Remove the app's **Required** assignment from the group. As reasoning, not a Microsoft statement or a pilot observation, this stops Intune from installing the agent on more Macs and doesn't remove the agent from a Mac that has it. Microsoft states that the Uninstall assignment type isn't available, that only Required and Available assignments are currently supported, and that a macOS app deployed with the Intune agent isn't automatically removed from the device when the device is retired. Unassign the app before any uninstall: Microsoft states that failed installations are retried at the next agent check-in, with up to three retries, if the app remains assigned. As reasoning, not a Microsoft statement or a pilot observation, a Mac whose agent you uninstall while the assignment stands can get the package again, because **Ignore app version** is **Yes** and the detection rule only looks for the app bundle ID.
 
-**What you lose:** Nothing on a Mac that already has the agent. New and replacement Macs in the group no longer get it.
+**What you lose:** As reasoning, not a Microsoft statement or a pilot observation, nothing on a Mac that already has the agent, and new and replacement Macs in the group no longer get it.
 
 ### Rung 2: Uninstall from the SentinelOne console
 
@@ -315,12 +315,12 @@ Recipe 14's Verification section lists eight readings. This table says what each
 
 | Reading | What it proves | What a bad reading means |
 |---|---|---|
-| The app's installation status reads success | Microsoft states that an installed app reports success whatever the post-install script did, so it proves the package installed. It doesn't prove the agent registered. | A failed status means the pre-install script returned nonzero or the install failed. See the pre-install row in Configuration-Caused Failures. |
-| Each of the six profiles reads **Succeeded** in **Device and user check-in status** | Microsoft states that **Succeeded** means the policy is applied successfully. It doesn't prove that a requirement or identifier matches the binary (reasoning). | A profile that isn't **Succeeded** hasn't applied. Don't use **Device assignment status** as the gate, because Microsoft states it can take 24-48 hours to reflect changes. |
+| The app's installation status reads success | Microsoft states that an installed app reports success whatever the post-install script did, and, as reasoning, a success status points to an installed package. It doesn't prove the agent registered. | A failed status means the pre-install script returned nonzero or the install failed. See the pre-install row in Configuration-Caused Failures. |
+| Each of the six profiles reads **Succeeded** in **Device and user check-in status** | Microsoft states that **Succeeded** means the policy is applied successfully. It doesn't prove that a requirement or identifier matches the binary (reasoning). | As reasoning, a profile that isn't **Succeeded** hasn't applied. Don't use **Device assignment status** as the gate, because Microsoft states it can take 24-48 hours to reflect changes. |
 | `sudo profiles list` lists the six profiles | The six profiles reached the Mac. How Intune names them on the Mac hasn't been pilot-tested. | A missing profile never arrived. Check its assignment and the Mac's check-in. |
 | `systemextensionsctl list` shows `[activated enabled]` for each SentinelOne extension | Microsoft's [Defender for Endpoint system extension page](https://learn.microsoft.com/en-us/defender-endpoint/mac-support-sys-ext) (ms.date 2026-09-18), the first-party analog, states that a healthy active extension reports this state. | `[activated waiting for user]` means macOS installed the extensions but is waiting for local approval, so an approval is missing. |
-| The agent's status command reports the agent loaded and connected | The agent runs and reaches its service. The verbs are `[ASSUMED]`; read them from the tool's help. | As reasoning, a not-loaded or not-connected agent points to a missing approval or a token that didn't register. Don't paste raw status output into a ticket. |
-| The Mac shows as online in the right site in your SentinelOne console | This is the only reading that proves registration, because Microsoft states that an installed app reports success whatever the post-install script did. | A Mac that Intune shows as installed and the console doesn't show points to a token step that failed silently (reasoning; other causes aren't excluded). |
+| The agent's status command reports the agent loaded and connected | As reasoning, the agent runs and reaches its service. The verbs are `[ASSUMED]`; read them from the tool's help. | As reasoning, a not-loaded or not-connected agent points to a missing approval or a token that didn't register. Don't paste raw status output into a ticket. |
+| The Mac shows as online in the right site in your SentinelOne console | As reasoning, this is the only reading that proves registration, because Microsoft states that an installed app reports success whatever the post-install script did. | A Mac that Intune shows as installed and the console doesn't show points to a token step that failed silently (reasoning; other causes aren't excluded). |
 | No token file remains on the Mac | The post-install removal probably ran (reasoning: a missing file doesn't prove the script ran), and Microsoft states that post-install script failure isn't reported. Check by name: `test -e "<TOKEN_FILE_PATH>" && echo present \|\| echo absent`, and never print the contents. | A file that remains means the best-effort removal didn't run or failed. Remove it by hand and treat the token as readable on that Mac (reasoning). |
 | The user saw no approval prompt | The profiles probably landed ahead of the agent (reasoning; the ordering isn't guaranteed). | A prompt for a system extension, content filter, Full Disk Access or login item points to the profile that was missing or late, as reasoning (a wrong identifier could also cause a prompt). Check the ordering on your path. |
 
