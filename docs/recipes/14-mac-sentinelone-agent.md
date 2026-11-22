@@ -80,7 +80,7 @@ Steps 1 to 6 build the same six profiles and the same app for both starting path
 | Option | When to choose | Consequence if wrong | Branch |
 |---|---|---|---|
 | New ADE build | The Macs haven't enrolled yet and will enroll through your ADE enrollment policy. | Microsoft states that enrollment time grouping only applies to new device enrollments and doesn't affect or apply to devices that are already enrolled, so this path never adds an already-enrolled Mac to the group. | Do Steps 3 to 6, then the [Path A](#path-a-new-ade-build) section. |
-| Already-enrolled Mac | The Macs are enrolled and in use. | Without the status gate that Path B describes, the app can reach a Mac before its profiles do, and the user can see approval prompts (reasoning, not a Microsoft statement or a pilot observation). | Do Steps 3 to 6, then the [Path B](#path-b-already-enrolled-mac) section. |
+| Already-enrolled Mac | The Macs are enrolled and in use. | Without the per-Mac gate that Path B describes, the app can reach a Mac before its profiles do, and the user can see approval prompts (reasoning, not a Microsoft statement or a pilot observation). | Do Steps 3 to 6, then the [Path B](#path-b-already-enrolled-mac) section. |
 
 ### Step 3: Create the device group
 
@@ -90,18 +90,20 @@ Create one static Microsoft Entra security group for the six profiles and the ap
 
 2. Add the Intune Provisioning Client as an owner of the group. Microsoft's [enrollment time grouping](https://learn.microsoft.com/en-us/intune/device-enrollment/setup-time-grouping) page (ms.date 2026-06-24) states that you must add it as an owner, and it identifies the service principal as Intune Provisioning Client with AppId `f1346770-5b25-470b-88bd-d5744ab7952c`. Microsoft states that in some tenants the service principal might be named Intune Autopilot ConfidentialClient, and that the AppId identifies it. Microsoft states that you must be a Microsoft Entra Group Administrator, or hold the `microsoft.directory/groups/owners/update` permission, or be an existing owner of the group, to add the owner.
 
-3. On Path A, you don't add Macs to the group. The enrollment policy names it, and Microsoft states that with enrollment time grouping devices are added to the group during enrollment rather than after. On Path B, you add each enrolled Mac to the group by hand.
+3. On Path A, you don't add Macs to the group. The enrollment policy names it, and Microsoft states that with enrollment time grouping devices are added to the group during enrollment rather than after. On Path B, you add each enrolled Mac to the group by hand, first to the profiles-only group in item 4 and then, after its gate, to this group.
 
-Six caveats apply to this group:
+4. Create a second static Microsoft Entra security group, called the profiles-only group, that gets the six profiles and never the app. Path B starts every Mac in it, and [Remove the agent from one Mac](#remove-the-agent-from-one-mac) uses it on both paths. No enrollment policy names it, so the enrollment time grouping caveats below don't apply to it (reasoning, not a Microsoft statement or a pilot observation).
+
+Six caveats apply to the Step 3 group, the one that items 1 to 3 create:
 
 - **New enrollments only.** Microsoft states that enrollment time grouping only applies to new device enrollments and doesn't affect or apply to devices that are already enrolled.
 - **One group on the policy.** Microsoft's [macOS ADE enrollment](https://learn.microsoft.com/en-us/intune/device-enrollment/apple/setup-automated-macos) page (ms.date 2026-10-28) states that the group you select on the **Device group** tab maps directly to that enrollment policy.
 - **A custom role permission.** The same page states that setting the **Device group** tab needs the enrollment time device membership assignment permission, under Enrollment programs, in a custom role-based access control (RBAC) role.
 - **The failures report doesn't name macOS ADE.** The enrollment time grouping page lists Apple mobile automated device enrollment among the Apple entries of its **Enrollment time grouping failures** report, and it doesn't name macOS ADE there. This recipe draws no conclusion from that gap, and a failure for a Mac may not show in that report.
-- **Removing a Mac from the group can remove its profiles.** As reasoning, not a Microsoft statement or a pilot observation, taking a Mac out of the group withdraws the six profiles while the agent still runs, which Rung 4 warns can deactivate its extensions. Uninstall the agent first.
+- **Removing a Mac from the group can remove its profiles.** As reasoning, not a Microsoft statement or a pilot observation, taking a Mac out of the group withdraws the six profiles while the agent still runs, which Rung 4 warns can deactivate its extensions. Uninstall the agent first with [Remove the agent from one Mac](#remove-the-agent-from-one-mac), which keeps the Mac in the profiles-only group until the agent is gone.
 - **A scope group.** Microsoft states that the designated group must be configured as a scope group for the administrator to use it in enrollment time grouping configuration.
 
-If you don't use enrollment time grouping, Microsoft's ADE page states that you can use the policy's name field to create a dynamic group in Microsoft Entra ID and assign devices to the enrollment policy automatically. Microsoft states that without enrollment time grouping it can take up to 8 hours after enrollment for devices to receive all apps and policies, so a dynamic group on the enrollment profile name delays the profiles and the app by up to that long. As reasoning, not a Microsoft statement or a pilot observation, a dynamic group can't take Path B's manual adds, so with this fallback Path B needs its own static group.
+If you don't use enrollment time grouping, Microsoft's ADE page states that you can use the policy's name field to create a dynamic group in Microsoft Entra ID and assign devices to the enrollment policy automatically. Microsoft states that without enrollment time grouping it can take up to 8 hours after enrollment for devices to receive all apps and policies, so a dynamic group on the enrollment profile name delays the profiles and the app by up to that long. As reasoning, not a Microsoft statement or a pilot observation, a dynamic group can't take Path B's manual adds, so with this fallback the Step 3 group is dynamic and Path B needs a static group in its place.
 
 ### Step 4: Check for another content filter
 
@@ -114,7 +116,7 @@ If you don't use enrollment time grouping, Microsoft's ADE page states that you 
 
 ### Step 5: Build the six configuration profiles
 
-All six profiles are device-channel profiles, and you assign each one to the Step 3 group later. Name each one with the prefix `SentinelOne - ` so the six sort together. For each profile, go to the **Policies** tab of the **Devices** | **Configuration** page, select **Create** > **New policy**, and for **Platform**, select **macOS**.
+All six profiles are device-channel profiles, and you assign each one to the Step 3 group and the profiles-only group later. Name each one with the prefix `SentinelOne - ` so the six sort together. For each profile, go to the **Policies** tab of the **Devices** | **Configuration** page, select **Create** > **New policy**, and for **Platform**, select **macOS**.
 
 Only profile 1 has a Settings catalog path that a first-party page gives. For profiles 2 to 6 this recipe gives the Apple payload type and the keys by their Apple names, and each profile has one pilot step: search the Settings catalog settings picker for the key or payload name. If the picker finds it, build the profile in the Settings catalog. If it doesn't, upload a custom configuration profile built from a `.mobileconfig` that carries the keys in the table inside any container keys the payload uses (`Services` > `SystemPolicyAllFiles`, `Rules` or `NotificationSettings`; the companion guide's payload tables list them), as the [Kerberos SSO extension guide](../admin-setup-macos/10-kerberos-sso-extension.md) does for its custom profile. This recipe hasn't pilot-tested the picker search, so it states no Settings catalog path for those five.
 
@@ -248,7 +250,7 @@ This section is for Macs that enroll through your ADE enrollment policy. Complet
 
 1. In the ADE enrollment policy (the [macOS Enrollment Profile Configuration](../admin-setup-macos/02-enrollment-profile.md) guide describes its fields), set **Await final configuration** to **Yes**. On the **Device group** tab, select the Step 3 group.
 
-2. Assign the six profiles and the app to the Step 3 group. Assign the app as **Required**.
+2. Assign the six profiles to the Step 3 group and to the profiles-only group, and assign the app to the Step 3 group as **Required**.
 
 3. Enroll the Mac.
 
@@ -264,15 +266,15 @@ This section is for Macs that are already enrolled. Complete Steps 3 to 6 first.
 
 1. Check that the Intune management agent is on the Mac, and that the Mac has user-approved MDM. Microsoft states that the agent is automatically and silently installed on Macs that you assign at least one shell script to. Microsoft gives the agent's location as `/Library/Intune/Microsoft Intune Agent.app`. The [macOS terminal commands](../reference/macos-commands.md#profiles) reference describes `profiles status -type enrollment` and its output.
 
-2. Add each target Mac to the Step 3 group by hand.
+2. Assign the six profiles to the Step 3 group and to the profiles-only group, and assign the app to the Step 3 group as **Required**, unless that's already done. As reasoning, not a Microsoft statement or a pilot observation, no Path B Mac is in the Step 3 group yet, so the app reaches no Mac.
 
-3. Assign the six profiles to the group.
+3. Add each target Mac to the profiles-only group by hand, and leave it out of the Step 3 group.
 
-4. Open each profile's **Device and user check-in status** report. Microsoft states that this report shows the number of all users or devices that checked in with the policy, and that **Succeeded** means the policy is applied successfully. Wait until every target Mac shows **Succeeded** in every one of the six profiles.
+4. Gate each Mac on its own. For each of the six profiles, open the profile and, in **Device and user check-in status**, select **View report**. Microsoft states that **View report** shows the devices that received the policy, with each one's check-in status and the last time the user or device checked in with the policy, and that **Succeeded** means the policy is applied successfully. The Mac passes when its row reads **Succeeded** in all six reports. Microsoft states that reports which depend on a device's last check-in can show outdated statuses for devices that haven't checked in recently, so, as reasoning, not a Microsoft statement or a pilot observation, the row's last check-in time should be later than the moment you added the Mac.
 
-5. Only then assign the app to the group as **Required**. This is the status gate, and there's no per-Mac check and no pre-install gate in this recipe.
+5. Add each Mac that passes to the Step 3 group, and leave it in the profiles-only group. As reasoning, not a Microsoft statement or a pilot observation, the app then reaches only a Mac whose profiles already read **Succeeded**, and the Mac keeps its profiles if it later leaves the Step 3 group.
 
-As reasoning, not a Microsoft statement or a pilot observation, the status gate protects only the Macs that are in the group before you assign the app. Once the app is assigned to the group (on Path A, or after a first Path B wave), a Mac added later gets the profiles and the app together, so the user can see approval prompts. Put later Path B Macs in a separate static group that gets only the six profiles. Move each Mac into the Step 3 group only after its profiles read **Succeeded**.
+As reasoning, not a Microsoft statement or a pilot observation, a Mac added straight to the Step 3 group gets the profiles and the app together, so the user can see approval prompts. That's why Path B always starts a Mac in the profiles-only group.
 
 Don't use the **Device assignment status** report as the gate. Microsoft states that it can take 24-48 hours to reflect recent assignment or group membership changes.
 
@@ -283,7 +285,7 @@ To install before the next agent check-in, open Company Portal on the Mac, selec
 Check these in the Intune admin center and on one pilot Mac before you widen the group. An installed app doesn't prove a registered agent: Microsoft states that an installed app reports its installation status as "success" whatever the post-install script did, and that post-install script failure isn't reported. As reasoning, not a Microsoft statement or a pilot observation, a pre-install token step that exits 0 with a wrong path isn't a failure to Intune either, so the SentinelOne console reading is required.
 
 - [ ] In the Microsoft Intune admin center, the app's installation status for the Mac reads success, which Microsoft states is how an installed app reports. This alone doesn't show that the agent registered.
-- [ ] Each of the six profiles shows **Succeeded** for the Mac in its **Device and user check-in status** report. Microsoft states that **Succeeded** means the policy is applied successfully.
+- [ ] The Mac's row reads **Succeeded** in each of the six profiles' **View report** reports, under **Device and user check-in status**. Microsoft states that **Succeeded** means the policy is applied successfully.
 - [ ] On the Mac, run `sudo profiles list`. The [macOS terminal commands](../reference/macos-commands.md#profiles) reference describes the command. The output lists the six profiles. This recipe hasn't pilot-tested how Intune names them on the Mac.
 - [ ] On the Mac, run `systemextensionsctl list`. Each SentinelOne extension should read `[activated enabled]`. Microsoft's [Defender for Endpoint system extension page](https://learn.microsoft.com/en-us/defender-endpoint/mac-support-sys-ext) (ms.date 2026-09-18), the first-party analog, states that a healthy active extension reports `[activated enabled]` and that `[activated waiting for user]` indicates that macOS installed the extensions but is waiting for local approval. A `[activated waiting for user]` row means an approval is missing.
 - [ ] Run the agent's status command and check that it reports the agent loaded and connected. `[ASSUMED]` The agent has a command-line tool with a status verb at `<AGENT_CLI_PATH>`. Read the verbs from the tool's own help on the Mac, because this recipe's sources don't confirm them, and don't paste raw status output into a ticket.
@@ -295,7 +297,7 @@ This recipe hasn't pilot-tested any of these readings, so it states no output be
 
 ## Rollback/Recovery
 
-Undo this recipe in four rungs, from the least destructive to the most. Stop at the first rung that fixes the problem. Remove the profiles last. Apple states that if a system extension is active, removing a payload that allowed it deactivates the extension, so removing the profiles first can stop a running agent (reasoning for the agent, not an Apple statement or a pilot observation).
+Undo this recipe in four rungs, from the least destructive to the most. Stop at the first rung that fixes the problem. Remove the profiles last. The four rungs act on every Mac in the Step 3 group, and [Remove the agent from one Mac](#remove-the-agent-from-one-mac) removes the agent from one Mac. Apple states that if a system extension is active, removing a payload that allowed it deactivates the extension, so removing the profiles first can stop a running agent (reasoning for the agent, not an Apple statement or a pilot observation).
 
 **Rung 1: Unassign the app.** Remove the app's **Required** assignment from the Step 3 group. As reasoning, not a Microsoft statement or a pilot observation, this stops Intune from installing the agent on more Macs and doesn't remove the agent from a Mac that has it. Microsoft states that the Uninstall assignment type isn't available for this app type and that only Required and Available assignments are supported, and that a macOS app deployed with the Intune agent isn't automatically removed from the device when the device is retired. Unassign the app before any uninstall. Microsoft states that failed installations are retried at the next agent check-in if the app remains assigned, and, as reasoning and not a Microsoft statement or a pilot observation, a Mac whose agent you uninstall while the assignment stands can get the package again, because **Ignore app version** is **Yes** and the detection rule only looks for the app bundle ID.
 
@@ -309,9 +311,17 @@ Undo this recipe in four rungs, from the least destructive to the most. Stop at 
 
 - **What you lose:** The agent and its protection on that Mac, and the console record may show the Mac offline until you remove it there (reasoning, not a SentinelOne statement or a pilot observation).
 
-**Rung 4: Remove the six profiles, after the agent is gone.** Unassign the six `SentinelOne - ` profiles from the Step 3 group. Apple states that if a system extension is active, removing a payload that specified the extension as Allowed deactivates the extension, and that you unload an extension by removing the configuration, which also marks it for removal on the next restart of the Mac. As reasoning, not an Apple statement or a pilot observation, removing the profiles first can therefore stop a running agent from the inside, which is why this rung comes last.
+**Rung 4: Remove the six profiles, after the agent is gone.** Unassign the six `SentinelOne - ` profiles from the Step 3 group and from the profiles-only group. Apple states that if a system extension is active, removing a payload that specified the extension as Allowed deactivates the extension, and that you unload an extension by removing the configuration, which also marks it for removal on the next restart of the Mac. As reasoning, not an Apple statement or a pilot observation, removing the profiles first can therefore stop a running agent from the inside, which is why this rung comes last.
 
 - **What you lose:** Every approval this recipe builds: the system extension allowance, Full Disk Access, the content filter, the managed login items and the notification settings. A Mac that still has the agent loses its extensions and prompts the user again (reasoning, not a Microsoft statement or a pilot observation).
+
+### Remove the agent from one Mac
+
+1. Add the Mac to the profiles-only group if it isn't there (Path B Macs already are), then remove it from the Step 3 group. Add before you remove, so the Mac never leaves the profiles' assignment. As reasoning, not a Microsoft statement or a pilot observation, the app's **Required** assignment then no longer targets the Mac, so Intune doesn't reinstall the agent after you remove it, even though **Ignore app version** is **Yes**.
+
+2. Uninstall the agent with Rung 2 or Rung 3.
+
+3. Once the agent is gone, remove the Mac from the profiles-only group. As reasoning, not a Microsoft statement or a pilot observation, this withdraws the six profiles from that Mac only, which is Rung 4 for one Mac.
 
 ## Configuration-Caused Failures
 
@@ -321,8 +331,7 @@ The companion guide's [Configuration-Caused Failures](../admin-setup-macos/12-se
 |------------------|---------|---------|
 | **Ignore app version** set to **No** after a console upgrade of the agent | Microsoft states that **No** installs the app when the deploying app's version doesn't match the installed version, so an upgraded or downgraded agent can lead to repeated reinstall or downgrade attempts (reasoning, not a pilot observation). | [App Not Installed](../l1-runbooks/13-macos-app-not-installed.md) |
 | A token step that fails silently | Microsoft states that post-install script failure isn't reported and that an installed app reports success whatever the post-install script did. As reasoning, not a Microsoft statement or a pilot observation, Intune can then show the app installed while the Mac is absent from the SentinelOne console. | [App Not Installed](../l1-runbooks/13-macos-app-not-installed.md) (as reasoning, the SentinelOne console reading is what shows registration) |
-| The app assigned on Path B before every profile read **Succeeded** | The user may see approval prompts on first run of the agent (reasoning, not a Microsoft statement or a pilot observation). | [Profile Not Applied](../l1-runbooks/12-macos-profile-not-applied.md) |
-| A Mac added to the Step 3 group after the app is assigned | The Mac gets the profiles and the app together, so the user may see approval prompts (reasoning, not a Microsoft statement or a pilot observation). Use the separate profiles-only group that Path B describes. | [Profile Not Applied](../l1-runbooks/12-macos-profile-not-applied.md) |
+| A Mac added to the Step 3 group before its row reads **Succeeded** in all six **View report** reports | The Mac gets the profiles and the app together, so the user may see approval prompts (reasoning, not a Microsoft statement or a pilot observation). Do this: start every already-enrolled Mac in the profiles-only group, as Path B describes. | [Profile Not Applied](../l1-runbooks/12-macos-profile-not-applied.md) |
 | A SentinelOne extension in both `RemovableSystemExtensions` and `NonRemovableFromUISystemExtensions` | Apple states that the two sets can't overlap. This recipe doesn't state how macOS reports an overlap. | [Profile Not Applied](../l1-runbooks/12-macos-profile-not-applied.md) |
 
 ## See Also
