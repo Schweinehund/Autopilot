@@ -1116,7 +1116,7 @@
         },
         "161.2": {
           "issueKey": "RTS-1022",
-          "status": "todo",
+          "status": "in_progress",
           "name": "macOS SentinelOne agent deployment recipe and admin documentation through Intune"
         }
       },
