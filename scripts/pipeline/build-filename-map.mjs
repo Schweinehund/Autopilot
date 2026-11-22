@@ -271,7 +271,7 @@ if (isMainModule && SELF_TEST) {
     );
   }
 
-  // (c) Parsing the REAL docs/_registry/RE-index.md yields exactly 240 rows
+  // (c) Parsing the REAL docs/_registry/RE-index.md yields exactly 241 rows
   //     (bumped 221 -> 223 at v1.18 close: RE-222/RE-223 recipes added in Phase 132;
   //      bumped 223 -> 225 in Phase 137: RE-224/RE-225 recipes added;
   //      bumped 225 -> 236 in Phase 152: RE-226..RE-236 registered (the firmware OEM matrix,
@@ -280,13 +280,14 @@ if (isMainModule && SELF_TEST) {
   //      bumped 237 -> 238 in Phase 161.1: RE-244 Secure Enclave key recipe registered (Draft);
   //      bumped 238 -> 239 in Phase 161.1: RE-245 password-sync recipe registered (Draft);
   //      bumped 239 -> 240 in Phase 161.1: RE-246 macOS zero-trust recipe registered (Draft);
+  //      bumped 240 -> 241 in Phase 161.2: RE-247 SentinelOne recipe registered (Draft);
   //      deliberate drift-canary, bump on each registry-row addition)
   {
     const content = readFile(REGISTRY_REL_PATH);
     const rows = content ? parseRegistry(content) : [];
     stAssert(
-      '(c) parseRegistry(docs/_registry/RE-index.md) yields exactly 240 rows',
-      rows.length === 240,
+      '(c) parseRegistry(docs/_registry/RE-index.md) yields exactly 241 rows',
+      rows.length === 241,
       'rows.length=' + rows.length
     );
   }

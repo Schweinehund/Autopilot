@@ -254,6 +254,7 @@
 | RE-244 | docs/recipes/11-mac-platform-sso-secure-enclave-key.md | Mac with Passwordless Platform SSO: Secure Enclave Key Provisioning | Guide | Approved |
 | RE-245 | docs/recipes/12-mac-platform-sso-password-sync.md | Mac with Password-Sync Platform SSO: Fallback Provisioning | Guide | Draft |
 | RE-246 | docs/recipes/13-macos-zero-trust-compliant-device-access.md | macOS Zero-Trust Access: Compliant Device and Phishing-Resistant Sign-In | Guide | Draft |
+| RE-247 | docs/recipes/14-mac-sentinelone-agent.md | Mac with SentinelOne Agent: Silent Intune Deployment | Guide | Draft |
 
 ## Review Notes
 
