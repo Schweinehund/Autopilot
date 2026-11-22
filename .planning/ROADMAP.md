@@ -60,6 +60,7 @@ Full per-phase goals, dependencies, requirements and success criteria are in `##
 - [x] **Phase 160: Licensing / Hardware Decision Record** — Rule on MAK-Enterprise vs. OEM-licensed IoT-Enterprise hardware and land the decision in RE-237 and the licensing matrix (completed 2026-09-15)
 - [ ] **Phase 161: Vendor De-Bloat into the Kiosk Baseline** — Vendor `RemoveBloat.ps1` at a pinned, GPL-3.0-compliant commit, review it for kiosk-account safety, and wire it into the Baseline package
 - [x] **Phase 161.1: macOS Platform SSO Recipes and Zero-Trust Configuration** (INSERTED) — Two macOS device recipes (Secure Enclave key, password sync) and a zero-trust configuration (completed 2026-11-21)
+- [ ] **Phase 161.2: macOS SentinelOne agent deployment recipe and admin documentation through Intune** (INSERTED) — SentinelOne agent for Intune-managed Macs: recipe plus admin documentation
 - [ ] **Phase 162: Riders — Glossary & DEFER-121-07-A Cleanup** — Add kiosk-class glossary terms and close the recurring `DEFER-121-07-A` open-item resurfacing
 - [ ] **Phase 163: STORIS ClickOnce Investigation** — Investigate the per-user ClickOnce install on the pilot device and record the outcome (positive or documented negative) in RE-237
 - [ ] **Phase 164: L2 Kiosk Block-Dialog Triage Runbook** — Ship and wire the numbered L2 runbook that triages the kiosk block-dialog symptom
@@ -179,6 +180,16 @@ Plans:
 
 **Wave 13** *(blocked on Wave 12 completion)*
 - [x] 161.1-13-PLAN.md -- MAC-01..03: the owner-run adversarial review, the post-wave gate comparison, the Phase 167 needle list, the 161-04 hand-off and the STATE carry-forwards
+
+### Phase 161.2: macOS SentinelOne agent deployment recipe and admin documentation through Intune (INSERTED)
+
+**Goal:** [Urgent work - to be planned]
+**Requirements**: TBD
+**Depends on:** Phase 161
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (run /gsd-plan-phase 161.2 to break down)
 
 ### Phase 162: Riders — Glossary & DEFER-121-07-A Cleanup
 

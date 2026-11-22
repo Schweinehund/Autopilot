@@ -6,16 +6,16 @@ current_phase: 161
 current_phase_name: Vendor De-Bloat into the Kiosk Baseline
 status: executing
 stopped_at: Phase 161.1 complete; Phase 161 plan 161-04 paused at the Task 2 pilot checkpoint
-last_updated: "2026-11-21T14:23:56.562Z"
+last_updated: "2026-11-22T05:43:01.433Z"
 last_activity: 2026-11-21
 last_activity_desc: Phase 161.1 complete, transitioned to Phase 161
-state_head: 0458aee4658138ccec488b58f97500717a23afcb
+state_head: 5c0aa86464bc1f658e51878c1a517ff0e2769d2a
 progress:
-  total_phases: 9
+  total_phases: 10
   completed_phases: 2
   total_plans: 20
   completed_plans: 19
-  percent: 22
+  percent: 20
 ---
 
 # Project State
@@ -192,6 +192,7 @@ No open blockers. v1.22 shipped clean: 39/39 Validated, 6/6 phases verified, mil
 ### Roadmap Evolution
 
 - Phase 161.1 inserted after Phase 161: macOS Platform SSO recipes (Secure Enclave key, password sync) and zero-trust configuration (URGENT)
+- Phase 161.2 inserted after Phase 161: macOS SentinelOne agent deployment recipe and admin documentation through Intune (owner priority after 161.1, todo 2026-11-19) (URGENT)
 
 ## Deferred Items
 
