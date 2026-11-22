@@ -5,10 +5,10 @@ milestone_name: phase summary (Phases 160-167) — IN PROGRESS
 current_phase: "161.2"
 current_phase_name: macOS SentinelOne agent deployment recipe and admin documentation through Intune
 status: verifying
-stopped_at: Completed 161.2-10-PLAN.md
+stopped_at: Phase 161.2 verified human_needed (owner real-Mac pilot = UAT test 1); secured 49/49; 161-04 still paused at its Task 2 pilot checkpoint
 last_updated: "2026-11-22T10:35:56.878Z"
 last_activity: 2026-11-22
-last_activity_desc: Phase 161.2 execution started
+last_activity_desc: Phase 161.2 verified human_needed, secured; awaiting owner pilot UAT
 state_head: 5c9647a8e5cabff7b8c59bd16402f0d4d660bb0a
 progress:
   total_phases: 10
@@ -31,7 +31,7 @@ See: .planning/PROJECT.md (updated 2026-11-21 after Phase 161.1)
 
 Phase: 161.2 (macOS SentinelOne agent deployment recipe and admin documentation through Intune) — EXECUTING
 Plan: 10 of 10
-Status: Phase complete — ready for verification
+Status: Verified human_needed (5/7; real-Mac pilot owed as UAT test 1, /gsd-verify-work 161.2); SECURITY verified 49/49; 161-04 still paused
 Last activity: 2026-11-22 - Completed quick task 261122-5pt: 161.2 pre-verification fixes from review dispositions
 
 ## Performance Metrics
@@ -203,11 +203,11 @@ No open blockers. v1.22 shipped clean: 39/39 Validated, 6/6 phases verified, mil
 - **Phase 167:** the needle list in EVIDENCE `## Needle list handed to Phase 167 (HARN-04)` carries the leaf path, its eleven check IDs, the `'161.1'` `CHAIN_EXTRA` addition and why, the apex count 126 as an assumption Phase 167 owns, the registry rows, both canaries (240 and 238), the six wiring surfaces and the 31 of 31 coverage figure.
 - **Jira (D-39):** satisfied by the existing Story RTS-1011 under Epic RTS-1008. Its transitions belong to the Jira Stop hook: In Progress while STATE points at 161.1, Done only after verification. This plan made no Jira call, and the folded todo is left for the harness to close through its `resolves_phase` line.
 
-**Phase 161.2 carry-forwards (2026-11-22; plans 1-10 executed, phase verification pending):**
+**Phase 161.2 carry-forwards (2026-11-22; plans 1-10 executed, quick 261122-5pt applied, verified human_needed, secured 49/49):**
 
 - **The owner pilot is deferred and owed as a verify-work human test.** It was declined at 161.2-06 under the owner's /goal delegation (items 1-11 unread, item 12 has no ruling, A1..A16 unsettled). Both documents (RE-247 recipe 14 and RE-248 guide 12) stay Draft and nothing was promoted, so the publish-bundle canary stays 238 and the Approved count 238. EDR-01 and EDR-02 flip at the 161.2-10 boundary even though both documents stay Draft: the flip is harness-owned and runs from this plan's frontmatter.
-- **Adversarial review ran; nothing is owed from it.** 22 Referee-confirmed fixes were accepted and applied (`161.2-ADVERSARIAL.md`). One fresh `claude -p` round judged them (Process 9, 9 of 12 phase processes). Rewrites after that round are labelled `not independently re-checked`: recipe 14 nine sentences, guide 12 seven, plus the earlier OF-1 sentences (recipe 14 three, guide 12 four). Each document's fact-check note says so.
-- **Open fact-check findings in `161.2-FACTCHECK.md`:** OF-1 (the unjudged rewrites above), OF-4 (judge variance), OF-5 (the judge loaded the owner's user-level instruction file), OF-6 (the "What breaks if misconfigured" callouts carry the hedge in the section legend and not inside each sentence; an owner call) and OF-7 (advisory). OF-2 (the `docs/index.md` recipe row) is closed by the owner-approved hedge in 161.2-10.
+- **Adversarial review ran; nothing is owed from it.** 22 Referee-confirmed fixes were accepted and applied (`161.2-ADVERSARIAL.md`). One fresh `claude -p` round judged them (Process 9, 9 of 12 phase processes). All later rewrites (the post-Process-9 sentences, OF-1, and quick task 261122-5pt) were judged in Processes 10 and 11 (11 of 12 used; SC4 closed); each document's single Fact-check note says so and names one backlogged script edge case (999.5).
+- **Open fact-check findings in `161.2-FACTCHECK.md`:** OF-1 closed by Processes 10-11; OF-4 (judge variance), OF-5 (the judge loaded the owner's user-level instruction file), OF-6 (the "What breaks if misconfigured" callouts carry the hedge in the section legend and not inside each sentence; an owner call) and OF-7 (advisory). OF-2 (the `docs/index.md` recipe row) is closed by the owner-approved hedge in 161.2-10.
 - **Out-of-scope findings, already in the ROADMAP backlog:** 999.1 (runbook 13 Sync advice, OSF-1), 999.2 (PPPC Settings Catalog path, OSF-2), 999.3 (the `04-app-deployment.md` navigation path, also OF-3) and 999.4 (the `02-enrollment-profile.md` ADE path, OSF-3). Read the backlog entries; they are not re-described here.
 - **Phase 161 plan 161-04 is still paused.** Its asserted C17 files-checked figure of 237 was stale before 161.1; the live figure is 248 after this phase (246 plus the two documents). The `SUCCESS-CRITERION AMENDMENT` count stayed 3 and 3. Detail is in EVIDENCE `## Hand-off to Phase 161 plan 161-04`.
 - **Phase 167:** the needle list in EVIDENCE `## Needle list handed to Phase 167 (HARN-04)` carries the leaf path, its twelve check IDs, the `'161.2'` `CHAIN_EXTRA` addition and why, the apex count 127 as an assumption Phase 167 owns, the registry rows (242, both documents Draft), both canaries (242 and 238), the seven wiring surfaces and three barred hubs, and the 34 of 34 coverage figure. `check-phase-159.mjs` is byte-identical to the baseline SHA.
