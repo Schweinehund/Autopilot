@@ -74,6 +74,8 @@ This is the consolidated reverse-lookup table for all macOS administrator setup 
 | Uninstall on unmanaged PKG | Intune | Uninstall option not available (Known Issue) | [App Deployment](04-app-deployment.md) | [App Not Installed](../l1-runbooks/13-macos-app-not-installed.md) |
 | VPP license revoked without Uninstall intent | ABM | App remains installed for 30-day grace period | [App Deployment](04-app-deployment.md) | [App Not Installed](../l1-runbooks/13-macos-app-not-installed.md) |
 | Expired VPP token | Intune | VPP apps stop syncing; existing installs unaffected | [App Deployment](04-app-deployment.md) | [App Not Installed](../l1-runbooks/13-macos-app-not-installed.md) |
+| SentinelOne agent PKG app with **Ignore app version** = **No** after a console upgrade | Intune | Repeated reinstall or downgrade attempts. Microsoft states that **No** installs the app when the deploying app's version doesn't match the installed version, so an upgraded or downgraded agent can lead to them (reasoning, not a Microsoft statement or a pilot observation) | [SentinelOne Agent Deployment](12-sentinelone-agent-deployment.md#configuration-caused-failures) | [App Not Installed](../l1-runbooks/13-macos-app-not-installed.md) |
+| SentinelOne pre-install token step that exits 0 with a wrong path | Intune, then the SentinelOne console | Intune shows the app installed, and the Mac is absent from the SentinelOne console. Microsoft states that a nonzero pre-install exit blocks the install and is reported as failed, that post-install script failure isn't reported, and that an installed app reports success whatever the post-install script did | [SentinelOne Agent Deployment](12-sentinelone-agent-deployment.md#configuration-caused-failures) | [App Not Installed](../l1-runbooks/13-macos-app-not-installed.md) |
 
 ## Compliance Policy Failures
 
@@ -102,4 +104,5 @@ This is the consolidated reverse-lookup table for all macOS administrator setup 
 
 | Date | Change | Author |
 |------|--------|--------|
+| 2026-11-22 | Phase 161.2: added two App Deployment Failures rows for the SentinelOne agent PKG app | — |
 | 2026-07-05 | v1.15 EEE reformat — content not re-reviewed | — |

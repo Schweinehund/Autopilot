@@ -189,6 +189,8 @@ Up to 3,000 VPP tokens supported per Intune tenant. One VPP token cannot be shar
 - [macOS ADE Lifecycle Overview](../macos-lifecycle/00-ade-lifecycle.md)
 - [Win32 App Packaging (Windows)](../reference/win32-app-packaging.md) -- Windows equivalent
 - [Capability Matrix](../reference/macos-capability-matrix.md) -- cross-platform app deployment comparison
+- [Mac with SentinelOne Agent: Silent Intune Deployment](../recipes/14-mac-sentinelone-agent.md) -- recipe: the SentinelOne agent as an unmanaged PKG app
+- [macOS SentinelOne Agent Deployment](12-sentinelone-agent-deployment.md) -- guide: the SentinelOne agent build, including its unmanaged PKG app settings
 
 ---
 

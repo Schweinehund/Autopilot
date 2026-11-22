@@ -286,6 +286,7 @@ Step-by-step, admin-decision-point-driven provisioning recipes -- each yields a 
 | [Mac with Passwordless Platform SSO: Secure Enclave Key Provisioning](recipes/11-mac-platform-sso-secure-enclave-key.md) | Provision an ADE Mac whose primary user is registered for Microsoft Entra Platform SSO with the passwordless Secure Enclave key -- registration during Setup Assistant on macOS 26 or later, with a branch for registration after enrollment on macOS 15.3 or later |
 | [Mac with Password-Sync Platform SSO: Fallback Provisioning](recipes/12-mac-platform-sso-password-sync.md) | Provision an ADE Mac whose primary user is registered for Microsoft Entra Platform SSO with password sync -- the fallback build when the Secure Enclave key cannot be used |
 | [macOS Zero-Trust Access: Compliant Device and Phishing-Resistant Sign-In](recipes/13-macos-zero-trust-compliant-device-access.md) | Configure the Microsoft Entra tenant so macOS access requires an Intune-compliant Mac and Secure Enclave users meet the phishing-resistant authentication strength -- compliance policy, Conditional Access policies, and a staged rollout |
+| [Mac with SentinelOne Agent: Silent Intune Deployment](recipes/14-mac-sentinelone-agent.md) | Deploy the SentinelOne agent to Intune-managed Macs on macOS 15 or later as an unmanaged macOS PKG app -- the system extension, content filter, Full Disk Access, notification and login-item profiles assigned ahead of the agent, so the user sees no approval prompt |
 
 ---
 
@@ -392,6 +393,7 @@ This table cross-links glossaries, capability matrices, lifecycle overviews, and
 
 | Date | Change | Author |
 |------|--------|--------|
+| 2026-11-22 | Phase 161.2: registered RE-247 (the macOS SentinelOne agent recipe) in the Device Configuration Recipes table | -- |
 | 2026-11-19 | Phase 161.1: registered RE-244, RE-245 and RE-246 (macOS Platform SSO recipes and the zero-trust recipe) in the Device Configuration Recipes table | -- |
 | 2026-09-03 | Phase 155: registered RE-237 walk-up AVD kiosk recipe (registry row, nav, both canaries) | -- |
 | 2026-08-27 | Phase 152 plan 152-03: appended the firmware and BIOS governance clause to the operational-domain banner paragraph; amended the recipes quick-nav bullet lead-in and appended its enterprise update plan fragment; added the Recipe #5 row to the recipes table; added the ### Firmware and BIOS Governance Operations sub-H3 (3 rows); added the Linux row to the Patch & Update Management sub-table (INT-04) | -- |

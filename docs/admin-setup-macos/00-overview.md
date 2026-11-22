@@ -63,6 +63,8 @@ This guide walks Intune administrators through configuring a complete macOS Auto
 - [Mac with Passwordless Platform SSO: Secure Enclave Key Provisioning](../recipes/11-mac-platform-sso-secure-enclave-key.md) -- recipe: build an ADE Mac registered for the passwordless Secure Enclave key
 - [Mac with Password-Sync Platform SSO: Fallback Provisioning](../recipes/12-mac-platform-sso-password-sync.md) -- recipe: build an ADE Mac registered for Platform SSO with password sync
 - [macOS Zero-Trust Access: Compliant Device and Phishing-Resistant Sign-In](../recipes/13-macos-zero-trust-compliant-device-access.md) -- recipe: require a compliant Mac and phishing-resistant sign-in for macOS access
+- [Mac with SentinelOne Agent: Silent Intune Deployment](../recipes/14-mac-sentinelone-agent.md) -- recipe: deploy the SentinelOne agent to an Intune-managed Mac with no approval prompt for the user
+- [macOS SentinelOne Agent Deployment](12-sentinelone-agent-deployment.md) -- guide: the rationale, payload reference, token secrecy, upgrade and uninstall for the SentinelOne agent build
 
 ---
 *Next step: [ABM Configuration](01-abm-configuration.md)*

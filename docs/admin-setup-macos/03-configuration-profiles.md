@@ -286,6 +286,8 @@ Common use cases:
 - **Screen Recording** for remote support tools
 - **Accessibility** for automation and assistive tools
 
+For the SentinelOne agent's Full Disk Access and system extension payloads, see [macOS SentinelOne Agent Deployment](12-sentinelone-agent-deployment.md).
+
 > **What breaks if misconfigured:** Without PPPC profiles, security tools prompt the user for permissions on first run.
 
 > If the user denies, the tool cannot function until the administrator deploys a PPPC profile and the user re-approves.
@@ -356,4 +358,5 @@ Continue with Platform SSO setup in [07-platform-sso-setup.md](07-platform-sso-s
 
 | Date | Change | Author |
 |------|--------|--------|
+| 2026-11-22 | Phase 161.2: added a pointer in the Privacy Preferences (PPPC) section to the SentinelOne agent deployment guide | — |
 | 2026-07-05 | v1.15 EEE reformat — content not re-reviewed | — |
