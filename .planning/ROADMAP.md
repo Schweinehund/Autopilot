@@ -28,7 +28,7 @@
 - ✅ **v1.1 APv2 Documentation & Admin Setup Guides** — Phases 11-19 (shipped 2026-04-13)
 - ✅ **v1.0 Autopilot Documentation & Troubleshooting Guides** — Phases 1-10 (shipped 2026-04-10)
 
-**Active milestone: v1.23.** Roadmap created 2026-09-10 — 31/31 requirements mapped across 9 phases (160-167 plus the inserted 161.1), zero orphans. Phase numbering continues from the v1.22 close at Phase 159. Next: `/gsd-discuss-phase 160`.
+**Active milestone: v1.23.** Roadmap created 2026-09-10 — 34/34 requirements mapped across 10 phases (160-167 plus the inserted 161.1 and 161.2), zero orphans. Phase numbering continues from the v1.22 close at Phase 159. Next: `/gsd-discuss-phase 160`.
 
 ## Phases
 
@@ -183,9 +183,17 @@ Plans:
 
 ### Phase 161.2: macOS SentinelOne agent deployment recipe and admin documentation through Intune (INSERTED)
 
-**Goal:** [Urgent work - to be planned]
-**Requirements**: TBD
+**Goal:** An admin can put the SentinelOne agent on Intune-managed Macs with no user prompts from one device recipe: the agent installs as an unmanaged macOS PKG app, registers to the right site from a token the app's pre-install script writes, and its system extension, content filter, Full Disk Access, notification and login-item permissions are approved by MDM profiles assigned ahead of the app; a macOS admin guide holds the rationale, payload reference, upgrade, uninstall and failure tables, and both documents are registered and wired into the corpus; source todo `.planning/todos/pending/2026-11-19-add-macos-sentinelone-recipe-and-admin-documentation.md`
+**Requirements**: EDR-01, EDR-02, EDR-03
 **Depends on:** Phase 161
+**Success Criteria** (what must be TRUE):
+
+  1. The recipe 14 file (`docs/recipes/14-mac-sentinelone-agent.md`, RE-247) delivers EDR-01's build: unmanaged PKG with Ignore app version = Yes, the pre-install token script with a placeholder only, six profiles with every key and value, the enrollment-time-grouping static group, the Path A / Path B decision block, Verification with three on-device readings plus the console reading, and a four-rung rollback ladder.
+  2. The admin guide 12 file (`docs/admin-setup-macos/12-sentinelone-agent-deployment.md`, RE-248) delivers EDR-02 with SentinelOne-specific behavior labeled as a pilot reading or as unconfirmed, and the scoped app-deployment-guide deletion carries a Version History row.
+  3. Both documents are registered (Draft unless the owner pilot ran), wired from the seven surfaces EDR-03 names, and `scripts/validation/check-phase-161.2.mjs` passes with both canaries equal to the registry.
+  4. Every Microsoft Learn and Apple claim in new and corrected text was checked against saved source bytes and by an independent fresh-process fact check, and `/adversarial-review` ran on both finished documents or its decline is recorded and carried forward.
+  5. No SentinelOne-specific value or behavior (token file path, identifiers, `sentinelctl` verbs, console upgrade, uninstall prompts) is stated as documented fact unless the owner pilot read it, and no committed file carries a token, tenant or device ID, hostname, passphrase, agent UUID or site name.
+
 **Plans:** 10 plans (strictly sequential on master; every plan appends to `161.2-EVIDENCE.md`)
 
 Plans:
@@ -295,7 +303,7 @@ Plans:
 
   1. `MILESTONE_CLOSE_SHAS.V122 = 0399e715` is inserted strictly before the `V14` entry in `scripts/validation/_lib/frozen-at-close.mjs`, re-recovered at plan time via the subject-line pair discriminator at count=1 and regression-checked against V117-V121; `readAtV122Close` and `lsTreeAtV122Close` are exported following the unbroken V18→V121 pattern (seventh link in the V117→V122 chain).
   2. `v1.22-milestone-audit.mjs`'s C1-C16 reads and its C17 spawn convert from live HEAD to the V122 snapshot via `withDocsAtClose`, including the four `existsSync` doc-path gates (the CR-01 class), while the contract-presence guard stays live per the standing v1.21 Phase 153 D-11 ruling.
-  3. The 21st Path-A audit-harness lineage ships: `v1.23-milestone-audit.mjs` forked from the frozen v1.22 blob with its sidecar and a fresh baseline, `check-phase-160..167` content leaves, the apex `check-phase-{last}` generated as `[48..last-1]+[30,31]`, and the 20th CI coexistence workflow (`workflow_dispatch` + `fetch-depth: 0`). **[SCOPE NOTE, D-53]** Phase 161.1 (inserted 2026-11-18) authored its own standalone leaf `scripts/validation/check-phase-161.1.mjs`; the integer span [48..last-1] cannot include a decimal phase, so the apex adds `'161.1'` to `CHAIN_EXTRA` beside 30 and 31, and Phase 167 does not regenerate that leaf. The needle list and the count derivation are in 161.1-EVIDENCE.md.
+  3. The 21st Path-A audit-harness lineage ships: `v1.23-milestone-audit.mjs` forked from the frozen v1.22 blob with its sidecar and a fresh baseline, `check-phase-160..167` content leaves, the apex `check-phase-{last}` generated as `[48..last-1]+[30,31]`, and the 20th CI coexistence workflow (`workflow_dispatch` + `fetch-depth: 0`). **[SCOPE NOTE, D-53]** Phase 161.1 (inserted 2026-11-18) authored its own standalone leaf `scripts/validation/check-phase-161.1.mjs`; the integer span [48..last-1] cannot include a decimal phase, so the apex adds `'161.1'` to `CHAIN_EXTRA` beside 30 and 31, and Phase 167 does not regenerate that leaf. The needle list and the count derivation are in 161.1-EVIDENCE.md. **[SCOPE NOTE, 161.2 D-38]** Phase 161.2 (inserted 2026-11-21) authors the standalone leaf `scripts/validation/check-phase-161.2.mjs` the same way, so the apex adds `'161.2'` to `CHAIN_EXTRA` as well; its needle list and the updated expected counts are in 161.2-EVIDENCE.md.
   4. A three-axis terminal re-audit (fresh clone, cross-OS Linux CI dispatch, fresh sub-agent) at one shared commit reports the apex green with predecessor frozen surfaces byte-unchanged, re-measured after archival so archival drift is proven zero (fifth consecutive close if it holds).
   5. The milestone closes through a single close-gate commit, is tagged `v1.23` on the archival commit, and `origin/master` carries both the tag and the commit after `git push origin master v1.23`.
 
