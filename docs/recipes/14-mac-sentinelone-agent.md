@@ -22,6 +22,8 @@ Following this recipe yields an Intune-managed Mac on macOS 15 or later that run
 
 > Fact-check note: twelve sentences were reworded after the last full independent check: three before the round that judged the review fixes, and nine after it. None has been judged again.
 
+> Fact-check note, continued: the sentences changed by the review fixes of 2026-11-22 (quick task 261122-5pt) haven't been judged.
+
 For the reasoning behind this build, the payload reference and the full failure table, see [macOS SentinelOne Agent Deployment](../admin-setup-macos/12-sentinelone-agent-deployment.md).
 
 ## Prerequisites
@@ -200,36 +202,42 @@ Microsoft's [Add an unmanaged macOS PKG app](https://learn.microsoft.com/en-us/i
 
 7. Don't assign the app in this step. The Path A or Path B section says when.
 
-**The pre-install script.** Microsoft states that the app proceeds to install only when the pre-install script returns zero, that a nonzero code blocks the install and reports the installation status as "failed", and that the script runs again for failed installations at the next device check-in. Replace the two placeholders in angle brackets before you paste it.
+**The pre-install script.** Microsoft states that the app proceeds to install only when the pre-install script returns zero, that a nonzero code blocks the install and reports the installation status as "failed", and that the script runs again for failed installations at the next device check-in. If the app remains assigned, Microsoft states that failed installations are retried at the next agent check-in with up to three retries. As reasoning, not a Microsoft statement or a pilot observation, this recipe's sources don't say what starts a new attempt after the third, so fix a failing script before then.
+
+Replace `<TOKEN_FILE_PATH>` in both scripts and in the Verification command, and replace `<SITE_TOKEN>` in the pre-install script. The pre-install script refuses to run, exiting 1 (which Intune reports as a failed install), until both of its placeholders are replaced.
 
 ```bash
 #!/bin/bash
 # Write the site token to a root-only file that the installer reads.
 # Exit nonzero on any failure so Intune blocks the install and reports it.
 TOKEN_FILE="<TOKEN_FILE_PATH>"
-if [ -L "$TOKEN_FILE" ]; then exit 1; fi
-rm -f "$TOKEN_FILE"
-umask 077
-set -C
-if ! { printf '%s' "<SITE_TOKEN>" > "$TOKEN_FILE" \
-  && chown root:wheel "$TOKEN_FILE" \
-  && chmod 600 "$TOKEN_FILE"; }; then
-  rm -f "$TOKEN_FILE"
+TOKEN='<SITE_TOKEN>'
+# Refuse a relative path or a placeholder left unreplaced.
+case "$TOKEN_FILE" in /*) ;; *) exit 1 ;; esac
+case "$TOKEN_FILE$TOKEN" in *'<'*|*'>'*) exit 1 ;; esac
+[ -n "$TOKEN" ] || exit 1
+# Write to an unpredictable name in the same directory, then rename over the target.
+TMP=$(mktemp "$(dirname "$TOKEN_FILE")/.tok.XXXXXX") || exit 1
+if ! { printf '%s' "$TOKEN" > "$TMP"   && chown root:wheel "$TMP"   && chmod 600 "$TMP"   && mv -fh "$TMP" "$TOKEN_FILE"   && [ -f "$TOKEN_FILE" ]   && [ ! -L "$TOKEN_FILE" ]; }; then
+  rm -f "$TMP"
   exit 1
 fi
 exit 0
 ```
 
-The script exits 0 only after the write, the ownership change and the mode change all succeed, and a failure removes the partial file. It refuses a symlink, removes any file an earlier failed run left, and then creates the file only if nothing exists at that path (`set -C` is the shell's noclobber option), so a file that a local user plants in a shared directory such as `/tmp` is harder to use to redirect the write (reasoning, not a Microsoft statement or a pilot observation; this narrows the risk and doesn't remove it, because `set -C` refuses only an existing regular file). These details are `[ASSUMED]` until the pilot reads them: the token file's name and path (`<TOKEN_FILE_PATH>`), its ownership and mode, that the pre-install script runs as root, and that the installer reads the token from that file. Microsoft states the root default for Intune macOS shell scripts and doesn't state a run context for PKG pre-install scripts. Read the file's name and path for your agent version from SentinelOne's documentation for the package you download, because this recipe's sources don't confirm them.
+The script refuses a path that doesn't start with `/`, an angle bracket left in the path or the token, and an empty token. It writes the token to a temporary file that `mktemp` creates in the same directory as `<TOKEN_FILE_PATH>`, sets the owner to root:wheel and the mode to 600, renames the file over `<TOKEN_FILE_PATH>`, and checks that the result is a regular file and not a symbolic link. It exits 0 only when every step succeeds, and a failure removes the temporary file. As reasoning, not a Microsoft or Apple statement or a pilot observation, the rename replaces anything a local user planted at that path, including a symbolic link, without following it, and the `-h` option stops macOS `mv` from moving the file into a directory that a symbolic link points to. If your agent version lets you choose the directory, choose one that root owns and other users can't write to. The token sits in single quotes so the shell doesn't expand it, and a token that contains a single quote needs the shell's `'''` escape (reasoning, not a Microsoft or Apple statement or a pilot observation). These details are `[ASSUMED]` until the pilot reads them: the token file's name and path (`<TOKEN_FILE_PATH>`), its ownership and mode, that the pre-install script runs as root, and that the installer reads the token from that file. Microsoft states the root default for Intune macOS shell scripts and doesn't state a run context for PKG pre-install scripts. Read the file's name and path for your agent version from SentinelOne's documentation for the package you download, because this recipe's sources don't confirm them.
 
 **The post-install script.** Microsoft states that post-install script failure isn't reported and that an installed app reports its installation status as "success" whatever the post-install script did. So the script removes the token file on a best-effort basis, and its failure is harmless to Intune and invisible in it.
 
 ```bash
 #!/bin/bash
 # Best effort: remove the token file the pre-install script wrote.
-rm -f "<TOKEN_FILE_PATH>"
+F="<TOKEN_FILE_PATH>"
+case "$F" in /*) rm -f "$F" ;; esac
 exit 0
 ```
+
+A path that doesn't start with `/` skips the removal, so an unreplaced placeholder removes nothing, and the Verification check catches that.
 
 `[ASSUMED]` The installer has read the token file by the time the post-install script runs. If the pilot shows a Mac that doesn't register after this script removes the file, the removal moves to a later step.
 
@@ -248,11 +256,15 @@ Microsoft states that the post-install script runs after a successful app instal
 
 This section is for Macs that enroll through your ADE enrollment policy. Complete Steps 3 to 6 first.
 
-1. In the ADE enrollment policy (the [macOS Enrollment Profile Configuration](../admin-setup-macos/02-enrollment-profile.md) guide describes its fields), set **Await final configuration** to **Yes**. On the **Device group** tab, select the Step 3 group.
+1. Create an ADE enrollment policy for this build (the [macOS Enrollment Profile Configuration](../admin-setup-macos/02-enrollment-profile.md) guide describes its fields). Set **Await final configuration** to **Yes**, and on the **Device group** tab, select the Step 3 group. Don't make it the token's default policy yet. Microsoft states that the default policy is deployed to all enrolling devices associated with the token. As reasoning, not a Microsoft statement or a pilot observation, every Mac that enrolls through this policy joins the Step 3 group and gets the agent.
 
 2. Assign the six profiles to the Step 3 group and to the profiles-only group, and assign the app to the Step 3 group as **Required**.
 
-3. Enroll the Mac.
+3. Assign the policy to one pilot Mac. Microsoft states the steps: return to **Enrollment program tokens** and select a token, select **Devices**, choose your devices from the list, select **Assign policy**, choose a policy to assign, and then select **Assign**.
+
+4. Enroll the pilot Mac and complete the [Verification](#verification) section on it.
+
+5. Only after Verification passes, widen the build: assign more Macs to the policy the same way, or make it the default with **Set Default Policy** on the token.
 
 **What the hold does.** Microsoft states that with **Await final configuration** set to Yes, Setup Assistant pauses just before the home screen loads and lets Intune check in with the device. Microsoft states that the time a user is held on the **Awaiting final configuration** screen varies and depends on the total number of policies and apps that you assign to the device, and that during product validation most devices Microsoft tested were released and able to access the home screen within 15 minutes.
 
@@ -282,7 +294,7 @@ To install before the next agent check-in, open Company Portal on the Mac, selec
 
 ## Verification
 
-Check these in the Intune admin center and on one pilot Mac before you widen the group. An installed app doesn't prove a registered agent: Microsoft states that an installed app reports its installation status as "success" whatever the post-install script did, and that post-install script failure isn't reported. As reasoning, not a Microsoft statement or a pilot observation, a pre-install token step that exits 0 with a wrong path isn't a failure to Intune either, so the SentinelOne console reading is required.
+Check these in the Intune admin center and on one pilot Mac before you widen the build: on Path A, more Macs on the enrollment policy, and on Path B, more Macs through the gate. An installed app doesn't prove a registered agent: Microsoft states that an installed app reports its installation status as "success" whatever the post-install script did, and that post-install script failure isn't reported. As reasoning, not a Microsoft statement or a pilot observation, a pre-install token step that exits 0 with a wrong path isn't a failure to Intune either, so the SentinelOne console reading is required.
 
 - [ ] In the Microsoft Intune admin center, the app's installation status for the Mac reads success, which Microsoft states is how an installed app reports. This alone doesn't show that the agent registered.
 - [ ] The Mac's row reads **Succeeded** in each of the six profiles' **View report** reports, under **Device and user check-in status**. Microsoft states that **Succeeded** means the policy is applied successfully.
@@ -290,7 +302,7 @@ Check these in the Intune admin center and on one pilot Mac before you widen the
 - [ ] On the Mac, run `systemextensionsctl list`. Each SentinelOne extension should read `[activated enabled]`. Microsoft's [Defender for Endpoint system extension page](https://learn.microsoft.com/en-us/defender-endpoint/mac-support-sys-ext) (ms.date 2026-09-18), the first-party analog, states that a healthy active extension reports `[activated enabled]` and that `[activated waiting for user]` indicates that macOS installed the extensions but is waiting for local approval. A `[activated waiting for user]` row means an approval is missing.
 - [ ] Run the agent's status command and check that it reports the agent loaded and connected. `[ASSUMED]` The agent has a command-line tool with a status verb at `<AGENT_CLI_PATH>`. Read the verbs from the tool's own help on the Mac, because this recipe's sources don't confirm them, and don't paste raw status output into a ticket.
 - [ ] In your SentinelOne console, the Mac shows as online in the right site. This is required, not optional: Microsoft states that post-install script failure isn't reported, and, as reasoning, not a Microsoft statement or a pilot observation, a Mac that Intune reports as installed can be absent from the console. This recipe states no console click path.
-- [ ] No token file remains on the Mac. Check by name and never print the contents: run `sudo sh -c 'test -e "$1" && echo present || echo absent' _ "<TOKEN_FILE_PATH>"`, and expect `absent`. A `sudo` error means the check didn't run.
+- [ ] No token file remains on the Mac. Check by name and never print the contents: run `sudo sh -c 'case "$1" in /*) ;; *) echo bad-path; exit 1 ;; esac; if test -e "$1" || test -L "$1"; then echo present; else echo absent; fi' _ "<TOKEN_FILE_PATH>"`, and expect `absent`. `bad-path` means the placeholder wasn't replaced. A `sudo` error means the check didn't run. As reasoning, not a Microsoft or Apple statement or a pilot observation, the `test -L` arm reports a leftover symbolic link as `present`.
 - [ ] The user saw no approval prompt for a system extension, a content filter, Full Disk Access or a login item, from first sign-in through the first run of the agent.
 
 This recipe hasn't pilot-tested any of these readings, so it states no output beyond what Microsoft and Apple document.
@@ -299,7 +311,7 @@ This recipe hasn't pilot-tested any of these readings, so it states no output be
 
 Undo this recipe in four rungs, from the least destructive to the most. Stop at the first rung that fixes the problem. Remove the profiles last. The four rungs act on every Mac in the Step 3 group, and [Remove the agent from one Mac](#remove-the-agent-from-one-mac) removes the agent from one Mac. Apple states that if a system extension is active, removing a payload that allowed it deactivates the extension, so removing the profiles first can stop a running agent (reasoning for the agent, not an Apple statement or a pilot observation).
 
-**Rung 1: Unassign the app.** Remove the app's **Required** assignment from the Step 3 group. As reasoning, not a Microsoft statement or a pilot observation, this stops Intune from installing the agent on more Macs and doesn't remove the agent from a Mac that has it. Microsoft states that the Uninstall assignment type isn't available for this app type and that only Required and Available assignments are supported, and that a macOS app deployed with the Intune agent isn't automatically removed from the device when the device is retired. Unassign the app before any uninstall. Microsoft states that failed installations are retried at the next agent check-in if the app remains assigned, and, as reasoning and not a Microsoft statement or a pilot observation, a Mac whose agent you uninstall while the assignment stands can get the package again, because **Ignore app version** is **Yes** and the detection rule only looks for the app bundle ID.
+**Rung 1: Unassign the app.** Remove the app's **Required** assignment from the Step 3 group. As reasoning, not a Microsoft statement or a pilot observation, this stops Intune from installing the agent on more Macs and doesn't remove the agent from a Mac that has it. Microsoft states that the Uninstall assignment type isn't available for this app type and that only Required and Available assignments are supported, and that a macOS app deployed with the Intune agent isn't automatically removed from the device when the device is retired. Unassign the app before any uninstall. Microsoft states that failed installations are retried at the next agent check-in with up to three retries if the app remains assigned, and, as reasoning and not a Microsoft statement or a pilot observation, a Mac whose agent you uninstall while the assignment stands can get the package again, because **Ignore app version** is **Yes** and the detection rule only looks for the app bundle ID.
 
 - **What you lose:** As reasoning, not a Microsoft statement or a pilot observation, nothing on a Mac that already has the agent, and new and replacement Macs in the group no longer get it.
 
