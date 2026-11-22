@@ -5,16 +5,16 @@ milestone_name: phase summary (Phases 160-167) — IN PROGRESS
 current_phase: "161.2"
 current_phase_name: macOS SentinelOne agent deployment recipe and admin documentation through Intune
 status: executing
-stopped_at: Completed 161.2-03-PLAN.md
-last_updated: "2026-11-22T07:59:26.523Z"
+stopped_at: Completed 161.2-04-PLAN.md
+last_updated: "2026-11-22T08:06:28.500Z"
 last_activity: 2026-11-22
 last_activity_desc: Phase 161.2 execution started
-state_head: ca7b691d505fcffe1f9f8c9e65aa99a9ee5d7939
+state_head: f469a395dc4d7b0b183f89a4bc337999b667ad3a
 progress:
   total_phases: 10
   completed_phases: 2
   total_plans: 30
-  completed_plans: 22
+  completed_plans: 23
   percent: 20
 ---
 
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-11-21 after Phase 161.1)
 ## Current Position
 
 Phase: 161.2 (macOS SentinelOne agent deployment recipe and admin documentation through Intune) — EXECUTING
-Plan: 4 of 10
+Plan: 5 of 10
 Status: Ready to execute
 Last activity: 2026-11-22 — Phase 161.2 execution started
 
@@ -90,6 +90,7 @@ Last activity: 2026-11-22 — Phase 161.2 execution started
 | Phase 161.2 P01 | owner-gated | 3 tasks | 5 files |
 | Phase 161.2 P02 | 25min | 1 tasks | 3 files |
 | Phase 161.2 P03 | 25 min | 2 tasks | 7 files |
+| Phase 161.2 P04 | 30 min | 2 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -156,6 +157,7 @@ Last activity: 2026-11-22 — Phase 161.2 execution started
 - [Phase 161.2]: 161.2-02: ledger Doc column uses R14/G12/04; seed L-30 (staging token) not printed per D-47, L-26 not cited for the RemovableSystemExtensions consequence per D-45
 - [Phase 161.2]: 161.2-03: management-host secrets pattern ends in a word boundary, proven by a negative control against the network-monitoring bundle ID — Without the boundary the pattern matches inside reverse-DNS bundle IDs a pilot may legitimately record
 - [Phase 161.2]: 161.2-03: statements with no claim row are labelled reasoning or [ASSUMED], never promoted to fact — Site-token scope, ADE user-approved MDM and the universal package have only PILOT-ONLY or no ledger rows
+- [Phase 161.2]: 161.2-04: token file name and path stay a placeholder in both scripts, marked [ASSUMED] (D-06); post-install removal carries an [ASSUMED] that the installer has read the token by then
 
 ### Pending Todos
 
@@ -231,8 +233,8 @@ docs/android-lifecycle/01-android-prerequisites.md
 
 ## Session Continuity
 
-Last session: 2026-11-22T07:59:25.966Z
-Stopped at: Completed 161.2-03-PLAN.md
+Last session: 2026-11-22T08:06:27.936Z
+Stopped at: Completed 161.2-04-PLAN.md
 Resume file: None
 Next action: `/gsd-execute-phase 161` (resumes 161-04 at Task 2; safe-resume gate will flag the three Task 1 commits)
 
