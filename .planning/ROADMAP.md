@@ -343,3 +343,32 @@ Per-phase goals, success criteria, amendment blocks and plan lists: `.planning/m
 | v1.23 Walk-Up AVD Kiosk Class Follow-Through (L2 Triage, Host-Pool SSO, Licensing Standard) & Harness Close | 160-167 | 🔄 In Progress | - |
 
 Per-phase completion tables for shipped milestones are archived alongside their roadmaps in `.planning/milestones/vX.Y-ROADMAP.md`.
+
+## Backlog
+
+### Phase 999.1: L1 runbook 13 Sync advice does not trigger unmanaged PKG installs (BACKLOG)
+
+**Goal:** [Captured for future planning] `docs/l1-runbooks/13-macos-app-not-installed.md` tells L1 to Sync from the Intune admin center to force an install. Microsoft's unmanaged macOS PKG page says PKG installs run at the Intune management agent's next check-in, which a portal Sync does not trigger. Found by the Phase 161.2 planner (RESEARCH R9, plan 08 record). Fix with a scoped correction and a Version History row.
+**Requirements:** TBD
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (promote with /gsd-review-backlog when ready)
+
+### Phase 999.2: PPPC Settings Catalog navigation path in 03-configuration-profiles has no Microsoft source (BACKLOG)
+
+**Goal:** [Captured for future planning] `docs/admin-setup-macos/03-configuration-profiles.md` (Privacy Preferences section) states `Settings catalog > Privacy > Privacy Preferences Policy Control`; no fetched Microsoft page corroborates it (Phase 161.2 research C4). The 161.2 owner pilot picker check (D-48) may supply the label; re-verify and correct or source it.
+**Requirements:** TBD
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (promote with /gsd-review-backlog when ready)
+
+### Phase 999.3: macOS app navigation path drift in 04-app-deployment (BACKLOG)
+
+**Goal:** [Captured for future planning] `docs/admin-setup-macos/04-app-deployment.md` lines 64, 89 and 110 use `Apps > macOS > Add`; Microsoft Learn's current procedure uses `Apps > All Apps > Create`. Out of scope for Phase 161.2 (D-52 limits that edit to one parenthetical). Re-verify against Learn and correct all three steps together.
+**Requirements:** TBD
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (promote with /gsd-review-backlog when ready)
