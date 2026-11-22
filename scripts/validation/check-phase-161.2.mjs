@@ -70,7 +70,13 @@ const RECIPES = [
     minDecisionBlocks: 2,
   },
 ];
-const GUIDES = [];
+const GUIDES = [
+  {
+    id: 'RE-248',
+    file: 'docs/admin-setup-macos/12-sentinelone-agent-deployment.md',
+    title: 'macOS SentinelOne Agent Deployment',
+  },
+];
 const ENTRIES = [...RECIPES, ...GUIDES];
 
 // The only GUID a document may carry: the Intune Provisioning Client AppId the enrollment time grouping page prints (D-47).
