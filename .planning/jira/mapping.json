@@ -1113,6 +1113,11 @@
           "issueKey": "RTS-1011",
           "status": "done",
           "name": "macOS Platform SSO Recipes and Zero-Trust Configuration"
+        },
+        "161.2": {
+          "issueKey": "RTS-1022",
+          "status": "todo",
+          "name": "macOS SentinelOne agent deployment recipe and admin documentation through Intune"
         }
       },
       "note": "2026-11-18: auth restored; Epic and 9 phase Stories created and synced (160 Done, 161 In Progress, rest To Do). Superseded note: 2026-09-10: Epic NOT created. Atlassian MCP returns the generic 'trouble completing this action' error on every call and the REST fallback's refresh_token was rotated/invalidated by the earlier session. Re-run `/mcp` to re-auth, then `jira-milestone create v1.23` (fills epicKey, status=created) and `sync v1.23` after ROADMAP approval."
