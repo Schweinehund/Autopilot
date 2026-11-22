@@ -1,0 +1,351 @@
+# 161.2 fact-check map for docs/recipes/14-mac-sentinelone-agent.md (entry: sources)
+1: none structural
+2: none structural
+3: none not-pilot-tested
+4: none link-only
+5: none structural
+6: none structural
+7: none structural
+8: none reasoning
+9: none structural
+10: none structural
+11: none reasoning
+12: C-041, C-042
+13: C-025, C-101
+14: C-039, C-040
+15: C-060
+16: none reasoning
+17: C-031
+18: none structural
+19: none structural
+20: C-007, C-030
+21: none not-pilot-tested
+22: none structural
+23: C-062
+24: C-017
+25: none structural
+26: C-059
+27: none structural
+28: none structural
+29: C-095
+30: none structural
+31: none structural
+32: C-002, C-003, none reasoning
+33: C-001, none reasoning
+34: none structural
+35: none structural
+36: none structural
+37: none structural
+38: C-058
+39: none structural
+40: none structural
+41: C-031
+42: none structural
+43: none structural
+44: none structural
+45: none structural
+46: none structural
+47: none structural
+48: none reasoning
+49: none structural
+50: none structural
+51: none structural
+52: none not-pilot-tested
+53: none structural
+54: none structural
+55: none not-pilot-tested
+56: none structural
+57: none structural
+58: none not-pilot-tested
+59: none structural
+60: none structural
+61: none not-pilot-tested
+62: none structural
+63: none structural
+64: none not-pilot-tested
+65: none structural
+66: none structural
+67: none not-pilot-tested
+68: none structural
+69: none structural
+70: none not-pilot-tested
+71: none structural
+72: none structural
+73: none not-pilot-tested
+74: C-075
+75: C-047
+76: C-084, C-064
+77: none reasoning
+78: none structural
+79: C-154
+80: none structural
+81: none structural
+82: none structural
+83: C-009
+84: none structural
+85: none structural
+86: none structural
+87: none reasoning
+88: none structural
+89: none structural
+90: none structural
+91: C-019
+92: C-021, C-027
+93: C-027, C-021
+94: C-146
+95: none structural
+96: C-009
+97: none structural
+98: none structural
+99: C-009
+100: C-024
+101: C-025
+102: C-026
+103: none reasoning
+104: C-011
+105: C-010
+106: none structural
+107: none structural
+108: none structural
+109: none structural
+110: none structural
+111: none structural
+112: none structural
+113: C-045, C-148, none not-pilot-tested
+114: none structural
+115: none structural
+116: none structural
+117: C-147
+118: C-147
+119: none not-pilot-tested
+120: none structural
+121: none structural
+122: none not-pilot-tested
+123: none structural
+124: C-147
+125: C-147
+126: none structural
+127: none structural
+128: C-081
+129: none structural
+130: C-047
+131: C-082
+132: none structural
+133: none structural
+134: C-149, C-059
+135: none structural
+136: none structural
+137: C-044
+138: none structural
+139: C-031
+140: none structural
+141: none structural
+142: C-017, none not-pilot-tested
+143: none structural
+144: C-007
+145: none structural
+146: none structural
+147: C-083
+148: none structural
+149: none structural
+150: C-150
+151: none structural
+152: none structural
+153: C-164
+154: none structural
+155: none structural
+156: C-063
+157: none structural
+158: none structural
+159: C-151, C-170
+160: none structural
+161: none structural
+162: C-085, C-086
+163: C-065
+164: C-066
+165: none structural
+166: none structural
+167: none structural
+168: C-087
+169: none structural
+170: none structural
+171: C-152
+172: none structural
+173: none structural
+174: C-088
+175: none structural
+176: none structural
+177: C-090, C-068, C-089
+178: none structural
+179: none structural
+180: C-067
+181: none structural
+182: none structural
+183: C-067
+184: C-033, C-037
+185: C-069
+186: none structural
+187: none structural
+188: C-092, none reasoning
+189: none structural
+190: none structural
+191: none structural
+192: C-038
+193: C-070
+194: none structural
+195: none structural
+196: none structural
+197: none structural
+198: C-153
+199: none structural
+200: none structural
+201: none structural
+202: none structural
+203: C-093
+204: C-093
+205: none structural
+206: none structural
+207: none structural
+208: C-094
+209: none link-only
+210: C-105
+211: C-105
+212: none structural
+213: none structural
+214: none structural
+215: none structural
+216: C-039
+217: C-078
+218: C-078
+219: C-005
+220: C-005
+221: C-006
+222: none reasoning
+223: C-154
+224: C-043
+225: none structural
+226: none structural
+227: C-001, C-013
+228: none structural
+229: none structural
+230: none not-pilot-tested
+231: C-053
+232: none structural
+233: C-002, C-003
+234: none structural
+235: none reasoning
+236: none not-pilot-tested
+237: none structural
+238: none structural
+239: none structural
+240: C-058
+241: C-101, none reasoning
+242: none structural
+243: none structural
+244: none link-only
+245: none not-pilot-tested
+246: none structural
+247: none structural
+248: C-076, C-051
+249: C-024
+250: none structural
+251: none structural
+252: none structural
+253: C-051
+254: C-052, C-073
+255: none structural
+256: none structural
+257: none structural
+258: C-012
+259: none reasoning
+260: C-008
+261: none not-pilot-tested
+262: none reasoning
+263: none structural
+264: none link-only
+265: C-077
+266: none structural
+267: none structural
+268: C-023
+269: C-023
+270: none structural
+271: none structural
+272: C-014, C-028
+273: C-014, C-028
+274: none structural
+275: none structural
+276: none structural
+277: C-015
+278: C-015
+279: C-016
+280: C-016, C-173
+281: none structural
+282: C-002, C-003
+283: C-002
+284: none structural
+285: C-014
+286: C-014
+287: none structural
+288: none link-only
+289: none structural
+290: none not-pilot-tested
+291: none structural
+292: C-018
+293: C-018
+294: C-018
+295: none structural
+296: none reasoning
+297: none structural
+298: none structural
+299: C-002, C-003
+300: none reasoning
+301: none structural
+302: none structural
+303: none structural
+304: none not-pilot-tested
+305: none structural
+306: none structural
+307: C-029, none reasoning
+308: none structural
+309: C-096
+310: C-095, C-096
+311: none structural
+312: C-004, C-005, none reasoning
+313: none structural
+314: none structural
+315: none structural
+316: none reasoning
+317: none not-pilot-tested
+318: none link-only
+319: none structural
+320: none structural
+321: none structural
+322: none not-pilot-tested
+323: none structural
+324: none not-pilot-tested
+325: none link-only
+326: none reasoning
+327: none structural
+328: C-029, C-022
+329: C-029, none reasoning
+330: none structural
+331: none reasoning
+332: none link-only
+333: C-006
+334: C-006, none reasoning
+335: none link-only
+336: none structural
+337: C-002, C-003
+338: none link-only
+339: none structural
+340: none reasoning
+341: none link-only
+342: none structural
+343: C-007, none not-pilot-tested
+344: none link-only
+345: none link-only
+346: none link-only
+347: none link-only
+348: none link-only
+349: none link-only
+350: none link-only
