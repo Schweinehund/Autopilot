@@ -2,18 +2,18 @@
 gsd_state_version: "1.0"
 milestone: v1.23
 milestone_name: phase summary (Phases 160-167) — IN PROGRESS
-current_phase: 161
-current_phase_name: Vendor De-Bloat into the Kiosk Baseline
+current_phase: "161.2"
+current_phase_name: macOS SentinelOne agent deployment recipe and admin documentation through Intune
 status: executing
-stopped_at: Phase 161.2 context gathered (161-04 still paused at Task 2 pilot checkpoint)
-last_updated: "2026-11-22T05:55:28.718Z"
+stopped_at: Phase 161.2 planned (10 plans); 161-04 still paused at Task 2 pilot checkpoint
+last_updated: "2026-11-22T07:06:13.203Z"
 last_activity: 2026-11-21
 last_activity_desc: Phase 161.1 complete, transitioned to Phase 161
-state_head: 995956f0185dba3f75f77f9b9f3b7e995910e5e5
+state_head: cbb639b7b4e77b6c10ad34ea384dff3a08c71223
 progress:
   total_phases: 10
   completed_phases: 2
-  total_plans: 20
+  total_plans: 30
   completed_plans: 19
   percent: 20
 ---
@@ -29,9 +29,9 @@ See: .planning/PROJECT.md (updated 2026-11-21 after Phase 161.1)
 
 ## Current Position
 
-Phase: 161 — Vendor De-Bloat into the Kiosk Baseline
-Plan: 4 of 4 (161-04 Task 1 committed at 2f046761, 0134744d, 5ef61a75; no SUMMARY yet)
-Status: Paused at the 161-04 Task 2 pilot checkpoint (owner pastes the seven items or types decline)
+Phase: 161.2 (macOS SentinelOne agent deployment recipe and admin documentation through Intune) — READY TO EXECUTE
+Plan: 0 of 10 (10 sequential plans, checker PASSED at iteration 2; 161-04 separately paused, Task 1 committed at 2f046761, 0134744d, 5ef61a75, no SUMMARY yet)
+Status: Ready to execute 161.2 (/gsd-execute-phase 161.2); Phase 161 plan 161-04 still paused at its Task 2 pilot checkpoint
 Last activity: 2026-11-21 — Phase 161.1 complete, transitioned to Phase 161
 
 ## Performance Metrics
