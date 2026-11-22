@@ -186,10 +186,38 @@ Plans:
 **Goal:** [Urgent work - to be planned]
 **Requirements**: TBD
 **Depends on:** Phase 161
-**Plans:** 0 plans
+**Plans:** 10 plans (strictly sequential on master; every plan appends to `161.2-EVIDENCE.md`)
 
 Plans:
-- [ ] TBD (run /gsd-plan-phase 161.2 to break down)
+**Wave 1**
+- [ ] 161.2-01-PLAN.md -- pre-edit gate baseline, the owner's checkpoint:decision on the RE ID / filename / title triples (D-02 one-way), and EDR-01..03 plus the 161.2 Goal, success criteria and the Phase 167 scope note, bracketed by check-phase-54 (`requirements: []`)
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [ ] 161.2-02-PLAN.md -- every cited Learn and Apple page re-fetched as source bytes with a dated manifest, the `161.2-CLAIMS.md` claim ledger with pilot-only rows for every SentinelOne value, and the retargeted quote checker
+
+**Wave 3** *(blocked on Wave 2 completion)*
+- [ ] 161.2-03-PLAN.md -- **Tracer**: recipe 14 header, Summary, Prerequisites and callouts registered RE-247 Draft with the filename-map canary and the standalone `check-phase-161.2.mjs` leaf (10 checks, including a standing secrets guard)
+
+**Wave 4** *(blocked on Wave 3 completion)*
+- [ ] 161.2-04-PLAN.md -- recipe 14 completed: identifiers, the Path A / Path B and content-filter decision blocks, the static group, six profiles, the unmanaged PKG with the token scripts, verification and the rollback ladder
+
+**Wave 5** *(blocked on Wave 4 completion)*
+- [ ] 161.2-05-PLAN.md -- admin guide 12 (rationale, payload reference, token secrecy and fallback, upgrade, uninstall, failure table) registered RE-248 Draft, cross-linked with recipe 14 under the leaf's CROSSLINK check
+
+**Wave 6** *(blocked on Wave 5 completion)*
+- [ ] 161.2-06-PLAN.md -- the owner's real-Mac pilot checkpoint with a non-halting decline, redacted allowlisted readings, and flip-then-register for any document the pilot proved
+
+**Wave 7** *(blocked on Wave 6 completion)*
+- [ ] 161.2-07-PLAN.md -- the D-52 scoped deletion in the macOS app deployment guide's unmanaged PKG step, with a Version History row, in its own plan
+
+**Wave 8** *(blocked on Wave 7 completion)*
+- [ ] 161.2-08-PLAN.md -- EDR-03: inbound wiring from the seven D-25 / D-42 surfaces, the leaf's HUBWIRING check and the full gate bracket
+
+**Wave 9** *(blocked on Wave 8 completion)*
+- [ ] 161.2-09-PLAN.md -- the fact-check rubric, packet builder and three committed packets, an owner re-login checkpoint right before dispatch, and the independent fresh-process `claude -p` fact check with the applied rewrites
+
+**Wave 10** *(blocked on Wave 9 completion)*
+- [ ] 161.2-10-PLAN.md -- EDR-01..02: the owner-run adversarial review, the post-wave gate comparison, the Phase 167 needle list, the 161-04 hand-off and the STATE carry-forwards
 
 ### Phase 162: Riders — Glossary & DEFER-121-07-A Cleanup
 
