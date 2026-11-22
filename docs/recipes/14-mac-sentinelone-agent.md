@@ -20,9 +20,7 @@ Following this recipe yields an Intune-managed Mac on macOS 15 or later that run
 
 > This recipe hasn't been pilot-tested on a device.
 
-> Fact-check note: twelve sentences were reworded after the last full independent check: three before the round that judged the review fixes, and nine after it. None has been judged again.
-
-> Fact-check note, continued: the sentences changed by the review fixes of 2026-11-22 (quick task 261122-5pt) haven't been judged.
+> Fact-check note: sentences changed after the last full check were judged in fresh processes 10 and 11. None is unjudged; one token-script edge case (a directory at the token path) stays open.
 
 For the reasoning behind this build, the payload reference and the full failure table, see [macOS SentinelOne Agent Deployment](../admin-setup-macos/12-sentinelone-agent-deployment.md).
 
@@ -62,7 +60,7 @@ Steps 1 to 6 build the same six profiles and the same app for both starting path
    | Placeholder | What it is | Where you read it |
    |---|---|---|
    | `<TEAM_ID>` | The team identifier that signs the agent's binaries and extensions | `codesign -dv --verbose=4 <PATH_TO_INSTALLED_BINARY>` on a Mac that has the agent, and `pkgutil --check-signature <PATH_TO_PKG>` on the package |
-   | `<AGENT_APP_BUNDLE_ID>` | The bundle ID of the app that the package installs | `pkgutil --payload-files <PATH_TO_PKG>` lists what the package installs; read the app's bundle ID from the `Info.plist` inside the `.app` entry (`[ASSUMED]`; confirm on the Mac) |
+   | `<AGENT_APP_BUNDLE_ID>` | The bundle ID of the app that the package installs | `[ASSUMED]` `pkgutil --payload-files <PATH_TO_PKG>` lists what the package installs; read the app's bundle ID from the `Info.plist` inside the `.app` entry (confirm on the Mac) |
    | `<EXTENSION_n_BUNDLE_ID>` and `<EXTENSION_n_TYPE>` | The bundle ID and type of each system extension the agent registers, one row per extension | `systemextensionsctl list` on a Mac that has the agent |
    | `<FILTER_PLUGIN_BUNDLE_ID>` | The bundle ID of the plug-in that provides the content filter | The `Info.plist` of the app that contains the filter extension |
    | `<FILTER_PROVIDER_BUNDLE_ID>` and `<FILTER_PROVIDER_REQUIREMENT>` | The bundle ID of the filter data provider system extension and its designated requirement | The bundle ID from `systemextensionsctl list`; the requirement from `codesign -display -r - <PATH_TO_EXTENSION>`, copying only the text after `designated =>` (`[ASSUMED]`; confirm on the Mac) |
@@ -102,7 +100,7 @@ Six caveats apply to the Step 3 group, the one that items 1 to 3 create:
 - **One group on the policy.** Microsoft's [macOS ADE enrollment](https://learn.microsoft.com/en-us/intune/device-enrollment/apple/setup-automated-macos) page (ms.date 2026-10-28) states that the group you select on the **Device group** tab maps directly to that enrollment policy.
 - **A custom role permission.** The same page states that setting the **Device group** tab needs the enrollment time device membership assignment permission, under Enrollment programs, in a custom role-based access control (RBAC) role.
 - **The failures report doesn't name macOS ADE.** The enrollment time grouping page lists Apple mobile automated device enrollment among the Apple entries of its **Enrollment time grouping failures** report, and it doesn't name macOS ADE there. This recipe draws no conclusion from that gap, and a failure for a Mac may not show in that report.
-- **Removing a Mac from the group can remove its profiles.** As reasoning, not a Microsoft statement or a pilot observation, taking a Mac out of the group withdraws the six profiles while the agent still runs, which Rung 4 warns can deactivate its extensions. Uninstall the agent first with [Remove the agent from one Mac](#remove-the-agent-from-one-mac), which keeps the Mac in the profiles-only group until the agent is gone.
+- **Removing a Mac from the group can remove its profiles (reasoning).** As reasoning, not a Microsoft statement or a pilot observation, taking a Mac out of the group withdraws the six profiles while the agent still runs, which Rung 4 warns can deactivate its extensions. Uninstall the agent first with [Remove the agent from one Mac](#remove-the-agent-from-one-mac), which keeps the Mac in the profiles-only group until the agent is gone.
 - **A scope group.** Microsoft states that the designated group must be configured as a scope group for the administrator to use it in enrollment time grouping configuration.
 
 If you don't use enrollment time grouping, Microsoft's ADE page states that you can use the policy's name field to create a dynamic group in Microsoft Entra ID and assign devices to the enrollment policy automatically. Microsoft states that without enrollment time grouping it can take up to 8 hours after enrollment for devices to receive all apps and policies, so a dynamic group on the enrollment profile name delays the profiles and the app by up to that long. As reasoning, not a Microsoft statement or a pilot observation, a dynamic group can't take Path B's manual adds, so with this fallback the Step 3 group is dynamic and Path B needs a static group in its place.
@@ -118,7 +116,7 @@ If you don't use enrollment time grouping, Microsoft's ADE page states that you 
 
 ### Step 5: Build the six configuration profiles
 
-All six profiles are device-channel profiles, and you assign each one to the Step 3 group and the profiles-only group later. Name each one with the prefix `SentinelOne - ` so the six sort together. For each profile, go to the **Policies** tab of the **Devices** | **Configuration** page, select **Create** > **New policy**, and for **Platform**, select **macOS**.
+This recipe builds all six profiles on the device channel (Apple's system extensions, privacy preferences, content filter and managed login items payloads are device channel only, and its notifications payload allows either channel), and you assign each one to the Step 3 group and the profiles-only group later. Name each one with the prefix `SentinelOne - ` so the six sort together. For each profile, go to the **Policies** tab of the **Devices** | **Configuration** page, select **Create** > **New policy**, and for **Platform**, select **macOS**.
 
 Only profile 1 has a Settings catalog path that a first-party page gives. For profiles 2 to 6 this recipe gives the Apple payload type and the keys by their Apple names, and each profile has one pilot step: search the Settings catalog settings picker for the key or payload name. If the picker finds it, build the profile in the Settings catalog. If it doesn't, upload a custom configuration profile built from a `.mobileconfig` that carries the keys in the table inside any container keys the payload uses (`Services` > `SystemPolicyAllFiles`, `Rules` or `NotificationSettings`; the companion guide's payload tables list them), as the [Kerberos SSO extension guide](../admin-setup-macos/10-kerberos-sso-extension.md) does for its custom profile. This recipe hasn't pilot-tested the picker search, so it states no Settings catalog path for those five.
 
@@ -208,7 +206,7 @@ Replace `<TOKEN_FILE_PATH>` in both scripts and in the Verification command, and
 
 ```bash
 #!/bin/bash
-# Write the site token to a root-only file that the installer reads.
+# Write the site token to a root-only file (path, owner and installer read are [ASSUMED]; see the text below).
 # Exit nonzero on any failure so Intune blocks the install and reports it.
 TOKEN_FILE="<TOKEN_FILE_PATH>"
 TOKEN='<SITE_TOKEN>'
@@ -225,7 +223,7 @@ fi
 exit 0
 ```
 
-The script refuses a path that doesn't start with `/`, an angle bracket left in the path or the token, and an empty token. It writes the token to a temporary file that `mktemp` creates in the same directory as `<TOKEN_FILE_PATH>`, sets the owner to root:wheel and the mode to 600, renames the file over `<TOKEN_FILE_PATH>`, and checks that the result is a regular file and not a symbolic link. It exits 0 only when every step succeeds, and a failure removes the temporary file. As reasoning, not a Microsoft or Apple statement or a pilot observation, the rename replaces anything a local user planted at that path, including a symbolic link, without following it, and the `-h` option stops macOS `mv` from moving the file into a directory that a symbolic link points to. If your agent version lets you choose the directory, choose one that root owns and other users can't write to. The token sits in single quotes so the shell doesn't expand it, and a token that contains a single quote needs the shell's `'''` escape (reasoning, not a Microsoft or Apple statement or a pilot observation). These details are `[ASSUMED]` until the pilot reads them: the token file's name and path (`<TOKEN_FILE_PATH>`), its ownership and mode, that the pre-install script runs as root, and that the installer reads the token from that file. Microsoft states the root default for Intune macOS shell scripts and doesn't state a run context for PKG pre-install scripts. Read the file's name and path for your agent version from SentinelOne's documentation for the package you download, because this recipe's sources don't confirm them.
+The script refuses a path that doesn't start with `/`, an angle bracket left in the path or the token, and an empty token. It writes the token to a temporary file that `mktemp` creates in the same directory as `<TOKEN_FILE_PATH>`, sets the owner to root:wheel and the mode to 600, renames the file over `<TOKEN_FILE_PATH>`, and checks that the result is a regular file and not a symbolic link. It exits 0 only when every step succeeds, and a failure removes the temporary file. As reasoning, not a Microsoft or Apple statement or a pilot observation, the rename replaces a file or a symbolic link that a local user planted at that path, without following the link, and the `-h` option stops macOS `mv` from moving the file into a directory that a symbolic link points to. If your agent version lets you choose the directory, choose one that root owns and other users can't write to. The token sits in single quotes so the shell doesn't expand it, and a token that contains a single quote needs the shell's `'\''` escape (reasoning, not a Microsoft or Apple statement or a pilot observation). These details are `[ASSUMED]` until the pilot reads them: the token file's name and path (`<TOKEN_FILE_PATH>`), its ownership and mode, that the pre-install script runs as root, and that the installer reads the token from that file. Microsoft states the root default for Intune macOS shell scripts and doesn't state a run context for PKG pre-install scripts. Read the file's name and path for your agent version from SentinelOne's documentation for the package you download, because this recipe's sources don't confirm them.
 
 **The post-install script.** Microsoft states that post-install script failure isn't reported and that an installed app reports its installation status as "success" whatever the post-install script did. So the script removes the token file on a best-effort basis, and its failure is harmless to Intune and invisible in it.
 
