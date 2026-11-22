@@ -194,11 +194,11 @@ Plans:
   4. Every Microsoft Learn and Apple claim in new and corrected text was checked against saved source bytes and by an independent fresh-process fact check, and `/adversarial-review` ran on both finished documents or its decline is recorded and carried forward.
   5. No SentinelOne-specific value or behavior (token file path, identifiers, `sentinelctl` verbs, console upgrade, uninstall prompts) is stated as documented fact unless the owner pilot read it, and no committed file carries a token, tenant or device ID, hostname, passphrase, agent UUID or site name.
 
-**Plans:** 10 plans (strictly sequential on master; every plan appends to `161.2-EVIDENCE.md`)
+**Plans:** 1/10 plans executed (strictly sequential on master; every plan appends to `161.2-EVIDENCE.md`)
 
 Plans:
 **Wave 1**
-- [ ] 161.2-01-PLAN.md -- pre-edit gate baseline, the owner's checkpoint:decision on the RE ID / filename / title triples (D-02 one-way), and EDR-01..03 plus the 161.2 Goal, success criteria and the Phase 167 scope note, bracketed by check-phase-54 (`requirements: []`)
+- [x] 161.2-01-PLAN.md -- pre-edit gate baseline, the owner's checkpoint:decision on the RE ID / filename / title triples (D-02 one-way), and EDR-01..03 plus the 161.2 Goal, success criteria and the Phase 167 scope note, bracketed by check-phase-54 (`requirements: []`)
 
 **Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 161.2-02-PLAN.md -- the `161.2-CLAIMS.md` claim ledger built from the committed research captures (no re-fetch), with pilot-only rows for every SentinelOne value, the retargeted quote checker and an empty-Quote count

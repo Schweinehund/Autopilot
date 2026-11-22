@@ -5,16 +5,16 @@ milestone_name: phase summary (Phases 160-167) — IN PROGRESS
 current_phase: "161.2"
 current_phase_name: macOS SentinelOne agent deployment recipe and admin documentation through Intune
 status: executing
-stopped_at: Phase 161.2 planned (10 plans); 161-04 still paused at Task 2 pilot checkpoint
-last_updated: "2026-11-22T07:06:13.203Z"
-last_activity: 2026-11-21
-last_activity_desc: Phase 161.1 complete, transitioned to Phase 161
-state_head: cbb639b7b4e77b6c10ad34ea384dff3a08c71223
+stopped_at: Completed 161.2-01-PLAN.md
+last_updated: "2026-11-22T07:46:08.409Z"
+last_activity: 2026-11-22
+last_activity_desc: Phase 161.2 execution started
+state_head: 2ff2e84e75c08903300980369eb92576e7decaaf
 progress:
   total_phases: 10
   completed_phases: 2
   total_plans: 30
-  completed_plans: 19
+  completed_plans: 20
   percent: 20
 ---
 
@@ -25,14 +25,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-11-21 after Phase 161.1)
 
 **Core value:** IT teams can independently provision, troubleshoot, and manage Windows, macOS, iOS/iPadOS, Android, and Linux devices through Microsoft Intune / Entra ID without escalating to engineering — and find those answers as clean, correctly-cited results in the Copilot Studio / SharePoint knowledge base. As of v1.22 the corpus reads as one voice under a single adopted writing standard, proven not to have changed any document's meaning, with the standard carried forward into how new documents are authored.
-**Current focus:** Phase 161 — Vendor De-Bloat into the Kiosk Baseline (161-04 paused at the Task 2 pilot checkpoint)
+**Current focus:** Phase 161.2 — macOS SentinelOne agent deployment recipe and admin documentation through Intune
 
 ## Current Position
 
-Phase: 161.2 (macOS SentinelOne agent deployment recipe and admin documentation through Intune) — READY TO EXECUTE
-Plan: 0 of 10 (10 sequential plans, checker PASSED at iteration 2; 161-04 separately paused, Task 1 committed at 2f046761, 0134744d, 5ef61a75, no SUMMARY yet)
-Status: Ready to execute 161.2 (/gsd-execute-phase 161.2); Phase 161 plan 161-04 still paused at its Task 2 pilot checkpoint
-Last activity: 2026-11-21 — Phase 161.1 complete, transitioned to Phase 161
+Phase: 161.2 (macOS SentinelOne agent deployment recipe and admin documentation through Intune) — EXECUTING
+Plan: 2 of 10
+Status: Ready to execute
+Last activity: 2026-11-22 — Phase 161.2 execution started
 
 ## Performance Metrics
 
@@ -87,6 +87,7 @@ Last activity: 2026-11-21 — Phase 161.1 complete, transitioned to Phase 161
 | Phase 161.1 P11 | 10 min | 2 tasks | 10 files |
 | Phase 161.1 P12 | 51 min | 2 tasks | 26 files |
 | Phase 161.1 P13 | 20 min | 3 tasks | 9 files |
+| Phase 161.2 P01 | owner-gated | 3 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -149,6 +150,7 @@ Last activity: 2026-11-21 — Phase 161.1 complete, transitioned to Phase 161
 - [Phase 161.1]: 161.1-13: phase outcomes in one line: pilot run 2026-11-19 on recipe 11 path A2 only, so RE-244 is Approved and RE-245 and RE-246 stay Draft; the DF-9 variant on RE-123 is hedged with a static user group remedy; the fact check was fresh-process (12 of 12, no NOT RUN)
 - [Phase 161.1]: 161.1-13: recipe 13 makes the policy 2 group order a rule, not a test result: add a user only after Platform SSO registration completes and remove the user before any re-registration; Temporary Access Pass and the onboarding exclusion are not offered as bootstrap paths because no saved source says they meet or bypass the strength
 - [Phase 161.1]: 161.1-13: the '161.1' CHAIN_EXTRA wiring and the apex count 126 (an assumption) are handed to Phase 167 in EVIDENCE; check-phase-159.mjs is byte-identical to the baseline SHA (D-53)
+- [Phase 161.2]: 161.2-01: recipe 14 amended to RE-247 14-mac-sentinelone-agent.md H1 'Mac with SentinelOne Agent: Silent Intune Deployment' (adversarial review); admin guide RE-248 as proposed
 
 ### Pending Todos
 
@@ -224,9 +226,9 @@ docs/android-lifecycle/01-android-prerequisites.md
 
 ## Session Continuity
 
-Last session: 2026-11-22T05:55:28.056Z
-Stopped at: Phase 161.2 context gathered (161-04 still paused at Task 2 pilot checkpoint)
-Resume file: .planning/phases/161.2-macos-sentinelone-agent-deployment-recipe-and-admin-document/161.2-CONTEXT.md
+Last session: 2026-11-22T07:46:07.858Z
+Stopped at: Completed 161.2-01-PLAN.md
+Resume file: None
 Next action: `/gsd-execute-phase 161` (resumes 161-04 at Task 2; safe-resume gate will flag the three Task 1 commits)
 
 ## Operator Next Steps
