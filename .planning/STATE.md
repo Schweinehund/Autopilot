@@ -5,16 +5,16 @@ milestone_name: phase summary (Phases 160-167) — IN PROGRESS
 current_phase: "161.2"
 current_phase_name: macOS SentinelOne agent deployment recipe and admin documentation through Intune
 status: executing
-stopped_at: Completed 161.2-01-PLAN.md
-last_updated: "2026-11-22T07:46:08.409Z"
+stopped_at: Completed 161.2-02-PLAN.md
+last_updated: "2026-11-22T07:52:02.529Z"
 last_activity: 2026-11-22
 last_activity_desc: Phase 161.2 execution started
-state_head: 2ff2e84e75c08903300980369eb92576e7decaaf
+state_head: c9b6c77d064ac015037799d220d580fa14d3e090
 progress:
   total_phases: 10
   completed_phases: 2
   total_plans: 30
-  completed_plans: 20
+  completed_plans: 21
   percent: 20
 ---
 
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-11-21 after Phase 161.1)
 ## Current Position
 
 Phase: 161.2 (macOS SentinelOne agent deployment recipe and admin documentation through Intune) — EXECUTING
-Plan: 2 of 10
+Plan: 3 of 10
 Status: Ready to execute
 Last activity: 2026-11-22 — Phase 161.2 execution started
 
@@ -88,6 +88,7 @@ Last activity: 2026-11-22 — Phase 161.2 execution started
 | Phase 161.1 P12 | 51 min | 2 tasks | 26 files |
 | Phase 161.1 P13 | 20 min | 3 tasks | 9 files |
 | Phase 161.2 P01 | owner-gated | 3 tasks | 5 files |
+| Phase 161.2 P02 | 25min | 1 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -151,6 +152,7 @@ Last activity: 2026-11-22 — Phase 161.2 execution started
 - [Phase 161.1]: 161.1-13: recipe 13 makes the policy 2 group order a rule, not a test result: add a user only after Platform SSO registration completes and remove the user before any re-registration; Temporary Access Pass and the onboarding exclusion are not offered as bootstrap paths because no saved source says they meet or bypass the strength
 - [Phase 161.1]: 161.1-13: the '161.1' CHAIN_EXTRA wiring and the apex count 126 (an assumption) are handed to Phase 167 in EVIDENCE; check-phase-159.mjs is byte-identical to the baseline SHA (D-53)
 - [Phase 161.2]: 161.2-01: recipe 14 amended to RE-247 14-mac-sentinelone-agent.md H1 'Mac with SentinelOne Agent: Silent Intune Deployment' (adversarial review); admin guide RE-248 as proposed
+- [Phase 161.2]: 161.2-02: ledger Doc column uses R14/G12/04; seed L-30 (staging token) not printed per D-47, L-26 not cited for the RemovableSystemExtensions consequence per D-45
 
 ### Pending Todos
 
@@ -226,8 +228,8 @@ docs/android-lifecycle/01-android-prerequisites.md
 
 ## Session Continuity
 
-Last session: 2026-11-22T07:46:07.858Z
-Stopped at: Completed 161.2-01-PLAN.md
+Last session: 2026-11-22T07:52:01.979Z
+Stopped at: Completed 161.2-02-PLAN.md
 Resume file: None
 Next action: `/gsd-execute-phase 161` (resumes 161-04 at Task 2; safe-resume gate will flag the three Task 1 commits)
 
