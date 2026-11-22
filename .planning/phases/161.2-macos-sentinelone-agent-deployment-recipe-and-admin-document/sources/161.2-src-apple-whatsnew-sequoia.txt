@@ -1,0 +1,419 @@
+﻿
+What's new for enterprise in macOS Sequoia - Apple Support
+    <link rel="preload" as="style"
+        href="//www.apple.com/wss/fonts?families=SF+Pro,v1:200,300,400,500,600|SF+Pro+Icons,v3"
+        onload="this.onload=null;this.rel='stylesheet'">
+                var data = {
+                        showHelpFulfeedBack: true,
+                        isPreview : false,
+                        showPricingTool: false,
+                        podCookie: "us~en",
+                        dtmPageName: "acs.pageload",
+                        locale: "en_US",
+                        id: "121011",
+                        contentType: "AC",
+                        domain: "support.apple.com",
+                        isNeighborJsEnabled: true,
+                        isOkapiEnabled: false,
+                        showPricingServiceTypeDropdown: false,
+                        showPricingProductDropdown:true,
+                        showPricingModelDropdown:false,
+                        urlLocale: "en-us",
+                        pricingProductId:"",
+                        pricingServiceItemId:"",
+                        supportCategory: "",
+                        showRecommendation : false,
+                        configApiURL : "https://support.apple.com/ols/api/config",
+                        isSecureEnv : false,
+                        contentDropdownSelectedOption: "",
+                        isOberonContent: false,
+                        enableAskAppleChat: false,
+                        akamaiEdgeScapeURL: "https://support.apple.com/edge-sight",
+                        useragentMapping: '{"iPhone":"TAG_1737644162638","Apple Watch":"TAG_1737643896544","PC":"TAG_1737644311532","OOW":"TAG_1745358088483","iPad":"TAG_1737644106898","iPod":"TAG_1737644228957","Apple TV":"TAG_1737643830588","AC_PLUS":"TAG_1745358198570","Mac":"TAG_1737644273189","Android":"TAG_1737643675337","HomePod":"TAG_1737644014443","Vision Pro":"TAG_1737644346859"}',
+                        hlsUrl: "/clientside/versioned/hls.1eb8e605.js"
+                    }
+                //for launch - video tracking
+                    window.appState = JSON.stringify(data);
+                .videoComponentContainer > a.videoComponent{
+                    pointer-events: none;
+                }
+                .videoComponentContainer > a.videoComponent .thumbnail-button{
+                    display: none;
+                }
+    const _siteSection = "kb";
+    var _applemd = {
+        page: {
+            site_section: _siteSection,
+            content_type: "ac",
+            info_type: "reference,CS - Information types",
+            topics: "",
+            in_house: "",
+            locale: "en-us",
+            friendly_content: {
+                title: `What&#x27;s new for enterprise in macOS Sequoia`,
+                publish_date: "07292025",
+                    content_id: "121011",
+                    status: "unarchived",
+                    version: "12.0.0.0"
+            },
+             testandtarget:{
+                throttle:"0.0" 
+            },
+        },
+            product: {
+                list: []
+            }
+    };
+     var neighborInitData = {
+        appDataSchemaVersion: '2.0.0',
+        webVitalDataThrottlingPercentage: 100,
+        reportThrottledWebVitalDataTypes: ['system:dom-content-loaded', 'system:load', 'system:unfocus', 'system:focus', 'system:unload', 'system:page-hide', 'system:visibility-change-visible', 'system:visibility-change-hidden', 'app:load', 'app:unload', 'app:event'],
+        trackMarcomSearch: true,
+        trackSurvey: true,
+        endpoint: 'https://supportmetrics.apple.com/content/services/stats'
+    }
+                .videoComponentContainer > a.videoComponent{
+                    pointer-events: unset;
+                }
+                .videoComponentContainer > a.videoComponent .thumbnail-button{
+                    display: unset;
+                }
+            { 
+            "@context": "https://schema.org", 
+            "@type": "WebPage", 
+            "name": "What's new for enterprise in macOS Sequoia - Apple Support", 
+            "keywords": [
+                {"@type": "DefinedTerm", "name": "gb-loc-disclaimer"}
+            ]
+            }
+        (function () {
+            var html = document.documentElement;
+            var body = document.body;
+            html.className = html.className.replace('no-js', 'js');
+            body.className = body.className.replace('no-js', 'js');
+            try {
+                var d = JSON.parse(window.appState || '{}');
+                var t = d.contentDropdownSelectedOption;
+                if (t) {
+                    var s = document.createElement('style');
+                    s.textContent =
+                        'body.js:not(.oberon-hydrated) .oberon-content .' + t + '.inactive,' +
+                        'body.js:not(.oberon-hydrated) .oberon-content .has-image:has(> .' + t + '.inactive),' +
+                        'body.js:not(.oberon-hydrated) .oberon-content .has-cta:has(> .' + t + '.inactive)' +
+                        '{display:revert !important}';
+                    document.head.appendChild(s);
+                }
+            } catch (e) { }
+            function markLoaded() {
+                var app = document.getElementById('app');
+                if (app) app.classList.add('loaded');
+            }
+            if (document.fonts && document.fonts.ready) {
+                document.fonts.ready.then(markLoaded);
+            } else if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', function () { setTimeout(markLoaded, 100); });
+            } else {
+                setTimeout(markLoaded, 100);
+            }
+        })();
+<link
+  rel="stylesheet"
+  type="text/css"
+  href="https://www.apple.com/api-www/global-elements/global-header/v1/assets/globalheader.css"
+/>
+<li data-analytics-element-engagement="globalnav hover - apple" class="
+				globalnav-item
+				globalnav-item-apple
+			">
+Apple
+<div data-analytics-element-engagement="globalnav hover - store" class="
+				globalnav-item
+				globalnav-item-store
+				globalnav-item-menu
+			">
+Store
+<div data-analytics-element-engagement="globalnav hover - mac" class="
+				globalnav-item
+				globalnav-item-mac
+				globalnav-item-menu
+			">
+Mac
+<div data-analytics-element-engagement="globalnav hover - ipad" class="
+				globalnav-item
+				globalnav-item-ipad
+				globalnav-item-menu
+			">
+iPad
+<div data-analytics-element-engagement="globalnav hover - iphone" class="
+				globalnav-item
+				globalnav-item-iphone
+				globalnav-item-menu
+			">
+iPhone
+<div data-analytics-element-engagement="globalnav hover - watch" class="
+				globalnav-item
+				globalnav-item-watch
+				globalnav-item-menu
+			">
+Watch
+<div data-analytics-element-engagement="globalnav hover - vision" class="
+				globalnav-item
+				globalnav-item-vision
+				globalnav-item-menu
+			">
+Vision
+<div data-analytics-element-engagement="globalnav hover - airpods" class="
+				globalnav-item
+				globalnav-item-airpods
+				globalnav-item-menu
+			">
+AirPods
+<div data-analytics-element-engagement="globalnav hover - tv-home" class="
+				globalnav-item
+				globalnav-item-tv-home
+				globalnav-item-menu
+			">
+Home
+<div data-analytics-element-engagement="globalnav hover - entertainment" class="
+				globalnav-item
+				globalnav-item-entertainment
+				globalnav-item-menu
+			">
+Entertainment
+<div data-analytics-element-engagement="globalnav hover - accessories" class="
+				globalnav-item
+				globalnav-item-accessories
+				globalnav-item-menu
+			">
+Accessories
+<div data-analytics-element-engagement="globalnav hover - support" class="
+				globalnav-item
+				globalnav-item-support
+				globalnav-item-menu
+			">
+Support
+0
++
+<script
+  type="text/javascript"
+  src="https://www.apple.com/api-www/global-elements/global-header/v1/assets/globalheader.umd.js"
+>
+                        .inline-media-container.loading {
+                            background: none;
+                        }
+                        .inline-media-container.loading::after,
+                        .inline-media-container.loading-empty::after {
+                            display: none;
+                            content: none;
+                        }
+                        .inline-media-container.loading video {
+                            display: block !important;
+                        }
+What's new for enterprise in macOS Sequoia
+Learn about the enterprise content that Apple has released for macOS Sequoia.
+macOS updates improve the stability, performance, or compatibility of your device and are recommended for all users. Device administrators can 
+manage software updates
+ using a device management service.
+For information about general improvements, 
+learn about updates to macOS Sequoia
+.
+For details about the security content of these updates, see 
+Apple security releases
+.
+macOS Sequoia 15.6
+The 
+softwareupdate &mdash;fetch-full-installer
+ command completes successfully.
+Mac computers no longer fail to obtain an IP address through DHCP when using a transparent proxy network extension.
+Setup Assistant completes successfully if the user attempts to migrate data from a computer or backup and device management skips both Terms and Conditions and data migration.
+Resolves an issue where Mac computers may boot to Recovery after installing a software update.
+Platform SSO enrollment no longer fails when an associated domains configuration is required.
+The authentication timeout is increased when manually entering 802.1X credentials.
+macOS Sequoia 15.5
+macOS now supports the DHCPv6 Fully Qualified Domain Name option.
+The Location Services pane is no longer incorrectly skipped during setup when MDM skips user creation and a user is created outside of Setup Assistant.
+Resolves an issue where Mac computers updating from macOS 15.4 with Platform SSO configured may start up in Recovery until FileVault is disabled.
+Resolves an issue where Control Center presents repeated alerts that a screen-sharing application is accessing your screen.
+Platform SSO keys no longer fail attestation.
+Apple Filing Protocol (AFP) client is deprecated and will be removed in a future version of macOS.
+macOS Sequoia 15.4.1
+Improves reliability when installing macOS updates.
+macOS Sequoia 15.4
+Setup Assistant allows authentication with passkeys and supported hardware security keys during MDM enrollment.
+MDM can now configure enrollment into macOS beta programs.
+The &ldquo;Transfer Your Data to This Mac&rdquo; pane cannot be skipped by MDM during Setup Assistant. The &quot;Restore&quot; skip key still prevents transferring data from another computer or a backup during Setup Assistant.
+A new Setup Assistant pane is displayed to enable automatic software updates. This pane is skipped when automatic updates are configured by MDM or when the &quot;SoftwareUpdate&quot; skip key is used.
+When Private Wi-Fi Address is disabled by MDM for a managed Wi-Fi network, it cannot be manually enabled for that network by the user.
+MDM can disable smart replies in Mail, the ability to summarize content in Safari, and Apple Intelligence reports.
+When using TLS_ECDHE_RSA or TLS_DHE_RSA cipher suites, TLS certificates containing a Key Usage extension must have Digital Signature key usage set.
+When using the TLS_RSA cipher suite, TLS certificates containing a Key Usage extension must have Key Encipherment key usage set.
+Resolved an intermittent issue where the Login Window failed to accept a correct password.
+Content filter extensions correctly receive non-TCP/UDP network protocol traffic.
+Resolved an issue where Software Update offered a full installer requiring administrator authorization to install instead of a smaller incremental update.
+Resolved an issue where the Reactions tip would appear more than intended in video conferencing apps and would fail to dismiss.
+Resolved an issue that could cause a MacBook to boot to Recovery after a managed software update while not connected to power.
+Resolved an issue where managed software updates incorrectly prompt for a user password when a bootstrap token is present.
+Improves reliability for 802.1X authentication over Ethernet after a reboot when FileVault is enabled.
+Kerberos tickets are successfully requested when iCloud Private Relay is enabled.
+Finder no longer fails to copy some dataless files from SMB file shares.
+macOS Sequoia 15.3
+Apple Intelligence is turned on automatically after updating to macOS 15.3 or during device setup unless MDM skips the Apple Intelligence setup pane.
+MDM can require sign-in from a specified Workspace ID for requests to external intelligence integrations such as ChatGPT.
+MDM can disable transcription summarization in Notes.
+AirPlay connects successfully when using the built-in firewall and a content filter extension.
+Improves stability for apps over VPN connections when using the built-in firewall and a content filter extension.
+macOS Sequoia 15.2
+MDM can manage Apple Intelligence Integrations including ChatGPT.
+MDM can restrict Apple Intelligence image generation in Image Playgrounds and other apps.
+AirPlay MDM payloads can be installed containing a password item with both the DeviceName string required for tvOS 18 and the deprecated DeviceID string used in earlier versions.
+A new option is available to reset the OpenSSH configuration. Open 
+man apple_ssh_and_fips
+ in Terminal for details.
+Multi-factor authentication in Safari reliably accepts the PIN for hardware security keys.
+Improves stability for video conferencing apps and DNS resolution when using the built-in firewall and a content filter extension.
+Service discovery as part of account-driven enrollment can request the well-known resource from an alternative location specified by the MDM solution linked to Apple School Manager or Apple Business Manager.
+macOS Sequoia 15.1
+MDM can manage Writing Tools and Mail summarization.
+MDM can prevent prompts triggered by apps using deprecated content capture technologies.
+MDM can prevent users from enabling Media Sharing in System Settings.
+Login and unlock complete without delay when a passcode policy is configured by MDM.
+Upgrading to macOS 15 Sequoia completes successfully when a local user account is present without a valid home directory.
+Improves network stability when using content filter extensions.
+Improves APNs compatibility with legacy VPN products.
+macOS Sequoia 15.0.1
+Improves compatibility with third-party security software
+Improves reliability for single sign-on authentication in Safari
+macOS Sequoia 15.0
+macOS Sequoia includes new features such as Safari extensions management, a new disk management configuration for external and network storage, and enhancements for software update management.
+Device Management
+MDM can manage which Safari extensions are allowed, always on or always off, and what websites they can access.
+The new disk management configuration can be used to choose whether external or network storage is allowed or disallowed, or limit mounting to read-only volumes.
+Software updates can now be managed entirely with declarative device management, replacing the MDM profiles for software update restrictions, settings, and software update commands and queries.
+Executables, scripts, and launchd configuration files can be installed using MDM and stored in a secure and tamper-resistant location.
+The Profiles section of System Settings is renamed to Device Management and now appears in the General section.
+profiles renew -type enrollment
+ no longer requires admin credentials if you are not already enrolled in MDM.
+New authentication options are available for Platform Single Sign-on.
+New configuration keys are available for the Kerberos SSO payload.
+MDM can prevent a Mac from mirroring any iPhone.
+MDM can prevent system extensions from being disabled in System Settings.
+The new Welcome to Mac screen can be skipped when using auto-advance or by using the Welcome skip key.
+MDM can configure the use of the hardware MAC address instead of a private MAC address on a managed Wi-Fi network. A privacy warning is shown when using the hardware MAC address because it allows tracking by Wi-Fi networks and nearby Wi-Fi devices.
+The EnableLogging and LoggingOption keys in the Firewall payload are deprecated and no longer necessary. Application Firewall logging is increased by default for the socketfilterfw process.
+Profile-based User Enrollment is no longer supported in macOS 15. For 
+User Enrollment
+, sign in to a Managed Apple Account in Settings.
+Bug fixes and other improvements
+A third-party app or launch agent that wants to interact with devices on a user&rsquo;s local network must ask for permission the first time that it tries to browse the local network. This does not apply to launch daemons running as root. Similar to iOS and iPadOS, the user can go to System Settings &gt; Privacy &gt; Local Network to allow or deny this access giving users control over their privacy.
+dscl
+ and 
+dsimport
+ will trigger privacy prompts when attempting to change home directory of a user. Previously this did not happen when a device was under MDM management. Apps can be pre-approved for SystemPolicySysAdminFiles access using MDM with a PrivacyPreferencesPolicyControl payload.
+Application Firewall settings are no longer contained in a property list. If your app or workflow relies on changing Application Firewall settings by modifying /Library/Preferences/com.apple.alf.plist, then you need to make changes to use the 
+socketfilterfw
+ command line tool instead.
+The new 
+xprotect
+ command can be used by administrators or users to manually invoke XProtect functionality.
+The Security Framework can now import PKCS12 files created with AES-256-CBC encryption.
+spctl
+ can no longer be used to disable Gatekeeper.
+By default, the 
+sudo
+ command in macOS 15 does not have logging enabled. To enable logging for 
+sudo
+, remove the line Defaults !log_allowed from the sudoers configuration file.
+DirectoryService plug-in support has been removed for third-party party plug-ins. Developers should migrate to Platform SSO.
+Performance is improved when running endpoint security extensions that use live detection.
+Automatic login is successfully enabled when using the LoginWindow payload to configure AutologinUsername and AutologinPassword for an existing user.
+When the RequireAdminForAirPortNetworkChange key is set to false in an MCX payload, &quot;Require Administrator Authorization to Change Networks&quot; is no longer enabled.
+Devices reconnect more reliably to managed hidden Wi-Fi networks.
+Published Date:
+&nbsp;<time
+                        dateTime=July 29, 2025itemprop='datePublished'>July 29, 2025
+Helpful?
+                <button class='button button-reduced button-secondary' id='yes-button' 
+                    data-ss-analytics-link-component_name='helpful'
+                    data-ss-analytics-link-component_type='helpful'
+                    data-ss-analytics-link-text='yes'
+                    data-ss-analytics-event=acs.link_click
+                    title='Solved my problem'>
+                    Yes
+                <button class='button button-reduced button-secondary' id='no-button'
+                    data-ss-analytics-link-component_name='helpful'
+                    data-ss-analytics-link-component_type='helpful'
+                    data-ss-analytics-link-text='no'
+                    data-ss-analytics-event=acs.link_click
+                    title='Not helpful'>
+                    No
+            <input type='hidden' id='form-counter-error-message' 
+                value="Maximum character limit is 250."
+            />
+            <label id='feedback-label'
+                data-no-label="Thanks for letting us know."
+                data-yes-label="We’re glad this article helped."
+            >
+                    <textarea
+                        id="feedback-textarea"
+                        type="text"
+                        class="form-textbox-textarea form-counter-textarea form-text-area form-textbox-input"
+                        data-max-length='250'
+                        aria-describedby="char_limit_counter"
+                        data-no-placeholder="How can we make this article more helpful? (Optional)"
+                        data-yes-placeholder="Anything else you’d like us to know? (Optional)"
+                    >
+Character limit:
+250
+Maximum character limit is 250.
+Please don’t include any personal information in your comment.
+                <button type='submit' class='button button-secondary' id="submit-feedback"
+                   data-ss-analytics-link-component_type='helpful'
+                    data-ss-analytics-link-text='submit'>
+                    Submit
+        Thanks for your feedback.
+        // Prevent layout shift during font loading
+        (function () {
+            // Replace no-js class with js
+            var html = document.documentElement;
+            html.className = html.className.replace('no-js', 'js');
+            // Mark app as loaded after fonts are ready
+            function markLoaded() {
+                var app = document.getElementById('app');
+                if (app) {
+                    app.classList.add('loaded');
+                }
+            }
+            if (document.fonts && document.fonts.ready) {
+                document.fonts.ready.then(markLoaded);
+            } else {
+                // Fallback for browsers without font loading API
+                setTimeout(markLoaded, 100);
+            }
+        })();
+    <footer id="ac-globalfooter" lang="en-us" dir="ltr"
+        class="js no-touch svg no-ie7 no-ie8 footer-global" data-analytics-region="global footer" role="contentinfo"
+        aria-labelledby="ac-gf-label">
+Apple Footer
+                <a  href="https://www.apple.com" class="home ac-gf-breadcrumbs-home"
+                    data-ss-analytics-link-component_type="simple link"
+                    data-ss-analytics-link-component_name="breadcrumbs"
+                    data-ss-analytics-link-url="https://www.apple.com"
+                    data-ss-analytics-link-text=' Apple'
+                >
+
+Apple
+                                <a href="https://support.apple.com"
+                                    data-ss-analytics-link-component_type="simple link"
+                                    data-ss-analytics-link-component_name="breadcrumbs"
+                                    data-ss-analytics-link-url="https://support.apple.com"
+                                    data-ss-analytics-link-text="Support"
+                                >Support
+What's new for enterprise in macOS Sequoia
+United States
+Copyright © 2026 Apple Inc. All rights reserved.
+Privacy Policy
+Terms of Use
+Sales and Refunds
+Site Map
+    <script src="/etc/designs/support/publish/JS/pattern/applexm-accsoffer.js" type="text/javascript" charset="utf-8"
+        defer>
