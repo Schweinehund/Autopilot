@@ -194,7 +194,7 @@ Plans:
   4. Every Microsoft Learn and Apple claim in new and corrected text was checked against saved source bytes and by an independent fresh-process fact check, and `/adversarial-review` ran on both finished documents or its decline is recorded and carried forward.
   5. No SentinelOne-specific value or behavior (token file path, identifiers, `sentinelctl` verbs, console upgrade, uninstall prompts) is stated as documented fact unless the owner pilot read it, and no committed file carries a token, tenant or device ID, hostname, passphrase, agent UUID or site name.
 
-**Plans:** 4/10 plans executed (strictly sequential on master; every plan appends to `161.2-EVIDENCE.md`)
+**Plans:** 5/10 plans executed (strictly sequential on master; every plan appends to `161.2-EVIDENCE.md`)
 
 Plans:
 **Wave 1**
@@ -210,7 +210,7 @@ Plans:
 - [x] 161.2-04-PLAN.md -- recipe 14 completed: identifiers, the Path A / Path B and content-filter decision blocks, the static group, six profiles, the unmanaged PKG with the token scripts, verification and the rollback ladder
 
 **Wave 5** *(blocked on Wave 4 completion)*
-- [ ] 161.2-05-PLAN.md -- admin guide 12 (rationale, payload reference, token secrecy and fallback, upgrade, uninstall, failure table) registered RE-248 Draft, cross-linked with recipe 14 under the leaf's CROSSLINK check
+- [x] 161.2-05-PLAN.md -- admin guide 12 (rationale, payload reference, token secrecy and fallback, upgrade, uninstall, failure table) registered RE-248 Draft, cross-linked with recipe 14 under the leaf's CROSSLINK check
 
 **Wave 6** *(blocked on Wave 5 completion)*
 - [ ] 161.2-06-PLAN.md -- the owner's real-Mac pilot checkpoint with a non-halting decline and redacted allowlisted readings (records the pilot and the status ruling only)

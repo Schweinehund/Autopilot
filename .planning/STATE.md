@@ -5,16 +5,16 @@ milestone_name: phase summary (Phases 160-167) — IN PROGRESS
 current_phase: "161.2"
 current_phase_name: macOS SentinelOne agent deployment recipe and admin documentation through Intune
 status: executing
-stopped_at: Completed 161.2-04-PLAN.md
-last_updated: "2026-11-22T08:06:28.500Z"
+stopped_at: Completed 161.2-05-PLAN.md
+last_updated: "2026-11-22T08:20:17.999Z"
 last_activity: 2026-11-22
 last_activity_desc: Phase 161.2 execution started
-state_head: f469a395dc4d7b0b183f89a4bc337999b667ad3a
+state_head: 7f8825fdc1525a9a0db68969ad31f7174eb71054
 progress:
   total_phases: 10
   completed_phases: 2
   total_plans: 30
-  completed_plans: 23
+  completed_plans: 24
   percent: 20
 ---
 
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-11-21 after Phase 161.1)
 ## Current Position
 
 Phase: 161.2 (macOS SentinelOne agent deployment recipe and admin documentation through Intune) — EXECUTING
-Plan: 5 of 10
+Plan: 6 of 10
 Status: Ready to execute
 Last activity: 2026-11-22 — Phase 161.2 execution started
 
@@ -91,6 +91,7 @@ Last activity: 2026-11-22 — Phase 161.2 execution started
 | Phase 161.2 P02 | 25min | 1 tasks | 3 files |
 | Phase 161.2 P03 | 25 min | 2 tasks | 7 files |
 | Phase 161.2 P04 | 30 min | 2 tasks | 4 files |
+| Phase 161.2 P05 | about 1 hour | 2 tasks | 8 files |
 
 ## Accumulated Context
 
@@ -158,6 +159,9 @@ Last activity: 2026-11-22 — Phase 161.2 execution started
 - [Phase 161.2]: 161.2-03: management-host secrets pattern ends in a word boundary, proven by a negative control against the network-monitoring bundle ID — Without the boundary the pattern matches inside reverse-DNS bundle IDs a pilot may legitimately record
 - [Phase 161.2]: 161.2-03: statements with no claim row are labelled reasoning or [ASSUMED], never promoted to fact — Site-token scope, ADE user-approved MDM and the universal package have only PILOT-ONLY or no ledger rows
 - [Phase 161.2]: 161.2-04: token file name and path stay a placeholder in both scripts, marked [ASSUMED] (D-06); post-install removal carries an [ASSUMED] that the installer has read the token by then
+- [Phase 161.2]: 161.2-05: admin guide 12 states no console click path, upgrade command or uninstall verb; console upgrade and uninstall behavior is labeled not documented in any citable source
+- [Phase 161.2]: 161.2-05: decommission step (move the extension from NonRemovableFromUISystemExtensions to RemovableSystemExtensions before uninstall) is conditional on a pilot reading of an uninstall prompt
+- [Phase 161.2]: 161.2-05: recipe 14 Sync sentence corrected to Microsoft's own statement (C-173); 161.2-09 re-reads it
 
 ### Pending Todos
 
@@ -233,8 +237,8 @@ docs/android-lifecycle/01-android-prerequisites.md
 
 ## Session Continuity
 
-Last session: 2026-11-22T08:06:27.936Z
-Stopped at: Completed 161.2-04-PLAN.md
+Last session: 2026-11-22T08:20:17.431Z
+Stopped at: Completed 161.2-05-PLAN.md
 Resume file: None
 Next action: `/gsd-execute-phase 161` (resumes 161-04 at Task 2; safe-resume gate will flag the three Task 1 commits)
 
