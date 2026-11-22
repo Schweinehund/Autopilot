@@ -33,6 +33,7 @@
 //   V-161.2-NOTWIRED      none of the three barred hubs names a document filename
 //   V-161.2-NOSECRETS     no document carries a token-shaped string, a GUID other than the Intune
 //                          Provisioning Client AppId, an email-shaped string or a management host name
+//   V-161.2-HUBWIRING     each of the seven D-25 and D-42 surfaces names the document filenames it must carry
 //   V-161.2-CROSSLINK     recipe 14 links the admin guide and recipe 11, the admin guide links recipe 14,
 //                          and every such link and fragment resolves
 //   V-161.2-SELF          CHAIN_PHASES excludes 161.2 and CHAIN_SKIP is an empty Set
@@ -620,6 +621,38 @@ checks.push({
     }
     if (problems.length) return { pass: false, detail: problems.join('; ') };
     return { pass: true, detail: ENTRIES.length + ' document(s): 0 token, 0 GUID, 0 email, 0 management host' };
+  }
+});
+
+// === V-161.2-HUBWIRING ===
+// The positive half of the wiring contract (D-25, D-42): each surface below must name the document filenames it
+// carries. NOTWIRED is the negative half. The needle is the filename, never a line number.
+const WIRING = {
+  'docs/index.md': ['RE-247'],
+  'docs/admin-setup-macos/00-overview.md': ['RE-247', 'RE-248'],
+  'docs/admin-setup-macos/03-configuration-profiles.md': ['RE-248'],
+  'docs/admin-setup-macos/04-app-deployment.md': ['RE-247', 'RE-248'],
+  'docs/admin-setup-macos/06-config-failures.md': ['RE-248'],
+  'docs/l1-runbooks/13-macos-app-not-installed.md': ['RE-248'],
+  'docs/decision-trees/06-macos-triage.md': ['RE-247'],
+};
+checks.push({
+  id: 'HUBWIRING',
+  name: 'V-161.2-HUBWIRING: each D-25 and D-42 surface names the document filenames it must carry',
+  run() {
+    const problems = [];
+    let pairs = 0;
+    for (const [surface, ids] of Object.entries(WIRING)) {
+      const c = readFile(surface);
+      if (c === null) { problems.push(surface + ' missing'); continue; }
+      for (const id of ids) {
+        const base = ENTRIES.find((r) => r.id === id).file.split('/').pop();
+        pairs++;
+        if (!c.includes(base)) problems.push(surface + ' does not name ' + base);
+      }
+    }
+    if (problems.length) return { pass: false, detail: problems.join('; ') };
+    return { pass: true, detail: Object.keys(WIRING).length + ' surfaces name all ' + pairs + ' required document filename(s)' };
   }
 });
 
