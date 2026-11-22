@@ -20,6 +20,8 @@ Following this recipe yields an Intune-managed Mac on macOS 15 or later that run
 
 > This recipe hasn't been pilot-tested on a device.
 
+For the reasoning behind this build, the payload reference and the full failure table, see [macOS SentinelOne Agent Deployment](../admin-setup-macos/12-sentinelone-agent-deployment.md).
+
 ## Prerequisites
 
 - **This recipe is NOT:** SentinelOne console policy design, the agent for any platform other than macOS, or a Mobile Threat Defense integration. It deploys the agent and the profiles that let it run without prompts; what the agent then enforces is a console decision.
@@ -226,7 +228,7 @@ exit 0
 - The post-install script removes the file the pre-install script wrote, and the Verification section checks that the file is gone.
 - Never put the uninstall passphrase in any Intune script.
 
-**If the token step fails in your pilot,** the fallback is an Intune macOS shell script that installs an organization-hosted copy of the package with the token file beside it. This recipe hasn't pilot-tested that fallback, and it moves the token out of the PKG app's scripts into a shell script, which carries the same readability rule.
+**If the token step fails in your pilot,** [the fallback](../admin-setup-macos/12-sentinelone-agent-deployment.md#fallback-shell-script-with-an-organization-hosted-package) is an Intune macOS shell script that installs an organization-hosted copy of the package with the token file beside it. This recipe hasn't pilot-tested that fallback, and it moves the token out of the PKG app's scripts into a shell script, which carries the same readability rule.
 
 ### Path A: New ADE build
 
@@ -260,7 +262,7 @@ This section is for Macs that are already enrolled. Complete Steps 3 to 6 first.
 
 Don't use the **Device assignment status** report as the gate. Microsoft states that it can take 24-48 hours to reflect recent assignment or group membership changes.
 
-To install before the next agent check-in, open Company Portal on the Mac, select the local device, and select **Check status**. Microsoft states that this is how you force a check-in. A **Sync** from the Intune admin center doesn't force the agent check-in; this is this recipe's reasoning, because Microsoft's agent page describes the Company Portal action and no other for the agent.
+To install before the next agent check-in, open Company Portal on the Mac, select the local device, and select **Check status**. Microsoft states that this is how you force a check-in, and it also states that the **Sync** action for devices in the Intune admin center initiates an MDM check-in and doesn't force an agent check-in.
 
 ## Verification
 
@@ -285,11 +287,11 @@ Undo this recipe in four rungs, from the least destructive to the most. Stop at 
 
 - **What you lose:** Nothing on a Mac that already has the agent. New and replacement Macs in the group no longer get it.
 
-**Rung 2: Uninstall from the SentinelOne console.** Remove the agent from the Mac in your SentinelOne console. This recipe states no console steps. Whether the console uninstall finishes without an administrator prompt when only `NonRemovableFromUISystemExtensions` is deployed is a reading the pilot hasn't taken yet.
+**Rung 2: Uninstall from the SentinelOne console.** Remove the agent from the Mac in your SentinelOne console. This recipe states no console steps. Whether the console uninstall finishes without an administrator prompt when only `NonRemovableFromUISystemExtensions` is deployed is a reading the pilot hasn't taken yet. The companion guide's [Uninstall](../admin-setup-macos/12-sentinelone-agent-deployment.md#uninstall) section carries the detail.
 
 - **What you lose:** The agent and its protection on that Mac. The six profiles stay in place.
 
-**Rung 3: Uninstall locally with the passphrase.** On the Mac, run the agent's uninstall verb from its command-line tool, typing the per-agent passphrase by hand. Read the verb and the passphrase form from the tool's own help (`sudo <AGENT_CLI_PATH> help`, `[ASSUMED]`), because this recipe's sources don't confirm them. Never put the passphrase in an Intune script or any other automation. Whether the local uninstall finishes without an administrator prompt is a reading the pilot hasn't taken yet.
+**Rung 3: Uninstall locally with the passphrase.** On the Mac, run the agent's uninstall verb from its command-line tool, typing the per-agent passphrase by hand. Read the verb and the passphrase form from the tool's own help (`sudo <AGENT_CLI_PATH> help`, `[ASSUMED]`), because this recipe's sources don't confirm them. Never put the passphrase in an Intune script or any other automation. Whether the local uninstall finishes without an administrator prompt is a reading the pilot hasn't taken yet. The companion guide's [Uninstall](../admin-setup-macos/12-sentinelone-agent-deployment.md#uninstall) section carries the detail.
 
 - **What you lose:** The agent and its protection on that Mac, and the console record may show the Mac offline until you remove it there (reasoning, not a SentinelOne statement or a pilot observation).
 
@@ -298,6 +300,8 @@ Undo this recipe in four rungs, from the least destructive to the most. Stop at 
 - **What you lose:** Every approval this recipe builds: the system extension allowance, Full Disk Access, the content filter, the managed login items and the notification settings. A Mac that still has the agent loses its extensions and prompts the user again (reasoning, not a Microsoft statement or a pilot observation).
 
 ## Configuration-Caused Failures
+
+The companion guide's [Configuration-Caused Failures](../admin-setup-macos/12-sentinelone-agent-deployment.md#configuration-caused-failures) section holds the full table, and the rows here are pointers to it.
 
 | Misconfiguration | Symptom | Runbook |
 |------------------|---------|---------|
@@ -313,3 +317,4 @@ Undo this recipe in four rungs, from the least destructive to the most. Stop at 
 - [macOS Configuration Profiles](../admin-setup-macos/03-configuration-profiles.md#privacy-preferences-pppc)—the Privacy Preferences (PPPC) section for Full Disk Access profiles
 - [macOS App Deployment](../admin-setup-macos/04-app-deployment.md#pkg-apps-unmanaged)—the unmanaged PKG app type
 - [macOS App Not Installed](../l1-runbooks/13-macos-app-not-installed.md)—the L1 runbook for an app that doesn't install
+- [macOS SentinelOne Agent Deployment](../admin-setup-macos/12-sentinelone-agent-deployment.md)—the rationale, payload reference, token secrecy, upgrade, uninstall and full failure table for this build

@@ -16,7 +16,7 @@ audience: admin
 
 ## Summary
 
-This guide explains why the SentinelOne agent build for managed Macs looks the way it does, and it holds the reference material that recipe 14 leaves out: the reasoning behind each design choice, a payload reference for the five profile families, token delivery and secrecy, upgrade, uninstall, verification and the configuration-caused failure table. It covers Intune-managed Macs on macOS 15 or later that receive the agent as an unmanaged macOS PKG app, and it assumes the Intune role and the SentinelOne site token that recipe 14 lists.
+This guide explains why the SentinelOne agent build for managed Macs looks the way it does, and it holds the reference material that [recipe 14](../recipes/14-mac-sentinelone-agent.md) leaves out: the reasoning behind each design choice, a payload reference for the five profile families, token delivery and secrecy, upgrade, uninstall, verification and the configuration-caused failure table. It covers Intune-managed Macs on macOS 15 or later that receive the agent as an unmanaged macOS PKG app, and it assumes the Intune role and the SentinelOne site token that recipe 14 lists.
 
 > This guide hasn't been pilot-tested on a device.
 
@@ -225,3 +225,143 @@ Each callout below says "Apple states" where Apple's definition states the conse
 > **What breaks if misconfigured:** An `AlertType` of `0` shows no alert for the agent, and the user can't change it because the settings are always enforced. Symptom appears in: the Mac.
 
 > **What breaks if misconfigured:** `ShowInNotificationCenter`, `BadgesEnabled` or `SoundsEnabled` set to false hides that part of the alerts. Symptom appears in: the Mac, as a missing badge or sound.
+
+## Token Delivery and Secrecy
+
+The site token registers the agent to your SentinelOne site, so it's a secret. This section says how the token reaches the Mac, who can read it on the way, and what to do if the delivery fails.
+
+### How the token reaches the Mac
+
+Recipe 14 delivers the token in two steps that use the two scripts Microsoft's PKG page describes. The pre-install script writes the token file, and it exits 0 only after the write, the ownership change and the mode change succeed. The post-install script removes the file on a best-effort basis. The recipe never repackages the token into the package, so the token never sits inside a package file.
+
+Microsoft states that a nonzero return from the pre-install script blocks the install and reports the installation status as "failed", and that Intune runs the script again for failed installations at the next device check-in. Microsoft states that post-install script failure isn't reported, so only a pre-install failure reaches Intune. Intune also reports error 2016214710 with the message "The preinstall script provided by the admin failed." for a failed pre-install script.
+
+These details stay `[ASSUMED]` until the pilot reads them from a Mac, so this guide prints none of them:
+
+- The token file's name and path, written as `<TOKEN_FILE_PATH>`. No first-party page in this guide's sources states either one.
+- The file's ownership and mode.
+- That the pre-install script runs as root. Microsoft's [macOS shell scripts](https://learn.microsoft.com/en-us/intune/device-management/tools/run-shell-scripts-macos) page (ms.date 2026-11-02) states that you choose **No** (default) to run the script as the root user, and it says nothing about a run context for PKG pre-install scripts.
+- That the installer reads the token from that file, and that it has read it by the time the post-install script removes the file.
+
+Read the file's name and path for your agent version from SentinelOne's documentation for the package you download. This guide's sources don't confirm them.
+
+### Why Intune can't show a token failure
+
+A pre-install script that writes the token to a wrong path still exits 0, so the install proceeds and Intune reports it as installed (reasoning, not a Microsoft statement or a pilot observation). A post-install failure never reaches Intune. Neither script can therefore prove that the agent registered. The proof is a reading in your SentinelOne console: the Mac shows as online in the right site. The recipe's Verification section makes that reading required, and no source in this guide gives a console click path for it.
+
+### Who can read the token
+
+Microsoft states that you can view the contents of macOS shell scripts after you upload them to Intune. Microsoft doesn't state whether the same holds for the text of a PKG pre-install script, so treat the token as readable by anyone who can read the app. Microsoft's [built-in roles](https://learn.microsoft.com/en-us/intune/fundamentals/role-based-access-control/ref-built-in-roles) page (ms.date 2026-02-04) states that the Read Only Operator role views user, device, enrollment, configuration and application information. Whether a role with `Mobile apps | Read` can see the script text is `[ASSUMED]` readable. This is why the recipe uses a site token and never an account or global token, and why it never puts the uninstall passphrase in a script.
+
+### Fallback: shell script with an organization-hosted package
+
+If the pre-install token step fails in your pilot, the fallback is an Intune macOS shell script that installs an organization-hosted copy of the package with the token file beside it. This guide hasn't pilot-tested the fallback. It moves the token out of the PKG app's scripts into a shell script, so it carries the same readability rule, and the token still never goes into the package.
+
+Microsoft's shell scripts page states these constraints, each of which applies to the fallback:
+
+- The script file must be less than 1 MB in size.
+- Shell scripts that run for longer than 60 minutes are stopped and reported as failed.
+- Devices connect directly to the Internet, and Intune doesn't support connection through a proxy.
+- A script run status of **Failed** indicates that the script returned a nonzero exit code or the script is malformed, so a nonzero exit is reported as failed.
+- You can view the contents of macOS shell scripts after you upload them to Intune.
+
+Microsoft's [assignment filter workloads](https://learn.microsoft.com/en-us/intune/fundamentals/filters/ref-supported-workloads) page (ms.date 2026-09-17) lists shell scripts for macOS under the workloads that assignment filters don't support, so the fallback can't use an assignment filter to narrow its targeting. Microsoft's [management agent](https://learn.microsoft.com/en-us/intune/app-management/deployment/management-agent-macos) page (ms.date 2024-07-12) states that the agent is automatically and silently installed on Intune-managed macOS devices that you assign at least one shell script to.
+
+## Upgrade
+
+Upgrades run from the SentinelOne console, and the Intune PKG only seeds new Macs. The build doesn't re-upload the package to Intune to upgrade the agent. This is a design choice, and it's why **Ignore app version** is **Yes**: Microsoft states, "Select Yes to install the app if the app isn't already installed on the device. This will only look for the presence of the app bundle ID. For apps that have an autoupdate mechanism, select Yes." Microsoft states that **No** installs the app "when it isn't already installed on the device, or if the deploying app's version number doesn't match the version that's already installed on the device."
+
+With **Yes**, Intune looks only for the bundle ID, so an agent that the console has upgraded isn't reinstalled or downgraded because its version differs from the uploaded package (reasoning from the two statements above, not a Microsoft statement or a pilot observation). With **No**, the failure table's first row applies.
+
+The console steps for an upgrade, and their behavior on an MDM-managed Mac, are not documented in any source this guide can cite. No first-party SentinelOne page is public in this guide's sources, so the guide states no console click path and no upgrade command. Whether a console upgrade completes without a prompt or a reinstall is a pilot reading, and the pilot takes it only if the owner has a newer package.
+
+## Uninstall
+
+Remove the agent in four rungs, from the least destructive to the most, and stop at the first rung that fixes the problem. The order matters because each rung depends on the approvals that the next one removes.
+
+### Rung 1: Unassign the app
+
+Remove the app's **Required** assignment from the group. This stops Intune from installing the agent on more Macs, and it doesn't remove the agent from a Mac that has it. Microsoft states that the Uninstall assignment type isn't available, that only Required and Available assignments are supported, and that a macOS app deployed with the Intune agent isn't automatically removed from the device when the device is retired. Unassign the app before any uninstall: Microsoft states that failed installations are retried at the next agent check-in, with up to three retries, if the app remains assigned. As reasoning, not a Microsoft statement or a pilot observation, a Mac whose agent you uninstall while the assignment stands can get the package again, because **Ignore app version** is **Yes** and the detection rule only looks for the app bundle ID.
+
+**What you lose:** Nothing on a Mac that already has the agent. New and replacement Macs in the group no longer get it.
+
+### Rung 2: Uninstall from the SentinelOne console
+
+Remove the agent from the Mac in your SentinelOne console. This guide states no console steps, because no first-party SentinelOne page is public in its sources. Whether the console uninstall finishes without an administrator prompt when only `NonRemovableFromUISystemExtensions` is deployed is a pilot reading, and it hasn't been taken.
+
+**What you lose:** The agent and its protection on that Mac. The six profiles stay in place.
+
+### Rung 3: Uninstall locally with the passphrase
+
+On the Mac, run the agent's uninstall verb from its command-line tool, and type the per-agent passphrase by hand. Read the verb and the form of the passphrase from the tool's own help (`sudo <AGENT_CLI_PATH> help`, `[ASSUMED]`): this guide's sources confirm neither, so it prints neither. Never put the passphrase in an Intune script or any other automation, because Microsoft states that you can view the contents of macOS shell scripts after you upload them to Intune. Whether the local uninstall finishes without an administrator prompt is a pilot reading, and it hasn't been taken.
+
+**What you lose:** The agent and its protection on that Mac. The console record may show the Mac offline until you remove it there (reasoning, not a SentinelOne statement or a pilot observation).
+
+### Rung 4: Remove the six profiles, after the agent is gone
+
+Unassign the six `SentinelOne - ` profiles from the group last. Apple's [system extension policy payload](https://github.com/apple/device-management/blob/release/mdm/profiles/com.apple.system-extension-policy.yaml) (repository commit 09f249a06e, 2026-09-17) states that if a system extension is active, removing a payload that specified the extension as Allowed deactivates the extension. Apple's [system extensions in macOS](https://support.apple.com/guide/deployment/system-extensions-in-macos-depa5fb8376f/web) page (Published Date: October 27, 2021) states that you unload an extension by removing the configuration, which also marks it for removal on the next restart of the Mac. Removing the profiles first can therefore stop a running agent from the inside.
+
+**What you lose:** Every approval the build creates: the system extension allowance, Full Disk Access, the content filter, the managed login items and the notification settings. A Mac that still has the agent loses its extensions and prompts the user again (reasoning, not a Microsoft statement or a pilot observation).
+
+### Why an uninstall may need administrator authorization
+
+Apple describes `RemovableSystemExtensions` this way: "An application using the OSSystemExtensionDeactivationRequest API can deactivate the specified system extensions without requiring an administrator to authorize the operation." The build lists no SentinelOne extension under that key, because Apple states that the set under it and the `NonRemovableFromUISystemExtensions` set can't overlap. As reasoning, not an Apple statement or a pilot observation, removal of an extension that isn't on that list is not exempt from administrator authorization, so a console or passphrase uninstall may prompt for it. The sentence is an inference from Apple's description.
+
+**The decommission note.** If the pilot reads that either uninstall prompts, this guide and recipe 14 gain a decommission step: move the extension from the non-removable profile to a removable entry before the uninstall. Apple states the two sets can't overlap, so the move removes the extension from `NonRemovableFromUISystemExtensions` before it adds it under `RemovableSystemExtensions` (reasoning). Whether the agent's uninstaller uses the deactivation API is `[ASSUMED]` unread. Until the pilot reads a prompt, neither document states a decommission step.
+
+## Verification
+
+Recipe 14's Verification section lists eight readings. This table says what each reading proves and what a bad reading means. Check them in the Intune admin center and on one pilot Mac before you widen the group.
+
+| Reading | What it proves | What a bad reading means |
+|---|---|---|
+| The app's installation status reads success | Microsoft states that an installed app reports success whatever the post-install script did, so it proves the package installed. It doesn't prove the agent registered. | A failed status means the pre-install script returned nonzero or the install failed. See the pre-install row in Configuration-Caused Failures. |
+| Each of the six profiles reads **Succeeded** in **Device and user check-in status** | Microsoft states that **Succeeded** means the policy is applied successfully. It doesn't prove that a requirement or identifier matches the binary (reasoning). | A profile that isn't **Succeeded** hasn't applied. Don't use **Device assignment status** as the gate, because Microsoft states it can take 24-48 hours to reflect changes. |
+| `sudo profiles list` lists the six profiles | The six profiles reached the Mac. How Intune names them on the Mac hasn't been pilot-tested. | A missing profile never arrived. Check its assignment and the Mac's check-in. |
+| `systemextensionsctl list` shows `[activated enabled]` for each SentinelOne extension | Microsoft's [Defender for Endpoint system extension page](https://learn.microsoft.com/en-us/defender-endpoint/mac-support-sys-ext) (ms.date 2026-09-18), the first-party analog, states that a healthy active extension reports this state. | `[activated waiting for user]` means macOS installed the extensions but is waiting for local approval, so an approval is missing. |
+| The agent's status command reports the agent loaded and connected | The agent runs and reaches its service. The verbs are `[ASSUMED]`; read them from the tool's help. | A not-loaded or not-connected agent points to a missing approval or a token that didn't register. Don't paste raw status output into a ticket. |
+| The Mac shows as online in the right site in your SentinelOne console | This is the only reading that proves registration, because Intune can't show a token failure from either script. | A Mac that Intune shows as installed and the console doesn't show means the token step failed silently. |
+| No token file remains on the Mac | The post-install removal ran, which Intune never reports. Check by name: `test -e "<TOKEN_FILE_PATH>" && echo present || echo absent`, and never print the contents. | A file that remains means the best-effort removal didn't run or failed. Remove it by hand and treat the token as readable on that Mac (reasoning). |
+| The user saw no approval prompt | The profiles landed ahead of the agent. | A prompt for a system extension, content filter, Full Disk Access or login item names the profile that was missing or late. Check the ordering on your path. |
+
+## Configuration-Caused Failures
+
+| Misconfiguration | Portal | Symptom | Runbook |
+|------------------|--------|---------|---------|
+| **Ignore app version** = **No** after a console upgrade of the agent | Intune | Repeated reinstall or downgrade attempts. Microsoft states that **No** installs the app when the deploying app's version doesn't match the installed version, so an upgraded or downgraded agent can lead to them (reasoning, not a Microsoft statement or a pilot observation). Set it to **Yes**. | [App Not Installed](../l1-runbooks/13-macos-app-not-installed.md) |
+| A token step that exits 0 with a wrong path | Intune, then the SentinelOne console | Intune shows the app installed, and the Mac is absent from the SentinelOne console. Microsoft states that post-install script failure isn't reported and that an installed app reports success whatever the post-install script did. | [App Not Installed](../l1-runbooks/13-macos-app-not-installed.md) |
+| A pre-install write that fails | Intune | The installation status reads failed, with error 2016214710 "The preinstall script provided by the admin failed." Microsoft states that the script runs again at the next device check-in. | [App Not Installed](../l1-runbooks/13-macos-app-not-installed.md) |
+| A SentinelOne extension in both `RemovableSystemExtensions` and `NonRemovableFromUISystemExtensions` | Intune | Apple states that the two sets can't overlap. This guide doesn't state how macOS reports an overlap. | [Profile Not Applied](../l1-runbooks/12-macos-profile-not-applied.md) |
+| The same team ID in `AllowedTeamIdentifiers` and in `AllowedSystemExtensions` | Intune | Apple states that it's an error. This guide doesn't state how macOS reports it. | [Profile Not Applied](../l1-runbooks/12-macos-profile-not-applied.md) |
+| `AllowUserOverrides` set to false | Intune, then the Mac | Apple states that false restricts users from approving additional system extensions that profiles don't explicitly allow, so it blocks another vendor's extension, and that it's false if any profile sets it to false. | [Profile Not Applied](../l1-runbooks/12-macos-profile-not-applied.md) |
+| A hand-typed code requirement | Intune, then the Mac | The requirement can fail to match the binary, while Intune can still read **Succeeded** because Microsoft states that means the policy is applied (reasoning, not a Microsoft statement or a pilot observation). Read it with `codesign -display -r -`. | [Profile Not Applied](../l1-runbooks/12-macos-profile-not-applied.md) |
+| A Mac without user-approved MDM | Mac | Apple states that the system extension payload must be user-approved only. This guide states no symptom for a Mac without it; check the Mac before you build for it. | [Profile Not Applied](../l1-runbooks/12-macos-profile-not-applied.md) |
+| A second network filter | Mac | Microsoft states that adding multiple network filters can cause network connectivity issues. | — |
+| The Path B gate read from **Device assignment status** | Intune | Microsoft states that the report can take 24-48 hours to reflect recent assignment or group membership changes, so the app can reach a Mac before its profiles (reasoning). Read **Device and user check-in status** instead. | [Profile Not Applied](../l1-runbooks/12-macos-profile-not-applied.md) |
+| A **Sync** from the admin center used to force the install | Intune | Microsoft states that **Sync** initiates an MDM check-in and doesn't force an agent check-in, so the install waits for the next agent check-in. Use **Check status** in Company Portal on the Mac. | [App Not Installed](../l1-runbooks/13-macos-app-not-installed.md) |
+| An **Included apps** list with an app the package doesn't install | Intune | Microsoft states that if the list contains files that aren't applications, or if all the listed apps aren't installed, the installation status doesn't report success. | [App Not Installed](../l1-runbooks/13-macos-app-not-installed.md) |
+| The profiles removed before the agent | Intune | Apple states that removing a payload that allowed an active extension deactivates it, so a running agent can lose its extensions (reasoning for the agent). | — |
+| A Mac below the **Minimum Operating System** | Intune | Error 0x87D30137 "The device doesn't meet the minimum OS requirement set by the admin." Microsoft's remediation is to update macOS to the required version. | [App Not Installed](../l1-runbooks/13-macos-app-not-installed.md) |
+| An empty Full Disk Access list read as a failed profile | Mac | Microsoft states that Full Disk Access granted through a profile isn't shown in **System Settings** > **Privacy & Security** > **Full Disk Access**, so an empty list doesn't mean the profile failed. | [Profile Not Applied](../l1-runbooks/12-macos-profile-not-applied.md) |
+
+## Renewal / Maintenance
+
+| Component | When to re-check | What breaks if it drifts | What to do |
+|-----------|------------------|--------------------------|------------|
+| Team ID, bundle IDs and designated requirements | After a major agent upgrade (reasoning, not a SentinelOne statement or a pilot observation) | An approval no longer names the new binaries, so a prompt can return (reasoning) | Re-read each value with the commands in recipe 14's Step 1 and compare it with the profiles |
+| macOS releases | Before you assign the build to a Mac on a later release | This guide covers macOS 15 and later but not macOS 27, so a statement here isn't a statement about it | Re-check the Apple payload definitions and your agent version's supported releases first |
+
+## See Also
+
+- [Mac with SentinelOne Agent: Silent Intune Deployment](../recipes/14-mac-sentinelone-agent.md)—the build this guide explains
+- [Mac with Passwordless Platform SSO: Secure Enclave Key Provisioning](../recipes/11-mac-platform-sso-secure-enclave-key.md)—the Platform SSO build that recipe 14 doesn't require and doesn't repeat
+- [macOS Enrollment Profile Configuration](02-enrollment-profile.md)—the ADE enrollment policy fields, including Await final configuration
+- [macOS Configuration Profiles](03-configuration-profiles.md#privacy-preferences-pppc)—the Privacy Preferences section for Full Disk Access profiles
+- [macOS App Deployment](04-app-deployment.md#pkg-apps-unmanaged)—the unmanaged PKG app type
+- [macOS App Not Installed](../l1-runbooks/13-macos-app-not-installed.md)—the L1 runbook for an app that doesn't install
+
+## Version History
+
+| Date | Change | Author |
+|------|--------|--------|
+| 2026-11-22 | Phase 161.2: initial guide (RE-248) | — |

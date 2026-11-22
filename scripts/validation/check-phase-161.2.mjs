@@ -33,6 +33,8 @@
 //   V-161.2-NOTWIRED      none of the three barred hubs names a document filename
 //   V-161.2-NOSECRETS     no document carries a token-shaped string, a GUID other than the Intune
 //                          Provisioning Client AppId, an email-shaped string or a management host name
+//   V-161.2-CROSSLINK     recipe 14 links the admin guide and recipe 11, the admin guide links recipe 14,
+//                          and every such link and fragment resolves
 //   V-161.2-SELF          CHAIN_PHASES excludes 161.2 and CHAIN_SKIP is an empty Set
 //
 // Usage: node scripts/validation/check-phase-161.2.mjs [--verbose]
@@ -618,6 +620,39 @@ checks.push({
     }
     if (problems.length) return { pass: false, detail: problems.join('; ') };
     return { pass: true, detail: ENTRIES.length + ' document(s): 0 token, 0 GUID, 0 email, 0 management host' };
+  }
+});
+
+// === V-161.2-CROSSLINK ===
+const RECIPE_11 = 'docs/recipes/11-mac-platform-sso-secure-enclave-key.md';
+checks.push({
+  id: 'CROSSLINK',
+  name: 'V-161.2-CROSSLINK: recipe 14 links guide 12 and recipe 11, guide 12 links recipe 14, and every such link and fragment resolves',
+  run() {
+    const recipe = RECIPES[0].file;
+    const guide = GUIDES[0].file;
+    const pairs = [[recipe, guide], [recipe, RECIPE_11], [guide, recipe]];
+    const problems = [];
+    let resolved = 0;
+    for (const [from, to] of pairs) {
+      const c = readFile(from);
+      if (c === null) { problems.push(from + ' missing'); continue; }
+      const lines = c.split('\n');
+      const hits = extractLinks(lines, buildFenceMask(lines))
+        .map((l) => ({ l, t: resolveLinkTarget(join(process.cwd(), from), l.target) }))
+        .filter((x) => x.t !== null && x.t.resolvedRel === to);
+      if (hits.length === 0) { problems.push(from + ' has no link to ' + to); continue; }
+      for (const { l, t } of hits) {
+        if (!existsSync(t.resolvedAbs)) { problems.push(from + ':' + l.line + ' -> ' + l.target + ' (file not found)'); continue; }
+        if (t.fragPart) {
+          const tc = readFile(t.resolvedRel);
+          if (tc === null || !computeAnchorSetFromContent(tc).has(t.fragPart)) { problems.push(from + ':' + l.line + ' -> ' + l.target + ' (anchor not found)'); continue; }
+        }
+        resolved++;
+      }
+    }
+    if (problems.length) return { pass: false, detail: problems.join('; ') };
+    return { pass: true, detail: resolved + ' cross-link(s) resolved: recipe 14 -> guide 12, recipe 14 -> recipe 11, guide 12 -> recipe 14' };
   }
 });
 
