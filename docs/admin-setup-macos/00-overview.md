@@ -16,7 +16,7 @@ platform: macOS
 
 ## Summary
 
-Guide roadmap for a complete macOS Automated Device Enrollment deployment, ordering 11 configuration guides from ABM setup and enrollment profile through Configuration Profiles, App Deployment, Compliance Policies, Config-Failures troubleshooting, and the Platform SSO / Enterprise SSO / Kerberos SSO / Graph API Platform Credential chain, preserving the reconvergence where 3 parallel guides feed into the shared Config-Failures reference.
+Guide roadmap for a complete macOS Automated Device Enrollment deployment, ordering 12 configuration guides from ABM setup and enrollment profile through Configuration Profiles, App Deployment, Compliance Policies, Config-Failures troubleshooting, the Platform SSO / Enterprise SSO / Kerberos SSO / Graph API Platform Credential chain, and SentinelOne agent deployment, preserving the reconvergence where 3 parallel guides feed into the shared Config-Failures reference.
 
 > **Platform gate:** This guide covers macOS ADE configuration with Apple Business Manager and Intune. For Windows Autopilot setup, see [Windows Admin Setup Guides](../admin-setup-apv1/00-overview.md).
 
@@ -50,6 +50,10 @@ This guide walks Intune administrators through configuring a complete macOS Auto
 
 11. **[Graph API: Platform Credential Management](11-graph-api-platform-credential.md)** -- Programmatic management of macOS Secure Enclave Platform Credentials using Microsoft Graph v1.0 (`platformCredentialMethods`). Covers List / Get / Delete operations (HTTP + PowerShell SDK), permissions matrix (read vs delete; delegated vs application; national cloud), and the leaver/offboarding automation pattern with mandatory dry-run step.
 
+12. **[SentinelOne Agent Deployment](12-sentinelone-agent-deployment.md)** -- Rationale, payload reference, token delivery and secrecy, upgrade and uninstall for the SentinelOne agent as an unmanaged PKG app; companion to recipe 14.
+
+Guide 12 builds on guides 02 to 04 and sits outside the 11-node sequence locked above.
+
 ## Cross-Platform References
 
 - [Capability Matrix](../reference/macos-capability-matrix.md) -- Intune feature parity gaps between macOS and Windows
@@ -63,7 +67,7 @@ This guide walks Intune administrators through configuring a complete macOS Auto
 - [Mac with Passwordless Platform SSO: Secure Enclave Key Provisioning](../recipes/11-mac-platform-sso-secure-enclave-key.md) -- recipe: build an ADE Mac registered for the passwordless Secure Enclave key
 - [Mac with Password-Sync Platform SSO: Fallback Provisioning](../recipes/12-mac-platform-sso-password-sync.md) -- recipe: build an ADE Mac registered for Platform SSO with password sync
 - [macOS Zero-Trust Access: Compliant Device and Phishing-Resistant Sign-In](../recipes/13-macos-zero-trust-compliant-device-access.md) -- recipe: require a compliant Mac and phishing-resistant sign-in for macOS access
-- [Mac with SentinelOne Agent: Silent Intune Deployment](../recipes/14-mac-sentinelone-agent.md) -- recipe: deploy the SentinelOne agent to an Intune-managed Mac with no approval prompt for the user
+- [Mac with SentinelOne Agent: Silent Intune Deployment](../recipes/14-mac-sentinelone-agent.md) -- recipe: build the SentinelOne agent deployment for an Intune-managed Mac, aiming for no approval prompt for the user (not yet pilot-tested)
 - [macOS SentinelOne Agent Deployment](12-sentinelone-agent-deployment.md) -- guide: the rationale, payload reference, token secrecy, upgrade and uninstall for the SentinelOne agent build
 
 ---
@@ -84,5 +88,6 @@ This guide walks Intune administrators through configuring a complete macOS Auto
 
 | Date | Change | Author |
 |------|--------|--------|
+| 2026-11-22 | Quick task 261122-5pt (Phase 161.2 review WR-05, WR-09): added guide 12 to the numbered list and the Summary count, and marked the recipe 14 bullet as not yet pilot-tested | -- |
 | 2026-07-08 | Phase 122 plan 06: converted Mermaid flowchart (no decision diamond) to the pre-existing numbered stage list, annotated with an explicit reconvergence note (Steps 3/4/5 fan-in to Step 6; Step 3 also continues into Step 7, which fans out to parallel Steps 8/9/10, with Step 10→11); removed the mermaid fence; LOCKED — 11 (nodes + labeled edges, R1 convention); split the 1 pre-existing over-200-char Platform-gate blockquote into 2 word-preserving groups; enrolled as RE-116. | -- |
 | 2026-07-08 | v1.16 EEE reformat — content not re-reviewed | — |

@@ -155,7 +155,7 @@ Troubleshooting, investigation, and setup guides for macOS Automated Device Enro
 |----------|-------------|
 | [macOS ADE Lifecycle](macos-lifecycle/00-ade-lifecycle.md) | Review the enrollment pipeline before configuring ABM and Intune |
 | [Network Endpoints Reference](reference/endpoints.md#macos-ade-endpoints) | Verify firewall rules for all required ADE endpoints |
-| [macOS Admin Setup Guides](admin-setup-macos/00-overview.md) | ABM configuration, enrollment profiles, configuration profiles, app deployment, compliance policies |
+| [macOS Admin Setup Guides](admin-setup-macos/00-overview.md) | ABM configuration, enrollment profiles, configuration profiles, app deployment, compliance policies, and SentinelOne agent deployment (guide 12) |
 | [macOS Platform SSO Admin Setup Guides](admin-setup-macos/00-overview.md) | Platform SSO deployment (guide 07: setup), authentication method selection and deep-dive (guide 08: Secure Enclave key, Password sync, Smart card), legacy SSO plug-in migration (guide 09), Kerberos SSO Extension deployment (guide 10), and Graph API Platform Credential management (guide 11) |
 | [802.1X Admin Setup](admin-setup-8021x/04-macos.md) | macOS Wi-Fi + Wired 802.1X (deployment channel: User vs Device keychain; SCEP-only wired cert auth) |
 
@@ -393,6 +393,7 @@ This table cross-links glossaries, capability matrices, lifecycle overviews, and
 
 | Date | Change | Author |
 |------|--------|--------|
+| 2026-11-22 | Quick task 261122-5pt: named guide 12 (SentinelOne agent deployment) in the macOS Admin Setup Guides row | -- |
 | 2026-11-22 | Phase 161.2: registered RE-247 (the macOS SentinelOne agent recipe) in the Device Configuration Recipes table | -- |
 | 2026-11-19 | Phase 161.1: registered RE-244, RE-245 and RE-246 (macOS Platform SSO recipes and the zero-trust recipe) in the Device Configuration Recipes table | -- |
 | 2026-09-03 | Phase 155: registered RE-237 walk-up AVD kiosk recipe (registry row, nav, both canaries) | -- |
