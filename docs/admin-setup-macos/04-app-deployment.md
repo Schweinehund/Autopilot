@@ -107,7 +107,7 @@ This guide covers deploying macOS applications through Intune using three method
 
 #### In Intune admin center
 
-1. Navigate to **Apps** > **macOS** > **Add** > **macOS app (PKG)** (Intune auto-detects based on signing).
+1. Navigate to **Apps** > **macOS** > **Add** > **macOS app (PKG)**.
 2. Upload `.pkg` file directly (max 8 GB). Signed OR unsigned packages supported.
 3. Agent requirement: IME version 2308.006+ required.
 4. Pre/post-install scripts supported (agent 2309.007+ required).
@@ -203,3 +203,4 @@ Up to 3,000 VPP tokens supported per Intune tenant. One VPP token cannot be shar
 | Date | Change | Author |
 |------|--------|--------|
 | 2026-07-05 | v1.15 EEE reformat — content not re-reviewed | — |
+| 2026-11-22 | Phase 161.2 (D-52): removed the unsupported signing-based auto-detection parenthetical from PKG Apps (Unmanaged) step 1; Microsoft's unmanaged PKG page has the admin select the app type | -- |
