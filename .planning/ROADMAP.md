@@ -194,7 +194,7 @@ Plans:
   4. Every Microsoft Learn and Apple claim in new and corrected text was checked against saved source bytes and by an independent fresh-process fact check, and `/adversarial-review` ran on both finished documents or its decline is recorded and carried forward.
   5. No SentinelOne-specific value or behavior (token file path, identifiers, `sentinelctl` verbs, console upgrade, uninstall prompts) is stated as documented fact unless the owner pilot read it, and no committed file carries a token, tenant or device ID, hostname, passphrase, agent UUID or site name.
 
-**Plans:** 8/10 plans executed (strictly sequential on master; every plan appends to `161.2-EVIDENCE.md`)
+**Plans:** 9/10 plans executed (strictly sequential on master; every plan appends to `161.2-EVIDENCE.md`)
 
 Plans:
 **Wave 1**
@@ -222,7 +222,7 @@ Plans:
 - [x] 161.2-08-PLAN.md -- EDR-03: inbound wiring from the seven D-25 / D-42 surfaces with their pinning validators, and the leaf's HUBWIRING check
 
 **Wave 9** *(blocked on Wave 8 completion)*
-- [ ] 161.2-09-PLAN.md -- the fact-check rubric, packet builder and three committed packets, an owner re-login checkpoint right before dispatch, and the independent fresh-process `claude -p` fact check with the applied rewrites
+- [x] 161.2-09-PLAN.md -- the fact-check rubric, packet builder and three committed packets, an owner re-login checkpoint right before dispatch, and the independent fresh-process `claude -p` fact check with the applied rewrites
 
 **Wave 10** *(blocked on Wave 9 completion)*
 - [ ] 161.2-10-PLAN.md -- EDR-01..02: the owner-run adversarial review, flip-then-register for any document the pilot proved and the reviews left clean, the post-wave gate comparison, a phase-directory secrets scan, the Phase 167 needle list, the 161-04 hand-off and the STATE carry-forwards

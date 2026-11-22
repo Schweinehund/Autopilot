@@ -5,16 +5,16 @@ milestone_name: phase summary (Phases 160-167) — IN PROGRESS
 current_phase: "161.2"
 current_phase_name: macOS SentinelOne agent deployment recipe and admin documentation through Intune
 status: executing
-stopped_at: Completed 161.2-08-PLAN.md
-last_updated: "2026-11-22T08:29:39.426Z"
+stopped_at: Completed 161.2-09-PLAN.md
+last_updated: "2026-11-22T09:17:50.877Z"
 last_activity: 2026-11-22
 last_activity_desc: Phase 161.2 execution started
-state_head: 4ff1e7782b5365e456c5f17abebdeec4419c2c0e
+state_head: 39bb0d9a58a2acb27c201580e6be6f52d068bc66
 progress:
   total_phases: 10
   completed_phases: 2
   total_plans: 30
-  completed_plans: 27
+  completed_plans: 28
   percent: 20
 ---
 
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-11-21 after Phase 161.1)
 ## Current Position
 
 Phase: 161.2 (macOS SentinelOne agent deployment recipe and admin documentation through Intune) — EXECUTING
-Plan: 9 of 10
+Plan: 10 of 10
 Status: Ready to execute
 Last activity: 2026-11-22 — Phase 161.2 execution started
 
@@ -95,6 +95,7 @@ Last activity: 2026-11-22 — Phase 161.2 execution started
 | Phase 161.2 P06 | 8 min | 2 tasks | 1 files |
 | Phase 161.2 P07 | 4 min | 1 tasks | 3 files |
 | Phase 161.2 P08 | 17 min | 2 tasks | 10 files |
+| Phase 161.2 P09 | 50 min | 3 tasks | 23 files |
 
 ## Accumulated Context
 
@@ -167,6 +168,7 @@ Last activity: 2026-11-22 — Phase 161.2 execution started
 - [Phase 161.2]: 161.2-05: recipe 14 Sync sentence corrected to Microsoft's own statement (C-173); 161.2-09 re-reads it
 - [Phase 161.2]: 161.2-06 pilot declined by the orchestrator under the owner /goal delegation (not personally answered); item 12 is no ruling; both documents stay Draft
 - [Phase 161.2]: 161.2-08: triage-tree bullet for recipe 14 says not yet pilot-tested, not known-good (pilot declined)
+- [Phase 161.2]: 161.2-09: judge runs use --setting-sources project; extract gaps fixed by widening ledger quotes; docs/index.md and 04-app-deployment.md residuals (OF-2, OF-3) carried to 161.2-10
 
 ### Pending Todos
 
@@ -242,8 +244,8 @@ docs/android-lifecycle/01-android-prerequisites.md
 
 ## Session Continuity
 
-Last session: 2026-11-22T08:29:38.860Z
-Stopped at: Completed 161.2-08-PLAN.md
+Last session: 2026-11-22T09:17:50.300Z
+Stopped at: Completed 161.2-09-PLAN.md
 Resume file: None
 Next action: `/gsd-execute-phase 161` (resumes 161-04 at Task 2; safe-resume gate will flag the three Task 1 commits)
 
