@@ -6,10 +6,10 @@ current_phase: "161.2"
 current_phase_name: macOS SentinelOne agent deployment recipe and admin documentation through Intune
 status: verifying
 stopped_at: Completed 161.2-10-PLAN.md
-last_updated: "2026-11-22T09:51:33.883Z"
+last_updated: "2026-11-22T10:35:56.878Z"
 last_activity: 2026-11-22
 last_activity_desc: Phase 161.2 execution started
-state_head: 31acc243c80b8e76be1e5bec738b2aa30148adab
+state_head: 5c9647a8e5cabff7b8c59bd16402f0d4d660bb0a
 progress:
   total_phases: 10
   completed_phases: 2
@@ -32,7 +32,7 @@ See: .planning/PROJECT.md (updated 2026-11-21 after Phase 161.1)
 Phase: 161.2 (macOS SentinelOne agent deployment recipe and admin documentation through Intune) — EXECUTING
 Plan: 10 of 10
 Status: Phase complete — ready for verification
-Last activity: 2026-11-22 — Phase 161.2 execution started
+Last activity: 2026-11-22 - Completed quick task 261122-5pt: 161.2 pre-verification fixes from review dispositions
 
 ## Performance Metrics
 
@@ -222,6 +222,12 @@ No open blockers. v1.22 shipped clean: 39/39 Validated, 6/6 phases verified, mil
 - **Glossary zero-margin hazard remains live.** Re-measure glossary `last_verified` / `review_by` at plan time; Phase 157 deliberately froze those fields when adding five terms.
 - **The corpus-wide past-due `review_by` sweep (217 of 271 at v1.22 scoping) stays OUT** until a milestone names it; no validator compares `review_by` to today.
 - **Untracked at archive time and left alone:** `.claude/skills/fireworks-tech-graph/` (a user-added skill directory, not part of any milestone).
+
+### Quick Tasks Completed
+
+| # | Description | Date | Commit | Directory |
+|---|-------------|------|--------|-----------|
+| 261122-5pt | 161.2 pre-verification fixes from review dispositions (PT-1..7, WR-01/02/03/05/09) | 2026-11-22 | 5c9647a8 | [261122-5pt-161-2-pre-verification-fixes-from-review](./quick/261122-5pt-161-2-pre-verification-fixes-from-review/) |
 
 ### Roadmap Evolution
 
