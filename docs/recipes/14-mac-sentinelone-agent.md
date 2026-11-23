@@ -113,10 +113,10 @@ Steps 1 to 6 build the same six profiles and the same app for both starting path
    **2g. Read each designated requirement.** Run this on the filter data provider from 2e and on each binary from 2f, using the app or extension that has the bundle ID or the installation path:
 
    ```sh
-   codesign -display -r - "<PATH_TO_EXTENSION>"
+   codesign -d -r- "<PATH_TO_EXTENSION>"
    ```
 
-   The output ends with a line that starts `designated => `. Copy only the text after it, and paste it rather than typing it. For the filter data provider, that text is `<FILTER_PROVIDER_REQUIREMENT>`, and for each binary from 2f it's that binary's `<FDA_n_REQUIREMENT>`.
+   `-d` is the short form of `--display`, so this is the command that Apple's payload reference writes as `codesign -display -r -`. The output ends with a line that starts `designated => `. Copy only the text after it, and paste it rather than typing it. For the filter data provider, that text is `<FILTER_PROVIDER_REQUIREMENT>`, and for each binary from 2f it's that binary's `<FDA_n_REQUIREMENT>`.
 
    **2h. Find the notification app and check the login items.** Once the agent asks to send notifications, **System Settings** > **Notifications** lists its app by name. Run `osascript -e 'id of app "<APP_NAME>"'` with that name to print `<NOTIFICATION_BUNDLE_ID>`. For profile 5, run `sudo sfltool dumpbtm`, which lists each login and background item with its team identifier and bundle identifier. If the SentinelOne items show `<TEAM_ID>`, the `TeamIdentifier` rule in Step 5 matches them.
 
