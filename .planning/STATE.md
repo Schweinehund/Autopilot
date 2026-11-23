@@ -175,10 +175,9 @@ Last activity: 2026-11-22 - Completed quick task 261122-5pt: 161.2 pre-verificat
 - [Phase 161.2]: 161.2-10: fact-check mode was fresh-process claude -p (9 of 12 processes); the D-52 correction landed in 161.2-07 (the unsupported signing auto-detection parenthetical removed); docs/index.md recipe row hedged by owner delegation (OF-2 closed)
 
 ### Pending Todos
-
-- [2026-11-18] [docs] Add macOS Platform SSO recipes and zero-trust configuration — [todo file](.planning/todos/pending/2026-11-18-add-macos-platform-sso-recipes-and-zero-trust-configuration.md)
 - [2026-11-18] [docs] Document Knox Manage management of Galaxy Tab Active4 Pro and Active5 — [todo file](.planning/todos/pending/2026-11-18-document-knox-manage-management-of-galaxy-tab-active4-pro-an.md)
 - [2026-11-20] [docs] Add macOS SentinelOne recipe and admin documentation — [todo file](.planning/todos/pending/2026-11-19-add-macos-sentinelone-recipe-and-admin-documentation.md)
+- [2026-11-23] [docs] Add Intune PKCS certificate deployment document set — [todo file](.planning/todos/pending/2026-11-23-add-intune-pkcs-certificate-deployment-document-set.md)
 
 ### Blockers/Concerns
 
