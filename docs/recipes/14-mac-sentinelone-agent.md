@@ -20,7 +20,7 @@ Following this recipe yields an Intune-managed Mac on macOS 15 or later that run
 
 > This recipe hasn't been pilot-tested on a device.
 
-> Fact-check note: Step 1's command walkthrough was added after processes 10 and 11 and is unjudged. A token-script edge case (a directory at the token path) stays open.
+> Fact-check note: Step 1's walkthrough was checked in fresh process 12: nothing contradicted, five output details unverified. A token-script edge case stays open.
 
 For the reasoning behind this build, the payload reference and the full failure table, see [macOS SentinelOne Agent Deployment](../admin-setup-macos/12-sentinelone-agent-deployment.md).
 
@@ -116,9 +116,9 @@ Steps 1 to 6 build the same six profiles and the same app for both starting path
    codesign -d -r- "<PATH_TO_EXTENSION>"
    ```
 
-   `-d` is the short form of `--display`, so this is the command that Apple's payload reference writes as `codesign -display -r -`. The output ends with a line that starts `designated => `. Copy only the text after it, and paste it rather than typing it. For the filter data provider, that text is `<FILTER_PROVIDER_REQUIREMENT>`, and for each binary from 2f it's that binary's `<FDA_n_REQUIREMENT>`.
+   `-d` is the short form of `--display`, so this is the command that Apple's payload reference writes as `codesign -display -r -`. The output ends with a line that contains `designated => `, which can start with `# ` when the requirement is implicit. Copy only the text after `designated => `, and paste it rather than typing it. For the filter data provider, that text is `<FILTER_PROVIDER_REQUIREMENT>`, and for each binary from 2f it's that binary's `<FDA_n_REQUIREMENT>`.
 
-   **2h. Find the notification app and check the login items.** Once the agent asks to send notifications, **System Settings** > **Notifications** lists its app by name. Run `osascript -e 'id of app "<APP_NAME>"'` with that name to print `<NOTIFICATION_BUNDLE_ID>`. For profile 5, run `sudo sfltool dumpbtm`, which lists each login and background item with its team identifier and bundle identifier. If the SentinelOne items show `<TEAM_ID>`, the `TeamIdentifier` rule in Step 5 matches them.
+   **2h. Find the notification app and check the login items.** Once the agent asks to send notifications, **System Settings** > **Notifications** lists its app by name. Run `osascript -e 'id of app "<APP_NAME>"'` with that name to print `<NOTIFICATION_BUNDLE_ID>`. For profile 5, run `sudo sfltool dumpbtm`, which lists each login and background item with its identifier and team identifier. If the SentinelOne items show `<TEAM_ID>`, the `TeamIdentifier` rule in Step 5 matches them.
 
    When you finish, remove the agent from the reference Mac with [Remove the agent from one Mac](#remove-the-agent-from-one-mac), or erase the Mac, so it doesn't stay registered in your site.
 
