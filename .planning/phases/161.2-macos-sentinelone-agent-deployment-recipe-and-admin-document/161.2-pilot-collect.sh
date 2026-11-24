@@ -40,6 +40,18 @@ status_flag() {
     END { print (done ? r : "unknown") }'
 }
 
+# profiles show -output stdout-xml on stdin -> "payloadType<TAB>count" for payloads in profiles that
+# name com.sentinelone or team $1. shortcut: splits profiles at each ProfileIdentifier key [ASSUMED layout];
+# the unfiltered "all" count printed beside it shows if the split is wrong.
+count_s1_payloads() {
+  awk -v team="$1" -v types="$PAYLOADS" '
+    function flush() { if (chunk ~ /com\.sentinelone/ || (team != "" && index(chunk, team))) for (t in want) { c = chunk; while ((i = index(c, "<string>" t "</string>"))) { n[t]++; c = substr(c, i + 1) } } chunk = "" }
+    BEGIN { split(types, a, " "); for (k in a) { want[a[k]] = 1; n[a[k]] = 0 } }
+    /<key>ProfileIdentifier<\/key>/ { flush() }
+    { chunk = chunk $0 "\n" }
+    END { flush(); for (k = 1; k in a; k++) print a[k] "\t" n[a[k]] }'
+}
+
 selftest() {
   local fx out fail=0
   fx=$'2 extension(s)\n--- com.apple.system_extension.network_extension (Go to \'System Settings\')\nenabled\tactive\tteamID\tbundleID (version)\tname\t[state]\n\t*\tAAAAAAAAA1\tcom.vendor.net (1.0/1)\tcom.vendor.net\t[activated enabled]\n\t*\tBBBBBBBBB2\tcom.other.ext (2/1)\tOtherExt\t[activated waiting for user]\n--- com.apple.system_extension.endpoint_security\n*\t*\tAAAAAAAAA1\tcom.vendor.es (1.0/1)\tES\t[activated enabled]'
@@ -52,6 +64,11 @@ selftest() {
   [ "$(printf 'Agent Loaded: yes\nConnected: no\n' | status_flag connected)" = no ] || { echo "FAIL connected"; fail=1; }
   [ "$(printf 'something else\n' | status_flag connected)" = unknown ] || { echo "FAIL unknown"; fail=1; }
   [ "$(printf '' | status_flag loaded)" = unknown ] || { echo "FAIL empty"; fail=1; }
+  fx=$'<dict><key>ProfileIdentifier</key><string>other</string>\n<string>com.apple.TCC.configuration-profile-policy</string><string>com.other.app</string>\n<key>ProfileDisplayName</key><string>SentinelOne - System Extensions</string>\n<key>ProfileIdentifier</key><string>s1a</string>\n<string>com.apple.system-extension-policy</string><string>AAAAAAAAA1</string>\n<key>ProfileIdentifier</key><string>s1b</string>\n<string>com.apple.TCC.configuration-profile-policy</string><string>com.sentinelone.x</string></dict>'
+  out=$(printf '%s\n' "$fx" | count_s1_payloads AAAAAAAAA1)
+  printf '%s\n' "$out" | grep -q $'^com.apple.system-extension-policy\t1$' || { echo "FAIL profile sysext: $out"; fail=1; }
+  printf '%s\n' "$out" | grep -q $'^com.apple.TCC.configuration-profile-policy\t1$' || { echo "FAIL profile tcc: $out"; fail=1; }
+  printf '%s\n' "$out" | grep -q $'^com.apple.webcontent-filter\t0$' || { echo "FAIL profile filter: $out"; fail=1; }
   [ "$fail" = 0 ] && echo "selftest: PASS"
   return "$fail"
 }
@@ -89,7 +106,7 @@ else
     [ -n "$client" ] || continue
     path="$client"; [ "$ctype" = 0 ] && path=$(printf '%s\n' "$MAP" | awk -F'\t' -v c="$client" '$1==c {print $2; exit}')
     req="not found"; [ -n "$path" ] && req=$(codesign -d -r- "$path" 2>/dev/null | sed -n 's/^.*designated => //p')
-    echo "full disk access: $client | type: $([ "$ctype" = 0 ] && echo bundleID || echo path) | auth_value: $auth | requirement: ${req:-not found}"
+    echo "full disk access: $client | type: $([ "$ctype" = 0 ] && echo bundleID || echo path) | auth_value: $auth | path: ${path:-not found} | requirement: ${req:-not found}"
   done
 fi
 
@@ -114,8 +131,11 @@ fi
 
 echo "== PROFILES (Verification: six profiles landed)"
 PX=$(profiles show -output stdout-xml 2>/dev/null)
-for p in $PAYLOADS; do echo "payload $p: $(printf '%s' "$PX" | grep -c "<string>$p</string>")"; done
-echo "(expected: system-extension-policy 2, each other payload 1)"
+S1P=$(printf '%s\n' "$PX" | count_s1_payloads "$TEAM")
+for p in $PAYLOADS; do
+  echo "payload $p: SentinelOne $(printf '%s\n' "$S1P" | awk -F'\t' -v t="$p" '$1==t {print $2}') | all $(printf '%s' "$PX" | grep -c "<string>$p</string>")"
+done
+echo "(expected SentinelOne: system-extension-policy 2, each other payload 1)"
 
 echo "== ITEM 11"
 echo "other vendors' network extensions: $(printf '%s\n' "$SYSEXT" | awk -F'\t' -v t="$TEAM" '$1=="network_extension" && $2!=t' | grep -c .)"
