@@ -75,6 +75,8 @@ Steps 1 to 6 build the same six profiles and the same app for both starting path
 
    The first command lists the package receipts, and each line is a `<PKG_ID>`. If it prints nothing, run `pkgutil --pkgs` without the filter and look for the vendor's receipts. The second command prints `volume` and `location` lines, and the paths from the third command are relative to them. Join `volume`, `location` and the path to get `<PATH_TO_APP>` for each app that the package installed. For example, `volume: /`, an empty `location:` and `Applications/Vendor/Example.app` give `/Applications/Vendor/Example.app`. Quote the path in commands, because it can contain spaces. Ignore any `.app` entry that sits inside another `.app` or inside a `.bundle`, because that's a helper, not an app the package installs (reasoning, not a vendor statement). **[PILOT]** On a reference Mac on 2026-11-23, `volume` was `/` and `location` was empty, so each path joined to `/` gave the full path. The package installed one app under `/Applications` and several helper apps inside a `.bundle` under `/Library`.
 
+   Read the values from the same agent version that you upload. If the reference Mac runs a different version, for example because the agent upgraded itself, `[ASSUMED]` run `pkgutil --expand-full <PATH_TO_PKG> <NEW_FOLDER>` to unpack the package without installing it, and run 2c, 2e and 2g on the apps and extensions under `<NEW_FOLDER>`.
+
    **2c. Read the app's bundle ID and confirm the Team ID.**
 
    ```sh
