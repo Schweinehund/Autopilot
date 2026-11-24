@@ -401,7 +401,7 @@ Plans:
 
 ### Phase 999.6: Recipe 14 Step 1 retrieval walkthrough follow-ups (BACKLOG)
 
-**Goal:** [Captured for future planning] The Step 1 substeps 2a-2h added on 2026-11-22 (edb30f57, revised after a ponytail review) were judged in fresh process 12 on 2026-11-22: 0 contradicted; 2g now allows a '# designated =>' line and 2h no longer claims a 'bundle identifier' field. Still unverified, for the owner pilot to settle: the (TEAM_ID) suffix in the pkgutil signature line, --files paths relative to volume+location, the endpoint_security category line, the '[activated waiting for user]' text, and the TCC column meanings (community sources only). Commands stay [ASSUMED]. Ponytail item 10 deferred: if Intune lists the package's app bundle IDs on upload (unverified against Microsoft's PKG page), shrink 2b/2c to a confirm step.
+**Goal:** [Captured for future planning] The Step 1 substeps 2a-2h added on 2026-11-22 (edb30f57, revised after a ponytail review) were judged in fresh process 12 on 2026-11-22: 0 contradicted; 2g now allows a '# designated =>' line and 2h no longer claims a 'bundle identifier' field. 2a settled 2026-11-23 by an owner run on a reference Mac (Developer ID Installer line carries the Team ID in parentheses; no values recorded). Still unverified, for the owner pilot to settle: --files paths relative to volume+location, the endpoint_security category line, the '[activated waiting for user]' text, and the TCC column meanings (community sources only). Commands stay [ASSUMED]. Ponytail item 10 deferred: if Intune lists the package's app bundle IDs on upload (unverified against Microsoft's PKG page), shrink 2b/2c to a confirm step.
 **Requirements:** TBD
 **Plans:** 0 plans
 

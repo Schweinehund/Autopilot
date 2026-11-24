@@ -63,7 +63,7 @@ Steps 1 to 6 build the same six profiles and the same app for both starting path
    pkgutil --check-signature <PATH_TO_PKG>
    ```
 
-   The first certificate in the chain reads `Developer ID Installer: <vendor name> (<TEAM_ID>)`. The 10 characters in parentheses are `<TEAM_ID>`.
+   The first certificate in the chain reads `Developer ID Installer: <vendor name> (<TEAM_ID>)`. The 10 characters in parentheses are `<TEAM_ID>`. **[PILOT]** On a reference Mac on 2026-11-23, the first line of the chain matched this format.
 
    **2b. Find what the package installed.** On the reference Mac, after the install:
 
