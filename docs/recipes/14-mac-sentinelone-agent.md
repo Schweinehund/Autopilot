@@ -73,7 +73,7 @@ Steps 1 to 6 build the same six profiles and the same app for both starting path
    pkgutil --files <PKG_ID> | grep -E '\.app$|\.systemextension$'
    ```
 
-   The first command lists the package receipts, and each line is a `<PKG_ID>`. If it prints nothing, run `pkgutil --pkgs` without the filter and look for the vendor's receipts. The second command prints `volume` and `location` lines, and the paths from the third command are relative to them. Join `volume`, `location` and the path to get `<PATH_TO_APP>` for each app that the package installed. Ignore any `.app` entry that sits inside another `.app`, because that's a helper, not an app the package installs.
+   The first command lists the package receipts, and each line is a `<PKG_ID>`. If it prints nothing, run `pkgutil --pkgs` without the filter and look for the vendor's receipts. The second command prints `volume` and `location` lines, and the paths from the third command are relative to them. Join `volume`, `location` and the path to get `<PATH_TO_APP>` for each app that the package installed. Ignore any `.app` entry that sits inside another `.app` or inside a `.bundle`, because that's a helper, not an app the package installs (reasoning, not a vendor statement). **[PILOT]** On a reference Mac on 2026-11-23, `volume` was `/` and `location` was empty, so each path joined to `/` gave the full path. The package installed one app under `/Applications` and several helper apps inside a `.bundle` under `/Library`.
 
    **2c. Read the app's bundle ID and confirm the Team ID.**
 
@@ -82,7 +82,7 @@ Steps 1 to 6 build the same six profiles and the same app for both starting path
    codesign -dv --verbose=4 "<PATH_TO_APP>" 2>&1 | grep TeamIdentifier
    ```
 
-   The first command prints `<AGENT_APP_BUNDLE_ID>`. The second must print `TeamIdentifier=` followed by the same value as 2a. `codesign` writes this output to standard error, which is why the command has `2>&1`. If the package installed more than one app, record each one's bundle ID, and use the app that runs the agent for `<AGENT_APP_BUNDLE_ID>`.
+   The first command prints `<AGENT_APP_BUNDLE_ID>`. The second must print `TeamIdentifier=` followed by the same value as 2a. `codesign` writes this output to standard error, which is why the command has `2>&1`. If more than one app is left after 2b, use the one under `/Applications` for `<AGENT_APP_BUNDLE_ID>`. `[ASSUMED]` Intune counts that app when it checks **Included apps**; pilot item 4 confirms it.
 
    **2d. List the system extensions.**
 
