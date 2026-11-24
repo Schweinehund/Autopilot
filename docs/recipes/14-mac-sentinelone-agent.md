@@ -189,18 +189,39 @@ This recipe builds all six profiles on the device channel (Apple's system extens
 
 Only profile 1 has a Settings catalog path that a first-party page gives. For profiles 2 to 6 this recipe gives the Apple payload type and the keys by their Apple names, and each profile has one pilot step: search the Settings catalog settings picker for the key or payload name. If the picker finds it, build the profile in the Settings catalog. If it doesn't, upload a custom configuration profile built from a `.mobileconfig` that carries the keys in the table inside any container keys the payload uses (`Services` > `SystemPolicyAllFiles`, `Rules` or `NotificationSettings`; the companion guide's payload tables list them), as the [Kerberos SSO extension guide](../admin-setup-macos/10-kerberos-sso-extension.md) does for its custom profile. This recipe hasn't pilot-tested the picker search, so it states no Settings catalog path for those five.
 
-**Profile 1: `SentinelOne - System Extensions`** (payload `com.apple.system-extension-policy`, device channel). For **Profile type**, select **Settings catalog**, select **Add settings**, and under **Browse by category** go to **System Configuration** > **System Extensions**. Microsoft's Defender for Endpoint pages give this path for the same payload.
+**Pilot values.** **[PILOT]** A reference Mac running agent 26.1.4 showed these values on 2026-11-23 and 2026-11-24. The profiles that follow use them where a placeholder stands. The package you upload can be a different version, so treat them as this pilot's reading, not SentinelOne's documentation, and repeat Step 1 if a profile doesn't take effect.
+
+| Placeholder | Pilot value | Step 1 source |
+|---|---|---|
+| `<TEAM_ID>` | `4AYE5J54KN` | 2a |
+| `<EXTENSION_1_BUNDLE_ID>` | `com.sentinelone.network-monitoring` (the only extension; there's no `<EXTENSION_2_BUNDLE_ID>`) | 2d |
+| `<EXTENSION_1_TYPE>` | `Network` (no `endpoint_security` row appeared) | 2d |
+| `<FILTER_PROVIDER_BUNDLE_ID>` | `com.sentinelone.network-monitoring` | 2e |
+| `<FILTER_PLUGIN_BUNDLE_ID>` | `com.sentinelone.extensions-wrapper`, the app that contains the extension (`[ASSUMED]`; see 2e) | 2c and 2e |
+| `<NOTIFICATION_BUNDLE_ID>` | `com.sentinelone.SentinelAgent` | 2h |
+
+**Profile 1: `SentinelOne - System Extensions`** (payload `com.apple.system-extension-policy`, device channel). This profile lets the agent's extensions load without asking the user.
+
+1. For **Profile type**, select **Settings catalog**, select **Add settings**, and under **Browse by category** go to **System Configuration** > **System Extensions**. Microsoft's Defender for Endpoint pages give this path for the same payload. Add **Allowed System Extensions** and **Allowed System Extension Types**, and nothing else from the list unless the table says so.
+2. Under **Allowed System Extensions**, select **Add**, enter `<TEAM_ID>` as the **Team Identifier**, select **Edit instance**, and add each `<EXTENSION_n_BUNDLE_ID>` on its own line. With the pilot values, that's one row, `4AYE5J54KN`, with one bundle ID, `com.sentinelone.network-monitoring`.
+3. Under **Allowed System Extension Types**, select **Add** once, enter `<TEAM_ID>`, select **Edit instance**, and add each `<EXTENSION_n_TYPE>` on its own line. With the pilot values, that's one row, `4AYE5J54KN`, with one type, `Network`.
+4. Select **Save** in each **Edit instance** panel. An empty box at the end of a list is where a new value goes; leave it empty.
 
 | Setting | Value | Note |
 |---|---|---|
 | Allowed System Extensions | `<TEAM_ID>` mapped to each `<EXTENSION_n_BUNDLE_ID>` | Apple states that the dictionary maps the team identifiers (keys) to arrays of bundle identifiers. |
 | Allowed System Extension Types | `<TEAM_ID>` mapped to each `<EXTENSION_n_TYPE>`, using Microsoft's labels `Network` and `EndpointSecurity` | Apple states that if there's no entry for a team identifier, the system allows all extension types. |
 | **Allow User Overrides** | Leave at its default | Apple's key is `AllowUserOverrides`, and its default is true. Apple states that false restricts users from approving additional system extensions that configuration profiles don't explicitly allow. As reasoning, not an Apple statement or a pilot observation, false therefore also blocks users approving another vendor's extension. |
-| **Allowed Team Identifiers** | Don't list `<TEAM_ID>` here | Apple's key is `AllowedTeamIdentifiers`. Apple states that it's an error for the same team identifier to appear in this array and as a key in the `AllowedSystemExtensions` dictionary. |
+| **Allowed Team Identifiers** | Don't add this setting | Apple's key is `AllowedTeamIdentifiers`. Apple states that it's an error for the same team identifier to appear in this array and as a key in the `AllowedSystemExtensions` dictionary. |
 
 Microsoft's [Apple settings reference](https://learn.microsoft.com/en-us/intune/device-configuration/settings-catalog/ref-apple-settings) page (ms.date 2024-11-13) lists the settings **Allow User Overrides** and **Allowed Team Identifiers** under **System Configuration** > **System Extensions**.
 
-**Profile 2: `SentinelOne - Non-Removable System Extensions`** (payload `com.apple.system-extension-policy`, device channel; macOS 15.0 and later). Apple introduces `NonRemovableFromUISystemExtensions` in macOS 15.0.
+**[PILOT]** When the profile was built on 2026-11-24, an empty **Allowed Team Identifiers** row and a duplicate `<TEAM_ID>` row under **Allowed System Extension Types** showed **Please review policy** and turned off **Next**. Removing the bad rows and saving both panels didn't clear the banner; removing every setting and adding them again did.
+
+**Profile 2: `SentinelOne - Non-Removable System Extensions`** (payload `com.apple.system-extension-policy`, device channel; macOS 15.0 and later). Apple introduces `NonRemovableFromUISystemExtensions` in macOS 15.0. This profile stops users from turning the agent's extensions off or removing them in System Settings.
+
+1. Create a separate Settings catalog profile, select **Add settings**, and search the settings picker for `Non Removable`. `[ASSUMED]` The setting sits in the same **System Configuration** > **System Extensions** list as profile 1; this recipe hasn't confirmed its picker label. If the picker doesn't find it, use the custom `.mobileconfig` route that the start of Step 5 describes.
+2. Add `<TEAM_ID>` as a row, select **Edit instance**, and add each `<EXTENSION_n_BUNDLE_ID>` on its own line, the same values as profile 1. With the pilot values, that's `4AYE5J54KN` with `com.sentinelone.network-monitoring`.
 
 | Key | Value | Note |
 |---|---|---|
@@ -234,34 +255,51 @@ Don't list a SentinelOne extension under `RemovableSystemExtensions`. Apple stat
 
 Microsoft states that Full Disk Access granted through an Apple MDM configuration profile isn't shown in **System Settings** > **Privacy & Security** > **Full Disk Access**, so an empty list there doesn't mean the profile failed. Apple states that in the case of conflicting specifications, the most restrictive setting (deny) is used.
 
-**Profile 4: `SentinelOne - Content Filter`** (payload `com.apple.webcontent-filter`, device channel).
+**Profile 4: `SentinelOne - Content Filter`** (payload `com.apple.webcontent-filter`, device channel). This profile turns on the agent's network filter without asking the user.
+
+1. Read `<FILTER_PROVIDER_REQUIREMENT>` for the filter data provider. With the pilot paths, this command prints it, ready to paste:
+
+   ```bash
+   codesign -d -r- "$(find "/Applications/SentinelOne" -name '*.systemextension' -print -quit)" 2>&1 | sed -n 's/^.*designated => //p'
+   ```
+
+   The command finds the agent's one `.systemextension` folder and prints one line that starts with `anchor apple generic`. Paste that printed line, and nothing from the command you typed, such as `//p`. Keep any `/* exists */` comments and the straight double quotes. If it prints nothing, or the agent has more than one extension, go back to 2e and 2g.
+2. Create a Settings catalog profile, select **Add settings**, and search the settings picker for `Content Filter` or `Filter Data Provider`. `[ASSUMED]` The settings sit together under one content filter category; this recipe hasn't confirmed its picker labels. If the picker doesn't find them, use the custom `.mobileconfig` route that the start of Step 5 describes.
+3. Fill in the keys as the following table shows, and leave every other content filter setting unset.
 
 | Key | Value | Note |
 |---|---|---|
 | `FilterType` | `Plugin` | Apple states that in macOS the system only supports the plug-in value. |
 | `UserDefinedName` | A display name for the filter, such as `SentinelOne` | Apple states that it's required when `FilterType` is `Plugin`. |
-| `PluginBundleID` | `<FILTER_PLUGIN_BUNDLE_ID>` | Apple states that it's required when `FilterType` is `Plugin`. |
+| `PluginBundleID` | `<FILTER_PLUGIN_BUNDLE_ID>` (pilot: `com.sentinelone.extensions-wrapper`, `[ASSUMED]`) | Apple states that it's required when `FilterType` is `Plugin`. |
 | `FilterSockets` | `true` | Apple states that it enables the filtering of socket traffic, and that at least one of `FilterBrowsers` or `FilterSockets` needs to be true. Apple lists `FilterBrowsers` as not introduced on macOS, so only `FilterSockets` applies here. |
-| `FilterDataProviderBundleIdentifier` | `<FILTER_PROVIDER_BUNDLE_ID>` | Apple states that it's required if `FilterSockets` is true. |
-| `FilterDataProviderDesignatedRequirement` | `<FILTER_PROVIDER_REQUIREMENT>` | Apple states that it's required if `FilterSockets` is true. |
+| `FilterDataProviderBundleIdentifier` | `<FILTER_PROVIDER_BUNDLE_ID>` (pilot: `com.sentinelone.network-monitoring`) | Apple states that it's required if `FilterSockets` is true. |
+| `FilterDataProviderDesignatedRequirement` | `<FILTER_PROVIDER_REQUIREMENT>`, the line from item 1 | Apple states that it's required if `FilterSockets` is true. |
 
-**Profile 5: `SentinelOne - Managed Login Items`** (payload `com.apple.servicemanagement`, device channel; Apple introduces the payload in macOS 13.0). Apple states that the payload defines rules for tagging login items as managed, which auto-enable and auto-allow matched items.
+**Profile 5: `SentinelOne - Managed Login Items`** (payload `com.apple.servicemanagement`, device channel; Apple introduces the payload in macOS 13.0). Apple states that the payload defines rules for tagging login items as managed, which auto-enable and auto-allow matched items. As reasoning, not an Apple statement or a pilot observation, this keeps macOS from asking the user to allow the agent's background items.
 
-| Key | Value | Note |
-|---|---|---|
-| `RuleType` | `TeamIdentifier` | `[ASSUMED]` The agent's login items match a team-identifier rule. Apple's other values are `BundleIdentifier`, `BundleIdentifierPrefix`, `Label` and `LabelPrefix`, and the pilot reads which rule matches the agent's login items. |
-| `RuleValue` | `<TEAM_ID>` | Tied to the rule choice above. |
-
-**Profile 6: `SentinelOne - Notifications`** (payload `com.apple.notificationsettings`, device channel or user channel; this recipe builds the device channel). Apple states that the profile specifies notification settings by bundle identifier, even for apps that aren't installed on the device yet, and that those settings will always be enforced.
+1. Create a Settings catalog profile, select **Add settings**, and search the settings picker for `Managed Login Items` or `Rule Type`. `[ASSUMED]` The settings sit under a **Service Management - Managed Login Items** category; this recipe hasn't confirmed its picker labels. If the picker doesn't find them, use the custom `.mobileconfig` route that the start of Step 5 describes, with the rule inside `Rules`.
+2. Add one rule, and fill it in as the following table shows. One team-identifier rule covers every login item that the agent signs with `<TEAM_ID>`, so you don't list the items one by one.
 
 | Key | Value | Note |
 |---|---|---|
-| `BundleIdentifier` | `<NOTIFICATION_BUNDLE_ID>` | |
+| `RuleType` | `TeamIdentifier` | Apple's other values are `BundleIdentifier`, `BundleIdentifierPrefix`, `Label` and `LabelPrefix`. **[PILOT]** On a reference Mac on 2026-11-23, `sfltool dumpbtm` (2h) showed all seven of the agent's login items, five legacy daemons and two legacy agents, carrying `<TEAM_ID>`, so a team-identifier rule matches them. That the rule then auto-allows them is `[ASSUMED]` until the pilot reads it. |
+| `RuleValue` | `<TEAM_ID>` (pilot: `4AYE5J54KN`) | Tied to the rule choice above. |
+| `Comment` | Optional, such as `SentinelOne agent` | |
+
+**Profile 6: `SentinelOne - Notifications`** (payload `com.apple.notificationsettings`, device channel or user channel; this recipe builds the device channel). Apple states that the profile specifies notification settings by bundle identifier, even for apps that aren't installed on the device yet, and that those settings will always be enforced. This profile turns on the agent's alerts. **[PILOT]** After a manual install on a reference Mac on 2026-11-23, the agent's app appeared in **System Settings** > **Notifications** with notifications turned off.
+
+1. Create a Settings catalog profile, select **Add settings**, and search the settings picker for `Notifications`. `[ASSUMED]` The settings sit under a **Notifications** category that holds a list of per-app entries; this recipe hasn't confirmed its picker labels. If the picker doesn't find them, use the custom `.mobileconfig` route that the start of Step 5 describes, with the entry inside `NotificationSettings`.
+2. Add one entry for `<NOTIFICATION_BUNDLE_ID>` (pilot: `com.sentinelone.SentinelAgent`), and fill it in as the following table shows. The **Suggested** values are this recipe's starting point, not a SentinelOne requirement: they show the agent's alerts without making them hard to dismiss.
+
+| Key | Value | Note |
+|---|---|---|
+| `BundleIdentifier` | `<NOTIFICATION_BUNDLE_ID>` | Copy it exactly, including the capital letters. |
 | `NotificationsEnabled` | `true` | Apple's default is true, and Apple states that `true` enables notifications for the app. |
-| `ShowInNotificationCenter` | Your choice | This recipe doesn't state which values the agent needs. |
-| `ShowInLockScreen` | Your choice | Boolean, default true; Apple states that if true, it enables notifications on the Lock Screen for this app. |
-| `AlertType` | Your choice: `0` None, `1` Temporary Banner or `2` Persistent Banner | Apple's three values. |
-| `BadgesEnabled`, `SoundsEnabled` | Your choice | |
+| `ShowInNotificationCenter` | Suggested: `true` | This recipe doesn't state which values the agent needs. |
+| `ShowInLockScreen` | Suggested: `false`, so alerts don't show on a locked screen (reasoning, not a SentinelOne statement) | Boolean, default true; Apple states that if true, it enables notifications on the Lock Screen for this app. |
+| `AlertType` | Suggested: `1` Temporary Banner. Other values: `0` None, `2` Persistent Banner | Apple's three values. |
+| `BadgesEnabled`, `SoundsEnabled` | Suggested: `true` | |
 
 Leave `CriticalAlertEnabled` out. Apple's page lists only iOS 12.0 under its supported systems for it, with no macOS entry.
 
