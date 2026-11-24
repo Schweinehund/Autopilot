@@ -407,3 +407,12 @@ Plans:
 
 Plans:
 - [ ] TBD (promote with /gsd-review-backlog when ready)
+
+### Phase 999.7: Guide 02 uses the retired ADE Profiles path (BACKLOG)
+
+**Goal:** [Captured for future planning] docs/admin-setup-macos/02-enrollment-profile.md line 41 says Profiles > Create profile > macOS. Microsoft's macOS ADE page (ms.date 2026-10-28) says new policies belong under Enrollment program tokens > Enrollment policies > Create policy > macOS, that the older Profiles experience differs and won't receive new features, and its Device group (enrollment time grouping) tab is described only in the new experience. Found 2026-11-23 when the owner couldn't find the Device group tab while building recipe 14 Path A. Recipe 14 Path A step 1 now names the new path (claim C-191, quote-checked but not yet judged by a fresh fact-check process); guide 02 (an Approved doc from an earlier milestone) still needs its click path and field list updated, with its validators baselined first.
+**Requirements:** TBD
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (promote with /gsd-review-backlog when ready)
