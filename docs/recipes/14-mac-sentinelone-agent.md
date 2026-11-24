@@ -49,7 +49,7 @@ For the reasoning behind this build, the payload reference and the full failure 
 
 ## Steps
 
-Steps 1 to 6 build the same six profiles and the same app for both starting paths. Step 2 chooses the path, and the Path A or Path B section after Step 6 says what to assign and when. This recipe prints no SentinelOne value: every SentinelOne-specific value is a placeholder in angle brackets. Step 1 gives the command that reads each profile identifier. Step 6 and Verification say where to read `<TOKEN_FILE_PATH>` and `<AGENT_CLI_PATH>`. Where a mechanism isn't confirmed by a first-party page, the text says so.
+Steps 1 to 6 build the same six profiles and the same app for both starting paths. Step 2 chooses the path, and the Path A or Path B section after Step 6 says what to assign and when. Apart from values marked **[PILOT]**, which a reference Mac showed, every SentinelOne-specific value is a placeholder in angle brackets. Step 1 gives the command that reads each profile identifier. Step 6 and Verification say where to read `<TOKEN_FILE_PATH>` and `<AGENT_CLI_PATH>`. Where a mechanism isn't confirmed by a first-party page, the text says so.
 
 ### Step 1: Get the site token and the package, and read the identifiers
 
@@ -211,6 +211,15 @@ Don't list a SentinelOne extension under `RemovableSystemExtensions`. Apple stat
 **Profile 3: `SentinelOne - Privacy Preferences`** (payload `com.apple.TCC.configuration-profile-policy`, device channel). This profile gives Full Disk Access to each binary you listed in Step 1 (2f), with one `SystemPolicyAllFiles` entry for each binary. Apple states that `SystemPolicyAllFiles` allows the application access to all protected files, including system administration files. **[PILOT]** On a reference Mac on 2026-11-23, 2f found two binaries, both identified by bundle ID, so this profile had two entries.
 
 1. For each binary, have its three values from Step 1: `<FDA_n_IDENTIFIER>` and `<FDA_n_IDENTIFIER_TYPE>` from 2f, and `<FDA_n_REQUIREMENT>` from 2g. If you didn't keep a requirement, run the 2g command again on the binary's app or `.bundle`.
+
+   **[PILOT]** On a reference Mac on 2026-11-24 running agent 26.1.4, the two binaries were `com.sentinelone.sentinel-agent` (the agent's `.bundle`) and `com.sentinelone.sentineld-helper` (a helper app inside it), both with `IdentifierType` `bundleID`. These commands print each one's requirement, ready to paste:
+
+   ```bash
+   codesign -d -r- /Library/Sentinel/sentinel-agent.bundle 2>&1 | sed -n 's/^.*designated => //p'
+   codesign -d -r- "$(find /Library/Sentinel -name 'sentineld_helper.app' -print -quit)" 2>&1 | sed -n 's/^.*designated => //p'
+   ```
+
+   The first line is for `com.sentinelone.sentinel-agent` and the second for `com.sentinelone.sentineld-helper`. Each prints one line that starts with `anchor apple generic`. Paste that printed line, and nothing from the command you typed, such as `//p`. The `sed` part already removes `designated => `. If a command prints nothing, your agent version uses other paths or binaries, so go back to 2f and 2g. The uploaded package's version can differ from the reference Mac's, so treat these paths and bundle IDs as this pilot's reading, not SentinelOne's documentation.
 2. Create a Settings catalog profile, select **Add settings**, and search the settings picker for `System Policy All Files`. `[ASSUMED]` The setting sits under **Privacy** > **Privacy Preferences Policy Control** > **Services**; this recipe hasn't confirmed that location. Add only this service, not the others in the list. If the picker doesn't find it, use the custom `.mobileconfig` route that the start of Step 5 describes, with the entries inside `Services` > `SystemPolicyAllFiles`.
 3. Add one entry for each binary, and fill in each entry as the following table shows. The picker labels in bold are `[ASSUMED]` to match Apple's key names.
 
@@ -218,7 +227,7 @@ Don't list a SentinelOne extension under `RemovableSystemExtensions`. Apple stat
 |---|---|---|
 | `Identifier` (**Identifier**) | `<FDA_n_IDENTIFIER>` | Apple states that the value is case-sensitive. |
 | `IdentifierType` (**Identifier Type**) | `bundleID` or `path`, as the Step 1 row says | Apple's two values. |
-| `CodeRequirement` (**Code Requirement**) | `<FDA_n_REQUIREMENT>` | Apple states that you obtain it by running `codesign -display -r -`, which needs the program's path after it; Step 1 (2g) gives the full command. Paste everything after `designated => ` as one line, unchanged, including any `/* exists */` comments, and keep the straight double quotes. **[PILOT]** On a reference Mac on 2026-11-24, each requirement was one line that started with `anchor apple generic`, named the binary's bundle ID and ended with `<TEAM_ID>`. |
+| `CodeRequirement` (**Code Requirement**) | `<FDA_n_REQUIREMENT>` | Apple states that you obtain it by running `codesign -display -r -`, which needs the program's path after it; Step 1 (2g) gives the full command. Paste the requirement text as one line, unchanged: the line that the commands in item 1 print, or everything after `designated => ` if you ran the 2g command without `sed`. Keep any `/* exists */` comments and the straight double quotes. **[PILOT]** On a reference Mac on 2026-11-24, each requirement was one line that started with `anchor apple generic`, named the binary's bundle ID and ended with `<TEAM_ID>`. |
 | `StaticCode` (**Static Code**) | `false`, or leave it unset | Apple's default; Apple states that `true` statically validates the code requirement and is used only if the process invalidates its dynamic code signature. |
 | `Authorization` (**Authorization**) | `Allow` | Apple states that every entry includes either `Authorization` or `Allowed`, but not both, and that `Allow` is equivalent to a true `Allowed`. |
 | `Allowed` (**Allowed**) | Leave it unset | This entry already uses `Authorization`. |
