@@ -241,7 +241,7 @@ Don't list a SentinelOne extension under `RemovableSystemExtensions`. Apple stat
    ```
 
    The first line is for `com.sentinelone.sentinel-agent` and the second for `com.sentinelone.sentineld-helper`. Each prints one line that starts with `anchor apple generic`. Paste that printed line, and nothing from the command you typed, such as `//p`. The `sed` part already removes `designated => `. If a command prints nothing, your agent version uses other paths or binaries, so go back to 2f and 2g. The uploaded package's version can differ from the reference Mac's, so treat these paths and bundle IDs as this pilot's reading, not SentinelOne's documentation.
-2. Create a Settings catalog profile, select **Add settings**, and search the settings picker for `System Policy All Files`. `[ASSUMED]` The setting sits under **Privacy** > **Privacy Preferences Policy Control** > **Services**; this recipe hasn't confirmed that location. Add only this service, not the others in the list. If the picker doesn't find it, use the custom `.mobileconfig` route that the start of Step 5 describes, with the entries inside `Services` > `SystemPolicyAllFiles`.
+2. Create a Settings catalog profile, select **Add settings**, and search the settings picker for `System Policy All Files`. **[PILOT]** On 2026-11-24 the picker listed a **Privacy** > **Privacy Preferences Policy Control** category. `[ASSUMED]` The setting sits under **Services** in that category; this recipe hasn't confirmed that level. Add only this service, not the others in the list. If the picker doesn't find it, use the custom `.mobileconfig` route that the start of Step 5 describes, with the entries inside `Services` > `SystemPolicyAllFiles`.
 3. Add one entry for each binary, and fill in each entry as the following table shows. The picker labels in bold are `[ASSUMED]` to match Apple's key names.
 
 | Key (picker label) | Value | Note |
@@ -264,7 +264,7 @@ Microsoft states that Full Disk Access granted through an Apple MDM configuratio
    ```
 
    The command finds the agent's one `.systemextension` folder and prints one line that starts with `anchor apple generic`. Paste that printed line, and nothing from the command you typed, such as `//p`. Keep any `/* exists */` comments and the straight double quotes. If it prints nothing, or the agent has more than one extension, go back to 2e and 2g.
-2. Create a Settings catalog profile, select **Add settings**, and search the settings picker for `Content Filter` or `Filter Data Provider`. `[ASSUMED]` The settings sit together under one content filter category; this recipe hasn't confirmed its picker labels. If the picker doesn't find them, use the custom `.mobileconfig` route that the start of Step 5 describes.
+2. Create a Settings catalog profile, select **Add settings**, and search the settings picker for `Content Filter`, and select the **Web** > **Web Content Filter** category. **[PILOT]** On 2026-11-24 the picker listed that category for both `content filter` and `filter data provider`. Don't pick **Declarative Device Management preview Web Content Filter** or **Parental Controls** > **Parental Controls Content Filter**, which are other payloads (reasoning, not a Microsoft statement). `[ASSUMED]` The setting labels inside the category match Apple's key names. If the picker doesn't find them, use the custom `.mobileconfig` route that the start of Step 5 describes.
 3. Fill in the keys as the following table shows, and leave every other content filter setting unset.
 
 | Key | Value | Note |
