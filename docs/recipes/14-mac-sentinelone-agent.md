@@ -108,7 +108,7 @@ Steps 1 to 6 build the same six profiles and the same app for both starting path
    sudo sqlite3 "/Library/Application Support/com.apple.TCC/TCC.db" "SELECT client, client_type, auth_value FROM access WHERE service='kTCCServiceSystemPolicyAllFiles';"
    ```
 
-   Read only the SentinelOne rows with `auth_value` `2`, which marks access as granted; a row with `0` is listed but turned off. Each such row is one binary: `client` is `<FDA_n_IDENTIFIER>`, and `client_type` gives `<FDA_n_IDENTIFIER_TYPE>`, where `0` is `bundleID` and `1` is `path`. Remove Terminal's Full Disk Access when you finish. As reasoning, not an Apple statement, a row shows what you granted on this Mac, not proof that the agent needs it, and a Mac that already has a privacy preferences profile for the agent shows no row for what the profile grants, so use a reference Mac without one.
+   `sudo` asks for the password of the administrator account you're signed in with, and shows nothing as you type. Read only the SentinelOne rows with `auth_value` `2`, which marks access as granted; a row with `0` is listed but turned off. Each such row is one binary: `client` is `<FDA_n_IDENTIFIER>`, and `client_type` gives `<FDA_n_IDENTIFIER_TYPE>`, where `0` is `bundleID` and `1` is `path`. Remove Terminal's Full Disk Access when you finish. As reasoning, not an Apple statement, a row shows what you granted on this Mac, not proof that the agent needs it, and a Mac that already has a privacy preferences profile for the agent shows no row for what the profile grants, so use a reference Mac without one.
 
    **2g. Read each designated requirement.** Run this on the filter data provider from 2e and on each binary from 2f, using the app or extension that has the bundle ID or the installation path:
 
