@@ -214,7 +214,7 @@ Don't list a SentinelOne extension under `RemovableSystemExtensions`. Apple stat
 |---|---|---|
 | `Identifier` | `<FDA_n_IDENTIFIER>` | Apple states that the value is case-sensitive. |
 | `IdentifierType` | `bundleID` or `path`, as the Step 1 row says | Apple's two values. |
-| `CodeRequirement` | `<FDA_n_REQUIREMENT>` | Apple states that you obtain it by running `codesign -display -r -`. Copy only the text after `designated =>` (`[ASSUMED]`; confirm on the Mac). |
+| `CodeRequirement` | `<FDA_n_REQUIREMENT>` | Apple states that you obtain it by running `codesign -display -r -`, which needs the program's path after it; Step 1 (2g) gives the full command. Copy only the text after `designated =>` (`[ASSUMED]`; confirm on the Mac). |
 | `StaticCode` | `false` | Apple's default; Apple states that `true` statically validates the code requirement and is used only if the process invalidates its dynamic code signature. |
 | `Authorization` | `Allow` | Apple states that every entry includes either `Authorization` or `Allowed`, but not both, and that `Allow` is equivalent to a true `Allowed`. |
 
