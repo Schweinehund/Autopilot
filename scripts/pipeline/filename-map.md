@@ -253,3 +253,4 @@
 | RE-248 | docs/admin-setup-macos/12-sentinelone-agent-deployment.md | macos-sentinelone-agent-deployment.docx |
 | RE-249 | docs/recipes/15-mac-palo-alto-globalprotect-vpn.md | mac-with-palo-alto-globalprotect-intune-deployment-with-a-device-certificate.docx |
 | RE-250 | docs/recipes/16-mac-device-name-from-serial.md | mac-named-from-its-serial-number-intune-shell-script.docx |
+| RE-251 | docs/recipes/17-mac-defender-for-endpoint.md | mac-with-microsoft-defender-for-endpoint-intune-onboarding.docx |
