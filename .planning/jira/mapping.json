@@ -1121,7 +1121,7 @@
         },
         "161.3": {
           "issueKey": "RTS-1025",
-          "status": "todo",
+          "status": "in_progress",
           "name": "macOS Palo Alto GlobalProtect VPN client deployment and configuration recipe through Intune"
         }
       },
