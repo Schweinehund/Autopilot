@@ -91,11 +91,11 @@ Microsoft's prerequisites page names two extensions. The Endpoint Security exten
 
 **Removal.** Apple states that if a system extension is active, removing a payload that allows the extension deactivates it. The Offboarding and Uninstall section uses that statement to order the removal.
 
-> **What breaks if misconfigured:** A bundle ID missing from the profile leaves that extension unapproved. Symptom appears in: `systemextensionsctl list` on the Mac, as `[activated waiting for user]`.
+> **What breaks if misconfigured:** In the Intune profile, a missing bundle ID leaves that extension unapproved. Symptom appears in: `systemextensionsctl list`, as `[activated waiting for user]`.
 
-> **What breaks if misconfigured:** Microsoft's Settings catalog types row, built in Intune, adds `Network`. Symptom appears in: the Intune profile report, as error 10022, in recipe 14's pilot.
+> **What breaks if misconfigured:** In Intune, Microsoft's Settings catalog types row adds `Network`, which macOS rejected. Symptom appears in: the Intune report, as error 10022 (recipe 14's pilot).
 
-> **What breaks if misconfigured:** Removing the profile while Defender runs deactivates its extensions (Apple states). Symptom appears in: `systemextensionsctl list` on the Mac.
+> **What breaks if misconfigured:** In Intune, removing the profile while Defender runs deactivates its extensions (Apple states). Symptom appears in: `systemextensionsctl list` on the Mac.
 
 ## Configuration: Network Filter
 
@@ -114,9 +114,9 @@ The `netfilter.mobileconfig` profile carries the `com.apple.webcontent-filter` p
 
 **The gate and the fallback.** Recipe 17 assigns the filter to one Mac that already runs the other filters before it reaches the profiles-only group. If you withhold the filter, you lose what the network extension does: Microsoft states that it inspects network traffic for network protection, web content filtering and custom indicators. Microsoft's sample unhealthy output on the troubleshooting page lists "network event provider not running". Whether `healthy` reads `false` on a Mac without the filter is `[ASSUMED]`.
 
-> **What breaks if misconfigured:** A second network filter on one Mac can cause connectivity issues (Microsoft states). Symptom appears in: the Mac's network access, after Intune assigns the profile.
+> **What breaks if misconfigured:** In Intune, assigning a second network filter can cause connectivity issues (Microsoft states). Symptom appears in: the Mac's network access.
 
-> **What breaks if misconfigured:** Withholding the filter leaves the network extension with no filter. Symptom appears in: `mdatp health --field health_issues`, possibly (`[ASSUMED]`).
+> **What breaks if misconfigured:** In Intune, withholding the filter leaves the extension without one (reasoning). Symptom appears in: `mdatp health --field health_issues`, possibly (`[ASSUMED]`).
 
 ## Configuration: Full Disk Access
 
@@ -130,9 +130,9 @@ Microsoft's Intune deployment page states "This profile grants Full Disk Access 
 | `com.microsoft.wdav.epsext` | The Endpoint Security extension "Monitors files, processes, and system events for real-time protection." No saved page states why it needs Full Disk Access, and, as reasoning, reading protected files is why. |
 | `com.microsoft.dlp.daemon` | Microsoft states that Device Control requires Full Disk Access for this component and that the `fulldisk.mobileconfig` profile includes the permission. This build doesn't configure Device Control and leaves the entry in, because the file ships unchanged. |
 
-> **What breaks if misconfigured:** Removing a bundle ID from the file leaves that component without Full Disk Access. Symptom appears in: `mdatp health --details permissions` on the Mac.
+> **What breaks if misconfigured:** In the Intune profile, removing a bundle ID leaves that component without Full Disk Access (reasoning). Symptom appears in: `mdatp health --details permissions`.
 
-> **What breaks if misconfigured:** Reading an empty Full Disk Access list as a failed profile. Symptom appears in: System Settings on the Mac, where Microsoft states a profile grant isn't shown.
+> **What breaks if misconfigured:** In System Settings, an empty Full Disk Access list reads as a failed profile, but Microsoft states a profile grant isn't shown there. Symptom appears in: that pane.
 
 ## Configuration: Background Services
 
@@ -140,7 +140,7 @@ The `background_services.mobileconfig` profile carries the `com.apple.serviceman
 
 Microsoft lists no sample bundle identifier for this step. The three prefixes are the file's own values, and this guide states no more about which process each one covers than the file does.
 
-> **What breaks if misconfigured:** Dropping a rule leaves that label prefix without permission to run in the background (reasoning). Symptom appears in: `mdatp health` on the Mac.
+> **What breaks if misconfigured:** In the Intune profile, dropping a rule leaves that label prefix without background permission (reasoning). Symptom appears in: `mdatp health` on the Mac.
 
 ## Configuration: Notifications
 
@@ -148,7 +148,7 @@ The `notif.mobileconfig` profile carries the `com.apple.notificationsettings` pa
 
 Microsoft states that to hide notifications from users, you change `ShowInNotificationCenter` from `true` to `false` for the applicable app. This build doesn't, because it uploads each file unchanged. A change here is a local edit that the refresh diff in the Renewal / Maintenance section reports.
 
-> **What breaks if misconfigured:** Setting `ShowInNotificationCenter` to `false` hides that app's notices from users (Microsoft states). Symptom appears in: Notification Center on the Mac.
+> **What breaks if misconfigured:** In the Intune profile, `ShowInNotificationCenter` set to `false` hides that app's notices (Microsoft states). Symptom appears in: Notification Center on the Mac.
 
 ## Preferences Profile
 
@@ -169,9 +169,9 @@ Recipe 17's Step 5 builds one profile for the `com.microsoft.wdav` preference do
 
 **Later migration.** Microsoft's tamper protection page states that the Intune settings catalog is the preferred method and that a custom profile fits when you add tamper protection to an existing custom Defender profile. It also states that if you already have a Defender configuration profile, you add the settings to that profile instead of creating another profile. The Deferred Features section covers the catalog route.
 
-> **What breaks if misconfigured:** A Configuration profile name other than `com.microsoft.wdav` is ignored (Microsoft states). Symptom appears in: `mdatp health`, with settings at their defaults.
+> **What breaks if misconfigured:** In Intune, a profile name other than `com.microsoft.wdav` isn't recognized (Microsoft states). Symptom appears in: `mdatp health`, at defaults (reasoning).
 
-> **What breaks if misconfigured:** A second source for the same setting can fail to apply and show as conflicted (Microsoft states). Symptom appears in: the Intune policy report.
+> **What breaks if misconfigured:** In Intune or the Defender portal, a second source for one setting might fail to apply (Microsoft states). Symptom appears in: the Intune policy report.
 
 ## Antivirus Mode
 
@@ -185,9 +185,9 @@ Three more points apply to the choice.
 - **Endpoint detection and response in passive mode.** No Microsoft macOS page says whether endpoint detection and response keeps reporting in passive mode. Microsoft's [antivirus compatibility page](https://learn.microsoft.com/en-us/defender-endpoint/microsoft-defender-antivirus-compatibility) (page date 2026-08-21) describes itself as being about Windows devices, so this guide doesn't use it. Treat the reporting as `[ASSUMED]` until a pilot reads the portal.
 - **Mutual exclusions.** Microsoft's [exclusions guidance](https://learn.microsoft.com/en-us/defender-endpoint/switch-to-mde-phase-2) (page date 2026-09-15) lists the processes to exclude in a non-Microsoft antivirus product on macOS. Apply that list in the other product. This guide states no SentinelOne value.
 
-> **What breaks if misconfigured:** `real_time` beside SentinelOne runs two active antivirus products. Symptom appears in: `mdatp health --field conflicting_applications`.
+> **What breaks if misconfigured:** In Intune, `real_time` beside SentinelOne runs two active antivirus products. Symptom appears in: `mdatp health --field conflicting_applications`.
 
-> **What breaks if misconfigured:** `passive` on a Mac that you expect Defender to protect. Symptom appears in: the Mac, with no menu bar icon and `real_time_protection_enabled` reading `false`.
+> **What breaks if misconfigured:** In Intune, `passive` on a Mac you expect Defender to protect. Symptom appears in: the Mac, with no menu bar icon and `real_time_protection_enabled` `false`.
 
 ## Tamper Protection
 
@@ -201,9 +201,9 @@ Microsoft's preferences page lists three tamper protection modes. `disabled` tur
 
 **Audit, then block.** The pilot runs in `audit`, so a tampering attempt is reported and nothing is blocked. After the pilot, recipe 17's Step 10 sets `block`. Microsoft states that in Block mode tamper protection prevents an uninstall attempt, and that when a managed profile sets the mode, only a Security Administrator can change the profile. Read the effective mode with `mdatp health --field tamper_protection`, which Microsoft says reports the effective enforcement level.
 
-> **What breaks if misconfigured:** `block` before the pilot ends prevents the uninstall that a rollback needs. Symptom appears in: Terminal on the Mac, where the uninstall command doesn't complete.
+> **What breaks if misconfigured:** In Intune, `block` before the pilot ends prevents the uninstall a rollback needs. Symptom appears in: Terminal on the Mac, where the uninstall fails.
 
-> **What breaks if misconfigured:** Deleting the key in Intune doesn't turn the mode off. Symptom appears in: `mdatp health --field tamper_protection`, which reads a fallback value.
+> **What breaks if misconfigured:** In Intune, deleting the tamper key doesn't turn the mode off. Symptom appears in: `mdatp health --field tamper_protection` on the Mac, which reads a fallback value.
 
 ## Network Protection
 
@@ -217,7 +217,7 @@ If you enable network protection later, these points apply.
 - **Confirmation.** Microsoft states that the status command returns `started` when network protection started successfully, and the health field is `network_protection_status`.
 - **VPN.** Microsoft's page lists "Corporate virtual private network (VPN) use. Currently, no VPN conflicts are identified." A Mac that runs the GlobalProtect client from [recipe 15](../recipes/15-mac-palo-alto-globalprotect-vpn.md) is the case to read in a pilot before you enable the feature.
 
-> **What breaks if misconfigured:** Enabling the key in the XML profile and in a Settings catalog policy sets one value from two sources. Symptom appears in: the Intune policy report, as a conflict.
+> **What breaks if misconfigured:** In Intune, the network protection key in an XML profile and a catalog policy has two sources. Symptom appears in: the Intune policy report, as a conflict.
 
 ## Microsoft AutoUpdate
 
@@ -231,9 +231,9 @@ Microsoft states that the Intune app type comes with Microsoft AutoUpdate (MAU),
 
 **Expiry.** Read the expiration with `mdatp health --field product_expiration`.
 
-> **What breaks if misconfigured:** Uploading the global xplat file changes every MAU app's channel (Microsoft states). Symptom appears in: other Microsoft apps' update channel on the Mac.
+> **What breaks if misconfigured:** In Intune, the global xplat MAU file sets `ChannelName` for all MAU apps (Microsoft states). Symptom appears in: other apps' updates on the Mac.
 
-> **What breaks if misconfigured:** A second MAU profile with the same identifier may replace the first (`[ASSUMED]`). Symptom appears in: the Mac's update channel for Defender.
+> **What breaks if misconfigured:** In Intune, a second MAU profile with the same identifier may replace the first (`[ASSUMED]`). Symptom appears in: the Mac's update channel for Defender.
 
 ## Onboarding
 
@@ -249,9 +249,9 @@ Onboarding ties the Mac to your tenant. In the Defender portal, you open the Onb
 
 **After onboarding.** Microsoft's [license troubleshooting page](https://learn.microsoft.com/en-us/defender-endpoint/mac-support-license) (page date 2025-05-24) states that if the onboarding package runs correctly, the licensing information is in `/Library/Application Support/Microsoft/Defender/com.microsoft.wdav.atp.plist`. Microsoft's Intune deployment page names an incomplete onboarding as the cause of a "no license was found" report.
 
-> **What breaks if misconfigured:** Uploading `kext.xml` in Intune instead of the onboarding XML. Symptom appears in: `mdatp health --field licensed` on the Mac (reasoning).
+> **What breaks if misconfigured:** In Intune, uploading `kext.xml` instead of the onboarding XML leaves no license information (reasoning). Symptom appears in: `mdatp health --field licensed`.
 
-> **What breaks if misconfigured:** Committing the XML or the ZIP to a repository discloses license information. Symptom appears in: the repository history, not on the Mac.
+> **What breaks if misconfigured:** In a repository, committing the XML or ZIP discloses license information (Microsoft states the profile has it). Symptom appears in: the repository history.
 
 ## Offboarding and Uninstall
 
@@ -271,11 +271,11 @@ sudo '/Library/Application Support/Microsoft/Defender/uninstall/uninstall'
 
 **The leftover file.** Microsoft's license troubleshooting page states that when the offboarding script runs on the Mac, it saves `com.microsoft.wdav.atp.offboarding.plist` in `/Library/Application Support/Microsoft/Defender/`, and that if the file exists, it prevents the Mac from being onboarded again. Delete it before you onboard the Mac again. Microsoft's tamper protection page also lists the matching file under `/Library/Managed Preferences` among the files whose deletion, rename, modification or move it treats as a tampering scenario.
 
-> **What breaks if misconfigured:** Uninstalling while tamper protection is in `block`. Symptom appears in: Terminal on the Mac, where Microsoft states that tamper protection prevents the operation.
+> **What breaks if misconfigured:** In Intune, `block` at uninstall time prevents the operation (Microsoft states). Symptom appears in: Terminal on the Mac, where the uninstall fails.
 
-> **What breaks if misconfigured:** Leaving the offboarding file on the Mac prevents onboarding again (Microsoft states). Symptom appears in: `mdatp health --field licensed` after a new onboarding.
+> **What breaks if misconfigured:** On the Mac, a leftover offboarding file blocks onboarding again (Microsoft states). Symptom appears in: `mdatp health --field licensed` (reasoning).
 
-> **What breaks if misconfigured:** Removing the system extension profile before the uninstall. Symptom appears in: `systemextensionsctl list` on the Mac, where the extensions deactivate.
+> **What breaks if misconfigured:** In Intune, removing the system extension profile before the uninstall deactivates running extensions (Apple states). Symptom appears in: `systemextensionsctl list`.
 
 ## Deferred Features
 
@@ -346,7 +346,7 @@ For profile failures, use [macOS Configuration Profile Not Applied](../l1-runboo
 
 | Component | When to re-check | What breaks if it drifts | What to do |
 |---|---|---|---|
-| The five xplat files at commit 6f37485b | At each `review_by` | A later Microsoft file differs from the pinned one, and recipe 17 still uploads the pinned one (reasoning). The files on `master` matched the pin on 2026-11-25. | Fetch the five files from `master`, diff them against the pinned commit and record the result in a Version History row. |
+| The five xplat files at commit 6f37485b | At each `review_by` | A later Microsoft file differs from the pinned one, and recipe 17 still uploads the pinned one (reasoning). The files on `master` matched the pin on 2026-11-25. | Fetch the five files from `master`, diff them against the pinned commit and record the result in this guide's review notes. |
 | The Defender-specific MAU profile | At each `review_by` | Microsoft's updates page changes the keys or the channel names (reasoning). | Re-read the updates page and compare its profile with the one that you uploaded. |
 | The Defender version | At each `review_by` | Microsoft states that each version expires after six months, so a Mac whose MAU doesn't work stops working. | Read `mdatp health --field product_expiration` on a sample Mac and check the MAU channel. |
 | The offboarding package | Each time you offboard a Mac | Microsoft's Windows page states that the package expires seven days after download, and treat that as a guide for macOS. | Download the package when you need it and deploy it the same week. |
