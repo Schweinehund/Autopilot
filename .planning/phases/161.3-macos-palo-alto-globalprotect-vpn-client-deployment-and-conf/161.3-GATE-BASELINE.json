@@ -1,0 +1,283 @@
+{
+  "phase_baseline": {
+    "sha": "94d39fddfb84fd74e5062ee111ce81031bfb4eab",
+    "sha_short": "94d39fdd",
+    "sha_note": "HEAD when the measurement started. The one commit between plan creation (33fff056) and this SHA is the Jira hook's mapping.json update (.planning/jira/mapping.json only); it touches no validated surface.",
+    "branch": "master",
+    "measured_at": "2026-11-25T04:04:45Z",
+    "structural_gate": {
+      "c17-eee-contract": {
+        "script": "scripts/validation/c17-eee-contract.mjs",
+        "invocation": "node scripts/validation/c17-eee-contract.mjs",
+        "exitCode": 0,
+        "tallyLine": "C17 summary: 248 files checked, 0 with violations, 0 total violations",
+        "perAssertionViolations": {
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 0,
+          "9": 0,
+          "10": 0,
+          "11": 0,
+          "12": 0,
+          "13": 0
+        },
+        "filesChecked": 248
+      },
+      "check-nav-hub-links": {
+        "script": "scripts/validation/check-nav-hub-links.mjs",
+        "invocation": "node scripts/validation/check-nav-hub-links.mjs",
+        "exitCode": 0,
+        "tallyLine": "check-nav-hub-links summary: 0 hub-presence failure(s), 0 corpus-link failure(s), 0 total"
+      },
+      "check-phase-54": {
+        "script": "scripts/validation/check-phase-54.mjs",
+        "invocation": "node scripts/validation/check-phase-54.mjs",
+        "exitCode": 0,
+        "tallyLine": "Summary: 32 passed, 0 failed, 0 skipped"
+      },
+      "check-phase-81": {
+        "script": "scripts/validation/check-phase-81.mjs",
+        "invocation": "node scripts/validation/check-phase-81.mjs",
+        "exitCode": 0,
+        "tallyLine": "Result: 9 PASS, 0 FAIL, 0 SKIPPED"
+      },
+      "check-phase-92": {
+        "script": "scripts/validation/check-phase-92.mjs",
+        "invocation": "node scripts/validation/check-phase-92.mjs",
+        "exitCode": 0,
+        "tallyLine": "Result: 9 PASS, 0 FAIL, 0 SKIPPED"
+      },
+      "check-phase-97": {
+        "script": "scripts/validation/check-phase-97.mjs",
+        "invocation": "node scripts/validation/check-phase-97.mjs",
+        "exitCode": 0,
+        "tallyLine": "Result: 16 PASS, 0 FAIL, 0 SKIPPED"
+      },
+      "check-phase-99": {
+        "script": "scripts/validation/check-phase-99.mjs",
+        "invocation": "node scripts/validation/check-phase-99.mjs",
+        "exitCode": 0,
+        "tallyLine": "Result: 23 PASS, 0 FAIL, 0 SKIPPED"
+      },
+      "check-phase-101": {
+        "script": "scripts/validation/check-phase-101.mjs",
+        "invocation": "node scripts/validation/check-phase-101.mjs",
+        "exitCode": 0,
+        "tallyLine": "Result: 8 PASS, 0 FAIL, 0 SKIPPED"
+      },
+      "check-phase-103": {
+        "script": "scripts/validation/check-phase-103.mjs",
+        "invocation": "node scripts/validation/check-phase-103.mjs",
+        "exitCode": 0,
+        "tallyLine": "Result: 4 PASS, 0 FAIL, 0 SKIPPED"
+      },
+      "check-phase-114": {
+        "script": "scripts/validation/check-phase-114.mjs",
+        "invocation": "node scripts/validation/check-phase-114.mjs",
+        "exitCode": 0,
+        "tallyLine": "Result: 7 PASS, 0 FAIL, 0 SKIPPED"
+      },
+      "check-phase-122": {
+        "script": "scripts/validation/check-phase-122.mjs",
+        "invocation": "node scripts/validation/check-phase-122.mjs",
+        "exitCode": 0,
+        "tallyLine": "Result: 6 PASS, 0 FAIL, 0 SKIPPED"
+      },
+      "check-phase-131": {
+        "script": "scripts/validation/check-phase-131.mjs",
+        "invocation": "node scripts/validation/check-phase-131.mjs",
+        "exitCode": 0,
+        "tallyLine": "Result: 5 PASS, 0 FAIL, 0 SKIPPED"
+      },
+      "check-phase-132": {
+        "script": "scripts/validation/check-phase-132.mjs",
+        "invocation": "node scripts/validation/check-phase-132.mjs",
+        "exitCode": 0,
+        "tallyLine": "Result: 5 PASS, 0 FAIL, 0 SKIPPED"
+      },
+      "check-phase-137": {
+        "script": "scripts/validation/check-phase-137.mjs",
+        "invocation": "node scripts/validation/check-phase-137.mjs",
+        "exitCode": 0,
+        "tallyLine": "Result: 5 PASS, 0 FAIL, 0 SKIPPED"
+      },
+      "check-phase-145": {
+        "script": "scripts/validation/check-phase-145.mjs",
+        "invocation": "node scripts/validation/check-phase-145.mjs",
+        "exitCode": 0,
+        "tallyLine": "Result: 16 PASS, 0 FAIL, 0 SKIPPED"
+      },
+      "check-phase-147": {
+        "script": "scripts/validation/check-phase-147.mjs",
+        "invocation": "node scripts/validation/check-phase-147.mjs",
+        "exitCode": 0,
+        "tallyLine": "Result: 8 PASS, 0 FAIL, 0 SKIPPED"
+      },
+      "check-phase-148": {
+        "script": "scripts/validation/check-phase-148.mjs",
+        "invocation": "node scripts/validation/check-phase-148.mjs",
+        "exitCode": 0,
+        "tallyLine": "Result: 9 PASS, 0 FAIL, 0 SKIPPED"
+      },
+      "check-phase-149": {
+        "script": "scripts/validation/check-phase-149.mjs",
+        "invocation": "node scripts/validation/check-phase-149.mjs",
+        "exitCode": 0,
+        "tallyLine": "Result: 9 PASS, 0 FAIL, 0 SKIPPED"
+      },
+      "check-phase-150": {
+        "script": "scripts/validation/check-phase-150.mjs",
+        "invocation": "node scripts/validation/check-phase-150.mjs",
+        "exitCode": 0,
+        "tallyLine": "Result: 17 PASS, 0 FAIL, 0 SKIPPED"
+      },
+      "check-phase-152": {
+        "script": "scripts/validation/check-phase-152.mjs",
+        "invocation": "node scripts/validation/check-phase-152.mjs",
+        "exitCode": 0,
+        "tallyLine": "Result: 9 PASS, 0 FAIL, 0 SKIPPED"
+      },
+      "check-phase-154": {
+        "script": "scripts/validation/check-phase-154.mjs",
+        "invocation": "node scripts/validation/check-phase-154.mjs",
+        "exitCode": 0,
+        "tallyLine": "Result: 13 PASS, 0 FAIL, 0 SKIPPED"
+      },
+      "check-phase-155": {
+        "script": "scripts/validation/check-phase-155.mjs",
+        "invocation": "node scripts/validation/check-phase-155.mjs",
+        "exitCode": 0,
+        "tallyLine": "Result: 10 PASS, 0 FAIL, 0 SKIPPED"
+      },
+      "check-phase-156": {
+        "script": "scripts/validation/check-phase-156.mjs",
+        "invocation": "node scripts/validation/check-phase-156.mjs",
+        "exitCode": 0,
+        "tallyLine": "Result: 10 PASS, 0 FAIL, 0 SKIPPED"
+      },
+      "check-phase-157": {
+        "script": "scripts/validation/check-phase-157.mjs",
+        "invocation": "node scripts/validation/check-phase-157.mjs",
+        "exitCode": 0,
+        "tallyLine": "Result: 34 PASS, 0 FAIL, 0 SKIPPED"
+      },
+      "check-phase-158": {
+        "script": "scripts/validation/check-phase-158.mjs",
+        "invocation": "node scripts/validation/check-phase-158.mjs",
+        "exitCode": 0,
+        "tallyLine": "Result: 12 PASS, 0 FAIL, 0 SKIPPED"
+      },
+      "check-phase-161.1": {
+        "script": "scripts/validation/check-phase-161.1.mjs",
+        "invocation": "node scripts/validation/check-phase-161.1.mjs",
+        "exitCode": 0,
+        "tallyLine": "Result: 11 PASS, 0 FAIL, 0 SKIPPED"
+      },
+      "check-phase-161.2": {
+        "script": "scripts/validation/check-phase-161.2.mjs",
+        "invocation": "node scripts/validation/check-phase-161.2.mjs",
+        "exitCode": 0,
+        "tallyLine": "Result: 12 PASS, 0 FAIL, 0 SKIPPED"
+      },
+      "check-phase-159": {
+        "script": "scripts/validation/check-phase-159.mjs",
+        "invocation": "node scripts/validation/check-phase-159.mjs",
+        "exitCode": 0,
+        "tallyLine": "Result: 117 PASS, 0 FAIL, 0 SKIPPED (total checks: 117)",
+        "wallClock": "110s",
+        "note": "Un-nested (CHECK_PHASE_NESTED unset), run once after every other validator in the measurement driver; wall clock is the driver's Date.now() delta around the spawn (110126 ms). check-phase-67 is deliberately omitted (reads 04-app-deployment.md at the frozen v1.7 close; runs for minutes)."
+      }
+    },
+    "pipeline": {
+      "build-filename-map": {
+        "invocation": "node scripts/pipeline/build-filename-map.mjs --self-test",
+        "exitCode": 0,
+        "tallyLine": "8 passed, 0 failed",
+        "rowsLengthLiteral": 242,
+        "literalLines": [
+          291
+        ],
+        "literalInvocation": "grep -n 'rows.length === ' scripts/pipeline/build-filename-map.mjs (the only three-digit literal)"
+      },
+      "build-publish-bundle": {
+        "invocation": "node scripts/pipeline/build-publish-bundle.mjs --self-test",
+        "exitCode": 0,
+        "tallyLine": "15 passed, 0 failed",
+        "rowsLengthLiteral": 238,
+        "literalLines": [
+          529
+        ],
+        "literalInvocation": "grep -n 'rows.length === ' scripts/pipeline/build-publish-bundle.mjs (the only three-digit literal)"
+      }
+    },
+    "registry": {
+      "rowCountInvocation": "grep -cE '^| RE-' docs/_registry/RE-index.md",
+      "rowCount": 242,
+      "approvedCountInvocation": "grep -E '^| RE-' docs/_registry/RE-index.md | grep -cE '| Approved |s*$'",
+      "approvedCount": 238,
+      "highestRegistryRe": "RE-248",
+      "highestDocIdInDocs": "RE-248",
+      "re249Occurrences": {
+        "invocation": "grep -roF 'RE-249' docs scripts | wc -l",
+        "count": 0
+      },
+      "proposedFilesExist": {
+        "invocation": "ls docs/recipes | grep -c '^15-'",
+        "docs/recipes/15-mac-palo-alto-globalprotect-vpn.md": false,
+        "anyDocsRecipes15": false
+      },
+      "filenameMapCollisions": {
+        "invocation": "grep -oF <hyphenated lowercase title slug> scripts/pipeline/filename-map.md | wc -l ; grep -ciE 'globalprotect|palo-alto' scripts/pipeline/filename-map.md",
+        "titleSlug": 0,
+        "anyGlobalProtectOrPaloAltoRow": 0
+      },
+      "highestRegistryReInvocation": "grep -oE '^| RE-[0-9]+' docs/_registry/RE-index.md | grep -oE '[0-9]+' | sort -n | tail -1",
+      "highestDocIdInvocation": "grep -rhoE '^doc_id: *RE-[0-9]+' docs | grep -oE '[0-9]+' | sort -n | tail -1",
+      "crossCheck": "Every registry figure was measured by the JS driver and re-measured with the literal grep command recorded beside it; the two agreed on all of them."
+    },
+    "pin_residency": {
+      "amendment_marker_roadmap": 3,
+      "scope_note_d53_roadmap": 1,
+      "scope_note_161_2_d38_roadmap": 1,
+      "scope_note_161_3_d19_roadmap": 0,
+      "amendment_marker_requirements": 3,
+      "scope_note_d53_requirements": 1,
+      "scope_note_161_2_d38_requirements": 1,
+      "scope_note_161_3_d19_requirements": 0,
+      "sign_into_docs": 0,
+      "ie_docs": 0,
+      "cf_docs": 0,
+      "commandForm": "marker counts: grep -oF <literal> <file> | wc -l ; corpus negatives: grep -roF <literal> docs | wc -l ; literals read from check-phase-156 (sign into) and check-phase-154 (i.e., cf.). The JS driver's count over .md and .txt files under docs/ agreed with the grep."
+    },
+    "env_probes": {
+      "claude-auth": {
+        "invocation": "claude auth status",
+        "exitCode": 0,
+        "loggedIn": true,
+        "authMethod": "claude.ai",
+        "loginExpiresAt": "2026-12-17T13:24:22.682Z",
+        "note": "Account identifiers in the command output are deliberately not recorded. Recorded, not fixed; 161.3-03 owns any re-login gate (D-20)."
+      },
+      "claude-pong": {
+        "invocation": "claude -p \"reply with exactly the word PONG and nothing else\"",
+        "exitCode": 0,
+        "roundTrip": true,
+        "response": "PONG"
+      },
+      "git-status": {
+        "invocation": "git status --porcelain",
+        "output": [
+          "?? .claude/skills/fireworks-tech-graph/",
+          "?? .planning/milestone.lock",
+          "?? assets/recipes/06-walk-up-avd-kiosk.zip"
+        ],
+        "note": "The untracked .claude/skills/fireworks-tech-graph/, .planning/milestone.lock and assets/recipes/06-walk-up-avd-kiosk.zip are pre-existing and out of scope."
+      }
+    }
+  }
+}
