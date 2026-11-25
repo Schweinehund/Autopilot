@@ -70,11 +70,11 @@ Key settings:
 
 Navigation: **Devices** > **Manage devices** > **Configuration** > **Create** > **New policy**, select **macOS** for **Platform**, and for **Profile type**, select **VPN**. Or, select **Templates** > **VPN**.
 
-Microsoft's [Apple settings catalog reference](https://learn.microsoft.com/en-us/intune/device-configuration/settings-catalog/ref-apple-settings) lists VPN among the policies that should still be created using templates.
+Microsoft's [Apple settings catalog reference](https://learn.microsoft.com/en-us/intune/device-configuration/settings-catalog/ref-apple-settings) (page date 2024-11-13) lists VPN among the policies that should still be created using templates.
 
 Key settings:
 
-- **VPN type:** IKEv2, SSL, or a third-party connection type (Microsoft lists the macOS connection types in its [VPN settings reference for Apple devices](https://learn.microsoft.com/en-us/intune/device-configuration/templates/ref-vpn-settings-apple))
+- **VPN type:** IKEv2, SSL, or a third-party connection type (Microsoft lists the macOS connection types in its [VPN settings reference for Apple devices](https://learn.microsoft.com/en-us/intune/device-configuration/templates/ref-vpn-settings-apple), page date 2026-02-09)
 - **Server address:** FQDN or IP of VPN server
 - **Authentication method:** Certificate, username/password, or machine certificate
 

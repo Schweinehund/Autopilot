@@ -141,15 +141,14 @@ function checkDecisionBlocks(content) {
     if (!/^\|[\s:|-]+\|$/.test((lines[i + 3] ?? '').trim())) problems.push(tag + ': the header row has no separator row');
     if (rows.length < 2) problems.push(tag + ': fewer than two data rows');
     if (header === CASE1_HEADER) {
-      let links = 0;
-      for (const r of rows) {
+      rows.forEach((r, k) => {
         const branch = splitRow(r)[3] ?? '';
-        for (const m of branch.matchAll(/\]\(#([^)\s]+)\)/g)) {
-          links++;
+        const found = [...branch.matchAll(/\]\(#([^)\s]+)\)/g)];
+        if (found.length === 0) problems.push(tag + ': Branch cell of data row ' + (k + 1) + ' holds no in-page link');
+        for (const m of found) {
           if (!anchors.has(m[1])) problems.push(tag + ': Branch link #' + m[1] + ' resolves to no heading');
         }
-      }
-      if (links === 0) problems.push(tag + ': no Case 1 Branch cell holds an in-page link');
+      });
     }
   }
   return { problems, count };
@@ -207,6 +206,7 @@ check('V-161.3-FIXTURES: the decision-block parser rejects malformed blocks and 
   expectProblems('blank line then prose', [lead, '', 'Some prose.', CASE2_HEADER, '|---|---|---|', '| a | b | c |', '| d | e | f |'], true);
   expectProblems('missing table', [lead, '', 'Then nothing.'], true);
   expectProblems('Case 1 dead branch', c1('no-such-heading'), true);
+  expectProblems('Case 1 linkless Branch cell', [lead, '', CASE1_HEADER, '|---|---|---|---|', '| a | b | c | [x](#branch) |', '| d | e | f | no link here |'], true);
   expectProblems('one data row', [lead, '', CASE2_HEADER, '|---|---|---|', '| a | b | c |'], true);
   if (checkDecisionBlocks(doc('```', ...c2, '```')).count !== 0) problems.push('parser: a lead-in inside a fence was counted');
 
@@ -240,7 +240,7 @@ check('V-161.3-FIXTURES: the decision-block parser rejects malformed blocks and 
     const total = Object.values(r).reduce((a, b) => a + b, 0);
     if (total !== 0) problems.push('secrets: not silent on ' + label);
   }
-  return problems.length ? bad(problems) : ok('7 parser cases, 2 slug cases, 6 secret rules fire, 7 benign shapes stay silent');
+  return problems.length ? bad(problems) : ok('8 parser cases, 2 slug cases, 6 secret rules fire, 7 benign shapes stay silent');
 });
 
 // ── V-161.3-REGISTRY ──────────────────────────────────────────────────────────────────────────
