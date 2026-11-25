@@ -6,10 +6,10 @@ current_phase: "161.3"
 current_phase_name: macOS Palo Alto GlobalProtect VPN client deployment and configuration recipe through Intune
 status: verifying
 stopped_at: "Phase 161.3 plan 04 Task 1: owner Intune pilot checkpoint presented (Mac to be wiped first; GlobalProtect hand-installed on the current pilot Mac doesn't count)"
-last_updated: "2026-11-25T06:35:43.957Z"
+last_updated: "2026-11-25T06:40:21.262Z"
 last_activity: 2026-11-25
 last_activity_desc: Phase 161.2 verified human_needed, secured; awaiting owner pilot UAT
-state_head: 98b07b7909607cb24283173d882f7fe836a23a79
+state_head: 7ba80ef295b8d51e8f9d89ef2ae12656522fb738
 progress:
   total_phases: 11
   completed_phases: 2
@@ -32,7 +32,7 @@ See: .planning/PROJECT.md (updated 2026-11-21 after Phase 161.1)
 Phase: 161.3 (macOS Palo Alto GlobalProtect VPN client deployment and configuration recipe through Intune) — READY TO EXECUTE
 Plan: 10 of 10
 Status: Verified human_needed (5/7; real-Mac pilot owed as UAT test 1, /gsd-verify-work 161.2); SECURITY verified 49/49; 161-04 still paused
-Last activity: 2026-11-25 - Completed quick task 261125-04n: 161.3 ponytail fixes and recipe 15 pilot-Mac readings
+Last activity: 2026-11-25 - Completed quick task 261125-0x8: backlog 999.8 (recipe 15 empty-value guard, Step 2 stop condition)
 
 ## Performance Metrics
 
@@ -234,6 +234,7 @@ No open blockers. v1.22 shipped clean: 39/39 Validated, 6/6 phases verified, mil
 |---|-------------|------|--------|-----------|
 | 261122-5pt | 161.2 pre-verification fixes from review dispositions (PT-1..7, WR-01/02/03/05/09) | 2026-11-22 | 5c9647a8 | [261122-5pt-161-2-pre-verification-fixes-from-review](./quick/261122-5pt-161-2-pre-verification-fixes-from-review/) |
 | 261125-04n | 161.3 ponytail fixes (PT-1..5, PT-8), D-21 anchor-check removal, recipe 15 pilot-Mac Step 2 readings and FDA values | 2026-11-25 | df43e211 | [261125-04n-161-3-ponytail-fixes-and-owner-step-2-re](./quick/261125-04n-161-3-ponytail-fixes-and-owner-step-2-re/) |
+| 261125-0x8 | Backlog 999.8 before the recipe 15 pilot: empty-value guard, Step 2 stop condition and PKG_ID, quote-checker exports | 2026-11-25 | 7ba80ef2 | [261125-0x8-999-8-recipe-15-empty-value-guard-step-2](./quick/261125-0x8-999-8-recipe-15-empty-value-guard-step-2/) |
 
 ### Roadmap Evolution
 

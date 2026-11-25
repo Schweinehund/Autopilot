@@ -446,7 +446,7 @@ Plans:
 Plans:
 - [ ] TBD (promote with /gsd-review-backlog when ready)
 
-### Phase 999.8: Recipe 15 script and Step 2 follow-ups (BACKLOG)
+### Phase 999.8: Recipe 15 script and Step 2 follow-ups (BACKLOG, RESOLVED 2026-11-25 by quick 261125-0x8)
 
 **Goal:** [Captured for future planning] Phase 161.3 ponytail audit (2026-11-25), deferred because a script change needs a re-judge: PT-6 the recipe 15 pre-install script accepts an empty portal value (PORTAL='' passes the angle-bracket guard, writes an empty Portal string and exits 0; add `[ -n "$PORTAL" ] || exit 1` after the case) and the Verification plist read likely passes too; PT-7 Step 2's fallback `pkgutil --files <PKG_ID>` never says how to find <PKG_ID> (`pkgutil --pkgs | grep -i paloalto`, [ASSUMED]) and the signature check gives no stop condition (the 2026-11-25 pilot-Mac reading shows the chain starts `Developer ID Installer: Palo Alto Networks (PXPZ95SK77)`, so the stop condition can now cite it); PT-9 161.3-quote-check.mjs exports four functions but runs main() on import, and has no minimum quote length (shortest row 18 characters). Fold PT-6 and PT-7 into the next recipe 15 script edit with a ledger row and a fact-check re-run.
 **Requirements:** TBD
