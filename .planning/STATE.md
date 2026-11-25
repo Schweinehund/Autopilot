@@ -25,14 +25,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-11-21 after Phase 161.1)
 
 **Core value:** IT teams can independently provision, troubleshoot, and manage Windows, macOS, iOS/iPadOS, Android, and Linux devices through Microsoft Intune / Entra ID without escalating to engineering — and find those answers as clean, correctly-cited results in the Copilot Studio / SharePoint knowledge base. As of v1.22 the corpus reads as one voice under a single adopted writing standard, proven not to have changed any document's meaning, with the standard carried forward into how new documents are authored.
-**Current focus:** Phase 161.2 — macOS SentinelOne agent deployment recipe and admin documentation through Intune
+**Current focus:** Phase 161.5 — macOS Microsoft Defender for Endpoint documents (recipe 17 RE-251, guide 13 RE-252, both Draft)
 
 ## Current Position
 
-Phase: 161.5 (macOS Microsoft Defender for Endpoint onboarding and configuration documents through Intune) — READY TO EXECUTE
-Plan: 10 of 10
-Status: Verified human_needed (5/7; real-Mac pilot owed as UAT test 1, /gsd-verify-work 161.2); SECURITY verified 49/49; 161-04 still paused
-Last activity: 2026-11-25 - Completed quick task 261125-0yb: backlog 999.11 (03 Wi-Fi and Email template paths)
+Phase: 161.5 (macOS Microsoft Defender for Endpoint onboarding and configuration documents through Intune) — PAUSED AT OWNER PILOT CHECKPOINT
+Plan: 5 of 5 (161.5-05 Task 1, checkpoint:human-action; only the owner may decline)
+Status: Plans 01-04 complete; fresh judge 313/32 fixed; adversarial review 41 confirmed fixed; ponytail PT-1..PT-5 fixed by quick 261125-h4c, PT-6..PT-10 in backlog 999.12-999.14. Pilot waits for the owner's planned wipe and ADE re-enrollment of the pilot Mac, which also serves the 161.2 SentinelOne re-verify and the 161.3-04 GlobalProtect Intune pilot. 161.3-04 and 161-04 also paused at owner checkpoints.
+Last activity: 2026-11-25 - 161.5-05 reached the owner pilot checkpoint (HEAD 1f4cd75f)
 
 ## Performance Metrics
 
