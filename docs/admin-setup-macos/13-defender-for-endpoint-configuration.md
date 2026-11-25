@@ -103,7 +103,7 @@ The `netfilter.mobileconfig` profile carries the `com.apple.webcontent-filter` p
 
 | Key | Value in the file | What the source says |
 |---|---|---|
-| `FilterType` | `Plugin` | Apple's [content filter payload](https://github.com/apple/device-management/blob/release/mdm/profiles/com.apple.webcontent-filter.yaml) (repository commit 09f249a06e, 2026-09-17) names several keys for use when `FilterType` is `Plugin`. |
+| `FilterType` | `Plugin` | Apple's [content filter payload](https://github.com/apple/device-management/blob/release/mdm/profiles/com.apple.webcontent-filter.yaml) (repository commit 09f249a06e, 2026-09-17) names keys such as `FilterSockets` and `FilterPackets` for use when `FilterType` is `Plugin`. |
 | `FilterSockets` and `FilterPackets` | `true` and `false` | Apple states that `FilterSockets` set to `true` enables the filtering of socket traffic. |
 | `FilterDataProviderBundleIdentifier` | `com.microsoft.wdav.netext` | Apple describes it as the bundle identifier of the filter data provider system extension, required if `FilterSockets` is `true`. |
 | `PluginBundleID` and `UserDefinedName` | `com.microsoft.wdav` and `Microsoft Defender Content Filter` | The values are the file's own. |
@@ -112,7 +112,7 @@ The `netfilter.mobileconfig` profile carries the `com.apple.webcontent-filter` p
 
 **One filter.** Microsoft's Intune deployment page states "macOS supports only one network filter `.mobileconfig` file. Adding multiple network filters can cause network connectivity issues. This limitation isn't specific to Defender for Endpoint." Apple's payload lists macOS as allowing multiple instances. Apple states that filters with a grade of `firewall` see network traffic before filters with a grade of `inspector`, and that the system doesn't define the order of filters within a grade. [Recipe 14](../recipes/14-mac-sentinelone-agent.md) leaves `FilterGrade` unset, so its filter takes Apple's default of `firewall`. As reasoning, not a Microsoft or Apple statement, Defender's `inspector` filter sees traffic after a `firewall`-grade filter on the same Mac.
 
-**The gate and the fallback.** Recipe 17 assigns the filter to one Mac that already runs the other filters before it reaches the profiles-only group. If you withhold the filter, you lose what the network extension does: Microsoft states that it inspects network traffic for network protection, web content filtering and custom indicators. Microsoft's sample unhealthy output on the troubleshooting page lists "network event provider not running". Whether `healthy` reads `false` on a Mac without the filter is `[ASSUMED]`.
+**The gate and the fallback.** Recipe 17 assigns the filter to one Mac that already runs the other filters before it reaches the profiles-only group. If you withhold the filter, then as reasoning, the extension can lose the traffic that those features inspect. Microsoft states that the network extension inspects network traffic for network protection, web content filtering and custom indicators, and that the network filter profile allows the extension to inspect socket traffic. Microsoft's sample unhealthy output on the troubleshooting page lists "network event provider not running". Whether `healthy` reads `false` on a Mac without the filter is `[ASSUMED]`.
 
 > **What breaks if misconfigured:** In Intune, assigning a second network filter can cause connectivity issues (Microsoft states). Symptom appears in: the Mac's network access.
 
@@ -185,7 +185,7 @@ Three more points apply to the choice.
 - **Endpoint detection and response in passive mode.** No Microsoft macOS page says whether endpoint detection and response keeps reporting in passive mode. Microsoft's [antivirus compatibility page](https://learn.microsoft.com/en-us/defender-endpoint/microsoft-defender-antivirus-compatibility) (page date 2026-08-21) describes itself as being about Windows devices, so this guide doesn't use it. Treat the reporting as `[ASSUMED]` until a pilot reads the portal.
 - **Mutual exclusions.** Microsoft's [exclusions guidance](https://learn.microsoft.com/en-us/defender-endpoint/switch-to-mde-phase-2) (page date 2026-09-15) lists the processes to exclude in a non-Microsoft antivirus product on macOS. Apply that list in the other product. This guide states no SentinelOne value.
 
-> **What breaks if misconfigured:** In Intune, `real_time` beside SentinelOne runs two active antivirus products. Symptom appears in: `mdatp health --field conflicting_applications`.
+> **What breaks if misconfigured:** In Intune, `real_time` beside SentinelOne can run two antivirus products. Symptom may appear in: `mdatp health --field conflicting_applications`.
 
 > **What breaks if misconfigured:** In Intune, `passive` on a Mac you expect Defender to protect. Symptom appears in: the Mac, with no menu bar icon and `real_time_protection_enabled` `false`.
 
@@ -193,15 +193,15 @@ Three more points apply to the choice.
 
 Microsoft's preferences page lists three tamper protection modes. `disabled` turns tamper protection off, and Defender doesn't block or report tampering attempts. `audit` reports tampering attempts to the cloud without blocking them. `block` blocks and reports them.
 
-**Precedence.** Microsoft's [tamper protection page](https://learn.microsoft.com/en-us/defender-endpoint/tamper-protection-macos-configure) (page date 2026-09-15) states that when an MDM policy is applied, it takes precedence over both the portal setting and any local configuration. The order after the managed profile is local configuration, which is `sudo mdatp config tamper-protection enforcement-level`, and then the portal setting, where an enabled setting means Block mode. Devices with a valid license default to Audit mode, and devices without a license default to Disabled mode. If MDM doesn't enforce the setting, a local administrator can change it by using the local configuration method.
+**Precedence.** Microsoft's [tamper protection page](https://learn.microsoft.com/en-us/defender-endpoint/tamper-protection-macos-configure) (page date 2026-09-15) states that when an MDM policy is applied, it takes precedence over both the portal setting and any local configuration. The order after the managed profile is local configuration, which is `sudo mdatp config tamper-protection enforcement-level`, and then the portal setting, where an enabled setting means Block mode. When tamper protection is disabled in the portal, devices with a valid license default to Audit mode, and devices without a license default to Disabled mode. If MDM doesn't enforce the setting, a local administrator can change it by using the local configuration method.
 
 **Why deleting the key isn't off.** A Mac whose managed profile no longer carries the key falls through to local configuration, then to the portal setting, and then to the license default. If the portal setting is enabled, the Mac uses Block mode. Turning tamper protection off means setting `disabled` in a managed profile, and the Offboarding and Uninstall section does that.
 
 **Requirements.** Microsoft states that tamper protection needs macOS Big Sur (11) or later and Defender for Endpoint version 101.70.19 (June 2022) or later. Microsoft dates the Streamlined floor of 101.23102 to November 2023, so the Streamlined floor is the later of the two (reasoning). Microsoft's endpoint security policies page states "Tamper protection: Available on Windows and macOS with Defender for Endpoint P1 or greater licenses." That is the Plan 1 floor: the setting is available with that plan or greater (reasoning from Microsoft's sentence).
 
-**Audit, then block.** The pilot runs in `audit`, so a tampering attempt is reported and nothing is blocked. After the pilot, recipe 17's Step 10 sets `block`. Microsoft states that in Block mode tamper protection prevents an uninstall attempt, and that when a managed profile sets the mode, only a Security Administrator can change the profile. Read the effective mode with `mdatp health --field tamper_protection`, which Microsoft says reports the effective enforcement level.
+**Audit, then block.** The pilot runs in `audit`, so a tampering attempt is reported and nothing is blocked. After the pilot, recipe 17's Step 10 sets `block`. Microsoft lists an uninstall attempt among its tampering scenarios and states that in Block mode tamper protection prevents the operation, and that when a managed profile sets the mode, only a Security Administrator can change the profile. Read the effective mode with `mdatp health --field tamper_protection`, which Microsoft says reports the effective enforcement level.
 
-> **What breaks if misconfigured:** In Intune, `block` before the pilot ends prevents the uninstall a rollback needs. Symptom appears in: Terminal on the Mac, where the uninstall fails.
+> **What breaks if misconfigured:** In Intune, `block` before the pilot ends can block the uninstall a rollback needs. Symptom appears in: Terminal on the Mac, where the uninstall fails.
 
 > **What breaks if misconfigured:** In Intune, deleting the tamper key doesn't turn the mode off. Symptom appears in: `mdatp health --field tamper_protection` on the Mac, which reads a fallback value.
 
@@ -217,7 +217,7 @@ If you enable network protection later, these points apply.
 - **Confirmation.** Microsoft states that the status command returns `started` when network protection started successfully, and the health field is `network_protection_status`.
 - **VPN.** Microsoft's page lists "Corporate virtual private network (VPN) use. Currently, no VPN conflicts are identified." A Mac that runs the GlobalProtect client from [recipe 15](../recipes/15-mac-palo-alto-globalprotect-vpn.md) is the case to read in a pilot before you enable the feature.
 
-> **What breaks if misconfigured:** In Intune, the network protection key in an XML profile and a catalog policy has two sources. Symptom appears in: the Intune policy report, as a conflict.
+> **What breaks if misconfigured:** In Intune, the network protection key set in a profile and a catalog policy might conflict. Symptom appears in: the Intune policy report.
 
 ## Microsoft AutoUpdate
 
@@ -271,7 +271,7 @@ sudo '/Library/Application Support/Microsoft/Defender/uninstall/uninstall'
 
 **The leftover file.** Microsoft's license troubleshooting page states that when the offboarding script runs on the Mac, it saves `com.microsoft.wdav.atp.offboarding.plist` in `/Library/Application Support/Microsoft/Defender/`, and that if the file exists, it prevents the Mac from being onboarded again. Delete it before you onboard the Mac again. Microsoft's tamper protection page also lists the matching file under `/Library/Managed Preferences` among the files whose deletion, rename, modification or move it treats as a tampering scenario.
 
-> **What breaks if misconfigured:** In Intune, `block` at uninstall time prevents the operation (Microsoft states). Symptom appears in: Terminal on the Mac, where the uninstall fails.
+> **What breaks if misconfigured:** In Intune, `block` at uninstall time can block the uninstall (a tampering scenario per Microsoft). Symptom appears in: Terminal on the Mac, where the uninstall fails.
 
 > **What breaks if misconfigured:** On the Mac, a leftover offboarding file blocks onboarding again (Microsoft states). Symptom appears in: `mdatp health --field licensed` (reasoning).
 
@@ -331,11 +331,11 @@ For profile failures, use [macOS Configuration Profile Not Applied](../l1-runboo
 | The Mac joins the app group before its profiles read **Succeeded** | Intune | Microsoft states to deploy the profiles first so that macOS doesn't rely on user prompts, so a user may see approval prompts (reasoning). | [Profile Not Applied](../l1-runbooks/12-macos-profile-not-applied.md) |
 | The global xplat MAU file uploaded | Intune | Microsoft states that the global `ChannelName` changes the channel for all MAU applications. Use the Defender-specific profile. | [Profile Not Applied](../l1-runbooks/12-macos-profile-not-applied.md) |
 | A second MAU profile with the same `PayloadIdentifier` | Intune | One profile may replace the other and change the channel (`[ASSUMED]`). Merge the `Applications` dictionary into the existing profile. | [Profile Not Applied](../l1-runbooks/12-macos-profile-not-applied.md) |
-| Tamper protection turned off by deleting the key | Intune | The Mac falls through to local configuration, then the portal setting, and an enabled portal setting means Block mode, so an uninstall can still be blocked. Set `disabled`. | [Profile Not Applied](../l1-runbooks/12-macos-profile-not-applied.md) |
-| Tamper protection left in `block` at uninstall | The Mac | Microsoft states that in Block mode tamper protection prevents the operation. Set `disabled` first. | [App Not Installed](../l1-runbooks/13-macos-app-not-installed.md) |
+| Tamper protection turned off by deleting the key | Intune | The Mac falls through to local configuration, then the portal setting, and an enabled portal setting means Block mode, so Block mode can still block an uninstall. Set `disabled`. | [Profile Not Applied](../l1-runbooks/12-macos-profile-not-applied.md) |
+| Tamper protection left in `block` at uninstall | The Mac | Microsoft lists uninstall as a tampering scenario and states that in Block mode tamper protection prevents the operation. Set `disabled` first. | [App Not Installed](../l1-runbooks/13-macos-app-not-installed.md) |
 | The system extension profile removed before the uninstall | Intune | Apple states that removing a payload that allows an active extension deactivates it. | [Profile Not Applied](../l1-runbooks/12-macos-profile-not-applied.md) |
 | The offboarding file left on the Mac | The Mac | Microsoft states that the file prevents the Mac from being onboarded again. Delete it before you onboard again. | [App Not Installed](../l1-runbooks/13-macos-app-not-installed.md) |
-| SSL inspection or an authenticated proxy on the Defender endpoints | The network | `mdatp connectivity test` fails, and Microsoft states that authenticated proxies and SSL/TLS inspection aren't supported. | [App Not Installed](../l1-runbooks/13-macos-app-not-installed.md) |
+| SSL inspection or an authenticated proxy on the Defender endpoints | The network | `mdatp connectivity test` can fail, and Microsoft states that authenticated proxies and SSL/TLS inspection aren't supported. | [App Not Installed](../l1-runbooks/13-macos-app-not-installed.md) |
 | `kext.xml` uploaded instead of the onboarding XML | Intune | The Mac isn't onboarded, and `licensed` reads `false` (reasoning). Upload `WindowsDefenderATPOnboarding.xml`. | [App Not Installed](../l1-runbooks/13-macos-app-not-installed.md) |
 | Defender reports that no license was found | Intune | Microsoft names an incomplete onboarding as the cause. Download the package and deploy it again. | [App Not Installed](../l1-runbooks/13-macos-app-not-installed.md) |
 | The onboarding XML or ZIP committed to a repository | The repository | The profile contains license information, so remove it from the history and download a fresh package. | [Profile Not Applied](../l1-runbooks/12-macos-profile-not-applied.md) |
@@ -346,9 +346,9 @@ For profile failures, use [macOS Configuration Profile Not Applied](../l1-runboo
 
 | Component | When to re-check | What breaks if it drifts | What to do |
 |---|---|---|---|
-| The five xplat files at commit 6f37485b | At each `review_by` | A later Microsoft file differs from the pinned one, and recipe 17 still uploads the pinned one (reasoning). The files on `master` matched the pin on 2026-11-25. | Fetch the five files from `master`, diff them against the pinned commit and record the result in this guide's review notes. |
+| The five xplat files at commit 6f37485b | At each `review_by` | A later Microsoft file differs from the pinned one, and recipe 17 still uploads the pinned one (reasoning). | Fetch the five files from `master`, diff them against the pinned commit and record the result in this guide's review notes. |
 | The Defender-specific MAU profile | At each `review_by` | Microsoft's updates page changes the keys or the channel names (reasoning). | Re-read the updates page and compare its profile with the one that you uploaded. |
-| The Defender version | At each `review_by` | Microsoft states that each version expires after six months, so a Mac whose MAU doesn't work stops working. | Read `mdatp health --field product_expiration` on a sample Mac and check the MAU channel. |
+| The Defender version | At each `review_by` | Microsoft states that each version is set to expire automatically after six months and that expired versions continue to receive security intelligence updates, so as reasoning, a Mac whose MAU doesn't work can fall behind. | Read `mdatp health --field product_expiration` on a sample Mac and check the MAU channel. |
 | The offboarding package | Each time you offboard a Mac | Microsoft's Windows page states that the package expires seven days after download, and treat that as a guide for macOS. | Download the package when you need it and deploy it the same week. |
 | The supported macOS list | At each `review_by` | Microsoft's list moves with each major release, and this guide covers macOS 15, 26 and 27 only. | Re-read the prerequisites page before you assign the build to a Mac on a later release. |
 | Tamper protection mode | After the pilot | The profile still reads `audit`, so tampering is reported and not blocked. | Set `block` in recipe 17's Step 10 and confirm with `mdatp health --field tamper_protection`. |

@@ -1,0 +1,38 @@
+# 161.5 Fact-Check Result
+
+| # | Doc | Text (first 12 words) | Verdict | Ledger IDs | Reason |
+|---|---|---|---|---|---|
+| 16 | A | Yes, they pass \| Your network team confirmed that the endpoints skip inspection | UNSUPPORTED | M37, M40 | "The connectivity test in Verification fails" has no quote or label. M40 only interprets failures with curl error 35 or 60. |
+| 17 | A | No, or you don't know \| A TLS-inspecting firewall or an authenticated | STRENGTHENED | M37 | M37 says these paths "aren't supported". The entry says the Mac "can't reach the service". |
+| 41 | A | Withhold `netfilter.mobileconfig` \| You decide not to add a second filter. | STRENGTHENED | M18, M30 | "Those three features lose their filter" is an unlabeled inference. M18 says the profile "allows" socket inspection, and M30 states only the extension's function. |
+| 43 | A | The Defender-specific profile reuses the global profile's outer `PayloadUUID` and its | UNSUPPORTED | M75, M77, L25 | No quote shows the `PayloadUUID` of the updates page's global profile. L25 is the xplat file, and its quote covers only `PayloadIdentifier`. |
+| 45 | A | No existing profile \| No Microsoft AutoUpdate profile reaches these Macs. \| | UNSUPPORTED | M77, L25 | It says any existing MAU profile has the same `PayloadIdentifier`. The quotes cover only Microsoft's samples. |
+| 55 | A | `com.microsoft.wdav` preferences profile (Step 5) \| A UUID string in Microsoft's | INVERTED | M50 | M50 shows the UUID beside `PayloadType` `com.microsoft.wdav`, so it is the inner identifier, as Document B says. The row calls it outer and the payload type "Not applicable". |
+| 56 | A | Onboarding profile (Step 8) \| `com.microsoft.wdav.atp` \| Not applicable \| Carries license | UNSUPPORTED | M12, M14, M130 | M14 calls the value a "Bundle identifier". No quote makes it the outer `PayloadIdentifier`, and M130's context allows it as a payload domain. |
+| 57 | A | All five files are `Configuration` profiles with `PayloadScope` `System` and `PayloadRemovalDisallowed` | UNSUPPORTED | L23, L08 (context) | The scope and removal values are shown only for sysext (L23 quote) and netfilter (L08 context). The other three files have no supporting quote. |
+| 87 | A | After the Verification checks pass on the pilot Macs, change one | UNSUPPORTED | M71, M74 | No quote lists uninstalling Defender as a tampering scenario. M71 says only "the operation", and the visible context lists file paths. |
+| 96 | A | `mdatp connectivity test` reports a result for each service connection. Microsoft's | STRENGTHENED | M39, M40 | "Points to SSL or HTTPS inspection" drops M40's "potential issue". |
+| 107 | A | **Rung 1: Turn tamper protection off in a managed profile.** Microsoft's | STRENGTHENED | M65, M66 | The valid-license Audit default is stated without M66's condition, "If tamper protection is disabled in the Microsoft Defender portal". |
+| 108 | A | **What you lose:** tamper protection on that Mac. Microsoft lists uninstall | UNSUPPORTED | M71 | No quote lists uninstall attempts. "The next rungs fail" is also unsupported for offboarding and group removal, and it ignores Audit mode. |
+| 110 | A | **What you lose:** the Mac's onboarding to your tenant. It stops | UNSUPPORTED | none | No quote states this offboarding result, and the entry has no `[ASSUMED]` or reasoning label. |
+| 122 | A | Tamper protection turned off by deleting the key \| The Mac | STRENGTHENED | M65, M71 | "An uninstall is still blocked" ignores local configuration, which M65 ranks above the portal, and no quote covers uninstall. |
+| 124 | A | SSL inspection or an authenticated proxy on the Defender endpoints \| | STRENGTHENED | M37, M40 | "`mdatp connectivity test` fails" has no quote, and "points to" drops M40's "potential issue". |
+| 125 | A | The EICAR test run on a passive build \| Nothing is detected, | CHECKLIST | M42, M109 | Item 6: the passive-mode outcome is stated as fact. No quote gives it, and entry 103 marks passive scan results `[ASSUMED]`. |
+| 162 | B | The `sysext.mobileconfig` profile carries the `com.apple.system-extension-policy` payload. Apple's system extension | UNSUPPORTED | L23, L08 (context) | "The same two scope values appear in all five files" is shown for only two files, as in entry 57. |
+| 173 | B | `FilterType` \| `Plugin` \| Apple's content filter payload (repository commit 09f249a06e, | UNSUPPORTED | A08 | "Several keys" has no support. The quotes show the `Plugin` wording for one key, `FilterSockets`. |
+| 180 | B | **The gate and the fallback.** Recipe 17 assigns the filter to | STRENGTHENED | M18, M30 | "You lose what the network extension does" is unlabeled and stronger than M18's "allows". |
+| 214 | B | **What breaks if misconfigured:** In Intune, `real_time` beside SentinelOne runs two | STRENGTHENED | M101 | M101 lists "possibly conflicting" applications. The entry says the symptom appears in that field. |
+| 217 | B | **Precedence.** Microsoft's tamper protection page (page date 2026-09-15) states that when | STRENGTHENED | M65, M66 | The license defaults are stated without M66's condition that tamper protection is disabled in the portal. |
+| 220 | B | **Audit, then block.** The pilot runs in `audit`, so a tampering | UNSUPPORTED | M71 | "Microsoft states" that Block mode prevents an uninstall attempt, but no quote mentions uninstall. |
+| 221 | B | **What breaks if misconfigured:** In Intune, `block` before the pilot ends | UNSUPPORTED | M71 | Uninstall prevention is stated with no quote naming uninstall and no label. |
+| 230 | B | **What breaks if misconfigured:** In Intune, the network protection key in | STRENGTHENED | M119 | M119 says different values "might" fail and be flagged. The entry states a conflict without either qualifier. |
+| 234 | B | **A shared identifier.** The Defender-specific profile reuses the global profile's outer | UNSUPPORTED | M75, M77, L25 | No quote shows the global profile's `PayloadUUID`, as in entry 43. |
+| 251 | B | **The leftover file.** Microsoft's license troubleshooting page states that when the | UNSUPPORTED | M74, M92, M93 | M74 quotes only the path. No quote covers the "deletion, rename, modification or move" scenario. The other sentences are supported. |
+| 252 | B | **What breaks if misconfigured:** In Intune, `block` at uninstall time prevents | UNSUPPORTED | M71 | "Microsoft states" is applied to uninstall, but no quote ties "the operation" to uninstall. |
+| 289 | B | Tamper protection turned off by deleting the key \| Intune \| The | UNSUPPORTED | M65, M71 | The fallback order is supported. The unlabeled conclusion about uninstall has no quote. |
+| 290 | B | Tamper protection left in `block` at uninstall \| The Mac \| Microsoft | UNSUPPORTED | M71 | It applies M71 to uninstall, which no quote lists. |
+| 293 | B | SSL inspection or an authenticated proxy on the Defender endpoints \| | UNSUPPORTED | M37, M40 | "`mdatp connectivity test` fails" has no quote and no label. The support statement itself is covered by M37. |
+| 299 | B | The five xplat files at commit 6f37485b \| At each `review_by` | UNSUPPORTED | none | "The files on `master` matched the pin on 2026-11-25" has no ledger row. |
+| 301 | B | The Defender version \| At each `review_by` \| Microsoft states that each | INVERTED | M82 | "Stops working" is not in M82. Its context says expired versions continue to receive security intelligence updates. |
+
+TOTALS: entries=313 supported=281 not_supported=32
