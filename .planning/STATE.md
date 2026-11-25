@@ -2,20 +2,20 @@
 gsd_state_version: "1.0"
 milestone: v1.23
 milestone_name: phase summary (Phases 160-167) — IN PROGRESS
-current_phase: "161.5"
-current_phase_name: macOS Microsoft Defender for Endpoint onboarding and configuration documents through Intune
+current_phase: "161.6"
+current_phase_name: macOS software update enforcement recipe using declarative device management (DDM) through Intune
 status: verifying
 stopped_at: Completed 161.5-04-PLAN.md
-last_updated: "2026-11-25T19:00:18.833Z"
+last_updated: "2026-11-25T20:49:14.020Z"
 last_activity: 2026-11-25
 last_activity_desc: Phase 161.2 verified human_needed, secured; awaiting owner pilot UAT
-state_head: 6e4f2894bd4bfc42c845cff0a8633d8285f4031a
+state_head: a80e7fba6a14dfbd5b0820cf8ff95999c8f2a6ef
 progress:
   total_phases: 14
   completed_phases: 2
-  total_plans: 39
+  total_plans: 44
   completed_plans: 36
-  percent: 14
+  percent: 7
 ---
 
 # Project State
@@ -29,7 +29,7 @@ See: .planning/PROJECT.md (updated 2026-11-21 after Phase 161.1)
 
 ## Current Position
 
-Phase: 161.5 (macOS Microsoft Defender for Endpoint onboarding and configuration documents through Intune) — PAUSED AT OWNER PILOT CHECKPOINT
+Phase: 161.6 (macOS software update enforcement recipe using declarative device management (DDM) through Intune) — READY TO EXECUTE
 Plan: 5 of 5 (161.5-05 Task 1, checkpoint:human-action; only the owner may decline)
 Status: Plans 01-04 complete; fresh judge 313/32 fixed; adversarial review 41 confirmed fixed; ponytail PT-1..PT-5 fixed by quick 261125-h4c, PT-6..PT-10 in backlog 999.12-999.14. Pilot waits for the owner's planned wipe and ADE re-enrollment of the pilot Mac, which also serves the 161.2 SentinelOne re-verify and the 161.3-04 GlobalProtect Intune pilot. 161.3-04 and 161-04 also paused at owner checkpoints.
 Last activity: 2026-11-25 - 161.5-05 reached the owner pilot checkpoint (HEAD 1f4cd75f)
