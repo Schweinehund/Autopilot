@@ -84,3 +84,7 @@ graphify-out/
 .gsd/
 .agents/
 skills-lock.json
+
+# Phase 161.5 (D-17): Defender for Endpoint onboarding/offboarding packages carry tenant license data, never committed.
+*WindowsDefenderATPOnboarding*
+*DefenderATPOffboarding*

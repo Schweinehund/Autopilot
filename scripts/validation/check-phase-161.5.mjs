@@ -20,7 +20,7 @@
 //                          two data rows, resolving Case 1 branch links; block count at least minDecisionBlocks
 //   V-161.5-NOTWIRED       none of the three barred hubs names a DOCS filename
 //   V-161.5-NOSECRETS      D-17 guard over docs/ and the phase directory: FIELD, FILENAME and GUID rules, with
-//                          the xplat PayloadUUIDs read at run time as the allowlist
+//                          every GUID in the saved sources/ read at run time as the allowlist
 //   V-161.5-HUBWIRING      each (surface, filename) pair in WIRING holds: index and macOS overview name both
 //                          documents, recipes 14 and 15 name recipe 17, recipe 17 names guide 13, guide 13
 //                          names recipes 14, 15 and 17
@@ -28,7 +28,8 @@
 // Usage: node scripts/validation/check-phase-161.5.mjs [--verbose]
 // Exit code: 0 if every check passes or is skipped; 1 if any FAIL.
 
-import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
+import { readFileSync, existsSync, readdirSync, statSync, mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join, dirname, resolve, relative, basename, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import process from 'node:process';
@@ -179,20 +180,16 @@ const FIELD_RE = new RegExp(
 const NAME_STEMS = [['Windows', 'Defender', 'ATP', 'Onboarding'].join('').toLowerCase(), ['off', 'boarding'].join('')];
 const SKIP_EXT = new Set(['.png', '.jpg', '.jpeg', '.gif', '.bmp', '.webp', '.ico', '.zip', '.gz', '.7z', '.tar', '.docx', '.pdf']);
 
-// The upper-cased GUIDs that follow a PayloadUUID key in the saved xplat files. Matching spans the line break
-// between the key and its string value.
+// Every upper-cased GUID in the saved sources/ files: Microsoft's sample UUIDs, which RESEARCH and the fact-check
+// packet quote (PT-2). Read at run time, so this file holds no literal.
 function allowlist() {
   const set = new Set();
   if (!PHASE_DIR) return set;
   const dir = join(ROOT, PHASE_DIR, 'sources');
   if (!existsSync(dir)) return set;
-  const keyRe = /<key>PayloadUUID<\/key>\s*<string>([^<]+)<\/string>/g;
-  for (const name of readdirSync(dir)) {
-    if (!/^161\.5-src-xplat-.*\.mobileconfig$/.test(name)) continue;
-    const text = readFileSync(join(dir, name), 'utf8');
-    for (const m of text.matchAll(keyRe)) {
-      for (const g of m[1].matchAll(GUID_RE)) set.add(g[0].toUpperCase());
-    }
+  for (const f of walk(dir, [])) {
+    if (SKIP_EXT.has(extname(f).toLowerCase())) continue;
+    for (const m of readFileSync(f, 'utf8').matchAll(GUID_RE)) set.add(m[0].toUpperCase());
   }
   return set;
 }
@@ -219,6 +216,33 @@ function walk(absDir, out) {
   return out;
 }
 const rel = (abs) => relative(ROOT, abs).split('\\').join('/');
+
+// The GUID rule skips these phase-directory subtrees: they quote Microsoft's samples and saved evidence.
+const GUID_SKIP_DIRS = new Set(['sources', 'factcheck', 'discuss']);
+// Every file under docsAbs and phaseAbs, plus the subset the GUID rule covers: the two documents (docFiles) and
+// the phase-directory files outside GUID_SKIP_DIRS.
+function collect(docsAbs, phaseAbs, docFiles) {
+  const guidFiles = new Set(docFiles);
+  const phaseFiles = walk(phaseAbs, []);
+  for (const f of phaseFiles) if (!GUID_SKIP_DIRS.has(relative(phaseAbs, f).split(/[\\/]/)[0])) guidFiles.add(f);
+  return { files: [...walk(docsAbs, []), ...phaseFiles], guidFiles };
+}
+// The file-name rule runs on every path before the binary skip (PT-1); only the content read skips binaries.
+function scanFiles(files, guidFiles, allow) {
+  const count = { FIELD: 0, FILENAME: 0, GUID: 0 };
+  const paths = new Set();
+  for (const f of files) {
+    if (fileNameHit(basename(f))) { count.FILENAME++; paths.add(rel(f)); }
+    if (SKIP_EXT.has(extname(f).toLowerCase())) continue;
+    const text = readFileSync(f, 'utf8');
+    const nf = scanField(text, allow);
+    const ng = guidFiles.has(f) ? scanGuid(text, allow) : 0;
+    count.FIELD += nf;
+    count.GUID += ng;
+    if (nf + ng > 0) paths.add(rel(f));
+  }
+  return { count, paths };
+}
 
 // ── Runner ────────────────────────────────────────────────────────────────────────────────────
 const CHECKS = [];
@@ -251,7 +275,7 @@ check('V-161.5-FIXTURES: the decision-block parser rejects malformed blocks and 
   if (githubSlug(stripHeadingText('Use `lipo` now')) !== 'use-lipo-now') problems.push('slug: inline code was not stripped');
 
   const allow = allowlist();
-  if (allow.size === 0) problems.push('allowlist: no PayloadUUID read from the saved xplat files');
+  if (allow.size === 0) problems.push('allowlist: no GUID read from the saved sources');
   const inList = [...allow][0] ?? '';
   const fresh = ['1a2b3c4d', '1a2b', '1a2b', '1a2b', '1a2b3c4d5e6f'].join('-');
   const longHex = 'ab12'.repeat(10);
@@ -274,7 +298,22 @@ check('V-161.5-FIXTURES: the decision-block parser rejects malformed blocks and 
   if (!fileNameHit(gateway)) problems.push('secrets: FILENAME did not fire on the gateway onboarding package name');
   if (!fileNameHit('x-' + ['Off', 'boarding'].join('') + '.xml')) problems.push('secrets: FILENAME did not fire on an off-boarding basename');
   if (fileNameHit('161.5-src-ms-mde-offboard.md')) problems.push('secrets: FILENAME fired on the saved offboard source');
-  return problems.length ? bad(problems) : ok('8 parser cases, 2 slug cases, allowlist of ' + allow.size + ', 4 rules fire, 4 stay silent, 3 file-name cases');
+
+  // The real scan path (collect + scanFiles) over a temp tree: a binary-extension onboarding name must be flagged
+  // (PT-1), and a prose identifier must be flagged in the phase directory but not under sources/ (PT-2).
+  const tmp = mkdtempSync(join(tmpdir(), 'check-1615-'));
+  try {
+    const docsT = join(tmp, 'docs'), phaseT = join(tmp, 'phase');
+    for (const d of [docsT, join(phaseT, 'sources')]) mkdirSync(d, { recursive: true });
+    writeFileSync(join(docsT, gateway), 'x');
+    writeFileSync(join(phaseT, 'note.md'), 'The org ID was ' + fresh + ' on the pilot Mac.\n');
+    writeFileSync(join(phaseT, 'sources', 'sample.md'), 'Sample ' + fresh + '\n');
+    const c = collect(docsT, phaseT, []);
+    const r = scanFiles(c.files, c.guidFiles, allow);
+    if (r.count.FILENAME !== 1) problems.push('secrets: the real scan path did not flag the .zip onboarding name once (got ' + r.count.FILENAME + ')');
+    if (r.count.GUID !== 1) problems.push('secrets: the phase-directory GUID scan did not flag exactly the prose identifier outside sources/ (got ' + r.count.GUID + ')');
+  } finally { rmSync(tmp, { recursive: true, force: true }); }
+  return problems.length ? bad(problems) : ok('8 parser cases, 2 slug cases, allowlist of ' + allow.size + ', 4 rules fire, 4 stay silent, 3 file-name cases, real scan path 2 cases');
 });
 
 // ── V-161.5-REGISTRY ──────────────────────────────────────────────────────────────────────────
@@ -383,24 +422,13 @@ check('V-161.5-NOTWIRED: none of the three barred hubs names a document filename
 check('V-161.5-NOSECRETS: no organization or machine identifier value, onboarding file name or stray GUID in docs/ or the phase directory', () => {
   if (!PHASE_DIR) return bad(['phase directory not found at either ' + PHASE_DIR_CANDIDATES.join(' or ')]);
   const allow = allowlist();
-  if (allow.size === 0) return bad(['the PayloadUUID allowlist read empty from ' + PHASE_DIR + '/sources']);
-  const files = [...walk(join(ROOT, 'docs'), []), ...walk(join(ROOT, PHASE_DIR), [])].filter((f) => !SKIP_EXT.has(extname(f).toLowerCase()));
-  const count = { FIELD: 0, FILENAME: 0, GUID: 0 };
-  const paths = new Set();
-  for (const f of files) {
-    if (fileNameHit(basename(f))) { count.FILENAME++; paths.add(rel(f)); }
-    const n = scanField(readFileSync(f, 'utf8'), allow);
-    if (n > 0) { count.FIELD += n; paths.add(rel(f)); }
-  }
-  for (const d of DOCS) {
-    const text = readFile(d.file);
-    if (text === null) continue;
-    const n = scanGuid(text, allow);
-    if (n > 0) { count.GUID += n; paths.add(d.file); }
-  }
+  if (allow.size === 0) return bad(['the GUID allowlist read empty from ' + PHASE_DIR + '/sources']);
+  const docAbs = DOCS.map((d) => join(ROOT, d.file)).filter((f) => existsSync(f));
+  const { files, guidFiles } = collect(join(ROOT, 'docs'), join(ROOT, PHASE_DIR), docAbs);
+  const { count, paths } = scanFiles(files, guidFiles, allow);
   const hits = Object.entries(count).filter(([, v]) => v > 0).map(([k, v]) => k + '=' + v);
   if (hits.length) return bad(['hits (counts only): ' + hits.join(', ') + '; files: ' + [...paths].join(', ')]);
-  return ok('FIELD 0, FILENAME 0, GUID 0 across ' + files.length + ' files; allowlist ' + allow.size + '; phase directory ' + PHASE_DIR);
+  return ok('FIELD 0, FILENAME 0, GUID 0 across ' + files.length + ' files (GUID rule on ' + guidFiles.size + '); allowlist ' + allow.size + '; phase directory ' + PHASE_DIR);
 });
 
 // ── V-161.5-HUBWIRING ─────────────────────────────────────────────────────────────────────────
