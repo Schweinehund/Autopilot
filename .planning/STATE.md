@@ -242,6 +242,7 @@ No open blockers. v1.22 shipped clean: 39/39 Validated, 6/6 phases verified, mil
 | 261125-04n | 161.3 ponytail fixes (PT-1..5, PT-8), D-21 anchor-check removal, recipe 15 pilot-Mac Step 2 readings and FDA values | 2026-11-25 | df43e211 | [261125-04n-161-3-ponytail-fixes-and-owner-step-2-re](./quick/261125-04n-161-3-ponytail-fixes-and-owner-step-2-re/) |
 | 261125-0x8 | Backlog 999.8 before the recipe 15 pilot: empty-value guard, Step 2 stop condition and PKG_ID, quote-checker exports | 2026-11-25 | 7ba80ef2 | [261125-0x8-999-8-recipe-15-empty-value-guard-step-2](./quick/261125-0x8-999-8-recipe-15-empty-value-guard-step-2/) |
 | 261125-0yb | Backlog 999.11: macOS configuration profiles guide Wi-Fi and Email template paths | 2026-11-25 | d3312b6a | [261125-0yb-999-11-macos-configuration-profiles-guid](./quick/261125-0yb-999-11-macos-configuration-profiles-guid/) |
+| 261125-djq | Recipe 16: name Intune-managed Macs Mac-<serial> with a root shell script (RE-250 Draft) | 2026-11-25 | 7502af2c | [261125-djq-recipe-16-name-macs-mac-serial-with-an-i](./quick/261125-djq-recipe-16-name-macs-mac-serial-with-an-i/) |
 
 ### Roadmap Evolution
 
