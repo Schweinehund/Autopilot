@@ -153,7 +153,7 @@ For the Microsoft AutoUpdate profile, open the "Configure a Defender-specific ch
 </dict>
 ```
 
-The refresh rule: at each `review_by` date, fetch the five files from the repository's `master` branch, diff them against the files at commit `6f37485b`, and record the result in this recipe's review notes.
+The refresh rule: at each `review_by` date, fetch the five files from the repository's `master` branch, diff them against the files at commit `6f37485b`, and record the result in this recipe's review notes. The guide's [Why the Build Looks This Way](../admin-setup-macos/13-defender-for-endpoint-configuration.md#why-the-build-looks-this-way) section explains each choice in this step.
 
 ### Step 5: Build the com.microsoft.wdav preferences profile
 
@@ -293,7 +293,7 @@ No pilot has read any of these values through Intune, so each reading in this se
 
 ## Rollback/Recovery
 
-Undo this recipe in four rungs, from the least destructive to the most, in the order of Microsoft's [offboarding page](https://learn.microsoft.com/en-us/defender-endpoint/offboard-machines) (page date 2026-09-23). Microsoft states that steps 1 and 2 of its procedure, a decommissioned tag and a device group, are optional if you don't want to see the devices as retired. Stop at the first rung that fixes the problem.
+Undo this recipe in four rungs, from the least destructive to the most, in the order of Microsoft's [offboarding page](https://learn.microsoft.com/en-us/defender-endpoint/offboard-machines) (page date 2026-09-23). Microsoft states that steps 1 and 2 of its procedure, a decommissioned tag and a device group, are optional if you don't want to see the devices as retired. Stop at the first rung that fixes the problem. The guide's [Offboarding and Uninstall](../admin-setup-macos/13-defender-for-endpoint-configuration.md#offboarding-and-uninstall) section explains the order.
 
 **Rung 1: Turn tamper protection off in a managed profile.** Microsoft's offboarding step 3 says to remove the policies for tamper protection or to turn tamper protection off by using local configuration. Removing the key from the profile isn't the same as off. Microsoft's tamper protection page states that, after the managed profile, the Mac uses local configuration, then the portal setting, and that a Mac with a valid license defaults to Audit mode, so a Mac without the key falls through to one of those. Exclude the Mac from the main preferences assignment and assign it a copy of the Step 5 profile instead. Name the copy's Configuration profile name `com.microsoft.wdav` too, and set `enforcementLevel` under `tamperProtection` to `disabled`. Microsoft states that the Intune assignment tab can exclude groups, and the two-profile method is `[ASSUMED]`, because no source describes it. Before you go on, confirm that `mdatp health --field tamper_protection` reads `disabled` on that Mac.
 
@@ -342,6 +342,7 @@ For profile failures, use [macOS Configuration Profile Not Applied](../l1-runboo
 
 - [Mac with SentinelOne Agent: Silent Intune Deployment](14-mac-sentinelone-agent.md)—another Mac agent that adds a network filter, and the recipe whose pilot readings this one cites
 - [Mac with Palo Alto GlobalProtect: Intune Deployment with a Device Certificate](15-mac-palo-alto-globalprotect-vpn.md)—another Mac agent that adds a network filter and a system extension
+- [macOS Microsoft Defender for Endpoint Configuration](../admin-setup-macos/13-defender-for-endpoint-configuration.md)—the configuration reference that explains why each profile exists and what each setting does
 - [macOS Configuration Profiles](../admin-setup-macos/03-configuration-profiles.md)—the macOS admin guide for configuration profiles
 - [macOS App Deployment](../admin-setup-macos/04-app-deployment.md)—the app types that Intune deploys to Macs
 - [Autopilot Licensing Requirements](../reference/licensing-matrix.md)—the license matrix for the tenant

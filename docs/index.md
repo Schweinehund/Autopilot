@@ -155,7 +155,7 @@ Troubleshooting, investigation, and setup guides for macOS Automated Device Enro
 |----------|-------------|
 | [macOS ADE Lifecycle](macos-lifecycle/00-ade-lifecycle.md) | Review the enrollment pipeline before configuring ABM and Intune |
 | [Network Endpoints Reference](reference/endpoints.md#macos-ade-endpoints) | Verify firewall rules for all required ADE endpoints |
-| [macOS Admin Setup Guides](admin-setup-macos/00-overview.md) | ABM configuration, enrollment profiles, configuration profiles, app deployment, compliance policies, and SentinelOne agent deployment (guide 12) |
+| [macOS Admin Setup Guides](admin-setup-macos/00-overview.md) | ABM configuration, enrollment profiles, configuration profiles, app deployment, compliance policies, SentinelOne agent deployment (guide 12), and [Microsoft Defender for Endpoint configuration (guide 13)](admin-setup-macos/13-defender-for-endpoint-configuration.md) |
 | [macOS Platform SSO Admin Setup Guides](admin-setup-macos/00-overview.md) | Platform SSO deployment (guide 07: setup), authentication method selection and deep-dive (guide 08: Secure Enclave key, Password sync, Smart card), legacy SSO plug-in migration (guide 09), Kerberos SSO Extension deployment (guide 10), and Graph API Platform Credential management (guide 11) |
 | [802.1X Admin Setup](admin-setup-8021x/04-macos.md) | macOS Wi-Fi + Wired 802.1X (deployment channel: User vs Device keychain; SCEP-only wired cert auth) |
 
@@ -289,6 +289,7 @@ Step-by-step, admin-decision-point-driven provisioning recipes -- each yields a 
 | [Mac with SentinelOne Agent: Silent Intune Deployment](recipes/14-mac-sentinelone-agent.md) | Deploy the SentinelOne agent to Intune-managed Macs as an unmanaged macOS PKG app, with a macOS 15 floor taken from Apple's payload keys -- the system extension, content filter, Full Disk Access, notification and login-item profiles assigned ahead of the agent, aiming for no approval prompt (the design's aim, not an observed result: the recipe hasn't been pilot-tested) |
 | [Mac with Palo Alto GlobalProtect: Intune Deployment with a Device Certificate](recipes/15-mac-palo-alto-globalprotect-vpn.md) | Deploy the Palo Alto GlobalProtect app to Intune-managed Macs on macOS 15 through macOS 26 as an unmanaged macOS PKG app whose pre-install script pre-sets the portal -- the system extension and Full Disk Access profiles assigned ahead of the app, and a device certificate for the connection |
 | [Mac Named from Its Serial Number: Intune Shell Script](recipes/16-mac-device-name-from-serial.md) | Name Intune-managed Macs Mac- followed by the serial number with a root Intune shell script that sets the computer name, local host name and host name (not yet pilot-tested) |
+| [Mac with Microsoft Defender for Endpoint: Intune Onboarding](recipes/17-mac-defender-for-endpoint.md) | Onboard Intune-managed Macs on macOS 15, 26 or 27 to Microsoft Defender for Endpoint with Intune's built-in app type -- Microsoft's system extension, network filter, Full Disk Access, background service and notification profiles assigned ahead of the app, one preferences profile for the antivirus mode and tamper protection, and the Defender portal onboarding profile |
 
 ---
 
@@ -395,6 +396,7 @@ This table cross-links glossaries, capability matrices, lifecycle overviews, and
 
 | Date | Change | Author |
 |------|--------|--------|
+| 2026-11-25 | Phase 161.5: registered RE-251 (the macOS Defender for Endpoint recipe) in the Device Configuration Recipes table and named RE-252 (guide 13) in the macOS Admin Setup Guides row | -- |
 | 2026-11-25 | Quick task 261125-djq: registered RE-250 (the Mac device-name recipe) in the Device Configuration Recipes table | -- |
 | 2026-11-24 | Phase 161.3: registered RE-249 (the macOS Palo Alto GlobalProtect recipe) in the Device Configuration Recipes table | -- |
 | 2026-11-22 | Quick task 261122-5pt: named guide 12 (SentinelOne agent deployment) in the macOS Admin Setup Guides row | -- |
@@ -419,3 +421,5 @@ This table cross-links glossaries, capability matrices, lifecycle overviews, and
 | 2026-04-13 | Restructured for cross-platform support: added platform selector, Windows and macOS headings, macOS placeholder sections, Cross-Platform References | -- |
 | 2026-04-13 | Added APv2 sections for L1 and L2, added Admin Setup section | -- |
 | 2026-03-23 | Initial version | -- |
+
+Each row records one change to this index, newest first.

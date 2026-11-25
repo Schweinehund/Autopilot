@@ -479,3 +479,5 @@ The companion guide's [Configuration-Caused Failures](../admin-setup-macos/12-se
 - [macOS App Deployment](../admin-setup-macos/04-app-deployment.md#pkg-apps-unmanaged)—the unmanaged PKG app type
 - [macOS App Not Installed](../l1-runbooks/13-macos-app-not-installed.md)—the L1 runbook for an app that doesn't install
 - [macOS SentinelOne Agent Deployment](../admin-setup-macos/12-sentinelone-agent-deployment.md)—the rationale, payload reference, token secrecy, upgrade, uninstall and full failure table for this build
+- [Mac with Microsoft Defender for Endpoint: Intune Onboarding](17-mac-defender-for-endpoint.md)—another Mac agent that adds a network filter
+- [macOS Microsoft Defender for Endpoint Configuration](../admin-setup-macos/13-defender-for-endpoint-configuration.md)—the configuration reference behind recipe 17

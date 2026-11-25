@@ -376,3 +376,5 @@ For profile failures, use [macOS Configuration Profile Not Applied](../l1-runboo
 - [macOS Configuration Profile Not Applied](../l1-runbooks/12-macos-profile-not-applied.md)—the L1 runbook for a profile that doesn't apply
 - [macOS App Not Installed](../l1-runbooks/13-macos-app-not-installed.md)—the L1 runbook for an app that doesn't install
 - [Mac with SentinelOne Agent: Silent Intune Deployment](14-mac-sentinelone-agent.md)—another Mac agent that adds a network extension, and the recipe whose pilot readings this one cites
+- [Mac with Microsoft Defender for Endpoint: Intune Onboarding](17-mac-defender-for-endpoint.md)—another Mac agent that adds a network filter
+- [macOS Microsoft Defender for Endpoint Configuration](../admin-setup-macos/13-defender-for-endpoint-configuration.md)—the configuration reference behind recipe 17

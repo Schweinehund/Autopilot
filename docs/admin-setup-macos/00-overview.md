@@ -16,7 +16,7 @@ platform: macOS
 
 ## Summary
 
-Guide roadmap for a complete macOS Automated Device Enrollment deployment, ordering 12 configuration guides from ABM setup and enrollment profile through Configuration Profiles, App Deployment, Compliance Policies, Config-Failures troubleshooting, the Platform SSO / Enterprise SSO / Kerberos SSO / Graph API Platform Credential chain, and SentinelOne agent deployment, preserving the reconvergence where 3 parallel guides feed into the shared Config-Failures reference.
+Guide roadmap for a complete macOS Automated Device Enrollment deployment, ordering 13 configuration guides from ABM setup and enrollment profile through Configuration Profiles, App Deployment, Compliance Policies, Config-Failures troubleshooting, the Platform SSO / Enterprise SSO / Kerberos SSO / Graph API Platform Credential chain, SentinelOne agent deployment, and Microsoft Defender for Endpoint configuration, preserving the reconvergence where 3 parallel guides feed into the shared Config-Failures reference.
 
 > **Platform gate:** This guide covers macOS ADE configuration with Apple Business Manager and Intune. For Windows Autopilot setup, see [Windows Admin Setup Guides](../admin-setup-apv1/00-overview.md).
 
@@ -52,7 +52,9 @@ This guide walks Intune administrators through configuring a complete macOS Auto
 
 12. **[SentinelOne Agent Deployment](12-sentinelone-agent-deployment.md)** -- Rationale, payload reference, token delivery and secrecy, upgrade and uninstall for the SentinelOne agent as an unmanaged PKG app; companion to recipe 14.
 
-Guide 12 builds on guides 02 to 04 and sits outside the 11-node sequence locked above.
+13. **[Microsoft Defender for Endpoint Configuration](13-defender-for-endpoint-configuration.md)** -- Rationale, payload reference for the five Microsoft profiles, the one preferences profile, antivirus mode, tamper protection, network protection, the update channel, offboarding and the failure table for Microsoft Defender for Endpoint on Intune-managed Macs; companion to recipe 17.
+
+Guides 12 and 13 build on guides 02 to 04 and sit outside the 11-node sequence locked above.
 
 ## Cross-Platform References
 
@@ -71,6 +73,8 @@ Guide 12 builds on guides 02 to 04 and sits outside the 11-node sequence locked 
 - [macOS SentinelOne Agent Deployment](12-sentinelone-agent-deployment.md) -- guide: the rationale, payload reference, token secrecy, upgrade and uninstall for the SentinelOne agent build
 - [Mac with Palo Alto GlobalProtect: Intune Deployment with a Device Certificate](../recipes/15-mac-palo-alto-globalprotect-vpn.md) -- recipe: deploy the GlobalProtect app to an Intune-managed Mac, connecting with a device certificate
 - [Mac Named from Its Serial Number: Intune Shell Script](../recipes/16-mac-device-name-from-serial.md) -- recipe: name each Mac Mac- followed by its serial number with an Intune shell script
+- [Mac with Microsoft Defender for Endpoint: Intune Onboarding](../recipes/17-mac-defender-for-endpoint.md) -- recipe: onboard an Intune-managed Mac to Microsoft Defender for Endpoint with the profiles assigned ahead of the app
+- [macOS Microsoft Defender for Endpoint Configuration](13-defender-for-endpoint-configuration.md) -- guide: the rationale, profile reference, tamper protection, network protection, offboarding and failure table for the Defender for Endpoint build
 
 ---
 *Next step: [ABM Configuration](01-abm-configuration.md)*
@@ -90,6 +94,7 @@ Guide 12 builds on guides 02 to 04 and sits outside the 11-node sequence locked 
 
 | Date | Change | Author |
 |------|--------|--------|
+| 2026-11-25 | Phase 161.5: added guide 13 (Microsoft Defender for Endpoint configuration) to the numbered list, the Summary count and the Guide 12 sentence, and recipe 17 and guide 13 to See Also | -- |
 | 2026-11-22 | Quick task 261122-5pt (Phase 161.2 review WR-05, WR-09): added guide 12 to the numbered list and the Summary count, and marked the recipe 14 bullet as not yet pilot-tested | -- |
 | 2026-07-08 | Phase 122 plan 06: converted Mermaid flowchart (no decision diamond) to the pre-existing numbered stage list, annotated with an explicit reconvergence note (Steps 3/4/5 fan-in to Step 6; Step 3 also continues into Step 7, which fans out to parallel Steps 8/9/10, with Step 10→11); removed the mermaid fence; LOCKED — 11 (nodes + labeled edges, R1 convention); split the 1 pre-existing over-200-char Platform-gate blockquote into 2 word-preserving groups; enrolled as RE-116. | -- |
 | 2026-07-08 | v1.16 EEE reformat — content not re-reviewed | — |

@@ -21,6 +21,9 @@
 //   V-161.5-NOTWIRED       none of the three barred hubs names a DOCS filename
 //   V-161.5-NOSECRETS      D-17 guard over docs/ and the phase directory: FIELD, FILENAME and GUID rules, with
 //                          the xplat PayloadUUIDs read at run time as the allowlist
+//   V-161.5-HUBWIRING      each (surface, filename) pair in WIRING holds: index and macOS overview name both
+//                          documents, recipes 14 and 15 name recipe 17, recipe 17 names guide 13, guide 13
+//                          names recipes 14, 15 and 17
 //
 // Usage: node scripts/validation/check-phase-161.5.mjs [--verbose]
 // Exit code: 0 if every check passes or is skipped; 1 if any FAIL.
@@ -53,6 +56,18 @@ const DOCS = [
     title: 'macOS Microsoft Defender for Endpoint Configuration',
     minDecisionBlocks: 0,
   },
+];
+const RECIPE17 = '17-mac-defender-for-endpoint.md';
+const GUIDE13 = '13-defender-for-endpoint-configuration.md';
+const WIRING = [
+  ['docs/index.md', RECIPE17], ['docs/index.md', GUIDE13],
+  ['docs/admin-setup-macos/00-overview.md', RECIPE17], ['docs/admin-setup-macos/00-overview.md', GUIDE13],
+  ['docs/recipes/14-mac-sentinelone-agent.md', RECIPE17],
+  ['docs/recipes/15-mac-palo-alto-globalprotect-vpn.md', RECIPE17],
+  ['docs/recipes/' + RECIPE17, GUIDE13],
+  ['docs/admin-setup-macos/' + GUIDE13, '14-mac-sentinelone-agent.md'],
+  ['docs/admin-setup-macos/' + GUIDE13, '15-mac-palo-alto-globalprotect-vpn.md'],
+  ['docs/admin-setup-macos/' + GUIDE13, RECIPE17],
 ];
 const RE_INDEX = 'docs/_registry/RE-index.md';
 const FILENAME_MAP = 'scripts/pipeline/filename-map.md';
@@ -386,6 +401,12 @@ check('V-161.5-NOSECRETS: no organization or machine identifier value, onboardin
   const hits = Object.entries(count).filter(([, v]) => v > 0).map(([k, v]) => k + '=' + v);
   if (hits.length) return bad(['hits (counts only): ' + hits.join(', ') + '; files: ' + [...paths].join(', ')]);
   return ok('FIELD 0, FILENAME 0, GUID 0 across ' + files.length + ' files; allowlist ' + allow.size + '; phase directory ' + PHASE_DIR);
+});
+
+// ── V-161.5-HUBWIRING ─────────────────────────────────────────────────────────────────────────
+check('V-161.5-HUBWIRING: every (surface, filename) wiring pair holds, so a dropped link fails the leaf', () => {
+  const problems = WIRING.filter(([f, name]) => !(readFile(f) ?? '').includes(name)).map(([f, name]) => f + ' does not name ' + name);
+  return problems.length ? bad(problems) : ok(WIRING.length + ' wiring pairs hold');
 });
 
 // ── Run ───────────────────────────────────────────────────────────────────────────────────────
