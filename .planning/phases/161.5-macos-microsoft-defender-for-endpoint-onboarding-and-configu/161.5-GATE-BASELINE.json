@@ -1,0 +1,199 @@
+{
+  "phase_baseline": {
+    "sha": "a6a235d02b3d4415bcd5dcf6063b7d55d1b4b20f",
+    "sha_short": "a6a235d0",
+    "branch": "master",
+    "measured_at": "2026-11-25T16:53:26Z",
+    "structural_gate": {
+      "c17-eee-contract": {
+        "script": "scripts/validation/c17-eee-contract.mjs",
+        "invocation": "node scripts/validation/c17-eee-contract.mjs",
+        "exitCode": 0,
+        "tallyLine": "C17 summary: 250 files checked, 0 with violations, 0 total violations",
+        "filesChecked": 250
+      },
+      "check-nav-hub-links": {
+        "script": "scripts/validation/check-nav-hub-links.mjs",
+        "invocation": "node scripts/validation/check-nav-hub-links.mjs",
+        "exitCode": 0,
+        "tallyLine": "check-nav-hub-links summary: 0 hub-presence failure(s), 0 corpus-link failure(s), 0 total"
+      },
+      "check-phase-54": {
+        "script": "scripts/validation/check-phase-54.mjs",
+        "invocation": "node scripts/validation/check-phase-54.mjs",
+        "exitCode": 0,
+        "tallyLine": "Summary: 32 passed, 0 failed, 0 skipped"
+      },
+      "check-phase-81": {
+        "script": "scripts/validation/check-phase-81.mjs",
+        "invocation": "node scripts/validation/check-phase-81.mjs",
+        "exitCode": 0,
+        "tallyLine": "Result: 9 PASS, 0 FAIL, 0 SKIPPED"
+      },
+      "check-phase-97": {
+        "script": "scripts/validation/check-phase-97.mjs",
+        "invocation": "node scripts/validation/check-phase-97.mjs",
+        "exitCode": 0,
+        "tallyLine": "Result: 16 PASS, 0 FAIL, 0 SKIPPED"
+      },
+      "check-phase-103": {
+        "script": "scripts/validation/check-phase-103.mjs",
+        "invocation": "node scripts/validation/check-phase-103.mjs",
+        "exitCode": 0,
+        "tallyLine": "Result: 4 PASS, 0 FAIL, 0 SKIPPED"
+      },
+      "check-phase-114": {
+        "script": "scripts/validation/check-phase-114.mjs",
+        "invocation": "node scripts/validation/check-phase-114.mjs",
+        "exitCode": 0,
+        "tallyLine": "Result: 7 PASS, 0 FAIL, 0 SKIPPED"
+      },
+      "check-phase-132": {
+        "script": "scripts/validation/check-phase-132.mjs",
+        "invocation": "node scripts/validation/check-phase-132.mjs",
+        "exitCode": 0,
+        "tallyLine": "Result: 5 PASS, 0 FAIL, 0 SKIPPED"
+      },
+      "check-phase-137": {
+        "script": "scripts/validation/check-phase-137.mjs",
+        "invocation": "node scripts/validation/check-phase-137.mjs",
+        "exitCode": 0,
+        "tallyLine": "Result: 5 PASS, 0 FAIL, 0 SKIPPED"
+      },
+      "check-phase-152": {
+        "script": "scripts/validation/check-phase-152.mjs",
+        "invocation": "node scripts/validation/check-phase-152.mjs",
+        "exitCode": 0,
+        "tallyLine": "Result: 9 PASS, 0 FAIL, 0 SKIPPED"
+      },
+      "check-phase-155": {
+        "script": "scripts/validation/check-phase-155.mjs",
+        "invocation": "node scripts/validation/check-phase-155.mjs",
+        "exitCode": 0,
+        "tallyLine": "Result: 10 PASS, 0 FAIL, 0 SKIPPED"
+      },
+      "check-phase-158": {
+        "script": "scripts/validation/check-phase-158.mjs",
+        "invocation": "node scripts/validation/check-phase-158.mjs",
+        "exitCode": 0,
+        "tallyLine": "Result: 12 PASS, 0 FAIL, 0 SKIPPED"
+      },
+      "check-phase-161.1": {
+        "script": "scripts/validation/check-phase-161.1.mjs",
+        "invocation": "node scripts/validation/check-phase-161.1.mjs",
+        "exitCode": 0,
+        "tallyLine": "Result: 11 PASS, 0 FAIL, 0 SKIPPED"
+      },
+      "check-phase-161.2": {
+        "script": "scripts/validation/check-phase-161.2.mjs",
+        "invocation": "node scripts/validation/check-phase-161.2.mjs",
+        "exitCode": 0,
+        "tallyLine": "Result: 12 PASS, 0 FAIL, 0 SKIPPED"
+      },
+      "check-phase-161.3": {
+        "script": "scripts/validation/check-phase-161.3.mjs",
+        "invocation": "node scripts/validation/check-phase-161.3.mjs",
+        "exitCode": 0,
+        "tallyLine": "Result: 8 PASS, 0 FAIL, 0 SKIPPED"
+      },
+      "check-phase-159": {
+        "script": "scripts/validation/check-phase-159.mjs",
+        "invocation": "node scripts/validation/check-phase-159.mjs (CHECK_PHASE_NESTED unset)",
+        "exitCode": 0,
+        "tallyLine": "Result: 117 PASS, 0 FAIL, 0 SKIPPED (total checks: 117)",
+        "wallClock": "104s",
+        "wallClockMs": 103983
+      }
+    },
+    "pipeline": {
+      "build-filename-map": {
+        "invocation": "node scripts/pipeline/build-filename-map.mjs --self-test",
+        "exitCode": 0,
+        "tallyLine": "8 passed, 0 failed",
+        "rowsLengthLiteral": 244,
+        "literalLines": [
+          293
+        ],
+        "literalInvocation": "grep -n 'rows.length === ' scripts/pipeline/build-filename-map.mjs (the only three-digit literal)"
+      },
+      "build-publish-bundle": {
+        "invocation": "node scripts/pipeline/build-publish-bundle.mjs --self-test",
+        "exitCode": 0,
+        "tallyLine": "15 passed, 0 failed",
+        "rowsLengthLiteral": 238,
+        "literalLines": [
+          529
+        ],
+        "literalInvocation": "grep -n 'rows.length === ' scripts/pipeline/build-publish-bundle.mjs (the only three-digit literal)"
+      }
+    },
+    "registry": {
+      "rowCount": 244,
+      "approvedCount": 238,
+      "highestRegistryRe": 250,
+      "re251Occurrences": 0,
+      "re252Occurrences": 0,
+      "recipe17Exists": false,
+      "guide13Exists": false,
+      "filenameMapSlugRecipe17": 0,
+      "filenameMapSlugGuide13": 0,
+      "invocation": "JS driver over docs/_registry/RE-index.md, docs/ and scripts/",
+      "highestRegistryReNote": "measured: 250 (planning expected the next free numbers RE-251 and RE-252)"
+    },
+    "pin_residency": {
+      "amendment_marker_roadmap": 3,
+      "amendment_marker_requirements": 3,
+      "scope_note_d53_roadmap": 1,
+      "scope_note_d53_requirements": 1,
+      "scope_note_161_2_d38_roadmap": 1,
+      "scope_note_161_2_d38_requirements": 1,
+      "scope_note_161_3_d19_roadmap": 1,
+      "scope_note_161_3_d19_requirements": 1,
+      "scope_note_161_5_d22_roadmap": 0,
+      "scope_note_161_5_d22_requirements": 0,
+      "scope_note_161_5_d21_roadmap": 0,
+      "scope_note_161_5_d21_requirements": 0,
+      "sign_into_docs": 0,
+      "ie_docs": 0,
+      "cf_docs": 0,
+      "commandForm": "marker counts: grep -oF <literal> <file> | wc -l ; corpus negatives: grep -roF <literal> docs | wc -l ; literals read from check-phase-156 (sign into) and check-phase-154 (i.e., cf.). The JS driver counted .md and .txt files under docs/."
+    },
+    "secrets_rules": {
+      "field_lines": 0,
+      "filename_hits": 0,
+      "files_scanned": 657,
+      "note": "counts only; walk of docs/ and the phase directory (including sources/); in-process script not committed; regexes built from string pieces"
+    },
+    "ledger": {
+      "rows": 206,
+      "suffixedIds": 0,
+      "invocation": "grep -cE on 161.5-RESEARCH.md"
+    },
+    "sha_note": "HEAD when the measurement started (docs(161.5): plan checker PASSED). No validated surface changed between plan creation and this SHA.",
+    "env_probes": {
+      "claude-auth": {
+        "invocation": "claude auth status",
+        "exitCode": 0,
+        "loggedIn": true,
+        "authMethod": "claude.ai",
+        "loginExpiresAt": "2026-12-17T13:24:22.682Z",
+        "note": "Account identifiers in the command output are deliberately not recorded. Recorded, not fixed; 161.5-04 owns any re-login gate."
+      },
+      "claude-pong": {
+        "invocation": "claude -p \"reply with exactly the word PONG and nothing else\"",
+        "exitCode": 0,
+        "roundTrip": true,
+        "response": "PONG"
+      },
+      "git-status": {
+        "invocation": "git status --porcelain",
+        "output": [
+          "?? .claude/skills/fireworks-tech-graph/",
+          "?? .planning/milestone.lock",
+          "?? assets/recipes/06-walk-up-avd-kiosk.zip"
+        ],
+        "note": "The three untracked paths are pre-existing and out of scope."
+      }
+    }
+  }
+}
