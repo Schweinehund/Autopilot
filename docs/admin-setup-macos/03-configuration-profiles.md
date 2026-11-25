@@ -74,13 +74,13 @@ Microsoft's [Apple settings catalog reference](https://learn.microsoft.com/en-us
 
 Key settings:
 
-- **VPN type:** IKEv2, SSL, or a third-party connection type (Microsoft lists the macOS connection types in its [VPN settings reference for Apple devices](https://learn.microsoft.com/en-us/intune/device-configuration/templates/ref-vpn-settings-apple), page date 2026-02-09)
+- **Connection type:** Check Point Capsule VPN, Cisco AnyConnect, SonicWall Mobile Connect, F5 Access, NetMotion Mobility, or Custom VPN when your VPN vendor isn't listed (Microsoft's macOS list in its [VPN settings reference for Apple devices](https://learn.microsoft.com/en-us/intune/device-configuration/templates/ref-vpn-settings-apple), page date 2026-02-09)
 - **Server address:** FQDN or IP of VPN server
-- **Authentication method:** Certificate, username/password, or machine certificate
+- **Authentication method:** Certificates, or Username and password (Microsoft's macOS options)
 
 To deploy Palo Alto GlobalProtect on a Mac, which recipe 15 does through the app's own settings file and not through a VPN profile, see [Mac with Palo Alto GlobalProtect: Intune Deployment with a Device Certificate](../recipes/15-mac-palo-alto-globalprotect-vpn.md).
 
-> **What breaks if misconfigured:** Wrong connection type or server address causes connection failure with no clear error. Symptom appears in: device (VPN shows "Not Connected" with generic error).
+> **What breaks if misconfigured:** A wrong connection type or server address can stop the connection (reasoning, not tested). Symptom appears in: device (the VPN doesn't connect).
 
 > See: [Profile Not Applied](../l1-runbooks/12-macos-profile-not-applied.md)
 
@@ -362,6 +362,6 @@ Continue with Platform SSO setup in [07-platform-sso-setup.md](07-platform-sso-s
 
 | Date | Change | Author |
 |------|--------|--------|
-| 2026-11-24 | Phase 161.3: corrected the VPN section's navigation path to Microsoft's template path, softened its VPN type example, and added a pointer to the GlobalProtect recipe | — |
+| 2026-11-24 | Phase 161.3: corrected the VPN section's navigation path to Microsoft's template path, replaced its connection-type and authentication examples with Microsoft's macOS lists, labeled its failure note as reasoning, and added a pointer to the GlobalProtect recipe | — |
 | 2026-11-22 | Phase 161.2: added a pointer in the Privacy Preferences (PPPC) section to the SentinelOne agent deployment guide | — |
 | 2026-07-05 | v1.15 EEE reformat — content not re-reviewed | — |
