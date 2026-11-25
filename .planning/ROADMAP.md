@@ -421,7 +421,7 @@ Plans:
 
 ### Phase 999.5: Phase 161.2 fact-check tooling and leaf cleanup (BACKLOG)
 
-**Goal:** [Captured for future planning] Tooling-only findings deferred from Phase 161.2 (see 161.2-REVIEW-DISPOSITION.md): WR-04 (no check on the recipe 14 embedded scripts, e.g. a `bash -n` leaf check), WR-06 (fact-check builders cannot reproduce their committed packets; two builders pass PILOT-ONLY/NOT FOUND rows), WR-07 (quote-check skips empty-quote rows; carried from 161.1 WR-01), WR-08 (weak leaf checks; carried from 161.1 WR-05/06), IN-01..IN-05, PT-8 (delete the four one-shot phase scripts after close), PT-9 (shrink CROSSLINK, delete SELF). Also from fact-check Process 10 (161.2-FACTCHECK.md advisories): a pre-existing directory at <TOKEN_FILE_PATH> makes `mv -fh` drop the root-owned temp token file inside it (add a non-regular-file refusal to the recipe 14 pre-install script and re-judge); the placeholder guard rejects a token containing `<` or `>` (state it or narrow the guard). Any leaf check-count change must update the Phase 167 needles recorded in 161.2-EVIDENCE.md.
+**Goal:** [Captured for future planning] Tooling-only findings deferred from Phase 161.2 (see 161.2-REVIEW-DISPOSITION.md): WR-04 (no check on the recipe 14 embedded scripts, e.g. a `bash -n` leaf check), WR-06 (fact-check builders cannot reproduce their committed packets; two builders pass PILOT-ONLY/NOT FOUND rows), WR-07 (quote-check skips empty-quote rows; carried from 161.1 WR-01), WR-08 (weak leaf checks; carried from 161.1 WR-05/06), IN-01..IN-05, PT-8 (delete the four one-shot phase scripts after close), PT-9 (shrink CROSSLINK, delete SELF). Also from fact-check Process 10 (161.2-FACTCHECK.md advisories): a pre-existing directory at <TOKEN_FILE_PATH> makes `mv -fh` drop the root-owned temp token file inside it (add a non-regular-file refusal to the recipe 14 pre-install script and re-judge); the placeholder guard rejects a token containing `<` or `>` (state it or narrow the guard). Any leaf check-count change must update the Phase 167 needles recorded in 161.2-EVIDENCE.md. Phase 161.3 ponytail audit (2026-11-25) adds: PT-13 widen WR-04 to the embedded scripts of recipes 14 and 15 (recipe 15's pre-install script was `bash -n` checked once in 161.3-02 and nothing guards later edits); PT-12 after milestone close also delete `161.3-quote-check.mjs` and `sources/161.3-extract-text.py` (one-shot phase tools; keep the raw Palo Alto HTML and 161.3-FACTCHECK-PACKET.md as provenance), and for future phases commit source text extractions plus sha256 and byte count instead of raw HTML (161.3's sources/ is 8.0 MB, 7.3 MB of it 22 raw HTML files).
 **Requirements:** TBD
 **Plans:** 0 plans
 
@@ -440,6 +440,33 @@ Plans:
 ### Phase 999.7: Guide 02 uses the retired ADE Profiles path (BACKLOG)
 
 **Goal:** [Captured for future planning] docs/admin-setup-macos/02-enrollment-profile.md line 41 says Profiles > Create profile > macOS. Microsoft's macOS ADE page (ms.date 2026-10-28) says new policies belong under Enrollment program tokens > Enrollment policies > Create policy > macOS, that the older Profiles experience differs and won't receive new features, and its Device group (enrollment time grouping) tab is described only in the new experience. Found 2026-11-23 when the owner couldn't find the Device group tab while building recipe 14 Path A. Recipe 14 Path A step 1 now names the new path (claim C-191, quote-checked but not yet judged by a fresh fact-check process); guide 02 (an Approved doc from an earlier milestone) still needs its click path and field list updated, with its validators baselined first.
+**Requirements:** TBD
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (promote with /gsd-review-backlog when ready)
+
+### Phase 999.8: Recipe 15 script and Step 2 follow-ups (BACKLOG)
+
+**Goal:** [Captured for future planning] Phase 161.3 ponytail audit (2026-11-25), deferred because a script change needs a re-judge: PT-6 the recipe 15 pre-install script accepts an empty portal value (PORTAL='' passes the angle-bracket guard, writes an empty Portal string and exits 0; add `[ -n "$PORTAL" ] || exit 1` after the case) and the Verification plist read likely passes too; PT-7 Step 2's fallback `pkgutil --files <PKG_ID>` never says how to find <PKG_ID> (`pkgutil --pkgs | grep -i paloalto`, [ASSUMED]) and the signature check gives no stop condition (the 2026-11-25 pilot-Mac reading shows the chain starts `Developer ID Installer: Palo Alto Networks (PXPZ95SK77)`, so the stop condition can now cite it); PT-9 161.3-quote-check.mjs exports four functions but runs main() on import, and has no minimum quote length (shortest row 18 characters). Fold PT-6 and PT-7 into the next recipe 15 script edit with a ledger row and a fact-check re-run.
+**Requirements:** TBD
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (promote with /gsd-review-backlog when ready)
+
+### Phase 999.9: Leaf anchor check duplicates the corpus link checker (BACKLOG, owner call on 161.3 D-19)
+
+**Goal:** [Captured for future planning] Phase 161.3 ponytail PT-10: V-161.3-ANCHORS in scripts/validation/check-phase-161.3.mjs (about 32 lines) re-checks anchors with a minimal slug model, while scripts/validation/check-nav-hub-links.mjs already checks every relative link and anchor in docs/ with the full GitHub slug model, so the leaf can only disagree by false-failing. D-19 locked "anchor resolution" into the leaf. Deleting it takes the leaf from 9 checks to 8 (keep anchorSet, which DECISIONBLOCK uses); cheapest before the Phase 167 needle list records the count. Needs an owner ruling to amend D-19.
+**Requirements:** TBD
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (promote with /gsd-review-backlog when ready)
+
+### Phase 999.10: Recipe reasoning-label convention hurts readability (BACKLOG, corpus-wide)
+
+**Goal:** [Captured for future planning] Phase 161.3 ponytail PT-11: recipe 15 (8,528 words) carries 45 "reasoning, not a ... statement" labels, 17 [ASSUMED] tags and 27 page-date citations, with lines over 1,700 characters (Step 2 paragraph, profile 1 row, Step 7 notes); recipes 14 and 15 share the convention, which the fact-check rubric's SUPPORTED rule requires. Proposed: one legend sentence near the top plus a short inline tag such as (inference), and split the longest paragraphs into numbered sub-items. A corpus convention change: needs the google-style plus google-style-verify pair (CLAUDE.md Documentation Authoring) and a rubric update.
 **Requirements:** TBD
 **Plans:** 0 plans
 
