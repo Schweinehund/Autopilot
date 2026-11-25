@@ -25,7 +25,344 @@ Following this recipe yields an Intune-managed Mac on macOS 15 through macOS 26 
 - **This recipe is NOT:** firewall, portal or gateway configuration; the PKCS or SCEP certificate profile build, its connector and its template; split DNS or application- or domain-based split tunnel; pre-logon or connect-before-logon; non-removable system extension hardening; or delivering portal settings through a managed-preference profile. It deploys the GlobalProtect app and the profiles that let it run, and the portal decides what the app then enforces.
 - **Read access to the GlobalProtect portal configuration.** Step 1 reads and records a few portal values, such as the connect method, and changes nothing on the portal. If you can't read the portal, ask the firewall administrator for those values before you start.
 - **The GlobalProtect macOS PKG, with its version recorded.** Palo Alto's Intune page says to upload the GlobalProtect package that you received from your support representative, and its Jamf page says to download the package from the Customer Support Portal. Use the PKG that your portal hosts or that Palo Alto support supplies. This recipe's minimum build is 6.2.8-431, which is this recipe's own floor, not a Palo Alto statement. Palo Alto's release notes name build 6.2.8-c431 as 6.2.8-h6, and name 6.2.8-h4 as build 6.2.8-c317.
-- **macOS 15 through macOS 26.** This range is this recipe's own scope, not a Palo Alto, Microsoft or Apple support statement. Palo Alto's compatibility matrix (page date Nov 13, 2026) gives the macOS 26 (Tahoe) row for the GlobalProtect 6.2 app as "6.2.8-h4 (6.2.8-c317) and later 6.2.x releases", and the macOS 15 row as "6.2.6 and later 6.2.x releases". Build 6.2.8-h6 is above 6.2.8-h4, so it sits inside the macOS 26 row. This recipe doesn't cover macOS 27, which the same matrix lists with a later build.
+- **macOS 15 through macOS 26.** This range is this recipe's own scope, not a Palo Alto, Microsoft or Apple support statement. Palo Alto's compatibility matrix (page date Nov 13, 2026) gives the macOS 26 (Tahoe) row for the GlobalProtect 6.2 app as "6.2.8-h4 (6.2.8-c317) and later 6.2.x releases", and the macOS 15 row as "6.2.6 and later 6.2.x releases". Build 6.2.8-h6 is later than 6.2.8-h4, so it sits inside the macOS 26 row. This recipe doesn't cover macOS 27, which the same matrix lists with a later build.
 - **Apple silicon and Intel Macs, only if the PKG is universal.** `[ASSUMED]` The PKG is universal. Check it on a Mac that has the app by running `lipo -archs <PATH_TO_APP_BINARY>`, or ask Palo Alto support, before you assign it to a mixed fleet.
 - **Intune management agent for macOS 2309.007 or later, and a PKG that runs under `installer`.** Microsoft's [Add an unmanaged macOS PKG app](https://learn.microsoft.com/en-us/intune/app-management/deployment/add-unmanaged-pkg-macos) page (page date 2026-04-14) states that version 2309.007 or greater of the Microsoft Intune management agent for macOS is required to configure pre-install and post-install scripts for macOS PKG apps, and that the PKG file must successfully run using the `installer` command in Terminal.
 - **A trusted root certificate profile and a device certificate profile, both on the Device channel.** Step 3 gives the detail. This recipe delivers neither profile's build.
+
+## Unsupported and Anti-Feature Callouts
+
+| Feature | Why it's unsupported / what breaks | Do this instead |
+|---|---|---|
+| **The extension under Removable System Extensions only** | Apple describes `RemovableSystemExtensions` as a dictionary of system extensions that are allowed to remove themselves from the machine. As reasoning, not an Apple statement or a pilot observation, a list that only allows removal doesn't allow the extension to load. Palo Alto's Intune page ticks both lists, and then its instructions name Removable System Extensions twice. | Fill both **Allowed System Extensions** and **Removable System Extensions** with the same Team ID and bundle ID, as Step 6 profile 1 says. |
+| **The extension under both Removable System Extensions and the non-removable-from-UI list** | Apple states that the set of system extensions between `RemovableSystemExtensions` and `NonRemovableFromUISystemExtensions` can't overlap. | This recipe doesn't build the non-removable list. Hardening the extension so a user can't turn it off is outside this recipe. |
+| **The Team ID as the Full Disk Access identifier** | Palo Alto's Intune page types the Team ID as the Identifier with the Identifier Type bundle ID, while its code requirement names the extension's bundle ID. Apple states that application bundles must be identified by bundle ID. As reasoning, not an Apple or Palo Alto statement, an entry that names a Team ID doesn't identify the extension. | Read the identifier and the code requirement from the binary with `codesign` in Step 2. |
+| **`Allowed` and `Authorization` in one Full Disk Access entry** | Apple states that every payload includes either `Authorization` or `Allowed`, but not both. Palo Alto's page sets `Allowed: True` and says the Authorization field can be deleted. Recipe 14 records that a profile with both keys failed in Intune with error 10022 during its own pilot. | Set `Authorization` to `Allow` and remove `Allowed`, as Step 6 profile 2 says. |
+| **Requirement strings pasted from Palo Alto's Intune page** | The page's content filter data provider requirement starts in the middle of the string, without the `anchor apple generic` prefix, and its Full Disk Access requirement carries comment delimiters that read as damaged. These are hazards in the vendor's text. | Read each requirement from the binary. Apple states that you obtain `CodeRequirement` by running `codesign -display -r -`. |
+| **A content filter of type Plugin without a display name** | Apple states that `UserDefinedName` is required when `FilterType` is `Plugin`. Palo Alto's field list for the content filter leaves it out. | Set `UserDefinedName` in Step 6 profile 3. |
+| **Palo Alto's pre-install script template used unchanged** | The template lists `always-on` for `connect-method`, and Palo Alto's own settings reference lists `on-demand`, `pre-logon` and `user-logon`. The template leaves a bracketed annotation inside the plist. Its last commands run `echo` and then `exit $?`, so the script exits with the status of `echo`, which is zero even when the write failed. | Use the corrected script in Step 7, and read the failure table for each deviation. |
+| **An Intune VPN profile for GlobalProtect on macOS** | Microsoft lists Check Point Capsule VPN, Cisco AnyConnect, SonicWall Mobile Connect, F5 Access and NetMotion Mobility as connection types in the macOS VPN template, plus Custom VPN for a vendor that isn't listed, and Microsoft says VPN is one of the policies you should still create with templates. This recipe doesn't use a VPN profile. It sets the portal through the app's own settings file. This recipe doesn't claim that GlobalProtect is unavailable for macOS, because that would rest on a missing list entry, and the Connection type picker is the place to read it (`[ASSUMED]`). | Seed the portal with the Step 7 pre-install script. |
+| **Split DNS, application-based split tunnel or domain-based split tunnel** | Palo Alto's Jamf profile page says to create a DNS Proxy payload if you configured split DNS, and a VPN payload if you configured a split tunnel based on applications, and says there can be only one VPN payload per configuration profile. This recipe builds neither payload. | Build them outside this recipe. Step 1 records whether the portal uses them. |
+| **A managed-preference profile for the portal address** | No source this recipe uses shows GlobalProtect reading managed preferences. Palo Alto's documented route is the app's settings file. | Seed the portal with the Step 7 pre-install script. |
+| **An Uninstall assignment for the PKG** | Microsoft states that the Uninstall assignment type isn't available for the app type and that only Required and Available assignments are supported. | Remove the app with the Rollback/Recovery ladder. |
+| **Macs on macOS 27** | This recipe's scope ends at macOS 26. Palo Alto's compatibility matrix lists macOS 27 with a later build. | Leave those Macs out of the group and read the compatibility matrix for them. |
+
+## Steps
+
+Step 1 reads the portal before any Intune work, and Steps 2 to 8 build the same profiles and app for both starting paths. Step 4 chooses the path, and the Path A or Path B section after Step 8 says what to assign and when. Every GlobalProtect identifier that Palo Alto documents is printed with its source and the command that reads it on the Mac, and no pilot Mac has read it yet. An on-Mac detail that no source states carries `[ASSUMED]`. Where a statement is this recipe's inference, the text says so.
+
+### Step 1: Check the portal
+
+This step only reads and records portal values, and you change nothing on the portal. The labels come from Palo Alto's PAN-OS web interface help for the portal **Agent** > **App** tab (page date Oct 14, 2026) and its admin guide page "Customize the GlobalProtect App" (page date Sep 17, 2026). Your management console may show the same settings under other labels (`[ASSUMED]`), so look for each label or its equivalent.
+
+Palo Alto states that settings defined in the GlobalProtect portal agent configuration take precedence over settings defined in the Windows Registry or the macOS plist. So each reading in this step is a value to record and then to put in the Step 7 script, so that the first launch, before the portal has answered, behaves the same way. Palo Alto states that the plist settings apply prior to the app's first connection to the portal. The two don't have to match, and when they differ the portal's value wins.
+
+> **Ask the admin:** What does the portal's **Connect Method** read?
+
+| Option | When to choose | Recorded as |
+|---|---|---|
+| On-demand (Manual user-initiated connection) | The portal reads On-demand. | `connect-method` value `on-demand` in the Step 7 script |
+| User-logon (Always On) | The portal reads User-logon. Palo Alto's default for the setting is `user-logon`. | `connect-method` value `user-logon` in the Step 7 script |
+| Pre-logon | The portal reads Pre-logon. Palo Alto states that the pre-logon connect methods require a machine certificate. | Not recorded. Pre-logon is outside this recipe, so build those Macs another way. |
+
+> **Ask the admin:** Does the portal turn on **Use Default Browser for SAML Authentication**?
+
+| Option | When to choose | Recorded as |
+|---|---|---|
+| Yes | The portal reads Yes. | `default-browser` value `yes` in the Step 7 script |
+| No | The portal reads No. Palo Alto's default for the plist key is `no`. | `default-browser` value `no` in the Step 7 script |
+
+> **Ask the admin:** What does the portal's **Client Certificate Store Lookup** read?
+
+| Option | When to choose | Recorded as |
+|---|---|---|
+| Machine | You want the app to authenticate with the certificate that is local to the endpoint. Palo Alto states that machine certificates are stored in the System Keychain on macOS. | The value to set on the portal, so the app uses the System Keychain. It isn't a plist key in the Step 7 script. |
+| User and machine (default) | The portal reads the default. Palo Alto states that by default the app looks in the user store first, and then in the machine store if no valid certificate exists there. | Recorded for the Verification reading. A certificate in the login keychain wins over the device certificate (reasoning, not a Palo Alto statement). |
+| User | The portal reads User. | Doesn't reach the device certificate. Ask the firewall administrator to change it, because this recipe's device certificate sits in the System Keychain. |
+
+Record the value of **Allow User to Upgrade GlobalProtect App** for Step 8. Palo Alto's options are Disallow, Allow Manually, Allow with Prompt (the default), Allow Transparently and Internal.
+
+> **Ask the admin:** Is **Enforce GlobalProtect Connection for Network Access** on?
+
+| Option | When to choose | Consequence if wrong | Branch |
+|---|---|---|---|
+| Yes | The portal's setting reads Yes. | Palo Alto states that the enforcer feature needs a content filter payload, so without profile 3 it has no payload to run on. | Build profile 3 in [Step 6](#step-6-build-the-configuration-profiles), after [Step 5](#step-5-check-for-another-content-filter). |
+| No | The portal's setting reads No (Palo Alto's default). | A Mac gets a content filter it doesn't need if you build profile 3 anyway. | Skip profile 3 and continue with [Step 2](#step-2-get-the-package-and-read-the-identifiers). |
+
+> **Ask the admin:** Does the portal use the **Split-Tunnel Option** for domains or split DNS, or an application-based split tunnel?
+
+| Option | When to choose | Consequence if wrong | Branch |
+|---|---|---|---|
+| Yes | Any of the three is in use. | Palo Alto states that split DNS and an application-based split tunnel each need their own payload, and this recipe builds neither. The Mac connects without them. | Read the [callouts](#unsupported-and-anti-feature-callouts) row for these features, and build the extra payloads outside this recipe. |
+| No | None of the three is in use. | A feature you didn't record starts failing after the build. | Continue with [Step 2](#step-2-get-the-package-and-read-the-identifiers). |
+
+### Step 2: Get the package and read the identifiers
+
+1. Download the GlobalProtect macOS PKG from your portal or from Palo Alto support, and record the version it reports. Read `CFBundleShortVersionString` from the app's `Info.plist` on the reference Mac in item 2.
+
+2. Set up a reference Mac and read the values from it. Install the PKG on a test Mac that isn't in the Step 4 device group. Don't paste the values into a ticket or chat. Every command in this item is `[ASSUMED]` for GlobalProtect, because no pilot has run it, so check that each one prints a value before you rely on it.
+
+   Palo Alto documents the Team ID `PXPZ95SK77` and the extension bundle ID `com.paloaltonetworks.GlobalProtect.client.extension` on its Intune configure page. No pilot Mac has read either one yet, so confirm both with these commands.
+
+   ```sh
+   pkgutil --check-signature <PATH_TO_PKG>
+   /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "/Applications/GlobalProtect.app/Contents/Info.plist"
+   /usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "/Applications/GlobalProtect.app/Contents/Info.plist"
+   systemextensionsctl list
+   find "/Applications/GlobalProtect.app/Contents/Library/SystemExtensions" -name '*.systemextension' -print
+   codesign -d -r- "<PATH_TO_EXTENSION>" 2>&1 | sed -n 's/^.*designated => //p'
+   lipo -archs "<PATH_TO_APP_BINARY>"
+   ```
+
+   The first command prints the certificate chain, and the Team ID sits in parentheses on the first line. The second and third print the app's bundle ID and version. The fourth lists the system extensions with their state in square brackets, and the extension's bundle ID is on its row. The fifth finds the extension's folder, which gives `<PATH_TO_EXTENSION>`. The sixth prints the extension's designated requirement on one line, ready to paste. The seventh prints the architectures the binary supports. The app path `/Applications/GlobalProtect.app` rests on the path in Palo Alto's `uninstall_gp.sh` call. The `Contents/Library/SystemExtensions` location is Apple's convention, not a Palo Alto statement (`[ASSUMED]`). If a command prints nothing, run `pkgutil --files <PKG_ID>` to find the real path.
+
+3. Keep these values in your own notes.
+
+   | Placeholder | What it is | Read by |
+   |---|---|---|
+   | `<FDA_IDENTIFIER>` | The identifier for the Full Disk Access entry. The candidate is the extension's bundle ID (`[ASSUMED]`). | The second and fourth commands |
+   | `<FDA_CODE_REQUIREMENT>` | The designated requirement of the binary that the entry names | The sixth command |
+   | `<PATH_TO_EXTENSION>` | The extension's folder inside the app | The fifth command |
+
+Apple states that you obtain a `CodeRequirement` by running `codesign -display -r -`. The sixth command in the preceding list is its short form, with `sed` removing the text before the requirement. Paste the printed line unchanged, and never type a requirement by hand.
+
+### Step 3: Put the device certificate on the Mac
+
+The app connects with a device certificate, so the Mac needs two profiles ahead of the app: a trusted root certificate profile and a device certificate profile. Assign both on the Device channel. Microsoft states that the device channel stores certificates in the system keychain. Palo Alto states that machine certificates sit in the System Keychain on macOS, and that a valid client certificate carries the client authentication purpose.
+
+- Palo Alto's Intune certificate page shows a Trusted certificate and a SCEP certificate. Microsoft documents a macOS PKCS profile and says certificates authenticate and secure access to your corporate resources like a VPN or a WiFi network. Use whichever your tenant already issues. This recipe states no click path, connector or template for either profile, which belong to a separate document set.
+- For the order, assign the trusted root profile first, confirm it reads **Succeeded**, and then assign the device certificate profile. The [802.1X certificate delivery foundation](../admin-setup-8021x/02-cert-delivery-foundation.md#the-deployment-ordering-rule) carries the ordering rule, and the [macOS 802.1X guide](../admin-setup-8021x/04-macos.md) carries the Device channel detail.
+- The 802.1X guide says PKCS isn't available for macOS wired profiles. No profile in this recipe references the certificate, because the app reads it from the keychain, so that limit doesn't apply here (reasoning, not a Palo Alto or Microsoft statement).
+- Leave **Allow all apps access to private key** off unless the pilot shows the app needs it. Microsoft describes the setting as giving apps that are configured for the associated Mac device access to the PKCS certificate's private key (`[ASSUMED]` that GlobalProtect needs it).
+
+### Step 4: Choose the starting path and the device group
+
+Use one existing device group that you maintain for the profiles and the app. You assign the profiles first and the app after them. This recipe states no step that builds the group, and it makes no claim about adding a Mac to a group during enrollment.
+
+> **Ask the admin:** Are these Macs new automated device enrollment (ADE) builds, or are they already enrolled?
+
+| Option | When to choose | Consequence if wrong | Branch |
+|---|---|---|---|
+| New ADE build | The Macs haven't enrolled yet and will enroll through your ADE enrollment policy. | Without the hold that Path A sets, the user can reach the desktop before the profiles apply (reasoning, not a Microsoft statement or a pilot observation). | Do Steps 5 to 8, then the [Path A](#path-a-new-ade-build) section. |
+| Already-enrolled Mac | The Macs are enrolled and in use. | Without the check that Path B describes, the app can reach a Mac before its profiles do, and the user can see approval prompts (reasoning, not a Microsoft statement or a pilot observation). | Do Steps 5 to 8, then the [Path B](#path-b-already-enrolled-mac) section. |
+
+### Step 5: Check for another content filter
+
+> **Ask the admin:** Does another content filter or network extension already run on these Macs?
+
+| Option | When to choose | Consequence if wrong | Branch |
+|---|---|---|---|
+| No other content filter | No other vendor's network filter runs on these Macs. | The GlobalProtect filter is the only one, which is what profile 3 builds, if Step 1 says you need it. | Continue with [Step 6](#step-6-build-the-configuration-profiles). |
+| Another filter is present | A security agent, a web gateway agent or a DNS agent already runs a filter. [Recipe 14](14-mac-sentinelone-agent.md) builds one such filter. | Apple states that the system doesn't define the order of filters within a grade, and this recipe hasn't pilot-tested two filters together. | Build profile 3 on one Mac first, confirm connectivity, and then widen the group. Continue with [Step 6](#step-6-build-the-configuration-profiles). |
+
+### Step 6: Build the configuration profiles
+
+Build each profile on the device channel. For each one, go to **Devices** > **Manage devices** > **Configuration**, select **Create** > **New policy**, and for **Platform**, select **macOS**. Name each profile with the prefix `GlobalProtect - ` so they sort together. Profiles 1 and 2 are always needed, and profile 3 only when Step 1 recorded the enforcer as on.
+
+**Profile 1: `GlobalProtect - System Extensions`** (payload `com.apple.system-extension-policy`). This profile lets the GlobalProtect extension load without asking the user.
+
+1. For **Profile type**, select **Settings catalog**, select **Add settings**, and go to **System Configuration** > **System Extensions**. Microsoft's Apple settings reference lists **Allowed System Extensions** under this path.
+2. Add **Allowed System Extensions** and **Removable System Extensions**. The label **Removable System Extensions** rests on Palo Alto's page alone, so read it in the picker (`[ASSUMED]`).
+3. In each list, add the Team ID and select **Edit instance**. Add the extension's bundle ID. Palo Alto documents the Team ID `PXPZ95SK77` and the bundle ID `com.paloaltonetworks.GlobalProtect.client.extension`, and no pilot Mac has read either one yet.
+
+| Setting | Value | Note |
+|---|---|---|
+| Allowed System Extensions | `PXPZ95SK77` mapped to `com.paloaltonetworks.GlobalProtect.client.extension` | Read both values in Step 2 before you rely on them. |
+| Removable System Extensions | The same mapping | Apple describes this list as the extensions allowed to remove themselves from the machine. |
+| **Allowed System Extension Types** | Don't add this setting | Apple states that if there's no entry for a team identifier, the system allows all extension types. The same Team ID also signs Cortex XDR's network extension on Palo Alto's Jamf page, so a types row here would be a choice about those extensions too. |
+| **Allow User Overrides**, **Allowed Team Identifiers** | Don't add these settings | Apple states that the values of several profiles combine, so a second profile can add them if you need them. |
+
+**Profile 2: `GlobalProtect - Full Disk Access`** (payload `com.apple.TCC.configuration-profile-policy`). Palo Alto's Intune page grants Full Disk Access to the GlobalProtect app.
+
+1. Create a Settings catalog profile and select **Add settings**. Palo Alto's page gives the path **Privacy** > **Privacy Preferences Policy Control**, then expand **Services** and select **System Policy All Files**. Microsoft's Apple settings reference doesn't list this category, so read it in the picker (`[ASSUMED]`). If the picker doesn't find it, upload a custom configuration profile built from a `.mobileconfig` that carries the keys in the table, as [recipe 14](14-mac-sentinelone-agent.md) does.
+2. Add one entry and fill it in as the table shows.
+
+| Key | Value | Note |
+|---|---|---|
+| `Identifier` | `<FDA_IDENTIFIER>` (the candidate is the extension's bundle ID, `[ASSUMED]`) | Palo Alto's page enters the Team ID here. Apple states that application bundles must be identified by bundle ID. |
+| `IdentifierType` | `bundleID` | Apple's value for a bundle. |
+| `CodeRequirement` | `<FDA_CODE_REQUIREMENT>` from Step 2 | Paste the printed line unchanged. |
+| `StaticCode` | `false`, or leave it unset | Apple's default. |
+| `Authorization` | `Allow` | Apple states that every entry includes either `Authorization` or `Allowed`, but not both. This recipe picks `Authorization`, because recipe 14's pilot recorded that both keys together failed with error 10022. |
+| `Allowed` | Don't add this setting | If the entry adds it, remove it with its minus button. Palo Alto's page sets it to true and says the Authorization field can be deleted, and both keys are valid to Apple on their own. |
+
+**Profile 3, only when Step 1 recorded the enforcer as on: `GlobalProtect - Content Filter`** (payload `com.apple.webcontent-filter`). Palo Alto's page marks the content filter as optional, for enforcing GlobalProtect for network access.
+
+1. Create a Settings catalog profile and select **Add settings**. Palo Alto's page gives the path **Web** > **Web Content Filter**. Microsoft's Apple settings reference doesn't list this category, so read it in the picker (`[ASSUMED]`), and use the custom `.mobileconfig` route from profile 2 if the picker doesn't find it.
+2. Read the data provider and packet provider designated requirements from the binary with the sixth command in Step 2, and never paste them from Palo Alto's page.
+3. Fill in the keys as the table shows, and leave every other content filter setting unset.
+
+| Key | Value | Note |
+|---|---|---|
+| `FilterType` | `Plugin` | Palo Alto's page gives the value Plug-In. |
+| `UserDefinedName` | A display name for the filter, such as `GlobalProtect` | Apple states that it's required when `FilterType` is `Plugin`. Palo Alto's field list leaves it out. |
+| `PluginBundleID` | `com.paloaltonetworks.GlobalProtect.client` | The value on Palo Alto's page. |
+| `FilterSockets`, `FilterPackets` | `true` | The values on Palo Alto's page. Apple lists `FilterBrowsers` as not introduced on macOS, so it doesn't apply. |
+| `FilterDataProviderBundleIdentifier`, `FilterPacketProviderBundleIdentifier` | `com.paloaltonetworks.GlobalProtect.client.extension` | The values on Palo Alto's page. |
+| `FilterDataProviderDesignatedRequirement`, `FilterPacketProviderDesignatedRequirement` | The requirement read from the extension in Step 2 | Read from the binary, never from the vendor's page. |
+| `FilterGrade` | `firewall` | The value on Palo Alto's page, and Apple's default. |
+
+Palo Alto's release notes list a known issue for build 6.2.8-h6: when the app has the enforcer and endpoint traffic policy enforcement enabled, it may fail to connect after a Wi-Fi switch, a manual gateway change or a machine reboot. Record that in your plan if you build profile 3 on that build.
+
+This recipe adds no notifications or managed login items profile, and the pilot decides whether a Mac needs one. The failure table covers a prompt that appears.
+
+### Step 7: Add GlobalProtect as an unmanaged macOS app (PKG)
+
+Microsoft's [Add an unmanaged macOS PKG app](https://learn.microsoft.com/en-us/intune/app-management/deployment/add-unmanaged-pkg-macos) page (page date 2026-04-14) gives the path that this step follows, in place of the vendor's shorter path.
+
+1. In the Microsoft Intune admin center, go to **Apps** > **All Apps** > **Create**. In the **Select app type** pane, select the **macOS** platform, and then select **macOS app (PKG)**.
+2. Select the PKG and upload it unmodified. Enter **Palo Alto Networks** as the publisher.
+3. On the **Program** page, paste the pre-install script that follows these steps. Microsoft states that each script must be less than 15360 characters long. Add no post-install script, because Microsoft states that post-install script failure isn't reported.
+4. On the **Requirements** page, set the minimum operating system to macOS 15. Microsoft states that the app isn't installed on a device with an earlier operating system.
+5. On the **Detection rules** page, set **Ignore app version** as Step 8 says, and leave the app bundle ID and app version values unchanged, as Palo Alto's page says.
+6. In **Included apps**, keep only the GlobalProtect app. Microsoft states that the list should only contain the applications that the uploaded file installs.
+7. Don't assign the app in this step. The Path A or Path B section says when.
+
+Replace the three placeholders before you paste the script: `<PORTAL_FQDN>` is your portal's fully qualified domain name, `<CONNECT_METHOD>` is the Step 1 value `on-demand` or `user-logon`, and `<DEFAULT_BROWSER>` is `yes` or `no`. The script exits 1 until all three are replaced, which Intune reports as a failed install, and it runs again at the next check-in.
+
+```bash
+#!/bin/bash
+# Write the GlobalProtect portal settings once. Replace the three placeholders before upload.
+gPrefs="/Library/Preferences/com.paloaltonetworks.GlobalProtect.settings.plist"
+PORTAL='<PORTAL_FQDN>'
+CONNECT_METHOD='<CONNECT_METHOD>'     # on-demand or user-logon
+DEFAULT_BROWSER='<DEFAULT_BROWSER>'   # yes or no
+case "$PORTAL$CONNECT_METHOD$DEFAULT_BROWSER" in *'<'*|*'>'*) echo "placeholder left in script"; exit 1 ;; esac
+if [ -e "$gPrefs" ]; then
+  echo "Default global portal already exists. Skipping."
+  exit 0
+fi
+cat > "$gPrefs" <<PLIST || exit 1
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Palo Alto Networks</key>
+  <dict>
+    <key>GlobalProtect</key>
+    <dict>
+      <key>PanSetup</key>
+      <dict>
+        <key>Portal</key>
+        <string>${PORTAL}</string>
+      </dict>
+      <key>Settings</key>
+      <dict>
+        <key>connect-method</key>
+        <string>${CONNECT_METHOD}</string>
+        <key>default-browser</key>
+        <string>${DEFAULT_BROWSER}</string>
+      </dict>
+    </dict>
+  </dict>
+</dict>
+</plist>
+PLIST
+if ! plutil -lint "$gPrefs" >/dev/null 2>&1; then rm -f "$gPrefs"; exit 1; fi
+chmod 644 "$gPrefs"
+killall cfprefsd 2>/dev/null
+exit 0
+```
+
+`[ASSUMED]` This script is derived from Palo Alto's template and no pilot has run it. It keeps Palo Alto's mechanism, which is a settings plist at the path Palo Alto documents, with the portal under `PanSetup` and the connect method and the default-browser flag under `Settings`, followed by `killall cfprefsd`. It differs from the template in four ways, each one reasoning against Palo Alto's own text, not a Palo Alto statement:
+
+- **The connect-method values.** The template lists `on-demand` and `always-on`, and Palo Alto's settings reference lists `on-demand`, `pre-logon` and `user-logon`, with `user-logon` as the default. The script uses the documented values.
+- **The stray annotation.** The template leaves a bracketed yes-or-no annotation inside the plist's dictionary. The script writes only keys and strings, and runs `plutil -lint` on the result (`[ASSUMED]` that `plutil` is present).
+- **The exit status.** The template ends with `echo` and `exit $?`, so every path exits with the status of `echo`. Microsoft states that a nonzero code blocks the install and reports it as failed, so a failed write never shows in Intune with the template.
+- **The failed write.** The script exits 1 when the write fails, when `plutil` rejects the file, or when a placeholder is left in place.
+
+Four more facts are worth knowing before you upload the script. Microsoft doesn't state the run context of a PKG pre-install script, so `[ASSUMED]` it runs as root, which the write to `/Library/Preferences` needs. The script skips an existing settings plist, as Palo Alto's template does, and Palo Alto's Jamf page says this method works only on initial deployments, so a Path B Mac that had GlobalProtect before needs its old plist removed or edited first. Palo Alto's Jamf page says the script must run before the package installs, which a pre-install script does. And anyone who can read the app in Intune can read the script, so the portal address in it is as visible as the app is.
+
+### Step 8: Choose who owns GlobalProtect versions
+
+> **Ask the admin:** Who owns GlobalProtect versions on these Macs, Intune or the portal?
+
+| Option | When to choose | Recorded as |
+|---|---|---|
+| Intune owns versions | The portal's **Allow User to Upgrade GlobalProtect App** reads Disallow, or you set it to Disallow. | **Ignore app version** = **No**. Upgrade by unassigning the app, running `uninstall_gp.sh` as a root Intune script, waiting until it has run, and then assigning the new PKG. |
+| Portal owns upgrades | The portal reads Allow Transparently, Internal or Allow with Prompt, and you want that. | **Ignore app version** = **Yes**. |
+
+Microsoft states that **Yes** installs the app if it isn't already installed on the device, and that **No** installs it when it isn't installed or when the deploying app's version number doesn't match the version that's already installed. So, as reasoning, not a Microsoft or Palo Alto statement, with **No** and a portal value other than Disallow, the portal can move a Mac to another version while Intune sees a mismatch and installs its own version again. Palo Alto states that Disallow prevents users from upgrading the app software, and the Disallow requirement for the first row is this recipe's reasoning (`[ASSUMED]`), not a Palo Alto statement.
+
+For the first row, Palo Alto's upgrade page says to unassign the users and groups that the app is assigned to, save the call `sh "/Applications/GlobalProtect.app/Contents/Resources/uninstall_gp.sh"` as a script, run it with **Run script as signed-in user** set to **No** (which runs it as root), and then deploy the required version. Microsoft's path for the script is **Devices** > **By platform** > **macOS** > **Manage devices** > **Scripts** > **Add**, and its frequency default runs a script only once. Microsoft states that shell scripts run in parallel and that the agent checks in every 8 hours, so there's no ordering between a script and an app. Unassign the app first, wait until the script has run on the Mac, and then assign the new PKG. This upgrade path comes from the sources, and no pilot has run it.
+
+### Path A: New ADE build
+
+This section is for Macs that enroll through your ADE enrollment policy. Complete Steps 5 to 8 first.
+
+1. In your ADE enrollment policy for this build, set **Await final configuration** to **Yes**. Microsoft states that Setup Assistant then pauses just before the home screen loads and lets Intune check in with the device, and names the policy path **Enrollment program tokens** > **Enrollment policies**. The [macOS Enrollment Profile Configuration](../admin-setup-macos/02-enrollment-profile.md) guide describes the policy's fields.
+2. Assign the profiles from Steps 3 and 6 to the Step 4 device group, and assign the app to the same group as **Required**.
+3. Enroll one pilot Mac and complete the [Verification](#verification) section on it before you widen the build.
+
+### Path B: Already-enrolled Mac
+
+This section is for Macs that are already enrolled. Complete Steps 5 to 8 first.
+
+1. Assign the profiles from Steps 3 and 6 to the Step 4 device group. For each profile, open it and select **View report** under **Device and user check-in status**. Microsoft states that **Succeeded** means the policy is applied successfully.
+2. Assign the app to the group as **Required** only after the Mac's row reads **Succeeded** in each profile's report. This recipe states no tolerance for a profile that arrives after the app.
+
+## Verification
+
+Check these in the Intune admin center and on one pilot Mac before you widen the build: on Path A, more Macs on the enrollment policy, and on Path B, more Macs through the check. An installed app doesn't prove a seeded portal. Microsoft states that a pre-install script that returns a nonzero code blocks the install, and, as reasoning, not a Microsoft statement or a pilot observation, a script that wrote a wrong value still exits 0, so the settings plist reading is required.
+
+- [ ] Each profile's row for the Mac reads **Succeeded** in its **View report** under **Device and user check-in status**. Microsoft states that **Succeeded** means the policy is applied successfully. On the Mac, `sudo profiles list` names each installed profile, and the [macOS terminal commands](../reference/macos-commands.md#profiles) reference describes the command. Recipe 14's pilot recorded that Intune names each profile on the Mac after its payload type, so look for `com.apple.system-extension-policy` and `com.apple.TCC.configuration-profile-policy`, and `com.apple.webcontent-filter` if you built profile 3.
+- [ ] In the Intune admin center, the app's installation status for the Mac reads success. This alone doesn't show that the portal was seeded.
+- [ ] On the Mac, run `systemextensionsctl list`. The GlobalProtect extension should read `[activated enabled]`. Microsoft's [Defender for Endpoint system extension page](https://learn.microsoft.com/en-us/defender-endpoint/mac-support-sys-ext) (page date 2026-09-18), the first-party analog, states that a healthy active extension reports `[activated enabled]`. No pilot Mac has shown GlobalProtect's own row text yet.
+- [ ] On the Mac, check that the settings plist holds the portal key, without printing the value. Run this command and read only its exit code: `0` means the key exists, and any other number means it doesn't. The escaped-space key path is Palo Alto's form. Add `sudo` only if the plist isn't readable by your account.
+
+  ```sh
+  /usr/libexec/PlistBuddy -c 'Print :Palo\ Alto\ Networks:GlobalProtect:PanSetup:Portal' "/Library/Preferences/com.paloaltonetworks.GlobalProtect.settings.plist" >/dev/null 2>&1; echo $?
+  ```
+
+- [ ] GlobalProtect connects with the device certificate. Record a pass or a fail only, and never write a hostname, subject or serial in a ticket or in this recipe. If the Client Certificate Store Lookup value is the default, check that a login-keychain certificate isn't the one the app picked (reasoning, not a Palo Alto statement).
+
+This recipe hasn't pilot-tested any of these readings, so it states no output beyond what Microsoft, Apple and Palo Alto document.
+
+## Rollback/Recovery
+
+Undo this recipe in three rungs, from the least destructive to the most. Stop at the first rung that fixes the problem, and remove the profiles last.
+
+**Rung 1: Unassign the app.** Remove the app's **Required** assignment from the device group. As reasoning, not a Microsoft statement or a pilot observation, this stops Intune from installing the app on more Macs and doesn't remove it from a Mac that has it. Microsoft states that the Uninstall assignment type isn't available and that a macOS app deployed with the Intune agent isn't automatically removed when the device is retired.
+
+- **What you lose:** As reasoning, nothing on a Mac that already has the app. New and replacement Macs in the group no longer get it.
+
+**Rung 2: Run `uninstall_gp.sh` as a root Intune script.** Unassign the app first. Microsoft states that **No** for **Ignore app version** installs the app when it isn't installed, so with the assignment still in place Intune can put it back. Use the script and path from Step 8: Palo Alto's call is `sh "/Applications/GlobalProtect.app/Contents/Resources/uninstall_gp.sh"`, run with **Run script as signed-in user** set to **No**, which runs it as root.
+
+- **What you lose:** The app on that Mac. Which items the script removes, such as the extension, the settings plist or a user's preferences, isn't stated in the sources this recipe uses (`[ASSUMED]`). Read `systemextensionsctl list` and the plist's presence after the script has run.
+
+**Rung 3: Remove the profiles, after the app is gone.** Unassign the profiles from the device group. Apple states that if a system extension is active, removing a payload that specified the extension as Allowed deactivates the extension. So removing the profiles first can deactivate a running extension, which is why this rung comes last.
+
+- **What you lose:** Every approval this recipe builds. A Mac that still has the app loses its extension and Full Disk Access (reasoning, not a Microsoft statement or a pilot observation).
+
+## Configuration-Caused Failures
+
+For profile failures, use [macOS Configuration Profile Not Applied](../l1-runbooks/12-macos-profile-not-applied.md). For install failures, use [macOS App Not Installed](../l1-runbooks/13-macos-app-not-installed.md). Rows marked as vendor hazards describe text in Palo Alto's pages, not a failure a pilot Mac showed.
+
+| Misconfiguration | Symptom | Runbook |
+|---|---|---|
+| The vendor's pre-install script template used unchanged (vendor hazard) | Its last commands run `echo` and then `exit $?`, so every path exits with the status of `echo`. Intune shows the app installed even when the write failed, and the Mac asks for a portal address. Use the Step 7 script, which exits 1 on a failed write. | [App Not Installed](../l1-runbooks/13-macos-app-not-installed.md) |
+| A placeholder left in the Step 7 script | The script exits 1, Intune reports the install as failed, and the script runs again at the next check-in. Replace all three placeholders. | [App Not Installed](../l1-runbooks/13-macos-app-not-installed.md) |
+| An old settings plist already on the Mac | The script prints that the default global portal already exists and skips, so the Mac keeps its old portal. Palo Alto says the method works only on initial deployments. Remove or edit the old plist, and run the install again. | [App Not Installed](../l1-runbooks/13-macos-app-not-installed.md) |
+| `always-on` as the `connect-method` value (vendor hazard) | The plist carries a value that Palo Alto's own settings reference doesn't list. Use `on-demand` or `user-logon`. The portal's value wins either way. | [App Not Installed](../l1-runbooks/13-macos-app-not-installed.md) |
+| Bracketed annotation text left inside the plist (vendor hazard) | The template leaves a yes-or-no annotation in the plist's dictionary, which can make the file invalid (reasoning). The Step 7 script writes only keys and strings and checks the file with `plutil -lint`. | [App Not Installed](../l1-runbooks/13-macos-app-not-installed.md) |
+| The Team ID as the Full Disk Access identifier (vendor hazard) | The entry names the Team ID as a bundle ID while its requirement names the extension, so the grant can't match (reasoning). Read the identifier and the requirement with `codesign`. | [Profile Not Applied](../l1-runbooks/12-macos-profile-not-applied.md) |
+| `Allowed` and `Authorization` in the same Full Disk Access entry | Recipe 14's pilot recorded that Intune reported error 10022 and the Mac's `mdmclient` log read `the key 'Authorization and Allowed' is not allowed`. Remove `Allowed`. | [Profile Not Applied](../l1-runbooks/12-macos-profile-not-applied.md) |
+| The extension allowed but not removable, or removable but not allowed | A list that only allows removal doesn't allow loading (reasoning from Apple's definition), and the vendor's instructions name Removable System Extensions twice. Fill both lists. | [Profile Not Applied](../l1-runbooks/12-macos-profile-not-applied.md) |
+| A content filter without a display name | The profile is rejected, because Apple requires `UserDefinedName` for a Plugin filter and the vendor's field list omits it. Set it. | [Profile Not Applied](../l1-runbooks/12-macos-profile-not-applied.md) |
+| Requirement strings pasted from the vendor's page (vendor hazard) | The data provider requirement starts mid-string and the Full Disk Access requirement has damaged comment delimiters, so a pasted string can fail to match. Read each requirement from the binary. | [Profile Not Applied](../l1-runbooks/12-macos-profile-not-applied.md) |
+| **Ignore app version** = **No** with a portal that allows upgrades | The portal can move a Mac to another version while Intune sees a mismatch and installs its own version again, so you can see repeated reinstalls (reasoning, not a pilot observation). Set the portal to Disallow, or choose the portal-owns row in Step 8. | [App Not Installed](../l1-runbooks/13-macos-app-not-installed.md) |
+| A login-keychain certificate shadows the device certificate | By default the app looks in the user store first, so it can pick a user certificate (Palo Alto's lookup order). Set **Client Certificate Store Lookup** to Machine, or confirm that no user certificate qualifies. | [Profile Not Applied](../l1-runbooks/12-macos-profile-not-applied.md) |
+| A blank embedded browser during SAML sign-in on macOS 26.5 | Palo Alto's release notes say build 6.2.8-h14 fixed an issue where the embedded browser showed a blank white screen during SAML authentication on macOS Tahoe 26.5. They don't say which earlier builds had it, so this recipe doesn't claim that 6.2.8-h6 does. Record the macOS and app builds. | [App Not Installed](../l1-runbooks/13-macos-app-not-installed.md) |
+| The enforcer fails to connect on build 6.2.8-h6 | Palo Alto lists a known issue: with the enforcer and endpoint traffic policy enforcement enabled, the app may fail to connect after a Wi-Fi switch, a manual gateway change or a machine reboot. | [Profile Not Applied](../l1-runbooks/12-macos-profile-not-applied.md) |
+| A notification or background-item prompt appears | This recipe builds no notifications or managed login items profile. If a prompt appears on the pilot Mac, Apple's payload types are `com.apple.notificationsettings` and `com.apple.servicemanagement`, and the pilot decides which profile to add. | [Profile Not Applied](../l1-runbooks/12-macos-profile-not-applied.md) |
+
+## See Also
+
+- [macOS App Deployment](../admin-setup-macos/04-app-deployment.md#pkg-apps-unmanaged)—the unmanaged PKG app type
+- [macOS Configuration Profiles](../admin-setup-macos/03-configuration-profiles.md#vpn)—the VPN section, and why this recipe doesn't use a VPN profile
+- [802.1X Certificate Delivery Foundation](../admin-setup-8021x/02-cert-delivery-foundation.md)—the ordering rule for the root and device certificate profiles
+- [macOS 802.1X Admin Setup: Wi-Fi and Wired](../admin-setup-8021x/04-macos.md)—the Device channel for certificate profiles
+- [macOS Enrollment Profile Configuration](../admin-setup-macos/02-enrollment-profile.md)—the ADE enrollment policy fields, including Await final configuration
+- [macOS Configuration Profile Not Applied](../l1-runbooks/12-macos-profile-not-applied.md)—the L1 runbook for a profile that doesn't apply
+- [macOS App Not Installed](../l1-runbooks/13-macos-app-not-installed.md)—the L1 runbook for an app that doesn't install
+- [Mac with SentinelOne Agent: Silent Intune Deployment](14-mac-sentinelone-agent.md)—another Mac agent that adds a network extension, and the recipe whose pilot readings this one cites

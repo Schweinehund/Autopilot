@@ -45,7 +45,7 @@ const RECIPE = {
   id: 'RE-249',
   file: 'docs/recipes/15-mac-palo-alto-globalprotect-vpn.md',
   title: 'Mac with Palo Alto GlobalProtect: Intune Deployment with a Device Certificate',
-  minDecisionBlocks: 0,
+  minDecisionBlocks: 8,
 };
 const RE_INDEX = 'docs/_registry/RE-index.md';
 const FILENAME_MAP = 'scripts/pipeline/filename-map.md';
