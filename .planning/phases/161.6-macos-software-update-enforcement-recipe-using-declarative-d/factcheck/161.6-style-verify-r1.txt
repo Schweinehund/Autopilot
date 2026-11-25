@@ -1,0 +1,10 @@
+| # | File:lines | Verdict | Reason |
+|---|---|---|---|
+| 3 | docs/operations/patch-management/02-macos-update-enforcement.md:75-81 | WEAKENED | The requirement that tenants migrating to DDM "must plan to retire the deferral-as-restriction pattern" is gone, with no replacement in the paragraph. Correcting the "collapses both primitives" claim does not remove the need to retire the legacy restriction. |
+| 7 | docs/operations/patch-management/02-macos-update-enforcement.md:167-173 | WEAKENED | The "MDM-enrolled, network reachable" conditions disappear with the Apple Business Manager bullet, and no After bullet restates them. The device-side check that the DDM assertion is "delivered and active locally" becomes a user-visible deadline plus a link. |
+| 11 | docs/recipes/05-enterprise-update-plan.md:552-562 | WEAKENED | "The only forward-compatible enforcement path" loses "only", and the explicit warnings of a "two-stage cutover with a published end" and of recording "something that stops working" are dropped. In the opposite direction, the bold lead hardens "is deprecating" to "are being removed". |
+| 13 | docs/recipes/05-enterprise-update-plan.md:750-757 | WEAKENED | The stated two-stage cutover (deprecated with the Apple OS 26 releases, non-functional in all Apple OS 27.0 operating systems) shrinks to "the legacy cutover dates are Apple's", so both milestones are lost from this Step. Adding the Delay in Days and Target Date Time facts did not require removing them. |
+| 15 | docs/recipes/05-enterprise-update-plan.md:777 | DRIFT | The link to `#decision-non-windows-enforcement` (Step 7), where the macOS enforcement object is created, is replaced by a link to recipe 18. The added link is intended, but losing the internal cross-reference is a separate link-target change. |
+| 17 | docs/recipes/05-enterprise-update-plan.md:797 | WEAKENED | "A date only for a Targeted policy" excludes the macOS migration date, which Before covered as a date entry. It also conflicts with Hunk 13, which says the legacy cutover dates "belong in the record as a migration date too". |
+
+TOTALS: hunks=22 preserved=16 not_preserved=6

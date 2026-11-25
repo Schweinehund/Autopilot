@@ -78,7 +78,9 @@ Macs with macOS 15 or later). The enforcement policies carry the deadline: **Del
 Enforce Latest, or **Target Date Time** on a Targeted policy. **Delay in Days** sets only the
 enforcement date, not the date that the update is offered to users. Whether the deferrals take effect
 while an enforcement is assigned is `[PILOT]`; see
-[Mac with Declarative Software Updates](../../recipes/18-mac-ddm-software-updates.md).
+[Mac with Declarative Software Updates](../../recipes/18-mac-ddm-software-updates.md). Tenants
+migrating from legacy MDM commands to DDM must plan to retire the deferral-as-restriction pattern and
+adopt the DDM policies that replace it.
 
 **Practical implication:** Pre-Apple-OS-26 a tenant could combine `forceDelayedSoftwareUpdates`
 (defer-as-restriction) with `ScheduleOSUpdate` (enforce-as-command) for a two-step "delay then
