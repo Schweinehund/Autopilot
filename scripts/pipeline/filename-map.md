@@ -254,3 +254,4 @@
 | RE-249 | docs/recipes/15-mac-palo-alto-globalprotect-vpn.md | mac-with-palo-alto-globalprotect-intune-deployment-with-a-device-certificate.docx |
 | RE-250 | docs/recipes/16-mac-device-name-from-serial.md | mac-named-from-its-serial-number-intune-shell-script.docx |
 | RE-251 | docs/recipes/17-mac-defender-for-endpoint.md | mac-with-microsoft-defender-for-endpoint-intune-onboarding.docx |
+| RE-252 | docs/admin-setup-macos/13-defender-for-endpoint-configuration.md | macos-microsoft-defender-for-endpoint-configuration.docx |

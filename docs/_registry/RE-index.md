@@ -259,6 +259,7 @@
 | RE-249 | docs/recipes/15-mac-palo-alto-globalprotect-vpn.md | Mac with Palo Alto GlobalProtect: Intune Deployment with a Device Certificate | Guide | Draft |
 | RE-250 | docs/recipes/16-mac-device-name-from-serial.md | Mac Named from Its Serial Number: Intune Shell Script | Guide | Draft |
 | RE-251 | docs/recipes/17-mac-defender-for-endpoint.md | Mac with Microsoft Defender for Endpoint: Intune Onboarding | Guide | Draft |
+| RE-252 | docs/admin-setup-macos/13-defender-for-endpoint-configuration.md | macOS Microsoft Defender for Endpoint Configuration | Guide | Draft |
 
 ## Review Notes
 

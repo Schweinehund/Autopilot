@@ -47,6 +47,12 @@ const DOCS = [
     summaryOpening: 'Following this recipe yields ',
     minDecisionBlocks: 5,
   },
+  {
+    id: 'RE-252',
+    file: 'docs/admin-setup-macos/13-defender-for-endpoint-configuration.md',
+    title: 'macOS Microsoft Defender for Endpoint Configuration',
+    minDecisionBlocks: 0,
+  },
 ];
 const RE_INDEX = 'docs/_registry/RE-index.md';
 const FILENAME_MAP = 'scripts/pipeline/filename-map.md';
