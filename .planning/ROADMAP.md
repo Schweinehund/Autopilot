@@ -28,7 +28,7 @@
 - ✅ **v1.1 APv2 Documentation & Admin Setup Guides** — Phases 11-19 (shipped 2026-04-13)
 - ✅ **v1.0 Autopilot Documentation & Troubleshooting Guides** — Phases 1-10 (shipped 2026-04-10)
 
-**Active milestone: v1.23.** Roadmap created 2026-09-10 — 34/34 requirements mapped across 10 phases (160-167 plus the inserted 161.1 and 161.2), zero orphans. Phase numbering continues from the v1.22 close at Phase 159. Next: `/gsd-discuss-phase 160`.
+**Active milestone: v1.23.** Roadmap created 2026-09-10 — 36/36 requirements mapped across 11 phases (160-167 plus the inserted 161.1, 161.2 and 161.3), zero orphans. Phase numbering continues from the v1.22 close at Phase 159. Next: `/gsd-discuss-phase 160`.
 
 ## Phases
 
@@ -230,9 +230,17 @@ Plans:
 
 ### Phase 161.3: macOS Palo Alto GlobalProtect VPN client deployment and configuration recipe through Intune (INSERTED)
 
-**Goal:** [Urgent work - to be planned]
-**Requirements**: TBD
+**Goal:** An admin can put the Palo Alto GlobalProtect app on Intune-managed Macs from one device recipe: the app installs as an unmanaged macOS PKG with its portal pre-set by a corrected pre-install script, its system extension and Full Disk Access are approved by MDM profiles assigned ahead of the app, and it connects with a device certificate from the org's Intune certificate profile; the recipe is registered and wired into the corpus, and the macOS configuration profiles guide's `## VPN` stub carries one scoped correction.
+**Requirements**: VPN-01, VPN-02
 **Depends on:** Phase 161
+**Success Criteria** (what must be TRUE):
+
+  1. The recipe 15 file (`docs/recipes/15-mac-palo-alto-globalprotect-vpn.md`, RE-249) delivers VPN-01's build: the Check-the-portal step, the certificate prerequisite on the Device channel, one device group with profiles first, the system extension and Full Disk Access profiles plus the optional enforcer content filter, the unmanaged PKG with a corrected pre-install script carrying placeholders only, the upgrade-ownership decision, Verification with four readings and a three-rung rollback ladder.
+  2. The `## VPN` section of the macOS configuration profiles guide (RE-119) carries one scoped correction against Microsoft's template guidance and a pointer to recipe 15, with a Version History row.
+  3. The recipe is registered (Draft unless the owner pilot ran and its install, extension and certificate-connect readings passed), wired from the five surfaces VPN-02 names, both registry canaries match the registry, and `scripts/validation/check-phase-161.3.mjs` passes.
+  4. Every Palo Alto, Microsoft and Apple claim in new and corrected text traces to a verbatim ledger quote that the 161.3 quote checker finds in the saved source bytes, one fresh-process judge run checked the finished recipe, and `/adversarial-review` ran on it or its non-run is recorded and carried forward.
+  5. No GlobalProtect identifier or on-Mac behavior is stated as a pilot reading unless the owner pilot read it, and no committed file carries a portal or gateway hostname or IP, a username, a tenant ID, a certificate subject, SAN, thumbprint or serial, or a CA or template name.
+
 **Plans:** 4 plans (strictly sequential on master; every plan appends to `161.3-EVIDENCE.md`)
 
 Plans:
@@ -324,7 +332,7 @@ Plans:
 
   1. `MILESTONE_CLOSE_SHAS.V122 = 0399e715` is inserted strictly before the `V14` entry in `scripts/validation/_lib/frozen-at-close.mjs`, re-recovered at plan time via the subject-line pair discriminator at count=1 and regression-checked against V117-V121; `readAtV122Close` and `lsTreeAtV122Close` are exported following the unbroken V18→V121 pattern (seventh link in the V117→V122 chain).
   2. `v1.22-milestone-audit.mjs`'s C1-C16 reads and its C17 spawn convert from live HEAD to the V122 snapshot via `withDocsAtClose`, including the four `existsSync` doc-path gates (the CR-01 class), while the contract-presence guard stays live per the standing v1.21 Phase 153 D-11 ruling.
-  3. The 21st Path-A audit-harness lineage ships: `v1.23-milestone-audit.mjs` forked from the frozen v1.22 blob with its sidecar and a fresh baseline, `check-phase-160..167` content leaves, the apex `check-phase-{last}` generated as `[48..last-1]+[30,31]`, and the 20th CI coexistence workflow (`workflow_dispatch` + `fetch-depth: 0`). **[SCOPE NOTE, D-53]** Phase 161.1 (inserted 2026-11-18) authored its own standalone leaf `scripts/validation/check-phase-161.1.mjs`; the integer span [48..last-1] cannot include a decimal phase, so the apex adds `'161.1'` to `CHAIN_EXTRA` beside 30 and 31, and Phase 167 does not regenerate that leaf. The needle list and the count derivation are in 161.1-EVIDENCE.md. **[SCOPE NOTE, 161.2 D-38]** Phase 161.2 (inserted 2026-11-21) authors the standalone leaf `scripts/validation/check-phase-161.2.mjs` the same way, so the apex adds `'161.2'` to `CHAIN_EXTRA` as well; its needle list and the updated expected counts are in 161.2-EVIDENCE.md.
+  3. The 21st Path-A audit-harness lineage ships: `v1.23-milestone-audit.mjs` forked from the frozen v1.22 blob with its sidecar and a fresh baseline, `check-phase-160..167` content leaves, the apex `check-phase-{last}` generated as `[48..last-1]+[30,31]`, and the 20th CI coexistence workflow (`workflow_dispatch` + `fetch-depth: 0`). **[SCOPE NOTE, D-53]** Phase 161.1 (inserted 2026-11-18) authored its own standalone leaf `scripts/validation/check-phase-161.1.mjs`; the integer span [48..last-1] cannot include a decimal phase, so the apex adds `'161.1'` to `CHAIN_EXTRA` beside 30 and 31, and Phase 167 does not regenerate that leaf. The needle list and the count derivation are in 161.1-EVIDENCE.md. **[SCOPE NOTE, 161.2 D-38]** Phase 161.2 (inserted 2026-11-21) authors the standalone leaf `scripts/validation/check-phase-161.2.mjs` the same way, so the apex adds `'161.2'` to `CHAIN_EXTRA` as well; its needle list and the updated expected counts are in 161.2-EVIDENCE.md. **[SCOPE NOTE, 161.3 D-19]** Phase 161.3 (inserted 2026-11-24) authors the standalone leaf `scripts/validation/check-phase-161.3.mjs` the same way, so the apex adds `'161.3'` to `CHAIN_EXTRA` as well; its needle list and the updated expected counts are in 161.3-EVIDENCE.md.
   4. A three-axis terminal re-audit (fresh clone, cross-OS Linux CI dispatch, fresh sub-agent) at one shared commit reports the apex green with predecessor frozen surfaces byte-unchanged, re-measured after archival so archival drift is proven zero (fifth consecutive close if it holds).
   5. The milestone closes through a single close-gate commit, is tagged `v1.23` on the archival commit, and `origin/master` carries both the tag and the commit after `git push origin master v1.23`.
 
