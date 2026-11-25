@@ -1136,7 +1136,7 @@
         },
         "161.6": {
           "issueKey": "RTS-1029",
-          "status": "todo",
+          "status": "in_progress",
           "name": "macOS software update enforcement recipe using declarative device management (DDM) through Intune"
         }
       },
