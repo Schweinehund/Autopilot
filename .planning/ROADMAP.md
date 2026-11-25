@@ -524,3 +524,30 @@ Plans:
 
 Plans:
 - [ ] TBD (promote with /gsd-review-backlog when ready)
+
+### Phase 999.12: Recipe 17 and guide 13 duplicated failure tables and twin passages (BACKLOG)
+
+**Goal:** [Captured for future planning] Phase 161.5 ponytail PT-6 (161.5-PONYTAIL-REVIEW.md): recipe 17's failure table (16 rows) and guide 13's (21 rows) overlap, with 7 rows only in the guide and 2 only in the recipe, and five paraphrased twin passages must change together. After the 161.5-05 pilot write-back, make guide 13 the single home for the full failure table and the explanations, keep recipe 17's rows to symptoms that the recipe's steps cause with a link to guide 13, and reconcile the 9 unshared rows. Needs the google-style plus google-style-verify pair (multi-section prose change) and a re-run of the 161.5 leaf, C17 and nav-hub.
+**Requirements:** TBD
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (promote with /gsd-review-backlog when ready)
+
+### Phase 999.13: Phase 161.5 small doc and validator follow-ups (BACKLOG)
+
+**Goal:** [Captured for future planning] Phase 161.5 ponytail nice-to-haves (161.5-PONYTAIL-REVIEW.md): PT-7 recipe 17 Step 5 XML fragment hardcodes `passive`; show the enforcement level as the Step 1 choice. PT-8 check-phase-161.5.mjs leftovers: dead SKIP branch, a self-test label that says 8 parser cases when 9 run, no test for a table missing its separator row, an `offboarding` name match that will false-alarm on a future offboarding doc, an allowlist that changes nothing today. PT-10 recipe 17 calls the `Defender - ` profile names its own choice although Microsoft's files ship those names. The leaf is frozen by blob hash only at Phase 167, so fix before then.
+**Requirements:** TBD
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (promote with /gsd-review-backlog when ready)
+
+### Phase 999.14: Recipe 16 manual rename example and kept script test (BACKLOG)
+
+**Goal:** [Captured for future planning] Quick 261125-djq follow-up from the Phase 161.5 ponytail review PT-9: recipe 16 Rollback rung 2 tells the admin to set LocalHostName to a free-form `<name>`, but LocalHostName allows only letters, digits and hyphens, so a name with spaces fails; say so. The script's stand-in `ioreg`/`scutil` self-test lived only in the scratchpad; keep a small test (for example under scripts/validation/) so a future edit to the embedded script is re-checked.
+**Requirements:** TBD
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (promote with /gsd-review-backlog when ready)
