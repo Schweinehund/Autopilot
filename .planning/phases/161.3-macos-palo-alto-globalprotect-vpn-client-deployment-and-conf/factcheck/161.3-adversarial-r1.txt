@@ -1,0 +1,393 @@
+# 161.3 adversarial review r1 (orchestrator-run from the main session, 2026-11-24)
+
+## FINDER
+# FINDER report: recipe 15 (RE-249) and the 03 `## VPN` section
+
+Target: `D:\claude\Autopilot\docs\recipes\15-mac-palo-alto-globalprotect-vpn.md` (R15), `D:\claude\Autopilot\docs\admin-setup-macos\03-configuration-profiles.md` (03). I checked the claims against `sources/`, the RESEARCH ledger, CONTEXT and FACTCHECK. I re-reported none of the 13 judge items that were already fixed.
+
+## CRITICAL
+
+### C-1: The Path B "remove the old plist and run the install again" fix can leave a Mac with no portal, and Intune never re-runs the script
+- Location: R15:345 (failure row "An old settings plist already on the Mac"), R15:274 ("a Path B Mac that had GlobalProtect before needs its old plist removed or edited first").
+- Precondition: GlobalProtect is still installed on the Mac, so Intune detection suppresses the install. "Edit" the plist in place is safe. "Remove" is the trap.
+- Problem: The pre-install script runs only when Intune decides to install the app. Microsoft (`161.3-src-ms-unmanaged-pkg.md:133`, M02/M03) says Ignore app version = Yes "will only look for the presence of the app bundle ID", and No installs only when the app is missing or its version differs. A Path B Mac that already has GlobalProtect at the same version, or at any version under Yes, is detected as installed, so the pre-install script never runs. If the admin follows the row and removes the old plist, the app is left with no portal. "Run the install again" has no mechanism anywhere in the recipe. The recipe also never says what Intune does on a Mac that already has a hand-installed GlobalProtect.
+- Impact: Following the row literally on a production Mac removes a working portal configuration and nothing replaces it. The user can't connect.
+
+## MEDIUM
+
+### M-1: The Enforcer branch sends the reader past the split-tunnel question
+- Location: R15:89-90, with the question at R15:92-97.
+- Problem: The "No" branch says "continue with Step 2", which skips the split-tunnel/split-DNS question that follows in Step 1.
+- Impact: A literal reader never records split DNS or split tunnel, and those features break after the build.
+
+### M-2: Path A contradicts Step 3's certificate ordering rule
+- Location: R15:134 says to assign the root first, confirm **Succeeded**, then assign the device certificate. R15:294 (Path A step 2) assigns "the profiles from Steps 3 and 6" all at once before enrollment.
+- Problem: The linked rule (`admin-setup-8021x/02-cert-delivery-foundation.md:51-55`) requires "confirm each reaches Succeeded across target devices before assigning the next". On a Mac that hasn't enrolled yet, nothing can be confirmed. The recipe gives no reconciliation.
+- Impact: The two steps conflict, so the admin either breaks the rule or can't carry out Path A.
+
+### M-3: Path A depends on group membership at enrollment, which the recipe disclaims
+- Location: R15:140 ("makes no claim about adding a Mac to a group during enrollment"), R15:293-294.
+- Problem: Await final configuration holds the Mac only while Intune checks in (M13). If the Mac isn't in the Step 4 device group at that point (for example, dynamic group lag), no profiles arrive during the hold. The step 4 consequence cell then implies a protection the recipe can't deliver.
+- Also: Path A step 2 (R15:294) assigns the profiles and the app to the same group at the same time, and nothing checks that the profiles arrived first. R15:19 promises profiles "that you assign ahead of the app", and Path B gets a **Succeeded** gate, but Path A rests on the Await hold plus unstated agent timing (reasoning).
+- Impact: The hold that the Path A design relies on can do nothing, the user reaches the desktop before the profiles apply, and the app can arrive before them.
+
+### M-4: The cap on pre-install retries is left out
+- Location: R15:221 and R15:344 ("it runs again at the next check-in").
+- Problem: The same Microsoft page (`161.3-src-ms-unmanaged-pkg.md:184`) says "failed installations are retried at the next agent check-in with up to three time retries". The recipe implies retries never stop and gives no way to retry after the cap.
+- Impact: After a placeholder is fixed or a plist is cleaned up, the app can stay **Failed** with no retry, and the admin has no procedure.
+
+### M-5: The uninstall script is described without the required shebang
+- Location: R15:287 ("save the call `sh ".../uninstall_gp.sh"` as a script") and R15:329.
+- Problem: Palo Alto's upgrade page (`161.3-src-pa-intune-upgrade.html.txt` line 5) gives `#!/bin/bash`, then the call, then `exit $?`. Microsoft's prerequisite (`161.3-src-ms-shell-scripts.md:61`) is "Shell scripts begin with `#!`". The recipe strips the script down to the bare call.
+- Impact: An admin who saves only the quoted line gets a script that is malformed for Intune. Microsoft reports a malformed script as **Failed** (`shell-scripts.md:112`), so Rung 2 and the upgrade path don't run.
+
+### M-6: The uninstall script's assignment, cleanup and "run once" behavior are unmanaged
+- Location: R15:282, R15:287 ("its frequency default runs a script only once"), R15:329.
+- Problem: The recipe never says which group gets the script or that its assignment must be removed afterwards. If it's left on the device group, every Mac that joins later runs `uninstall_gp.sh` once, in parallel with the app install (M32), which removes the app. Under the default frequency, a second upgrade that reuses the same script object does nothing on Macs that already ran it. Intune (Ignore = No) then installs the new PKG over the old one, which defeats the vendor's uninstall-first path.
+- Impact: GlobalProtect is removed from new Macs, and later upgrades silently follow a different path.
+
+### M-7: The portal's Client Certificate Store Lookup can't govern the first portal authentication, and the documented plist key is left out
+- Location: R15:79 (Machine row: "It isn't a plist key in the Step 7 script"), R15:354 (fix: "Set Client Certificate Store Lookup to Machine").
+- Problem: Palo Alto says the app "uses the certificate to authenticate to the portal". It also says setting the lookup to machine "will prevent the user from using the user store until the app gets configuration from the GlobalProtect portal" (`161.3-src-pa-portal-agent-app-tab-122.html.txt`, Client Certificate Store Lookup entry). So a value set on the portal arrives only after the first portal authentication. `certificate-store-lookup` is a documented macOS plist key (L40), but the script doesn't seed it, and the failure-row fix may not cure the first-connect shadowing (this is my reasoning).
+- Impact: A login-keychain certificate can still be chosen at first connect after the documented fix is applied.
+
+### M-8: Rung 3 doesn't say which profiles to unassign, and that can break 802.1X Wi-Fi
+- Location: R15:333-335, together with R15:133 ("Use whichever your tenant already issues") and R15:294 ("profiles from Steps 3 and 6").
+- Problem: The recipe reuses the tenant's existing root and device certificate profiles, which are usually shared with Wi-Fi or wired 802.1X. Rung 3 says "Unassign the profiles from the device group" and "Every approval this recipe builds" without excluding the Step 3 certificate profiles.
+- Impact: Rolling back the VPN can remove certificates that Wi-Fi depends on.
+
+### M-9: The upgrade and rollback paths give no warning about an outage window
+- Location: R15:282-287 and R15:329.
+- Problem: The script and the app each wait for an agent check-in, which Microsoft puts at every 8 hours (M27). The uninstall and the reinstall can therefore leave a Mac without GlobalProtect for one or two check-in intervals. If profile 3 is in place, a content filter profile stays without its provider (the effect isn't sourced). No sentence warns the admin or suggests a maintenance window.
+- Impact: Users lose VPN access, and possibly network access under the enforcer, mid-workday.
+
+### M-10: Coexistence with Cortex XDR under the same Team ID is reasoned only one way, and the guidance contradicts itself
+- Location: R15:172-173.
+- Problem: The recipe explains why a types row here would affect Cortex XDR, which is supported by L28 and the Jamf page listing `com.paloaltonetworks.traps.*` under `PXPZ95SK77`. It doesn't cover the reverse case. An existing Cortex XDR profile that carries `AllowedSystemExtensionTypes` for `PXPZ95SK77` combines with profile 1 (A04) and can restrict GlobalProtect's extension. One that carries `AllowedTeamIdentifiers` = `PXPZ95SK77` hits the A18 error. The row also says "a second profile can add Allowed Team Identifiers if you need them" in the same breath as the A18 error, which is contradictory advice for the one Team ID this recipe uses.
+- Impact: On fleets that also run Cortex XDR, profile 1 can error out or the extension can be blocked, and Step 5 checks only content filters, not other system-extension profiles.
+
+### M-11: Pre-existing GlobalProtect installs on Path B aren't covered
+- Location: R15:147, R15:297-302, R15:282.
+- Problem: With Ignore = No, a Path B Mac that has an older, hand-installed GlobalProtect gets the new PKG installed over the old one (M03). That is the very in-place upgrade Step 8 says to avoid with uninstall-first. The extension and FDA state of a hand-installed, user-approved app is never discussed.
+- Impact: The recipe's own upgrade rule is broken on the first rollout to already-enrolled Macs, with untested results.
+
+### M-12: The script exits 1 on a failed write but leaves a partial plist, so the next retry exits 0
+- Location: R15:235 (`cat > "$gPrefs" <<PLIST || exit 1`), R15:231-234 (the `-e` skip), R15:272 (the claim that the script "exits 1 when the write fails").
+- Problem: When `cat` fails partway, for example on a full disk, the truncated file stays in place because only the `plutil` branch runs `rm -f`. On the next check-in, the `[ -e "$gPrefs" ]` test skips and exits 0, and the app installs with a corrupt or empty settings plist.
+- Impact: The failed write that the recipe says it surfaces is masked on the retry, which is the vendor defect the corrected script exists to fix.
+
+### M-13: The upgrade path never says the new PKG app must carry the Step 7 pre-install script
+- Location: R15:282, R15:287 ("assigning the new PKG"), and R15:331 (what `uninstall_gp.sh` removes, including the settings plist, is `[ASSUMED]`).
+- Problem: If the uninstall removes the settings plist and the admin creates the new version as a new app without the pre-install script, nothing writes the portal again.
+- Impact: After an upgrade, every Mac can lose its seeded portal.
+
+### M-14: "Always needed" profiles and the `[activated enabled]` reading assume the extension activates on every branch
+- Location: R15:160 ("Profiles 1 and 2 are always needed"), R15:310 (Verification expects `[activated enabled]`), R15:111/117 (Step 2's reference Mac with no MDM approval).
+- Problem: Palo Alto's Jamf page describes the extension as "used for the split tunnel and enforce GlobalProtect connections for network access features" (`161.3-src-pa-jamf-single-profile.html.txt`). The non-removable page lists only Split-tunnel by Domain/App, Enforcer, Split-DNS and Traffic Enforcement as stopping when it's disabled (L26). No saved source says the extension activates when Step 1 answers No/No, which is the recipe's default branch.
+- Impact: On the default branch, the Verification reading can false-fail and send admins to troubleshoot a healthy Mac. The reference Mac in Step 2 may never show an extension row, so the fourth and fifth commands print nothing to read.
+
+## LOW
+
+1. R15:123 and R15:175: the identifier and requirement may not pair. The `<FDA_IDENTIFIER>` row says it is read by "the second and fourth commands", but the second command prints the app's bundle ID, while the requirement (sixth command) is read from the extension. Profile 2's intro says Palo Alto grants FDA "to the GlobalProtect app". An admin who uses the app ID with the extension's requirement gets a grant that doesn't match.
+2. R15:345, 346, 354, 355, 356: the runbook links don't match the symptoms. The old-plist and `always-on` rows point to App Not Installed, but the app does install. The cert-shadowing, SAML blank-screen and enforcer known-issue rows point to runbooks for problems that aren't profile or install failures.
+3. R15:352: there's a grammar break: "damaged comment delimiters, As reasoning".
+4. R15:117: "the Team ID sits in parentheses on the first line" drifts from the precedent. Recipe 14's pilot wording (14:~66) is "The first certificate in the chain reads `Developer ID Installer: <vendor name> (<TEAM_ID>)`", which is the first line *of the chain*, not of the command output.
+5. R15:228-230: the script checks only for leftover placeholders. It doesn't validate `connect-method` (on-demand or user-logon) or `default-browser` (yes or no), so a typo or the vendor's `always-on` passes and exits 0.
+6. R15:304-317: Verification doesn't check that the content filter is active (when profile 3 is built), that FDA was granted, or that the device certificate is present in the System keychain. The last can be checked by count only, without recording a subject.
+7. R15:308: the profile names are attributed to `sudo profiles list`, but recipe 14's pilot (14:424) read them with `sudo profiles show -type configuration`.
+8. R15:26, 56, 282, 353, 354, 81: the recipe says it changes nothing on the portal and that portal configuration is out of scope. It then tells the admin to "set it to Disallow", "Set the portal to Disallow" and "Set Client Certificate Store Lookup to Machine".
+9. R15:357 and R15:19: there's no failure row for macOS network-configuration approval prompts, such as adding VPN or proxy configurations or filtering network content. Only notification and background-item prompts are covered, though a prompt-free run is the design's aim.
+10. R15:172: the precedent callout that research recommended is missing. The callout would warn that Microsoft's `Network` type label fails with error 10022 (recipe 14:471) if anyone adds a types row, for example while merging with a Cortex XDR profile.
+11. R15:217: Step 7 sets Ignore app version "as Step 8 says", so the reader must make a decision that comes in the next step.
+12. R15:48: "Leave those Macs out of the group" isn't practical. Intune's minimum OS has no maximum, so an in-group Mac that upgrades in place to macOS 27 stays in scope silently.
+13. R15:136: the default is "Leave Allow all apps access to private key off". The owner's proven reference Mac (D-10) isn't consulted, and the setting may matter for a third-party app's access to a system-keychain key. If it's needed, non-admin users get a keychain prompt or a failed connection.
+14. R15:65: "Palo Alto's default for the setting is `user-logon`" sits in a portal-reading row, but the portal help gives no default for Connect Method. The default comes from the plist and msiexec behavior table (L37).
+15. R15:267-272: the "four ways" the script differs from the vendor's leave out the Jamf script's `Prelogon` `0` key under `PanSetup` (L33). It is a documented vendor variant that the reader isn't told about.
+16. R15:350: the "allowed but not removable" half of the row gives no symptom. Apple's Removable text (system-extension-policy.yaml:97-101) says a listed extension can be deactivated "without requiring an administrator to authorize the operation". So with allowed only, the root `uninstall_gp.sh` path may stall on an authorization it can't answer (my reasoning from Apple's text), which breaks Rung 2.
+17. R15:302: the Path B gate is per Mac, but the assignment is per group. Macs that are offline or join later get the app with no gate.
+18. R15:282 and R15:287: "waiting until it has run" doesn't say where to read it (Microsoft: **Scripts** > select the script > **Device status**, `shell-scripts.md:103`).
+19. R15:83 and R15:282-283: the five portal upgrade values are listed, but the two Step 8 rows route only four (Disallow; Allow Transparently, Internal or Allow with Prompt). **Allow Manually** (L83) matches neither row, though under Ignore = No it causes the same version fight.
+20. R15:66: there's one "Pre-logon" row, but the portal help names two pre-logon connect methods, "Pre-logon (Always On)" and "Pre-logon then On-demand" (`portal-agent-app-tab-122.html.txt`). A literal reader can't match the label.
+21. R15:45 and R15:96: the recipe attributes the VPN payload only to an application-based split tunnel. The same Jamf page also says to create a VPN payload when the split tunnel is "based on the domain" (Per-App VPN, `globalprotect-spdomain-uuid`), so the domain case is lumped in with no payload named.
+22. R15:38: there's no warning that on macOS 15+ a user can disable the extension from System Settings unless the deferred non-removable hardening is applied. Palo Alto's non-removable page says disabling stops the split tunnel, the enforcer, split DNS and traffic enforcement, and the failure table has no row for a user-disabled extension.
+23. 03:6-7: the edited Approved doc keeps `last_verified: 2026-06-27` and `review_by: 2026-09-27`, which is already past.
+24. 03:78: "Server address" doesn't match Microsoft's label "VPN server address" (`ms-vpn-ref-apple.md:209`). It's also the only unsourced bullet among sourced siblings.
+25. 03:71: "for **Profile type**, select **VPN**" comes from Microsoft's multi-platform step (M19). On macOS the picker may offer only Settings catalog and Templates, and the macOS-specific option isn't verified.
+
+## Score
+
+| Severity | Count | Points |
+|---|---|---|
+| CRITICAL | 1 | 10 |
+| MEDIUM | 14 | 70 |
+| LOW | 25 | 25 |
+| **Total** | 40 | **105** |
+
+Checked and clean, so not reported:
+- The macOS VPN connection-type list in 03 matches `ms-vpn-ref-apple.md:214-221`.
+- The TCC `StaticCode` default (false) and `FilterGrade` default (firewall) match the Apple YAML.
+- The Cortex XDR extensions do sit under `PXPZ95SK77` on the Jamf page.
+- The vendor's FDA identifier, the requirement defects and the Removable-twice wording match the saved bytes.
+- No real hostname, tenant or certificate subject appears in R15. The only domains are Palo Alto, Microsoft and Apple doc domains.
+- The recipe URLs match `SOURCES-INDEX.md`, including Palo Alto's own `microsft` typo, the `/content/techdocs/` link and the Jamf link without `.html`.
+- The compatibility matrix rows for macOS 15, 26 and 27 under GlobalProtect 6.2 match.
+- Guide 02 does describe Await final configuration.
+- Profile 3's conditional-required keys (data and packet provider bundle IDs and requirements, `PluginBundleID`) are all set.
+- I dropped a draft finding that Settings catalog has no channel selector: no source supports it either way.
+
+## ADVERSARY
+# ADVERSARY report: recipe 15 (RE-249) and the 03 `## VPN` section
+
+I re-read R15 (`docs/recipes/15-mac-palo-alto-globalprotect-vpn.md`), 03:67-85 and 03:361-367, CONTEXT D-01..D-20, RESEARCH, and the saved source bytes under `sources/`. I disprove an item only where a source, a locked CONTEXT decision, or the recipe's own text answers it. I estimate that a disproval costs more than it earns (−2x) at below about 2/3 confidence, so I conceded the borderline items.
+
+## CRITICAL
+
+### C-1: CONFIRMED
+R15:345 says "Remove or edit the old plist, and run the install again". The row's symptom only occurs when Intune does run the install. The script then exits 0 (R15:231-233), so the app installs. After that, detection finds the app (`ms-unmanaged-pkg.md:133`: Yes "will only look for the presence of the app bundle ID", and No reinstalls only on a missing app or a version mismatch). "Run the install again" has no mechanism, and removing the plist after the fact leaves no portal. The locked fix is D-05: "remove or edit the old plist **first**", which R15:274 follows but R15:345 doesn't. The defect is real. Severity could be argued, but the finding stands.
+
+## MEDIUM
+
+### M-1: CONFIRMED
+R15:90 "Skip profile 3 and continue with Step 2" and R15:89 (Yes branch, which goes to Step 6) both jump past the split-tunnel question at R15:92-97. That is a flow defect as written.
+
+### M-2: CONFIRMED
+R15:134 gives the sequence root → **Succeeded** → device certificate (rule at `02-cert-delivery-foundation.md:49-52`, "across target devices"). R15:294 assigns "the profiles from Steps 3 and 6" in a single step and doesn't reconcile the two. The textual conflict is real.
+
+### M-3: DISPROVED
+- The recipe already discloses the limit. R15:140 says to "Use one existing device group that you maintain" and that "it makes no claim about adding a Mac to a group during enrollment". The Finder repeats a limit the recipe states.
+- The Step 4 consequence cell (R15:146) says only that *without* the hold the user can reach the desktop first, and labels that as reasoning. It promises nothing about the hold being enough.
+- The Path A design is locked. D-15 says ADE uses "Await final configuration = Yes", Path B gets the Succeeded gate, and "There's no new gate and no unsourced tolerance claim."
+- The "Also" part demands a Path A gate, which D-15 rules out. R15:140 and R15:294 still order profiles before the app ("assign the profiles ..., and assign the app"). Dynamic-group lag is the Finder's own unsourced reasoning.
+
+### M-4: CONFIRMED
+`ms-unmanaged-pkg.md:184` says "retried at the next agent check-in with up to three time retries". R15:221 and R15:344 mirror Microsoft's error-row wording ("tried again at the next device check-in", line 189), which is accurate, but they leave out the cap. The omission is real.
+
+### M-5: CONFIRMED
+`pa-intune-upgrade.html.txt` gives `#!/bin/bash` / `sh ".../uninstall_gp.sh"` / `exit $?`. `ms-shell-scripts.md:61` says "Shell scripts begin with `#!`", and line 112 says a malformed script reports **Failed**. R15:287 tells the reader to save only "the call".
+
+### M-6: CONFIRMED
+R15:282, 287 and 329 never name the script's assignment group and never say to remove the assignment afterwards. The Palo Alto page is itself ambiguous here (RESEARCH R3, "Make user assignments for the new GlobalProtect app version"), and the recipe doesn't resolve that. The gap is real.
+
+### M-7: CONFIRMED (conceded after re-check)
+The recipe's own R15:58 says the plist values give "the first launch, before the portal has answered" its settings. So a portal-side **Machine** value can't govern the first portal authentication, which is the Finder's premise for the first fix in R15:354. The points below are partial mitigations, not a disproval:
+- R15:79 says the value "isn't a plist key **in the Step 7 script**". That is true, and it doesn't deny that the documented key exists (L40).
+- The script's key set is locked by D-05 (`PanSetup` > `Portal`, `Settings` > `connect-method`, `default-browser`). The portal lookup as the lever is locked by D-10 and RESEARCH C6. Seeding `certificate-store-lookup` would contradict a locked decision.
+- The recipe already covers the first-connect risk. R15:80 says "A certificate in the login keychain wins over the device certificate". R15:317 checks that a login-keychain certificate isn't the one the app picked. R15:354 offers "or confirm that no user certificate qualifies", a fix that doesn't depend on portal timing.
+- The Palo Alto sentence the Finder quotes (`portal-agent-app-tab-122.html.txt`) is about **pre-logon** users: "It is recommended to use user and machine store for pre-logon user profile ... setting this parameter to machine only will prevent the user from using the user store until the app gets configuration". It isn't a statement about first portal authentication in the user-logon case. The Finder concedes the rest is "my reasoning".
+
+### M-8: CONFIRMED
+R15:333 says "Unassign the profiles from the device group", and Path A and Path B (R15:294, R15:301) call the profiles "from Steps 3 and 6". R15:133 reuses existing tenant certificate profiles. Nothing in Rung 3 keeps the shared certificate profiles out.
+
+### M-9: CONFIRMED
+R15:287 does state the 8-hour check-in and the wait, so the gap can be inferred. Still, no sentence warns about the window or suggests a maintenance window. I conceded this one because I'm not confident enough to disprove it.
+
+### M-10: CONFIRMED (conceded after re-check)
+The finding is about other system-extension *profiles*, and R15:151 asks about running filters and extensions, not about profiles. The Apple combine rule (YAML line 162) and the team-ID error rule (lines 48 and 79) do give the reverse case a source. The "contradiction" sub-claim is still overstated:
+- **"The guidance contradicts itself": overstated.** R15:173 reads "a second profile can add Allowed Team Identifiers if you need them, **but** Apple also states that the same team identifier is an error in both". That is a warning attached to the statement, not a contradiction. It matches Apple's YAML lines 48 and 79.
+- **"Step 5 checks only content filters": false.** R15:151 asks, "Does another content filter **or network extension** already run on these Macs?" Cortex XDR's network extension falls under that question.
+- **The reverse case is unsourced speculation.** No saved source shows a Cortex XDR profile that carries a types row or `AllowedTeamIdentifiers` for `PXPZ95SK77`, or shows what types such a row would list. Apple says only that "All the other values combine together" (YAML line 162). D-16 limits coexistence to "only what Apple, Microsoft and Palo Alto document".
+
+### M-11: CONFIRMED (conceded)
+Part of the framing is wrong: Step 8 never says to "avoid" an in-place upgrade. R15:285 itself states Microsoft's No-reinstalls-on-mismatch rule, and R15:274 and R15:345 cover a Path B Mac that had GlobalProtect before. Still, nothing covers the extension and Full Disk Access state of a hand-installed app being overwritten. I conceded rather than risk −10.
+
+### M-12: CONFIRMED
+R15:235 `cat > "$gPrefs" <<PLIST || exit 1` leaves a truncated file behind, because only the `plutil` branch at R15:261 runs `rm -f`. The `-e` test at R15:231 then exits 0 on the retry. The bug is real.
+
+### M-13: CONFIRMED
+R15:282 and R15:287 say "assigning the new PKG" and don't say that the new app version must carry the Step 7 pre-install script. R15:331 marks what `uninstall_gp.sh` removes as `[ASSUMED]`.
+
+### M-14: CONFIRMED (conceded after re-check)
+The full sentence in `pa-jamf-single-profile.html.txt` reads: "com.paloaltonetworks.GlobalProtect.client.extension —Enables system extensions, which are used for the split tunnel and enforce GlobalProtect connections for network access features". That ties the extension to the very features the No/No branch turns off. The full sentence in `pa-intune-configure.html.txt` reads: "System extensions allow GlobalProtect to integrate with the operating system for enhanced security and network management capabilities". It doesn't say the extension activates without those features. D-17 locks which readings exist. It doesn't answer whether the reading can false-fail. The points below support "always needed" but don't save the `[activated enabled]` expectation:
+- **"Profiles 1 and 2 are always needed" is sourced.** `pa-intune-configure.html.txt` reads, "Deploying system extensions enables the necessary system access for GlobalProtect to function properly on macOS." It is not tied to a feature.
+- **The `[activated enabled]` reading is locked.** D-17 says: "`systemextensionsctl list` showing the GlobalProtect extension `[activated enabled]`".
+- **The Finder's premise runs the wrong way.** The non-removable page (L26) lists what *stops* when the extension is disabled. It doesn't say that the extension doesn't activate without those features. No source says the extension stays inactive on the No/No branch, so that theory is the Finder's own unsourced inference. The Jamf single-profile page says that loading the extension provides "a seamless experience when users run the GlobalProtect app to access the internet, SaaS applications, private applications".
+
+## LOW
+
+| # | Verdict | Reasoning |
+|---|---|---|
+| 1 | CONFIRMED | R15:123 lists "The second and fourth commands". The second command (R15:109) prints the app ID, while the requirement comes from the extension (R15:113). That ambiguity is real. |
+| 2 | CONFIRMED | R15:345 routes the old-plist row to App Not Installed, but per R15:231-233 the app does install. |
+| 3 | CONFIRMED | R15:352 reads "damaged comment delimiters, As reasoning". |
+| 4 | CONFIRMED | R15:117 says "first line". Recipe 14:66 says "The first certificate in the chain" and "the first line of the chain". `pkgutil --check-signature` prints status lines before the chain. |
+| 5 | CONFIRMED (conceded) | R15:230 checks only for placeholders. Whether that is gold-plating is arguable. |
+| 6 | DISPROVED | D-17 locks the Verification set: "four readings: Intune app install status, `systemextensionsctl list` ..., the settings plist ..., and GlobalProtect connecting with the device certificate". R15:308-317 already adds a profile check on top of those four. Asking for content-filter, FDA and certificate checks expands a locked scope. |
+| 7 | CONFIRMED (conceded) | Recipe 14:424 also tells the reader to run `sudo profiles list`, but its pilot read the names with `profiles show -type configuration`. Whether `profiles list` prints those names is unproven. |
+| 8 | DISPROVED | R15:26 and R15:56 say that **Step 1** "changes nothing on the portal", and they are scoped to that step. The locked decisions require the later remedies. D-12 says "with the portal set not to upgrade clients", and D-10 says "the portal's Client Certificate Store Lookup must match". R15:81 routes the change to the firewall administrator, which the out-of-scope line at R15:25 allows. The recipe doesn't build portal configuration. |
+| 9 | DISPROVED | D-11 is locked: "no claim that the macOS VPN or proxy approval prompt is cosmetic or blocking. Both are unsourced. The pilot records whether any prompt appears." A failure row that describes this prompt would make the unsourced claim D-11 forbids. |
+| 10 | CONFIRMED | RESEARCH:172 lists the callout "Microsoft's `Network` type labels if a types row is added", and the R15:33-48 table doesn't include it. |
+| 11 | CONFIRMED (conceded) | R15:217 points forward to Step 8 without a link. |
+| 12 | CONFIRMED | Intune's requirement is a minimum OS only (`ms-unmanaged-pkg.md:127`), so R15:48 gives no control that keeps upgraded Macs out of scope. |
+| 13 | DISPROVED | D-10: "whether 'Allow all apps access to private key' was needed ... stays [ASSUMED] until read". R15:136 does exactly this: "Leave ... off unless the pilot shows the app needs it", with `[ASSUMED]`. |
+| 14 | CONFIRMED | R15:65 says "the setting". The `user-logon` default comes from the plist table (L37), and the portal help's Connect Method entry gives no default. Compare R15:73, which correctly says "for the plist key". |
+| 15 | DISPROVED | R15:267 says the script "differs from **the template** in four ways". The template is Palo Alto's Intune template, and RESEARCH:132 records that the `Prelogon` key "the Intune template omits". The Jamf script's key isn't a difference from the template, so the list of four is accurate. Pre-logon is also out of scope (R15:25). |
+| 16 | CONFIRMED (conceded) | The symptom text at R15:350 covers only the removable-only half. |
+| 17 | DISPROVED | R15:302 already says "This recipe states no tolerance for a profile that arrives after the app." D-15 is locked: "There's no new gate and no unsourced tolerance claim." Offline Macs and Macs that join later are the disclosed gap. |
+| 18 | CONFIRMED | `ms-shell-scripts.md:103` gives **Scripts** > select the script > **Device status**, and R15:282 and R15:287 don't name it. |
+| 19 | CONFIRMED | R15:83 lists Allow Manually, but neither Step 8 row (R15:282-283) routes it. |
+| 20 | DISPROVED | The portal help's Connect Method list (`portal-agent-app-tab-122.html.txt`) is "On-demand ..., User-logon (Always On) ..., **Pre-logon** —Pre-logon ensures ...". The R15:66 row label matches it word for word. Both pre-logon variants fall under that entry, which R15:66 calls "the pre-logon connect methods" (plural), and every pre-logon variant routes to the same out-of-scope branch. A reader has nothing to mismatch. |
+| 21 | CONFIRMED | `pa-jamf-single-profile.html.txt` reads, "If you configured a split tunnel to include or exclude traffic based on the domain, create a VPN payload." R15:45 and R15:96 name only the application case. |
+| 22 | DISPROVED | R15:38 already says "Hardening the extension so a user can't turn it off is outside this recipe", which tells the reader that a user can turn it off. Non-removable hardening is deferred by locked D-09. |
+| 23 | DISPROVED | D-03 calls for "one scoped edit with a Version History row", not a re-verification of the whole document. The precedent is the 161.2 edit (03:366, 2026-11-22), which also left `last_verified` and `review_by` untouched. Bumping `last_verified` would claim that the whole Approved document was re-verified, which nobody did. |
+| 24 | CONFIRMED (conceded) | `ms-vpn-ref-apple.md:209` uses the label **VPN server address**. The bullet's content ("FQDN or IP") matches Microsoft's text, but the label differs. |
+| 25 | DISPROVED | `ms-configure-vpn.md:119-130` is Microsoft's own procedure. It lists **macOS** under Platform, then reads "**Profile type**: Select **VPN**. Or, select **Templates** > **VPN**." 03:71 copies that wording exactly, including the Templates alternative. The step covers macOS by name, so it is verified for macOS. |
+
+## Score
+
+| Item | Disproved | Points |
+|---|---|---|
+| CRITICAL | none | 0 |
+| MEDIUM | M-3 | 1 × 5 = 5 |
+| LOW | 6, 8, 9, 13, 15, 17, 20, 22, 23, 25 | 10 × 1 = 10 |
+| **Total claimed** | 11 disproved, 29 confirmed | **15** |
+
+I conceded M-7, M-10 and M-14 after a re-check. The full source sentences and R15:58 support the Finder. My lowest-confidence disproval is now M-3, at about 0.7. It rests on the disclosure at R15:140 plus D-15's lock against a new gate.
+
+## REFEREE
+# REFEREE report: recipe 15 (RE-249) and the 03 `## VPN` section
+
+Re-measured against `docs/recipes/15-mac-palo-alto-globalprotect-vpn.md` (R15), `docs/admin-setup-macos/03-configuration-profiles.md` (03), 161.3-CONTEXT D-01..D-20, RESEARCH, and the saved bytes in `sources/` (paths below are relative to `.planning/phases/161.3-macos-palo-alto-globalprotect-vpn-client-deployment-and-conf/sources/`).
+
+Result: 25 REAL, 15 FALSE POSITIVE. I uphold all 11 of the Adversary's disprovals (M-3; LOW 6, 8, 9, 13, 15, 17, 20, 22, 23, 25), and LOW 20 is the closest call. I also rule 4 items FALSE POSITIVE that the Adversary conceded (M-14; LOW 5, 10, 14). I narrow M-10 and M-11 to their sourced halves.
+
+## 1. Verdict table
+
+| # | Verdict | Final severity | Reason |
+|---|---|---|---|
+| C-1 | REAL | MEDIUM | R15:345 "Remove or edit the old plist, and run the install again". The symptom only occurs after Intune ran the install, and then detection (`ms-unmanaged-pkg.md:133`) sees the app, so nothing re-runs the pre-install script. "Remove" leaves no portal. D-05 says "first", and R15:345 drops it. Downgraded because the "edit" option is safe and the damage can be undone. |
+| M-1 | REAL | LOW | Both enforcer branches (R15:89-90) jump past the split-tunnel question at R15:92-97. A flow defect with an easy fix. |
+| M-2 | REAL | MEDIUM | R15:134 (root → **Succeeded** → device cert) against R15:294 (assign Step 3 and Step 6 profiles in one move). The linked rule (`02-cert-delivery-foundation.md:51-60`) says that Intune doesn't enforce the order. |
+| M-3 | FALSE POSITIVE | — | R15:140 already discloses the group limit. D-15 locks Path A as Await final configuration with "no new gate". The "Also" part asks for a gate that D-15 forbids. |
+| M-4 | REAL | LOW | `ms-unmanaged-pkg.md:184`: "retried at the next agent check-in with up to three time retries". R15:221 and R15:344 imply that the retries never end. |
+| M-5 | REAL | MEDIUM | `pa-intune-upgrade.html.txt` says to save `#!/bin/bash` / `sh ".../uninstall_gp.sh"` / `exit $?`. R15:287 says to "save the call". `ms-shell-scripts.md:61` requires `#!`, and line 112 says a malformed script reports **Failed**. |
+| M-6 | REAL | MEDIUM | R15:282/287/329 never name the script's target group and never say to remove its assignment. `ms-shell-scripts.md:67` (scripts run in parallel) and `:87` (the default runs once) make a left-in-place assignment a hazard for Macs that join later. |
+| M-7 | REAL | LOW | The recipe's own reasoning at R15:58 says that portal values arrive only after the portal answers. So the R15:354 fix "Set Client Certificate Store Lookup to Machine" can't govern the certificate offered on the first portal connection (`portal-agent-app-tab-122`: the app "uses the certificate to authenticate to the portal"). The fix is a reasoning caveat only. Seeding `certificate-store-lookup` would breach D-05's locked key set. |
+| M-8 | REAL | MEDIUM | Rung 3 (R15:333) says "Unassign the profiles from the device group" after R15:133 reused the tenant's existing certificate profiles, and R15:294/301 call them "profiles from Steps 3 and 6". A rollback can strip certificates that Wi-Fi or wired 802.1X still uses. |
+| M-9 | REAL | LOW | R15:287 gives the 8-hour check-in and the uninstall-then-assign order, but no sentence warns that the Mac has no GlobalProtect in between. One reasoning sentence fixes it. The content-filter part is unsourced, so leave it out. |
+| M-10 | REAL (narrowed) | LOW | Only the `AllowedTeamIdentifiers` reverse case is real: Apple YAML lines 48 and 79 say that the same Team ID in `AllowedTeamIdentifiers` and in `AllowedSystemExtensions` is an error, and line 162 says that profiles combine. So an existing Cortex XDR profile that approves `PXPZ95SK77` by Team ID collides with profile 1. The "contradicts itself" claim is rejected, because R15:173 is a warning, and Step 5 does ask about network extensions. The types-row reverse case is speculative. |
+| M-11 | REAL (narrowed) | LOW | The sourced half is real. With **No**, Intune installs over an older hand-installed version (`ms-unmanaged-pkg.md:133`), and that isn't the vendor's uninstall-first upgrade path (`pa-intune-upgrade.html.txt`). The recipe never says what happens to such a Mac. The "Step 8 says to avoid" framing is wrong. The extension and FDA state of a hand-installed app is unsourced, and I reject that part. |
+| M-12 | REAL | MEDIUM | R15:235 `cat > "$gPrefs" <<PLIST \|\| exit 1` leaves a truncated file behind, R15:231 then skips it with exit 0 on the retry, and R15:272's claim becomes false on the second run. |
+| M-13 | REAL | LOW | R15:282/287 "assigning the new PKG" never says that the new app version keeps the Step 7 pre-install script. If `uninstall_gp.sh` removes the plist (R15:331 `[ASSUMED]`), nothing seeds the portal again. |
+| M-14 | FALSE POSITIVE | — | D-17 locks the `[activated enabled]` reading. `pa-intune-configure.html.txt` (re-grepped) says "Deploying system extensions enables the necessary system access for GlobalProtect to function properly on macOS", which isn't tied to any feature. The claim that the extension stays inactive on No/No has no source, and R15:310 already says "No pilot Mac has shown GlobalProtect's own row text yet". |
+| L-1 | REAL | LOW | R15:123 says `<FDA_IDENTIFIER>` is read by "the second and fourth commands", but the second command prints the app's ID, while the requirement (sixth command) is the extension's. Mixing them gives a grant that doesn't match. |
+| L-2 | REAL | LOW | The old-plist, `always-on` and SAML rows link App Not Installed although the app installs, and the cert-shadowing and enforcer rows link Profile Not Applied although no profile fails. No macOS VPN runbook exists (`l1-runbooks/` was listed). |
+| L-3 | REAL | LOW | R15:352 reads "comment delimiters, As reasoning". This is a comma splice with a capital letter after the comma. |
+| L-4 | REAL | LOW | R15:117 says "first line". `pkgutil --check-signature` prints status lines before the chain. Recipe 14:66 says "The first certificate in the chain reads ...". |
+| L-5 | FALSE POSITIVE | — | This asks for an enhancement and doesn't show a defect. R15:221 and R15:228-229 constrain the values, and the portal's value wins (R15:58, R15:346), which bounds the effect. |
+| L-6 | FALSE POSITIVE | — | D-17 locks the four Verification readings. |
+| L-7 | REAL | LOW | R15:308 credits the profile names to `sudo profiles list`, but recipe 14:424's pilot read them with `sudo profiles show -type configuration`. |
+| L-8 | FALSE POSITIVE | — | R15:26 and R15:56 are scoped to Step 1. D-12 ("with the portal set not to upgrade clients") and D-10 ("must match") require the later portal remedies. |
+| L-9 | FALSE POSITIVE | — | D-11 forbids any claim about the VPN or proxy prompt. The pilot records it. |
+| L-10 | FALSE POSITIVE | — | The recipe forbids the types row outright (R15:172 "Don't add this setting"), so a callout about the row's label guards a row the reader is told not to build. The control grep found the item in RESEARCH (line 172), and the plan grep found it nowhere. `161.3-02-PLAN.md:303` specifies "no Allowed System Extension Types ... row" with no label callout, so this isn't a missed requirement. |
+| L-11 | REAL | LOW | R15:217 asks for a decision that Step 8 makes later, with no link. The app object is created before the reader has decided. |
+| L-12 | REAL | LOW | `ms-unmanaged-pkg.md:127`: the requirement is a minimum OS only. A Mac in the group that updates to macOS 27 stays in scope on a build that the matrix doesn't list for 27 (R15:28). |
+| L-13 | FALSE POSITIVE | — | D-10 keeps "Allow all apps access to private key" `[ASSUMED]` until the pilot reads it. R15:136 does exactly that. |
+| L-14 | FALSE POSITIVE | — | The source table (`pa-app-settings-behavior.html.txt`) has the columns Portal Agent Configuration / plist / msiexec / Default, and its Connect Method row gives the default `user-logon`. So "Palo Alto's default for the setting" is sourced to that row. |
+| L-15 | FALSE POSITIVE | — | R15:267 compares the script with the Intune template. Re-grepped: `pa-intune-deploy.html.txt` has no `Prelogon` key, and only `pa-jamf-deploy.html.txt` has one. Pre-logon is out of scope (R15:25). |
+| L-16 | REAL | LOW | R15:350 names two misconfigurations but gives a symptom for only one. Apple's `RemovableSystemExtensions` text (YAML ~line 97-101) supports a reasoned symptom for allowed-only. |
+| L-17 | FALSE POSITIVE | — | R15:302 already says "This recipe states no tolerance for a profile that arrives after the app", and D-15 forbids a new gate. |
+| L-18 | REAL | LOW | `ms-shell-scripts.md:103` gives **Scripts** > select the script > **Device status**. R15:282 and R15:287 say "wait until it has run" without saying where to read it. |
+| L-19 | REAL | LOW | R15:83 lists Allow Manually, but neither row at R15:282-283 routes it. R15:285's own reasoning ("a portal value other than Disallow") places it in the version-fight case. |
+| L-20 | FALSE POSITIVE | — | The portal help's top-level Connect Method list uses the label "Pre-logon", and R15:66 says "the pre-logon connect methods" in the plural. Both variants route to the same out-of-scope branch. |
+| L-21 | REAL | LOW | `pa-jamf-single-profile.html.txt`: "If you configured a split tunnel to include or exclude traffic based on the domain, create a VPN payload." R15:45 and R15:96 name only the application case. |
+| L-22 | FALSE POSITIVE | — | R15:38 already says a user can turn the extension off. D-09 defers the hardening. |
+| L-23 | FALSE POSITIVE | — | D-03 calls for one scoped edit. The 161.2 precedent row (03:366) also left `last_verified` and `review_by` alone. Bumping them would claim a re-verification of the whole document. |
+| L-24 | REAL | LOW | 03:78 has **Server address**, but `ms-vpn-ref-apple.md:209` reads **VPN server address**. Both sibling bullets use Microsoft's labels, and this one was in the D-03 edit's scope. |
+| L-25 | FALSE POSITIVE | — | `ms-configure-vpn.md:119-130` lists **macOS** under Platform, then "**Profile type**: Select **VPN**. Or, select **Templates** > **VPN**." 03:71 copies it. |
+
+## 2. Fix instructions (REAL items only)
+
+### F1 (C-1): old-plist row and the Step 7 note
+- **R15:345, Symptom cell.** Replace "Remove or edit the old plist, and run the install again." with: "Edit the old plist so its `Portal`, `connect-method` and `default-browser` values match Step 1. Once the app is installed, Intune doesn't run the pre-install script again, so a plist removed afterwards leaves the Mac with no portal (reasoning from Microsoft's detection rule, not a pilot observation)."
+- **R15:274.** Change "needs its old plist removed or edited first" to "needs its old plist edited first. Remove it instead only on a Mac where Intune will install the app: the app is absent, or **Ignore app version** is **No** and the installed version differs. Microsoft states that **Yes** only looks for the presence of the app bundle ID, so, as reasoning, on any other Mac the script never runs and a removed plist leaves no portal."
+- **R15:274, M-11.** Append: "As reasoning, not a Microsoft or Palo Alto statement, with **No** a Mac that has an older, hand-installed GlobalProtect gets the PKG installed over it, which isn't Palo Alto's uninstall-first upgrade path in Step 8. Run Step 8's `uninstall_gp.sh` on such Macs first if you want that path." Say nothing about the state of the extension or Full Disk Access. The ledger reuses `ms-unmanaged-pkg.md:133` and the `pa-intune-upgrade.html.txt` row.
+- **Ledger** (`161.3-src-ms-unmanaged-pkg.md:133`): "This will only look for the presence of the app bundle ID." and "Select **No** to install the app when it isn't already installed on the device, or if the deploying app's version number doesn't match the version that's already installed on the device." R15:285 already uses the second quote, so reuse its ledger row.
+- **Runbook cell:** see F14.
+
+### F2 (M-1): split-tunnel question skipped
+- **R15:90 Branch cell.** Change "Skip profile 3 and continue with [Step 2]" to "Skip profile 3 and answer the next question."
+- **R15:89 Branch cell.** Add at the end: "Then answer the next question."
+- No source is needed.
+
+### F3 (M-2): Path A certificate order
+- **R15:294.** Replace it with: "Assign the profiles from Steps 3 and 6 to the Step 4 device group, the trusted root profile first as Step 3 says, and assign the app to the same group as **Required**. On a new build, no Mac in the group may yet show **Succeeded** for the root profile. As reasoning, not a Microsoft statement or a pilot observation, a Mac that enrolls then receives both certificate profiles in the same hold, and the pilot Mac in item 3 is where you confirm the device certificate arrived."
+- **Ledger:** cite the repo doc `admin-setup-8021x/02-cert-delivery-foundation.md:59-60` ("Intune does not enforce dependency ordering between profiles"). Everything else is labelled reasoning.
+
+### F4 (M-4): retry cap
+- **R15:221.** Change "and it runs again at the next check-in" to "and Intune retries it at the next agent check-in, up to three times".
+- **R15:344.** Make the same change.
+- **Ledger** (`161.3-src-ms-unmanaged-pkg.md:184`): "If the app remains assigned, failed installations are retried at the next agent check-in with up to three time retries."
+- Add no procedure for after the cap, because none is sourced.
+
+### F5 (M-5 + M-6 + M-13 + M-9 + L-18): the uninstall script and the upgrade path (R15:282, R15:287, R15:329)
+- **R15:287, M-5.** Replace "save the call `sh ".../uninstall_gp.sh"` as a script" with "save a script of three lines, `#!/bin/bash`, `sh "/Applications/GlobalProtect.app/Contents/Resources/uninstall_gp.sh"` and `exit $?`". Show them as a `bash` code block. Microsoft states that shell scripts begin with `#!`.
+- **Ledger:** `161.3-src-pa-intune-upgrade.html.txt`: "#!/bin/bash sh "/Applications/GlobalProtect.app/Contents/Resources/uninstall_gp.sh" exit $?". `161.3-src-ms-shell-scripts.md:61`: "Shell scripts begin with `#!`".
+- **R15:287, M-6.** Add after the frequency sentence: "Assign the script only to the Macs you are upgrading, and remove its assignment once each Mac's **Device status** shows it ran and before you assign the new PKG. As reasoning, not a Microsoft or Palo Alto statement, a script left assigned runs once on every Mac that joins the group later, in parallel with the app install. Because the default runs a script only once, add a new script for each later upgrade."
+- **Ledger:** `ms-shell-scripts.md:67` ("Shell scripts run in parallel on devices as separate processes"). Line 87 is already cited.
+- **L-18.** In the same paragraph, change "wait until the script has run on the Mac" to "wait until the script's **Device status** (**Scripts** > select the script > **Device status**) shows it ran on the Mac".
+- **Ledger** (`ms-shell-scripts.md:103`): "**Scripts** > **select the script to monitor** > **Device status**".
+- **R15:287, M-13.** Add: "Upload the new PKG with the Step 7 pre-install script on its **Program** page. As reasoning, the uninstall may remove the settings plist (Rung 2), and only that script seeds the portal again." No new source is needed.
+- **R15:287, M-9.** Add: "As reasoning, not a Microsoft or Palo Alto statement, between the uninstall and the next agent check-in that installs the new PKG, the Mac has no GlobalProtect, so plan the upgrade for a window when users can lose the VPN." Don't mention the content filter.
+- **R15:329, Rung 2.** Add: "Remove the script's assignment after it has run, as Step 8 says."
+
+### F6 (M-7): first-connect certificate caveat
+- **R15:354 Symptom cell.** After "Set **Client Certificate Store Lookup** to Machine," insert: "As reasoning from Step 1, not a Palo Alto statement, the portal's value reaches the app only with the portal's configuration, so it can't choose the certificate the app offers the portal on its first connection." Keep "or confirm that no user certificate qualifies".
+- Add no plist key (D-05).
+- **Ledger** (`161.3-src-pa-portal-agent-app-tab-122.html.txt`): "The GlobalProtect app uses the certificate to authenticate to the portal or a gateway and then establish a VPN tunnel to the GlobalProtect gateway."
+
+### F7 (M-8): Rung 3 scope
+- **R15:333.** Change "Unassign the profiles from the device group." to "Unassign the Step 6 profiles from the device group. Leave the Step 3 certificate profiles assigned if another profile, such as a Wi-Fi or wired 802.1X profile, uses them."
+- **R15:335.** Change "Every approval this recipe builds" to "Every approval that Step 6 builds".
+- No source is needed. The reasoning rests on R15:133 "Use whichever your tenant already issues".
+
+### F8 (M-10): existing Team ID approval
+- **R15:173 Note cell.** Append: "As reasoning, an existing profile on these Macs that lists `PXPZ95SK77` under Allowed Team Identifiers, for example for Cortex XDR, would combine with profile 1 and put the same Team ID in both keys. Check for one before you assign profile 1."
+- **Ledger:** `161.3-src-apple-dm-com.apple.system-extension-policy.yaml` line 48: "It's an error for the same team identifier to appear in both this array and as a key in the `AllowedSystemExtensions` dictionary." Line 162: "All the other values combine together." Both are already partly ledgered for R15:173, so extend those rows.
+
+### F9 (M-12): truncated write
+- **R15:235.** Change `cat > "$gPrefs" <<PLIST || exit 1` to `cat > "$gPrefs" <<PLIST || { rm -f "$gPrefs"; exit 1; }`.
+- **R15:272.** Append "and removes a partly written file, so the next run tries again".
+- No source is needed. Keep the existing `[ASSUMED]` label at R15:267.
+
+### F10 (L-1): FDA identifier and requirement pairing
+- **R15:123, "Read by" cell.** Change "The second and fourth commands" to "The `identifier "..."` clause in the sixth command's output, or the extension's row in the fourth command". The Step 2 reference Mac has no MDM approval, so the fourth row can be missing or can read `waiting for user`. The sixth command's clause guarantees the pairing with the requirement.
+- **R15:124, "What it is" cell.** Append ", read from the same binary that `<FDA_IDENTIFIER>` names".
+- No source is needed. This is internal consistency with R15:113 and R15:182.
+
+### F11 (L-3, L-4, L-7, L-11, L-19, L-21): one-line text fixes
+- **L-3, R15:352.** Change ", As reasoning," to ". As reasoning,".
+- **L-4, R15:117.** Change "the Team ID sits in parentheses on the first line" to "the first certificate in the chain reads `Developer ID Installer: <vendor name> (<TEAM_ID>)`" (the recipe 14:66 precedent). Keep it within the Step 2 `[ASSUMED]` label.
+- **L-7, R15:308.** Change "`sudo profiles list` names each installed profile" to "`sudo profiles show -type configuration` names each installed profile (the command that recipe 14's pilot read the names with)". Keep the macos-commands link.
+- **L-11, R15:217.** Change "as Step 8 says" to "from the [Step 8](#step-8-choose-who-owns-globalprotect-versions) decision, so read Step 8 first".
+- **L-19, R15:283.** Change "reads Allow Transparently, Internal or Allow with Prompt" to "reads Allow Manually, Allow with Prompt, Allow Transparently or Internal". The R15:83 ledger row (portal help) already covers the label.
+- **L-21, R15:45.** Change "a VPN payload if you configured a split tunnel based on applications" to "a VPN payload if you configured a split tunnel based on applications or on the domain".
+- **L-21, R15:96.** Change "a VPN payload if you configured an application-based split tunnel" to "a VPN payload if you configured an application- or domain-based split tunnel".
+- **L-21 ledger** (`161.3-src-pa-jamf-single-profile.html.txt`): "If you configured a split tunnel to include or exclude traffic based on the domain , create a VPN payload."
+
+### F12 (L-12): macOS 27 drift
+- **R15:48 "Do this instead" cell.** Append: "Microsoft's requirement sets only a minimum operating system, so a Mac in the group that updates to macOS 27 stays in scope. Check the group's macOS versions before you widen the build."
+- **Ledger** (`161.3-src-ms-unmanaged-pkg.md:127`): "choose the minimum operating system version on which the app can be installed".
+
+### F13 (L-16): the allowed-but-not-removable symptom
+- **R15:350 Symptom cell.** Add: "An extension that is allowed but not removable can't be deactivated without an administrator authorizing it, so `uninstall_gp.sh` in Rung 2 may stall (reasoning from Apple's definition, not a pilot observation)."
+- **Ledger** (Apple system-extension YAML, `RemovableSystemExtensions` content): "An application using the `OSSystemExtensionDeactivationRequest` API can deactivate the specified system extensions without requiring an administrator to authorize the operation."
+
+### F14 (L-2): runbook column
+Smallest change, keeping the table structure (template line 148-151) and links:
+- **R15:339.** Append: "No L1 runbook covers a GlobalProtect connection failure, so rows where the app installs but doesn't connect link the nearest runbook for triage, and the row's own fix is an admin action."
+- Change no row links.
+
+### F15 (L-24): 03 label
+- **03:78.** Change "**Server address:** FQDN or IP of VPN server" to "**VPN server address:** the IP address or fully qualified domain name of the VPN server (Microsoft's macOS label)".
+- **03:365 (the newest Version History row).** Make it read "replaced its connection-type, server-address and authentication examples with Microsoft's macOS labels". Don't add a row.
+- **Ledger** (`161.3-src-ms-vpn-ref-apple.md:209`): "**VPN server address**: Enter the IP address or fully qualified domain name of the VPN server that devices connect to."
+
+## 3. Missed by both agents
+
+Neither agent raised a new real, sourced defect. Two notes widen the fixes above:
+- **C-1 also reaches R15:274 (included in F1).** On a Path B Mac that already has the same version, Intune never runs the script at all. "Removed ... first" is only safe when Intune will install on that Mac. Both agents scoped C-1 to R15:345 only.
+- **Rung 2 (R15:329) carries the M-6 hazard too (included in F5).** It reuses "the script ... from Step 8", so it also needs the "remove the script's assignment" sentence.
+
+03:73 ("still be created using templates") matches `ms-apple-settings-catalog.md:87`, and 03:79's authentication options match `ms-vpn-ref-apple.md:210-213`. Other spot-checks passed against source bytes: the 15360-character limit (`ms-unmanaged-pkg.md:119`); "app proceeds to install" (`:113`); the ADE "Just before the home screen loads" and **Enrollment program tokens** > **Enrollment policies** (`ms-ade-macos.md:145, :91`); **Device and user check-in status** / **Succeeded** (`ms-monitor-profiles.md:95, :99`); `[activated enabled]` (`ms-mde-support-sysext.md:115`); 6.2.8-h6 = c431 (release notes); the scripts path **Devices** > **By platform** > **macOS** > **Manage devices** > **Scripts** > **Add** (`ms-shell-scripts.md:77`); `FilterBrowsers` macOS "introduced: n/a"; the Device channel → system keychain (`ms-pkcs-profile.md:310`); and the private-key setting text (`:321`).
+
+Not checked: the validator impact of F14's intro sentence and of F5's added code block (run check-phase-161.3 and the C17 gates after editing). I didn't re-measure the claim that `pkgutil --check-signature` prints status lines before the chain, because it isn't in the saved sources (L-4 rests on the recipe 14 precedent).
