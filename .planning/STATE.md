@@ -5,17 +5,17 @@ milestone_name: phase summary (Phases 160-167) — IN PROGRESS
 current_phase: "161.3"
 current_phase_name: macOS Palo Alto GlobalProtect VPN client deployment and configuration recipe through Intune
 status: verifying
-stopped_at: Phase 161.2 verified human_needed (owner real-Mac pilot = UAT test 1); secured 49/49; 161-04 still paused at its Task 2 pilot checkpoint
-last_updated: "2026-11-25T04:02:32.648Z"
+stopped_at: Completed 161.3-01-PLAN.md
+last_updated: "2026-11-25T04:17:00.193Z"
 last_activity: 2026-11-22
 last_activity_desc: Phase 161.2 verified human_needed, secured; awaiting owner pilot UAT
-state_head: a27df6fb0cf8990c0bc2b28433f0e1700fd6ecc8
+state_head: 8b660e1c9d2e01dc2b958f21967c459fabcb587e
 progress:
   total_phases: 11
   completed_phases: 2
   total_plans: 34
-  completed_plans: 29
-  percent: 9
+  completed_plans: 30
+  percent: 18
 ---
 
 # Project State
@@ -97,6 +97,7 @@ Last activity: 2026-11-22 - Completed quick task 261122-5pt: 161.2 pre-verificat
 | Phase 161.2 P08 | 17 min | 2 tasks | 10 files |
 | Phase 161.2 P09 | 50 min | 3 tasks | 23 files |
 | Phase 161.2 P10 | 75 min | 3 tasks | 12 files |
+| Phase 161.3 P01 | 16 min | 3 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -173,6 +174,8 @@ Last activity: 2026-11-22 - Completed quick task 261122-5pt: 161.2 pre-verificat
 - [Phase 161.2]: 161.2-10: pilot declined by the orchestrator under the owner /goal delegation, so recipe 14 and guide 12 stay Draft and nothing was promoted; publish-bundle canary stays 238
 - [Phase 161.2]: 161.2-10: adversarial review ran 2026-11-22, 22 Referee-confirmed fixes all accepted and applied (C1 later-Mac gate gap, C2 token-file hardening); one fresh claude -p round judged them (Process 9, 9 of 12), post-round rewrites labelled not independently re-checked
 - [Phase 161.2]: 161.2-10: fact-check mode was fresh-process claude -p (9 of 12 processes); the D-52 correction landed in 161.2-07 (the unsupported signing auto-detection parenthetical removed); docs/index.md recipe row hedged by owner delegation (OF-2 closed)
+- [Phase 161.3]: 161.3-01: baseline SHA is 94d39fdd; the Jira hook mapping.json commit between plan creation and the run touches no validated surface
+- [Phase 161.3]: 161.3-01: quote checker fails on malformed ledger rows as well as missing, empty, duplicate and unreadable ones
 
 ### Pending Todos
 
@@ -265,8 +268,8 @@ docs/android-lifecycle/01-android-prerequisites.md
 
 ## Session Continuity
 
-Last session: 2026-11-22T09:51:33.302Z
-Stopped at: Completed 161.2-10-PLAN.md
+Last session: 2026-11-25T04:16:59.538Z
+Stopped at: Completed 161.3-01-PLAN.md
 Resume file: None
 Next action: `/gsd-execute-phase 161` (resumes 161-04 at Task 2; safe-resume gate will flag the three Task 1 commits)
 
