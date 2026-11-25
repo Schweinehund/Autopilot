@@ -5,16 +5,16 @@ milestone_name: phase summary (Phases 160-167) — IN PROGRESS
 current_phase: "161.5"
 current_phase_name: macOS Microsoft Defender for Endpoint onboarding and configuration documents through Intune
 status: verifying
-stopped_at: Completed 161.5-01-PLAN.md
-last_updated: "2026-11-25T16:59:11.854Z"
+stopped_at: Completed 161.5-02-PLAN.md
+last_updated: "2026-11-25T17:16:19.408Z"
 last_activity: 2026-11-25
 last_activity_desc: Phase 161.2 verified human_needed, secured; awaiting owner pilot UAT
-state_head: 191078b2dd4f68cd61cda4ec635d59cdf6808fab
+state_head: 399e9e703673ff96499c20cb0125a2ee859b3cad
 progress:
   total_phases: 13
   completed_phases: 2
   total_plans: 39
-  completed_plans: 33
+  completed_plans: 34
   percent: 15
 ---
 
@@ -100,6 +100,7 @@ Last activity: 2026-11-25 - Completed quick task 261125-0yb: backlog 999.11 (03 
 | Phase 161.3 P01 | 16 min | 3 tasks | 5 files |
 | Phase 161.3 P02 | 20 min | 3 tasks | 12 files |
 | Phase 161.5 P01 | 40min | 3 tasks | 5 files |
+| Phase 161.5 P02 | 2h | 3 tasks | 7 files |
 
 ## Accumulated Context
 
@@ -179,6 +180,7 @@ Last activity: 2026-11-25 - Completed quick task 261125-0yb: backlog 999.11 (03 
 - [Phase 161.3]: 161.3-01: baseline SHA is 94d39fdd; the Jira hook mapping.json commit between plan creation and the run touches no validated surface
 - [Phase 161.3]: 161.3-01: quote checker fails on malformed ledger rows as well as missing, empty, duplicate and unreadable ones
 - [Phase 161.3]: 161.3-02: the recipe prints a corrected pre-install script and records each vendor template defect as a failure row; the FDA entry uses Authorization Allow read from codesign; the 03 VPN edit stays scoped to path, one softened bullet and a pointer
+- [Phase 161.5]: 161.5-02: Defender-specific MAU profile copied from Microsoft's updates page; global xplat MAU file rejected (global ChannelName changes every MAU app)
 
 ### Pending Todos
 
@@ -283,8 +285,8 @@ docs/android-lifecycle/01-android-prerequisites.md
 
 ## Session Continuity
 
-Last session: 2026-11-25T16:59:11.007Z
-Stopped at: Completed 161.5-01-PLAN.md
+Last session: 2026-11-25T17:16:18.587Z
+Stopped at: Completed 161.5-02-PLAN.md
 Resume file: None
 Next action: `/gsd-execute-phase 161` (resumes 161-04 at Task 2; safe-resume gate will flag the three Task 1 commits)
 
