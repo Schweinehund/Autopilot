@@ -153,6 +153,7 @@ For SCEP certificate profile configuration and the deployment ordering rule, see
 - [EAP Method Overview](01-eap-method-overview.md) -- co-equal EAP-TLS / PEAP-MSCHAPv2 / EAP-TTLS comparison; when-to-choose guidance
 - [Certificate Delivery Foundation](02-cert-delivery-foundation.md) -- deployment ordering rule, EKU requirements, SCEP/PKCS cert delivery, per-platform cert matrix
 - [Network Authentication Glossary](../_glossary-network.md) -- 802.1X, EAP, RADIUS, supplicant, server-name validation, inner-outer identity, SCEP, PKCS, trusted root
+- [Mac with Palo Alto GlobalProtect: Intune Deployment with a Device Certificate](../recipes/15-mac-palo-alto-globalprotect-vpn.md) -- recipe: GlobalProtect connecting with a device certificate delivered on the Device channel
 
 ---
 

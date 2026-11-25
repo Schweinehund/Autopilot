@@ -68,15 +68,19 @@ Key settings:
 
 #### In Intune admin center
 
-Navigation: **Devices** > **Manage devices** > **Configuration** > **Create** > **New policy** > **Settings catalog** > **Networking** > **VPN**
+Navigation: **Devices** > **Manage devices** > **Configuration** > **Create** > **New policy**, select **macOS** for **Platform**, and for **Profile type**, select **VPN**. Or, select **Templates** > **VPN**.
+
+Microsoft's [Apple settings catalog reference](https://learn.microsoft.com/en-us/intune/device-configuration/settings-catalog/ref-apple-settings) lists VPN among the policies that should still be created using templates.
 
 Key settings:
 
-- **VPN type:** IKEv2, SSL, or third-party (Cisco, Palo Alto, etc.)
+- **VPN type:** IKEv2, SSL, or a third-party connection type (Microsoft lists the macOS connection types in its [VPN settings reference for Apple devices](https://learn.microsoft.com/en-us/intune/device-configuration/templates/ref-vpn-settings-apple))
 - **Server address:** FQDN or IP of VPN server
 - **Authentication method:** Certificate, username/password, or machine certificate
 
-> **What breaks if misconfigured:** Wrong VPN type or server address causes connection failure with no clear error message. Symptom appears in: device (VPN shows "Not Connected" with generic error).
+To deploy Palo Alto GlobalProtect on a Mac, which recipe 15 does through the app's own settings file and not through a VPN profile, see [Mac with Palo Alto GlobalProtect: Intune Deployment with a Device Certificate](../recipes/15-mac-palo-alto-globalprotect-vpn.md).
+
+> **What breaks if misconfigured:** Wrong connection type or server address causes connection failure with no clear error. Symptom appears in: device (VPN shows "Not Connected" with generic error).
 
 > See: [Profile Not Applied](../l1-runbooks/12-macos-profile-not-applied.md)
 
@@ -358,5 +362,6 @@ Continue with Platform SSO setup in [07-platform-sso-setup.md](07-platform-sso-s
 
 | Date | Change | Author |
 |------|--------|--------|
+| 2026-11-24 | Phase 161.3: corrected the VPN section's navigation path to Microsoft's template path, softened its VPN type example, and added a pointer to the GlobalProtect recipe | — |
 | 2026-11-22 | Phase 161.2: added a pointer in the Privacy Preferences (PPPC) section to the SentinelOne agent deployment guide | — |
 | 2026-07-05 | v1.15 EEE reformat — content not re-reviewed | — |

@@ -191,6 +191,7 @@ Up to 3,000 VPP tokens supported per Intune tenant. One VPP token cannot be shar
 - [Capability Matrix](../reference/macos-capability-matrix.md) -- cross-platform app deployment comparison
 - [Mac with SentinelOne Agent: Silent Intune Deployment](../recipes/14-mac-sentinelone-agent.md) -- recipe: the SentinelOne agent as an unmanaged PKG app
 - [macOS SentinelOne Agent Deployment](12-sentinelone-agent-deployment.md) -- guide: the SentinelOne agent build, including its unmanaged PKG app settings
+- [Mac with Palo Alto GlobalProtect: Intune Deployment with a Device Certificate](../recipes/15-mac-palo-alto-globalprotect-vpn.md) -- recipe: the GlobalProtect app as an unmanaged PKG app with a pre-install script
 
 ---
 

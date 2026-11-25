@@ -22,6 +22,7 @@
 //   V-161.3-NOTWIRED       none of the three barred hubs names the recipe filename
 //   V-161.3-NOSECRETS      no host, IPv4 address, email, GUID, long hex run or certificate-subject shape in the
 //                          whole recipe file, code fences included
+//   V-161.3-HUBWIRING      each of the five D-19 surfaces names the recipe filename
 //
 // Usage: node scripts/validation/check-phase-161.3.mjs [--verbose]
 // Exit code: 0 if every check passes or is skipped; 1 if any FAIL.
@@ -58,6 +59,14 @@ const ALLOWED_HOST_SUFFIXES = [
 const FILE_EXTENSIONS = new Set([
   'plist', 'pkg', 'sh', 'md', 'app', 'yaml', 'dtd', 'mobileconfig', 'systemextension', 'txt', 'html', 'json', 'mjs',
 ]);
+// The five surfaces that link the recipe (D-19). Each must contain the recipe filename.
+const WIRING = [
+  'docs/index.md',
+  'docs/admin-setup-macos/00-overview.md',
+  'docs/admin-setup-macos/03-configuration-profiles.md',
+  'docs/admin-setup-macos/04-app-deployment.md',
+  'docs/admin-setup-8021x/04-macos.md',
+];
 const FM_KEYS = ['doc_id', 'status', 'owner', 'doc_type', 'platform', 'last_verified', 'review_by', 'applies_to', 'audience'];
 
 // ── Markdown helpers ──────────────────────────────────────────────────────────────────────────
@@ -354,6 +363,13 @@ check('V-161.3-NOSECRETS: no host, IPv4, email, GUID, long hex run or certificat
   const c = scanSecrets(text);
   const hits = Object.entries(c).filter(([, v]) => v > 0).map(([k, v]) => k + '=' + v);
   return hits.length ? bad(['secret-shaped strings found (counts only): ' + hits.join(', ')]) : ok('0 hits across 6 rules, code fences included');
+});
+
+// ── V-161.3-HUBWIRING ─────────────────────────────────────────────────────────────────────────
+check('V-161.3-HUBWIRING: each of the five wiring surfaces names the recipe filename', () => {
+  const name = RECIPE.file.split('/').pop();
+  const problems = WIRING.filter((f) => !(readFile(f) ?? '').includes(name)).map((f) => f + ' does not name ' + name);
+  return problems.length ? bad(problems) : ok(WIRING.length + ' surfaces name the recipe');
 });
 
 // ── Run ───────────────────────────────────────────────────────────────────────────────────────

@@ -287,6 +287,7 @@ Step-by-step, admin-decision-point-driven provisioning recipes -- each yields a 
 | [Mac with Password-Sync Platform SSO: Fallback Provisioning](recipes/12-mac-platform-sso-password-sync.md) | Provision an ADE Mac whose primary user is registered for Microsoft Entra Platform SSO with password sync -- the fallback build when the Secure Enclave key cannot be used |
 | [macOS Zero-Trust Access: Compliant Device and Phishing-Resistant Sign-In](recipes/13-macos-zero-trust-compliant-device-access.md) | Configure the Microsoft Entra tenant so macOS access requires an Intune-compliant Mac and Secure Enclave users meet the phishing-resistant authentication strength -- compliance policy, Conditional Access policies, and a staged rollout |
 | [Mac with SentinelOne Agent: Silent Intune Deployment](recipes/14-mac-sentinelone-agent.md) | Deploy the SentinelOne agent to Intune-managed Macs as an unmanaged macOS PKG app, with a macOS 15 floor taken from Apple's payload keys -- the system extension, content filter, Full Disk Access, notification and login-item profiles assigned ahead of the agent, aiming for no approval prompt (the design's aim, not an observed result: the recipe hasn't been pilot-tested) |
+| [Mac with Palo Alto GlobalProtect: Intune Deployment with a Device Certificate](recipes/15-mac-palo-alto-globalprotect-vpn.md) | Deploy the Palo Alto GlobalProtect app to Intune-managed Macs on macOS 15 through macOS 26 as an unmanaged macOS PKG app whose pre-install script pre-sets the portal -- the system extension and Full Disk Access profiles assigned ahead of the app, and a device certificate for the connection |
 
 ---
 
@@ -393,6 +394,7 @@ This table cross-links glossaries, capability matrices, lifecycle overviews, and
 
 | Date | Change | Author |
 |------|--------|--------|
+| 2026-11-24 | Phase 161.3: registered RE-249 (the macOS Palo Alto GlobalProtect recipe) in the Device Configuration Recipes table | -- |
 | 2026-11-22 | Quick task 261122-5pt: named guide 12 (SentinelOne agent deployment) in the macOS Admin Setup Guides row | -- |
 | 2026-11-22 | Phase 161.2: registered RE-247 (the macOS SentinelOne agent recipe) in the Device Configuration Recipes table | -- |
 | 2026-11-19 | Phase 161.1: registered RE-244, RE-245 and RE-246 (macOS Platform SSO recipes and the zero-trust recipe) in the Device Configuration Recipes table | -- |

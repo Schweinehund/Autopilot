@@ -69,6 +69,7 @@ Guide 12 builds on guides 02 to 04 and sits outside the 11-node sequence locked 
 - [macOS Zero-Trust Access: Compliant Device and Phishing-Resistant Sign-In](../recipes/13-macos-zero-trust-compliant-device-access.md) -- recipe: require a compliant Mac and phishing-resistant sign-in for macOS access
 - [Mac with SentinelOne Agent: Silent Intune Deployment](../recipes/14-mac-sentinelone-agent.md) -- recipe: build the SentinelOne agent deployment for an Intune-managed Mac, aiming for no approval prompt for the user (not yet pilot-tested)
 - [macOS SentinelOne Agent Deployment](12-sentinelone-agent-deployment.md) -- guide: the rationale, payload reference, token secrecy, upgrade and uninstall for the SentinelOne agent build
+- [Mac with Palo Alto GlobalProtect: Intune Deployment with a Device Certificate](../recipes/15-mac-palo-alto-globalprotect-vpn.md) -- recipe: deploy the GlobalProtect app to an Intune-managed Mac, connecting with a device certificate
 
 ---
 *Next step: [ABM Configuration](01-abm-configuration.md)*
