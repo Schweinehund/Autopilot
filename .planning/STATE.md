@@ -2,20 +2,20 @@
 gsd_state_version: "1.0"
 milestone: v1.23
 milestone_name: phase summary (Phases 160-167) — IN PROGRESS
-current_phase: "161.2"
-current_phase_name: macOS SentinelOne agent deployment recipe and admin documentation through Intune
+current_phase: "161.3"
+current_phase_name: macOS Palo Alto GlobalProtect VPN client deployment and configuration recipe through Intune
 status: verifying
 stopped_at: Phase 161.2 verified human_needed (owner real-Mac pilot = UAT test 1); secured 49/49; 161-04 still paused at its Task 2 pilot checkpoint
-last_updated: "2026-11-25T02:38:55.150Z"
+last_updated: "2026-11-25T04:02:32.648Z"
 last_activity: 2026-11-22
 last_activity_desc: Phase 161.2 verified human_needed, secured; awaiting owner pilot UAT
-state_head: c5f51135c91f8c17a088877c04631a7ceedee1a3
+state_head: a27df6fb0cf8990c0bc2b28433f0e1700fd6ecc8
 progress:
   total_phases: 11
   completed_phases: 2
-  total_plans: 30
+  total_plans: 34
   completed_plans: 29
-  percent: 18
+  percent: 9
 ---
 
 # Project State
@@ -29,7 +29,7 @@ See: .planning/PROJECT.md (updated 2026-11-21 after Phase 161.1)
 
 ## Current Position
 
-Phase: 161.2 (macOS SentinelOne agent deployment recipe and admin documentation through Intune) — EXECUTING
+Phase: 161.3 (macOS Palo Alto GlobalProtect VPN client deployment and configuration recipe through Intune) — READY TO EXECUTE
 Plan: 10 of 10
 Status: Verified human_needed (5/7; real-Mac pilot owed as UAT test 1, /gsd-verify-work 161.2); SECURITY verified 49/49; 161-04 still paused
 Last activity: 2026-11-22 - Completed quick task 261122-5pt: 161.2 pre-verification fixes from review dispositions

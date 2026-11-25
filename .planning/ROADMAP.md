@@ -233,10 +233,20 @@ Plans:
 **Goal:** [Urgent work - to be planned]
 **Requirements**: TBD
 **Depends on:** Phase 161
-**Plans:** 0 plans
+**Plans:** 4 plans (strictly sequential on master; every plan appends to `161.3-EVIDENCE.md`)
 
 Plans:
-- [ ] TBD (run /gsd-plan-phase 161.3 to break down)
+**Wave 1**
+- [ ] 161.3-01-PLAN.md -- pre-edit gate baseline, VPN-01 and VPN-02 plus the 161.3 Goal, success criteria and the Phase 167 scope note bracketed by check-phase-54, and the 161.3 quote checker proving the 122-quote research ledger (`requirements: []`)
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [ ] 161.3-02-PLAN.md -- **Tracer**: recipe 15 registered RE-249 Draft with the filename-map canary and the small `check-phase-161.3.mjs` leaf, then the full recipe build, the D-03 scoped `## VPN` correction in the macOS configuration profiles guide and the inbound wiring
+
+**Wave 3** *(blocked on Wave 2 completion)*
+- [ ] 161.3-03-PLAN.md -- one fresh `claude -p` judge run on the finished recipe with ledger and source excerpts, `/adversarial-review` in a fresh process, the dispositions and fixes, gates re-run (re-login is a dynamic auth gate with a decline path)
+
+**Wave 4** *(blocked on Wave 3 completion)*
+- [ ] 161.3-04-PLAN.md -- VPN-01..02: the owner's pilot checkpoint with a non-halting decline, allowlisted readings written back as `[PILOT]`, the D-18 promotion rule (flip-then-register), the post-wave gate comparison, the phase-directory secrets scan and the Phase 167 needle list
 
 ### Phase 162: Riders — Glossary & DEFER-121-07-A Cleanup
 

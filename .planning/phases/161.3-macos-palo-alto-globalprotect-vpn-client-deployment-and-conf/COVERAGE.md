@@ -1,0 +1,1 @@
+No external API integration: Phase 161.3 writes one documentation recipe, a registry row, link edits in existing guides and a Node built-ins validator; the only API traffic is the existing claude CLI sending review packets to Anthropic as phase tooling (161.3-03), which the phase neither integrates nor builds against.
