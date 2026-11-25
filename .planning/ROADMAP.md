@@ -270,9 +270,17 @@ Plans:
 
 ### Phase 161.5: macOS Microsoft Defender for Endpoint onboarding and configuration documents through Intune (INSERTED)
 
-**Goal:** [Urgent work - to be planned] Microsoft Defender for Endpoint onboarding and configuration on Intune-managed Macs as a document set; source todo `.planning/todos/pending/2026-11-25-add-macos-defender-for-endpoint-onboarding-and-configuration-docs.md`. Other Defender platforms are separate todos dated 2026-11-25.
-**Requirements**: TBD
+**Goal:** An admin can onboard Intune-managed Macs to Microsoft Defender for Endpoint from one device recipe: Microsoft's configuration profiles (system extension, network filter, Full Disk Access, background services, notifications), the Defender MAU channel and a single `com.microsoft.wdav` preferences profile land first through a profiles-only group, then Intune's built-in Defender app and the portal onboarding profile; a macOS admin guide holds the configuration reference (mode beside SentinelOne, tamper protection, network protection, updates, offboarding, failure table); both are registered and wired. Source todo `.planning/todos/pending/2026-11-25-add-macos-defender-for-endpoint-onboarding-and-configuration-docs.md`; other Defender platforms are five separate todos dated 2026-11-25.
+**Requirements**: DEF-01, DEF-02, DEF-03
 **Depends on:** Phase 161
+**Success Criteria** (what must be TRUE):
+
+  1. Recipe 17 (`docs/recipes/17-mac-defender-for-endpoint.md`, RE-251) delivers DEF-01's build: pinned mdatp-xplat profiles with `sysext.mobileconfig` in place of the Settings catalog types row, the Defender-specific MAU channel, one `com.microsoft.wdav` preferences profile, a profiles-only group before the app and onboarding profile, Ask-the-admin blocks for licensing, mode and network path, the network-filter gate, active and passive verification branches and Microsoft's offboarding order.
+  2. Guide 13 (`docs/admin-setup-macos/13-defender-for-endpoint-configuration.md`, RE-252) delivers DEF-02 and states macOS risk-based compliance as deferred because Microsoft's connector doesn't list macOS.
+  3. Both documents are registered (Draft unless the owner pilot ran), wired from the surfaces DEF-03 names, both registry canaries match the registry, and `scripts/validation/check-phase-161.5.mjs` passes.
+  4. Every Microsoft claim traces to a verbatim ledger quote that the 161.5 quote checker finds in the saved source bytes, one fresh-process judge run checked both documents, and `/adversarial-review` ran on them or its non-run is recorded.
+  5. No onboarding or offboarding file, organization ID, machine ID, device name, serial or tenant value is committed, and no Defender on-Mac behavior is stated as a pilot reading unless the owner pilot read it.
+
 **Plans:** 0 plans
 
 Plans:

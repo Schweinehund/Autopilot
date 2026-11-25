@@ -88,6 +88,14 @@ This section was added 2026-11-24 for Phase 161.3, inserted after Phase 161.2 at
 - [ ] **VPN-01**: An admin can put the Palo Alto GlobalProtect app on an Intune-managed Mac on macOS 15 through 26 from `docs/recipes/15-mac-palo-alto-globalprotect-vpn.md` (RE-249): a Check-the-portal step that records the portal values the build depends on; a device-certificate prerequisite on the Device channel; one device group with the profiles assigned ahead of the app; system extension (Allowed and Removable) and Full Disk Access profiles plus an optional enforcer content filter profile; an unmanaged macOS PKG app whose corrected pre-install script writes the portal settings plist from placeholders only; an upgrade-ownership decision; a Verification section with four readings; and a least-destructive-first rollback ladder. Approved only if the owner pilot ran and its install, extension and certificate-connect readings passed, otherwise Draft.
 - [ ] **VPN-02**: The recipe is registered in `docs/_registry/RE-index.md` (Draft unless VPN-01's pilot rule promoted it) with both registry canaries matching the registry; is linked from the `docs/index.md` recipe table, the macOS admin-setup overview, the `## VPN` section of the macOS configuration profiles guide, the macOS app deployment guide and the macOS 802.1X guide; the `## VPN` section of the macOS configuration profiles guide (RE-119) carries one scoped correction against Microsoft's template guidance with a Version History row; and the standalone structural leaf `scripts/validation/check-phase-161.3.mjs`, which makes no claim about prose truth, passes; its apex wiring is handed to Phase 167.
 
+### macOS -- Microsoft Defender for Endpoint (DEF)
+
+This section was added 2026-11-25 for Phase 161.5, inserted after Phase 161.4 at the owner's request (/goal 2026-11-25); decisions in `161.5-CONTEXT.md` D-01..D-22.
+
+- [ ] **DEF-01**: An admin can take an ADE-enrolled, Intune-managed Mac to a healthy, licensed Microsoft Defender for Endpoint state from `docs/recipes/17-mac-defender-for-endpoint.md` (RE-251): Microsoft's mdatp-xplat profiles (sysext, netfilter, fulldisk, background_services, notif) pinned at a commit, the Defender-specific MAU channel profile and one `com.microsoft.wdav` preferences profile assigned first through a profiles-only group; then Intune's built-in Defender for Endpoint (macOS) app and the portal onboarding profile; Ask-the-admin blocks for licensing, active or passive mode beside SentinelOne and the network path; a network-filter connectivity gate; Verification with `mdatp health` readings in active and passive branches; and Microsoft's offboarding order as the rollback ladder. Approved only if the owner pilot ran and its readings passed, otherwise Draft.
+- [ ] **DEF-02**: The macOS admin guide `docs/admin-setup-macos/13-defender-for-endpoint-configuration.md` (RE-252) documents each profile and its identifiers, the single preferences route, antivirus mode, tamper protection (audit then block, with precedence), network protection, the MAU channel, offboarding, deferred features (including macOS risk-based compliance) and a failure table, and links recipes 14, 15 and 17.
+- [ ] **DEF-03**: Both documents are registered in `docs/_registry/RE-index.md` (Draft unless the owner pilot promoted them) with both registry canaries matching the registry; are linked from the `docs/index.md` recipe table, the macOS admin-setup overview and the See Also of recipes 14 and 15; no onboarding or offboarding file, organization ID or device identifier is committed; and the standalone structural leaf `scripts/validation/check-phase-161.5.mjs` passes; its apex wiring is handed to Phase 167.
+
 ### ClickOnce — STORIS SCiX kiosk investigation (CLK)
 
 `[MEASURED]` `Trace-StorisEula.ps1` ships in `assets/recipes/06-walk-up-avd-kiosk/diagnostics/` and RE-237 states it is untested. STORIS SCiX has no public documentation — every claim is `[PILOT]`.
@@ -178,6 +186,9 @@ Which phases cover which requirements.
 | EDR-03 | Phase 161.2 | Complete |
 | VPN-01 | Phase 161.3 | Pending |
 | VPN-02 | Phase 161.3 | Pending |
+| DEF-01 | Phase 161.5 | Pending |
+| DEF-02 | Phase 161.5 | Pending |
+| DEF-03 | Phase 161.5 | Pending |
 | CLK-01 | Phase 163 | Pending |
 | CLK-02 | Phase 163 | Pending |
 | HYG-01 | Phase 162 | Pending |
@@ -191,8 +202,8 @@ Which phases cover which requirements.
 
 **Coverage:**
 
-- v1.23 requirements: 36 total
-- Mapped to phases: 36
+- v1.23 requirements: 39 total
+- Mapped to phases: 39
 - Unmapped: 0
 
 ---
