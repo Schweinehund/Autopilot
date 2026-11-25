@@ -32,7 +32,7 @@ See: .planning/PROJECT.md (updated 2026-11-21 after Phase 161.1)
 Phase: 161.6 (macOS software update enforcement recipe using declarative device management (DDM) through Intune) — PAUSED AT OWNER PILOT CHECKPOINT
 Plan: 5 of 5 (161.6-05 Task 2, checkpoint:human-action; only the owner may decline; Task 1 committed at 4fa5a432)
 Status: Plans 01-04 complete; 161.6-05 Task 1 done (post-wave comparison with no unexplained delta, secrets checks 0, D-27 scope notes, Phase 167 needle list). Recipe 18 (RE-253) is Draft. The pilot waits for the owner, on the shared ADE pilot Mac that also serves the 161.2, 161.3 and 161.5 pilots, run after those or with an Install Time outside their sessions. 161.6-05 Task 3 (redaction, write-back, status decision, STATE carry-forwards) and the SUMMARY follow the owner answer; 161.5-05, 161.3-04 and 161-04 are paused at owner checkpoints too.
-Last activity: 2026-11-25 - 161.6-05 reached the owner pilot checkpoint (HEAD 4fa5a432)
+Last activity: 2026-11-25 - Completed quick task 261125-n9o (161.6 ponytail PT-1..PT-3, PT-5, PT-6, PT-8, PT-9; PT-4 to backlog 999.15, PT-7 and the leaf lean cut to 999.16). Earlier: 161.6-05 reached the owner pilot checkpoint (HEAD 4fa5a432)
 
 ## Performance Metrics
 
@@ -265,6 +265,7 @@ No open blockers. v1.22 shipped clean: 39/39 Validated, 6/6 phases verified, mil
 | 261125-0yb | Backlog 999.11: macOS configuration profiles guide Wi-Fi and Email template paths | 2026-11-25 | d3312b6a | [261125-0yb-999-11-macos-configuration-profiles-guid](./quick/261125-0yb-999-11-macos-configuration-profiles-guid/) |
 | 261125-djq | Recipe 16: name Intune-managed Macs Mac-<serial> with a root shell script (RE-250 Draft) | 2026-11-25 | 7502af2c | [261125-djq-recipe-16-name-macs-mac-serial-with-an-i](./quick/261125-djq-recipe-16-name-macs-mac-serial-with-an-i/) |
 | 261125-h4c | 161.5 ponytail PT-1..PT-5 before the owner pilot: secrets guard filename order and GUID scope, rung 1 copy identifier, Step 10 order, filter row | 2026-11-25 | 22b98598 | [261125-h4c-161-5-ponytail-pt-1-pt-5-fixes-before-th](./quick/261125-h4c-161-5-ponytail-pt-1-pt-5-fixes-before-th/) |
+| 261125-n9o | 161.6 ponytail PT-1..PT-3, PT-5, PT-6, PT-8, PT-9 before the owner pilot: Install Time default for off or unplugged Macs, held-group InstallOSUpdates and the 90-day cap, leaf serial rule widened to S/N and Mac- names, recipe 18 source name, backstop heading, Deferral pointer | 2026-11-25 | c025ba0a | [261125-n9o-161-6-ponytail-pt-1-pt-3-pt-5-pt-6-pt-8-](./quick/261125-n9o-161-6-ponytail-pt-1-pt-3-pt-5-pt-6-pt-8-/) |
 
 ### Roadmap Evolution
 
