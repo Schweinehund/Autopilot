@@ -554,10 +554,14 @@ than behind a link: **the legacy primitives on Apple are deprecated, and DDM car
 deferral.** The legacy commands and payloads — `forceDelayedSoftwareUpdates`, the
 `com.apple.SoftwareUpdate` configuration profile payload and the `ScheduleOSUpdate` command—are
 deprecated with the Apple OS 26 releases and become non-functional in all Apple OS 27.0 operating
-systems. DDM's own deferral is the Software Update Settings policy (1 to 90 days on supervised Macs
+systems (Apple lists the `com.apple.SoftwareUpdate` payload as deprecated in 26.0 and removed in
+27.0, and Microsoft's planning guide says Apple removed the related commands with OS 27; no saved
+source dates `forceDelayedSoftwareUpdates` itself, so that mention is this recipe's reading, not a
+Microsoft or Apple statement). DDM's own deferral is the Software Update Settings policy (1 to 90 days on supervised Macs
 with macOS 15 or later), so a fleet that records deferral as its macOS posture should record that
 policy rather than a legacy primitive. The DDM Software Update Enforce Latest and Software Update
-policies are the only forward-compatible enforcement path; read the enforcement model at
+policies are, on this reading, the only forward-compatible enforcement path (reasoning from those
+dates, not a Microsoft or Apple statement); read the enforcement model at
 [macOS Update Enforcement](../operations/patch-management/02-macos-update-enforcement.md#ddm-enforcement)
 and the build at [Mac with Declarative Software Updates](18-mac-ddm-software-updates.md).
 
@@ -747,14 +751,15 @@ update behavior. Stated as one rule for the record: the deferral does not cross,
 
 **Source:** [Configure Windows driver update policies](https://learn.microsoft.com/en-us/intune/device-updates/windows/configure-driver-update-policy) (updated 2026-04-24), as carried by [Windows Driver and Firmware Updates](../operations/patch-management/06-windows-driver-firmware-updates.md#deferral-deadline-behavior).
 
-**On iOS, iPadOS and Android the deadline is a date; on macOS it is a day count per group or a
-date.** On iOS and iPadOS the enforcement deadline is declared as **Target Date Time**, an explicit
+**On macOS the deadline is a day count per group, or a date for a Targeted policy.** On iOS and
+iPadOS the enforcement deadline is declared as **Target Date Time**, an explicit
 device-local timestamp rather than a number of days after discovery. On macOS the Enforce Latest
 policy takes **Delay in Days**, counted from either the posting date of the update or when the policy
 is configured, and **Install Time**, a local device time, while a Targeted policy takes a **Target Date
 Time** in the device's local time. Record the macOS entry as a Delay in Days per group, plus a Target
 Date Time for any Targeted policy. The legacy update primitives are deprecated with the Apple OS 26
-releases and become non-functional in all Apple OS 27.0 operating systems, so the legacy cutover
+releases and become non-functional in all Apple OS 27.0 operating systems (Apple lists the legacy payload as
+removed in 27.0; Step 7 gives the sources), so the legacy cutover
 dates are Apple's, and belong in the record as a migration date too. Android's equivalent is the fleet-compliance date behind the strongest Play
 Integrity verdict, announced for 31 October 2026—announced on Intune's own in-development page
 rather than stated as shipped, so record it as an announced date whose page says dates might change.

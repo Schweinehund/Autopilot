@@ -80,7 +80,8 @@ enforcement date, not the date that the update is offered to users. Whether the 
 while an enforcement is assigned is `[PILOT]`; see
 [Mac with Declarative Software Updates](../../recipes/18-mac-ddm-software-updates.md). Tenants
 migrating from legacy MDM commands to DDM must plan to retire the deferral-as-restriction pattern and
-adopt the DDM policies that replace it.
+adopt the DDM policies that replace it (reasoning from the removal dates that Apple lists for the
+legacy payload, not a Microsoft or Apple statement).
 
 **Practical implication:** Pre-Apple-OS-26 a tenant could combine `forceDelayedSoftwareUpdates`
 (defer-as-restriction) with `ScheduleOSUpdate` (enforce-as-command) for a two-step "delay then
