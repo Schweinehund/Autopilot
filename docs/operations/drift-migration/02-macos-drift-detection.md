@@ -105,6 +105,8 @@ For adjacent macOS surfaces:
   app delivery (adjacent surface for app-state drift originating in delivery pipeline)
 - [macOS Update Enforcement](../patch-management/02-macos-update-enforcement.md)—Phase 54
   macOS DDM update enforcement (adjacent surface for OS-state compliance drift)
+- [Mac with Declarative Software Updates: Intune Enforcement and Settings](../../recipes/18-mac-ddm-software-updates.md)—the recipe that builds the macOS DDM update
+  policies (adjacent surface for OS-state compliance drift)
 
 ## External References
 

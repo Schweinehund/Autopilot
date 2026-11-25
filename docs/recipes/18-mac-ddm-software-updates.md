@@ -188,3 +188,62 @@ This recipe makes no claim either way that Enforce Latest installs a major upgra
 > **A major deferral doesn't hold back an enforced update. Microsoft says "the device ignores software update settings" while an enforcement is assigned.**
 
 When you're ready to move a group to the major release, create a Targeted policy for it and assign that policy to `<PILOT_GROUP>`, then to `<BROAD_GROUP>`. Then give each group its Enforce Latest policy back. The owner pilot can't read this step until Apple ships a major release, so the step stays `[PILOT]`, and that gap doesn't block this recipe's move from Draft to Approved.
+
+## Verification
+
+Check these on the pilot group's Macs before you assign the broad group in Step 6. Read the Intune side first, and then the Mac.
+
+**On the Intune side:**
+
+- **Policy status.** Microsoft's [monitor device configuration policies](https://learn.microsoft.com/en-us/intune/device-configuration/monitor-device-profile) page (page date 2026-11-12) lists "Succeeded: The policy is applied successfully." Microsoft's update policies page (page date 2026-02-24) says "A policy that reports Success only means that the configuration policy successfully installed on the device." The two pages name the status differently, and the string that each policy reports is `[PILOT]`. The update policies page adds "Monitor the OS version of targeted devices to ensure that they update."
+- **The Apple updates reports.** Microsoft's [software update reports](https://learn.microsoft.com/en-us/intune/device-updates/apple/monitor-reports) page (page date 2025-10-14) says "select Reports > Device management > Apple updates > Summary." For the report tile it says "Select the tile Apple software update report." and "Select the Generate button to populate the report view." The page also says "Intune checks with Apple once per day to identify newly available updates."
+- **The failures report.** The same page says "select Devices > Monitor > Apple software update failures." and describes "Details about the failure reason and timestamp of the last failure".
+- **The per-device report.** Microsoft's blog post (posted 2025-07-10) names it "macOS software updates (Devices > All devices, select a macOS device > macOS software updates)". The reports page lists eight fields for it: current OS version, current OS build, the latest available update for the device, the pending OS version, the pending build version, the install reason, the install state and the last reported time. None of the eight is a deadline, and whether Intune shows a deadline anywhere else is `[PILOT]`.
+- **Failure reasons.** Apple's failure-reason status item reports "The number of times the current software update failed." and, "If present, this describes the reason for last software update failure."
+
+**On the Mac:**
+
+- **The deadline.** Apple says users are informed about the deadline "in System Settings (macOS)" and "In a notification". Read both on a pilot Mac while an enforcement is pending. Any deeper System Settings path to the deadline, and the output of `sw_vers` for the installed version, are `[PILOT]`, because no saved source names them. This recipe asks you to run no `softwareupdate` command.
+- **The supervision state.** Read it as Prerequisites says. It's `[PILOT]`.
+
+## Rollback/Recovery
+
+There's no OS downgrade in this recipe. Microsoft's update policies page says an earlier Targeted policy "reports an error as the device sees this task as an attempt to downgrade.", and no saved source describes a downgrade path. Undo the recipe's own policies in these rungs, from the least destructive to the most. Stop at the first rung that fixes the problem.
+
+**Rung 1: Remove a Targeted policy that a Mac has passed.** Microsoft's update policies page says "It's recommended to remove the older OS version policy from devices in this state." Apple's enforcement page says a configuration for a version "that's the same as, or older than the current device version" is ignored.
+
+- **What you lose:** the expedite's record on those Macs. Nothing else changes, because Apple ignores the policy at that point (reasoning, not a Microsoft or Apple statement).
+
+**Rung 2: Remove a Targeted policy for a version Apple doesn't offer.** Apple's enforcement declaration says to "remove any deployed configurations that use OS versions or builds that are no longer available." A policy for a version Apple doesn't offer yet stays dormant, and Apple says "If a software update that matches these keys becomes available later, the device will process the update." Remove the policy if you don't want it to fire then.
+
+- **What you lose:** the standing readiness for that version. If Apple offers it later, no policy enforces it (reasoning, not a Microsoft or Apple statement).
+
+**Rung 3: Unassign an enforcement before its deadline.** Whether unassigning an Enforce Latest or Targeted policy cancels an enforcement that a Mac already has pending is `[PILOT]`, because no saved source says so.
+
+- **What you lose:** that group's deadline. Microsoft says "The update may install before the deadline if the device is idle.", so a Mac may have installed already (reasoning from that sentence).
+
+**Rung 4: Background Security Improvement rollback.** This is the one rollback that a saved source describes. Apple's declaration gives `RapidSecurityResponse.EnableRollback` a default of true, and this recipe leaves it there. Apple says that setting it to false means "the system doesn't offer Background Security Improvement rollbacks to the user."
+
+- **What you lose:** nothing at the default. If you set it to false, users lose the rollback offer.
+
+## Configuration-Caused Failures
+
+Rows tagged `[PILOT]` describe behavior that no saved source states and that no pilot has read.
+
+| Symptom | Likely cause | Fix |
+|---|---|---|
+| A policy reports an error after the Mac updated past an earlier Targeted target | Microsoft says "the policy reports an error as the device sees this task as an attempt to downgrade." | Remove the earlier Targeted policy, as Rollback/Recovery rung 1 says. |
+| A Targeted version never installs | Apple says "Configurations only enforce a software update if GDMF has the corresponding OS version or build available." The version may not be on offer. | Name a version that Apple offers, and remove the stale policy, as rung 2 says. |
+| An enforced update fails or doesn't finish | Apple says the operating system can be unable to apply or complete an update, and "This might occur if the device is offline, if the battery charge is too low, or if there isn't enough free space available." | Connect the Mac, plug it in and free space, and read the failures report in Verification. |
+| A policy reports success but the Mac's OS version didn't change | Microsoft says "A policy that reports Success only means that the configuration policy successfully installed on the device." | Read the per-device report and the deadline on the Mac, as Verification says. |
+| A deferral seems ignored while an enforcement is assigned | Microsoft says "When an update enforcement is assigned, the device ignores software update settings, including automatic update actions." Whether the deferrals are honored is `[PILOT]`. | Don't rely on a deferral as a hold. Use a group with no Enforce Latest policy, as Step 8 says. |
+| The settings keys don't apply on a Mac on an earlier macOS version | Apple's settings declaration lists macOS as introduced in '15.0', while Apple's Install and enforce page names macOS 14. The lowest version that honors the settings policy is `[PILOT]`. | Check the Mac's macOS version first, and read the pilot result. |
+
+## See Also
+
+- [Enterprise Update Plan: A Governed Update Posture for the Whole Fleet](05-enterprise-update-plan.md)—the fleet plan whose Step 7 chose declarative enforcement for macOS. Its Step 9 counts "the Apple update policy" as one exception surface, and this recipe makes that surface one pair of policies per group
+- [macOS Update Enforcement: DDM Software Update Enforce Latest](../operations/patch-management/02-macos-update-enforcement.md)—the guide that explains the declarative enforcement model this recipe builds
+- [macOS Zero-Trust Access: Compliant Device and Phishing-Resistant Sign-In](13-macos-zero-trust-compliant-device-access.md)—the compliance backstop for a Mac that stays on an earlier macOS version
+- [macOS Compliance Policies](../admin-setup-macos/05-compliance-policy.md)—the macOS admin guide for the compliance policy and its minimum OS version
+- [Patch & Update Management Overview: Cross-Platform Hub](../operations/patch-management/00-overview.md)—the hub for patch and update management across platforms
+- [Supervision](../_glossary-macos.md#supervision)—the macOS glossary entry for supervision

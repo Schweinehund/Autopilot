@@ -261,6 +261,8 @@ flow downstream from the program-level posture.
   preparation, the restart deadline, and the expedite reports
 - [macOS Update Enforcement](02-macos-update-enforcement.md)—DDM forward path; legacy commands deprecated in Apple OS 26
   and non-functional in Apple OS 27.0
+- [Mac with Declarative Software Updates: Intune Enforcement and Settings](../../recipes/18-mac-ddm-software-updates.md)—the recipe that builds the macOS declarative
+  enforcement: groups, policies, expedites and the major upgrade wave
 - [iOS Update Lifecycle](03-ios-update-lifecycle.md)—DDM update keys, policy creation, supervision and
   enrollment scope, and rollout patterns
 - [Android Patch Delivery](04-android-patch-delivery.md)—Play Integrity strong-integrity
