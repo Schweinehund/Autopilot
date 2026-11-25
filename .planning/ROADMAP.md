@@ -302,9 +302,17 @@ Plans:
 
 ### Phase 161.6: macOS software update enforcement recipe using declarative device management (DDM) through Intune (INSERTED)
 
-**Goal:** [Urgent work - to be planned] macOS software update enforcement through Intune declarative device management (DDM) as a device recipe; source todo `.planning/todos/pending/2026-11-25-add-macos-ddm-software-update-recipe.md`.
-**Requirements**: TBD
+**Goal:** An admin can put ADE-enrolled Intune-managed Macs under declarative software update enforcement from one fleet recipe: retire the legacy MDM update settings, then give a pilot group and a broad group each a Software Update Enforce Latest policy and a Software Update Settings policy built from Apple's current keys, with a Targeted Software Update branch for expedites and major upgrades, Intune's Apple update reports for verification and a rollback section; the corpus's existing macOS update guide, enterprise update plan and capability matrix stop contradicting it. Source todo `.planning/todos/pending/2026-11-25-add-macos-ddm-software-update-recipe.md`.
+**Requirements**: UPD-01, UPD-02, UPD-03
 **Depends on:** Phase 161
+**Success Criteria** (what must be TRUE):
+
+  1. Recipe 18 (`docs/recipes/18-mac-ddm-software-updates.md`, RE-253) delivers UPD-01's build: the legacy inventory, the pilot and broad groups with one Enforce Latest and one Software Update Settings policy each, Apple's current settings keys (never the removed legacy booleans), the Targeted branch for expedites and majors, Ask-the-admin blocks, report-based verification with the deadline read in System Settings, and a rollback section with no downgrade claim.
+  2. The D-02 lines of guide 02, recipe 05 and the capability matrix are corrected with every D-03 pin held and the D-04 gate results equal before and after; the remainder is one backlog item.
+  3. Recipe 18 is registered (Draft unless the owner pilot ran), wired from the surfaces UPD-03 names, both registry canaries match the registry, and `scripts/validation/check-phase-161.6.mjs` passes.
+  4. Every Microsoft or Apple claim traces to a saved source or carries `[PILOT]`, one fresh-process judge run checked recipe 18 and the corrected lines, and `/adversarial-review` ran on them or its non-run is recorded.
+  5. No device name, serial, tenant value or other identifier is committed, and no on-Mac behavior is stated as a pilot reading unless the owner pilot read it.
+
 **Plans:** 0 plans
 
 Plans:
