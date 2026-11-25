@@ -5,16 +5,16 @@ milestone_name: phase summary (Phases 160-167) — IN PROGRESS
 current_phase: "161.3"
 current_phase_name: macOS Palo Alto GlobalProtect VPN client deployment and configuration recipe through Intune
 status: verifying
-stopped_at: Completed 161.3-01-PLAN.md
-last_updated: "2026-11-25T04:17:00.193Z"
+stopped_at: Completed 161.3-02-PLAN.md
+last_updated: "2026-11-25T04:41:58.958Z"
 last_activity: 2026-11-22
 last_activity_desc: Phase 161.2 verified human_needed, secured; awaiting owner pilot UAT
-state_head: 8b660e1c9d2e01dc2b958f21967c459fabcb587e
+state_head: 1ed805b156e5968ad59a313ceca2c0941a411c3b
 progress:
   total_phases: 11
   completed_phases: 2
   total_plans: 34
-  completed_plans: 30
+  completed_plans: 31
   percent: 18
 ---
 
@@ -98,6 +98,7 @@ Last activity: 2026-11-22 - Completed quick task 261122-5pt: 161.2 pre-verificat
 | Phase 161.2 P09 | 50 min | 3 tasks | 23 files |
 | Phase 161.2 P10 | 75 min | 3 tasks | 12 files |
 | Phase 161.3 P01 | 16 min | 3 tasks | 5 files |
+| Phase 161.3 P02 | 20 min | 3 tasks | 12 files |
 
 ## Accumulated Context
 
@@ -176,6 +177,7 @@ Last activity: 2026-11-22 - Completed quick task 261122-5pt: 161.2 pre-verificat
 - [Phase 161.2]: 161.2-10: fact-check mode was fresh-process claude -p (9 of 12 processes); the D-52 correction landed in 161.2-07 (the unsupported signing auto-detection parenthetical removed); docs/index.md recipe row hedged by owner delegation (OF-2 closed)
 - [Phase 161.3]: 161.3-01: baseline SHA is 94d39fdd; the Jira hook mapping.json commit between plan creation and the run touches no validated surface
 - [Phase 161.3]: 161.3-01: quote checker fails on malformed ledger rows as well as missing, empty, duplicate and unreadable ones
+- [Phase 161.3]: 161.3-02: the recipe prints a corrected pre-install script and records each vendor template defect as a failure row; the FDA entry uses Authorization Allow read from codesign; the 03 VPN edit stays scoped to path, one softened bullet and a pointer
 
 ### Pending Todos
 
@@ -268,8 +270,8 @@ docs/android-lifecycle/01-android-prerequisites.md
 
 ## Session Continuity
 
-Last session: 2026-11-25T04:16:59.538Z
-Stopped at: Completed 161.3-01-PLAN.md
+Last session: 2026-11-25T04:41:58.221Z
+Stopped at: Completed 161.3-02-PLAN.md
 Resume file: None
 Next action: `/gsd-execute-phase 161` (resumes 161-04 at Task 2; safe-resume gate will flag the three Task 1 commits)
 

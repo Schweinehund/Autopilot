@@ -241,14 +241,14 @@ Plans:
   4. Every Palo Alto, Microsoft and Apple claim in new and corrected text traces to a verbatim ledger quote that the 161.3 quote checker finds in the saved source bytes, one fresh-process judge run checked the finished recipe, and `/adversarial-review` ran on it or its non-run is recorded and carried forward.
   5. No GlobalProtect identifier or on-Mac behavior is stated as a pilot reading unless the owner pilot read it, and no committed file carries a portal or gateway hostname or IP, a username, a tenant ID, a certificate subject, SAN, thumbprint or serial, or a CA or template name.
 
-**Plans:** 1/4 plans executed (strictly sequential on master; every plan appends to `161.3-EVIDENCE.md`)
+**Plans:** 2/4 plans executed (strictly sequential on master; every plan appends to `161.3-EVIDENCE.md`)
 
 Plans:
 **Wave 1**
 - [x] 161.3-01-PLAN.md -- pre-edit gate baseline, VPN-01 and VPN-02 plus the 161.3 Goal, success criteria and the Phase 167 scope note bracketed by check-phase-54, and the 161.3 quote checker proving the 122-quote research ledger (`requirements: []`)
 
 **Wave 2** *(blocked on Wave 1 completion)*
-- [ ] 161.3-02-PLAN.md -- **Tracer**: recipe 15 registered RE-249 Draft with the filename-map canary and the small `check-phase-161.3.mjs` leaf, then the full recipe build, the D-03 scoped `## VPN` correction in the macOS configuration profiles guide and the inbound wiring
+- [x] 161.3-02-PLAN.md -- **Tracer**: recipe 15 registered RE-249 Draft with the filename-map canary and the small `check-phase-161.3.mjs` leaf, then the full recipe build, the D-03 scoped `## VPN` correction in the macOS configuration profiles guide and the inbound wiring
 
 **Wave 3** *(blocked on Wave 2 completion)*
 - [ ] 161.3-03-PLAN.md -- one fresh `claude -p` judge run on the finished recipe with ledger and source excerpts, `/adversarial-review` in a fresh process, the dispositions and fixes, gates re-run (re-login is a dynamic auth gate with a decline path)
