@@ -251,3 +251,4 @@
 | RE-246 | docs/recipes/13-macos-zero-trust-compliant-device-access.md | macos-zero-trust-access-compliant-device-and-phishing-resistant-sign-in.docx |
 | RE-247 | docs/recipes/14-mac-sentinelone-agent.md | mac-with-sentinelone-agent-silent-intune-deployment.docx |
 | RE-248 | docs/admin-setup-macos/12-sentinelone-agent-deployment.md | macos-sentinelone-agent-deployment.docx |
+| RE-249 | docs/recipes/15-mac-palo-alto-globalprotect-vpn.md | mac-with-palo-alto-globalprotect-intune-deployment-with-a-device-certificate.docx |
