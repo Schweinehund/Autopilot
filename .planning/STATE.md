@@ -266,7 +266,7 @@ No open blockers. v1.22 shipped clean: 39/39 Validated, 6/6 phases verified, mil
 | 261125-djq | Recipe 16: name Intune-managed Macs Mac-<serial> with a root shell script (RE-250 Draft) | 2026-11-25 | 7502af2c | [261125-djq-recipe-16-name-macs-mac-serial-with-an-i](./quick/261125-djq-recipe-16-name-macs-mac-serial-with-an-i/) |
 | 261125-h4c | 161.5 ponytail PT-1..PT-5 before the owner pilot: secrets guard filename order and GUID scope, rung 1 copy identifier, Step 10 order, filter row | 2026-11-25 | 22b98598 | [261125-h4c-161-5-ponytail-pt-1-pt-5-fixes-before-th](./quick/261125-h4c-161-5-ponytail-pt-1-pt-5-fixes-before-th/) |
 | 261125-n9o | 161.6 ponytail PT-1..PT-3, PT-5, PT-6, PT-8, PT-9 before the owner pilot: Install Time default for off or unplugged Macs, held-group InstallOSUpdates and the 90-day cap, leaf serial rule widened to S/N and Mac- names, recipe 18 source name, backstop heading, Deferral pointer | 2026-11-25 | c025ba0a | [261125-n9o-161-6-ponytail-pt-1-pt-3-pt-5-pt-6-pt-8-](./quick/261125-n9o-161-6-ponytail-pt-1-pt-3-pt-5-pt-6-pt-8-/) |
-| 261125-nx8 | 161.6 PT-4: delete the two unsourced shorten phrases in recipe 05's Step 7 Deferral row (D-28 line), gate bracket equal before and after | 2026-11-25 | PENDING | [261125-nx8-161-6-pt-4-delete-the-two-unsourced-shor](./quick/261125-nx8-161-6-pt-4-delete-the-two-unsourced-shor/) |
+| 261125-nx8 | 161.6 PT-4: delete the two unsourced shorten phrases in recipe 05's Step 7 Deferral row (D-28 line), gate bracket equal before and after | 2026-11-25 | 56a57e89 | [261125-nx8-161-6-pt-4-delete-the-two-unsourced-shor](./quick/261125-nx8-161-6-pt-4-delete-the-two-unsourced-shor/) |
 
 ### Roadmap Evolution
 
