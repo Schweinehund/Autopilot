@@ -455,7 +455,7 @@ Plans:
 Plans:
 - [ ] TBD (promote with /gsd-review-backlog when ready)
 
-### Phase 999.9: Leaf anchor check duplicates the corpus link checker (BACKLOG, owner call on 161.3 D-19)
+### Phase 999.9: Leaf anchor check duplicates the corpus link checker (BACKLOG, RESOLVED 2026-11-25 by quick 261125-04n)
 
 **Goal:** [Captured for future planning] Phase 161.3 ponytail PT-10: V-161.3-ANCHORS in scripts/validation/check-phase-161.3.mjs (about 32 lines) re-checks anchors with a minimal slug model, while scripts/validation/check-nav-hub-links.mjs already checks every relative link and anchor in docs/ with the full GitHub slug model, so the leaf can only disagree by false-failing. D-19 locked "anchor resolution" into the leaf. Deleting it takes the leaf from 9 checks to 8 (keep anchorSet, which DECISIONBLOCK uses); cheapest before the Phase 167 needle list records the count. Needs an owner ruling to amend D-19.
 **Requirements:** TBD

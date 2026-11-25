@@ -18,7 +18,6 @@
 //   V-161.3-SUMMARY        the first H2 is "## Summary" and its first prose line opens "Following this recipe yields "
 //   V-161.3-DECISIONBLOCK  every Ask-the-admin lead-in: one blank line, a Case 1 or Case 2 table with at least
 //                          two data rows, resolving Case 1 branch links; block count at least minDecisionBlocks
-//   V-161.3-ANCHORS        every relative link and fragment outside code fences resolves
 //   V-161.3-NOTWIRED       none of the three barred hubs names the recipe filename
 //   V-161.3-NOSECRETS      no host, IPv4 address, email, GUID, long hex run or certificate-subject shape in the
 //                          whole recipe file, code fences included
@@ -41,7 +40,6 @@ function readFile(rel) {
 }
 
 // ── Config ────────────────────────────────────────────────────────────────────────────────────
-// Task 2 of 161.3-02 raises minDecisionBlocks to the number of decision blocks the recipe carries.
 const RECIPE = {
   id: 'RE-249',
   file: 'docs/recipes/15-mac-palo-alto-globalprotect-vpn.md',
@@ -59,6 +57,8 @@ const ALLOWED_HOST_SUFFIXES = [
 const FILE_EXTENSIONS = new Set([
   'plist', 'pkg', 'sh', 'md', 'app', 'yaml', 'dtd', 'mobileconfig', 'systemextension', 'txt', 'html', 'json', 'mjs',
 ]);
+// These three are real TLDs as well as file extensions, so they are skipped only on a two-part name.ext token.
+const TLD_LIKE = new Set(['app', 'sh', 'md']);
 // The five surfaces that link the recipe (D-19). Each must contain the recipe filename.
 const WIRING = [
   'docs/index.md',
@@ -157,26 +157,26 @@ function checkDecisionBlocks(content) {
 // ── Secrets scanner (counts per rule, never the matched text) ─────────────────────────────────
 function scanSecrets(text) {
   const c = { host: 0, ipv4: 0, email: 0, guid: 0, hex: 0, subject: 0 };
-  for (const line of text.split('\n')) {
-    // A designated-requirement line carries OID chains and subject.OU keys: skip rules (a) and (d) only.
-    if (!line.includes('anchor apple')) {
-      for (const [tok] of line.matchAll(/[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)+/g)) {
-        const parts = tok.split('.');
-        if (parts.every((p) => /^\d+$/.test(p))) {
-          if (parts.length === 4 && parts.every((p) => Number(p) <= 255)) c.ipv4++;
-          continue;
-        }
-        const lower = tok.toLowerCase();
-        if (lower.startsWith('com.')) continue;
-        const last = parts[parts.length - 1].toLowerCase();
-        if (FILE_EXTENSIONS.has(last)) continue;
-        if (/^[a-z]{2,}$/.test(last) && !ALLOWED_HOST_SUFFIXES.some((s) => lower === s || lower.endsWith('.' + s))) c.host++;
+  for (const raw of text.split('\n')) {
+    // Only the designated-requirement span is blanked (OID chains, subject.OU keys), so a host elsewhere on the line still counts.
+    // shortcut: a host after a bare (un-backticked) anchor-apple requirement on the same line is blanked too; upgrade if a recipe line ever carries prose after a bare requirement.
+    const line = raw.replace(/`[^`]*(?:anchor apple|leaf\[)[^`]*`/g, '``').replace(/anchor apple.*$/, '');
+    for (const [tok] of line.matchAll(/[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)+/g)) {
+      const parts = tok.split('.');
+      if (parts.every((p) => /^\d+$/.test(p))) {
+        if (parts.length === 4 && parts.every((p) => Number(p) <= 255)) c.ipv4++;
+        continue;
       }
-      for (const [run] of line.matchAll(/\b[0-9a-fA-F]{16,}\b/g)) if (/\d/.test(run) && /[a-fA-F]/.test(run)) c.hex++;
+      const lower = tok.toLowerCase();
+      if (lower.startsWith('com.')) continue;
+      const last = parts[parts.length - 1].toLowerCase();
+      if (FILE_EXTENSIONS.has(last) && (parts.length === 2 || !TLD_LIKE.has(last))) continue;
+      if (/^[a-z]{2,}$/.test(last) && !ALLOWED_HOST_SUFFIXES.some((s) => lower === s || lower.endsWith('.' + s))) c.host++;
     }
-    c.email += (line.match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g) ?? []).length;
-    c.guid += (line.match(/\b[0-9a-fA-F]{8}-(?:[0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}\b/g) ?? []).length;
-    c.subject += (line.match(/\b(?:CN|OU|DC)=/g) ?? []).length;
+    for (const [run] of line.matchAll(/\b[0-9a-fA-F]{16,}\b/g)) if (/\d/.test(run) && /[a-fA-F]/.test(run)) c.hex++;
+    c.email += (raw.match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g) ?? []).length;
+    c.guid += (raw.match(/\b[0-9a-fA-F]{8}-(?:[0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}\b/g) ?? []).length;
+    c.subject += (raw.match(/\b(?:CN|OU|DC)=/g) ?? []).length;
   }
   return c;
 }
@@ -226,6 +226,16 @@ check('V-161.3-FIXTURES: the decision-block parser rejects malformed blocks and 
   for (const [rule, sample] of Object.entries(fires)) {
     if (scanSecrets('Use ' + sample + ' here.')[rule] < 1) problems.push('secrets: rule ' + rule + ' did not fire');
   }
+  // Hosts that the old guard let through: a file-extension TLD on a three-part token, and a host after a requirement span.
+  const bypass = {
+    'a three-part .app host': dot('vpn', 'corp', 'app'),
+    'a three-part .sh host': dot('vpn', 'contoso', 'sh'),
+    'a three-part .md host': dot('gp', 'contoso', 'md'),
+    'a host after a backticked requirement span': '`' + 'anchor apple generic and x' + '`' + ' then ' + dot('vpn', 'contoso', 'net'),
+  };
+  for (const [label, sample] of Object.entries(bypass)) {
+    if (scanSecrets('Use ' + sample + ' here.').host < 1) problems.push('secrets: bypass ' + label + ' did not fire');
+  }
   const silent = {
     'a com.-prefixed bundle ID': dot('com', 'paloaltonetworks', 'GlobalProtect', 'client', 'extension'),
     'an allowlisted documentation host': dot('learn', 'microsoft', 'com'),
@@ -240,7 +250,7 @@ check('V-161.3-FIXTURES: the decision-block parser rejects malformed blocks and 
     const total = Object.values(r).reduce((a, b) => a + b, 0);
     if (total !== 0) problems.push('secrets: not silent on ' + label);
   }
-  return problems.length ? bad(problems) : ok('8 parser cases, 2 slug cases, 6 secret rules fire, 7 benign shapes stay silent');
+  return problems.length ? bad(problems) : ok('8 parser cases, 2 slug cases, 6 secret rules fire, 4 bypass shapes fire, 7 benign shapes stay silent');
 });
 
 // ── V-161.3-REGISTRY ──────────────────────────────────────────────────────────────────────────
@@ -309,39 +319,6 @@ check('V-161.3-DECISIONBLOCK: every Ask-the-admin lead-in has one blank line and
   const { problems, count } = checkDecisionBlocks(text);
   if (count < RECIPE.minDecisionBlocks) problems.push(count + ' block(s), minimum ' + RECIPE.minDecisionBlocks);
   return problems.length ? bad(problems) : ok(count + ' decision block(s), minimum ' + RECIPE.minDecisionBlocks);
-});
-
-// ── V-161.3-ANCHORS ───────────────────────────────────────────────────────────────────────────
-check('V-161.3-ANCHORS: every relative link and fragment outside code fences resolves', () => {
-  const text = recipeText();
-  if (!text) return bad(['recipe missing']);
-  const lines = text.split('\n');
-  const mask = fenceMask(lines);
-  const own = anchorSet(text);
-  const cache = new Map();
-  const problems = [];
-  let n = 0;
-  lines.forEach((raw, i) => {
-    if (mask[i]) return;
-    const line = raw.replace(/`[^`]*`/g, '');
-    for (const m of line.matchAll(/\[[^\]]*\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g)) {
-      const target = m[1];
-      if (/^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(target)) continue;
-      n++;
-      const [pathPart, frag] = target.split('#');
-      let anchors = own;
-      if (pathPart) {
-        const rel = join(dirname(RECIPE.file), pathPart).replace(/\\/g, '/');
-        if (!existsSync(join(ROOT, rel))) { problems.push('line ' + (i + 1) + ': ' + pathPart + ' does not exist'); continue; }
-        if (!frag) continue;
-        if (!rel.endsWith('.md')) continue;
-        if (!cache.has(rel)) cache.set(rel, anchorSet(readFile(rel)));
-        anchors = cache.get(rel);
-      }
-      if (frag && !anchors.has(frag)) problems.push('line ' + (i + 1) + ': fragment #' + frag + ' resolves to no heading');
-    }
-  });
-  return problems.length ? bad(problems) : ok(n + ' relative link(s) resolve');
 });
 
 // ── V-161.3-NOTWIRED ──────────────────────────────────────────────────────────────────────────
