@@ -5,16 +5,16 @@ milestone_name: phase summary (Phases 160-167) — IN PROGRESS
 current_phase: "161.6"
 current_phase_name: macOS software update enforcement recipe using declarative device management (DDM) through Intune
 status: verifying
-stopped_at: Completed 161.6-03-PLAN.md
-last_updated: "2026-11-25T21:45:15.161Z"
+stopped_at: Completed 161.6-04-PLAN.md
+last_updated: "2026-11-25T22:22:23.605Z"
 last_activity: 2026-11-25
 last_activity_desc: Phase 161.2 verified human_needed, secured; awaiting owner pilot UAT
-state_head: 2d137ec531a7e8073c23d1ffaecceb87c6b04512
+state_head: f28cd7eab2bcb1d034f573802e7c3f17038c4916
 progress:
   total_phases: 14
   completed_phases: 2
   total_plans: 44
-  completed_plans: 39
+  completed_plans: 40
   percent: 14
 ---
 
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-11-21 after Phase 161.1)
 ## Current Position
 
 Phase: 161.6 (macOS software update enforcement recipe using declarative device management (DDM) through Intune) — EXECUTING
-Plan: 4 of 5 next (161.6-01 complete: gate baseline, ledger proven, governance edits; 161.6-02 is the tracer; 161.5-05 owner pilot still open and independent)
+Plan: 5 of 5 next (161.6-01 complete: gate baseline, ledger proven, governance edits; 161.6-02 is the tracer; 161.5-05 owner pilot still open and independent)
 Status: 161.6-01 complete (baseline at cfc8f996, ledger found 163 missing 0, milestone count 42/42 across 14 phases, check-phase-54 32/0/0 both sides). 161.5 pilot status unchanged: waits for the owner.
 Last activity: 2026-11-25 - 161.6-01 executed (docs commits 8482d3e9, 17702ef8, 30a73534)
 
@@ -106,6 +106,7 @@ Last activity: 2026-11-25 - 161.6-01 executed (docs commits 8482d3e9, 17702ef8, 
 | Phase 161.6 P01 | 12 min | 2 tasks | 4 files |
 | Phase 161.6 P02 | 25 min | 3 tasks | 11 files |
 | Phase 161.6 P03 | 25 min | 3 tasks | 9 files |
+| Phase 161.6 P04 | 37 min | 3 tasks | 13 files |
 
 ## Accumulated Context
 
@@ -193,6 +194,8 @@ Last activity: 2026-11-25 - 161.6-01 executed (docs commits 8482d3e9, 17702ef8, 
 - [Phase 161.6]: WARNING callouts in recipe 18 use the GitHub-alert form under the 200-character blockquote cap
 - [Phase 161.6]: 161.6-03: guide 02's macOS 13 eligibility keeps the announcement's future tense (Intune announced MDM update support would end shortly after Apple OS 26 releases), never 'ended' (D-28, F8)
 - [Phase 161.6]: 161.6-03: the fresh style judge's STRENGTHENED, drift and lost-fact findings (5 of 6) were fixed in the text; only the removed Apple Business Manager bullet was accepted as the intended D-02 change
+- [Phase 161.6]: 161.6-04: a fact-check or review decline is recorded only after a word diff against the phase base shows the flagged text unchanged; the unchanged text goes to backlog 999.15
+- [Phase 161.6]: 161.6-04: wording restored for the style judge keeps its words and gains a reasoning label when the fact-check judge faults it; all 36 adversarial findings were accepted
 
 ### Pending Todos
 
@@ -302,8 +305,8 @@ docs/android-lifecycle/01-android-prerequisites.md
 
 ## Session Continuity
 
-Last session: 2026-11-25T21:45:14.601Z
-Stopped at: Completed 161.6-03-PLAN.md
+Last session: 2026-11-25T22:22:23.057Z
+Stopped at: Completed 161.6-04-PLAN.md
 Resume file: None
 Next action: `/gsd-execute-phase 161` (resumes 161-04 at Task 2; safe-resume gate will flag the three Task 1 commits)
 
