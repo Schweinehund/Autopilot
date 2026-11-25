@@ -83,6 +83,8 @@ The value you choose goes into the Step 5 profile. Step 6 assigns that profile b
 | Primary antivirus (`real_time`) | Defender is the only antivirus on these Macs. | Another antivirus runs beside an active Defender. The `conflicting_applications` field lists applications that are possibly conflicting. | Set `real_time` in [Step 5](#step-5-build-the-commicrosoftwdav-preferences-profile). |
 | Beside SentinelOne (`passive`) | SentinelOne from [recipe 14](14-mac-sentinelone-agent.md), or another non-Microsoft antivirus, stays on these Macs. | Defender turns off real-time protection and automatic threat remediation and hides the menu icon, so a Mac that you expected Defender to protect isn't protected by it. | Set `passive` in [Step 5](#step-5-build-the-commicrosoftwdav-preferences-profile). |
 
+After Step 9, read the [Active branch](#active-branch) in Verification for `real_time` and the [Passive branch](#passive-branch) for `passive`.
+
 ### Step 2: Check for another network filter
 
 Microsoft's Intune deployment page states: "macOS supports only one network filter `.mobileconfig` file. Adding multiple network filters can cause network connectivity issues. This limitation isn't specific to Defender for Endpoint." Apple's [content filter payload](https://github.com/apple/device-management/blob/release/mdm/profiles/com.apple.webcontent-filter.yaml) (repository commit 09f249a06e, 2026-09-17) lists macOS as allowing multiple instances. Apple states that filters with a grade of `firewall` see network traffic before filters with a grade of `inspector`, and that the system doesn't define the order of filters within a grade. Apple's default grade is `firewall`. [Recipe 14](14-mac-sentinelone-agent.md) leaves `FilterGrade` unset, and Microsoft's `netfilter.mobileconfig` sets `inspector`. As reasoning, not a Microsoft or Apple statement, Defender's filter sees traffic after a `firewall`-grade filter on the same Mac.
@@ -226,3 +228,122 @@ In the Intune admin center, go to **Apps** > **All apps** and select **Create**.
 ### Step 10: Move tamper protection from audit to block after the pilot
 
 After the Verification checks pass on the pilot Macs, change one value in the Step 5 profile: set `enforcementLevel` under `tamperProtection` from `audit` to `block`, and save the file again in `Defender - Preferences`. Microsoft's tamper protection page lists trying to uninstall Defender for Endpoint as a tampering scenario and states that in Block mode tamper protection prevents the operation. That is why Rollback/Recovery sets `disabled` before it uninstalls the app.
+
+## Verification
+
+Check these on one pilot Mac before you widen the groups. The full `mdatp health` output includes the `org_id`, `edr_machine_id` and `machine_guid` fields. Microsoft's [health status page](https://learn.microsoft.com/en-us/defender-endpoint/mac-health-status) (page date 2025-06-06) describes `org_id` as the organization that the device is onboarded to, `edr_machine_id` as the device identifier used in the Defender portal, and `machine_guid` as a unique machine identifier. Those values identify your tenant and the Mac, so read them on the Mac and never paste them into a ticket, a chat or this recipe. Record a pass or a fail for each reading in the checklist, and never a value.
+
+```bash
+mdatp health
+mdatp health --field healthy
+mdatp health --field health_issues
+mdatp health --field licensed
+mdatp health --field real_time_protection_enabled
+mdatp health --field passive_mode_enabled
+mdatp health --field tamper_protection
+mdatp health --field conflicting_applications
+mdatp health --details system_extensions
+mdatp health --details permissions
+systemextensionsctl list
+mdatp connectivity test
+```
+
+- [ ] `healthy` is `true`, and `health_issues` lists none. Microsoft's health status page describes `healthy` as `True` if the product is healthy and `health_issues` as the list of health issues, if any.
+- [ ] `licensed` is `true`. Microsoft describes it as `True` if the device is onboarded to a tenant.
+- [ ] `real_time_protection_enabled` is `true` on the active branch, and `passive_mode_enabled` is `true` on the passive branch. Read the branch that Step 1 chose.
+- [ ] `tamper_protection` reads `audit` during the pilot. Microsoft states that it reports the effective enforcement level.
+- [ ] `conflicting_applications` is a list of applications that are possibly conflicting with Defender. On a Mac that also runs SentinelOne, read the list and record whether it names the other agent.
+- [ ] `network_protection_status` matters only if you enable network protection, which this recipe doesn't. Microsoft's [network protection page](https://learn.microsoft.com/en-us/defender-endpoint/network-protection-macos) (page date 2026-09-18) says to verify that the status command returns `started` after network protection starts.
+- [ ] `systemextensionsctl list` shows `[activated enabled]` for the Defender extensions, `com.microsoft.wdav.epsext` and `com.microsoft.wdav.netext`. Microsoft's [system extension troubleshooting page](https://learn.microsoft.com/en-us/defender-endpoint/mac-support-sys-ext) (page date 2026-09-18) states that a healthy active extension reports `[activated enabled]` and that `[activated waiting for user]` means that macOS installed the extensions but is waiting for local approval. If you withheld `netfilter.mobileconfig`, the network extension row is the one to read for that choice. On a Mac that also runs SentinelOne and GlobalProtect, read the rows for all three vendors' extensions and record them.
+- [ ] `mdatp connectivity test` reports a result for each service connection. Microsoft's [prerequisites page](https://learn.microsoft.com/en-us/defender-endpoint/microsoft-defender-endpoint-mac-prerequisites) says to run it after you install Defender to test all configured service connections. A failure with curl error 35 or 60 points to SSL or HTTPS inspection, as the network-path block says.
+- [ ] The Mac appears in the Microsoft Defender portal. Microsoft's [Defender integration page](https://learn.microsoft.com/en-us/intune/device-security/microsoft-defender/configure-integration) (page date 2026-05-26) says to check that the device appears in the Defender portal. The **Endpoints** > **Device inventory** path that the same page gives sits in its Windows validation steps, so for macOS it is `[ASSUMED]`.
+
+To confirm that `org_id` is set without printing it, run this command and read only the word it prints. The command is this recipe's, not Microsoft's, and `[ASSUMED]` because no source gives it. Microsoft states that an `org_id` of `unavailable` means that the device isn't yet onboarded.
+
+```bash
+mdatp health --field org_id | grep -qv unavailable && echo onboarded
+```
+
+Microsoft's sample output on the system extension troubleshooting page names fields such as `full_disk_access_enabled`, `network_extension_enabled` and `endpoint_security_extension_ready`. They appear in that sample output only, and the health status page's field table doesn't list them, so treat them as fields that Microsoft shows in sample output and not as documented fields. Microsoft's Intune deployment page states that Full Disk Access granted through a configuration profile isn't shown in **System Settings** > **Privacy & Security** > **Full Disk Access**, so read `--details permissions` for it instead.
+
+### Active branch
+
+Use this branch when Step 1 chose `real_time`. Verify that the Microsoft Defender icon appears in the menu bar, as Microsoft's Intune deployment page says. Then run Microsoft's EICAR antimalware test. Microsoft's [antimalware validation page](https://learn.microsoft.com/en-us/defender-endpoint/validate-antimalware) (page date 2025-10-20) says to ensure that real-time protection is enabled, so this test belongs to this branch. Download the test file and list the detected threats:
+
+```bash
+curl -o ~/Downloads/eicar.com.txt https://secure.eicar.org/eicar.com.txt
+mdatp threat list
+```
+
+Microsoft says to verify that the file is quarantined and gives `mdatp threat list` to list all detected threats. If SentinelOne also runs on the Mac, record which product reported the file. SentinelOne acting on the file before Defender does is `[ASSUMED]`.
+
+### Passive branch
+
+Use this branch when Step 1 chose `passive`. The menu icon doesn't appear, because Microsoft states that `passive` hides the status menu icon, so its absence is the expected reading here. The EICAR test doesn't belong in this branch, because it needs real-time protection and `passive` turns that off. Run an on-demand scan instead. Microsoft's [resources page](https://learn.microsoft.com/en-us/defender-endpoint/mac-resources) (page date 2026-09-18) lists `mdatp scan quick` to run a quick scan and `mdatp scan custom --path [path]` to scan a path:
+
+```bash
+mdatp scan quick
+```
+
+Whether a passive-mode scan reports or quarantines a test file isn't in Microsoft's text, and it is `[ASSUMED]` until a pilot reads it.
+
+An optional endpoint detection and response (EDR) test is available. Microsoft's [EDR detection test page](https://learn.microsoft.com/en-us/defender-endpoint/edr-detection) (page date 2026-07-03) says to download `MDATP macOS DIY.zip` in Microsoft Edge for Mac or Safari. Whether the test produces an alert under a Defender for Endpoint P1 license is `[ASSUMED]`, so treat the test as optional.
+
+No pilot has read any of these values through Intune, so each reading in this section comes from Microsoft's pages or is marked `[ASSUMED]`.
+
+## Rollback/Recovery
+
+Undo this recipe in four rungs, from the least destructive to the most, in the order of Microsoft's [offboarding page](https://learn.microsoft.com/en-us/defender-endpoint/offboard-machines) (page date 2026-09-23). Microsoft states that steps 1 and 2 of its procedure, a decommissioned tag and a device group, are optional if you don't want to see the devices as retired. Stop at the first rung that fixes the problem.
+
+**Rung 1: Turn tamper protection off in a managed profile.** Microsoft's offboarding step 3 says to remove the policies for tamper protection or to turn tamper protection off by using local configuration. Removing the key from the profile isn't the same as off. Microsoft's tamper protection page states that, after the managed profile, the Mac uses local configuration, then the portal setting, and that a Mac with a valid license defaults to Audit mode, so a Mac without the key falls through to one of those. Exclude the Mac from the main preferences assignment and assign it a copy of the Step 5 profile instead. Name the copy's Configuration profile name `com.microsoft.wdav` too, and set `enforcementLevel` under `tamperProtection` to `disabled`. Microsoft states that the Intune assignment tab can exclude groups, and the two-profile method is `[ASSUMED]`, because no source describes it. Before you go on, confirm that `mdatp health --field tamper_protection` reads `disabled` on that Mac.
+
+- **What you lose:** tamper protection on that Mac. Microsoft lists uninstall attempts among its tampering scenarios and states that in Block mode tamper protection prevents the operation, so the next rungs fail until this one holds.
+
+**Rung 2: Offboard the Mac with the offboarding package.** Remove the Mac from `<APP_GROUP>`, which, as reasoning, unassigns the onboarding profile and the Required app together. Then download the macOS offboarding package. Microsoft states to select macOS in Step 1 of its page, choose your preferred deployment method, and select **Download package**. Microsoft's offboarding page gives no Intune procedure and no file name for the macOS package. Deliver its file, `<OFFBOARDING_FILE>`, as a **Templates** > **Custom** profile on the device channel, the way Step 8 delivers the onboarding file. That delivery is `[ASSUMED]`: it is inferred from Step 8 and from the `com.microsoft.wdav.atp.offboarding` preference domain that Microsoft names for Jamf Pro on its resources page. Read the file's name from the extracted package. Microsoft's Windows [Intune onboarding page](https://learn.microsoft.com/en-us/defender-endpoint/configure-endpoints-mdm) (page date 2026-08-24) states that the offboarding package expires seven days after you download it and that you don't deploy onboarding and offboarding policies on a device at the same time. That page is about Windows devices, so treat both statements as a guide for macOS and not as macOS facts.
+
+- **What you lose:** the Mac's onboarding to your tenant. It stops reporting to the Defender portal.
+
+**Rung 3: Uninstall the app locally.** Intune can't uninstall the app. Microsoft states that centrally managed uninstallation isn't available in Microsoft Intune. Run Microsoft's command in Terminal on the Mac:
+
+```bash
+sudo '/Library/Application Support/Microsoft/Defender/uninstall/uninstall'
+```
+
+- **What you lose:** Defender on that Mac. Check `systemextensionsctl list` afterward.
+
+**Rung 4: Remove the Mac from `<PROFILES_GROUP>`, after the uninstall.** Microsoft's offboarding step 6 says to remove Mac devices from the group for system extension policies if an MDM set them. Apple states that if a system extension is active, removing a payload that allows the extension deactivates that extension. So removing the profiles before the uninstall can deactivate a running extension, which is why this rung comes last.
+
+- **What you lose:** every approval that Steps 4 and 6 build. A Mac that still runs Defender loses its extensions and Full Disk Access (reasoning, not a Microsoft statement).
+
+## Configuration-Caused Failures
+
+For profile failures, use [macOS Configuration Profile Not Applied](../l1-runbooks/12-macos-profile-not-applied.md). For install failures, use [macOS App Not Installed](../l1-runbooks/13-macos-app-not-installed.md). Rows tagged `[ASSUMED]` describe behavior that no source states and no pilot has read.
+
+| Misconfiguration | Symptom | Runbook |
+|---|---|---|
+| The preferences profile has a Configuration profile name other than `com.microsoft.wdav` | Microsoft states that Defender for Endpoint doesn't recognize the preferences if you use another value. The mode and tamper protection then stay at Defender's defaults (reasoning), and a passive build reads `passive_mode_enabled` as `false`. Rename the profile in Step 6. | [Profile Not Applied](../l1-runbooks/12-macos-profile-not-applied.md) |
+| A passive build reads `passive_mode_enabled` as `false` with the right profile name | Defender may not read a preferences profile that lands before the app at its first launch (`[ASSUMED]`). Read the field again after Defender runs and check the profile's report. | [Profile Not Applied](../l1-runbooks/12-macos-profile-not-applied.md) |
+| A second settings source targets the Mac | Microsoft states that when multiple policies configure the same setting with different values, the setting might fail to apply and be flagged as conflicted. Remove the Settings catalog, Endpoint security Antivirus or portal policy from these Macs. | [Profile Not Applied](../l1-runbooks/12-macos-profile-not-applied.md) |
+| Two network filters on one Mac | Microsoft states that adding multiple network filters can cause network connectivity issues. Read `systemextensionsctl list` for every vendor's extension, and withhold `netfilter.mobileconfig` or move it to the gate Mac, as Step 2 says. | [Profile Not Applied](../l1-runbooks/12-macos-profile-not-applied.md) |
+| `netfilter.mobileconfig` withheld | Microsoft's sample unhealthy output lists the health issue "network event provider not running". Whether `healthy` reads `false` on your Macs is `[ASSUMED]` until a pilot reads it. | [Profile Not Applied](../l1-runbooks/12-macos-profile-not-applied.md) |
+| A second Microsoft AutoUpdate profile with the same `PayloadIdentifier` | One profile may replace the other and change the channel (`[ASSUMED]`). Merge the `Applications` dictionary into the existing profile, as Step 3 says. | [Profile Not Applied](../l1-runbooks/12-macos-profile-not-applied.md) |
+| Tamper protection turned off by deleting the key | The Mac falls through to local configuration, then the portal setting, and an enabled portal setting means Block mode, so if the portal setting is enabled, an uninstall is still blocked. Set `disabled` in a managed profile, as Rollback/Recovery rung 1 says. | [Profile Not Applied](../l1-runbooks/12-macos-profile-not-applied.md) |
+| The offboarding file left on the Mac | Microsoft states that if `com.microsoft.wdav.atp.offboarding.plist` exists, it prevents the Mac from being onboarded again. Microsoft states that the offboarding script saves it in `/Library/Application Support/Microsoft/Defender/`. Delete the file before you onboard the Mac again. | [App Not Installed](../l1-runbooks/13-macos-app-not-installed.md) |
+| SSL inspection or an authenticated proxy on the Defender endpoints | `mdatp connectivity test` fails, and curl error 35 or 60 points to SSL or HTTPS inspection. Microsoft states that authenticated proxies and SSL/TLS inspection aren't supported. Exempt the endpoints. | [App Not Installed](../l1-runbooks/13-macos-app-not-installed.md) |
+| The EICAR test run on a passive build | Nothing is detected, because the test needs real-time protection and `passive` turns it off. Use the Passive branch. | [App Not Installed](../l1-runbooks/13-macos-app-not-installed.md) |
+| The system extension profile removed before the uninstall | Apple states that removing a payload that allows an active extension deactivates it. Remove the Mac from `<PROFILES_GROUP>` only after rung 3. | [Profile Not Applied](../l1-runbooks/12-macos-profile-not-applied.md) |
+| The onboarding XML or ZIP committed or pasted into a ticket | The profile contains license information for Defender for Endpoint, and the package holds the same file. Remove it from the repository history and from any ticket, and download a fresh package. | [Profile Not Applied](../l1-runbooks/12-macos-profile-not-applied.md) |
+| The legacy `sysext.xml` profile used for the system extension approval | Microsoft states not to use the deprecated Extensions template or the legacy combined `sysext.xml` profile. It's a different file from `sysext.mobileconfig`. Upload `sysext.mobileconfig`. | [Profile Not Applied](../l1-runbooks/12-macos-profile-not-applied.md) |
+| The extensions read `[activated waiting for user]` | Microsoft states that macOS installed the extensions but is waiting for local approval. Confirm that the system extension profile reached the Mac, as Step 7 says. | [Profile Not Applied](../l1-runbooks/12-macos-profile-not-applied.md) |
+| Defender reports that no license was found | Microsoft names an incomplete device onboarding as the cause and says to download the onboarding package and deploy it. Repeat Step 8 and check that the profile reached the Mac. | [App Not Installed](../l1-runbooks/13-macos-app-not-installed.md) |
+| An expired product | Microsoft states that each Defender version on macOS expires automatically after six months. `mdatp health --field product_expiration` reads the expiration. Check that Microsoft AutoUpdate works and that the channel profile reached the Mac. | [App Not Installed](../l1-runbooks/13-macos-app-not-installed.md) |
+
+## See Also
+
+- [Mac with SentinelOne Agent: Silent Intune Deployment](14-mac-sentinelone-agent.md)—another Mac agent that adds a network filter, and the recipe whose pilot readings this one cites
+- [Mac with Palo Alto GlobalProtect: Intune Deployment with a Device Certificate](15-mac-palo-alto-globalprotect-vpn.md)—another Mac agent that adds a network filter and a system extension
+- [macOS Configuration Profiles](../admin-setup-macos/03-configuration-profiles.md)—the macOS admin guide for configuration profiles
+- [macOS App Deployment](../admin-setup-macos/04-app-deployment.md)—the app types that Intune deploys to Macs
+- [Autopilot Licensing Requirements](../reference/licensing-matrix.md)—the license matrix for the tenant
+- [macOS Configuration Profile Not Applied](../l1-runbooks/12-macos-profile-not-applied.md)—the L1 runbook for a profile that doesn't apply
+- [macOS App Not Installed](../l1-runbooks/13-macos-app-not-installed.md)—the L1 runbook for an app that doesn't install
