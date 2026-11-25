@@ -5,11 +5,11 @@ milestone_name: phase summary (Phases 160-167) — IN PROGRESS
 current_phase: "161.3"
 current_phase_name: macOS Palo Alto GlobalProtect VPN client deployment and configuration recipe through Intune
 status: verifying
-stopped_at: Completed 161.3-03-PLAN.md (all 3 tasks; adversarial review applied)
-last_updated: "2026-11-25T06:35:24.800Z"
-last_activity: 2026-11-22
+stopped_at: "Phase 161.3 plan 04 Task 1: owner Intune pilot checkpoint presented (Mac to be wiped first; GlobalProtect hand-installed on the current pilot Mac doesn't count)"
+last_updated: "2026-11-25T06:35:43.957Z"
+last_activity: 2026-11-25
 last_activity_desc: Phase 161.2 verified human_needed, secured; awaiting owner pilot UAT
-state_head: df43e2116220d5d17e62d3462e67a61fc59126e9
+state_head: 98b07b7909607cb24283173d882f7fe836a23a79
 progress:
   total_phases: 11
   completed_phases: 2
@@ -271,9 +271,9 @@ docs/android-lifecycle/01-android-prerequisites.md
 
 ## Session Continuity
 
-Last session: 2026-11-25T05:30:36.946Z
-Stopped at: Completed 161.3-03-PLAN.md (all 3 tasks; adversarial review applied)
-Resume file: None
+Last session: 2026-11-25T06:35:43.287Z
+Stopped at: Phase 161.3 plan 04 Task 1: owner Intune pilot checkpoint presented (Mac to be wiped first; GlobalProtect hand-installed on the current pilot Mac doesn't count)
+Resume file: .planning/phases/161.3-macos-palo-alto-globalprotect-vpn-client-deployment-and-conf/161.3-04-PLAN.md
 Next action: `/gsd-execute-phase 161` (resumes 161-04 at Task 2; safe-resume gate will flag the three Task 1 commits)
 
 ## Operator Next Steps
