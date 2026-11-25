@@ -49,7 +49,7 @@ For the reasoning behind this build, the payload reference and the full failure 
 
 ## Steps
 
-Steps 1 to 6 build the same six profiles and the same app for both starting paths. Step 2 chooses the path, and the Path A or Path B section after Step 6 says what to assign and when. Apart from values marked **[PILOT]**, which a reference Mac showed, every SentinelOne-specific value is a placeholder in angle brackets. Step 1 gives the command that reads each profile identifier. Step 6 and Verification say where to read `<TOKEN_FILE_PATH>` and `<AGENT_CLI_PATH>`. Where a mechanism isn't confirmed by a first-party page, the text says so.
+Steps 1 to 6 build the same six profiles and the same app for both starting paths. Step 2 chooses the path, and the Path A or Path B section after Step 6 says what to assign and when. Apart from values marked **[PILOT]**, which a reference Mac showed, every SentinelOne-specific value is a placeholder in angle brackets. Step 1 gives the command that reads each profile identifier. Step 6 gives the token file path, marked `[ASSUMED]`, and Verification says where to read `<AGENT_CLI_PATH>`. Where a mechanism isn't confirmed by a first-party page, the text says so.
 
 ### Step 1: Get the site token and the package, and read the identifiers
 
@@ -327,13 +327,13 @@ Microsoft's [Add an unmanaged macOS PKG app](https://learn.microsoft.com/en-us/i
 
 **The pre-install script.** Microsoft states that the app proceeds to install only when the pre-install script returns zero, that a nonzero code blocks the install and reports the installation status as "failed", and that the script runs again for failed installations at the next device check-in. If the app remains assigned, Microsoft states that failed installations are retried at the next agent check-in with up to three retries. As reasoning, not a Microsoft statement or a pilot observation, this recipe's sources don't say what starts a new attempt after the third, so fix a failing script before then.
 
-Replace `<TOKEN_FILE_PATH>` in both scripts and in the Verification command, and replace `<SITE_TOKEN>` in the pre-install script. The pre-install script refuses to run, exiting 1 (which Intune reports as a failed install), until both of its placeholders are replaced.
+Replace `<SITE_TOKEN>` in the pre-install script. Both scripts and the Verification command use `/tmp/com.sentinelone.registration-token` as the token file path. `[ASSUMED]` No first-party page states this path. Three third-party pages agree on that name in `/tmp`, and others use `/var/tmp` or a file beside the package. If SentinelOne's documentation for your package gives a different path, or the pilot Mac doesn't register, change the path in all three places. The pre-install script refuses to run, exiting 1 (which Intune reports as a failed install), until its placeholder is replaced.
 
 ```bash
 #!/bin/bash
 # Write the site token to a root-only file (path, owner and installer read are [ASSUMED]; see the text below).
 # Exit nonzero on any failure so Intune blocks the install and reports it.
-TOKEN_FILE="<TOKEN_FILE_PATH>"
+TOKEN_FILE="/tmp/com.sentinelone.registration-token"
 TOKEN='<SITE_TOKEN>'
 # Refuse a relative path or a placeholder left unreplaced.
 case "$TOKEN_FILE" in /*) ;; *) exit 1 ;; esac
@@ -348,19 +348,19 @@ fi
 exit 0
 ```
 
-The script refuses a path that doesn't start with `/`, an angle bracket left in the path or the token, and an empty token. It writes the token to a temporary file that `mktemp` creates in the same directory as `<TOKEN_FILE_PATH>`, sets the owner to root:wheel and the mode to 600, renames the file over `<TOKEN_FILE_PATH>`, and checks that the result is a regular file and not a symbolic link. It exits 0 only when every step succeeds, and a failure removes the temporary file. As reasoning, not a Microsoft or Apple statement or a pilot observation, the rename replaces a file or a symbolic link that a local user planted at that path, without following the link, and the `-h` option stops macOS `mv` from moving the file into a directory that a symbolic link points to. If your agent version lets you choose the directory, choose one that root owns and other users can't write to. The token sits in single quotes so the shell doesn't expand it, and a token that contains a single quote needs the shell's `'\''` escape (reasoning, not a Microsoft or Apple statement or a pilot observation). These details are `[ASSUMED]` until the pilot reads them: the token file's name and path (`<TOKEN_FILE_PATH>`), its ownership and mode, that the pre-install script runs as root, and that the installer reads the token from that file. Microsoft states the root default for Intune macOS shell scripts and doesn't state a run context for PKG pre-install scripts. Read the file's name and path for your agent version from SentinelOne's documentation for the package you download, because this recipe's sources don't confirm them.
+The script refuses a path that doesn't start with `/`, an angle bracket left in the path or the token, and an empty token. It writes the token to a temporary file that `mktemp` creates in the same directory as the token file, sets the owner to root:wheel and the mode to 600, renames the file over the token file, and checks that the result is a regular file and not a symbolic link. It exits 0 only when every step succeeds, and a failure removes the temporary file. As reasoning, not a Microsoft or Apple statement or a pilot observation, the rename replaces a file or a symbolic link that a local user planted at that path, without following the link, and the `-h` option stops macOS `mv` from moving the file into a directory that a symbolic link points to. If your agent version lets you choose the directory, choose one that root owns and other users can't write to. The token sits in single quotes so the shell doesn't expand it, and a token that contains a single quote needs the shell's `'\''` escape (reasoning, not a Microsoft or Apple statement or a pilot observation). These details are `[ASSUMED]` until the pilot reads them: the token file's name and path (`/tmp/com.sentinelone.registration-token`), its ownership and mode, that the pre-install script runs as root, and that the installer reads the token from that file. Microsoft states the root default for Intune macOS shell scripts and doesn't state a run context for PKG pre-install scripts. Check the file's name and path for your agent version against SentinelOne's documentation for the package you download, because this recipe's sources don't confirm them.
 
 **The post-install script.** Microsoft states that post-install script failure isn't reported and that an installed app reports its installation status as "success" whatever the post-install script did. So the script removes the token file on a best-effort basis, and its failure is harmless to Intune and invisible in it.
 
 ```bash
 #!/bin/bash
 # Best effort: remove the token file the pre-install script wrote.
-F="<TOKEN_FILE_PATH>"
+F="/tmp/com.sentinelone.registration-token"
 case "$F" in /*) rm -f "$F" ;; esac
 exit 0
 ```
 
-A path that doesn't start with `/` skips the removal, so an unreplaced placeholder removes nothing, and the Verification check catches that.
+A path that doesn't start with `/` skips the removal, and the Verification check catches a file left behind.
 
 `[ASSUMED]` The installer has read the token file by the time the post-install script runs. If the pilot shows a Mac that doesn't register after this script removes the file, the removal moves to a later step.
 
@@ -425,7 +425,7 @@ Check these in the Intune admin center and on one pilot Mac before you widen the
 - [ ] On the Mac, run `systemextensionsctl list`. Each SentinelOne extension should read `[activated enabled]`. Microsoft's [Defender for Endpoint system extension page](https://learn.microsoft.com/en-us/defender-endpoint/mac-support-sys-ext) (ms.date 2026-09-18), the first-party analog, states that a healthy active extension reports `[activated enabled]` and that `[activated waiting for user]` indicates that macOS installed the extensions but is waiting for local approval. A `[activated waiting for user]` row means an approval is missing.
 - [ ] Run the agent's status command and check that it reports the agent loaded and connected. `[ASSUMED]` The agent has a command-line tool with a status verb at `<AGENT_CLI_PATH>`. Read the verbs from the tool's own help on the Mac, because this recipe's sources don't confirm them, and don't paste raw status output into a ticket.
 - [ ] In your SentinelOne console, the Mac shows as online in the right site. This is required, not optional: Microsoft states that post-install script failure isn't reported, and, as reasoning, not a Microsoft statement or a pilot observation, a Mac that Intune reports as installed can be absent from the console. This recipe states no console click path.
-- [ ] No token file remains on the Mac. Check by name and never print the contents: run `sudo sh -c 'case "$1" in /*) ;; *) echo bad-path; exit 1 ;; esac; if test -e "$1" || test -L "$1"; then echo present; else echo absent; fi' _ "<TOKEN_FILE_PATH>"`, and expect `absent`. `bad-path` means the placeholder wasn't replaced. A `sudo` error means the check didn't run. As reasoning, not a Microsoft or Apple statement or a pilot observation, the `test -L` arm reports a leftover symbolic link as `present`.
+- [ ] No token file remains on the Mac. Check by name and never print the contents: run `sudo sh -c 'case "$1" in /*) ;; *) echo bad-path; exit 1 ;; esac; if test -e "$1" || test -L "$1"; then echo present; else echo absent; fi' _ "/tmp/com.sentinelone.registration-token"`, and expect `absent`. `bad-path` means the path was edited into one that doesn't start with `/`. Run the check before the Mac restarts: macOS clears `/tmp` at boot, so `absent` after a restart doesn't show that the post-install script removed the file (reasoning, not an Apple statement or a pilot observation). A `sudo` error means the check didn't run. As reasoning, not a Microsoft or Apple statement or a pilot observation, the `test -L` arm reports a leftover symbolic link as `present`.
 - [ ] The user saw no approval prompt for a system extension, a content filter, Full Disk Access or a login item, from first sign-in through the first run of the agent.
 
 This recipe hasn't pilot-tested any of these readings, so it states no output beyond what Microsoft and Apple document.

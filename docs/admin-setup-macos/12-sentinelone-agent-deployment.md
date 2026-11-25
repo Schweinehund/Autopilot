@@ -234,9 +234,9 @@ Recipe 14 delivers the token in two steps that use the two scripts Microsoft's P
 
 Microsoft states that a nonzero return from the pre-install script blocks the install and reports the installation status as "failed", and that Intune runs the script again for failed installations at the next device check-in. Microsoft states that if the app remains assigned, failed installations are retried at the next agent check-in with up to three retries. Microsoft states that post-install script failure isn't reported. Intune also reports error 2016214710 with the message "The preinstall script provided by the admin failed." for a failed pre-install script.
 
-These details stay `[ASSUMED]` until the pilot reads them from a Mac, so this guide prints none of them:
+These details stay `[ASSUMED]` until the pilot reads them from a Mac:
 
-- The token file's name and path, written as `<TOKEN_FILE_PATH>`. No first-party page in this guide's sources states either one.
+- The token file's name and path. Recipe 14's scripts use `/tmp/com.sentinelone.registration-token`, which three third-party pages agree on. No first-party page in this guide's sources states either one.
 - The file's ownership and mode.
 - That the pre-install script runs as root. Microsoft's [macOS shell scripts](https://learn.microsoft.com/en-us/intune/device-management/tools/run-shell-scripts-macos) page (ms.date 2026-11-02) states that for **Run script as signed-in user** you choose **No** (default) to run the script as the root user, and it says nothing about a run context for PKG pre-install scripts.
 - That the installer reads the token from that file, and that it has read it by the time the post-install script removes the file.
