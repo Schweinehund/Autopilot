@@ -62,6 +62,7 @@ Full per-phase goals, dependencies, requirements and success criteria are in `##
 - [x] **Phase 161.1: macOS Platform SSO Recipes and Zero-Trust Configuration** (INSERTED) — Two macOS device recipes (Secure Enclave key, password sync) and a zero-trust configuration (completed 2026-11-21)
 - [ ] **Phase 161.2: macOS SentinelOne agent deployment recipe and admin documentation through Intune** (INSERTED) — SentinelOne agent for Intune-managed Macs: recipe plus admin documentation
 - [ ] **Phase 161.3: macOS Palo Alto GlobalProtect VPN client deployment and configuration recipe through Intune** (INSERTED) — GlobalProtect VPN client for Intune-managed Macs: install, system extension and VPN configuration recipe
+- [ ] **Phase 161.4: Recipe reasoning-label convention: legend plus short inline tags in macOS recipes 14 and 15** (INSERTED) — Shorter, legend-based reasoning labels in recipes 14 and 15 (from backlog 999.10)
 - [ ] **Phase 162: Riders — Glossary & DEFER-121-07-A Cleanup** — Add kiosk-class glossary terms and close the recurring `DEFER-121-07-A` open-item resurfacing
 - [ ] **Phase 163: STORIS ClickOnce Investigation** — Investigate the per-user ClickOnce install on the pilot device and record the outcome (positive or documented negative) in RE-237
 - [ ] **Phase 164: L2 Kiosk Block-Dialog Triage Runbook** — Ship and wire the numbered L2 runbook that triages the kiosk block-dialog symptom
@@ -255,6 +256,16 @@ Plans:
 
 **Wave 4** *(blocked on Wave 3 completion)*
 - [ ] 161.3-04-PLAN.md -- VPN-01..02: the owner's pilot checkpoint with a non-halting decline, allowlisted readings written back as `[PILOT]`, the D-18 promotion rule (flip-then-register), the post-wave gate comparison, the phase-directory secrets scan and the Phase 167 needle list
+
+### Phase 161.4: Recipe reasoning-label convention: legend plus short inline tags in macOS recipes 14 and 15 (INSERTED)
+
+**Goal:** Recipes 14 and 15 (and the recipe template going forward) replace the long inline "reasoning, not a Microsoft statement or a pilot observation" labels with one legend sentence near the top and a short inline tag such as `(inference)`, and split the longest paragraphs (recipe 15 Step 2 item 2, the profile 1 row, the Step 7 notes) into numbered sub-items, without changing meaning. Promoted from backlog 999.10 (Phase 161.3 ponytail PT-11: recipe 15 carries 45 reasoning labels, 17 [ASSUMED] tags and 27 page-date citations, with lines over 1,700 characters). Needs the google-style plus google-style-verify pair (CLAUDE.md Documentation Authoring), an update to the 161.2/161.3 fact-check rubric SUPPORTED rule that requires the label, and a decision on whether the convention extends to the rest of the corpus. Best run after the 161.2 and 161.3 pilots write back, so the label pass doesn't collide with pilot edits.
+**Requirements**: TBD
+**Depends on:** Phase 161
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (run /gsd-plan-phase 161.4 to break down)
 
 ### Phase 162: Riders — Glossary & DEFER-121-07-A Cleanup
 
@@ -464,7 +475,7 @@ Plans:
 Plans:
 - [ ] TBD (promote with /gsd-review-backlog when ready)
 
-### Phase 999.10: Recipe reasoning-label convention hurts readability (BACKLOG, corpus-wide)
+### Phase 999.10: Recipe reasoning-label convention hurts readability (BACKLOG, PROMOTED 2026-11-25 to Phase 161.4)
 
 **Goal:** [Captured for future planning] Phase 161.3 ponytail PT-11: recipe 15 (8,528 words) carries 45 "reasoning, not a ... statement" labels, 17 [ASSUMED] tags and 27 page-date citations, with lines over 1,700 characters (Step 2 paragraph, profile 1 row, Step 7 notes); recipes 14 and 15 share the convention, which the fact-check rubric's SUPPORTED rule requires. Proposed: one legend sentence near the top plus a short inline tag such as (inference), and split the longest paragraphs into numbered sub-items. A corpus convention change: needs the google-style plus google-style-verify pair (CLAUDE.md Documentation Authoring) and a rubric update.
 **Requirements:** TBD

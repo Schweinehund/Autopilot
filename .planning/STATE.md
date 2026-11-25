@@ -6,16 +6,16 @@ current_phase: "161.3"
 current_phase_name: macOS Palo Alto GlobalProtect VPN client deployment and configuration recipe through Intune
 status: verifying
 stopped_at: "Phase 161.3 plan 04 Task 1: owner Intune pilot checkpoint presented (Mac to be wiped first; GlobalProtect hand-installed on the current pilot Mac doesn't count)"
-last_updated: "2026-11-25T06:41:39.448Z"
+last_updated: "2026-11-25T06:41:53.775Z"
 last_activity: 2026-11-25
 last_activity_desc: Phase 161.2 verified human_needed, secured; awaiting owner pilot UAT
-state_head: d3312b6aedcae3607791128be26fc0837d62e662
+state_head: 4b14d7bbc7ddbaeabf68fd177bf45a87a3a5680b
 progress:
-  total_phases: 11
+  total_phases: 12
   completed_phases: 2
   total_plans: 34
   completed_plans: 32
-  percent: 18
+  percent: 17
 ---
 
 # Project State
@@ -242,6 +242,7 @@ No open blockers. v1.22 shipped clean: 39/39 Validated, 6/6 phases verified, mil
 - Phase 161.1 inserted after Phase 161: macOS Platform SSO recipes (Secure Enclave key, password sync) and zero-trust configuration (URGENT)
 - Phase 161.2 inserted after Phase 161: macOS SentinelOne agent deployment recipe and admin documentation through Intune (owner priority after 161.1, todo 2026-11-19) (URGENT)
 - Phase 161.3 inserted after Phase 161: macOS Palo Alto GlobalProtect VPN client recipe through Intune (owner /goal 2026-11-24, while 161.2 pilot UAT is pending) (URGENT)
+- Phase 161.4 inserted after Phase 161: Recipe reasoning-label convention (promoted from backlog 999.10, Phase 161.3 ponytail PT-11, owner /goal 2026-11-24) (URGENT)
 
 ## Deferred Items
 
