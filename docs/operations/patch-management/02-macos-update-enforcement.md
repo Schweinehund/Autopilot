@@ -173,12 +173,19 @@ them). Intune compliance dashboards continue to show the profiles as deployed (b
 assignment still succeeds), but the OS no longer honors the underlying primitives. Tenants
 discover the gap only when devices fall behind on updates without administrator intervention.
 
+## Version History
+
+| Date | Change | Author |
+|------|--------|--------|
+| 2026-11-25 | Phase 161.6 (UPD-02): scoped DDM correction of the configuration steps, macOS 13 eligibility, the deferral and enforcement comparison, the Forward Path cells, migration Step 4 and the validation bullets; frontmatter dates unchanged | — |
+
 ## Related Resources
 
 - [Patch Management Overview](00-overview.md)—Cross-platform comparison + Ring Terminology hub
 - [Windows WUfB Rings](01-windows-wufb-rings.md)—Windows forward path
 - [iOS Update Lifecycle](03-ios-update-lifecycle.md)—iOS DDM (related Apple platform)
 - [Android Patch Delivery](04-android-patch-delivery.md)—Android attestation gate
+- [Mac with Declarative Software Updates: Intune Enforcement and Settings](../../recipes/18-mac-ddm-software-updates.md)—pilot-group and broad-group Enforce Latest and Software Update Settings policies
 
 ## External References
 

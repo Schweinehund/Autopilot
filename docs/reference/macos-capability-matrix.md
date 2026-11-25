@@ -99,10 +99,10 @@ The following table compares update management method, force-OS-version, deadlin
 
 | Feature | Windows | macOS |
 |---------|---------|-------|
-| Update management method | Windows Update for Business | DDM-based (macOS 14+, recommended) or MDM update policy (macOS 13 and older) |
-| Force OS version | Yes | Yes (DDM or MDM policy) |
+| Update management method | Windows Update for Business | DDM-based update policies (macOS 14+); Intune's MDM update policies are deprecated |
+| Force OS version | Yes | Yes (DDM) |
 | Update deadline enforcement | Yes | Yes (DDM) |
-| Deferral control | Yes (0-30 days) | Yes (0-30 days via Restrictions + DDM) |
+| Deferral control | Yes (0-30 days) | Yes (1-90 days via DDM Software Update Settings; macOS 15+, supervised) |
 | "Update Only" app deployment | Yes (Win32 supersedence) | No (documented gap) |
 
 > **Table summary:** This table compares 5 software-update features; both platforms support force-OS-version and deadline enforcement, but macOS lacks an "Update Only" app deployment path.
@@ -179,4 +179,5 @@ This legacy changelog table predates the `## Version History` heading convention
 
 | Date | Change | Author |
 |------|--------|--------|
+| 2026-11-25 | Phase 161.6 (UPD-02): corrected the macOS Update management method, Force OS version and Deferral control rows to the DDM update policies | — |
 | 2026-07-06 | v1.15 EEE reformat — content not re-reviewed | — |

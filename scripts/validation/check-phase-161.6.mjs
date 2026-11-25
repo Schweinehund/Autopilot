@@ -46,6 +46,8 @@ const DOC = {
 const WIRING = [
   [DOC.file, '05-enterprise-update-plan.md'],
   [DOC.file, '02-macos-update-enforcement.md'],
+  ['docs/recipes/05-enterprise-update-plan.md', '18-mac-ddm-software-updates.md'],
+  ['docs/operations/patch-management/02-macos-update-enforcement.md', '18-mac-ddm-software-updates.md'],
   ['docs/index.md', '18-mac-ddm-software-updates.md'],
   ['docs/admin-setup-macos/00-overview.md', '18-mac-ddm-software-updates.md'],
   ['docs/operations/patch-management/00-overview.md', '18-mac-ddm-software-updates.md'],

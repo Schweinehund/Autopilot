@@ -594,7 +594,7 @@ resources. Read the verdict tiers at
 
 To put the chosen primitive in force:
 
-1. **macOS declarative enforcement.** Navigate to **Intune admin center** > **Devices** > **macOS** > **Configuration profiles** > **Create profile**, choose the **Settings catalog** profile type, add settings from the **Declarative Device Management** category, select **Software Update** > **Enforce Latest**, set the target version with its grace period and deadline behavior, and assign the profile to a macOS device group.
+1. **macOS declarative enforcement.** Navigate to **Intune admin center** > **Devices** > **macOS** > **Configuration profiles** > **Create profile**, choose the **Settings catalog** profile type, add settings from the **Declarative Device Management** category, select **Software Update Enforce Latest**, set **Delay in Days** and **Install Time**, and assign the policy to a macOS device group. To enforce one version by a date instead, select **Software Update** and set **Target OS Version** and **Target Date Time**. [Mac with Declarative Software Updates](18-mac-ddm-software-updates.md) builds the pilot-group and broad-group version.
 2. **iOS and iPadOS declarative enforcement.** Navigate to **Intune admin center** > **Devices** > **Apple updates** > **iOS/iPadOS update policies** > **Create**, and set **Target OS Version** and **Target Date Time** as the enforcement pair. Add **Target Build Version** only where a specific build is required.
 3. **Android attestation gate.** Navigate to **Intune admin center** > **Devices** > **Compliance** > **Android Enterprise** > **Create**, set the minimum security patch level and the Play Integrity verdict requirement, then pair the policy with a Conditional Access policy that reads the resulting compliance signal. The compliance policy on its own denies nothing.
 4. **If you are keeping a deferral on Apple through a migration window, give it a finish line.** Navigate to **Intune admin center** > **Devices** > **Configuration profiles** and inventory every profile carrying a legacy update-restriction payload, so the set you have to retire before Apple OS 27.0 is a list rather than a discovery.
@@ -892,3 +892,9 @@ open gap cannot be ranked against a measured one.
 - [Windows Autopatch](../operations/patch-management/07-windows-autopatch.md) — what the service is and is not, its enrollment prerequisites, and the Test and Last deployment ring model
 - [Windows App Updates](../operations/patch-management/08-windows-app-updates.md) — the six Microsoft 365 Apps channels with their rollback windows, and Enterprise App Management's five reachability gates
 - [Firmware and BIOS Governance](../operations/firmware-bios/00-overview.md) — the custody routing behind Step 4, the two native BIOS surfaces, and who holds the secret on each vendor path
+
+## Version History
+
+| Date | Change | Author |
+|---|---|---|
+| 2026-11-25 | Phase 161.6 (UPD-02): scoped DDM correction of the Step 7 deferral row and paragraph, Step 7 item 1, the Step 10 macOS deadline sentences and item 3, and the two macOS Verification clauses; links to recipe 18 added | — |
