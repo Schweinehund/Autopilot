@@ -473,7 +473,7 @@ Plans:
 Plans:
 - [ ] TBD (promote with /gsd-review-backlog when ready)
 
-### Phase 999.11: Wi-Fi and Email sections of the macOS configuration profiles guide use a Settings catalog path for template policies (BACKLOG)
+### Phase 999.11: Wi-Fi and Email sections of the macOS configuration profiles guide use a Settings catalog path for template policies (BACKLOG, RESOLVED 2026-11-25 by quick 261125-0yb)
 
 **Goal:** [Captured for future planning] Found in Phase 161.3-02 (161.3-EVIDENCE.md out-of-scope finding 2): docs/admin-setup-macos/03-configuration-profiles.md `## Wi-Fi` and `## Email` give a navigation line ending in Settings catalog > Networking (and similar), but Microsoft's Settings catalog page lists VPN and Wi-Fi (ledger M15) and Email (M35) among the policies that should still be created using templates. Phase 161.3 corrected only the `## VPN` section (D-03 scope). Correct both paths against the saved Microsoft sources (161.3 sources/161.3-src-ms-apple-settings-catalog.md), with the 03 validators baselined before and after and a Version History row; 03 is Approved (RE-119).
 **Requirements:** TBD
