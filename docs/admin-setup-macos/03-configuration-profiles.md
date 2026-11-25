@@ -42,7 +42,9 @@ Configuration profiles are delivered through the **MDM channel (APNs)**, NOT the
 
 #### In Intune admin center
 
-Navigation: **Devices** > **Manage devices** > **Configuration** > **Create** > **New policy** > **Settings catalog** > **Networking** > **Wi-Fi**
+Navigation: **Devices** > **Manage devices** > **Configuration** > **Create** > **New policy**, select **macOS** for **Platform**, and for **Profile type**, select **Templates** > **Wi-Fi**.
+
+Microsoft's [Apple settings catalog reference](https://learn.microsoft.com/en-us/intune/device-configuration/settings-catalog/ref-apple-settings) (page date 2024-11-13) lists Wi-Fi among the policies that should still be created using templates.
 
 Key settings:
 
@@ -88,7 +90,9 @@ To deploy Palo Alto GlobalProtect on a Mac, which recipe 15 does through the app
 
 #### In Intune admin center
 
-Navigation: **Devices** > **Manage devices** > **Configuration** > **Create** > **New policy** > **Settings catalog** > **Accounts** > **Email**
+Navigation: **Devices** > **Manage devices** > **Configuration** > **Create** > **New policy**, select **macOS** for **Platform**, and for **Profile type**, select **Templates** > **Email**.
+
+Microsoft's [Apple settings catalog reference](https://learn.microsoft.com/en-us/intune/device-configuration/settings-catalog/ref-apple-settings) (page date 2024-11-13) lists Email among the policies that should still be created using templates.
 
 Key settings:
 
@@ -362,6 +366,7 @@ Continue with Platform SSO setup in [07-platform-sso-setup.md](07-platform-sso-s
 
 | Date | Change | Author |
 |------|--------|--------|
+| 2026-11-25 | Quick 261125-0yb: moved the Wi-Fi and Email navigation lines from the Settings catalog to Microsoft's template path | — |
 | 2026-11-24 | Phase 161.3: corrected the VPN section's navigation path to Microsoft's template path, replaced its connection-type, server-address and authentication examples with Microsoft's macOS labels, labeled its failure note as reasoning, and added a pointer to the GlobalProtect recipe | — |
 | 2026-11-22 | Phase 161.2: added a pointer in the Privacy Preferences (PPPC) section to the SentinelOne agent deployment guide | — |
 | 2026-07-05 | v1.15 EEE reformat — content not re-reviewed | — |
