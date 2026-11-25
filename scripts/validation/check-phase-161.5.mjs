@@ -45,7 +45,7 @@ const DOCS = [
     file: 'docs/recipes/17-mac-defender-for-endpoint.md',
     title: 'Mac with Microsoft Defender for Endpoint: Intune Onboarding',
     summaryOpening: 'Following this recipe yields ',
-    minDecisionBlocks: 0,
+    minDecisionBlocks: 5,
   },
 ];
 const RE_INDEX = 'docs/_registry/RE-index.md';
