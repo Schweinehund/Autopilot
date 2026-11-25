@@ -153,8 +153,8 @@ function checkDecisionBlocks(content) {
 // Every pattern is assembled from pieces, so this file holds no GUID literal.
 const HEX = '[0-9a-fA-F]';
 const GUID_RE = new RegExp('(?<![0-9A-Za-z])' + HEX + '{8}-(?:' + HEX + '{4}-){3}' + HEX + '{12}(?![0-9A-Za-z])', 'g');
-// A field name, up to 40 characters that are neither letters nor digits, then a 10 to 12 character token.
-const SERIAL_RE = /serial(?:[ _]?number)?[^A-Za-z0-9]{0,40}(?<![A-Za-z0-9])([A-Za-z0-9]{10,12})(?![A-Za-z0-9])/gi;
+// A serial field name, S/N or a Mac- device name (recipe 16's naming), up to 40 characters on the same line, then a 10 to 12 character token.
+const SERIAL_RE = /(?:serial|s\/n|\bMac-)[^\n]{0,40}?(?<![A-Za-z0-9])([A-Za-z0-9]{10,12})(?![A-Za-z0-9])/gi;
 const SKIP_EXT = new Set(['.png', '.jpg', '.jpeg', '.gif', '.bmp', '.webp', '.ico', '.zip', '.gz', '.7z', '.tar', '.docx', '.pdf']);
 // The GUID and serial rules skip these phase-directory subtrees: they quote saved sources and judge packets.
 const SKIP_DIRS = new Set(['sources', 'factcheck', 'discuss']);
@@ -192,8 +192,8 @@ const bad = (problems) => ({ pass: false, detail: problems.join('; ') });
 
 // ── V-161.6-FIXTURES ──────────────────────────────────────────────────────────────────────────
 const EXPECT_PARSER = 8;
-const EXPECT_IDENT = 6;
-check('V-161.6-FIXTURES: 8 parser cases and 6 identifier cases fire or stay silent as required', () => {
+const EXPECT_IDENT = 8;
+check('V-161.6-FIXTURES: 8 parser cases and 8 identifier cases fire or stay silent as required', () => {
   const problems = [];
   const lead = '> **Ask the admin:** Which one?';
   const doc = (...rest) => ['# T', '', '## Branch', '', ...rest].join('\n');
@@ -224,6 +224,8 @@ check('V-161.6-FIXTURES: 8 parser cases and 6 identifier cases fire or stay sile
     ['allowlisted GUID stays silent', inList !== '' && scanGuid('Use ' + inList + ' here.', allow) === 0],
     ['serial field plus a 10 to 12 character token fires', scanSerial('Serial number: ' + 'AB12'.repeat(2) + 'CD') >= 1],
     ['SerialNumber field plus a token fires', scanSerial('SerialNumber = ' + 'Z9'.repeat(5)) >= 1],
+    ['a Mac- device name plus a token fires', scanSerial('Mac-' + 'C0'.repeat(5) + ' shows 26.1') >= 1],
+    ['the words serial number is plus a token fires', scanSerial('The serial number is ' + 'K7'.repeat(6)) >= 1],
     ['the words serial number plus ordinary words stay silent', scanSerial('The serial number comes from the device record and nowhere else.') === 0],
     ['a long letters-only word after the field stays silent', scanSerial('serial number: ' + 'environment') === 0],
   ];
