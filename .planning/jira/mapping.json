@@ -1131,7 +1131,7 @@
         },
         "161.5": {
           "issueKey": "RTS-1028",
-          "status": "todo",
+          "status": "in_progress",
           "name": "macOS Microsoft Defender for Endpoint onboarding and configuration documents through Intune"
         }
       },
