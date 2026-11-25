@@ -219,7 +219,7 @@ Microsoft's [Add an unmanaged macOS PKG app](https://learn.microsoft.com/en-us/i
 6. In **Included apps**, keep only the GlobalProtect app. Microsoft states that the list should only contain the applications that the uploaded file installs.
 7. Don't assign the app in this step. The Path A or Path B section says when.
 
-Replace the three placeholders before you paste the script: `<PORTAL_FQDN>` is your portal's fully qualified domain name, `<CONNECT_METHOD>` is the Step 1 value `on-demand` or `user-logon`, and `<DEFAULT_BROWSER>` is `yes` or `no`. The script exits 1 until all three are replaced, which Intune reports as a failed install, and Intune retries it at the next agent check-in, up to three times.
+Replace the three placeholders before you paste the script: `<PORTAL_FQDN>` is your portal's fully qualified domain name, `<CONNECT_METHOD>` is the portal's **Connect Method** as [Step 1](#step-1-check-the-portal) recorded it, `on-demand` or `user-logon`, and `<DEFAULT_BROWSER>` is the portal's **Use Default Browser for SAML Authentication** as Step 1 recorded it, `yes` or `no`. Both come from the portal's **Agent** > **App** tab; read them there or ask the firewall admin. If you can't read them yet, use Palo Alto's defaults, `user-logon` and `no`: the portal's values take precedence over the plist, so these only seed the first launch. The script exits 1 until all three are replaced, which Intune reports as a failed install, and Intune retries it at the next agent check-in, up to three times.
 
 ```bash
 #!/bin/bash
