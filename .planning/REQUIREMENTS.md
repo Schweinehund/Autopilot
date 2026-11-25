@@ -101,7 +101,7 @@ This section was added 2026-11-25 for Phase 161.5, inserted after Phase 161.4 at
 This section was added 2026-11-25 for Phase 161.6, inserted after Phase 161.5 at the owner's request (/goal 2026-11-25); decisions in `161.6-CONTEXT.md` D-01..D-27.
 
 - [ ] **UPD-01**: An admin can put ADE-enrolled, Intune-managed Macs on macOS 14 or later under declarative software update enforcement from `docs/recipes/18-mac-ddm-software-updates.md` (RE-253): an inventory of the five legacy MDM update settings to retire; a pilot group and a broad group that excludes it, each with one Software Update Enforce Latest policy (Delay in Days, Install Time) and one Software Update Settings policy built from Apple's current keys (deferrals, automatic actions, beta enrollment off) on macOS 15 or later; a Targeted Software Update branch for expedites and major upgrades; Ask-the-admin blocks for the values; Verification from Intune's Apple update reports and the deadline shown in System Settings; and a rollback section with no downgrade claim. Every claim traces to a saved Microsoft or Apple source or carries a `[PILOT]` tag. Approved only if the owner pilot ran and its readings passed, otherwise Draft.
-- [ ] **UPD-02**: The lines of `docs/operations/patch-management/02-macos-update-enforcement.md`, `docs/recipes/05-enterprise-update-plan.md` and the capability matrix's macOS rows named in `161.6-CONTEXT.md` D-02 are corrected against the saved sources, with a Version History row in each edited file, every validator pin named in D-03 held, the D-04 gate results equal before and after, and a google-style-verify pass on the rewrite; the rest goes to one backlog item (D-05).
+- [x] **UPD-02**: The lines of `docs/operations/patch-management/02-macos-update-enforcement.md`, `docs/recipes/05-enterprise-update-plan.md` and the capability matrix's macOS rows named in `161.6-CONTEXT.md` D-02 are corrected against the saved sources, with a Version History row in each edited file, every validator pin named in D-03 held, the D-04 gate results equal before and after, and a google-style-verify pass on the rewrite; the rest goes to one backlog item (D-05).
 - [ ] **UPD-03**: Recipe 18 is registered in `docs/_registry/RE-index.md` (Draft unless UPD-01's pilot rule promoted it) with both registry canaries matching the registry; is linked from the `docs/index.md` recipe table, the macOS admin-setup overview, recipe 05 Steps 7 and 10, the patch-management overview, guide 02's Related Resources and the macOS drift-detection guide; and the standalone structural leaf `scripts/validation/check-phase-161.6.mjs`, which makes no claim about prose truth and guards against committed device identifiers, passes; its apex wiring is handed to Phase 167.
 
 ### ClickOnce — STORIS SCiX kiosk investigation (CLK)
@@ -198,7 +198,7 @@ Which phases cover which requirements.
 | DEF-02 | Phase 161.5 | Pending |
 | DEF-03 | Phase 161.5 | Pending |
 | UPD-01 | Phase 161.6 | Pending |
-| UPD-02 | Phase 161.6 | Pending |
+| UPD-02 | Phase 161.6 | Complete |
 | UPD-03 | Phase 161.6 | Pending |
 | CLK-01 | Phase 163 | Pending |
 | CLK-02 | Phase 163 | Pending |
