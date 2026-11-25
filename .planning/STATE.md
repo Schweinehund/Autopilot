@@ -29,10 +29,10 @@ See: .planning/PROJECT.md (updated 2026-11-21 after Phase 161.1)
 
 ## Current Position
 
-Phase: 161.6 (macOS software update enforcement recipe using declarative device management (DDM) through Intune) — EXECUTING
-Plan: 5 of 5 next (161.6-01 complete: gate baseline, ledger proven, governance edits; 161.6-02 is the tracer; 161.5-05 owner pilot still open and independent)
-Status: 161.6-01 complete (baseline at cfc8f996, ledger found 163 missing 0, milestone count 42/42 across 14 phases, check-phase-54 32/0/0 both sides). 161.5 pilot status unchanged: waits for the owner.
-Last activity: 2026-11-25 - 161.6-01 executed (docs commits 8482d3e9, 17702ef8, 30a73534)
+Phase: 161.6 (macOS software update enforcement recipe using declarative device management (DDM) through Intune) — PAUSED AT OWNER PILOT CHECKPOINT
+Plan: 5 of 5 (161.6-05 Task 2, checkpoint:human-action; only the owner may decline; Task 1 committed at 4fa5a432)
+Status: Plans 01-04 complete; 161.6-05 Task 1 done (post-wave comparison with no unexplained delta, secrets checks 0, D-27 scope notes, Phase 167 needle list). Recipe 18 (RE-253) is Draft. The pilot waits for the owner, on the shared ADE pilot Mac that also serves the 161.2, 161.3 and 161.5 pilots, run after those or with an Install Time outside their sessions. 161.6-05 Task 3 (redaction, write-back, status decision, STATE carry-forwards) and the SUMMARY follow the owner answer; 161.5-05, 161.3-04 and 161-04 are paused at owner checkpoints too.
+Last activity: 2026-11-25 - 161.6-05 reached the owner pilot checkpoint (HEAD 4fa5a432)
 
 ## Performance Metrics
 
