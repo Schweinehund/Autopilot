@@ -1,0 +1,93 @@
+# Adversarial Review: recipe 17 (RE-251) and guide 13 (RE-252)
+
+R17 is the recipe, G13 is the guide. Read-only run: no files were changed.
+
+## Summary
+
+- **Issues found by Finder**: 60 (4 CRITICAL, 32 MEDIUM, 24 LOW by its own rating)
+- **Disproved by Adversary**: 15
+- **Confirmed by Referee**: 41 (0 CRITICAL, 8 MEDIUM, 33 LOW)
+- **New issues from Synthesizer**: not run (content review)
+- **Confidence**: 41 of 60 survived
+
+The Finder checked identifiers, payload types and keys, MAU values, and a set of Microsoft quotes, and found no errors. Most confirmed defects concern verification, rollback and gating, though a few are wrong or inconsistent statements. No contested ruling overturns a D-NN decision. F-11 shows that D-07's default was not carried through to the recipe.
+
+## Confirmed Issues
+
+### CRITICAL
+None.
+
+### MEDIUM
+I re-read all eight in the recipe. I also checked the main source line for F-02, F-04, F-11, F-19, F-24 and F-26.
+
+1. **F-01: The filter gate runs before Defender exists.** R17:204 checks connectivity and widens the filter in Step 6, but the app arrives in Step 9 (R17:226). The check can't show Defender's filter running beside the others. That an absent provider filters nothing is inference from Apple's schema (lines 290-291).
+   - **Fix:** take the gate Mac through Step 9 first, confirm the extension reads `[activated enabled]` and connectivity holds, then widen. Align G13:115.
+2. **F-02: The connectivity test has no pass criterion.** R17:258 says only "reports a result for each service connection". I found a stronger source than the agents cited: `mde-mac-troubleshoot-mode.md`:200, "All endpoints should show **[OK]**."
+   - **Fix:** require `[OK]` on every endpoint. Don't copy the older page's URL list.
+3. **F-04: An unread preferences profile can pass on the active branch.** The expected `real_time` and `audit` (R17:253-254) are also the fallbacks (preferences:112, tamper:112) when the portal setting is off and nothing local is set.
+   - **Fix:** say so, add the `com.microsoft.wdav.plist` check (other-mdm:114, labeled as from the other-MDM page), and read `block` after Step 10.
+4. **F-11: D-07's default is missing.** G13:180 says recipe 17 has a `passive` default, but R17:84 marks none. D-07 requires it (CONTEXT:25).
+   - **Fix:** mark the `passive` row as the default while SentinelOne stays.
+5. **F-16: The checklist conflicts with the withheld-filter branch.** R17:251 requires `healthy` `true`, while R17:98 and :328 say that branch may not give it. That could block Step 10.
+   - **Fix:** add an exception for the network-provider issue alone.
+6. **F-19: Nothing confirms offboarding before the uninstall.** R17:302-309 has no check. resources:197 says to offboard first.
+   - **Fix:** require **Succeeded** on the offboarding profile, then read `licensed` as `false` (tag that reading `[ASSUMED]`).
+7. **F-24: Stopping at rung 1 leaves tamper protection off.** R17:296 says to stop when fixed. tamper:117 says to "re-enable it as soon as possible".
+   - **Fix:** add a step that returns the Mac to the main profile.
+8. **F-26: Nothing says to keep the Mac in `<PROFILES_GROUP>`.** Moving it to `<APP_GROUP>` would remove its approvals, and Apple states that this deactivates an active extension (yaml:164).
+   - **Fix:** in Step 8, add "leave it in `<PROFILES_GROUP>`".
+
+### LOW
+
+**Verification**
+- **F-03** (R17:253): also read `real_time_protection_available`.
+- **F-05, F-06, F-08** (R17:211): payload types don't identify the vendor; two of seven profiles are omitted; recipe 14's names came from `profiles show`, not System Settings.
+- **F-07**: managed preferences file check missing; merged into F-04's fix.
+- **F-17** (R17:246): no checklist item for Full Disk Access.
+- **F-18** (R17:230): Step 10 never reads back `block`.
+- **F-33** (R17:264): the one-liner prints `onboarded` for any line other than `unavailable`.
+- **F-44** (R17:256): a checkbox with nothing to do.
+
+**Steps**
+- **F-09** (R17:190 vs :111): "Create seven" contradicts the MAU skip.
+- **F-10** (R17:139): assumes the existing MAU profile is XML.
+- **F-12** (R17:30, :344; G13:360): recipe 15 builds its filter only if the portal requires it.
+- **F-37** (R17:29; G13:32): the gate group isn't a prerequisite.
+- **F-30**: System Integrity Protection missing (prereqs:91).
+
+**Rollback**
+- **F-20** (R17:302; G13:262): offboarding portal path missing.
+- **F-21** (R17:304): a Microsoft statement (offboard:54) is labeled as reasoning.
+- **F-22**: no wait between removing onboarding and assigning offboarding.
+- **F-23** (R17:331; G13:272): re-onboarding doesn't unassign the rollback profiles.
+- **F-25** (R17:298): after the profile swap, also confirm passive mode. The risk is inference.
+- **F-54** (R17:312): no expected reading.
+
+**Evidence and wording**
+- **F-13** (R17:137; G13:46): omits the support page's own Settings catalog instruction (sys-ext:141).
+- **F-14** (G13:42-46): omits the `NetworkExtension` alternative that RESEARCH:185 asks for.
+- **F-27** (R17:338; G13:251, :340): one license-error cause of several.
+- **F-28** (G13:186): "Mutual" is one-way, with no exclusion-risk warning.
+- **F-29** (G13:218): omits the Blue Coat and VMware incompatibilities.
+- **F-40** (R17:135): the stated reason doesn't support the instruction.
+- **F-41** (R17:290, :292): general text sits under Passive branch.
+- **F-46** (G13:244): `[ASSUMED]` on a sourced fact.
+- **F-47** (R17:102; G13:226): drops the "Before 4.29" qualifier.
+- **F-49** (R17:156; G13:349): refer to review notes that don't exist.
+- **F-50**: no renewal check for the recommended preferences profile.
+- **F-52** (G13:155, :315): unlinked page citations.
+- **F-57** (G13:309): "(page statements)" drafting residue.
+
+## Disproved (for reference)
+
+- **Already covered or consistent with a decision:** F-15, F-34, F-35, F-36, F-38, F-39, F-42, F-45, F-53, F-60
+- **Optional omissions:** F-31, F-32, F-43, F-48, F-51, F-55, F-56, F-58, F-59
+
+## Limits
+
+- The Adversary and Referee were forks, so they carried the Finder report verbatim. They also shared my session context rather than starting fresh.
+- The Finder didn't read RESEARCH past line 310. The Adversary read all of it.
+- The Referee didn't open the Intune license and admin-role lines behind F-51, so treat that ruling as unverified.
+- I didn't re-check the LOW items individually.
+
+Want me to fix the confirmed issues? I'd do the eight MEDIUM first, then the LOW items. Several change fact-checked text, so the quote check and fact-check should be rerun on the changed lines.
