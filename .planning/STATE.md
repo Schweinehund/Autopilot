@@ -2,20 +2,20 @@
 gsd_state_version: "1.0"
 milestone: v1.23
 milestone_name: phase summary (Phases 160-167) — IN PROGRESS
-current_phase: "161.3"
-current_phase_name: macOS Palo Alto GlobalProtect VPN client deployment and configuration recipe through Intune
+current_phase: "161.5"
+current_phase_name: macOS Microsoft Defender for Endpoint onboarding and configuration documents through Intune
 status: verifying
 stopped_at: "Phase 161.3 plan 04 Task 1: owner Intune pilot checkpoint presented (Mac to be wiped first; GlobalProtect hand-installed on the current pilot Mac doesn't count)"
-last_updated: "2026-11-25T06:41:53.775Z"
+last_updated: "2026-11-25T16:49:41.449Z"
 last_activity: 2026-11-25
 last_activity_desc: Phase 161.2 verified human_needed, secured; awaiting owner pilot UAT
-state_head: 4b14d7bbc7ddbaeabf68fd177bf45a87a3a5680b
+state_head: b450d30ca4c90f2d827caede52124b34858515f0
 progress:
-  total_phases: 12
+  total_phases: 13
   completed_phases: 2
-  total_plans: 34
+  total_plans: 39
   completed_plans: 32
-  percent: 17
+  percent: 8
 ---
 
 # Project State
@@ -29,7 +29,7 @@ See: .planning/PROJECT.md (updated 2026-11-21 after Phase 161.1)
 
 ## Current Position
 
-Phase: 161.3 (macOS Palo Alto GlobalProtect VPN client deployment and configuration recipe through Intune) — READY TO EXECUTE
+Phase: 161.5 (macOS Microsoft Defender for Endpoint onboarding and configuration documents through Intune) — READY TO EXECUTE
 Plan: 10 of 10
 Status: Verified human_needed (5/7; real-Mac pilot owed as UAT test 1, /gsd-verify-work 161.2); SECURITY verified 49/49; 161-04 still paused
 Last activity: 2026-11-25 - Completed quick task 261125-0yb: backlog 999.11 (03 Wi-Fi and Email template paths)
@@ -251,7 +251,6 @@ No open blockers. v1.22 shipped clean: 39/39 Validated, 6/6 phases verified, mil
 - Phase 161.3 inserted after Phase 161: macOS Palo Alto GlobalProtect VPN client recipe through Intune (owner /goal 2026-11-24, while 161.2 pilot UAT is pending) (URGENT)
 - Phase 161.4 inserted after Phase 161: Recipe reasoning-label convention (promoted from backlog 999.10, Phase 161.3 ponytail PT-11, owner /goal 2026-11-24) (URGENT)
 - Phase 161.5 inserted after Phase 161.4: macOS Microsoft Defender for Endpoint onboarding and configuration documents through Intune (owner /goal 2026-11-25, todo 2026-11-25; other Defender platforms captured as five pending todos)
-
 
 ## Deferred Items
 
