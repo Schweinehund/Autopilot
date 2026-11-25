@@ -255,3 +255,4 @@
 | RE-250 | docs/recipes/16-mac-device-name-from-serial.md | mac-named-from-its-serial-number-intune-shell-script.docx |
 | RE-251 | docs/recipes/17-mac-defender-for-endpoint.md | mac-with-microsoft-defender-for-endpoint-intune-onboarding.docx |
 | RE-252 | docs/admin-setup-macos/13-defender-for-endpoint-configuration.md | macos-microsoft-defender-for-endpoint-configuration.docx |
+| RE-253 | docs/recipes/18-mac-ddm-software-updates.md | mac-with-declarative-software-updates-intune-enforcement-and-settings.docx |

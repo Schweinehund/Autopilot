@@ -271,7 +271,7 @@ if (isMainModule && SELF_TEST) {
     );
   }
 
-  // (c) Parsing the REAL docs/_registry/RE-index.md yields exactly 246 rows
+  // (c) Parsing the REAL docs/_registry/RE-index.md yields exactly 247 rows
   //     (bumped 221 -> 223 at v1.18 close: RE-222/RE-223 recipes added in Phase 132;
   //      bumped 223 -> 225 in Phase 137: RE-224/RE-225 recipes added;
   //      bumped 225 -> 236 in Phase 152: RE-226..RE-236 registered (the firmware OEM matrix,
@@ -286,13 +286,14 @@ if (isMainModule && SELF_TEST) {
   //      bumped 243 -> 244 in quick 261125-djq: RE-250 Mac device-name recipe registered (Draft);
   //      bumped 244 -> 245 in Phase 161.5: RE-251 Defender for Endpoint recipe registered (Draft);
   //      bumped 245 -> 246 in Phase 161.5: RE-252 Defender for Endpoint admin guide registered (Draft);
+  //      bumped 246 -> 247 in Phase 161.6: RE-253 macOS DDM software update recipe registered (Draft);
   //      deliberate drift-canary, bump on each registry-row addition)
   {
     const content = readFile(REGISTRY_REL_PATH);
     const rows = content ? parseRegistry(content) : [];
     stAssert(
-      '(c) parseRegistry(docs/_registry/RE-index.md) yields exactly 246 rows',
-      rows.length === 246,
+      '(c) parseRegistry(docs/_registry/RE-index.md) yields exactly 247 rows',
+      rows.length === 247,
       'rows.length=' + rows.length
     );
   }
