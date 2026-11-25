@@ -5,17 +5,17 @@ milestone_name: phase summary (Phases 160-167) — IN PROGRESS
 current_phase: "161.5"
 current_phase_name: macOS Microsoft Defender for Endpoint onboarding and configuration documents through Intune
 status: verifying
-stopped_at: "Phase 161.3 plan 04 Task 1: owner Intune pilot checkpoint presented (Mac to be wiped first; GlobalProtect hand-installed on the current pilot Mac doesn't count)"
-last_updated: "2026-11-25T16:49:41.449Z"
+stopped_at: Completed 161.5-01-PLAN.md
+last_updated: "2026-11-25T16:59:11.854Z"
 last_activity: 2026-11-25
 last_activity_desc: Phase 161.2 verified human_needed, secured; awaiting owner pilot UAT
-state_head: b450d30ca4c90f2d827caede52124b34858515f0
+state_head: 191078b2dd4f68cd61cda4ec635d59cdf6808fab
 progress:
   total_phases: 13
   completed_phases: 2
   total_plans: 39
-  completed_plans: 32
-  percent: 8
+  completed_plans: 33
+  percent: 15
 ---
 
 # Project State
@@ -99,6 +99,7 @@ Last activity: 2026-11-25 - Completed quick task 261125-0yb: backlog 999.11 (03 
 | Phase 161.2 P10 | 75 min | 3 tasks | 12 files |
 | Phase 161.3 P01 | 16 min | 3 tasks | 5 files |
 | Phase 161.3 P02 | 20 min | 3 tasks | 12 files |
+| Phase 161.5 P01 | 40min | 3 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -282,9 +283,9 @@ docs/android-lifecycle/01-android-prerequisites.md
 
 ## Session Continuity
 
-Last session: 2026-11-25T06:35:43.287Z
-Stopped at: Phase 161.3 plan 04 Task 1: owner Intune pilot checkpoint presented (Mac to be wiped first; GlobalProtect hand-installed on the current pilot Mac doesn't count)
-Resume file: .planning/phases/161.3-macos-palo-alto-globalprotect-vpn-client-deployment-and-conf/161.3-04-PLAN.md
+Last session: 2026-11-25T16:59:11.007Z
+Stopped at: Completed 161.5-01-PLAN.md
+Resume file: None
 Next action: `/gsd-execute-phase 161` (resumes 161-04 at Task 2; safe-resume gate will flag the three Task 1 commits)
 
 ## Operator Next Steps
