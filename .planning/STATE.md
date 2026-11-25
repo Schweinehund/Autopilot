@@ -195,6 +195,9 @@ Last activity: 2026-11-25 - Completed quick task 261125-0yb: backlog 999.11 (03 
 - [2026-11-25] [docs] Add Linux Microsoft Defender for Endpoint onboarding and configuration documents — [todo file](.planning/todos/pending/2026-11-25-add-linux-defender-for-endpoint-onboarding-and-configuration-docs.md)
 - [2026-11-25] [docs] Add iOS/iPadOS Microsoft Defender for Endpoint onboarding and configuration documents — [todo file](.planning/todos/pending/2026-11-25-add-ios-defender-for-endpoint-onboarding-and-configuration-docs.md)
 - [2026-11-25] [docs] Add Android Microsoft Defender for Endpoint onboarding and configuration documents — [todo file](.planning/todos/pending/2026-11-25-add-android-defender-for-endpoint-onboarding-and-configuration-docs.md)
+- [2026-11-25] [docs] Add macOS FileVault disk encryption recipe — [todo file](.planning/todos/pending/2026-11-25-add-macos-filevault-recipe.md)
+- [2026-11-25] [docs] Add macOS software update recipe using declarative device management (DDM) — [todo file](.planning/todos/pending/2026-11-25-add-macos-ddm-software-update-recipe.md)
+- [2026-11-25] [docs] Add macOS secure baseline recipe (firewall, Gatekeeper, screen lock, restrictions) — [todo file](.planning/todos/pending/2026-11-25-add-macos-secure-baseline-recipe.md)
 
 ### Blockers/Concerns
 
