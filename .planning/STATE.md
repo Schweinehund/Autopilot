@@ -5,17 +5,17 @@ milestone_name: phase summary (Phases 160-167) — IN PROGRESS
 current_phase: "161.6"
 current_phase_name: macOS software update enforcement recipe using declarative device management (DDM) through Intune
 status: verifying
-stopped_at: Completed 161.5-04-PLAN.md
-last_updated: "2026-11-25T20:49:14.020Z"
+stopped_at: Completed 161.6-01-PLAN.md
+last_updated: "2026-11-25T21:00:24.603Z"
 last_activity: 2026-11-25
 last_activity_desc: Phase 161.2 verified human_needed, secured; awaiting owner pilot UAT
-state_head: a80e7fba6a14dfbd5b0820cf8ff95999c8f2a6ef
+state_head: 30a73534ffc7b5d64416595b62e60f4822d9f3aa
 progress:
   total_phases: 14
   completed_phases: 2
   total_plans: 44
-  completed_plans: 36
-  percent: 7
+  completed_plans: 37
+  percent: 14
 ---
 
 # Project State
@@ -29,10 +29,10 @@ See: .planning/PROJECT.md (updated 2026-11-21 after Phase 161.1)
 
 ## Current Position
 
-Phase: 161.6 (macOS software update enforcement recipe using declarative device management (DDM) through Intune) — READY TO EXECUTE
-Plan: 5 of 5 (161.5-05 Task 1, checkpoint:human-action; only the owner may decline)
-Status: Plans 01-04 complete; fresh judge 313/32 fixed; adversarial review 41 confirmed fixed; ponytail PT-1..PT-5 fixed by quick 261125-h4c, PT-6..PT-10 in backlog 999.12-999.14. Pilot waits for the owner's planned wipe and ADE re-enrollment of the pilot Mac, which also serves the 161.2 SentinelOne re-verify and the 161.3-04 GlobalProtect Intune pilot. 161.3-04 and 161-04 also paused at owner checkpoints.
-Last activity: 2026-11-25 - 161.5-05 reached the owner pilot checkpoint (HEAD 1f4cd75f)
+Phase: 161.6 (macOS software update enforcement recipe using declarative device management (DDM) through Intune) — EXECUTING
+Plan: 2 of 5 next (161.6-01 complete: gate baseline, ledger proven, governance edits; 161.6-02 is the tracer; 161.5-05 owner pilot still open and independent)
+Status: 161.6-01 complete (baseline at cfc8f996, ledger found 163 missing 0, milestone count 42/42 across 14 phases, check-phase-54 32/0/0 both sides). 161.5 pilot status unchanged: waits for the owner.
+Last activity: 2026-11-25 - 161.6-01 executed (docs commits 8482d3e9, 17702ef8, 30a73534)
 
 ## Performance Metrics
 
@@ -103,6 +103,7 @@ Last activity: 2026-11-25 - 161.5-05 reached the owner pilot checkpoint (HEAD 1f
 | Phase 161.5 P02 | 2h | 3 tasks | 7 files |
 | Phase 161.5 P03 | 25 min | 3 tasks | 12 files |
 | Phase 161.5 P04 | 35 min | 3 tasks | 11 files |
+| Phase 161.6 P01 | 12 min | 2 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -185,6 +186,7 @@ Last activity: 2026-11-25 - 161.5-05 reached the owner pilot checkpoint (HEAD 1f
 - [Phase 161.5]: 161.5-02: Defender-specific MAU profile copied from Microsoft's updates page; global xplat MAU file rejected (global ChannelName changes every MAU app)
 - [Phase 161.5]: Plan 161.5-03: guide 13 states the sysext upload as this build's departure from Microsoft's Settings catalog step, and words macOS risk-based compliance from Microsoft's supported-platform list with absence tagged ASSUMED
 - [Phase 161.5]: 161.5-04: judge verdicts from the 150-character excerpt window were closed with new ledger rows (25 added), all 32 judge and 41 adversarial dispositions accepted, review ran on the claude -p route with forked Adversary/Referee sharing context
+- [Phase 161.6]: 161.6-01: plan verify counts a pre-existing em dash as added non-ASCII when a line is rewritten; net count (removed 2, added 1) shows no new non-ASCII byte, dash kept
 
 ### Pending Todos
 
@@ -294,8 +296,8 @@ docs/android-lifecycle/01-android-prerequisites.md
 
 ## Session Continuity
 
-Last session: 2026-11-25T18:05:28.937Z
-Stopped at: Completed 161.5-04-PLAN.md
+Last session: 2026-11-25T21:00:24.042Z
+Stopped at: Completed 161.6-01-PLAN.md
 Resume file: None
 Next action: `/gsd-execute-phase 161` (resumes 161-04 at Task 2; safe-resume gate will flag the three Task 1 commits)
 
