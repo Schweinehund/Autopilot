@@ -43,8 +43,9 @@ non-functional in all Apple OS 27.0 operating systems (see
 1. Intune > Devices > macOS > Configuration profiles > Create profile
 2. Profile type: **Settings catalog**
 3. Add settings > Categories > **Declarative Device Management**
-4. Select **Software Update** > **Enforce Latest** assertion
-5. Configure target version + grace period + deadline behavior
+4. Select **Software Update Enforce Latest**.
+5. Configure **Delay in Days** and **Install Time**. To enforce one version by a date, create a second
+   policy from **Software Update** with **Target OS Version** and **Target Date Time**.
 6. Assign to macOS device group
 
 **DDM enforcement model:** The OS itself enforces the target version declaratively. The MDM server
@@ -52,10 +53,11 @@ non-functional in all Apple OS 27.0 operating systems (see
 restart, and user notification per the declared assertion. This differs from legacy MDM command
 sending where the server pushed an explicit command to install.
 
-**Eligibility:** macOS 14.0+ supports the DDM software update assertion. macOS 13 and earlier
-must use legacy MDM commands [HARD-DEADLINE—see Deadlines H2] until upgrading to macOS 14+—
-this is a forced-migration window: any macOS 13 fleet not yet on macOS 14+ at Apple OS 26 release
-loses MDM-driven update enforcement entirely.
+**Eligibility:** The DDM software update policies need macOS 14.0 or later. Intune announced that
+its support for the MDM update policies would end shortly after Apple OS 26 releases, so a Mac on
+macOS 13 or earlier will have no Intune update policy once that support ends
+[HARD-DEADLINE, see Deadlines H2]. Upgrade it to macOS 14 or later. The compliance policy's minimum
+OS version marks a device below that version as noncompliant until it is upgraded.
 
 ## Deferral vs Enforcement (macOS)
 
@@ -70,16 +72,18 @@ macOS update tooling has historically conflated two distinct primitives:
   Pre-Apple-OS-26 enforcement was through the `ScheduleOSUpdate` MDM command. Post-Apple-OS-26
   enforcement is through DDM "Software Update Enforce Latest" only.
 
-The DDM model collapses both primitives: the declarative "enforce latest by date Z" assertion
-implies both deferral (until date Z) and enforcement (by date Z). Tenants migrating from legacy
-MDM commands to DDM must plan to retire the deferral-as-restriction pattern and adopt the
-DDM-as-declarative-deadline pattern.
+DDM keeps the two primitives separate. The Software Update Settings policy carries the deferral keys
+(`MinorPeriodInDays`, `MajorPeriodInDays` and `SystemPeriodInDays`, each 1 to 90 days, on supervised
+Macs with macOS 15 or later). The enforcement policies carry the deadline: **Delay in Days** on
+Enforce Latest, or **Target Date Time** on a Targeted policy. **Delay in Days** sets only the
+enforcement date, not the date that the update is offered to users. Whether the deferrals take effect
+while an enforcement is assigned is `[PILOT]`; see
+[Mac with Declarative Software Updates](../../recipes/18-mac-ddm-software-updates.md).
 
 **Practical implication:** Pre-Apple-OS-26 a tenant could combine `forceDelayedSoftwareUpdates`
 (defer-as-restriction) with `ScheduleOSUpdate` (enforce-as-command) for a two-step "delay then
-force" pattern. Post-Apple-OS-26, neither primitive functions. The DDM Settings Catalog assertion
-is the singular replacement and must encode both delay and enforcement deadline as a single
-declarative target.
+force" pattern. Post-Apple-OS-26, neither primitive functions. DDM has two replacements: Software
+Update Settings for the deferral and an enforcement policy for the deadline.
 
 <a id="deadlines-cutover-dates"></a>
 ## Deadlines & Cutover Dates
@@ -90,8 +94,8 @@ before Apple OS 26 ships.
 
 | Legacy Command / Payload | Status | Forward Path |
 |--------------------------|--------|--------------|
-| `forceDelayedSoftwareUpdates` (MDM restriction; configuration profile payload) | **[HARD-DEADLINE]** — see callout | DDM "Software Update Enforce Latest" (Settings Catalog) |
-| `com.apple.SoftwareUpdate` (configuration profile payload) | **[HARD-DEADLINE]** — see callout | DDM enforcement key (Settings Catalog) |
+| `forceDelayedSoftwareUpdates` (MDM restriction; configuration profile payload) | **[HARD-DEADLINE]** — see callout | DDM Software Update Settings deferral keys (Settings Catalog; Intune maps its "Restrictions, software update delay settings" there) |
+| `com.apple.SoftwareUpdate` (configuration profile payload) | **[HARD-DEADLINE]** — see callout | DDM Software Update Settings (Settings Catalog) |
 | `ScheduleOSUpdate` (MDM command) | **[HARD-DEADLINE]** — see callout | DDM update enforcement (Apple OS 26 forward) |
 
 > ⚠️ **Hard deadline (Apple OS 26):** forceDelayedSoftwareUpdates, com.apple.SoftwareUpdate
@@ -136,11 +140,10 @@ or update catalog sources.
 functions once a device is running Apple OS 27.0 (Apple OS 26 deprecates it but leaves it
 functional). Replace with DDM "Software Update Enforce Latest" assertion.
 
-**Step 4—Author DDM assertions.** Create new Intune Settings Catalog profiles with DDM Software
-Update assertions targeting the intended macOS version + deadline. Pilot on a test ring before
-rolling out to production. The DDM assertion encodes target version, grace period, and deadline
-behavior in a single declarative payload—the OS enforces the target without server-side command
-delivery.
+**Step 4—Author the DDM policies.** Create Settings Catalog policies from Software Update Enforce
+Latest (**Delay in Days** and **Install Time**) or from Software Update (**Target OS Version** and
+**Target Date Time**), and a Software Update Settings policy for the deferrals. Pilot on a test
+group before rolling out to production. The device, not a server command, performs the install.
 
 **Step 5—Decommission legacy profiles.** After DDM profiles are deployed and reporting healthy,
 decommission the legacy `forceDelayedSoftwareUpdates` / `com.apple.SoftwareUpdate` /
@@ -161,10 +164,13 @@ After deploying DDM Settings Catalog profiles, validate enforcement using:
 - **Intune > Devices > Monitor > Configuration profiles**—confirm assignment + applicability
   status for each macOS device. The DDM assertion shows as a configuration profile in the
   monitor view.
-- **macOS device**—`softwareupdate --list-full-installers` and `system_profiler
-  SPConfigurationProfileDataType` confirm the DDM assertion is delivered and active locally.
-- **Apple Business Manager / Apple School Manager**—confirm device is enrolled in DDM-eligible
-  state (macOS 14.0+, MDM-enrolled, network reachable).
+- **Intune Apple update reports**—Check **Reports** > **Device management** > **Apple updates** for the
+  update summary and reports; **Devices** > **Monitor** > **Apple software update failures** for the
+  failure reason and the timestamp of the last failure; and the per-device **macOS software updates**
+  report for the pending OS version and the install state.
+- **macOS device**—System Settings shows the update's deadline to the user. For the full set of
+  checks, see the Verification section of
+  [Mac with Declarative Software Updates](../../recipes/18-mac-ddm-software-updates.md).
 
 **What breaks if migration is incomplete by Apple OS 27.0:** Devices on Apple OS 27.0 with legacy
 `forceDelayedSoftwareUpdates` / `com.apple.SoftwareUpdate` / `ScheduleOSUpdate` profiles attached

@@ -536,7 +536,7 @@ To put the mechanism in force:
 
 | Option | When to choose | Recorded as |
 |---|---|---|
-| Deferral | You want a soft delay a user can shorten by installing early, and the platform still offers a primitive that provides one. On Apple this is a transitional posture only, for the reason stated below the table | A legacy MDM restriction or configuration profile payload that holds the update back until the window expires, with the user free to install sooner |
+| Deferral | You want a soft delay a user can shorten by installing early, and the platform still offers a primitive that provides one. On Apple the legacy restriction is a transitional posture only; the Software Update Settings deferral is its DDM replacement | A legacy MDM restriction or configuration profile payload that holds the update back until the window expires, with the user free to install sooner |
 | Declarative device management enforcement | You need the operating system itself to guarantee a target version by a date rather than asking it to wait. This is the forward-compatible path on macOS, iOS and iPadOS | A Settings Catalog declarative assertion — Software Update Enforce Latest on macOS, or the Target OS Version and Target Date Time keys on iOS and iPadOS — with the operating system performing the install, the restart and the user notification |
 | Attestation gate | The platform gives you no install primitive worth recording, and what you need instead is proof that a device is already patched before it reaches your data. This is the Android posture | A compliance policy reading the Play Integrity verdict, paired with a Conditional Access policy that denies access to devices failing it. It verifies patch state and installs nothing |
 
@@ -550,15 +550,16 @@ full at
 [Patch Management Overview](../operations/patch-management/00-overview.md#deferral-vs-enforcement).
 
 The consequence of getting this wrong on Apple is not a matter of taste, and it belongs here rather
-than behind a link: **choosing deferral on Apple's forward path picks a primitive Apple is
-deprecating in favor of declarative device management (DDM).** The legacy commands and payloads that
-implement deferral — `forceDelayedSoftwareUpdates`, the `com.apple.SoftwareUpdate` configuration
-profile payload and the `ScheduleOSUpdate` command—are deprecated with the Apple OS 26 releases
-and become non-functional in all Apple OS 27.0 operating systems. That is a two-stage cutover with a
-published end, not a live equal of the other two options, and a fleet recording deferral as its
-macOS posture today is recording something that stops working. The DDM assertion in the Settings
-Catalog is the only forward-compatible enforcement path; read the enforcement model at
-[macOS Update Enforcement](../operations/patch-management/02-macos-update-enforcement.md#ddm-enforcement).
+than behind a link: **the legacy primitives on Apple are being removed, and DDM carries its own
+deferral.** The legacy commands and payloads — `forceDelayedSoftwareUpdates`, the
+`com.apple.SoftwareUpdate` configuration profile payload and the `ScheduleOSUpdate` command—are
+deprecated with the Apple OS 26 releases and become non-functional in all Apple OS 27.0 operating
+systems. DDM's own deferral is the Software Update Settings policy (1 to 90 days on supervised Macs
+with macOS 15 or later), so a fleet that records deferral as its macOS posture should record that
+policy rather than a legacy primitive. The DDM Software Update Enforce Latest and Software Update
+policies are the forward-compatible enforcement path; read the enforcement model at
+[macOS Update Enforcement](../operations/patch-management/02-macos-update-enforcement.md#ddm-enforcement)
+and the build at [Mac with Declarative Software Updates](18-mac-ddm-software-updates.md).
 
 That forward path carries an entitlement gate of its own, and it is the reason this Step can close
 on an older fleet rather than merely worsen: the declarative assertion requires macOS 14.0 or later
@@ -746,15 +747,17 @@ update behavior. Stated as one rule for the record: the deferral does not cross,
 
 **Source:** [Configure Windows driver update policies](https://learn.microsoft.com/en-us/intune/device-updates/windows/configure-driver-update-policy) (updated 2026-04-24), as carried by [Windows Driver and Firmware Updates](../operations/patch-management/06-windows-driver-firmware-updates.md#deferral-deadline-behavior).
 
-**On Apple and Android the deadline is a date, not a day count.** On iOS and iPadOS the enforcement
-deadline is declared as **Target Date Time**, an explicit device-local timestamp rather than a
-number of days after discovery. On macOS the dates that matter are set by Apple rather than by you:
-the legacy update primitives are deprecated with the Apple OS 26 releases and become non-functional
-in all Apple OS 27.0 operating systems, so the macOS entry in your record is a migration date, not a
-per-cohort deadline. Android's equivalent is the fleet-compliance date behind the strongest Play
+**On iOS, iPadOS and Android the deadline is a date; on macOS it is a day count per group or a
+date.** On iOS and iPadOS the enforcement deadline is declared as **Target Date Time**, an explicit
+device-local timestamp rather than a number of days after discovery. On macOS the Enforce Latest
+policy takes **Delay in Days**, counted from either the posting date of the update or when the policy
+is configured, and **Install Time**, a local device time, while a Targeted policy takes a **Target Date
+Time** in the device's local time. Record the macOS entry as a Delay in Days per group, plus a Target
+Date Time for any Targeted policy. The legacy cutover dates are Apple's, and belong in the record as a
+migration date too. Android's equivalent is the fleet-compliance date behind the strongest Play
 Integrity verdict, announced for 31 October 2026—announced on Intune's own in-development page
 rather than stated as shipped, so record it as an announced date whose page says dates might change.
-Record all three alongside the Windows day counts, because a record that holds only numbers silently
+Record each alongside the Windows day counts, because a record that holds only numbers silently
 omits the platforms whose deadlines are calendar events.
 
 **Source:** [Apple: device management updates](https://support.apple.com/guide/deployment/device-management-updates-depd638aa061/web) (published 2026-06-08), as carried by [macOS Update Enforcement](../operations/patch-management/02-macos-update-enforcement.md#deadlines-cutover-dates).
@@ -771,7 +774,7 @@ To set the values you chose:
 
 1. **Windows quality and feature values.** Navigate to **Intune admin center** > **Devices** > **Windows** > **Update rings for Windows 10 and later**, open each deployment ring policy and set its quality deferral, feature deferral, deadline and grace period. Give the broad cohort a longer deferral than the pilot—that difference is the only thing staging exposure between them.
 2. **Windows driver values.** Navigate to **Intune admin center** > **Devices** > **Windows** > **Driver and firmware updates**, open the driver policy and set **Make updates available after (days)**. Do not expect the deployment ring's value to appear here; the two settings are independent, which is the asymmetry above seen from the console.
-3. **Apple values.** Navigate to **Intune admin center** > **Devices** > **Apple updates** > **iOS/iPadOS update policies** and set **Target Date Time** on the policy. On macOS the enforcement deadline lives on the declarative assertion created at [Step 7](#decision-non-windows-enforcement) rather than on a per-cohort number.
+3. **Apple values.** Navigate to **Intune admin center** > **Devices** > **Apple updates** > **iOS/iPadOS update policies** and set **Target Date Time** on the policy. On macOS, set **Delay in Days** and **Install Time** on each group's Enforce Latest policy, with the shorter delay on the pilot group; [Mac with Declarative Software Updates](18-mac-ddm-software-updates.md) builds this.
 4. **Android values.** Navigate to **Intune admin center** > **Devices** > **Compliance** > **Android Enterprise** and set the minimum security patch level the compliance policy requires. That patch-age floor is the closest thing Android has to a deadline, and it is enforced by access denial rather than by installation.
 5. **Confirm what actually landed** at **Intune admin center** > **Reports** > **Windows Updates** for the Windows surfaces, and expect the confirmation to lag the push rather than follow it.
 6. **Write every value down against the cohort it applies to and the date you chose it.** This plan fixes the ranges and the objects; it does not fix your numbers, and nothing in Intune records why a number was chosen.
@@ -788,10 +791,10 @@ To set the values you chose:
 - [ ] The BIOS and firmware surface chosen at [Step 4](#decision-bios-firmware-surface) is the only one in force, and the custody answer is written down where a successor will find it. On the DFCI branch, a DFCI configuration profile exists at **Intune admin center** > **Devices** and the unlock-wipe-delete retirement order is in your own runbook. On the Dell branch, the BIOS configuration policy exists and the per-device passwords are backed up outside Intune. On the vendor branch, the HP or Lenovo artifact is deployed and the holder of the secret is named. On the none branch, the recorded exclusion exists and names the next hardware refresh as the re-check.
 - [ ] The Microsoft 365 Apps channel chosen at [Step 5](#decision-m365-apps-channel) is assigned and the rollback window it carries is recorded beside it. At **Intune admin center** > **Devices**, a settings catalog policy carries the **Update Channel** setting with the chosen channel and is assigned to the devices in scope—unless you took the service-managed branch of Step 1, in which case the service pins the channel and no such policy exists, and what you check instead is that none was authored. Expect the device-side confirmation to lag by at least a day, because the value updates only when the **Office Automatic Updates 2.0** scheduled task runs or a user signs in.
 - [ ] Every application in scope carries exactly one of the mechanisms decided at [Step 6](#decision-app-patch-mechanism), recorded per application rather than per fleet. At **Intune admin center** > **Apps**, confirm that no application carries both an auto-update assignment and a supersedence relationship, and that every application on the auto-update branch is assigned **Required** — an Available assignment silently stays on the workflow it was already on.
-- [ ] The primitive chosen at [Step 7](#decision-non-windows-enforcement) is in force on each of the three platforms that Step names. On macOS, a **Settings catalog** profile carrying **Software Update** > **Enforce Latest** exists at **Intune admin center** > **Devices** > **macOS** > **Configuration profiles**. On iOS and iPadOS, a policy carrying both **Target OS Version** and **Target Date Time** exists at **Intune admin center** > **Devices** > **Apple updates** > **iOS/iPadOS update policies**. On Android, a compliance policy reading the Play Integrity verdict exists at **Intune admin center** > **Devices** > **Compliance** > **Android Enterprise** and is paired with a Conditional Access policy that acts on the signal—an unpaired compliance policy denies nothing. Confirm also that no legacy Apple update-restriction payload is left assigned as an unretired remnant of a deferral posture.
+- [ ] The primitive chosen at [Step 7](#decision-non-windows-enforcement) is in force on each of the three platforms that Step names. On macOS, a **Settings catalog** policy carrying **Software Update Enforce Latest** exists at **Intune admin center** > **Devices** > **macOS** > **Configuration profiles** for each group you decided on. On iOS and iPadOS, a policy carrying both **Target OS Version** and **Target Date Time** exists at **Intune admin center** > **Devices** > **Apple updates** > **iOS/iPadOS update policies**. On Android, a compliance policy reading the Play Integrity verdict exists at **Intune admin center** > **Devices** > **Compliance** > **Android Enterprise** and is paired with a Conditional Access policy that acts on the signal—an unpaired compliance policy denies nothing. Confirm also that no legacy Apple update-restriction payload is left assigned as an unretired remnant of a deferral posture.
 - [ ] The Linux branch chosen at [Step 8](#decision-linux-posture) produced the artifact that branch actually requires. On the script branch, the Bash platform script exists at **Intune admin center** > **Devices** > **Linux** > **Scripts** with its execution context set to Root and an explicit execution frequency, not the User-context default that never runs on an unattended machine. On the compliance branch, the discovery script and its policy exist and the paired Conditional Access policy in the **Entra portal** does not carry *Require device to be marked as compliant*, which is unavailable for Linux. On the third branch, the recorded exclusion names who governs those devices instead. Read a green script exit code as delivery evidence, never as update evidence.
 - [ ] Every exception in force sits at the layer chosen at [Step 9](#decision-exception-placement), and none sits at the other one. At the compliance layer, each platform's compliance policy carries the exception group as an excluded group. At the update layer, count the surfaces before you believe the exception: the deployment ring policy, the driver update policy with its own separate assignment, the Microsoft 365 Apps channel policy, the application deployments and the Apple update policy each need the same edit, and Linux has no update policy to exclude from at all.
-- [ ] Every value [Step 10](#deferrals-and-deadlines) asks for is written down against the cohort it applies to and sits inside the range its policy surface accepts—quality-update deferral 0–30 days, feature-update deferral 0–365 days, deadline 2–30 days, grace period 0–7 days, and the driver policy's own **Make updates available after (days)** at 0–30 days. The macOS, iOS and Android entries in that record are dates rather than day counts, and the Linux entry records the absence rather than sitting blank.
+- [ ] Every value [Step 10](#deferrals-and-deadlines) asks for is written down against the cohort it applies to and sits inside the range its policy surface accepts—quality-update deferral 0–30 days, feature-update deferral 0–365 days, deadline 2–30 days, grace period 0–7 days, and the driver policy's own **Make updates available after (days)** at 0–30 days. The iOS and Android entries in that record are dates, the macOS entry is a Delay in Days per group (and a date only for a Targeted policy), and the Linux entry records the absence rather than sitting blank.
 
 ## Rollback/Recovery
 
