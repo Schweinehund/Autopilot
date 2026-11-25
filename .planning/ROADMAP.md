@@ -313,14 +313,14 @@ Plans:
   4. Every Microsoft or Apple claim traces to a saved source or carries `[PILOT]`, one fresh-process judge run checked recipe 18 and the corrected lines, and `/adversarial-review` ran on them or its non-run is recorded.
   5. No device name, serial, tenant value or other identifier is committed, and no on-Mac behavior is stated as a pilot reading unless the owner pilot read it.
 
-**Plans:** 1/5 plans executed (strictly sequential on master; every plan appends to `161.6-EVIDENCE.md`)
+**Plans:** 2/5 plans executed (strictly sequential on master; every plan appends to `161.6-EVIDENCE.md`)
 
 Plans:
 **Wave 1**
 - [x] 161.6-01-PLAN.md -- pre-edit gate baseline, the 163-row ledger proven by the 161.5 quote checker run by path, UPD-01..03 verified, the milestone counts, the Phase 161.4 and 162 scope notes and backlog 999.15 bracketed by check-phase-54 (`requirements: []`)
 
 **Wave 2** *(blocked on Wave 1 completion)*
-- [ ] 161.6-02-PLAN.md -- **Tracer**: recipe 18 registered RE-253 Draft with the filename-map canary and the six-check `check-phase-161.6.mjs` leaf, then the Ask-the-admin blocks and Steps 1-8, Verification, Rollback/Recovery and wiring from four surfaces (`requirements: []`)
+- [x] 161.6-02-PLAN.md -- **Tracer**: recipe 18 registered RE-253 Draft with the filename-map canary and the six-check `check-phase-161.6.mjs` leaf, then the Ask-the-admin blocks and Steps 1-8, Verification, Rollback/Recovery and wiring from four surfaces (`requirements: []`)
 
 **Wave 3** *(blocked on Wave 2 completion)*
 - [ ] 161.6-03-PLAN.md -- UPD-02: **Tracer** slice per file, then the D-02 and D-28 corrections in guide 02, recipe 05 and the capability matrix with Version History rows and the three pinned recipe 18 links, bracketed by the D-04 gate set and paired with google-style-verify (one fresh style judge)
