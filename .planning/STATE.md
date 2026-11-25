@@ -6,16 +6,16 @@ current_phase: "161.2"
 current_phase_name: macOS SentinelOne agent deployment recipe and admin documentation through Intune
 status: verifying
 stopped_at: Phase 161.2 verified human_needed (owner real-Mac pilot = UAT test 1); secured 49/49; 161-04 still paused at its Task 2 pilot checkpoint
-last_updated: "2026-11-22T10:35:56.878Z"
+last_updated: "2026-11-25T02:38:55.150Z"
 last_activity: 2026-11-22
 last_activity_desc: Phase 161.2 verified human_needed, secured; awaiting owner pilot UAT
-state_head: 5c9647a8e5cabff7b8c59bd16402f0d4d660bb0a
+state_head: c5f51135c91f8c17a088877c04631a7ceedee1a3
 progress:
-  total_phases: 10
+  total_phases: 11
   completed_phases: 2
   total_plans: 30
   completed_plans: 29
-  percent: 20
+  percent: 18
 ---
 
 # Project State
@@ -175,6 +175,7 @@ Last activity: 2026-11-22 - Completed quick task 261122-5pt: 161.2 pre-verificat
 - [Phase 161.2]: 161.2-10: fact-check mode was fresh-process claude -p (9 of 12 processes); the D-52 correction landed in 161.2-07 (the unsupported signing auto-detection parenthetical removed); docs/index.md recipe row hedged by owner delegation (OF-2 closed)
 
 ### Pending Todos
+
 - [2026-11-18] [docs] Document Knox Manage management of Galaxy Tab Active4 Pro and Active5 — [todo file](.planning/todos/pending/2026-11-18-document-knox-manage-management-of-galaxy-tab-active4-pro-an.md)
 - [2026-11-20] [docs] Add macOS SentinelOne recipe and admin documentation — [todo file](.planning/todos/pending/2026-11-19-add-macos-sentinelone-recipe-and-admin-documentation.md)
 - [2026-11-23] [docs] Add Intune PKCS certificate deployment document set — [todo file](.planning/todos/pending/2026-11-23-add-intune-pkcs-certificate-deployment-document-set.md)
@@ -232,6 +233,7 @@ No open blockers. v1.22 shipped clean: 39/39 Validated, 6/6 phases verified, mil
 
 - Phase 161.1 inserted after Phase 161: macOS Platform SSO recipes (Secure Enclave key, password sync) and zero-trust configuration (URGENT)
 - Phase 161.2 inserted after Phase 161: macOS SentinelOne agent deployment recipe and admin documentation through Intune (owner priority after 161.1, todo 2026-11-19) (URGENT)
+- Phase 161.3 inserted after Phase 161: macOS Palo Alto GlobalProtect VPN client recipe through Intune (owner /goal 2026-11-24, while 161.2 pilot UAT is pending) (URGENT)
 
 ## Deferred Items
 

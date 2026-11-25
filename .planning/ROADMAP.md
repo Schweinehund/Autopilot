@@ -61,6 +61,7 @@ Full per-phase goals, dependencies, requirements and success criteria are in `##
 - [ ] **Phase 161: Vendor De-Bloat into the Kiosk Baseline** — Vendor `RemoveBloat.ps1` at a pinned, GPL-3.0-compliant commit, review it for kiosk-account safety, and wire it into the Baseline package
 - [x] **Phase 161.1: macOS Platform SSO Recipes and Zero-Trust Configuration** (INSERTED) — Two macOS device recipes (Secure Enclave key, password sync) and a zero-trust configuration (completed 2026-11-21)
 - [ ] **Phase 161.2: macOS SentinelOne agent deployment recipe and admin documentation through Intune** (INSERTED) — SentinelOne agent for Intune-managed Macs: recipe plus admin documentation
+- [ ] **Phase 161.3: macOS Palo Alto GlobalProtect VPN client deployment and configuration recipe through Intune** (INSERTED) — GlobalProtect VPN client for Intune-managed Macs: install, system extension and VPN configuration recipe
 - [ ] **Phase 162: Riders — Glossary & DEFER-121-07-A Cleanup** — Add kiosk-class glossary terms and close the recurring `DEFER-121-07-A` open-item resurfacing
 - [ ] **Phase 163: STORIS ClickOnce Investigation** — Investigate the per-user ClickOnce install on the pilot device and record the outcome (positive or documented negative) in RE-237
 - [ ] **Phase 164: L2 Kiosk Block-Dialog Triage Runbook** — Ship and wire the numbered L2 runbook that triages the kiosk block-dialog symptom
@@ -226,6 +227,16 @@ Plans:
 
 **Wave 10** *(blocked on Wave 9 completion)*
 - [x] 161.2-10-PLAN.md -- EDR-01..02: the owner-run adversarial review, flip-then-register for any document the pilot proved and the reviews left clean, the post-wave gate comparison, a phase-directory secrets scan, the Phase 167 needle list, the 161-04 hand-off and the STATE carry-forwards
+
+### Phase 161.3: macOS Palo Alto GlobalProtect VPN client deployment and configuration recipe through Intune (INSERTED)
+
+**Goal:** [Urgent work - to be planned]
+**Requirements**: TBD
+**Depends on:** Phase 161
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (run /gsd-plan-phase 161.3 to break down)
 
 ### Phase 162: Riders — Glossary & DEFER-121-07-A Cleanup
 
