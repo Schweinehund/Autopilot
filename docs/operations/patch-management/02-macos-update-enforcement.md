@@ -140,9 +140,9 @@ or update catalog sources.
 functions once a device is running Apple OS 27.0 (Apple OS 26 deprecates it but leaves it
 functional). Replace with DDM "Software Update Enforce Latest" assertion.
 
-**Step 4—Author the DDM policies.** Create Settings Catalog policies from Software Update Enforce
-Latest (**Delay in Days** and **Install Time**) or from Software Update (**Target OS Version** and
-**Target Date Time**), and a Software Update Settings policy for the deferrals. Pilot on a test
+**Step 4—Author the DDM policies.** Create Intune Settings Catalog policies from Software Update
+Enforce Latest (**Delay in Days** and **Install Time**) or from Software Update (**Target OS Version**
+and **Target Date Time**), and a Software Update Settings policy for the deferrals. Pilot on a test
 group before rolling out to production. The device, not a server command, performs the install.
 
 **Step 5—Decommission legacy profiles.** After DDM profiles are deployed and reporting healthy,
