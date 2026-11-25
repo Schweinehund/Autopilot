@@ -40,7 +40,7 @@ const DOC = {
   file: 'docs/recipes/18-mac-ddm-software-updates.md',
   title: 'Mac with Declarative Software Updates: Intune Enforcement and Settings',
   summaryOpening: 'Following this recipe yields ',
-  minDecisionBlocks: 0,
+  minDecisionBlocks: 7,
 };
 // [surface, filename the surface must name]
 const WIRING = [
@@ -200,7 +200,7 @@ check('V-161.6-FIXTURES: 8 parser cases and 6 identifier cases fire or stay sile
     ['lead-in with no table', doc(lead, '', 'Some prose.'), true],
     ['Case 1 dead branch', doc(...c1('no-such-heading')), true],
     ['one data row', doc(lead, '', CASE2_HEADER, '|---|---|---|', '| a | b | c |'), true],
-    ['table with no separator row', doc(lead, '', CASE2_HEADER, '| a | b | c |', '| d | e | f |'), true],
+    ['table with no separator row', doc(lead, '', CASE2_HEADER, '| a | b | c |', '| d | e | f |', '| g | h | i |'), true],
   ];
   for (const [label, text, want] of parserCases) {
     if ((checkDecisionBlocks(text).problems.length > 0) !== want) problems.push('parser: ' + label + (want ? ' passed but should fail' : ' failed but should pass'));
