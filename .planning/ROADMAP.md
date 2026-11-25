@@ -281,7 +281,7 @@ Plans:
   4. Every Microsoft claim traces to a verbatim ledger quote that the 161.5 quote checker finds in the saved source bytes, one fresh-process judge run checked both documents, and `/adversarial-review` ran on them or its non-run is recorded.
   5. No onboarding or offboarding file, organization ID, machine ID, device name, serial or tenant value is committed, and no Defender on-Mac behavior is stated as a pilot reading unless the owner pilot read it.
 
-**Plans:** 2/5 plans executed (strictly sequential on master; every plan appends to `161.5-EVIDENCE.md`)
+**Plans:** 3/5 plans executed (strictly sequential on master; every plan appends to `161.5-EVIDENCE.md`)
 
 Plans:
 **Wave 1**
@@ -291,7 +291,7 @@ Plans:
 - [x] 161.5-02-PLAN.md -- **Tracer**: recipe 17 registered RE-251 Draft with the filename-map canary and the small `check-phase-161.5.mjs` leaf (D-17 secrets guard), then the recipe steps, verification branches, offboarding ladder and failure table (`requirements: []`)
 
 **Wave 3** *(blocked on Wave 2 completion)*
-- [ ] 161.5-03-PLAN.md -- guide 13 registered RE-252 Draft, the configuration reference, wiring from five surfaces with the leaf's HUBWIRING check, and the Phase 167 needle list (`requirements: []`)
+- [x] 161.5-03-PLAN.md -- guide 13 registered RE-252 Draft, the configuration reference, wiring from five surfaces with the leaf's HUBWIRING check, and the Phase 167 needle list (`requirements: []`)
 
 **Wave 4** *(blocked on Wave 3 completion)*
 - [ ] 161.5-04-PLAN.md -- one fresh `claude -p` judge run on both documents, `/adversarial-review` in a fresh read-only process (orchestrator hand-off if that route fails), the dispositions and fixes, gates re-run (`requirements: []`)
