@@ -219,4 +219,4 @@ Which phases cover which requirements.
 
 ---
 *Requirements defined: 2026-09-10*
-*Last updated: 2026-09-10 after roadmap creation — 27/27 requirements mapped across Phases 160-167, zero orphans*
+*Last updated: 2026-11-25 (Phase 161.6 plan 01): 42/42 requirements mapped across 14 phases (160-167 plus the inserted 161.1 to 161.6), zero orphans*

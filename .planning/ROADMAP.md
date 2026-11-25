@@ -28,7 +28,7 @@
 - ✅ **v1.1 APv2 Documentation & Admin Setup Guides** — Phases 11-19 (shipped 2026-04-13)
 - ✅ **v1.0 Autopilot Documentation & Troubleshooting Guides** — Phases 1-10 (shipped 2026-04-10)
 
-**Active milestone: v1.23.** Roadmap created 2026-09-10 — 39/39 requirements mapped across 13 phases (160-167 plus the inserted 161.1, 161.2, 161.3, 161.4 and 161.5; Phase 161.4 has no requirement ID yet), zero orphans. Phase numbering continues from the v1.22 close at Phase 159. Next: `/gsd-discuss-phase 160`.
+**Active milestone: v1.23.** Roadmap created 2026-09-10 — 42/42 requirements mapped across 14 phases (160-167 plus the inserted 161.1, 161.2, 161.3, 161.4, 161.5 and 161.6; Phase 161.4 has no requirement ID yet), zero orphans. Phase numbering continues from the v1.22 close at Phase 159. Next: `/gsd-discuss-phase 160`.
 
 ## Phases
 
@@ -261,7 +261,7 @@ Plans:
 
 ### Phase 161.4: Recipe reasoning-label convention: legend plus short inline tags in macOS recipes 14 and 15 (INSERTED)
 
-**Goal:** Recipes 14 and 15 (and the recipe template going forward) replace the long inline "reasoning, not a Microsoft statement or a pilot observation" labels with one legend sentence near the top and a short inline tag such as `(inference)`, and split the longest paragraphs (recipe 15 Step 2 item 2, the profile 1 row, the Step 7 notes) into numbered sub-items, without changing meaning. Promoted from backlog 999.10 (Phase 161.3 ponytail PT-11: recipe 15 carries 45 reasoning labels, 17 [ASSUMED] tags and 27 page-date citations, with lines over 1,700 characters). Needs the google-style plus google-style-verify pair (CLAUDE.md Documentation Authoring), an update to the 161.2/161.3 fact-check rubric SUPPORTED rule that requires the label, and a decision on whether the convention extends to the rest of the corpus. Best run after the 161.2 and 161.3 pilots write back, so the label pass doesn't collide with pilot edits. **[SCOPE NOTE, 161.5 D-21]** Phase 161.5 (inserted 2026-11-25) writes recipe 17 and admin guide 13 in the current label style, so both join this phase's scope beside recipes 14 and 15.
+**Goal:** Recipes 14 and 15 (and the recipe template going forward) replace the long inline "reasoning, not a Microsoft statement or a pilot observation" labels with one legend sentence near the top and a short inline tag such as `(inference)`, and split the longest paragraphs (recipe 15 Step 2 item 2, the profile 1 row, the Step 7 notes) into numbered sub-items, without changing meaning. Promoted from backlog 999.10 (Phase 161.3 ponytail PT-11: recipe 15 carries 45 reasoning labels, 17 [ASSUMED] tags and 27 page-date citations, with lines over 1,700 characters). Needs the google-style plus google-style-verify pair (CLAUDE.md Documentation Authoring), an update to the 161.2/161.3 fact-check rubric SUPPORTED rule that requires the label, and a decision on whether the convention extends to the rest of the corpus. Best run after the 161.2 and 161.3 pilots write back, so the label pass doesn't collide with pilot edits. **[SCOPE NOTE, 161.5 D-21]** Phase 161.5 (inserted 2026-11-25) writes recipe 17 and admin guide 13 in the current label style, so both join this phase's scope beside recipes 14 and 15. **[SCOPE NOTE, 161.6 D-20]** Phase 161.6 (inserted 2026-11-25) writes recipe 18 in the current label style, so it joins this phase's scope beside recipes 14, 15 and 17 and admin guide 13.
 **Requirements**: TBD
 **Depends on:** Phase 161
 **Plans:** 0 plans
@@ -333,7 +333,7 @@ Plans:
 
 ### Phase 162: Riders — Glossary & DEFER-121-07-A Cleanup
 
-**Goal**: The kiosk-class vocabulary is documented in the glossary, and the recurring `DEFER-121-07-A` open-item resurfacing at milestone close stops.
+**Goal**: The kiosk-class vocabulary is documented in the glossary, and the recurring `DEFER-121-07-A` open-item resurfacing at milestone close stops. **[SCOPE NOTE, 161.6 D-25]** Phase 161.6 (inserted 2026-11-25) found that the Deadline entry in `docs/_glossary-macos.md` defines the Apple Business Manager migration deadline, which collides with the update-enforcement deadline that recipe 18 describes; recipe 18 never links that entry, and this phase decides whether to disambiguate it.
 **Depends on**: Nothing (pure modify, independent of every other phase)
 **Requirements**: HYG-01, HYG-02
 **Success Criteria** (what must be TRUE):
@@ -578,6 +578,15 @@ Plans:
 ### Phase 999.14: Recipe 16 manual rename example and kept script test (BACKLOG)
 
 **Goal:** [Captured for future planning] Quick 261125-djq follow-up from the Phase 161.5 ponytail review PT-9: recipe 16 Rollback rung 2 tells the admin to set LocalHostName to a free-form `<name>`, but LocalHostName allows only letters, digits and hyphens, so a name with spaces fails; say so. The script's stand-in `ioreg`/`scutil` self-test lived only in the scratchpad; keep a small test (for example under scripts/validation/) so a future edit to the embedded script is re-checked.
+**Requirements:** TBD
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (promote with /gsd-review-backlog when ready)
+
+### Phase 999.15: Guide 02 re-verification (BACKLOG)
+
+**Goal:** [Captured for future planning] Phase 161.6 D-05 remainder: lines left alone in `docs/operations/patch-management/02-macos-update-enforcement.md` and `docs/recipes/05-enterprise-update-plan.md` because Phase 161.6 corrects only the D-02 lines. Re-verify the past-tense wording of the OS 26 and 27 cutover in guide 02 (its header paragraph, the Deadlines paragraph and the pinned Hard deadline callout, which only a V-54-15-aware edit may touch); the CatalogURL claim in the migration section; the 404 Microsoft citation and the body-less Apple `depd638aa061` citation; guide 02's lapsed review window (dates unchanged by 161.6 under D-03); the monitor path under Validation and Reporting that names Configuration profiles where Microsoft names the Configuration policy assignment failures report; recipe 05's iOS blade lines in Step 10 item 3 and Verification; recipe 05 Step 7's navigation path, which no saved source states (Microsoft's saved path is Devices > Manage devices > Configuration > Settings catalog); and a request to save Apple's restrictions and MDM command YAMLs so `forceDelayedSoftwareUpdates` and `ScheduleOSUpdate` get a first-party source.
 **Requirements:** TBD
 **Plans:** 0 plans
 
