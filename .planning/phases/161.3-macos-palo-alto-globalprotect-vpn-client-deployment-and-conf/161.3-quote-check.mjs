@@ -22,7 +22,7 @@ const ROW_FULL = /^- \*\*([LMA]\d{2,})\*\*\s.*?Source: `([^`]+)`\.\s*Quote:\s?(.
 
 const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
 
-export function normalize(s) {
+function normalize(s) {
   return String(s)
     .replace(/[\u2018\u2019\u201A\u201B]/g, "'")
     .replace(/[\u201C\u201D\u201E]/g, '"')
@@ -41,13 +41,13 @@ export function normalize(s) {
 
 // A field opening with two backticks and a space ends at the closing space and two backticks;
 // otherwise one backtick is stripped from each end.
-export function parseQuoteField(field) {
+function parseQuoteField(field) {
   const f = field.replace(/\s+$/, '');
   if (f.startsWith('`` ') && f.endsWith(' ``')) return f.slice(3, Math.max(3, f.length - 3));
   return f.replace(/^`/, '').replace(/`$/, '');
 }
 
-export function parseLedger(text) {
+function parseLedger(text) {
   const rows = [];
   const errors = [];
   const lines = text.replace(/^\uFEFF/, '').split(/\r?\n/);
@@ -64,7 +64,7 @@ export function parseLedger(text) {
 }
 
 // readSource(file) returns the source text or throws.
-export function evaluate(ledgerText, readSource, contextChars) {
+function evaluate(ledgerText, readSource, contextChars) {
   const { rows, errors: parseErrors } = parseLedger(ledgerText);
   const errors = [...parseErrors];
   const missing = [];
