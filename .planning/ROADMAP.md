@@ -281,10 +281,23 @@ Plans:
   4. Every Microsoft claim traces to a verbatim ledger quote that the 161.5 quote checker finds in the saved source bytes, one fresh-process judge run checked both documents, and `/adversarial-review` ran on them or its non-run is recorded.
   5. No onboarding or offboarding file, organization ID, machine ID, device name, serial or tenant value is committed, and no Defender on-Mac behavior is stated as a pilot reading unless the owner pilot read it.
 
-**Plans:** 0 plans
+**Plans:** 5 plans (strictly sequential on master; every plan appends to `161.5-EVIDENCE.md`)
 
 Plans:
-- [ ] TBD (run /gsd-plan-phase 161.5 to break down)
+**Wave 1**
+- [ ] 161.5-01-PLAN.md -- pre-edit gate baseline, DEF-01..03 verified, the milestone count, the Phase 167 and 161.4 scope notes, the PT-12 entry and the HARN-04 note bracketed by check-phase-54, and the copied 161.5 quote checker proving the 206-quote ledger (`requirements: []`)
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [ ] 161.5-02-PLAN.md -- **Tracer**: recipe 17 registered RE-251 Draft with the filename-map canary and the small `check-phase-161.5.mjs` leaf (D-17 secrets guard), then the recipe steps, verification branches, offboarding ladder and failure table (`requirements: []`)
+
+**Wave 3** *(blocked on Wave 2 completion)*
+- [ ] 161.5-03-PLAN.md -- guide 13 registered RE-252 Draft, the configuration reference, wiring from five surfaces with the leaf's HUBWIRING check, and the Phase 167 needle list (`requirements: []`)
+
+**Wave 4** *(blocked on Wave 3 completion)*
+- [ ] 161.5-04-PLAN.md -- one fresh `claude -p` judge run on both documents, `/adversarial-review` in a fresh read-only process (orchestrator hand-off if that route fails), the dispositions and fixes, gates re-run (`requirements: []`)
+
+**Wave 5** *(blocked on Wave 4 completion)*
+- [ ] 161.5-05-PLAN.md -- DEF-01..03: the owner's pilot checkpoint (only the owner may decline), allowlisted readings written back as `[PILOT]`, the coupled flip-then-register status rule, the post-wave gate comparison, the secrets checks, the re-measured needle list and the STATE carry-forwards
 
 ### Phase 162: Riders — Glossary & DEFER-121-07-A Cleanup
 
