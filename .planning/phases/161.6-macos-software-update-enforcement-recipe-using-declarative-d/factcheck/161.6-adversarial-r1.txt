@@ -1,0 +1,73 @@
+# Adversarial Review: recipe 18 and the Document B corrected ranges
+
+## Summary
+- **Issues found by Finder**: 63 (7 critical, 36 medium, 20 low)
+- **Disproved by Adversary**: 15
+- **Confirmed by Referee**: 36 of 63: 1 critical, 12 medium, 23 low, leaving 27 false positives. The Referee's table said 13 and 22; I recounted from its entries.
+- **Merges**: F-08+F-45, F-09+F-10, and F-29 into F-30, so there are 33 entries below.
+- **Synthesizer**: not run (content review). Nothing was edited.
+
+I re-read recipe 18 lines 50-229 and spot-checked Apple's install page and recipe 05:539. Those reads support F-01 to F-03, the target-side text of F-04, F-05, F-07, F-18, F-28 and F-31, and F-06/F-40. The remaining rulings rest on the Referee's reads.
+
+Paths: R18 = recipe 18, R05 = recipe 05, G02 = guide 02. No matrix (MX) finding survived.
+
+## Confirmed Issues
+
+### CRITICAL
+1. **F-01, R18:159, 163-168.** One Targeted policy has one date, prompted only for the pilot group. It is then assigned to both groups after Verification. If the admin waits out the pilot deadline, the broad group gets a date already past.
+   - **Evidence:** Apple says macOS "force quits all open apps (regardless of whether any documents are open and unsaved)". A past-due install is "attempt[ed] ... within the next hour".
+   - **Caveat:** Apple states this for a missed deadline. Applying it to a date already past at assignment is inference. The missing broad date is certain.
+   - **Fix:** use a separate policy and future date for the broad group, and mark past-at-assignment behavior `[PILOT]`.
+
+### MEDIUM
+1. **F-02, R18:190.** The major wave has the same date problem, with no gate between groups and no completion check before Enforce Latest returns. Fix: add a date per group, a gate, and an OS-version check.
+2. **F-03, R18:105, 185.** A "held" group keeps `MajorPeriodInDays` at 2 or 7, so the deferral can lapse within a week. Fix: raise it for held groups (maximum 90), keeping `[PILOT]`.
+3. **F-04, R18:81, 153.** If the delay counts from Apple's posting date, the first assignment may already be due. Fix: add a warning, labeled as reasoning and `[PILOT]`.
+4. **F-05, R18:62.** Legacy retirement isn't scoped by group or OS, and Verification reads only the pilot. Fix: retire per group after its own policies succeed. Keep legacy items where the settings policy doesn't reach.
+5. **F-06, R05:539.** The row defines deferral as one "a user can shorten by installing early", then names the DDM deferral as its replacement. Apple's deferral withholds the offer. Fix: say so.
+6. **F-40, R05:539 against 560-562.** "Recorded as" still names only a legacy payload. Fix: add the Settings policy as the macOS record.
+7. **F-07, R18:105, 126.** `SystemPeriodInDays` is never explained. Apple lists XProtect among non-OS updates, so the defaults may delay it up to 7 days. Fix: disclose this and mark the interaction `[PILOT]`.
+8. **F-15, R18:204-207.** There is no on-Mac check of the Settings policy, though D-24 lists the System Settings lock. Fix: add a check of the greyed-out settings, with the result for Apple's keys `[PILOT]`.
+9. **F-18, R18:153, 194.** The pilot gate has no pass condition and no instruction when no update is pending. Fix: define both.
+10. **F-28, R18:211-227.** No rung covers the Settings policy or the retired legacy profiles. Fix: add a rung for unassigning the Settings policy, with the reverted state `[PILOT]`.
+11. **F-30 (with F-29), R18:179, 237.** Apple's general resume and past-due retry behavior is omitted. Fix: quote lines 419-420 of the Apple install page.
+12. **F-31, R18:54.** "Find each of these five items on your Macs" sends the admin to the wrong place, because they are Intune configuration items. Fix: point to assigned Intune policies, with exact locations `[PILOT]`, and state the retire action.
+
+### LOW
+
+| ID | Location | Problem to fix |
+|---|---|---|
+| F-08, F-45 | R18:119, 153 | Enforcement-policy quotes are attributed to the Settings policy |
+| F-09, F-10 | R18:28 | Enforcement conflict is blurred with the settings supervision requirement; state the latter plainly (D-12) |
+| F-11 | R18:207 | Supervision check points to a method that isn't there |
+| F-12 | R18:27 | Omits Apple's third source, which names macOS 15 |
+| F-16 | R18:201 | Blog path used where Learn has a fuller one |
+| F-17 | R18:199 | Path omits the Reports tab |
+| F-19 | R18:157-161 | Omits that naming only a minor version won't install a patch version |
+| F-20 | R18:161 | "Not an Apple statement" label is contradicted by the specific-enforcement YAML, line 81 |
+| F-21 | R18:217 | Apple addresses device management services, not admins |
+| F-23 | R18:161 | Base version's policy needs the earlier date; the Intune-conflict half was rejected |
+| F-25 | R18:128 | Omits that Background Security Improvements bypass deferrals |
+| F-26 | R18:225-227 | Loss line describes the key, not using the rollback |
+| F-27 | R18:211 | The rungs are separate situations, not a destructiveness ladder |
+| F-33 | R18:75 | Third group is absent from Steps 6-8 |
+| F-34 | R18:185 | Hold has no unassign action or decision record |
+| F-37 | G02:73 against 78 | "Enforce Latest only" conflicts with the Targeted policy |
+| F-42 | R05:800 | Check doesn't accept the Targeted alternative that line 602 allows |
+| F-50 | R18:41 | Two legacy keys have no counterpart in the Settings declaration and are retired silently |
+| F-56 | G02:174 | Deadline display needs "while an enforcement is pending" |
+| F-63 | R18:32, 244 | States an admin choice as already made |
+
+## Disproved or rejected
+- **Mandated or scoped by a decision:** F-22, F-36, F-41, F-48, F-49, F-52, F-54. F-35 and F-13 were also judged consistent with D-28 and D-12.
+- **Answered elsewhere in the text, or outside the claim:** F-14, F-24, F-43, F-51, F-53, F-57, F-60, F-62.
+- **Judged pre-existing, not created by the correction:** F-38, F-58.
+- **Preference or nothing that blocks an admin:** F-32, F-39, F-44, F-46, F-47, F-55, F-59, F-61.
+
+## Limits
+- No agent tested live Intune or a Mac.
+- "Pre-existing" rulings rest on phase records, not git history. F-38 deserves a glance: G02:88 says neither primitive functions, while G02:118 says legacy commands "remain functional".
+- The Finder could not open the packet because of its size, so it used the EVIDENCE range table and judged the live files. It also saw earlier judge summaries in EVIDENCE.
+- The Finder read RESEARCH.md lines 1-278 only, did not read all of recipe 05 or the matrix, and did not resolve links by tool.
+
+Want me to fix the confirmed issues? I'd start with F-01 to F-07 plus F-40, which carry the safety and correctness risk.

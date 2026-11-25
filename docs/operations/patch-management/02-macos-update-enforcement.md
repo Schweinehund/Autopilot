@@ -70,7 +70,8 @@ macOS update tooling has historically conflated two distinct primitives:
   once a device is running Apple OS 27.0.
 - **Enforcement**—Tenant-side hard requirement that OS install update by deadline.
   Pre-Apple-OS-26 enforcement was through the `ScheduleOSUpdate` MDM command. Post-Apple-OS-26
-  enforcement is through DDM "Software Update Enforce Latest" only.
+  enforcement is through DDM "Software Update Enforce Latest" or a Targeted "Software Update"
+  policy for one version.
 
 DDM keeps the two primitives separate. The Software Update Settings policy carries the deferral keys
 (`MinorPeriodInDays`, `MajorPeriodInDays` and `SystemPeriodInDays`, each 1 to 90 days, on supervised
@@ -171,7 +172,7 @@ After deploying DDM Settings Catalog profiles, validate enforcement using:
   update summary and reports; **Devices** > **Monitor** > **Apple software update failures** for the
   failure reason and the timestamp of the last failure; and the per-device **macOS software updates**
   report for the pending OS version and the install state.
-- **macOS device**—System Settings shows the update's deadline to the user. For the full set of
+- **macOS device**—System Settings shows the update's deadline to the user while an enforcement is pending. For the full set of
   checks, see the Verification section of
   [Mac with Declarative Software Updates](../../recipes/18-mac-ddm-software-updates.md).
 
