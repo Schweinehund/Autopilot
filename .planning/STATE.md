@@ -184,6 +184,12 @@ Last activity: 2026-11-25 - Completed quick task 261125-0yb: backlog 999.11 (03 
 - [2026-11-18] [docs] Document Knox Manage management of Galaxy Tab Active4 Pro and Active5 — [todo file](.planning/todos/pending/2026-11-18-document-knox-manage-management-of-galaxy-tab-active4-pro-an.md)
 - [2026-11-20] [docs] Add macOS SentinelOne recipe and admin documentation — [todo file](.planning/todos/pending/2026-11-19-add-macos-sentinelone-recipe-and-admin-documentation.md)
 - [2026-11-23] [docs] Add Intune PKCS certificate deployment document set — [todo file](.planning/todos/pending/2026-11-23-add-intune-pkcs-certificate-deployment-document-set.md)
+- [2026-11-25] [docs] Add macOS Microsoft Defender for Endpoint onboarding and configuration documents — [todo file](.planning/todos/pending/2026-11-25-add-macos-defender-for-endpoint-onboarding-and-configuration-docs.md)
+- [2026-11-25] [docs] Add Windows client Microsoft Defender for Endpoint onboarding and configuration documents — [todo file](.planning/todos/pending/2026-11-25-add-windows-defender-for-endpoint-onboarding-and-configuration-docs.md)
+- [2026-11-25] [docs] Add Windows Server Microsoft Defender for Endpoint onboarding documents — [todo file](.planning/todos/pending/2026-11-25-add-windows-server-defender-for-endpoint-onboarding-docs.md)
+- [2026-11-25] [docs] Add Linux Microsoft Defender for Endpoint onboarding and configuration documents — [todo file](.planning/todos/pending/2026-11-25-add-linux-defender-for-endpoint-onboarding-and-configuration-docs.md)
+- [2026-11-25] [docs] Add iOS/iPadOS Microsoft Defender for Endpoint onboarding and configuration documents — [todo file](.planning/todos/pending/2026-11-25-add-ios-defender-for-endpoint-onboarding-and-configuration-docs.md)
+- [2026-11-25] [docs] Add Android Microsoft Defender for Endpoint onboarding and configuration documents — [todo file](.planning/todos/pending/2026-11-25-add-android-defender-for-endpoint-onboarding-and-configuration-docs.md)
 
 ### Blockers/Concerns
 
@@ -243,6 +249,8 @@ No open blockers. v1.22 shipped clean: 39/39 Validated, 6/6 phases verified, mil
 - Phase 161.2 inserted after Phase 161: macOS SentinelOne agent deployment recipe and admin documentation through Intune (owner priority after 161.1, todo 2026-11-19) (URGENT)
 - Phase 161.3 inserted after Phase 161: macOS Palo Alto GlobalProtect VPN client recipe through Intune (owner /goal 2026-11-24, while 161.2 pilot UAT is pending) (URGENT)
 - Phase 161.4 inserted after Phase 161: Recipe reasoning-label convention (promoted from backlog 999.10, Phase 161.3 ponytail PT-11, owner /goal 2026-11-24) (URGENT)
+- Phase 161.5 inserted after Phase 161.4: macOS Microsoft Defender for Endpoint onboarding and configuration documents through Intune (owner /goal 2026-11-25, todo 2026-11-25; other Defender platforms captured as five pending todos)
+
 
 ## Deferred Items
 
