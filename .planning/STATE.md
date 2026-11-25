@@ -5,16 +5,16 @@ milestone_name: phase summary (Phases 160-167) — IN PROGRESS
 current_phase: "161.5"
 current_phase_name: macOS Microsoft Defender for Endpoint onboarding and configuration documents through Intune
 status: verifying
-stopped_at: Completed 161.5-03-PLAN.md
-last_updated: "2026-11-25T17:36:04.247Z"
+stopped_at: Completed 161.5-04-PLAN.md
+last_updated: "2026-11-25T18:05:29.749Z"
 last_activity: 2026-11-25
 last_activity_desc: Phase 161.2 verified human_needed, secured; awaiting owner pilot UAT
-state_head: 01a34e3ca06ee0b95bbe9e1ea0c8d99d416c6a30
+state_head: e6e0f87c1e76bdc8561bd499bee46c6ab6eba915
 progress:
   total_phases: 13
   completed_phases: 2
   total_plans: 39
-  completed_plans: 35
+  completed_plans: 36
   percent: 15
 ---
 
@@ -102,6 +102,7 @@ Last activity: 2026-11-25 - Completed quick task 261125-0yb: backlog 999.11 (03 
 | Phase 161.5 P01 | 40min | 3 tasks | 5 files |
 | Phase 161.5 P02 | 2h | 3 tasks | 7 files |
 | Phase 161.5 P03 | 25 min | 3 tasks | 12 files |
+| Phase 161.5 P04 | 35 min | 3 tasks | 11 files |
 
 ## Accumulated Context
 
@@ -183,6 +184,7 @@ Last activity: 2026-11-25 - Completed quick task 261125-0yb: backlog 999.11 (03 
 - [Phase 161.3]: 161.3-02: the recipe prints a corrected pre-install script and records each vendor template defect as a failure row; the FDA entry uses Authorization Allow read from codesign; the 03 VPN edit stays scoped to path, one softened bullet and a pointer
 - [Phase 161.5]: 161.5-02: Defender-specific MAU profile copied from Microsoft's updates page; global xplat MAU file rejected (global ChannelName changes every MAU app)
 - [Phase 161.5]: Plan 161.5-03: guide 13 states the sysext upload as this build's departure from Microsoft's Settings catalog step, and words macOS risk-based compliance from Microsoft's supported-platform list with absence tagged ASSUMED
+- [Phase 161.5]: 161.5-04: judge verdicts from the 150-character excerpt window were closed with new ledger rows (25 added), all 32 judge and 41 adversarial dispositions accepted, review ran on the claude -p route with forked Adversary/Referee sharing context
 
 ### Pending Todos
 
@@ -290,8 +292,8 @@ docs/android-lifecycle/01-android-prerequisites.md
 
 ## Session Continuity
 
-Last session: 2026-11-25T17:36:03.436Z
-Stopped at: Completed 161.5-03-PLAN.md
+Last session: 2026-11-25T18:05:28.937Z
+Stopped at: Completed 161.5-04-PLAN.md
 Resume file: None
 Next action: `/gsd-execute-phase 161` (resumes 161-04 at Task 2; safe-resume gate will flag the three Task 1 commits)
 
