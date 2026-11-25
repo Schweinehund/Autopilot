@@ -1,0 +1,548 @@
+Software Update settings declarative configuration for Apple devices - Apple Support
+Apple
+Store
+Mac
+iPad
+iPhone
+Watch
+Vision
+AirPods
+Home
+Entertainment
+Accessories
+Support
+0
++
+Apple Platform Deployment
+Search this guide
+Clear Search
+Table of Contents
+Apple Platform Deployment
+Welcome
+Intro to Apple Platform Deployment
+What’s new
+Plan the deployment
+Intro to device management
+Declarative device management
+Intro to declarative device management
+Use declarative device management to manage Apple devices
+Device management
+Intro to device management
+Intro to device management payloads
+About device supervision
+Choose a deployment model
+Device enrollment methods
+Enrollment methods for Apple devices
+Account-driven enrollment methods
+User Enrollment and device management
+Device Enrollment and device management
+Automated Device Enrollment and device management
+Deploy Apple TV
+Deploy Apple Vision Pro
+Deploy Apple Watch
+Deploy shared devices
+Shared device overview
+Use Return to Service for Apple devices
+Deploy Shared iPad
+Shared iPad overview
+Prepare Shared iPad
+Choose a device management service
+Device management migration
+Plan your device management migration
+Migrate managed devices
+Back up and restore managed devices
+Back up managed Apple devices
+Restore managed Apple devices
+Use standards-based services
+Prepare your environment
+Deploy devices with Apple School Manager or Apple Business
+Use Apple Configurator
+Configure devices
+Install apps with Apple Configurator
+Add Apple devices to Apple School Manager or Apple Business
+Configure your network for device management
+Configure devices to work with APNs
+Collect logs from Apple devices
+Configure devices with cellular connections
+Prepare to use eSIMs with Apple devices
+Use a device management service to deploy devices with cellular connections
+Support for private 5G and LTE networks
+Support for 5G Network Slicing
+Speed up downloads
+Intro to content caching
+Set up content caching
+Use DNS TXT records
+Advanced content caching settings
+Content caching metrics
+Set up a shared internet connection
+Use identity services
+Intro to Apple identity services
+Extensible Single Sign-on on Apple devices
+Intro to Single Sign-on
+Enrollment SSO for iPhone, iPad, and Apple Vision Pro
+Platform Single Sign-on
+Platform SSO for Mac
+Platform SSO with Automated Device Enrollment
+Use custom header fields with Platform Single Sign-on
+Kerberos SSO extension
+Integrate Apple devices with Microsoft services
+Integrate with Microsoft Entra ID
+Integrate with Microsoft Exchange
+Use Microsoft Exchange to identify an iPhone, iPad, or Apple Vision Pro
+Integrate Mac computers with Active Directory
+About Managed Apple Accounts
+About Managed Apple Accounts
+iCloud for Managed Apple Accounts
+Review the setup process
+Manage Setup Assistant
+Managed Migration Assistant for macOS
+Set up local macOS accounts
+Device management configuration options
+Review declarative configurations
+Plan your configurations
+Review device management payloads
+Review device management restrictions
+Manage software updates
+About software updates
+Software update process
+Install and enforce software updates
+Test software updates with the AppleSeed for IT beta program
+Distribute content
+Intro to content distribution
+Content distribution methods
+Distribute apps
+Distribute managed apps
+Distribute Custom Apps
+Distribute unlisted apps
+Distribute proprietary in-house apps
+Distribute packages to Mac computers
+Get app bundle IDs
+Bundle IDs for iPhone and iPad Apple apps
+Bundle IDs for Apple TV Apple apps
+Get the bundle ID for a Mac app
+Manage Apple apps
+Manage Safari
+Distribute Apple Creator Studio apps
+Manage organizational data
+Manage login items and background tasks on Mac
+Allow and deny apps and binaries
+Integrate with File Providers
+Integrate with networks
+How Apple devices join Wi-Fi networks
+Optimize your Wi-Fi networks
+Connect to 802.1X networks
+Wi-Fi roaming support
+Cisco network enhancements
+Wi-Fi and Ethernet specifications for Apple devices
+Use VPN for secure access
+VPN overview
+Use a VPN proxy and certificate configuration
+Use network relays
+Filter content
+Use AirPlay
+Ensure device security
+Intro to device management security
+Manage privacy consent
+Background Security Improvements
+Lock and locate devices
+Erase devices
+Activation Lock
+Manage accessory access
+Enforce password policies
+Use persistent tokens
+Use built-in network security features
+Managed Device Attestation
+Managed Device Attestation
+Deploy Managed Device Attestation
+Manage certificates
+Intro to certificate management
+Distribute certificates
+Smart card integration
+Intro to smart card integration
+Smart card support on iPhone and iPad
+Supported smart card functions on iPhone and iPad
+Use a smart card on iPhone and iPad
+Smart card support on Mac
+Supported smart card functions on Mac
+Use a smart card on Mac
+Configure a Mac for smart card–only authentication
+FileVault and smart card usage
+Advanced smart card options
+macOS system security
+Startup security
+System extensions in macOS
+FileVault
+Intro to FileVault
+Use secure and bootstrap tokens
+Manage FileVault with device management
+App security on a Mac
+Device management settings
+Declarative configurations and status reports
+Declarative status reports
+Declarative app configuration
+Accessibility declarative configuration
+Apple Intelligence declarative configuration
+App settings configuration
+Audio accessory declarative configuration
+Authentication credentials and identity asset declaration
+Background task management declarative
+Calendar declarative configuration
+Certificates declarative configuration
+Contacts declarative configuration
+Content caching declarative configuration
+DNS settings declarative configuration
+DNS proxy declarative configuration
+Exchange declarative configuration
+Extensible SSO declarative configuration
+External intelligence declarative configuration
+Google Accounts declarative configuration
+Keyboard declarative configuration
+LDAP declarative configuration
+Legacy interactive profile declarative configuration
+Legacy profile declarative configuration
+Mail declarative configuration
+Math and Calculator app declarative configuration
+Managed Migration Assistant declarative configuration
+Network relay declarative configuration
+Packages declarative configuration
+Passcode declarative configuration
+Passkey Attestation declarative configuration
+Safari bookmarks declarative configuration
+Safari browsing management declarative configuration
+Safari extensions management declarative configuration
+Screen Sharing declarative configuration
+Service configuration files declarative configuration
+Siri declarative configuration
+Software Update declarative configuration
+Software Update settings declarative configuration
+Storage management declarative configuration
+Subscribed Calendars declarative configuration
+VPN configurations
+VPN plugin declarative configuration
+Always-on VPN declarative configuration
+IKEv2 VPN declarative configuration
+IPSec VPN declarative configuration
+Web content filter plugin declarative configuration
+Device management lists
+Device management service enrollment information
+Device management service User Enrollment information
+Device management payloads for Device Enrollment
+Device management payloads for Automated Device Enrollment
+Device management payload lists
+Payload list for iPhone and iPad
+Payload list for Mac
+Payload list for Apple TV
+Payload list for Apple Watch
+Payload list for Apple Vision Pro
+Payload list for Shared iPad
+Payload list available in Apple Configurator for Mac
+Device management restriction lists
+Restrictions for iPhone and iPad
+Restrictions for Mac
+Restrictions for Apple TV
+Restrictions for Apple Watch
+Restrictions for Apple Vision Pro
+Restrictions for supervised devices
+Restrictions available in Apple Configurator for Mac
+Device management command lists
+Device management command list
+Device management command settings options list
+Device management query lists
+Device information queries
+Device network information queries
+Operating system queries
+Installed app queries
+Security queries
+Device management payload settings
+Accessibility payload settings
+Active Directory Certificate payload settings
+AirPlay payload settings
+AirPlay Security payload settings
+AirPrint payload settings
+App Lock payload settings
+Associated Domains payload settings
+Automated Certificate Management Environment (ACME) payload settings
+Autonomous Single App Mode payload settings
+Calendar payload settings
+Cellular payload settings
+Cellular Private Network payload settings
+Certificate Preference payload settings
+Certificate Revocation payload settings
+Certificate Transparency payload settings
+Certificates payload settings
+Conference Room Display payload settings
+Contacts payload settings
+Content Caching payload settings
+Directory Service payload settings
+DNS Proxy payload settings
+DNS Settings payload settings
+Dock payload settings
+Domains payload settings
+Energy Saver payload settings
+Exchange ActiveSync (EAS) payload settings
+Exchange Web Services (EWS) payload settings
+Extensible Single Sign-on payload settings
+Extensible Single Sign-on Kerberos payload settings
+Extensions payload settings
+FileVault payload settings
+Finder payload settings
+Firewall payload settings
+Fonts payload settings
+Global HTTP Proxy payload settings
+Google Accounts payload settings
+Home Screen Layout payload settings
+Identification payload settings
+Identity Preference payload settings
+Kernel Extension Policy payload settings
+LDAP payload settings
+Lights Out Management payload settings
+Lock Screen Message payload settings
+Login Window payload settings
+Managed Login Items payload settings
+Mail payload settings
+Network settings
+Wi-Fi settings
+Ethernet settings
+WEP, WPA, WPA2, WPA2/WPA3 settings
+Dynamic WEP, WPA Enterprise, and WPA2 Enterprise settings
+EAP settings
+HotSpot 2.0 settings
+Legacy Hotspot settings
+Cisco Fastlane settings
+Network Proxy Configuration settings
+Network Usage Rules payload settings
+Notifications payload settings
+Parental Controls payload settings
+Passcode payload settings
+Printing payload settings
+Privacy Preferences Policy Control payload settings
+Relay payload settings
+SCEP payload settings
+Security payload settings
+Setup Assistant payload settings
+Single Sign-on payload settings
+Smart Card payload settings
+Subscribed Calendars payload settings
+System Extensions payload settings
+System Migration payload settings
+Time Machine payload settings
+TV Remote payload settings
+VPN device management settings
+VPN device management settings overview
+AppLayerVPN payload settings
+IKEv2 settings
+IPsec settings
+L2TP settings
+VPN Proxy settings
+Web Clips payload settings
+Web Content Filter payload settings
+Xsan payload settings
+Additional resources
+Join AppleSeed for IT
+Professional services
+Deployment and management training
+Apple Technical Partners
+Apple web resources
+Glossary
+Document revision history
+Copyright and trademarks
+Software Update settings declarative configuration for Apple devices
+Use the Software Update settings configuration to enforce software updates at a certain time. For more information, see
+Deploy software updates using declarative management
+in Apple Developer documentation.
+The Software Update settings configuration supports the following:
+Minimum supported operating system versions and channels:
+iOS 18, iPadOS 18, Shared iPad device, macOS 15 device.
+Requires supervision:
+Yes, except the following: Enforcement keys, beta testing OfferPrograms keys.
+Supported enrollment methods:
+Device Enrollment, Automated Device Enrollment.
+Note:
+Not all configurations and their settings are available in all device management services. Each device management service developer implements these settings differently. To learn which settings are available for your devices, consult your developer’s device management service documentation.
+AutomaticActions dictionary keys
+The AutomaticActions dictionary offers the keys shown below (default is Allowed and not required).
+Key
+Type
+Merge behavior
+Description
+Download
+Enum
+The last value from the list: Allowed, AlwaysOn, AlwaysOff.
+Specifies whether automatic downloads and preparation of available updates only (not upgrades and Background Security Improvements) can be controlled by the user:
+Allowed:
+The user can turn on or turn off automatic downloads.
+AlwaysOn:
+Automatic downloads are always turned on.
+AlwaysOff:
+Automatic downloads are always turned off.
+InstallOSUpdates
+Enum
+The last value from the list: Allowed, AlwaysOn, AlwaysOff.
+Specifies whether automatic installation of available operating system updates only (not upgrades and Background Security Improvements) can be controlled by the user:
+Allowed:
+The user can turn on or turn off automatic installations.
+AlwaysOn:
+Automatic installations are always turned on.
+AlwaysOff:
+Automatic installations are always turned off.
+InstallSecurityUpdates
+(macOS only)
+Enum
+The last value from the list: Allowed, AlwaysOn, AlwaysOff.
+Specifies whether automatic installation of available security updates can be controlled by the user:
+Allowed:
+The user can turn on or turn off automatic installations.
+AlwaysOn:
+Automatic installations are always turned on.
+AlwaysOff:
+Automatic installations are always turned off.
+In case multiple declarations include a value for the same key, the last value in the following list applied by any of those declarations takes precedence: Allowed, AlwaysOn, AlwaysOff.
+RapidSecurityResponse dictionary keys for iOS, iPadOS, and macOS
+The RapidSecurityResponse dictionary contains the keys shown below (default is TRUE and not required).
+Key
+Type
+Merge behavior
+Description
+Enable
+Boolean
+Logical AND operation of the values
+If FALSE, Background Security Improvements aren’t offered for user installation.
+This defines whether Background Security Improvements are automatically installed on user’s devices.
+EnableRollback
+Boolean
+Logical AND operation of the values
+If FALSE, Background Security Improvement rollbacks aren’t offered to the user.
+This controls whether users have the option to remove a Background Security Improvement.
+Independent of the Enable key, Background Security Improvements can still be installed with the com.apple.configuration.softwareupdate.enforcement.specific declaration.
+Deferrals dictionary keys for iOS, iPadOS, and tvOS
+The Deferrals dictionaries offer different keys to configure the behavior depending on the platform (no defaults, not required).
+Key
+Type
+Merge behavior
+Description
+CombinedPeriodInDays
+Integer 1–90
+Maximum number of days
+Specifies the number of days to defer a software update. When set, software updates and upgrades appear only after the specified delay, following the release of the software update or upgrade.
+RecommendedCadence
+Enum
+The last value from the list: All, Oldest, Newest
+Specifies how the device shows software upgrades to the user. When a software update and upgrade is available, the device behaves as follows:
+All:
+Shows all software updates and upgrades.
+Oldest:
+Shows only updates for the oldest (lower numbered) software version.
+Newest:
+Shows only a software upgrade to the newest (highest numbered) software version.
+Both CombinedPeriodInDays and RecommendedCadence can be used in combination. For example, if RecommendedCadence is set to Oldest and CombinedPeriodInDays is set to 30, a user sees only software updates for the oldest release after 30 days of their publishing date.
+Deferrals dictionary keys for macOS
+Key
+Type
+Merge behavior
+Description
+MajorPeriodInDays
+Integer 1–90
+Maximum number of days
+Specifies the number of days to defer a software upgrade on the device. When set, software upgrades appear only after the specified delay, following the release of the software upgrade.
+MinorPeriodInDays
+Integer 1–90
+Maximum number of days
+Specifies the number of days to defer a software update only (not a software upgrade or Background Security Improvement) on the device. When set, software updates appear only after the specified delay, following the release of the software update.
+SystemPeriodInDays
+Integer 1–90
+Maximum number of days
+Specifies the number of days to defer non-operating system updates. When set, updates appear only after the specified delay, following the release of the update.
+An additional key is available in macOS to determine whether both standard users and local administrators can perform an update or upgrade (the default behavior), or determine whether administrative permissions are required (default is TRUE and not required).
+Key
+Type
+Merge behavior
+Description
+AllowStandardUserOSUpdates
+Boolean
+Logical AND operation of the values
+If true, a standard user can perform updates and upgrades.
+If FALSE, only administrators can perform updates and upgrades.
+Notifications key
+The Notifications key changes the default notification behavior to show only a notification one hour before the enforcement time and the restart countdown (default is True and not required).
+Key
+Type
+Merge behavior
+Description
+Notifications
+Boolean
+Logical AND operation of the values
+If true, the device shows all software update enforcement notifications.
+If FALSE, the device only shows notifications triggered one hour before the enforcement deadline, and the restart countdown notification.
+Manage beta software updates
+On unsupervised iPhone or iPad devices, only the OfferPrograms array can be used to allow users to manually enroll into beta programs the organization has subscribed to. The beta dictionary offers the following keys (not required):
+Key
+Type
+Default
+Merge behavior
+Description
+ProgramEnrollment
+Enum
+Allowed
+The last value from the list: Allowed, AlwaysOn, AlwaysOff
+Specifies whether beta program enrollment can be controlled by the user in the software update settings user interface:
+Allowed:
+The user can enroll in any applicable beta programs associated with the Apple Account they used to sign in. If the OfferPrograms key is present, then the programs listed in that key are also presented to the user.
+AlwaysOn:
+The beta programs specified by the organization are used, and the user isn’t able to enroll in a beta program with the Apple Account they used to sign in. The device is automatically enrolled into the beta program specified by the RequireProgram key, if it’s present. Otherwise, the programs listed in the OfferPrograms key are presented to the user to choose in which to enroll.
+AlwaysOff:
+The device isn’t allowed to enroll in any beta programs. The device is removed from any beta programs, if already enrolled.
+OfferPrograms
+Array
+—
+Unique union of all values
+An array of beta programs allowed on the device. This key needs to only be present if the ProgramEnrollment key is set to Allowed or AlwaysOn. This key can’t be present if the RequireProgram key is present. This key can be present on unsupervised devices where the ProgramEnrollment key isn’t supported but is implicitly set to Allowed.
+RequireProgram
+Dictionary
+—
+First configuration applied
+The device automatically enrolls in this beta program. This key needs to be present only if the ProgramEnrollment key is set to AlwaysOn. The OfferPrograms key can’t be present if this key is present.
+In addition to sending the name of the program, the OfferPrograms and RequireProgram options require that the token of the beta program be sent to the device. This token is used with Apple to verify eligibility and receive an updated software update configuration.
+To allow users to enroll using their personal Apple Account or Managed Apple Account, a device management service can set the ProgramEnrollment key to Allowed. This allows users to enroll in any program available to their account and in any beta program that the OfferPrograms array specifies. Each Program dictionary in the OfferPrograms array needs to consist of the following keys (all strings, all required):
+Key
+Description
+Description
+A human-readable description of the beta program.
+Token
+The seeding service token that the device management service is part of for the organization. This token is for enrolling the device in the corresponding beta program.
+If an organization wants to allow users to participate without the need to sign in, they can set the ProgramEnrollment key to AlwaysOn. In this case users are offered all programs listed in the OfferPrograms array. They can also automatically enroll devices into a beta program using a combination of ProgramEnrollment set to AlwaysOn and defining the beta program that the device needs to be enrolled into with the RequireProgram dictionary. The RequireProgram dictionary requires the following keys (all strings):
+Key
+Description
+Description
+A human-readable description of the beta program.
+Token
+The seeding service token that the device management service is part of for the organization. This token is for enrolling the device in the corresponding beta program.
+In case an organization wants to prevent users from enrolling, they can set the ProgramEnrollment key to AlwaysOff. This also unenrolls the device from any beta program that it was already manually or automatically enrolled in.
+Published Date: September 25, 2024
+See also
+Intro to declarative device management and Apple devices
+Declarative status reports for Apple devices
+Previous
+Software Update declarative configuration
+Next
+Storage management declarative configuration
+Helpful?
+Yes
+No
+Character limit:
+250
+Please don’t include any personal information in your comment.
+Maximum character limit is 250.
+Submit
+Thanks for your feedback.
+Apple Footer
+
+Apple
+Support
+Apple Platform Deployment
+Software Update settings declarative configuration for Apple devices
+United States
+Copyright © 2026 Apple Inc. All rights reserved.
+Privacy Policy
+Terms of Use
+Sales and Refunds
+Site Map
