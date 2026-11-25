@@ -64,6 +64,7 @@ Full per-phase goals, dependencies, requirements and success criteria are in `##
 - [ ] **Phase 161.3: macOS Palo Alto GlobalProtect VPN client deployment and configuration recipe through Intune** (INSERTED) — GlobalProtect VPN client for Intune-managed Macs: install, system extension and VPN configuration recipe
 - [ ] **Phase 161.4: Recipe reasoning-label convention: legend plus short inline tags in macOS recipes 14 and 15** (INSERTED) — Shorter, legend-based reasoning labels in recipes 14 and 15 (from backlog 999.10)
 - [ ] **Phase 161.5: macOS Microsoft Defender for Endpoint onboarding and configuration documents through Intune** (INSERTED) — Defender for Endpoint onboarding and configuration for Intune-managed Macs: document set
+- [ ] **Phase 161.6: macOS software update enforcement recipe using declarative device management (DDM) through Intune** (INSERTED) — DDM software update enforcement for Intune-managed Macs: device recipe
 - [ ] **Phase 162: Riders — Glossary & DEFER-121-07-A Cleanup** — Add kiosk-class glossary terms and close the recurring `DEFER-121-07-A` open-item resurfacing
 - [ ] **Phase 163: STORIS ClickOnce Investigation** — Investigate the per-user ClickOnce install on the pilot device and record the outcome (positive or documented negative) in RE-237
 - [ ] **Phase 164: L2 Kiosk Block-Dialog Triage Runbook** — Ship and wire the numbered L2 runbook that triages the kiosk block-dialog symptom
@@ -298,6 +299,16 @@ Plans:
 
 **Wave 5** *(blocked on Wave 4 completion)*
 - [ ] 161.5-05-PLAN.md -- DEF-01..03: the owner's pilot checkpoint (only the owner may decline), allowlisted readings written back as `[PILOT]`, the coupled flip-then-register status rule, the post-wave gate comparison, the secrets checks, the re-measured needle list and the STATE carry-forwards
+
+### Phase 161.6: macOS software update enforcement recipe using declarative device management (DDM) through Intune (INSERTED)
+
+**Goal:** [Urgent work - to be planned] macOS software update enforcement through Intune declarative device management (DDM) as a device recipe; source todo `.planning/todos/pending/2026-11-25-add-macos-ddm-software-update-recipe.md`.
+**Requirements**: TBD
+**Depends on:** Phase 161
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (run /gsd-plan-phase 161.6 to break down)
 
 ### Phase 162: Riders — Glossary & DEFER-121-07-A Cleanup
 
