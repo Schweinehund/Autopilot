@@ -261,6 +261,7 @@
 | RE-251 | docs/recipes/17-mac-defender-for-endpoint.md | Mac with Microsoft Defender for Endpoint: Intune Onboarding | Guide | Draft |
 | RE-252 | docs/admin-setup-macos/13-defender-for-endpoint-configuration.md | macOS Microsoft Defender for Endpoint Configuration | Guide | Draft |
 | RE-253 | docs/recipes/18-mac-ddm-software-updates.md | Mac with Declarative Software Updates: Intune Enforcement and Settings | Guide | Draft |
+| RE-254 | docs/recipes/19-mac-filevault.md | Mac with FileVault: Intune Enforcement and Recovery Key Escrow | Guide | Draft |
 
 ## Review Notes
 
