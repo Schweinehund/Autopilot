@@ -345,14 +345,14 @@ Plans:
   4. Every Microsoft or Apple claim traces to a saved source or carries `[PILOT]` or `[ASSUMED]`, one fresh-process judge run checked recipe 19, and `/adversarial-review` ran on them or its non-run is recorded.
   5. No recovery key, device name, serial, tenant value or other identifier is committed, and no on-Mac behavior is stated as a pilot reading unless the owner pilot read it.
 
-**Plans:** 1/4 plans executed (strictly sequential on master; every plan appends to `161.7-EVIDENCE.md`)
+**Plans:** 2/4 plans executed (strictly sequential on master; every plan appends to `161.7-EVIDENCE.md`)
 
 Plans:
 **Wave 1**
 - [x] 161.7-01-PLAN.md -- pre-edit gate baseline (D-03 bracket members included), the 162-row ledger proven by the 161.5 quote checker run by path, secrets counts over every planning file, FVE-01 and FVE-02 verified, the Phase 161.4 scope note (D-31) and backlog 999.17 to 999.22 (D-30) bracketed by check-phase-54 (`requirements: []`)
 
 **Wave 2** *(blocked on Wave 1 completion)*
-- [ ] 161.7-02-PLAN.md -- **Tracer**: recipe 19 registered RE-254 Draft with the filename-map canary 247 to 248 and the six-check `check-phase-161.7.mjs` leaf (recovery-key guard, 999.16 fixes), then the callouts, nine Ask-the-admin blocks, Steps 1-9 and What the User Sees, then Verification, Rollback/Recovery and wiring from the seven D-19 surfaces inside the D-03 bracket (`requirements: []`)
+- [x] 161.7-02-PLAN.md -- **Tracer**: recipe 19 registered RE-254 Draft with the filename-map canary 247 to 248 and the six-check `check-phase-161.7.mjs` leaf (recovery-key guard, 999.16 fixes), then the callouts, nine Ask-the-admin blocks, Steps 1-9 and What the User Sees, then Verification, Rollback/Recovery and wiring from the seven D-19 surfaces inside the D-03 bracket (`requirements: []`)
 
 **Wave 3** *(blocked on Wave 2 completion)*
 - [ ] 161.7-03-PLAN.md -- one fresh `claude -p` fact-check judge on recipe 19 and the wiring lines with a leaf-cleared packet, `/adversarial-review` in a fresh read-only process (orchestrator hand-off if that route fails), the dispositions and fixes, gates re-run (`requirements: []`)
