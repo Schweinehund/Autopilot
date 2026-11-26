@@ -5,16 +5,16 @@ milestone_name: phase summary (Phases 160-167) — IN PROGRESS
 current_phase: "161.7"
 current_phase_name: macOS FileVault disk encryption recipe through Intune
 status: verifying
-stopped_at: Completed 161.7-02-PLAN.md
-last_updated: "2026-11-26T21:48:28.826Z"
+stopped_at: Completed 161.7-03-PLAN.md
+last_updated: "2026-11-26T22:29:50.426Z"
 last_activity: 2026-11-26
 last_activity_desc: Phase 161.2 verified human_needed, secured; awaiting owner pilot UAT
-state_head: 3509cc0420f0f50565c4013467d79ffd07b8ac53
+state_head: 4386ecee280d93fb4f4d6d28a7be7bf428cc5c30
 progress:
   total_phases: 15
   completed_phases: 2
   total_plans: 48
-  completed_plans: 43
+  completed_plans: 44
   percent: 13
 ---
 
@@ -113,6 +113,7 @@ Previous activity: 2026-11-25 - recipe 18 owner pilot Steps 1-6 and Verification
 | Phase 161.6 P05 | 15 min | 3 tasks | 4 files |
 | Phase 161.7 P01 | 20 min | 2 tasks | 4 files |
 | Phase 161.7 P02 | 31 min | 3 tasks | 14 files |
+| Phase 161.7 P03 | 48 min | 3 tasks | 12 files |
 
 ## Accumulated Context
 
@@ -206,6 +207,7 @@ Previous activity: 2026-11-25 - recipe 18 owner pilot Steps 1-6 and Verification
 - [Phase 161.7]: 161.7-01: guide 03 links the SentinelOne guide by file name only (RE-248 ID count 0); the D-03 pin is the file-name link
 - [Phase 161.7]: Plan 161.7-02: recipe 19 (RE-254) stays Draft, FVE-01 and FVE-02 not declared by this plan; canary 248, publish-bundle canary 238, leaf 6 PASS, apex 117/0/0 — Requirements flip in 161.7-04 after the fact check and the pilot (D-17)
 - [Phase 161.7]: Await final configuration line cites Platform SSO recipes 11 and 12 only; D-29's Defender mention dropped because recipe 17 never mentions the setting — No corpus or saved-source statement supports the Defender half
+- [Phase 161.7]: 161.7-03: the Step 5 device-group default stays (D-06) with Microsoft's device-group caution quoted beside it; the extend-row reach sentence is labeled reasoning (D-07)
 
 ### Pending Todos
 
@@ -329,8 +331,8 @@ docs/android-lifecycle/01-android-prerequisites.md
 
 ## Session Continuity
 
-Last session: 2026-11-26T21:48:28.126Z
-Stopped at: Completed 161.7-02-PLAN.md
+Last session: 2026-11-26T22:29:49.699Z
+Stopped at: Completed 161.7-03-PLAN.md
 Resume file: None
 Next action: `/gsd-execute-phase 161` (resumes 161-04 at Task 2; safe-resume gate will flag the three Task 1 commits)
 

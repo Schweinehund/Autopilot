@@ -345,7 +345,7 @@ Plans:
   4. Every Microsoft or Apple claim traces to a saved source or carries `[PILOT]` or `[ASSUMED]`, one fresh-process judge run checked recipe 19, and `/adversarial-review` ran on them or its non-run is recorded.
   5. No recovery key, device name, serial, tenant value or other identifier is committed, and no on-Mac behavior is stated as a pilot reading unless the owner pilot read it.
 
-**Plans:** 2/4 plans executed (strictly sequential on master; every plan appends to `161.7-EVIDENCE.md`)
+**Plans:** 3/4 plans executed (strictly sequential on master; every plan appends to `161.7-EVIDENCE.md`)
 
 Plans:
 **Wave 1**
@@ -355,7 +355,7 @@ Plans:
 - [x] 161.7-02-PLAN.md -- **Tracer**: recipe 19 registered RE-254 Draft with the filename-map canary 247 to 248 and the six-check `check-phase-161.7.mjs` leaf (recovery-key guard, 999.16 fixes), then the callouts, nine Ask-the-admin blocks, Steps 1-9 and What the User Sees, then Verification, Rollback/Recovery and wiring from the seven D-19 surfaces inside the D-03 bracket (`requirements: []`)
 
 **Wave 3** *(blocked on Wave 2 completion)*
-- [ ] 161.7-03-PLAN.md -- one fresh `claude -p` fact-check judge on recipe 19 and the wiring lines with a leaf-cleared packet, `/adversarial-review` in a fresh read-only process (orchestrator hand-off if that route fails), the dispositions and fixes, gates re-run (`requirements: []`)
+- [x] 161.7-03-PLAN.md -- one fresh `claude -p` fact-check judge on recipe 19 and the wiring lines with a leaf-cleared packet, `/adversarial-review` in a fresh read-only process (orchestrator hand-off if that route fails), the dispositions and fixes, gates re-run (`requirements: []`)
 
 **Wave 4** *(blocked on Wave 3 completion)*
 - [ ] 161.7-04-PLAN.md -- FVE-01, FVE-02: post-wave comparison, secrets checks, the D-18 Phase 167 and HARN-04 notes and needle list before the pilot; the owner's pilot checkpoint with the pilot-route block (only the owner may decline); present-or-absent readings written back; the status rule (Draft expected); the STATE carry-forwards
