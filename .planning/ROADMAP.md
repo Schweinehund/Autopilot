@@ -65,6 +65,7 @@ Full per-phase goals, dependencies, requirements and success criteria are in `##
 - [ ] **Phase 161.4: Recipe reasoning-label convention: legend plus short inline tags in macOS recipes 14 and 15** (INSERTED) — Shorter, legend-based reasoning labels in recipes 14 and 15 (from backlog 999.10)
 - [ ] **Phase 161.5: macOS Microsoft Defender for Endpoint onboarding and configuration documents through Intune** (INSERTED) — Defender for Endpoint onboarding and configuration for Intune-managed Macs: document set
 - [ ] **Phase 161.6: macOS software update enforcement recipe using declarative device management (DDM) through Intune** (INSERTED) — DDM software update enforcement for Intune-managed Macs: device recipe
+- [ ] **Phase 161.7: macOS FileVault disk encryption recipe through Intune** (INSERTED) — FileVault enforcement, recovery key escrow and rotation for Intune-managed Macs: device recipe
 - [ ] **Phase 162: Riders — Glossary & DEFER-121-07-A Cleanup** — Add kiosk-class glossary terms and close the recurring `DEFER-121-07-A` open-item resurfacing
 - [ ] **Phase 163: STORIS ClickOnce Investigation** — Investigate the per-user ClickOnce install on the pilot device and record the outcome (positive or documented negative) in RE-237
 - [ ] **Phase 164: L2 Kiosk Block-Dialog Triage Runbook** — Ship and wire the numbered L2 runbook that triages the kiosk block-dialog symptom
@@ -330,6 +331,16 @@ Plans:
 
 **Wave 5** *(blocked on Wave 4 completion)*
 - [x] 161.6-05-PLAN.md -- UPD-01, UPD-03: post-wave comparison, secrets checks, the D-27 Phase 167 and HARN-04 notes and needle list before the pilot; the owner's pilot checkpoint (only the owner may decline); allowlisted readings written back; the flip-then-register status rule; the STATE carry-forwards
+
+### Phase 161.7: macOS FileVault disk encryption recipe through Intune (INSERTED)
+
+**Goal:** [Urgent work - to be planned]
+**Requirements**: TBD
+**Depends on:** Phase 161
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (run /gsd-plan-phase 161.7 to break down)
 
 ### Phase 162: Riders — Glossary & DEFER-121-07-A Cleanup
 
