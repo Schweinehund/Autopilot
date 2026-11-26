@@ -76,7 +76,7 @@ Guides 12 and 13 build on guides 02 to 04 and sit outside the 11-node sequence l
 - [Mac with Microsoft Defender for Endpoint: Intune Onboarding](../recipes/17-mac-defender-for-endpoint.md) -- recipe: onboard an Intune-managed Mac to Microsoft Defender for Endpoint with the profiles assigned ahead of the app
 - [macOS Microsoft Defender for Endpoint Configuration](13-defender-for-endpoint-configuration.md) -- guide: the rationale, profile reference, tamper protection, network protection, offboarding and failure table for the Defender for Endpoint build
 - [Mac with Declarative Software Updates: Intune Enforcement and Settings](../recipes/18-mac-ddm-software-updates.md) -- recipe: hold a pilot group and a broad group of Intune-managed Macs to Apple software updates with Software Update Enforce Latest and Software Update Settings policies
-- [Mac with FileVault: Intune Enforcement and Recovery Key Escrow](../recipes/19-mac-filevault.md) -- recipe: turn on FileVault on ADE-enrolled, Intune-managed Macs with one Settings Catalog policy and escrow the personal recovery key to Intune
+- [Mac with FileVault: Intune Enforcement and Recovery Key Escrow](../recipes/19-mac-filevault.md) -- recipe: turn on FileVault on ADE-enrolled, Intune-managed Macs with one Settings Catalog policy and escrow the personal recovery key to Intune (not yet pilot-tested)
 
 ---
 *Next step: [ABM Configuration](01-abm-configuration.md)*

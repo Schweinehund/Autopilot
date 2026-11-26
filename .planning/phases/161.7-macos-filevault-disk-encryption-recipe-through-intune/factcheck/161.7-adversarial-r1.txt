@@ -1,0 +1,43 @@
+# Adversarial review: recipe 19 (FileVault) and its Document B wiring lines
+
+The review confirmed 19 problems: 4 medium and 15 low, none critical. The Finder raised 32, the Adversary disproved 15, and the Referee upheld 13 of those 15 and overturned 2 (items 4 and 18 below). I checked the most important one in the source myself.
+
+All page dates and nearly every quote match the saved sources word for word. Every wiring line is at the line number the packet gives, and every link resolves.
+
+## Medium
+
+1. **The targeting filter may not work on Macs, and the recipe doesn't say so** (`docs/recipes/19-mac-filevault.md:163`). Step 5 quotes the filter-properties page for `enrollmentProfileName`. The same entry on that page ends with a "This property applies to:" list naming Android Enterprise, Android (AOSP), iOS/iPadOS and Windows, but not macOS (`sources/161.7-src-ms-filters-device-properties.md:191-196`). The FileVault page tells you to use this filter for macOS (fv:245, :261). Two Microsoft pages contradict each other on the filter the whole recipe depends on. The research claim ledger missed it too.
+   - **Fix:** quote both pages side by side and tag "the filter matches a Mac" `[PILOT]`. The owner pilot should test this first.
+2. **The recipe sends the policy to a device group, which Microsoft warns against here** (`:165`, `:44`). For policy a device needs as soon as it enrolls, Microsoft says to use an assignment filter with "user groups. Don't assign to device groups" (assign:213). For userless devices it says to use All devices with the filter (assign:215). D-06 allows a device group, but the recipe leads with the option Microsoft warns against and doesn't quote the warning.
+3. **A Microsoft recommendation is tagged as the recipe's own reasoning** (`:165`). "All devices with the filter (reasoning, not a Microsoft statement)" is what Microsoft actually says (assign:202, :215).
+4. **"Three Microsoft pages list different Company Portal apps" is wrong** (`:191`). The FileVault page and the store-a-key page give the same list; only the get-a-key page differs. The recipe also quotes only the FileVault page's Android line, which makes that page look different. The Adversary cited D-32 here, but the Referee ruled that D-32 doesn't make the count correct.
+
+## Low
+
+5. **"Exclude-mode filter" offered without a tag or source** (`:71`, `:203`). The assignment already carries the Step 5 Include filter.
+6. **"Policies and apps that the (enrollment) profile assigns" misstates the source** (`:77`, `:268`). Microsoft says "policies and apps you assign to the device" (ade:148).
+7. **The Force Enable quote drops Apple's condition** (`:148`). The full sentence starts "installation of this payload occurs after enrolling with MDM in Setup Assistant" (y-fv2:123).
+8. **The manual rotation path is incomplete** (`:183`). It leaves out Devices > All devices > select the device, and the Yes confirmation (fv:390-394).
+9. **Route A gives no settings** (`:203`). Microsoft lists Enable = On and Use Recovery Key = Enabled as required (fv:158-161); without them the key isn't escrowed.
+10. **The Verification pass condition leaves out encryption status** (`:224`). The recipe itself says a key can exist for a Mac that isn't encrypted yet.
+11. **"Before you widen the filter" doesn't fit** (`:224`). The Step 5 default already covers every enrollment profile, so there is nothing to widen.
+12. **D-07 is only half done** (`:66`). The recipe never says that a changed value on an existing policy reaches every Mac the policy already targets.
+13. **The bootstrap-token quote is misplaced** (`:159`). It comes from Apple's immediate-enablement paragraph but sits next to the Setup Assistant default; the context only arrives at `:218`.
+14. **Await final configuration scope limits are missing** (ade:150-153). It works only with modern authentication or without user device affinity.
+15. **Prerequisites lack the RBAC role and the license** that the template requires (`recipe-template.md:99-100`).
+16. **No full portal paths** for creating the filter or opening the enrollment profile (`recipe-template.md:30`).
+17. **The failures table columns differ from the template** (`:262`): Symptom | Likely cause | Fix instead of Misconfiguration | Symptom | Runbook.
+18. **The wiring blurbs don't say "(not yet pilot-tested)"** (`docs/index.md:294`, `docs/admin-setup-macos/00-overview.md:79`). The Referee found that the recipe 14 and 16 index blurbs do carry it, and recipe 14's overview bullet was corrected for this exact omission. This overturns the Adversary.
+19. **Naming nit** (`:152`): the Apple key `DestroyFVKeyOnStandby` is shown where the display name "Destroy FV Key On Standby" belongs.
+
+## Disproved
+- **Runbook 37 Path A:** D-09 requires linking it, and D-30 moves runbook 37 changes to the backlog.
+- **Pointer in recipes 11 and 12 above "Create > New policy":** rewriting their Step 6 is out of scope (D-30 backlog).
+- **"Declaration" wording:** recipe 18:60 uses the same term.
+- **Conflict vs error:** the FileVault page lists overlapping FileVault policies under conflict detection (fv:476-480), and D-07 says the same.
+- **Pilot ask-the-admin block:** that belongs to plan 04.
+- **Remaining disproved items:** the Intel/Apple silicon wording, the "15 or later" floor wording, the pre-14.4 quote (D-24 requires it), Defender and Await final configuration (recipe 17 never mentions it), the 26.4 condition outside the WARNING (200-character blockquote cap), the recipe 13 row, the `:56` citation, and the `:228` splice.
+
+I skipped the Synthesizer step because the skill only calls for it on code reviews. These fixes change cited prose, so after applying them the fact-check packet ranges and the quote-check would need rerunning.
+
+Do you want me to apply fixes 1–19, or only the four medium ones?
