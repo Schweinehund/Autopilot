@@ -5,17 +5,17 @@ milestone_name: phase summary (Phases 160-167) — IN PROGRESS
 current_phase: "161.7"
 current_phase_name: macOS FileVault disk encryption recipe through Intune
 status: verifying
-stopped_at: Completed 161.6-05-PLAN.md
-last_updated: "2026-11-26T21:03:36.799Z"
+stopped_at: Completed 161.7-01-PLAN.md
+last_updated: "2026-11-26T21:15:49.574Z"
 last_activity: 2026-11-26
 last_activity_desc: Phase 161.2 verified human_needed, secured; awaiting owner pilot UAT
-state_head: bc6513b62ca509bb3b7aa4a4a5af7b68201894e7
+state_head: 727542baa830632a5278d7c733ecea66369034bc
 progress:
   total_phases: 15
   completed_phases: 2
   total_plans: 48
-  completed_plans: 41
-  percent: 7
+  completed_plans: 42
+  percent: 13
 ---
 
 # Project State
@@ -111,6 +111,7 @@ Previous activity: 2026-11-25 - recipe 18 owner pilot Steps 1-6 and Verification
 | Phase 161.6 P03 | 25 min | 3 tasks | 9 files |
 | Phase 161.6 P04 | 37 min | 3 tasks | 13 files |
 | Phase 161.6 P05 | 15 min | 3 tasks | 4 files |
+| Phase 161.7 P01 | 20 min | 2 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -201,6 +202,7 @@ Previous activity: 2026-11-25 - recipe 18 owner pilot Steps 1-6 and Verification
 - [Phase 161.6]: 161.6-04: a fact-check or review decline is recorded only after a word diff against the phase base shows the flagged text unchanged; the unchanged text goes to backlog 999.15
 - [Phase 161.6]: 161.6-04: wording restored for the style judge keeps its words and gains a reasoning label when the fact-check judge faults it; all 36 adversarial findings were accepted
 - [Phase 161.6]: Recipe 18 stays Draft: the owner declined the pilot on 2026-11-25 (relayed by the orchestrator; the executor did not see the dialog), so no status rule reading exists and no docs byte, registry row or canary changed
+- [Phase 161.7]: 161.7-01: guide 03 links the SentinelOne guide by file name only (RE-248 ID count 0); the D-03 pin is the file-name link
 
 ### Pending Todos
 
@@ -324,8 +326,8 @@ docs/android-lifecycle/01-android-prerequisites.md
 
 ## Session Continuity
 
-Last session: 2026-11-26T03:57:51.181Z
-Stopped at: Completed 161.6-05-PLAN.md
+Last session: 2026-11-26T21:15:48.957Z
+Stopped at: Completed 161.7-01-PLAN.md
 Resume file: None
 Next action: `/gsd-execute-phase 161` (resumes 161-04 at Task 2; safe-resume gate will flag the three Task 1 commits)
 
