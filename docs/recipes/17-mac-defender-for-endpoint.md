@@ -160,6 +160,8 @@ For the Microsoft AutoUpdate profile, open the "Configure a Defender-specific ch
 </dict>
 ```
 
+**[PILOT]** On 2026-11-26 the Step 4 loop downloaded all five files at commit `6f37485b`, and each one parsed as a property list with the outer `PayloadIdentifier`, payload type and values that the table lists, `PayloadScope` `System` and `PayloadRemovalDisallowed` `true`. The Microsoft AutoUpdate profile was copied from the "Configure a Defender-specific channel with Intune" section of Microsoft's updates page (page date 2026-09-18) and saved as `com.microsoft.autoupdate2.mobileconfig`. It parsed, with outer and inner `PayloadIdentifier` `com.microsoft.autoupdate2` and the `Applications` entry the table lists. Its root element reads `<plist version="1">`, where Apple's property lists use `1.0`, and the pilot keeps it unchanged for Step 6.
+
 The refresh rule: at each `review_by` date, fetch the five files from the repository's `master` branch, diff them against the files at commit `6f37485b`, and record the result as a row in the guide's Version History table. The guide's [Why the Build Looks This Way](../admin-setup-macos/13-defender-for-endpoint-configuration.md#why-the-build-looks-this-way) section explains each choice in this step.
 
 ### Step 5: Build the com.microsoft.wdav preferences profile
