@@ -1141,7 +1141,7 @@
         },
         "161.7": {
           "issueKey": "RTS-1034",
-          "status": "todo",
+          "status": "in_progress",
           "name": "macOS FileVault disk encryption recipe through Intune"
         }
       },
