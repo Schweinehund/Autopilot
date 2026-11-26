@@ -2,20 +2,20 @@
 gsd_state_version: "1.0"
 milestone: v1.23
 milestone_name: phase summary (Phases 160-167) — IN PROGRESS
-current_phase: "161.6"
-current_phase_name: macOS software update enforcement recipe using declarative device management (DDM) through Intune
+current_phase: "161.7"
+current_phase_name: macOS FileVault disk encryption recipe through Intune
 status: verifying
 stopped_at: Completed 161.6-05-PLAN.md
-last_updated: "2026-11-26T18:58:21.430Z"
-last_activity: 2026-11-25
+last_updated: "2026-11-26T21:03:36.799Z"
+last_activity: 2026-11-26
 last_activity_desc: Phase 161.2 verified human_needed, secured; awaiting owner pilot UAT
-state_head: fecd8b8e938ae4be0884d2c293674b82fe7af590
+state_head: bc6513b62ca509bb3b7aa4a4a5af7b68201894e7
 progress:
   total_phases: 15
   completed_phases: 2
-  total_plans: 44
+  total_plans: 48
   completed_plans: 41
-  percent: 13
+  percent: 7
 ---
 
 # Project State
@@ -29,7 +29,7 @@ See: .planning/PROJECT.md (updated 2026-11-21 after Phase 161.1)
 
 ## Current Position
 
-Phase: 161.6 (macOS software update enforcement recipe using declarative device management (DDM) through Intune) — VERIFIED human_needed (5/5), SECURED 29/29; OWNER PILOT IN PROGRESS
+Phase: 161.7 (macOS FileVault disk encryption recipe through Intune) — PLANNED, READY TO EXECUTE (4 sequential plans, checker PASSED; next /gsd-execute-phase 161.7). Phase 161.6 (macOS software update enforcement recipe using declarative device management (DDM) through Intune) — VERIFIED human_needed (5/5), SECURED 29/29; OWNER PILOT IN PROGRESS; the Plan, Status and Next lines below are its record.
 Plan: 5 of 5 complete. The owner first declined the pilot, then started it on 2026-11-25 (browser-driven, recipe 18 Steps 1-6); UAT test 1 in 161.6-UAT.md is the pilot record (notes 2 and 3).
 Status: Pilot done so far, all readings committed to recipe 18 as bold [PILOT]: Step 1 (two legacy update profiles found, neither assigned), Step 2 (pilot group assigned, 2 Macs; broad group created as a Dynamic Device group, rule device.deviceOSType -eq "MacMDM", pilot excluded at policy assignment), Step 3 values (Delay in Days pilot 3 / broad 10, Install Time 12:00, deferrals pilot 2 / broad 7 for minor, major and system, Notifications default true), Steps 4-5 pilot policies created and assigned to the pilot group only (Software Update Settings: deferrals 2, Download / Install OS Updates / Install Security Update AlwaysOn, Program Enrollment AlwaysOff; Enforce Latest: Delay 3, Install Time 12:00). Readings: catalog names and preview / (Unsupported) labels; Enforce Latest scheduled a major upgrade (26.5.2 to 27.2.1, notification text recorded); Delay in Days counted from policy creation for an already-posted update; deadline shown in the notification, not in System Settings (Verification pass rule amended to read the notification); automatic update controls on and greyed out and no beta option while enforcement assigned; Supervised Yes for both pilot Macs. Tenant object names are in the Intune admin center (policies named "macOS - DDM Software Update Settings - Pilot" and "macOS - DDM Enforce Latest - Pilot").
 Next (resume here): (1) read in Intune whether both pilot policies report Success and the pilot Mac's per-device "macOS software updates" report (current version, pending version, install state, install reason); (2) after the scheduled deadline 2026-11-29 12:00 local, ask the owner whether the 26.5.2 pilot Mac upgraded to 27.2.1 on its own and its OS version after; (3) if both pass, create the broad group's two policies (Delay 10, deferrals 7, same other values) assigned to the broad group with the pilot group under Excluded groups; record each reading in recipe 18, run the leaf, check-phase-54, C17, nav-hub and check-prose-style, commit; (4) then the D-24 status decision (Approved only if the pilot passed; flip-then-register with the publish canary 238 to 239 in one commit) via /gsd-verify-work 161.6. Before any further pilot write-back the SECURITY carried obligation applies: no tenant, device or user names in docs; land backlog 999.16 or re-run /gsd-secure-phase 161.6 after write-back. 161.5-05, 161.3-04 and 161-04 are still paused at owner checkpoints.
