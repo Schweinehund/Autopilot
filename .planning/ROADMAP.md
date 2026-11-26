@@ -262,7 +262,7 @@ Plans:
 
 ### Phase 161.4: Recipe reasoning-label convention: legend plus short inline tags in macOS recipes 14 and 15 (INSERTED)
 
-**Goal:** Recipes 14 and 15 (and the recipe template going forward) replace the long inline "reasoning, not a Microsoft statement or a pilot observation" labels with one legend sentence near the top and a short inline tag such as `(inference)`, and split the longest paragraphs (recipe 15 Step 2 item 2, the profile 1 row, the Step 7 notes) into numbered sub-items, without changing meaning. Promoted from backlog 999.10 (Phase 161.3 ponytail PT-11: recipe 15 carries 45 reasoning labels, 17 [ASSUMED] tags and 27 page-date citations, with lines over 1,700 characters). Needs the google-style plus google-style-verify pair (CLAUDE.md Documentation Authoring), an update to the 161.2/161.3 fact-check rubric SUPPORTED rule that requires the label, and a decision on whether the convention extends to the rest of the corpus. Best run after the 161.2 and 161.3 pilots write back, so the label pass doesn't collide with pilot edits. **[SCOPE NOTE, 161.5 D-21]** Phase 161.5 (inserted 2026-11-25) writes recipe 17 and admin guide 13 in the current label style, so both join this phase's scope beside recipes 14 and 15. **[SCOPE NOTE, 161.6 D-20]** Phase 161.6 (inserted 2026-11-25) writes recipe 18 in the current label style, so it joins this phase's scope beside recipes 14, 15 and 17 and admin guide 13.
+**Goal:** Recipes 14 and 15 (and the recipe template going forward) replace the long inline "reasoning, not a Microsoft statement or a pilot observation" labels with one legend sentence near the top and a short inline tag such as `(inference)`, and split the longest paragraphs (recipe 15 Step 2 item 2, the profile 1 row, the Step 7 notes) into numbered sub-items, without changing meaning. Promoted from backlog 999.10 (Phase 161.3 ponytail PT-11: recipe 15 carries 45 reasoning labels, 17 [ASSUMED] tags and 27 page-date citations, with lines over 1,700 characters). Needs the google-style plus google-style-verify pair (CLAUDE.md Documentation Authoring), an update to the 161.2/161.3 fact-check rubric SUPPORTED rule that requires the label, and a decision on whether the convention extends to the rest of the corpus. Best run after the 161.2 and 161.3 pilots write back, so the label pass doesn't collide with pilot edits. **[SCOPE NOTE, 161.5 D-21]** Phase 161.5 (inserted 2026-11-25) writes recipe 17 and admin guide 13 in the current label style, so both join this phase's scope beside recipes 14 and 15. **[SCOPE NOTE, 161.6 D-20]** Phase 161.6 (inserted 2026-11-25) writes recipe 18 in the current label style, so it joins this phase's scope beside recipes 14, 15 and 17 and admin guide 13. **[SCOPE NOTE, 161.7 D-31]** Phase 161.7 (inserted 2026-11-26) writes recipe 19 in the current label style, so it joins this phase's scope beside recipes 14, 15, 17 and 18 and admin guide 13.
 **Requirements**: TBD
 **Depends on:** Phase 161
 **Plans:** 0 plans
@@ -625,6 +625,60 @@ Plans:
 ### Phase 999.16: Phase 161.6 leaf follow-ups (BACKLOG)
 
 **Goal:** [Captured for future planning] Phase 161.6 ponytail review PT-7 and Lean: `scripts/validation/check-phase-161.6.mjs` reads every file as UTF-8, so a UTF-16LE file (Windows PowerShell 5.1's default for `>` and `Out-File`) holding a GUID passes the identifier guard; decode files that start with the bytes FF FE as utf16le (two lines, plus one fixture). Lean: the leaf's unused Case 1 decision-block code (about 25 lines; recipe 18 has no Case 1 block and check-nav-hub-links already checks anchors, the 999.9 precedent) and its filename-map count check that repeats the pipeline self-test case (c) (about 5 lines) can go, but only before Phase 167 records the leaf's check counts. Added by /gsd-code-review 161.6 (161.6-REVIEW.md): WR-01 a plain 10-12 letter word between the field name and a real serial consumes the SERIAL match before the letter-plus-digit filter runs, so the serial is never checked (move the filter into the regex); WR-02 the `s/n` alternative has no word boundary and fires inside paths like `docs/notes`; WR-03 the GUID allowlist is every GUID in the saved sources (page metadata, 28 today, not Microsoft sample values as the comment says) and `sources/` is unscanned, so pin the allowlist size; WR-04 WIRING tests only that the filename appears, not that a link resolves; IN-01 the decision-block lead-in matches one spelling; IN-02 the registry canary counts rows more loosely than the generator's parser.
+**Requirements:** TBD
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (promote with /gsd-review-backlog when ready)
+
+### Phase 999.17: Runbook 37 FileVault key rotation after disclosure (BACKLOG)
+
+**Goal:** [Captured for future planning] Phase 161.7 D-30: add to runbook 37 (`docs/l1-runbooks/37-macos-local-password-reset.md`) a step that rotates the FileVault personal recovery key after the help desk discloses it, and a check that the Mac's ownership is Corporate before the key view is used. This is an addition, not a correction. Recipe 19 states manual rotation after a disclosure as its own design choice.
+**Requirements:** TBD
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (promote with /gsd-review-backlog when ready)
+
+### Phase 999.18: Recipes 11 and 12 Step 6 FileVault consolidation (BACKLOG)
+
+**Goal:** [Captured for future planning] Phase 161.7 D-30: make recipe 19 (`docs/recipes/19-mac-filevault.md`) the single FileVault build that Step 6 of recipes 11 and 12 links instead of carrying its own FileVault policy. Phase 161.7 adds only a one-paragraph pointer.
+**Requirements:** TBD
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (promote with /gsd-review-backlog when ready)
+
+### Phase 999.19: Glossary FileVault Recovery Key entry for Phase 162 (BACKLOG)
+
+**Goal:** [Captured for future planning] Phase 161.7 D-30: the FileVault Recovery Key entry in `docs/_glossary-macos.md` is framed for another MDM vendor and states a destruction rule on record deletion that no saved Microsoft source supports. Recipe 19 does not link it. Phase 162 decides the rewrite.
+**Requirements:** TBD
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (promote with /gsd-review-backlog when ready)
+
+### Phase 999.20: Guide 02 Account type against the ADE primary account (BACKLOG)
+
+**Goal:** [Captured for future planning] Phase 161.7 D-30: guide 02's Account type row recommends Standard while Microsoft's ADE enrollment page says the primary account "is going to be an admin account" and shows no Account type option. Re-verify against the live enrollment policy UI.
+**Requirements:** TBD
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (promote with /gsd-review-backlog when ready)
+
+### Phase 999.21: Guide 03 FileVault section re-verification (BACKLOG)
+
+**Goal:** [Captured for future planning] Phase 161.7 D-30: lines left alone under D-02 (line numbers at the 161.7 baseline). In guide 03, :200 calls `EncryptCertPayloadUUID` an institutional field, against Apple's escrow YAML, and Microsoft's FileVault page names only Location for the Settings Catalog escrow. :213 says user groups only for BYOD, against Apple's device-channel-only payload YAML. The last sentence of :219 says macOS 14.4 removes the restriction without Apple's admin SecureToken requirement beside it. :238 carries an unsourced claim that the disk may be unrecoverable when Location is missing. :240 is the no-institutional-key symptom line. :168 stands, because Microsoft's macOS enrollment methods page says every Mac enrollment in Intune is user-approved.
+**Requirements:** TBD
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (promote with /gsd-review-backlog when ready)
+
+### Phase 999.22: Microsoft sources still missing for recipe 19 (BACKLOG)
+
+**Goal:** [Captured for future planning] Phase 161.7 D-30: save Microsoft pages for enrollment time grouping (Microsoft's ADE page section on it) and for what happens to an escrowed FileVault key when a Mac is retired or deleted. The saved retire and delete pages are silent on it, so recipe 19 carries an `[ASSUMED]` caution. The User Approved enrollment source is already saved.
 **Requirements:** TBD
 **Plans:** 0 plans
 
