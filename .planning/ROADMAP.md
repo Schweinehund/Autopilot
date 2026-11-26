@@ -313,7 +313,7 @@ Plans:
   4. Every Microsoft or Apple claim traces to a saved source or carries `[PILOT]`, one fresh-process judge run checked recipe 18 and the corrected lines, and `/adversarial-review` ran on them or its non-run is recorded.
   5. No device name, serial, tenant value or other identifier is committed, and no on-Mac behavior is stated as a pilot reading unless the owner pilot read it.
 
-**Plans:** 4/5 plans executed (strictly sequential on master; every plan appends to `161.6-EVIDENCE.md`)
+**Plans:** 5/5 plans executed (strictly sequential on master; every plan appends to `161.6-EVIDENCE.md`)
 
 Plans:
 **Wave 1**
@@ -329,7 +329,7 @@ Plans:
 - [x] 161.6-04-PLAN.md -- one fresh `claude -p` fact-check judge on recipe 18 and the corrected ranges, `/adversarial-review` in a fresh read-only process (orchestrator hand-off if that route fails), the dispositions and fixes, gates re-run (`requirements: []`)
 
 **Wave 5** *(blocked on Wave 4 completion)*
-- [ ] 161.6-05-PLAN.md -- UPD-01, UPD-03: post-wave comparison, secrets checks, the D-27 Phase 167 and HARN-04 notes and needle list before the pilot; the owner's pilot checkpoint (only the owner may decline); allowlisted readings written back; the flip-then-register status rule; the STATE carry-forwards
+- [x] 161.6-05-PLAN.md -- UPD-01, UPD-03: post-wave comparison, secrets checks, the D-27 Phase 167 and HARN-04 notes and needle list before the pilot; the owner's pilot checkpoint (only the owner may decline); allowlisted readings written back; the flip-then-register status rule; the STATE carry-forwards
 
 ### Phase 162: Riders — Glossary & DEFER-121-07-A Cleanup
 

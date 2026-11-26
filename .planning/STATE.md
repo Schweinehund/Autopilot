@@ -5,16 +5,16 @@ milestone_name: phase summary (Phases 160-167) — IN PROGRESS
 current_phase: "161.6"
 current_phase_name: macOS software update enforcement recipe using declarative device management (DDM) through Intune
 status: verifying
-stopped_at: Completed 161.6-04-PLAN.md
-last_updated: "2026-11-25T22:22:23.605Z"
+stopped_at: Completed 161.6-05-PLAN.md
+last_updated: "2026-11-26T03:57:51.698Z"
 last_activity: 2026-11-25
 last_activity_desc: Phase 161.2 verified human_needed, secured; awaiting owner pilot UAT
-state_head: f28cd7eab2bcb1d034f573802e7c3f17038c4916
+state_head: 4cb933b7ce68c189935d94f14a413cb84bc4704d
 progress:
   total_phases: 14
   completed_phases: 2
   total_plans: 44
-  completed_plans: 40
+  completed_plans: 41
   percent: 14
 ---
 
@@ -29,10 +29,10 @@ See: .planning/PROJECT.md (updated 2026-11-21 after Phase 161.1)
 
 ## Current Position
 
-Phase: 161.6 (macOS software update enforcement recipe using declarative device management (DDM) through Intune) — PAUSED AT OWNER PILOT CHECKPOINT
-Plan: 5 of 5 (161.6-05 Task 2, checkpoint:human-action; only the owner may decline; Task 1 committed at 4fa5a432)
-Status: Plans 01-04 complete; 161.6-05 Task 1 done (post-wave comparison with no unexplained delta, secrets checks 0, D-27 scope notes, Phase 167 needle list). Recipe 18 (RE-253) is Draft. The pilot waits for the owner, on the shared ADE pilot Mac that also serves the 161.2, 161.3 and 161.5 pilots, run after those or with an Install Time outside their sessions. 161.6-05 Task 3 (redaction, write-back, status decision, STATE carry-forwards) and the SUMMARY follow the owner answer; 161.5-05, 161.3-04 and 161-04 are paused at owner checkpoints too. Ponytail review (161.6-PONYTAIL-REVIEW.md, PT-1..PT-9): PT-1..PT-3, PT-5, PT-6, PT-8, PT-9 fixed by quick 261125-n9o, PT-4 by quick 261125-nx8; PT-7 and the leaf lean cut in backlog 999.16. Seven plain [PILOT] tags in recipe 18 sit outside the pilot's ten-item list and stay unread unless the owner reads them: the settings-policy macOS floor, the InstallSecurityUpdate(s) key spelling, whether InstallOSUpdates installs a major upgrade, the Step 8 pilot gap (161.6-02), a Mac asleep or on battery at Install Time, an already-due update installing at the next Install Time, and InstallOSUpdates on a held group (261125-n9o).
-Last activity: 2026-11-25 - Completed quick task 261125-nx8 (161.6 PT-4). Earlier: quick 261125-n9o (161.6 ponytail PT-1..PT-3, PT-5, PT-6, PT-8, PT-9; PT-4 to backlog 999.15, PT-7 and the leaf lean cut to 999.16). Earlier: 161.6-05 reached the owner pilot checkpoint (HEAD 4fa5a432)
+Phase: 161.6 (macOS software update enforcement recipe using declarative device management (DDM) through Intune) — ALL 5 PLANS EXECUTED, AWAITING VERIFICATION
+Plan: 5 of 5 (161.6-05 complete 2026-11-25; Task 1 4fa5a432, Task 3 3b5f27fa)
+Status: Plans 01-05 complete. The owner declined the recipe 18 pilot on 2026-11-25 (DECLINED, relayed by the orchestrator), so recipe 18 (RE-253) stays Draft under the D-24 status rule, the publish canary and Approved count stay 238, and the pilot is owed as a verify-work human test with every [PILOT] tag unread (see the Phase 161.6 carry-forwards block). UPD-01 and UPD-03 flipped at the 161.6-05 boundary. Next: /gsd-verify-work 161.6 (expect human_needed), then secure-phase. 161.5-05, 161.3-04 and 161-04 are still paused at owner checkpoints.
+Last activity: 2026-11-25 - Completed 161.6-05 (decline recorded, status decision Draft, needle list re-measured, STATE carry-forwards). Earlier: quick 261125-nx8 (161.6 PT-4) and 261125-n9o (161.6 ponytail PT-1..PT-3, PT-5, PT-6, PT-8, PT-9).
 
 ## Performance Metrics
 
@@ -107,6 +107,7 @@ Last activity: 2026-11-25 - Completed quick task 261125-nx8 (161.6 PT-4). Earlie
 | Phase 161.6 P02 | 25 min | 3 tasks | 11 files |
 | Phase 161.6 P03 | 25 min | 3 tasks | 9 files |
 | Phase 161.6 P04 | 37 min | 3 tasks | 13 files |
+| Phase 161.6 P05 | 15 min | 3 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -196,6 +197,7 @@ Last activity: 2026-11-25 - Completed quick task 261125-nx8 (161.6 PT-4). Earlie
 - [Phase 161.6]: 161.6-03: the fresh style judge's STRENGTHENED, drift and lost-fact findings (5 of 6) were fixed in the text; only the removed Apple Business Manager bullet was accepted as the intended D-02 change
 - [Phase 161.6]: 161.6-04: a fact-check or review decline is recorded only after a word diff against the phase base shows the flagged text unchanged; the unchanged text goes to backlog 999.15
 - [Phase 161.6]: 161.6-04: wording restored for the style judge keeps its words and gains a reasoning label when the fact-check judge faults it; all 36 adversarial findings were accepted
+- [Phase 161.6]: Recipe 18 stays Draft: the owner declined the pilot on 2026-11-25 (relayed by the orchestrator; the executor did not see the dialog), so no status rule reading exists and no docs byte, registry row or canary changed
 
 ### Pending Todos
 
@@ -317,8 +319,8 @@ docs/android-lifecycle/01-android-prerequisites.md
 
 ## Session Continuity
 
-Last session: 2026-11-25T22:22:23.057Z
-Stopped at: Completed 161.6-04-PLAN.md
+Last session: 2026-11-26T03:57:51.181Z
+Stopped at: Completed 161.6-05-PLAN.md
 Resume file: None
 Next action: `/gsd-execute-phase 161` (resumes 161-04 at Task 2; safe-resume gate will flag the three Task 1 commits)
 
