@@ -106,11 +106,10 @@ This section was added 2026-11-25 for Phase 161.6, inserted after Phase 161.5 at
 
 ### macOS -- FileVault disk encryption (FVE)
 
-This section was added 2026-11-26 for Phase 161.7, inserted after Phase 161.6 at the owner's request (/goal 2026-11-26); decisions in `161.7-CONTEXT.md` D-01..D-31.
+This section was added 2026-11-26 for Phase 161.7, inserted after Phase 161.6 at the owner's request (/goal 2026-11-26); decisions in `161.7-CONTEXT.md` D-01..D-31 (D-02 amended: no scoped correction).
 
 - [ ] **FVE-01**: An admin can enforce FileVault on ADE-enrolled, Intune-managed Macs on macOS 15 or later from `docs/recipes/19-mac-filevault.md` (RE-254): an inventory of existing FileVault policies with one FileVault policy per Mac; one Settings Catalog Full Disk Encryption policy with Setup Assistant enforcement, Defer, Prevent disable and the escrow Location, targeted by an enrollment-profile filter; rotation; help-desk and user key retrieval; a branch for Macs already encrypted without an escrowed key; Ask-the-admin blocks for the owner-only values; Verification in the Intune encryption report and on the Mac; and a recovery section with no claim that removing the policy decrypts a Mac. Every claim traces to a saved Microsoft or Apple source or carries a `[PILOT]` or `[ASSUMED]` tag, and no recovery key is committed. Approved only if the owner pilot ran and its readings passed, otherwise Draft.
-- [ ] **FVE-02**: The User Approved MDM prerequisite note in `docs/admin-setup-macos/03-configuration-profiles.md` named in `161.7-CONTEXT.md` D-02 is corrected against the saved sources, with a Version History row, every validator pin named in D-03 held, the D-03 gate results equal before and after, and a google-style-verify pass on the rewrite; the other guide 03 lines go to backlog (D-30).
-- [ ] **FVE-03**: Recipe 19 is registered in `docs/_registry/RE-index.md` (Draft unless FVE-01's pilot rule promoted it) with both registry canaries matching the registry; is linked from the `docs/index.md` recipe table, the macOS admin-setup overview, guide 03's FileVault section, guide 05, recipe 13 and recipes 11 and 12 Step 6; and the standalone structural leaf `scripts/validation/check-phase-161.7.mjs`, which makes no claim about prose truth and guards against committed device identifiers and recovery keys, passes; its apex wiring is handed to Phase 167.
+- [ ] **FVE-02**: Recipe 19 is registered in `docs/_registry/RE-index.md` (Draft unless FVE-01's pilot rule promoted it) with both registry canaries matching the registry; is linked from the `docs/index.md` recipe table, the macOS admin-setup overview, guide 03's FileVault section, guide 05, recipe 13 and recipes 11 and 12 Step 6; and the standalone structural leaf `scripts/validation/check-phase-161.7.mjs`, which makes no claim about prose truth and guards against committed device identifiers and recovery keys, passes; its apex wiring is handed to Phase 167.
 
 ### ClickOnce — STORIS SCiX kiosk investigation (CLK)
 
@@ -210,7 +209,6 @@ Which phases cover which requirements.
 | UPD-03 | Phase 161.6 | Complete |
 | FVE-01 | Phase 161.7 | Pending |
 | FVE-02 | Phase 161.7 | Pending |
-| FVE-03 | Phase 161.7 | Pending |
 | CLK-01 | Phase 163 | Pending |
 | CLK-02 | Phase 163 | Pending |
 | HYG-01 | Phase 162 | Pending |
@@ -224,8 +222,8 @@ Which phases cover which requirements.
 
 **Coverage:**
 
-- v1.23 requirements: 45 total
-- Mapped to phases: 45
+- v1.23 requirements: 44 total
+- Mapped to phases: 44
 - Unmapped: 0
 
 ---

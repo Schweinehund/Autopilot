@@ -28,7 +28,7 @@
 - ✅ **v1.1 APv2 Documentation & Admin Setup Guides** — Phases 11-19 (shipped 2026-04-13)
 - ✅ **v1.0 Autopilot Documentation & Troubleshooting Guides** — Phases 1-10 (shipped 2026-04-10)
 
-**Active milestone: v1.23.** Roadmap created 2026-09-10 — 45/45 requirements mapped across 15 phases (160-167 plus the inserted 161.1, 161.2, 161.3, 161.4, 161.5, 161.6 and 161.7; Phase 161.4 has no requirement ID yet), zero orphans. Phase numbering continues from the v1.22 close at Phase 159. Next: `/gsd-discuss-phase 160`.
+**Active milestone: v1.23.** Roadmap created 2026-09-10 — 44/44 requirements mapped across 15 phases (160-167 plus the inserted 161.1, 161.2, 161.3, 161.4, 161.5, 161.6 and 161.7; Phase 161.4 has no requirement ID yet), zero orphans. Phase numbering continues from the v1.22 close at Phase 159. Next: `/gsd-discuss-phase 160`.
 
 ## Phases
 
@@ -334,15 +334,15 @@ Plans:
 
 ### Phase 161.7: macOS FileVault disk encryption recipe through Intune (INSERTED)
 
-**Goal:** An admin can enforce FileVault on ADE-enrolled Intune-managed Macs from one device recipe: inventory existing FileVault policies and keep one per Mac, build or extend a Settings Catalog Full Disk Encryption policy that turns FileVault on in Setup Assistant and escrows the personal recovery key to Intune, target it with an enrollment-profile filter, set rotation, give the help desk and the user their key retrieval paths, handle Macs already encrypted without an escrowed key, and verify in the Intune encryption report; guide 03's one wrong prerequisite line is corrected. Source todo `.planning/todos/pending/2026-11-25-add-macos-filevault-recipe.md`.
-**Requirements**: FVE-01, FVE-02, FVE-03
+**Goal:** An admin can enforce FileVault on ADE-enrolled Intune-managed Macs from one device recipe: inventory existing FileVault policies and keep one per Mac, build or extend a Settings Catalog Full Disk Encryption policy that turns FileVault on in Setup Assistant and escrows the personal recovery key to Intune, target it with an enrollment-profile filter, set rotation, give the help desk and the user their key retrieval paths, handle Macs already encrypted without an escrowed key, and verify in the Intune encryption report. Source todo `.planning/todos/pending/2026-11-25-add-macos-filevault-recipe.md`.
+**Requirements**: FVE-01, FVE-02
 **Depends on:** Phase 161
 **Success Criteria** (what must be TRUE):
 
   1. Recipe 19 (`docs/recipes/19-mac-filevault.md`, RE-254) delivers FVE-01's build: the policy inventory and one-policy rule, the Settings Catalog policy with Setup Assistant enforcement and the enrollment-profile filter warning, rotation, key retrieval, the already-encrypted branch, Ask-the-admin blocks, report-based verification and a recovery section, with conflicting sources quoted rather than resolved.
-  2. Guide 03's D-02 line is corrected with every D-03 pin held and the gate results equal before and after; the remaining guide 03 lines are one backlog item.
-  3. Recipe 19 is registered (Draft unless the owner pilot ran), wired from the surfaces FVE-03 names, both registry canaries match the registry, and `scripts/validation/check-phase-161.7.mjs` passes.
-  4. Every Microsoft or Apple claim traces to a saved source or carries `[PILOT]` or `[ASSUMED]`, one fresh-process judge run checked recipe 19 and the corrected line, and `/adversarial-review` ran on them or its non-run is recorded.
+  2. No existing doc is corrected (D-02 amended); the guide 03 wiring line holds every D-03 pin with the gate results equal before and after, and the guide 03 lines the review questioned are one backlog item.
+  3. Recipe 19 is registered (Draft unless the owner pilot ran), wired from the surfaces FVE-02 names, both registry canaries match the registry, and `scripts/validation/check-phase-161.7.mjs` passes.
+  4. Every Microsoft or Apple claim traces to a saved source or carries `[PILOT]` or `[ASSUMED]`, one fresh-process judge run checked recipe 19, and `/adversarial-review` ran on them or its non-run is recorded.
   5. No recovery key, device name, serial, tenant value or other identifier is committed, and no on-Mac behavior is stated as a pilot reading unless the owner pilot read it.
 
 **Plans:** 0 plans
