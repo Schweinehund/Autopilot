@@ -192,6 +192,8 @@ Validate the file before you upload it. Microsoft's preferences page validates a
 plutil -lint com.microsoft.wdav.xml
 ```
 
+**[PILOT]** On 2026-11-26 the pilot copied the first code block under "Intune recommended profile" on Microsoft's preferences page (page date 2026-09-18); the section's second block belongs to the "Full configuration profile example" that follows it. The copy shipped `antivirusEngine` `enforcementLevel` `real_time`, `tamperProtection` `enforcementLevel` `block`, PUA protection `block`, archive bombs `audit`, and cloud protection, automatic sample submission and automatic definition updates on, with no `networkProtection` key. Because Step 1 chose `real_time`, the only edit was `tamperProtection` from `block` to `audit`, and a diff against the copy showed that one line changed. The pilot validated the file on Windows by parsing it as a property list, since `plutil` runs on macOS.
+
 Don't assign any other policy type that sets Defender settings to these Macs. Microsoft's endpoint security policies page states that when multiple policies configure the same setting with different values, the setting might fail to apply.
 
 ### Step 6: Create the profiles and assign the profiles-only group
