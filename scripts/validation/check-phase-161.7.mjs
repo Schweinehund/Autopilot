@@ -45,12 +45,16 @@ const DOC = {
   file: 'docs/recipes/19-mac-filevault.md',
   title: 'Mac with FileVault: Intune Enforcement and Recovery Key Escrow',
   summaryOpening: 'Following this recipe yields ',
-  minDecisionBlocks: 0,
+  minDecisionBlocks: 9,
 };
 // [surface, filename the surface must link to]
 const WIRING = [
   [DOC.file, '02-enrollment-profile.md'],
   [DOC.file, '13-macos-zero-trust-compliant-device-access.md'],
+  [DOC.file, '36-macos-secure-enclave-key.md'],
+  [DOC.file, '37-macos-local-password-reset.md'],
+  [DOC.file, '03-configuration-profiles.md'],
+  [DOC.file, '05-compliance-policy.md'],
 ];
 const RE_INDEX = 'docs/_registry/RE-index.md';
 const FILENAME_MAP = 'scripts/pipeline/filename-map.md';
