@@ -291,6 +291,7 @@ Step-by-step, admin-decision-point-driven provisioning recipes -- each yields a 
 | [Mac Named from Its Serial Number: Intune Shell Script](recipes/16-mac-device-name-from-serial.md) | Name Intune-managed Macs Mac- followed by the serial number with a root Intune shell script that sets the computer name, local host name and host name (not yet pilot-tested) |
 | [Mac with Microsoft Defender for Endpoint: Intune Onboarding](recipes/17-mac-defender-for-endpoint.md) | Onboard Intune-managed Macs on macOS 15, 26 or 27 to Microsoft Defender for Endpoint with Intune's built-in app type -- Microsoft's system extension, network filter, Full Disk Access, background service and notification profiles assigned ahead of the app, one preferences profile for the antivirus mode and tamper protection, and the Defender portal onboarding profile |
 | [Mac with Declarative Software Updates: Intune Enforcement and Settings](recipes/18-mac-ddm-software-updates.md) | Hold a pilot group and a broad group of ADE-enrolled, Intune-managed Macs to Apple software updates -- one Software Update Enforce Latest policy and one Software Update Settings policy per group, the legacy MDM update settings retired, and a Targeted Software Update policy for expedites and major upgrades |
+| [Mac with FileVault: Intune Enforcement and Recovery Key Escrow](recipes/19-mac-filevault.md) | Turn on FileVault on ADE-enrolled, Intune-managed Macs in Setup Assistant with one Settings Catalog policy and an enrollment-profile filter, escrow the personal recovery key to Intune, set rotation, give the help desk and the user their key retrieval paths, and cover Macs already encrypted without an escrowed key |
 
 ---
 
@@ -397,6 +398,7 @@ This table cross-links glossaries, capability matrices, lifecycle overviews, and
 
 | Date | Change | Author |
 |------|--------|--------|
+| 2026-11-26 | Phase 161.7: registered RE-254 (the macOS FileVault recipe) in the Device Configuration Recipes table | -- |
 | 2026-11-25 | Phase 161.6: registered RE-253 (the macOS declarative software update recipe) in the Device Configuration Recipes table | -- |
 | 2026-11-25 | Phase 161.5: registered RE-251 (the macOS Defender for Endpoint recipe) in the Device Configuration Recipes table and named RE-252 (guide 13) in the macOS Admin Setup Guides row | -- |
 | 2026-11-25 | Quick task 261125-djq: registered RE-250 (the Mac device-name recipe) in the Device Configuration Recipes table | -- |

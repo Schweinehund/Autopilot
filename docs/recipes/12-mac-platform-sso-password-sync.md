@@ -146,6 +146,8 @@ Choose per user group. Steps 3 through 7 build one set of policies for one path.
 
 With the Password method, Microsoft states that the local account machine password isn't completely removed from the device, by design, because FileVault uses the local password as the unlock key. FileVault has its own policy, and you escrow its recovery key to Intune.
 
+For the inventory of existing FileVault policies, the enrollment-profile filter, key retrieval and Macs already encrypted without an escrowed key, see [recipe 19](19-mac-filevault.md).
+
 1. Go to **Devices** > **Manage devices** > **Configuration** > **Create** > **New policy**. For **Platform**, select **macOS**. For **Profile type**, select **Settings catalog**. Select **Add settings** and go to **Full Disk Encryption**.
 
 2. Set these values:

@@ -111,7 +111,7 @@ A compliance policy defines what a compliant Mac is. Microsoft warns that withou
 
    | Setting | Value | Enforced by |
    |---|---|---|
-   | Require encryption of data storage on device | Require | The FileVault Settings Catalog policy in Step 6 of [recipe 11](11-mac-platform-sso-secure-enclave-key.md#step-6-turn-on-filevault-and-escrow-the-recovery-key) or [recipe 12](12-mac-platform-sso-password-sync.md#step-6-turn-on-filevault-and-escrow-the-recovery-key). See also [FileVault (Disk Encryption)](../admin-setup-macos/03-configuration-profiles.md#filevault-disk-encryption). |
+   | Require encryption of data storage on device | Require | The FileVault Settings Catalog policy in Step 6 of [recipe 11](11-mac-platform-sso-secure-enclave-key.md#step-6-turn-on-filevault-and-escrow-the-recovery-key) or [recipe 12](12-mac-platform-sso-password-sync.md#step-6-turn-on-filevault-and-escrow-the-recovery-key). [Recipe 19](19-mac-filevault.md) is the full FileVault recipe. See also [FileVault (Disk Encryption)](../admin-setup-macos/03-configuration-profiles.md#filevault-disk-encryption). |
    | Minimum OS version | The value from the block after this table | The macOS update policy. See [macOS Update Enforcement](../operations/patch-management/02-macos-update-enforcement.md). |
    | Firewall | Enable | The firewall configuration profile. See [Firewall](../admin-setup-macos/03-configuration-profiles.md#firewall). |
    | Require a system integrity protection | Require | Nothing enforces it. The [compliance guide](../admin-setup-macos/05-compliance-policy.md#compliance-vs-configuration-critical-distinction) lists System Integrity Protection as a compliance check that MDM can't enforce. |

@@ -205,6 +205,7 @@ The **Full Disk Encryption** category contains three sub-payloads: **FileVault**
 - **FileVault Options:** Dont Allow FDE Disable = True (prevent users disabling encryption). Leave Dont Allow FDE Enable and Destroy FV Key On Standby unset unless you have a specific high-security requirement.
 - **FileVault Recovery Key Escrow:** Location = a clear, plain-language retrieval message.
 - Pair with the **compliance** "Require encryption of data storage" check (see [Compliance Policies](05-compliance-policy.md)).
+- For the step-by-step build, see the [FileVault recipe](../recipes/19-mac-filevault.md): Setup Assistant enforcement, the enrollment-profile filter, key retrieval and Macs already encrypted.
 
 > **Assignment target—devices, not users (for corporate Macs).**
 

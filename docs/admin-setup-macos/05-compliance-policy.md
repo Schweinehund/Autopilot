@@ -117,6 +117,8 @@ This guide covers macOS compliance policies -- the detection counterpart to conf
 
 > Pair with FileVault configuration profile to enforce. See [Configuration Profiles > FileVault](03-configuration-profiles.md#filevault-disk-encryption).
 
+To build the FileVault policy step by step, see [Mac with FileVault: Intune Enforcement and Recovery Key Escrow](../recipes/19-mac-filevault.md).
+
 **System Security -- Device Security (Firewall):**
 
 - Firewall: Not configured / Enable

@@ -55,6 +55,13 @@ const WIRING = [
   [DOC.file, '37-macos-local-password-reset.md'],
   [DOC.file, '03-configuration-profiles.md'],
   [DOC.file, '05-compliance-policy.md'],
+  ['docs/index.md', '19-mac-filevault.md'],
+  ['docs/admin-setup-macos/00-overview.md', '19-mac-filevault.md'],
+  ['docs/admin-setup-macos/03-configuration-profiles.md', '19-mac-filevault.md'],
+  ['docs/admin-setup-macos/05-compliance-policy.md', '19-mac-filevault.md'],
+  ['docs/recipes/11-mac-platform-sso-secure-enclave-key.md', '19-mac-filevault.md'],
+  ['docs/recipes/12-mac-platform-sso-password-sync.md', '19-mac-filevault.md'],
+  ['docs/recipes/13-macos-zero-trust-compliant-device-access.md', '19-mac-filevault.md'],
 ];
 const RE_INDEX = 'docs/_registry/RE-index.md';
 const FILENAME_MAP = 'scripts/pipeline/filename-map.md';
