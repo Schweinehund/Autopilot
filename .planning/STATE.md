@@ -205,15 +205,16 @@ Last activity: 2026-11-25 - recipe 18 owner pilot Steps 1-6 and Verification rea
 - [2026-11-18] [docs] Document Knox Manage management of Galaxy Tab Active4 Pro and Active5 — [todo file](.planning/todos/pending/2026-11-18-document-knox-manage-management-of-galaxy-tab-active4-pro-an.md)
 - [2026-11-20] [docs] Add macOS SentinelOne recipe and admin documentation — [todo file](.planning/todos/pending/2026-11-19-add-macos-sentinelone-recipe-and-admin-documentation.md)
 - [2026-11-23] [docs] Add Intune PKCS certificate deployment document set — [todo file](.planning/todos/pending/2026-11-23-add-intune-pkcs-certificate-deployment-document-set.md)
+- [2026-11-25] [docs] Add Android Microsoft Defender for Endpoint onboarding and configuration documents — [todo file](.planning/todos/pending/2026-11-25-add-android-defender-for-endpoint-onboarding-and-configuration-docs.md)
+- [2026-11-25] [docs] Add iOS/iPadOS Microsoft Defender for Endpoint onboarding and configuration documents — [todo file](.planning/todos/pending/2026-11-25-add-ios-defender-for-endpoint-onboarding-and-configuration-docs.md)
+- [2026-11-25] [docs] Add Linux Microsoft Defender for Endpoint onboarding and configuration documents — [todo file](.planning/todos/pending/2026-11-25-add-linux-defender-for-endpoint-onboarding-and-configuration-docs.md)
+- [2026-11-25] [docs] Add macOS software update recipe using declarative device management (DDM) — [todo file](.planning/todos/pending/2026-11-25-add-macos-ddm-software-update-recipe.md)
 - [2026-11-25] [docs] Add macOS Microsoft Defender for Endpoint onboarding and configuration documents — [todo file](.planning/todos/pending/2026-11-25-add-macos-defender-for-endpoint-onboarding-and-configuration-docs.md)
+- [2026-11-25] [docs] Add macOS FileVault disk encryption recipe — [todo file](.planning/todos/pending/2026-11-25-add-macos-filevault-recipe.md)
+- [2026-11-25] [docs] Add macOS secure baseline recipe (firewall, Gatekeeper, screen lock, restrictions) — [todo file](.planning/todos/pending/2026-11-25-add-macos-secure-baseline-recipe.md)
 - [2026-11-25] [docs] Add Windows client Microsoft Defender for Endpoint onboarding and configuration documents — [todo file](.planning/todos/pending/2026-11-25-add-windows-defender-for-endpoint-onboarding-and-configuration-docs.md)
 - [2026-11-25] [docs] Add Windows Server Microsoft Defender for Endpoint onboarding documents — [todo file](.planning/todos/pending/2026-11-25-add-windows-server-defender-for-endpoint-onboarding-docs.md)
-- [2026-11-25] [docs] Add Linux Microsoft Defender for Endpoint onboarding and configuration documents — [todo file](.planning/todos/pending/2026-11-25-add-linux-defender-for-endpoint-onboarding-and-configuration-docs.md)
-- [2026-11-25] [docs] Add iOS/iPadOS Microsoft Defender for Endpoint onboarding and configuration documents — [todo file](.planning/todos/pending/2026-11-25-add-ios-defender-for-endpoint-onboarding-and-configuration-docs.md)
-- [2026-11-25] [docs] Add Android Microsoft Defender for Endpoint onboarding and configuration documents — [todo file](.planning/todos/pending/2026-11-25-add-android-defender-for-endpoint-onboarding-and-configuration-docs.md)
-- [2026-11-25] [docs] Add macOS FileVault disk encryption recipe — [todo file](.planning/todos/pending/2026-11-25-add-macos-filevault-recipe.md)
-- [2026-11-25] [docs] Add macOS software update recipe using declarative device management (DDM) — [todo file](.planning/todos/pending/2026-11-25-add-macos-ddm-software-update-recipe.md)
-- [2026-11-25] [docs] Add macOS secure baseline recipe (firewall, Gatekeeper, screen lock, restrictions) — [todo file](.planning/todos/pending/2026-11-25-add-macos-secure-baseline-recipe.md)
+- [2026-11-26] [docs] Add macOS Microsoft 365 apps and configuration recipe — [todo file](.planning/todos/pending/2026-11-26-add-macos-microsoft-365-apps-and-configuration-recipe.md)
 
 ### Blockers/Concerns
 
