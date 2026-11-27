@@ -226,13 +226,13 @@ Microsoft states that the Intune app type comes with Microsoft AutoUpdate (MAU),
 
 **The Defender-specific profile.** Microsoft's updates page gives a profile whose `Applications` dictionary sets, for `/Applications/Microsoft Defender.app`, the `App Domain` `com.microsoft.wdav`, the `Application ID` `WDAV00` and the `ChannelName` `Current`. Microsoft states that you use it to leave other Microsoft applications on their existing channels, and that you deploy it as a device-channel custom profile. `Current` is the default, and MAU uses it if `ChannelName` is missing or invalid. Microsoft states that before Microsoft AutoUpdate version 4.29 (November 2020), the channels used different names, and `Current` was named `Production`.
 
-**The global file.** The `com.microsoft.autoupdate2.mobileconfig` file in the mdatp-xplat repository sets the global `ChannelName` to `Production` and `HowToCheck` to `AutomaticDownload`. Microsoft states that the global `ChannelName` setting changes the channel for all applications updated through MAU. This build uses the Defender-specific profile for that reason, and it doesn't upload the xplat file. The Defender-specific profile has no `HowToCheck` key, so MAU's default of automatic download and install applies (reasoning from the default).
+**The global file.** The `com.microsoft.autoupdate2.mobileconfig` file in the mdatp-xplat repository sets the global `ChannelName` to `Production` and `HowToCheck` to `AutomaticDownload`. Microsoft states that the global `ChannelName` setting changes the channel for all applications updated through MAU. On its own, [recipe 17](../recipes/17-mac-defender-for-endpoint.md) uses Defender's record with no global key and doesn't upload the xplat file, so MAU's default of automatic download and install applies (reasoning from the default). When [recipe 20](../recipes/20-mac-microsoft-365-apps.md) runs, the same Microsoft AutoUpdate profile also carries the global keys from Microsoft's global Intune profile, which [guide 14](14-microsoft-365-apps-configuration.md) lists, and neither recipe uploads the xplat file.
 
 **A shared identifier.** The Defender-specific profile reuses the global profile's outer `PayloadUUID` and its `PayloadIdentifier`, `com.microsoft.autoupdate2`, and its inner payload type is `com.microsoft.autoupdate2`. Microsoft states that you use the Defender-specific profile "instead of the preceding global profile", and that to configure a global channel and a Defender-specific override, you combine both settings in one managed profile. How macOS or Intune treats two profiles that carry one `PayloadIdentifier` isn't in Microsoft's text, and one profile replacing the other is `[ASSUMED]`. Recipe 17's Ask the admin block routes a Mac that already has a MAU profile to the combine instruction.
 
 **Expiry.** Read the expiration with `mdatp health --field product_expiration`.
 
-> **What breaks if misconfigured:** In Intune, the global xplat MAU file sets `ChannelName` for all MAU apps (Microsoft states). Symptom appears in: other apps' updates on the Mac.
+> **What breaks if misconfigured:** In Intune, the xplat MAU file sets `ChannelName` for all MAU apps (Microsoft states), so it isn't uploaded. Symptom appears in: other apps' updates on the Mac.
 
 > **What breaks if misconfigured:** In Intune, a second MAU profile with the same identifier may replace the first (`[ASSUMED]`). Symptom appears in: the Mac's update channel for Defender.
 
@@ -331,7 +331,7 @@ For profile failures, use [macOS Configuration Profile Not Applied](../l1-runboo
 | The extensions read `[activated waiting for user]` | The Mac | macOS installed the extensions and is waiting for local approval (Microsoft states). Confirm the system extension profile reached the Mac. | [Profile Not Applied](../l1-runbooks/12-macos-profile-not-applied.md) |
 | An empty Full Disk Access list read as a failed profile | The Mac | Microsoft states that a profile grant isn't shown in **System Settings**. Read `mdatp health --details permissions`. | [Profile Not Applied](../l1-runbooks/12-macos-profile-not-applied.md) |
 | The Mac joins the app group before its profiles read **Succeeded** | Intune | Microsoft states to deploy the profiles first so that macOS doesn't rely on user prompts, so a user may see approval prompts (reasoning). | [Profile Not Applied](../l1-runbooks/12-macos-profile-not-applied.md) |
-| The global xplat MAU file uploaded | Intune | Microsoft states that the global `ChannelName` changes the channel for all MAU applications. Use the Defender-specific profile. | [Profile Not Applied](../l1-runbooks/12-macos-profile-not-applied.md) |
+| The global xplat MAU file uploaded | Intune | Microsoft states that the global `ChannelName` changes the channel for all MAU applications. Use the Microsoft AutoUpdate profile from [recipe 17](../recipes/17-mac-defender-for-endpoint.md) Step 4, or the combined profile of [recipe 20](../recipes/20-mac-microsoft-365-apps.md) when Microsoft 365 apps are deployed. | [Profile Not Applied](../l1-runbooks/12-macos-profile-not-applied.md) |
 | A second MAU profile with the same `PayloadIdentifier` | Intune | One profile may replace the other and change the channel (`[ASSUMED]`). Merge the `Applications` dictionary into the existing profile. | [Profile Not Applied](../l1-runbooks/12-macos-profile-not-applied.md) |
 | Tamper protection turned off by deleting the key | Intune | The Mac falls through to local configuration, then the portal setting, and an enabled portal setting means Block mode, so Block mode can still block an uninstall. Set `disabled`. | [Profile Not Applied](../l1-runbooks/12-macos-profile-not-applied.md) |
 | Tamper protection left in `block` at uninstall | The Mac | Microsoft lists uninstall as a tampering scenario and states that in Block mode tamper protection prevents the operation. Set `disabled` first. | [App Not Installed](../l1-runbooks/13-macos-app-not-installed.md) |
@@ -349,7 +349,7 @@ For profile failures, use [macOS Configuration Profile Not Applied](../l1-runboo
 | Component | When to re-check | What breaks if it drifts | What to do |
 |---|---|---|---|
 | The five xplat files at commit 6f37485b | At each `review_by` | A later Microsoft file differs from the pinned one, and recipe 17 still uploads the pinned one (reasoning). | Fetch the five files from `master`, diff them against the pinned commit and record the result as a row in this guide's Version History. |
-| The Defender-specific MAU profile | At each `review_by` | Microsoft's updates page changes the keys or the channel names (reasoning). | Re-read the updates page and compare its profile with the one that you uploaded. |
+| The Microsoft AutoUpdate profile shared with [recipe 20](../recipes/20-mac-microsoft-365-apps.md) | At each `review_by` | Microsoft's updates page changes the keys or the channel names (reasoning). | Re-read the updates page and compare its profile with the one that you uploaded, and compare [guide 14](14-microsoft-365-apps-configuration.md)'s key table. |
 | The recommended preferences profile | At each `review_by` | Microsoft's preferences page changes the recommended values or keys, so the profile that you uploaded differs from it (reasoning). | Re-read the preferences page, compare its recommended profile with the Step 5 file, and check that only the two edited values differ. |
 | The Defender version | At each `review_by` | Microsoft states that each version is set to expire automatically after six months and that expired versions continue to receive security intelligence updates, so as reasoning, a Mac whose MAU doesn't work can fall behind. | Read `mdatp health --field product_expiration` on a sample Mac and check the MAU channel. |
 | The offboarding package | Each time you offboard a Mac | Microsoft's Windows page states that the package expires seven days after download, and treat that as a guide for macOS. | Download the package when you need it and deploy it the same week. |
@@ -359,6 +359,8 @@ For profile failures, use [macOS Configuration Profile Not Applied](../l1-runboo
 ## See Also
 
 - [Mac with Microsoft Defender for Endpoint: Intune Onboarding](../recipes/17-mac-defender-for-endpoint.md)—the procedure that this guide explains
+- [Mac with Microsoft 365 Apps: Intune Deployment and Configuration](../recipes/20-mac-microsoft-365-apps.md)—the recipe that extends this guide's Microsoft AutoUpdate profile
+- [macOS Microsoft 365 Apps Configuration](14-microsoft-365-apps-configuration.md)—the configuration reference for that profile's Office keys
 - [Mac with SentinelOne Agent: Silent Intune Deployment](../recipes/14-mac-sentinelone-agent.md)—another Mac agent that adds a network filter, and the recipe whose pilot readings this guide cites
 - [Mac with Palo Alto GlobalProtect: Intune Deployment with a Device Certificate](../recipes/15-mac-palo-alto-globalprotect-vpn.md)—another Mac agent that adds a system extension, and a network filter if its enforcer is on
 - [macOS SentinelOne Agent Deployment](12-sentinelone-agent-deployment.md)—the companion guide for the SentinelOne build
@@ -372,3 +374,4 @@ For profile failures, use [macOS Configuration Profile Not Applied](../l1-runboo
 | Date | Change | Author |
 |------|--------|--------|
 | 2026-11-25 | Phase 161.5: initial guide (RE-252) | — |
+| 2026-11-27 | Phase 161.8: the Microsoft AutoUpdate lines describe one profile shared with recipe 20 (RE-255) | — |

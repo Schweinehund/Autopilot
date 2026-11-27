@@ -90,6 +90,8 @@ const WIRING = [
   ['docs/recipes/05-enterprise-update-plan.md', '20-mac-microsoft-365-apps.md'],
   ['docs/recipes/17-mac-defender-for-endpoint.md', '20-mac-microsoft-365-apps.md'],
   ['docs/recipes/17-mac-defender-for-endpoint.md', '14-microsoft-365-apps-configuration.md'],
+  ['docs/admin-setup-macos/13-defender-for-endpoint-configuration.md', '20-mac-microsoft-365-apps.md'],
+  ['docs/admin-setup-macos/13-defender-for-endpoint-configuration.md', '14-microsoft-365-apps-configuration.md'],
 ];
 const RE_INDEX = 'docs/_registry/RE-index.md';
 const FILENAME_MAP = 'scripts/pipeline/filename-map.md';
