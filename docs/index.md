@@ -155,7 +155,7 @@ Troubleshooting, investigation, and setup guides for macOS Automated Device Enro
 |----------|-------------|
 | [macOS ADE Lifecycle](macos-lifecycle/00-ade-lifecycle.md) | Review the enrollment pipeline before configuring ABM and Intune |
 | [Network Endpoints Reference](reference/endpoints.md#macos-ade-endpoints) | Verify firewall rules for all required ADE endpoints |
-| [macOS Admin Setup Guides](admin-setup-macos/00-overview.md) | ABM configuration, enrollment profiles, configuration profiles, app deployment, compliance policies, SentinelOne agent deployment (guide 12), and [Microsoft Defender for Endpoint configuration (guide 13)](admin-setup-macos/13-defender-for-endpoint-configuration.md) |
+| [macOS Admin Setup Guides](admin-setup-macos/00-overview.md) | ABM configuration, enrollment profiles, configuration profiles, app deployment, compliance policies, SentinelOne agent deployment (guide 12), [Microsoft Defender for Endpoint configuration (guide 13)](admin-setup-macos/13-defender-for-endpoint-configuration.md), and [Microsoft 365 apps configuration (guide 14)](admin-setup-macos/14-microsoft-365-apps-configuration.md) |
 | [macOS Platform SSO Admin Setup Guides](admin-setup-macos/00-overview.md) | Platform SSO deployment (guide 07: setup), authentication method selection and deep-dive (guide 08: Secure Enclave key, Password sync, Smart card), legacy SSO plug-in migration (guide 09), Kerberos SSO Extension deployment (guide 10), and Graph API Platform Credential management (guide 11) |
 | [802.1X Admin Setup](admin-setup-8021x/04-macos.md) | macOS Wi-Fi + Wired 802.1X (deployment channel: User vs Device keychain; SCEP-only wired cert auth) |
 
@@ -292,6 +292,7 @@ Step-by-step, admin-decision-point-driven provisioning recipes -- each yields a 
 | [Mac with Microsoft Defender for Endpoint: Intune Onboarding](recipes/17-mac-defender-for-endpoint.md) | Onboard Intune-managed Macs on macOS 15, 26 or 27 to Microsoft Defender for Endpoint with Intune's built-in app type -- Microsoft's system extension, network filter, Full Disk Access, background service and notification profiles assigned ahead of the app, one preferences profile for the antivirus mode and tamper protection, and the Defender portal onboarding profile |
 | [Mac with Declarative Software Updates: Intune Enforcement and Settings](recipes/18-mac-ddm-software-updates.md) | Hold a pilot group and a broad group of ADE-enrolled, Intune-managed Macs to Apple software updates -- one Software Update Enforce Latest policy and one Software Update Settings policy per group, the legacy MDM update settings retired, and a Targeted Software Update policy for expedites and major upgrades |
 | [Mac with FileVault: Intune Enforcement and Recovery Key Escrow](recipes/19-mac-filevault.md) | Turn on FileVault on ADE-enrolled, Intune-managed Macs in Setup Assistant with one Settings Catalog policy and an enrollment-profile filter, escrow the personal recovery key to Intune, set rotation, give the help desk and the user their key retrieval paths, and cover Macs already encrypted without an escrowed key (not yet pilot-tested) |
+| [Mac with Microsoft 365 Apps: Intune Deployment and Configuration](recipes/20-mac-microsoft-365-apps.md) | Install Word, Excel, PowerPoint, Outlook, OneNote, Teams and OneDrive on ADE-enrolled, Intune-managed single-user Macs with Intune's Microsoft 365 Apps for macOS app type, after five Custom preference profiles that configure Microsoft AutoUpdate, the Office suite, Outlook and OneDrive, with an update deadline, activation and verification, rollback and a failure table |
 
 ---
 
@@ -398,6 +399,7 @@ This table cross-links glossaries, capability matrices, lifecycle overviews, and
 
 | Date | Change | Author |
 |------|--------|--------|
+| 2026-11-27 | Phase 161.8: registered RE-255 (the macOS Microsoft 365 apps recipe) in the Device Configuration Recipes table and linked RE-256 (guide 14) from the macOS Admin Setup Guides row | -- |
 | 2026-11-26 | Phase 161.7: registered RE-254 (the macOS FileVault recipe) in the Device Configuration Recipes table | -- |
 | 2026-11-25 | Phase 161.6: registered RE-253 (the macOS declarative software update recipe) in the Device Configuration Recipes table | -- |
 | 2026-11-25 | Phase 161.5: registered RE-251 (the macOS Defender for Endpoint recipe) in the Device Configuration Recipes table and named RE-252 (guide 13) in the macOS Admin Setup Guides row | -- |

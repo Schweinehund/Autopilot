@@ -31,3 +31,223 @@ This guide is the configuration reference behind [recipe 20](../recipes/20-mac-m
 ## Prerequisites
 
 The prerequisites are the ones in [recipe 20](../recipes/20-mac-microsoft-365-apps.md#prerequisites): a license for each user, a supported macOS release, ADE enrollment with Intune management, and the Microsoft AutoUpdate content delivery endpoint on your safe list. Two Microsoft pages sit behind those prerequisites, and this guide links both. Microsoft's [network requests](https://learn.microsoft.com/en-us/microsoft-365/enterprise/network-requests-in-office-2016-for-mac) page (page date 2024-06-26) is the endpoint list for Office for Mac. Microsoft's [certificate update](https://learn.microsoft.com/en-us/microsoft-365-apps/mac/certificate-update-mac-ios) page (page date 2026-05-13) is the source of the 16.83 version floor.
+
+## Why the Build Looks This Way
+
+[Recipe 20](../recipes/20-mac-microsoft-365-apps.md) installs the suite with one Intune app type and configures it with five Custom profiles that land first. This section gives the reason for each choice and the alternatives that Microsoft documents. A statement that this guide infers says "(reasoning, not a Microsoft statement)". A claim that no saved source states carries `[ASSUMED]`, and a plain `[PILOT]` tag marks a behavior that no saved source states and that the owner pilot is to read.
+
+### The install route
+
+The build uses Intune's Microsoft 365 Apps for macOS app type. Microsoft's [Microsoft 365 Apps for macOS](https://learn.microsoft.com/en-us/intune/app-management/deployment/add-microsoft-365-macos) page (page date 2025-10-02) says "By using this app type, you can install Word, Excel, PowerPoint, Outlook, OneNote, Teams, and OneDrive." The other routes are these:
+
+| Route | What Microsoft says | Why the build doesn't use it |
+|---|---|---|
+| User self-install | Microsoft's [deployment options](https://learn.microsoft.com/en-us/microsoft-365-apps/mac/deployment-options-for-office-for-mac) page (page date 2026-02-23) says "To install Office on a Mac, a user has to be an administrator on the device or know an administrator account name and password." | The build installs through Intune, so no user needs an administrator account (reasoning, not a Microsoft statement). |
+| macOS line-of-business app | Microsoft's [line-of-business apps](https://learn.microsoft.com/en-us/intune/app-management/deployment/add-lob-macos) page (page date 2026-04-14) says "macOS LOB apps have a maximum size limit of 2 GB per app." | The build uses the app type that installs the seven apps without an uploaded package (reasoning, not a Microsoft statement). |
+| Unmanaged macOS PKG | Microsoft's [unmanaged PKG](https://learn.microsoft.com/en-us/intune/app-management/deployment/add-unmanaged-pkg-macos) page (page date 2026-04-14) says "The PKG file is smaller than 8 GB in size." | The build uses the app type that lists the seven apps as one suite. |
+| Mac App Store | Microsoft's [deploy from the Mac App Store](https://learn.microsoft.com/en-us/microsoft-365-apps/mac/deploy-mac-app-store) page (page date 2026-10-09) says "it's the sole responsibility of the App Store to keep those apps up to date." | Microsoft AutoUpdate doesn't keep App Store copies current, as the callouts in recipe 20 say. |
+| An installer package without Teams | The deployment options page says "Teams is included as part of the installer packages for Microsoft 365 for Mac." and "If you don't want Teams included as part of the installation" it points to a separate installer package. | The build installs Teams, and recipe 20 builds no Teams profile. |
+
+### The delivery route
+
+The build delivers each domain as a Templates > Custom profile with a `.mobileconfig` file on the device channel, as [recipe 17](../recipes/17-mac-defender-for-endpoint.md) does. Microsoft prints the Microsoft AutoUpdate profile with the domain as its payload type, and it prints OneDrive's background-services profile as a property list with `com.apple.servicemanagement` as its payload type. Microsoft's [deploy preferences](https://learn.microsoft.com/en-us/microsoft-365-apps/mac/deploy-preferences-for-office-for-mac) page (page date 2024-05-12) says "Most app preferences can be deployed through Configuration Profiles or a Mobile Device Management (MDM) server."
+
+Two alternatives exist, and the build uses neither:
+
+- **A preference file.** Microsoft's [preference file](https://learn.microsoft.com/en-us/intune/device-configuration/templates/configure-preference-file-macos) page (page date 2024-08-22) says "Be sure you upload property list files that target device channel settings, not user channel settings." and "The file should only have key value pairs". It also says "Only some apps work with managed preferences, and might not allow you to manage all settings." No saved source says whether the preference file template carries a dictionary value, which `Applications` and `AllowTenantList` each need, so that is `[PILOT]`.
+- **The settings catalog.** Microsoft's [settings catalog](https://learn.microsoft.com/en-us/intune/device-configuration/settings-catalog/) page (page date 2026-09-17) says it covers "including Microsoft Office apps, Microsoft Edge, administrative templates (ADMX), and more." and "For the Microsoft Edge, Office, and OneDrive settings, the OS version or edition doesn't determine if the settings apply." Which Office categories exist for macOS in the catalog is `[PILOT]`, because the saved page names Office apps without a macOS qualifier.
+
+### One profile for each domain
+
+Two profiles that write one preference domain have an undefined outcome `[ASSUMED]`, so the build creates one profile for each domain and edits the Microsoft AutoUpdate profile in place on a Mac that already has recipe 17's. The five domains are `com.microsoft.autoupdate2`, `com.microsoft.office`, `com.microsoft.Outlook`, `com.microsoft.OneDrive` and `com.apple.servicemanagement` for OneDrive's background services.
+
+### Profiles before the app
+
+Recipe 20 assigns the profiles and confirms them before it makes the app Required. Microsoft's [suite-wide preferences](https://learn.microsoft.com/en-us/microsoft-365-apps/mac/preferences-office) page (page date 2026-04-03) says "The app exclusion preferences will only work with the Suite installer package." and, of `InstallCopilot`, "This preference must be applied through a Configuration Profile or Mobile Device Management (MDM) to be effective." The Mac needs the exclusion keys before the suite installs, so the order is reasoning from those two statements (reasoning, not a Microsoft statement).
+
+## Configuration: Microsoft AutoUpdate
+
+One `com.microsoft.autoupdate2` profile holds the global keys, Defender's record unchanged and one record for each of five Office apps. Microsoft's [Defender updates](https://learn.microsoft.com/en-us/defender-endpoint/mac-updates) page (page date 2026-09-18) says "To configure a global channel and a Defender-specific override, combine both settings in one managed profile." A deadline sits inside the Office records only, because Microsoft's [deadline](https://learn.microsoft.com/en-us/microsoft-365-apps/mac/mau-deadline) page (page date 2025-05-12) says "The default is for the deadline to apply to all applications that receive updates from MAU." The [MAU preferences](https://learn.microsoft.com/en-us/microsoft-365-apps/mac/mau-preferences) page (page date 2026-10-08) defines every other key here.
+
+| Key | Value in this build | Default | Why | Source |
+|---|---|---|---|---|
+| `ChannelName` | `Current` | `Current` | Microsoft's global Intune profile prints it, and Defender's record keeps its own `Current`. | MAU preferences; Defender updates |
+| `HowToCheck` | `AutomaticDownload` | `AutomaticDownload` | The global profile's comment reads "Automatically download and install updates." | MAU preferences; Defender updates |
+| `EnableCheckForUpdatesButton` | `true`, as Microsoft prints it | Not recorded in this guide | The global Intune profile prints it, so the build keeps it. | Defender updates |
+| `DisableInsiderCheckbox` | `true`, a departure | `FALSE` | Microsoft's global profile prints false beside "Allow users to select an update channel." This build sets true, and the page says the key "Should be used to disable channel selection by end users." | MAU preferences; Defender updates |
+| `AcknowledgedDataCollectionPolicy` | `RequiredDataOnly` | Unset | It is the one accepted value, and the key sits in this domain. The two pages disagree about it, as the disagreement section shows. | MAU preferences; privacy preferences |
+| `Applications` | A record for Defender and one for each Office app | Unset | The page says "If an app isn't listed and the user never launched the app, the app never updates." | MAU preferences |
+| `App Domain` | `com.microsoft.office` on each Office record | Unset | Microsoft's license page says "the following entry is required in the application registry within the Microsoft AutoUpdate preferences." | Set Office License Info |
+| `UpdateDeadline.DaysBeforeForcedQuit` | 5 inside each Office record, by default | No default value | The deadline page says "There's no default value." and gives 5 as its example. | Deadline |
+| `UpdateDeadline.StartAutomaticUpdates` | Unset | 3 | The deadline page says "This setting is optional. The default value is 3." | Deadline; MAU preferences |
+| `OptionalUpdatesDeferralsDays` | Unset | Unset | See the deferrals paragraph. | MAU preferences; deferred updates |
+| `GuardAgainstAppModification` | Unset | `FALSE` | See the delta-update paragraph. | MAU preferences |
+| `AppCustomPref` | Unset | Unset | It is the fallback if Office stops updating, and the disagreement section quotes both pages. | MAU preferences; Set Office License Info |
+| `LCID` | Omitted | Not applicable | The page says "LCID entry is now deprecated." | MAU preferences |
+| `ApplicationsSystem` | Omitted | Unset | The page says "Setting this preference might conflict with the Applications dictionary." and "It's advisable not to set it." | MAU preferences |
+
+**Deferrals.** The page for `OptionalUpdatesDeferralsDays` says "This value has a tolerance of three days. IT Admins should add three days to the desired deferral days when setting this value." Microsoft's [deferred updates](https://learn.microsoft.com/en-us/microsoft-365-apps/mac/mau-deferred-updates) page (page date 2024-12-05) says "Values less than one are ignored. Any value over 28 days sets the Deferral Days to 28." and "Deferral Days and Deferral Versions don't apply to critical updates". The build sets no deferral.
+
+**Delta updates.** Microsoft's [updater types](https://learn.microsoft.com/en-us/microsoft-365-apps/mac/updater-types-used-by-microsoft-autoupdate) page (page date 2024-10-01) says "File Delta and Binary Delta updates might cause issues if a security app on the end user's device modifies installed apps." The MAU preferences page says `GuardAgainstAppModification` is "Needed as some security apps were modifying installed apps under /Applications folder, causing updates to fail." The build leaves it unset, and it is the named fix in the failure table.
+
+**Teams and OneDrive have no record.** The msupdate page says "you can't use msupdate to have MAU manage updates for Teams, because Teams doesn't provide admins the ability to deploy and manage updates." Microsoft lists `ONDR18` as OneDrive's identifier, and the build adds no OneDrive record because OneDrive's update ring stays at its default.
+
+**The endpoint.** Microsoft's [organization-specific updates](https://learn.microsoft.com/en-us/microsoft-365-apps/mac/mau-configure-organization-specific-updates) page (page date 2023-06-10) says "To ensure updates are successfully discovered and applied on macOS devices, this endpoint should be added to your organization's safe list." The endpoint root is `https://res.public.onecdn.static.microsoft/mro1cdnstorage/`, and Microsoft's network requests page lists "Enhanced content delivery network (CDN) for Microsoft AutoUpdate updates".
+
+## Configuration: Office Suite, Macros and Privacy
+
+The `com.microsoft.office` profile carries the suite-wide keys. Microsoft's [suite-wide preferences](https://learn.microsoft.com/en-us/microsoft-365-apps/mac/preferences-office) page (page date 2026-04-03) lists the install and sign-in keys, the [macro security](https://learn.microsoft.com/en-us/microsoft-365-apps/mac/set-preference-macro-security-office-for-mac) page (page date 2024-05-22) lists the macro keys, and the [privacy preferences](https://learn.microsoft.com/en-us/microsoft-365-apps/privacy/mac-privacy-preferences) page (page date 2026-10-13) lists the privacy keys.
+
+| Key | Value in this build | Default | Why | Source |
+|---|---|---|---|---|
+| `OfficeAutoSignIn` | `true` | `false` | A design choice. Whether it signs a user in silently is `[ASSUMED]`. | Suite-wide preferences |
+| `ShowWhatsNewOnLaunch` | `false` | `true` | A design choice. | Suite-wide preferences |
+| `InstallDefender` | `false` | `true` | Recipe 17 is the single Defender install path. The key needs a Configuration Profile or MDM to be effective. | Suite-wide preferences |
+| `InstallCopilot` | Unset | `true`, from 16.106 | The recipe asks. Microsoft lists `MSCP10` as the Copilot app's application identifier in the msupdate page. | Suite-wide preferences |
+| `VisualBasicMacroExecutionState` | `DisabledWithWarnings` | `DisabledWithWarnings` | The user interface is disabled when a Configuration Profile sets it. | Macro security |
+| `VBAObjectModelIsTrusted` | `false` | `false` | The page says "To improve security, forcibly set this value to false via a Configuration Profile." | Macro security |
+| `AllowVisualBasicToBindToSystem` | `false` | `false` | The page gives the same comment. | Macro security |
+| `DisableVisualBasicExternalDylibs` | `true` | `false` | "Unless non-Microsoft extensions are being used, set this value to true via a Configuration Profile to improve security." | Macro security |
+| `DisableVisualBasicToBindToPopen` | `true` | `false` | The page gives the same comment. | Macro security |
+| `DisableVisualBasicMacScript` | Unset | `false` | The page says "To improve security, set this value to false via a Configuration Profile." This runs against its two siblings. | Macro security |
+| `DiagnosticDataTypePreference` | `BasicDiagnosticData` | Unset | Unset sends "both required and optional diagnostic data". `BasicDiagnosticData` sets the level to Required. A design choice. | Privacy preferences |
+| `OfficeExperiencesAnalyzingContentPreference` | Unset | Unset | Unset leaves experiences that analyze content available. FALSE removes Copilot features in certain apps. | Privacy preferences |
+| `OfficeExperiencesDownloadingContentPreference` | Unset | Unset | Unset leaves experiences that download online content available. | Privacy preferences |
+| `OptionalConnectedExperiencesPreference` | Unset | Unset | Unset leaves optional connected experiences available to users with a subscription. | Privacy preferences |
+| `ConnectedOfficeExperiencesPreference` | Unset | Unset | Unset leaves all connected experiences available. FALSE turns off most others, such as coauthoring and online file storage. | Privacy preferences |
+
+The saved macro security page lists 7 key entries, and this table covers six of them. This build leaves `OfficeActivationEmailAddress` unset.
+
+## Configuration: Outlook
+
+The `com.microsoft.Outlook` profile carries `AllowedEmailDomains`. Microsoft's [Outlook preferences](https://learn.microsoft.com/en-us/microsoft-365-apps/mac/preferences-outlook) page (page date 2026-09-17) says "All of these keys are CFPreferences-compatible, which means that they can be set by using enterprise management (MDM) software for Mac, such as Microsoft Intune and Jamf Pro." Other keys on the page carry the comment "Only applies to the" new Outlook. The four keys in this table carry no such comment in the saved page, so the Applies to column reads both (reasoning, not a Microsoft statement).
+
+| Key | Value in this build | Default | Applies to | Why |
+|---|---|---|---|---|
+| `AllowedEmailDomains` | An array that holds `<CORPORATE_DOMAIN>` | Unset | Both | "Specify one or more domains users are allowed to add in Outlook." It "Doesn't remove or disconnect accounts already added in Outlook." |
+| `DisableImport` | Unset | `false` | Both | The recipe asks whether to block import. |
+| `DisableExport` | Unset | `false` | Both | The recipe asks whether to block export. |
+| `EnableNewOutlook` | Unset | 2 | Both | The page prints "2 = Switch displayed, default on (default)", so the build leaves Microsoft's default. |
+
+## Configuration: OneDrive
+
+The `com.microsoft.OneDrive` profile carries two keys, and a second profile carries OneDrive's background-services permission. Microsoft's [OneDrive deployment](https://learn.microsoft.com/en-us/sharepoint/deploy-and-configure-on-macos) page (page date 2026-09-29) says "The standalone OneDrive sync app is necessary for deploying and configuring Folder Backup settings." Which OneDrive edition the suite installs is `[PILOT]`.
+
+| Key | Value in this build | Default | Why | Source |
+|---|---|---|---|---|
+| `DisablePersonalSync` | `true` | Unset | "If you set the setting's value to True, users are prevented from adding or syncing personal accounts." | OneDrive deployment |
+| `AllowTenantList` | A dictionary that holds `<TENANT_ID>` set to true | Unset | The page prints a dictionary whose entries are tenant IDs set to true. | OneDrive deployment |
+| `OpenAtLogin` | Not used | Not applicable | "The OpenAtLogin setting will be deprecated with Sync app 24.113." | OneDrive deployment |
+| `KFMSilentOptIn` | Unset | Unset | The page says "Use this setting to redirect and move your users' Documents and/or Desktop folders to OneDrive without any user interaction." It takes the tenant ID as its string. | OneDrive deployment |
+| `KFMOptInWithWizard` | Unset | Unset | "This setting displays a wizard that prompts users to move their Documents and Desktop folders to OneDrive." | OneDrive deployment |
+| `KFMBlockOptIn` | Unset | Unset | A value of 2 reverses a Folder Backup choice, as recipe 20's rollback says. | OneDrive deployment |
+
+The page says "If you don't set any of the following settings, then the default setting moves both folders into OneDrive." Of `KFMBlockOptIn`, it says "If you enable `KFMBlockOptIn`, users aren't prompted to protect their Desktop and Documents folders" and "If you set the value to 2, it redirects any folders previously used for Folder Backup back to the user's device and stops the setting from running further."
+
+The background-services profile follows Microsoft's sample. The page says "You need to create system configuration profiles that OneDrive needs to open at sign-in and run reliably in the background." Its payload type is `com.apple.servicemanagement`, and its rules name `com.microsoft.OneDrive` and `com.microsoft.OneDriveLauncher`. The page says "This would be com.microsoft.OneDrive-mac for the Store app". Replace every `PayloadUUID` with a fresh value from `uuidgen`, replace the outer `PayloadIdentifier` with a reverse-DNS name, and check the file with `plutil -lint`.
+
+## Teams
+
+Teams comes in the suite. Microsoft's [Teams client for Mac](https://learn.microsoft.com/en-us/microsoftteams/teams-client-mac-install-prerequisites) page (page date 2025-06-30) says, of notifications, "then users must turn on the Allow Notifications from system settings." It lists steps under "System notification for Monterey OS" and "System notification for macOS Ventura and Sonoma", so the notification steps are written for older macOS versions. For screen recording the page says "Alternatively, users can turn on permissions for screen recording under system settings." The build has no Teams profile, and a Teams notifications and screen-recording profile is on the backlog.
+
+## Activation and Licensing
+
+Each user needs a license before activation, and the plan decides whether the desktop apps exist. Microsoft's [deploy from the Mac App Store](https://learn.microsoft.com/en-us/microsoft-365-apps/mac/deploy-mac-app-store) page (page date 2026-10-09) says "Some Microsoft 365 (and Office 365) subscriptions don't include access to downloadable Office apps. For example, the Office 365 E1 and Microsoft 365 Business Basic plans." Microsoft's [overview of activation](https://learn.microsoft.com/en-us/microsoft-365-apps/mac/overview-of-activation-for-office-for-mac) page (page date 2026-09-17) says to assign the license "for Office before you deploy Office to your Mac users." and "If you don't assign a user a license, you can still deploy Office to that user, but the user won't be able to activate and use Office on their Mac."
+
+The page gives three limits. It says "If the device can't contact the Office Licensing Service after nine days, the user sees a warning message when working in an app." and "If the device can't contact the Office Licensing Service after 30 days, Office goes into reduced functionality mode." It says "you can deploy and activate Office on up to ten Mac devices for the user." A Microsoft 365 administrator can deactivate an installation: "Deactivating an installation doesn't remove Office from the device. Instead, the installation goes into reduced functionality mode."
+
+Activation gates updates too. Microsoft's [license information](https://learn.microsoft.com/en-us/microsoft-365-apps/mac/mau-set-license-info) page (page date 2024-03-13) says "you need to activate your license to receive updates for Version 16.79 and later." and "If you update Microsoft Office Apps with an incorrect license after Version 16.79, the functionality becomes severely limited, restricting applications to read-only mode."
+
+Two volume-license topics sit in this guide only. Microsoft's [deployment guide](https://learn.microsoft.com/en-us/microsoft-365-apps/mac/deployment-guide-for-office-for-mac) page (page date 2026-09-16) says "Support for Office LTSC for Mac 2021 ends on October 13, 2026." Microsoft's [Volume License Serializer](https://learn.microsoft.com/en-us/microsoft-365-apps/mac/volume-license-serializer) page (page date 2026-03-19) describes the serializer as the tool "which is used to activate volume licensed versions of Office for Mac". Recipe 20 builds neither, and shared computer activation is outside the build.
+
+## Microsoft 365 Admin Center and Cloud Policy
+
+The Microsoft 365 admin center assigns licenses and, under the activation page's wording, lets a Microsoft 365 administrator deactivate an installation. Cloud Policy is a second way to configure Office. Microsoft's [Cloud Policy overview](https://learn.microsoft.com/en-us/microsoft-365-apps/admin-center/overview-cloud-policy) page (page date 2026-07-16) says "Policy settings are available for devices running Windows, macOS, iOS, and Android" and puts it "under Apps > Policy > Policies for Office apps." The page describes the result as "taking precedence over preference settings or locally applied policy settings."
+
+One caveat applies to that precedence. The same page says "The Click-to-Run service used by Microsoft 365 Apps for enterprise checks in with the Cloud Policy service regularly", and it describes the Click-to-Run service, not the apps on a Mac. Whether the precedence reaches a Mac that the build configures with profiles is `[PILOT]`, so set each overlapping setting in one place only. Controlling who can self-install is outside this build.
+
+> **Ask the admin:** Does any Cloud Policy configuration already target `<OFFICE_USERS>`?
+
+| Option | When to choose | Recorded as |
+|---|---|---|
+| A configuration targets them: set each overlapping setting in one place only (this guide's design default; the basis is Microsoft's statement that Cloud Policy takes precedence over preference settings) | A Cloud Policy configuration already reaches `<OFFICE_USERS>`. List its settings, and set a setting in the profiles or in Cloud Policy, not in both. Whether the precedence reaches a Mac is `[PILOT]`. | Cloud Policy overlap: yes; each overlapping setting is set in one place only. |
+| None targets them | No Cloud Policy configuration reaches `<OFFICE_USERS>`, so the profiles are the only source. | Cloud Policy overlap: none. |
+
+## Existing Installs
+
+Read each Mac's Office version before the suite goes to it. Microsoft's [certificate update](https://learn.microsoft.com/en-us/microsoft-365-apps/mac/certificate-update-mac-ios) page (page date 2026-05-13) gives the floor as "| macOS | macOS 12 (Monterey) or later | 16.83 |" and says "Devices that aren't updated to a supported app version enter reduced functionality mode". It names two ways to read the version: "Use the Discovered apps report to view installed app versions across managed devices." and "open any Office app and select the app name in the menu bar." The deploy-from-the-App-Store page says "If a folder named `_MASReceipt` is present, the app was downloaded from the Mac App Store". Microsoft's deployment options page (page date 2026-02-23) says "You can also switch from a volume-licensed version of Office, such as Office LTSC for Mac 2024, to a subscription version of Office for Mac." and "you can upgrade to Microsoft 365 for Mac without uninstalling your current version." What Intune does over an existing copy is `[PILOT]`.
+
+## Where Microsoft's Pages Disagree
+
+Ten pairs of statements in Microsoft's saved pages disagree or sit side by side without a reconciling sentence. Each entry quotes both sides with their page dates. This guide resolves none of them, and the behavior of each on a Mac is `[PILOT]` unless the entry says otherwise.
+
+**1. Twelve hours against thirteen.** Microsoft's [deploy updates](https://learn.microsoft.com/en-us/microsoft-365-apps/mac/deploy-updates-for-office-for-mac) page (page date 2024-09-18) says "By default, Microsoft AutoUpdate automatically checks for updates every 12 hours." The [MAU preferences](https://learn.microsoft.com/en-us/microsoft-365-apps/mac/mau-preferences) page (page date 2026-10-08) says "It checks for updates only after at least 12 hours." and "Default is set to check every 13 hours."
+
+**2. The data-collection acknowledgment.** The MAU preferences page says "Not setting or incorrectly setting this preference leads to Microsoft AutoUpdate (MAU):" followed by "Repeatedly showing Data Collection policy". Microsoft's [privacy preferences](https://learn.microsoft.com/en-us/microsoft-365-apps/privacy/mac-privacy-preferences) page (page date 2026-10-13) says "Regardless of which value you set, the dialog won't be shown to your users and only required data will be sent."
+
+**3. The OneDrive `Tier` domain.** Microsoft's [OneDrive deployment](https://learn.microsoft.com/en-us/sharepoint/deploy-and-configure-on-macos) page (page date 2026-09-29) lists the property list `~/Library/Preferences/com.microsoft.OneDriveUpdater.plist` with the domain `com.microsoft.OneDriveUpdater`, and later it prints `defaults write com.microsoft.OneDrive Tier -string "Deferred"`, which writes `Tier` to the `com.microsoft.OneDrive` domain. The build leaves OneDrive's update ring at its default.
+
+**4. The macro script key against its siblings.** Microsoft's [macro security](https://learn.microsoft.com/en-us/microsoft-365-apps/mac/set-preference-macro-security-office-for-mac) page (page date 2024-05-22) says of `DisableVisualBasicMacScript` "To improve security, set this value to false via a Configuration Profile." It says of `DisableVisualBasicExternalDylibs` and `DisableVisualBasicToBindToPopen` "Unless non-Microsoft extensions are being used, set this value to true via a Configuration Profile to improve security."
+
+**5. The Office 2019 and 2016 end dates.** Microsoft's [deployment guide](https://learn.microsoft.com/en-us/microsoft-365-apps/mac/deployment-guide-for-office-for-mac) page (page date 2026-09-16) says "Support for Office 2019 for Mac ended on October 10, 2023." and "Support for Office 2016 for Mac ended on October 13, 2020." The [deployment options](https://learn.microsoft.com/en-us/microsoft-365-apps/mac/deployment-options-for-office-for-mac) page (page date 2026-02-23) says "Support for Office 2019 for Mac ended on October 13^th^, 2023." and "Support for Office 2016 for Mac ended on October 10^th^, 2023."
+
+**6. The macOS floors.** Microsoft's [Microsoft 365 Apps for macOS](https://learn.microsoft.com/en-us/intune/app-management/deployment/add-microsoft-365-macos) page (page date 2025-10-02) says "macOS Big Sur 11 or later will be required to receive updates to Office for Mac." and "Devices to which you deploy these apps must be running macOS 10.14 or later." Microsoft's [update history](https://learn.microsoft.com/en-us/officeupdates/update-history-office-for-mac) page (page date 2026-11-24) says "A minimum of macOS Monterey is required to install versions 16.78 or later." The certificate update page (page date 2026-05-13) says "| macOS | macOS 12 (Monterey) or later | 16.83 |", and Microsoft's [overview](https://learn.microsoft.com/en-us/microsoft-365-apps/mac/overview) page (page date 2026-02-23) says "Office for Mac is supported on the three most recent versions of macOS."
+
+**7. The `StartAutomaticUpdates` floor, its example and its turn-off value.** The MAU preferences page says "Value less than three is treated as three. Value can't be bigger than DaysBeforeForcedQuit." Microsoft's [deadline](https://learn.microsoft.com/en-us/microsoft-365-apps/mac/mau-deadline) page (page date 2025-05-12) prints an example of `| Key | UpdateDeadline.StartAutomaticUpdates | | Data Type | Integer | | Possible values | various (example: 2) |` and, to turn the deadline off, `<key>UpdateDeadline.DaysBeforeForcedQuit</key> <integer>0</integer> <key>UpdateDeadline.StartAutomaticUpdates</key> <integer>0</integer>`.
+
+**8. Domain casing.** Microsoft's [Outlook preferences](https://learn.microsoft.com/en-us/microsoft-365-apps/mac/preferences-outlook) page (page date 2026-09-17) prints "| Domain | com.microsoft.Outlook | | Key | DefaultEmailAddressOrDomain |", and the [Excel password](https://learn.microsoft.com/en-us/microsoft-365-apps/mac/set-preference-default-password-excel) page (page date 2024-09-18) prints "| Domain | com.microsoft.Excel |". The [per-app preference](https://learn.microsoft.com/en-us/microsoft-365-apps/mac/set-preference-per-app) page (page date 2024-07-01) prints `com.microsoft.word`, `com.microsoft.excel`, `com.microsoft.powerpoint`, `com.microsoft.onenote.mac` and `com.microsoft.outlook`. The casing of the domain under the managed preferences folder on a Mac is `[PILOT]`.
+
+**9. `AppCustomPref`.** Microsoft's [license information](https://learn.microsoft.com/en-us/microsoft-365-apps/mac/mau-set-license-info) page (page date 2024-03-13) says "You have Subscription licenses for Excel, PowerPoint, and Word. Following preference setting in Microsoft AutoUpdate is required:" The MAU preferences page says "Setting this option incorrectly prevents updates for Microsoft 365 apps."
+
+**10. `LCID`.** The MAU preferences page says "LCID entry is now deprecated." The license information page prints `<key>LCID</key> <string>1033</string>`, and the deadline page prints `<key>LCID</key> <integer>1033</integer>`.
+
+## Verification
+
+[Recipe 20's Verification](../recipes/20-mac-microsoft-365-apps.md#verification) lists the checks in order. Each reading tells you one thing, and every on-Mac output is `[PILOT]`, read as present or absent.
+
+- **The app's install status in Intune.** Intune delivered the suite to the Mac.
+- **A profile's check-in report reading Succeeded.** Intune delivered that profile. It doesn't show that the Mac applies the keys, which the next two checks read (reasoning, not a Microsoft statement).
+- **`sudo profiles show -type configuration`.** The profile is present on the Mac (reasoning, not a Microsoft statement).
+- **`./msupdate --config`.** Microsoft's [msupdate](https://learn.microsoft.com/en-us/microsoft-365-apps/mac/update-office-for-mac-using-msupdate) page (page date 2026-09-17) says "-c | --config Display current AutoUpdate configuration", so the output shows the configuration that Microsoft AutoUpdate holds.
+- **An activated sign-in.** The user holds a license and Office isn't in reduced functionality mode.
+
+## Configuration-Caused Failures
+
+Route a profile that doesn't apply to [macOS Configuration Profile Not Applied](../l1-runbooks/12-macos-profile-not-applied.md). Rows tagged `[PILOT]` describe behavior that no saved source states and that no pilot has read.
+
+| Misconfiguration | Symptom | Runbook or fix |
+|---|---|---|
+| The user's license is missing, or the Mac can't contact the licensing service. Microsoft says "If the device can't contact the Office Licensing Service after 30 days, Office goes into reduced functionality mode." and "Deactivating an installation doesn't remove Office from the device. Instead, the installation goes into reduced functionality mode." | Office runs in reduced functionality mode, or updates leave it in read-only mode | Check the license and the Mac's network. A sign-in problem goes to [macOS Platform SSO Sign-In Failure](../l1-runbooks/35-macos-sso-sign-in-failure.md), and an L1 runbook for activation is on the backlog. |
+| Delta updates fail beside a security agent. Microsoft says "File Delta and Binary Delta updates might cause issues if a security app on the end user's device modifies installed apps." | An Office update fails on a Mac that runs a security agent | Set `GuardAgainstAppModification`, then use [macOS Configuration Profile Not Applied](../l1-runbooks/12-macos-profile-not-applied.md) to confirm the profile reached the Mac. |
+| Two profiles write one preference domain (`[ASSUMED]`) | One profile's keys win, or neither's do | Keep one profile per domain, then use [macOS Configuration Profile Not Applied](../l1-runbooks/12-macos-profile-not-applied.md). |
+| A managed `Applications` dictionary lists only Defender (`[PILOT]`) | The Office apps never update | Read the dictionary as recipe 20's Step 3 says, then add the Office records. |
+| A Cloud Policy setting overlaps a profile setting. Microsoft says Cloud Policy takes precedence over preference settings, and whether that reaches a Mac is `[PILOT]`. | A profile value doesn't take effect | Set each overlapping setting in one place only. |
+| An update deadline closes an open app. Microsoft says "Microsoft AutoUpdate forcibly closes the applications without saving data and begins applying the updates." | A user loses unsaved work | Turn the deadline off as recipe 20's rollback says, or lengthen it. |
+| The Mac can't reach the Microsoft AutoUpdate endpoint. Microsoft says "this endpoint should be added to your organization's safe list." | Updates aren't discovered or applied | Add the endpoint root to the safe list. |
+| The suite fails to install. | The apps are missing from the Mac | [macOS App Not Installed](../l1-runbooks/13-macos-app-not-installed.md#app-install-failed) |
+
+## Renewal / Maintenance
+
+| Component | When to re-check | What breaks if it drifts | What to do |
+|---|---|---|---|
+| The supported macOS list | At each `review_by` | Microsoft's list moves with each major release, and this guide covers macOS 15, 26 and 27 only. | Re-read the certificate update and overview pages before you assign the build to a Mac on a later release. |
+| The Microsoft AutoUpdate profile | At each `review_by` | Microsoft changes the keys or the application identifiers on the MAU preferences and msupdate pages (reasoning, not a Microsoft statement). | Re-read both pages and compare the profile with them. |
+| The license plan | When the plan changes | A plan without the desktop apps leaves the user with nothing to activate. | Re-read the plan against the deploy-from-the-App-Store page. |
+| The Microsoft pages behind the ledger | At each `review_by` | A page changes a quoted statement, and this guide quotes the older text (reasoning, not a Microsoft statement). | Re-read the pages named in this guide and record the result in the Version History. |
+
+## See Also
+
+- [Mac with Microsoft 365 Apps: Intune Deployment and Configuration](../recipes/20-mac-microsoft-365-apps.md)—the procedure that this guide explains
+- [Mac with Microsoft Defender for Endpoint: Intune Onboarding](../recipes/17-mac-defender-for-endpoint.md)—the recipe whose Microsoft AutoUpdate profile recipe 20 extends
+- [macOS Microsoft Defender for Endpoint Configuration](13-defender-for-endpoint-configuration.md)—the companion guide for the Defender record
+- [macOS Configuration Profiles](03-configuration-profiles.md)—the macOS admin guide for configuration profiles
+- [macOS Enterprise SSO Plug-in & Migration Guide](09-enterprise-sso-plugin-migration.md)—the guide for single sign-on
+- [macOS Configuration Profile Not Applied](../l1-runbooks/12-macos-profile-not-applied.md)—the L1 runbook for a profile that doesn't apply
+- [macOS App Not Installed](../l1-runbooks/13-macos-app-not-installed.md#app-install-failed)—the L1 runbook for an app that doesn't install
+- [macOS Platform SSO Sign-In Failure](../l1-runbooks/35-macos-sso-sign-in-failure.md)—the L1 runbook for a sign-in that fails
+
+## Version History
+
+| Date | Change | Author |
+|------|--------|--------|
+| 2026-11-27 | Phase 161.8: initial guide (RE-256) | — |

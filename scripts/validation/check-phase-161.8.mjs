@@ -59,7 +59,7 @@ const DOCS = [
     id: 'RE-256',
     file: 'docs/admin-setup-macos/14-microsoft-365-apps-configuration.md',
     title: 'macOS Microsoft 365 Apps Configuration',
-    minDecisionBlocks: 0,
+    minDecisionBlocks: 1,
   },
 ];
 // [surface, filename the surface must link to]. A pair enters this list in the commit that lands its link.
@@ -73,7 +73,21 @@ const WIRING = [
   ['docs/recipes/20-mac-microsoft-365-apps.md', '09-enterprise-sso-plugin-migration.md'],
   ['docs/recipes/20-mac-microsoft-365-apps.md', '17-mac-defender-for-endpoint.md'],
   ['docs/recipes/20-mac-microsoft-365-apps.md', '11-mac-platform-sso-secure-enclave-key.md'],
-  ['docs/recipes/20-mac-microsoft-365-apps.md', '12-mac-platform-sso-password-sync.md'],
+  ['docs/recipes/20-mac-microsoft-365-apps.md', '12-mac-platform-sso-password-sync.md'],  ['docs/admin-setup-macos/14-microsoft-365-apps-configuration.md', '20-mac-microsoft-365-apps.md'],
+  ['docs/admin-setup-macos/14-microsoft-365-apps-configuration.md', '17-mac-defender-for-endpoint.md'],
+  ['docs/admin-setup-macos/14-microsoft-365-apps-configuration.md', '13-defender-for-endpoint-configuration.md'],
+  ['docs/admin-setup-macos/14-microsoft-365-apps-configuration.md', '03-configuration-profiles.md'],
+  ['docs/admin-setup-macos/14-microsoft-365-apps-configuration.md', '09-enterprise-sso-plugin-migration.md'],
+  ['docs/admin-setup-macos/14-microsoft-365-apps-configuration.md', '12-macos-profile-not-applied.md'],
+  ['docs/admin-setup-macos/14-microsoft-365-apps-configuration.md', '13-macos-app-not-installed.md'],
+  ['docs/admin-setup-macos/14-microsoft-365-apps-configuration.md', '35-macos-sso-sign-in-failure.md'],
+  ['docs/index.md', '20-mac-microsoft-365-apps.md'],
+  ['docs/index.md', '14-microsoft-365-apps-configuration.md'],
+  ['docs/admin-setup-macos/00-overview.md', '20-mac-microsoft-365-apps.md'],
+  ['docs/admin-setup-macos/00-overview.md', '14-microsoft-365-apps-configuration.md'],
+  ['docs/admin-setup-macos/04-app-deployment.md', '20-mac-microsoft-365-apps.md'],
+  ['docs/admin-setup-macos/04-app-deployment.md', '14-microsoft-365-apps-configuration.md'],
+  ['docs/recipes/05-enterprise-update-plan.md', '20-mac-microsoft-365-apps.md'],
 ];
 const RE_INDEX = 'docs/_registry/RE-index.md';
 const FILENAME_MAP = 'scripts/pipeline/filename-map.md';

@@ -445,6 +445,8 @@ To put the channel in force:
 
 > See: [Windows App Updates](../operations/patch-management/08-windows-app-updates.md#m365-apps-update-channels) for the six channels, their cadences and their rollback windows in full.
 
+Step 5 stays Windows-only: a Mac takes the update cadence for its Microsoft 365 apps from Microsoft AutoUpdate, which [Mac with Microsoft 365 Apps: Intune Deployment and Configuration](20-mac-microsoft-365-apps.md) configures.
+
 <a id="decision-app-patch-mechanism"></a>
 ### Step 6: Application patch mechanism
 

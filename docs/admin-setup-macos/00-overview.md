@@ -16,7 +16,7 @@ platform: macOS
 
 ## Summary
 
-Guide roadmap for a complete macOS Automated Device Enrollment deployment, ordering 13 configuration guides from ABM setup and enrollment profile through Configuration Profiles, App Deployment, Compliance Policies, Config-Failures troubleshooting, the Platform SSO / Enterprise SSO / Kerberos SSO / Graph API Platform Credential chain, SentinelOne agent deployment, and Microsoft Defender for Endpoint configuration, preserving the reconvergence where 3 parallel guides feed into the shared Config-Failures reference.
+Guide roadmap for a complete macOS Automated Device Enrollment deployment, ordering 14 configuration guides from ABM setup and enrollment profile through Configuration Profiles, App Deployment, Compliance Policies, Config-Failures troubleshooting, the Platform SSO / Enterprise SSO / Kerberos SSO / Graph API Platform Credential chain, SentinelOne agent deployment, Microsoft Defender for Endpoint configuration, and Microsoft 365 apps configuration, preserving the reconvergence where 3 parallel guides feed into the shared Config-Failures reference.
 
 > **Platform gate:** This guide covers macOS ADE configuration with Apple Business Manager and Intune. For Windows Autopilot setup, see [Windows Admin Setup Guides](../admin-setup-apv1/00-overview.md).
 
@@ -54,7 +54,9 @@ This guide walks Intune administrators through configuring a complete macOS Auto
 
 13. **[Microsoft Defender for Endpoint Configuration](13-defender-for-endpoint-configuration.md)** -- Rationale, payload reference for the five Microsoft profiles, the one preferences profile, antivirus mode, tamper protection, network protection, the update channel, offboarding and the failure table for Microsoft Defender for Endpoint on Intune-managed Macs; companion to recipe 17.
 
-Guides 12 and 13 build on guides 02 to 04 and sit outside the 11-node sequence locked above.
+14. **[Microsoft 365 Apps Configuration](14-microsoft-365-apps-configuration.md)** -- Rationale, install routes, the key reference for Microsoft AutoUpdate, the Office suite, Outlook and OneDrive, activation and licensing, Cloud Policy, the places where Microsoft's pages disagree and the failure table for Microsoft 365 apps on Intune-managed Macs; companion to recipe 20.
+
+Guides 12 to 14 build on guides 02 to 04 and sit outside the 11-node sequence locked above.
 
 ## Cross-Platform References
 
@@ -77,6 +79,8 @@ Guides 12 and 13 build on guides 02 to 04 and sit outside the 11-node sequence l
 - [macOS Microsoft Defender for Endpoint Configuration](13-defender-for-endpoint-configuration.md) -- guide: the rationale, profile reference, tamper protection, network protection, offboarding and failure table for the Defender for Endpoint build
 - [Mac with Declarative Software Updates: Intune Enforcement and Settings](../recipes/18-mac-ddm-software-updates.md) -- recipe: hold a pilot group and a broad group of Intune-managed Macs to Apple software updates with Software Update Enforce Latest and Software Update Settings policies
 - [Mac with FileVault: Intune Enforcement and Recovery Key Escrow](../recipes/19-mac-filevault.md) -- recipe: turn on FileVault on ADE-enrolled, Intune-managed Macs with one Settings Catalog policy and escrow the personal recovery key to Intune (not yet pilot-tested)
+- [Mac with Microsoft 365 Apps: Intune Deployment and Configuration](../recipes/20-mac-microsoft-365-apps.md) -- recipe: install the Microsoft 365 apps on ADE-enrolled, Intune-managed single-user Macs after five Custom preference profiles that configure Microsoft AutoUpdate, the Office suite, Outlook and OneDrive
+- [macOS Microsoft 365 Apps Configuration](14-microsoft-365-apps-configuration.md) -- guide: the install routes, the key reference, activation, Cloud Policy, the places where Microsoft's pages disagree and the failure table for the Microsoft 365 apps build
 
 ---
 *Next step: [ABM Configuration](01-abm-configuration.md)*
@@ -96,6 +100,7 @@ Guides 12 and 13 build on guides 02 to 04 and sit outside the 11-node sequence l
 
 | Date | Change | Author |
 |------|--------|--------|
+| 2026-11-27 | Phase 161.8: added guide 14 to the guide list and recipe 20 and guide 14 to See Also | -- |
 | 2026-11-26 | Phase 161.7: added recipe 19 (the macOS FileVault recipe) to See Also | -- |
 | 2026-11-25 | Phase 161.6: added recipe 18 (the macOS declarative software update recipe) to See Also | -- |
 | 2026-11-25 | Phase 161.5: added guide 13 (Microsoft Defender for Endpoint configuration) to the numbered list, the Summary count and the Guide 12 sentence, and recipe 17 and guide 13 to See Also | -- |

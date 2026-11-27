@@ -192,6 +192,8 @@ Up to 3,000 VPP tokens supported per Intune tenant. One VPP token cannot be shar
 - [Mac with SentinelOne Agent: Silent Intune Deployment](../recipes/14-mac-sentinelone-agent.md) -- recipe: the SentinelOne agent as an unmanaged PKG app
 - [macOS SentinelOne Agent Deployment](12-sentinelone-agent-deployment.md) -- guide: the SentinelOne agent build, including its unmanaged PKG app settings
 - [Mac with Palo Alto GlobalProtect: Intune Deployment with a Device Certificate](../recipes/15-mac-palo-alto-globalprotect-vpn.md) -- recipe: the GlobalProtect app as an unmanaged PKG app with a pre-install script
+- [Mac with Microsoft 365 Apps: Intune Deployment and Configuration](../recipes/20-mac-microsoft-365-apps.md) -- recipe: the Microsoft 365 Apps for macOS app type as a Required app, after the preference profiles that configure it
+- [macOS Microsoft 365 Apps Configuration](14-microsoft-365-apps-configuration.md) -- guide: the install routes, the key reference, activation, Cloud Policy and the failure table for the Microsoft 365 apps build
 
 ---
 
@@ -207,3 +209,4 @@ Up to 3,000 VPP tokens supported per Intune tenant. One VPP token cannot be shar
 |------|--------|--------|
 | 2026-07-05 | v1.15 EEE reformat — content not re-reviewed | — |
 | 2026-11-22 | Phase 161.2 (D-52): removed the unsupported signing-based auto-detection parenthetical from PKG Apps (Unmanaged) step 1; Microsoft's unmanaged PKG page has the admin select the app type | -- |
+| 2026-11-27 | Phase 161.8: added recipe 20 and guide 14 to See Also | -- |
