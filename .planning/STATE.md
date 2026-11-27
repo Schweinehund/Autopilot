@@ -5,16 +5,16 @@ milestone_name: phase summary (Phases 160-167) — IN PROGRESS
 current_phase: "161.7"
 current_phase_name: macOS FileVault disk encryption recipe through Intune
 status: verifying
-stopped_at: Completed 161.7-03-PLAN.md
-last_updated: "2026-11-26T22:29:50.426Z"
+stopped_at: Completed 161.7-04-PLAN.md
+last_updated: "2026-11-27T05:59:50.125Z"
 last_activity: 2026-11-26
 last_activity_desc: Phase 161.7 executed through 161.7-03, verified human_needed, secured; 161.7-04 paused at the owner pilot
-state_head: 4386ecee280d93fb4f4d6d28a7be7bf428cc5c30
+state_head: 7a93a990f3b6cbdf2c40cea610161164a4a4ab96
 progress:
   total_phases: 15
   completed_phases: 2
   total_plans: 48
-  completed_plans: 44
+  completed_plans: 45
   percent: 13
 ---
 
@@ -114,6 +114,7 @@ Previous activity: 2026-11-25 - recipe 18 owner pilot Steps 1-6 and Verification
 | Phase 161.7 P01 | 20 min | 2 tasks | 4 files |
 | Phase 161.7 P02 | 31 min | 3 tasks | 14 files |
 | Phase 161.7 P03 | 48 min | 3 tasks | 12 files |
+| Phase 161.7 P04 | 25min | 3 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -208,6 +209,7 @@ Previous activity: 2026-11-25 - recipe 18 owner pilot Steps 1-6 and Verification
 - [Phase 161.7]: Plan 161.7-02: recipe 19 (RE-254) stays Draft, FVE-01 and FVE-02 not declared by this plan; canary 248, publish-bundle canary 238, leaf 6 PASS, apex 117/0/0 — Requirements flip in 161.7-04 after the fact check and the pilot (D-17)
 - [Phase 161.7]: Await final configuration line cites Platform SSO recipes 11 and 12 only; D-29's Defender mention dropped because recipe 17 never mentions the setting — No corpus or saved-source statement supports the Defender half
 - [Phase 161.7]: 161.7-03: the Step 5 device-group default stays (D-06) with Microsoft's device-group caution quoted beside it; the extend-row reach sentence is labeled reasoning (D-07)
+- [Phase 161.7]: 161.7-04: owner declined the recipe 19 pilot 2026-11-26; recipe 19 stays Draft, canaries 248 and 238 unchanged, pilot owed as verify-work human test
 
 ### Pending Todos
 
@@ -344,8 +346,8 @@ docs/android-lifecycle/01-android-prerequisites.md
 
 ## Session Continuity
 
-Last session: 2026-11-26T22:29:49.699Z
-Stopped at: Completed 161.7-03-PLAN.md
+Last session: 2026-11-27T05:59:49.428Z
+Stopped at: Completed 161.7-04-PLAN.md
 Resume file: None
 Next action: `/gsd-execute-phase 161` (resumes 161-04 at Task 2; safe-resume gate will flag the three Task 1 commits)
 
