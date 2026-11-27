@@ -262,6 +262,8 @@
 | RE-252 | docs/admin-setup-macos/13-defender-for-endpoint-configuration.md | macOS Microsoft Defender for Endpoint Configuration | Guide | Draft |
 | RE-253 | docs/recipes/18-mac-ddm-software-updates.md | Mac with Declarative Software Updates: Intune Enforcement and Settings | Guide | Draft |
 | RE-254 | docs/recipes/19-mac-filevault.md | Mac with FileVault: Intune Enforcement and Recovery Key Escrow | Guide | Draft |
+| RE-255 | docs/recipes/20-mac-microsoft-365-apps.md | Mac with Microsoft 365 Apps: Intune Deployment and Configuration | Guide | Draft |
+| RE-256 | docs/admin-setup-macos/14-microsoft-365-apps-configuration.md | macOS Microsoft 365 Apps Configuration | Guide | Draft |
 
 ## Review Notes
 

@@ -271,7 +271,7 @@ if (isMainModule && SELF_TEST) {
     );
   }
 
-  // (c) Parsing the REAL docs/_registry/RE-index.md yields exactly 248 rows
+  // (c) Parsing the REAL docs/_registry/RE-index.md yields exactly 250 rows
   //     (bumped 221 -> 223 at v1.18 close: RE-222/RE-223 recipes added in Phase 132;
   //      bumped 223 -> 225 in Phase 137: RE-224/RE-225 recipes added;
   //      bumped 225 -> 236 in Phase 152: RE-226..RE-236 registered (the firmware OEM matrix,
@@ -288,13 +288,15 @@ if (isMainModule && SELF_TEST) {
   //      bumped 245 -> 246 in Phase 161.5: RE-252 Defender for Endpoint admin guide registered (Draft);
   //      bumped 246 -> 247 in Phase 161.6: RE-253 macOS DDM software update recipe registered (Draft);
   //      bumped 247 -> 248 in Phase 161.7: RE-254 macOS FileVault recipe registered (Draft);
+  //      bumped 248 -> 249 in Phase 161.8: RE-255 macOS Microsoft 365 apps recipe registered (Draft);
+  //      bumped 249 -> 250 in Phase 161.8: RE-256 macOS Microsoft 365 apps admin guide registered (Draft);
   //      deliberate drift-canary, bump on each registry-row addition)
   {
     const content = readFile(REGISTRY_REL_PATH);
     const rows = content ? parseRegistry(content) : [];
     stAssert(
-      '(c) parseRegistry(docs/_registry/RE-index.md) yields exactly 248 rows',
-      rows.length === 248,
+      '(c) parseRegistry(docs/_registry/RE-index.md) yields exactly 250 rows',
+      rows.length === 250,
       'rows.length=' + rows.length
     );
   }
