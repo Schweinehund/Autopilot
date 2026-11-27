@@ -28,7 +28,7 @@
 - ✅ **v1.1 APv2 Documentation & Admin Setup Guides** — Phases 11-19 (shipped 2026-04-13)
 - ✅ **v1.0 Autopilot Documentation & Troubleshooting Guides** — Phases 1-10 (shipped 2026-04-10)
 
-**Active milestone: v1.23.** Roadmap created 2026-09-10 — 44/44 requirements mapped across 15 phases (160-167 plus the inserted 161.1, 161.2, 161.3, 161.4, 161.5, 161.6 and 161.7; Phase 161.4 has no requirement ID yet), zero orphans. Phase numbering continues from the v1.22 close at Phase 159. Next: `/gsd-discuss-phase 160`.
+**Active milestone: v1.23.** Roadmap created 2026-09-10 — 48/48 requirements mapped across 16 phases (160-167 plus the inserted 161.1, 161.2, 161.3, 161.4, 161.5, 161.6, 161.7 and 161.8; Phase 161.4 has no requirement ID yet), zero orphans. Phase numbering continues from the v1.22 close at Phase 159. Next: `/gsd-discuss-phase 160`.
 
 ## Phases
 
@@ -394,7 +394,7 @@ Plans:
 
 ### Phase 162: Riders — Glossary & DEFER-121-07-A Cleanup
 
-**Goal**: The kiosk-class vocabulary is documented in the glossary, and the recurring `DEFER-121-07-A` open-item resurfacing at milestone close stops. **[SCOPE NOTE, 161.6 D-25]** Phase 161.6 (inserted 2026-11-25) found that the Deadline entry in `docs/_glossary-macos.md` defines the Apple Business Manager migration deadline, which collides with the update-enforcement deadline that recipe 18 describes; recipe 18 never links that entry, and this phase decides whether to disambiguate it.
+**Goal**: The kiosk-class vocabulary is documented in the glossary, and the recurring `DEFER-121-07-A` open-item resurfacing at milestone close stops. **[SCOPE NOTE, 161.6 D-25]** Phase 161.6 (inserted 2026-11-25) found that the Deadline entry in `docs/_glossary-macos.md` defines the Apple Business Manager migration deadline, which collides with the update-enforcement deadline that recipe 18 describes; recipe 18 never links that entry, and this phase decides whether to disambiguate it. **[SCOPE NOTE, 161.8 D-33]** Phase 161.8 (inserted 2026-11-27) writes recipe 20 and admin guide 14 in the current label style, so both join this phase's scope beside recipes 14, 15, 17, 18 and 19 and admin guide 13.
 **Depends on**: Nothing (pure modify, independent of every other phase)
 **Requirements**: HYG-01, HYG-02
 **Success Criteria** (what must be TRUE):
@@ -720,6 +720,78 @@ Plans:
 ### Phase 999.23: Phase 161.7 ponytail nice-to-haves (BACKLOG)
 
 **Goal:** [Captured for future planning] **[PARTLY DONE 2026-11-26: PT-6 and PT-7 landed in quick 261126-u33; PT-8 and PT-9 remain.]** Phase 161.7 ponytail nice-to-haves (161.7-PONYTAIL-REVIEW.md): PT-6 recipe 19 Step 5 credits two filter quotes to the wrong Microsoft page; PT-7 check-phase-161.7.mjs's recovery-key guard misses a space-separated key, a serial under a table "Serial" header and any .png (allow a dash or a space between key groups, and add a `shortcut:` comment naming the rest); PT-8 recipe 19 repeats 27 quotes two or three times (about 600 words); PT-9 the 178 KB 161.7-FACTCHECK-PACKET.md is read by no script and can be rebuilt from its recorded commit, so it joins the PT-12 post-close deletion list. Fix the validator part before Phase 167 freezes the leaf, and re-measure the Phase 167 needles recorded in 161.7-EVIDENCE.md if a check count changes; recipe text changes re-run the leaf, C17, nav-hub and check-prose-style.
+**Requirements:** TBD
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (promote with /gsd-review-backlog when ready)
+
+### Phase 999.24: Microsoft 365 apps on the other operating systems (BACKLOG)
+
+**Goal:** [Captured for future planning] Phase 161.8 D-32: write Microsoft 365 apps deployment and configuration documents for Windows, iOS and iPadOS, and Android. The source todo stays pending under the owner's /goal; Phase 161.8 covers macOS only.
+**Requirements:** TBD
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (promote with /gsd-review-backlog when ready)
+
+### Phase 999.25: L1 runbook for Office activation and reduced functionality mode on Macs (BACKLOG)
+
+**Goal:** [Captured for future planning] Phase 161.8 D-32: guide 14 carries one failure row for activation and reduced functionality mode, and a help-desk runbook is not written in Phase 161.8.
+**Requirements:** TBD
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (promote with /gsd-review-backlog when ready)
+
+### Phase 999.26: Teams notifications and screen-recording profile for Macs (BACKLOG)
+
+**Goal:** [Captured for future planning] Phase 161.8 D-32: write the profile once a Microsoft source for it is saved. Recipe 20 quotes only the user-side notes.
+**Requirements:** TBD
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (promote with /gsd-review-backlog when ready)
+
+### Phase 999.27: Microsoft 365 admin center self-install setting (BACKLOG)
+
+**Goal:** [Captured for future planning] Phase 161.8 D-32: save the Microsoft page for the setting that controls user self-install first, then decide whether recipe 20 or guide 14 documents it.
+**Requirements:** TBD
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (promote with /gsd-review-backlog when ready)
+
+### Phase 999.28: PPPC profile that pre-approves msupdate (BACKLOG)
+
+**Goal:** [Captured for future planning] Phase 161.8 D-32: the only sample that Microsoft's msupdate page links sits in a personal GitHub repository, so no PPPC profile is built in Phase 161.8.
+**Requirements:** TBD
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (promote with /gsd-review-backlog when ready)
+
+### Phase 999.29: Edge for Mac recipe and the standalone Microsoft 365 Copilot app (BACKLOG)
+
+**Goal:** [Captured for future planning] Phase 161.8 D-32: both are out of recipe 20's scope.
+**Requirements:** TBD
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (promote with /gsd-review-backlog when ready)
+
+### Phase 999.30: Re-read the Teams prerequisites page for current macOS menu paths (BACKLOG)
+
+**Goal:** [Captured for future planning] Phase 161.8 D-32: the saved page's notification steps are written for older macOS versions, and recipe 20 marks them so.
+**Requirements:** TBD
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (promote with /gsd-review-backlog when ready)
+
+### Phase 999.31: Cloud Policy for Mac as its own procedure (BACKLOG)
+
+**Goal:** [Captured for future planning] Phase 161.8 D-32: write it only if guide 14's Cloud Policy Ask-the-admin block finds existing Cloud Policy configurations that target the Office users.
 **Requirements:** TBD
 **Plans:** 0 plans
 
