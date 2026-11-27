@@ -797,3 +797,13 @@ Plans:
 
 Plans:
 - [ ] TBD (promote with /gsd-review-backlog when ready)
+
+
+### Phase 999.32: Phase 161.8 ponytail nice-to-haves (BACKLOG)
+
+**Goal:** [Captured for future planning] Phase 161.8 ponytail nice-to-haves (161.8-PONYTAIL-REVIEW.md): PT-8 check-phase-161.8.mjs requires 9 Ask-the-admin blocks in recipe 20 when it has 12, so three could be deleted without a failure, and its line 76 holds two wiring entries on one line; PT-9 recipe 20 repeats 12 long quotes twice and guide 14 repeats the recipe's license and install-check text (the label density is Phase 161.4's); PT-10 guide 14 prints the source's `13^th^` markup as literal carets; PT-11 the phase's planning files total about 1.3 MB for about 85 KB of documents, including a 209 KB fact-check packet that no script reads, which joins the post-close deletion list. Fix the validator part before Phase 167 freezes the leaf and re-measure the Phase 167 needles in 161.8-EVIDENCE.md if a check count changes; recipe or guide text changes re-run the leaf, C17, nav-hub and check-prose-style.
+**Requirements:** TBD
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (promote with /gsd-review-backlog when ready)
