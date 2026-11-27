@@ -3,6 +3,7 @@ created: 2026-11-25T18:00:00.000Z
 title: Add macOS FileVault disk encryption recipe
 area: docs
 severity: minor
+resolves_phase: 161.7
 files:
   - docs/recipes/
   - docs/admin-setup-macos/03-configuration-profiles.md
