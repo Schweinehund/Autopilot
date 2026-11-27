@@ -117,7 +117,7 @@ This section was added 2026-11-27 for Phase 161.8, inserted after Phase 161.7 at
 
 - [ ] **OFC-01**: An admin can deploy and configure Microsoft 365 apps on single-user ADE-enrolled, Intune-managed Macs on macOS 15, 26 or 27 from `docs/recipes/20-mac-microsoft-365-apps.md` (RE-255): a license and existing-install check; five Custom preference profiles (one combined Microsoft AutoUpdate profile that keeps Defender's record, `com.microsoft.office`, `com.microsoft.Outlook`, `com.microsoft.OneDrive` and OneDrive background services) assigned and confirmed before Intune's Microsoft 365 Apps for macOS app type is made Required; Ask-the-admin blocks for the owner-only values; Verification in Intune and on the Mac; and a rollback section that turns a deadline off before removing it. Every claim traces to a saved Microsoft source or carries a `[PILOT]` or `[ASSUMED]` tag, and no tenant value is committed. Approved only if the owner pilot ran and its readings passed, otherwise Draft.
 - [ ] **OFC-02**: An admin can look up every preference the recipe sets, its alternatives and its failure modes in `docs/admin-setup-macos/14-microsoft-365-apps-configuration.md` (RE-256): install-route alternatives, activation and licensing, the Microsoft 365 admin center and Cloud Policy, Microsoft AutoUpdate behavior, the preference domains, where Microsoft's pages disagree, and a failure table routed to the existing macOS runbooks. Draft unless OFC-01's pilot rule promoted the recipe.
-- [ ] **OFC-03**: The lines of `docs/recipes/17-mac-defender-for-endpoint.md` and `docs/admin-setup-macos/13-defender-for-endpoint-configuration.md` named in `161.8-CONTEXT.md` D-18 describe the Microsoft AutoUpdate profile as one profile shared with Microsoft 365 apps, with the dated `[PILOT]` lines byte-identical and `check-phase-161.5.mjs` and the 161.5 quote checker giving the same results before and after.
+- [x] **OFC-03**: The lines of `docs/recipes/17-mac-defender-for-endpoint.md` and `docs/admin-setup-macos/13-defender-for-endpoint-configuration.md` named in `161.8-CONTEXT.md` D-18 describe the Microsoft AutoUpdate profile as one profile shared with Microsoft 365 apps, with the dated `[PILOT]` lines byte-identical and `check-phase-161.5.mjs` and the 161.5 quote checker giving the same results before and after.
 - [ ] **OFC-04**: Recipe 20 and guide 14 are registered in `docs/_registry/RE-index.md` (Draft unless OFC-01's pilot rule promoted them) with both registry canaries matching the registry; are linked from the `docs/index.md` recipe table, the macOS admin-setup overview, guide 04, recipe 17, guide 13 and recipe 05; and the standalone structural leaf `scripts/validation/check-phase-161.8.mjs`, which makes no claim about prose truth and guards against committed device and tenant identifiers, passes; its apex wiring is handed to Phase 167.
 
 ### ClickOnce — STORIS SCiX kiosk investigation (CLK)
@@ -220,7 +220,7 @@ Which phases cover which requirements.
 | FVE-02 | Phase 161.7 | Complete |
 | OFC-01 | Phase 161.8 | Pending |
 | OFC-02 | Phase 161.8 | Pending |
-| OFC-03 | Phase 161.8 | Pending |
+| OFC-03 | Phase 161.8 | Complete |
 | OFC-04 | Phase 161.8 | Pending |
 | CLK-01 | Phase 163 | Pending |
 | CLK-02 | Phase 163 | Pending |
