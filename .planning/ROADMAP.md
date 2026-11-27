@@ -374,10 +374,23 @@ Plans:
   4. Both documents are registered (Draft unless the owner pilot ran), wired from the surfaces OFC-04 names, both registry canaries match the registry, and `scripts/validation/check-phase-161.8.mjs` passes.
   5. Every Microsoft claim traces to a saved source or carries `[PILOT]` or `[ASSUMED]`, one fresh-process judge run checked both documents and the correction, `/adversarial-review` ran on them or its non-run is recorded, and no tenant ID, group name, device name or other identifier is committed.
 
-**Plans:** 0 plans
+**Plans:** 5 plans (strictly sequential on master; every plan appends to `161.8-EVIDENCE.md`)
 
 Plans:
-- [ ] TBD (run /gsd-plan-phase 161.8 to break down)
+**Wave 1**
+- [ ] 161.8-01-PLAN.md -- pre-edit gate baseline (D-18 before-values and recipe 05 pins included), the D-01 preference-surface re-measure, the 220-row ledger proven by the 161.5 quote checker run by path, identifier and tenant counts over every planning file, OFC-01..04 verified, ROADMAP line 31, the 161.4 scope note and backlog 999.24 to 999.31
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [ ] 161.8-02-PLAN.md -- **Tracer**: recipe 20 and guide 14 registered RE-255 and RE-256 Draft with the two-row filename-map canary bump 248 to 250 and the seven-check `check-phase-161.8.mjs` leaf (empty GUID allowlist, runtime tenant-name check); then the recipe 20 body, the guide 14 body, the index, overview, guide 04 and recipe 05 wiring and the gate comparison
+
+**Wave 3** *(blocked on Wave 2 completion)*
+- [ ] 161.8-03-PLAN.md -- OFC-03: the D-18 correction of recipe 17 and guide 13 (one shared Microsoft AutoUpdate profile, dated pilot lines byte-identical) bracketed by check-phase-161.5 and the 161.5 quote checker, their links to recipe 20 and guide 14, and the STATE note to the owner before 161.5-05 resumes at Step 7
+
+**Wave 4** *(blocked on Wave 3 completion)*
+- [ ] 161.8-04-PLAN.md -- one fresh `claude -p` fact-check judge on recipe 20, guide 14 and every changed range with a packet under `factcheck/`, `/adversarial-review` in a fresh read-only process with tenant containment (orchestrator hand-off if the route fails), dispositions and gates
+
+**Wave 5** *(blocked on Wave 4 completion)*
+- [ ] 161.8-05-PLAN.md -- OFC-01, OFC-02, OFC-04: post-wave comparison, identifier and tenant checks, the D-31 Phase 167 and HARN-04 notes and needle list before the pilot; the owner's pilot checkpoint (non-halting decline); redacted write-back, the two-document status rule and the STATE carry-forwards
 
 ### Phase 162: Riders — Glossary & DEFER-121-07-A Cleanup
 
