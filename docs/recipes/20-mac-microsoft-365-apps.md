@@ -27,3 +27,344 @@ Following this recipe yields single-user, ADE-enrolled, Intune-managed Macs on m
 - **ADE enrollment and Intune management.** The recipe targets Macs that enroll through Automated Device Enrollment and that Intune manages, so a Mac that Intune doesn't manage can't take the profiles or the app.
 - **A Microsoft 365 license for each user.** Microsoft's [Overview of activation for Office for Mac](https://learn.microsoft.com/en-us/microsoft-365-apps/mac/overview-of-activation-for-office-for-mac) page (page date 2026-09-17) says to assign the license "for Office before you deploy Office to your Mac users." Microsoft's [deploy from the Mac App Store](https://learn.microsoft.com/en-us/microsoft-365-apps/mac/deploy-mac-app-store) page (page date 2026-10-09) says "Some Microsoft 365 (and Office 365) subscriptions don't include access to downloadable Office apps. For example, the Office 365 E1 and Microsoft 365 Business Basic plans." The decision block that follows this list asks which plan your users hold.
 - **The Microsoft AutoUpdate content delivery endpoint on the safe list.** Microsoft's [organization-specific updates](https://learn.microsoft.com/en-us/microsoft-365-apps/mac/mau-configure-organization-specific-updates) page (page date 2023-06-10) says "Microsoft AutoUpdate (MAU) now uses a new CDN endpoint: `https://res.public.onecdn.static.microsoft/mro1cdnstorage/`" and "To ensure updates are successfully discovered and applied on macOS devices, this endpoint should be added to your organization's safe list." Microsoft's [network requests](https://learn.microsoft.com/en-us/microsoft-365/enterprise/network-requests-in-office-2016-for-mac) page (page date 2024-06-26) lists the row "Enhanced content delivery network (CDN) for Microsoft AutoUpdate updates". Check the endpoint beside any Defender network protection rule that you run (reasoning, not a Microsoft statement).
+
+> **Ask the admin:** Which Microsoft 365 plan do `<OFFICE_USERS>` hold, and do they hold a Copilot license?
+
+| Option | When to choose | Recorded as |
+|---|---|---|
+| Plans that include the desktop apps (this recipe's design default; the basis is that the recipe installs the desktop apps) | Every user in `<OFFICE_USERS>` holds a plan with downloadable Office apps. Microsoft's [deploy from the Mac App Store](https://learn.microsoft.com/en-us/microsoft-365-apps/mac/deploy-mac-app-store) page (page date 2026-10-09) says "Some Microsoft 365 (and Office 365) subscriptions don't include access to downloadable Office apps. For example, the Office 365 E1 and Microsoft 365 Business Basic plans." Copilot licensing matters beside `InstallCopilot` in Step 5. | Plan for `<OFFICE_USERS>`: your plan names. Copilot license: held or not held. |
+| Some users hold a plan without the desktop apps | At least one user holds a plan such as the two that the same page names, so that user has no downloadable desktop apps to install. Keep that user's Mac out of `<OFFICE_APP_GROUP>` (reasoning, not a Microsoft statement). | Plan for `<OFFICE_USERS>`: your plan names, with the users who hold no desktop apps listed apart. |
+
+## Unsupported and Anti-Feature Callouts
+
+Each row is a Microsoft statement with its source, or this recipe's own rule. A rule that no saved source states says so.
+
+| Feature | Why it's unsupported / what breaks | Do this instead |
+|---|---|---|
+| **Shared or multi-user Macs** | This recipe covers single-user Macs only, and it gives no procedure for a Mac that several people share. | Build a separate design for those Macs. |
+| **Mac App Store copies of the apps** | Microsoft's [deploy from the Mac App Store](https://learn.microsoft.com/en-us/microsoft-365-apps/mac/deploy-mac-app-store) page (page date 2026-10-09) says "it's the sole responsibility of the App Store to keep those apps up to date." | Check each Mac for an App Store copy in Step 2 before the suite goes to it. |
+| **A second Microsoft AutoUpdate profile on a Mac that already has one** | [Recipe 17](17-mac-defender-for-endpoint.md) tags two profiles that share one identifier `[ASSUMED]`, because no Microsoft text says how macOS or Intune treats them. | Edit the one profile, as Step 4 says. |
+| **Teams updates through Microsoft AutoUpdate** | Microsoft's [msupdate](https://learn.microsoft.com/en-us/microsoft-365-apps/mac/update-office-for-mac-using-msupdate) page (page date 2026-09-17) says "you can't use msupdate to have MAU manage updates for Teams, because Teams doesn't provide admins the ability to deploy and manage updates." | Add no Teams record to the Microsoft AutoUpdate profile, as Step 4 says. |
+| **OneDrive's `OpenAtLogin` setting** | Microsoft's [OneDrive deployment](https://learn.microsoft.com/en-us/sharepoint/deploy-and-configure-on-macos) page (page date 2026-09-29) says "The OpenAtLogin setting will be deprecated with Sync app 24.113." | Use the background-services profile in Step 7. |
+| **LTSC deployment and shared computer activation** | This recipe builds neither. | The [configuration guide](../admin-setup-macos/14-microsoft-365-apps-configuration.md) names LTSC and says where it sits. |
+| **Edge, the standalone Copilot app, a Teams notification profile and a PPPC profile for msupdate** | This recipe builds none of them, and each one is on the backlog. | Plan them as separate work. |
+
+## Steps
+
+Steps 1 to 3 check the license, the existing installs and the existing Microsoft AutoUpdate profile. Steps 4 to 7 build the preference profiles, Step 8 creates and assigns the five Custom profiles, Step 9 confirms that they reached the pilot Macs, and Step 10 makes the app Required. A statement that this recipe infers says "(reasoning, not a Microsoft statement)". A claim that no saved source states carries `[ASSUMED]`. A plain `[PILOT]` tag marks a behavior that no saved source states and that the owner pilot is to read, so it isn't an observation.
+
+### Step 1: License each user before you deploy
+
+Assign each user's license in the Microsoft 365 admin center first. Microsoft's [overview of activation](https://learn.microsoft.com/en-us/microsoft-365-apps/mac/overview-of-activation-for-office-for-mac) page (page date 2026-09-17) says to do it "for Office before you deploy Office to your Mac users." It adds "If you don't assign a user a license, you can still deploy Office to that user, but the user won't be able to activate and use Office on their Mac." The page says "your users need to sign in and activate Office for themselves."
+
+Three limits apply after deployment. The page says "If the device can't contact the Office Licensing Service after nine days, the user sees a warning message when working in an app." and "If the device can't contact the Office Licensing Service after 30 days, Office goes into reduced functionality mode." It also says "you can deploy and activate Office on up to ten Mac devices for the user." Deactivation is a Microsoft 365 administrator action: the page says "if you're a Microsoft 365 administrator, you can deactivate an Office installation for a user." and "Deactivating an installation doesn't remove Office from the device. Instead, the installation goes into reduced functionality mode."
+
+Activation also gates updates. Microsoft's [license information for Microsoft AutoUpdate](https://learn.microsoft.com/en-us/microsoft-365-apps/mac/mau-set-license-info) page (page date 2024-03-13) says "you need to activate your license to receive updates for Version 16.79 and later." and "If you update Microsoft Office Apps with an incorrect license after Version 16.79, the functionality becomes severely limited, restricting applications to read-only mode."
+
+Whether a user signs in to Office silently through Platform SSO or the Enterprise SSO plug-in is `[ASSUMED]`, because no saved source covers it. [Recipe 11](11-mac-platform-sso-secure-enclave-key.md), [recipe 12](12-mac-platform-sso-password-sync.md) and the [Enterprise SSO plug-in guide](../admin-setup-macos/09-enterprise-sso-plugin-migration.md) are further reading only.
+
+### Step 2: Check for existing Office installs
+
+Read each Mac's Office version against the 16.83 floor. Microsoft's [certificate update](https://learn.microsoft.com/en-us/microsoft-365-apps/mac/certificate-update-mac-ios) page (page date 2026-05-13) says "A licensing update for Microsoft 365 apps on macOS and iOS takes effect on July 13, 2026." and "Devices that aren't updated to a supported app version enter reduced functionality mode". The page says "Use the Discovered apps report to view installed app versions across managed devices." On a Mac, it says to "open any Office app and select the app name in the menu bar."
+
+Look for an App Store copy. Microsoft's [deploy from the Mac App Store](https://learn.microsoft.com/en-us/microsoft-365-apps/mac/deploy-mac-app-store) page (page date 2026-10-09) says "If a folder named `_MASReceipt` is present, the app was downloaded from the Mac App Store". The same page says "it's the sole responsibility of the App Store to keep those apps up to date." Microsoft's [deployment options](https://learn.microsoft.com/en-us/microsoft-365-apps/mac/deployment-options-for-office-for-mac) page (page date 2026-02-23) says "You can't have two different versions of Office installed on a Mac." For a volume-licensed copy, it says "You can also switch from a volume-licensed version of Office, such as Office LTSC for Mac 2024, to a subscription version of Office for Mac." and "you can upgrade to Microsoft 365 for Mac without uninstalling your current version."
+
+What Intune does when it installs the suite over an existing copy is `[PILOT]`, because no saved source says.
+
+> **Ask the admin:** Which route do you take for Macs that already have Office installed?
+
+| Option | When to choose | Recorded as |
+|---|---|---|
+| No Office on the Macs (this recipe's design default; the basis is that the recipe builds a clean install) | The Discovered apps report and the Mac read as having no Office. | Existing installs: none. |
+| An App Store copy | The `_MASReceipt` folder is present. Microsoft says the App Store keeps that copy current, not Microsoft AutoUpdate, and what Intune does over it is `[PILOT]`. | Existing installs: App Store copy on `<OFFICE_APP_GROUP>` Macs; route: your choice, recorded here. |
+| A volume-licensed copy | The Mac runs a volume-licensed version of Office. Microsoft says you can switch to a subscription version, and what Intune does over the old copy is `[PILOT]`. | Existing installs: volume-licensed copy; route: your choice, recorded here. |
+
+### Step 3: Read the managed Applications dictionary, then decide the profile's reach
+
+[Recipe 17](17-mac-defender-for-endpoint.md#step-4-download-microsofts-profiles-at-the-pinned-commit) puts a managed `Applications` dictionary that holds Defender's record only into a tenant that ran it. Microsoft's [MAU preferences](https://learn.microsoft.com/en-us/microsoft-365-apps/mac/mau-preferences) page (page date 2026-10-08) says "If an app isn't listed and the user never launched the app, the app never updates." Whether a managed dictionary that lists only Defender masks the Office apps' own registrations is `[PILOT]`, so read it before you extend the profile.
+
+Read it on a Mac that has Office and the existing profile. In Terminal, change to the folder that Microsoft's [msupdate](https://learn.microsoft.com/en-us/microsoft-365-apps/mac/update-office-for-mac-using-msupdate) page (page date 2026-09-17) prints, `/Library/Application\ Support/Microsoft/MAU2.0/Microsoft\ AutoUpdate.app/Contents/MacOS`, and run `./msupdate --list`. The page says "-l | --list List available updates for installed Microsoft applications". Read the output as Office apps listed or not listed (`[PILOT]`), and don't paste the output into a ticket.
+
+> **Ask the admin:** Which Macs does the combined Microsoft AutoUpdate profile reach, and when do you extend the existing profile?
+
+| Option | When to choose | Recorded as |
+|---|---|---|
+| Extend the existing profile in place (this recipe's design default when one exists; the basis is Microsoft's instruction to combine settings in one managed profile) | Recipe 17's profile already reaches `<PROFILES_GROUP>`. An edit reaches every Mac in `<PROFILES_GROUP>` and in `<OFFICE_APP_GROUP>`, Defender Macs included (reasoning, not a Microsoft statement). Make it after the Step 3 reading. | Microsoft AutoUpdate profile: extended in place; assigned to `<PROFILES_GROUP>` and `<OFFICE_APP_GROUP>`; edited after the reading. |
+| Create the profile (no existing profile) | No Microsoft AutoUpdate profile reaches these Macs. Step 4 builds it from Microsoft's global profile. | Microsoft AutoUpdate profile: new; assigned to `<PROFILES_GROUP>` and `<OFFICE_APP_GROUP>`. |
+| Hold the edit | You haven't confirmed which Macs `<PROFILES_GROUP>` reaches, or the Step 3 reading isn't done. | Microsoft AutoUpdate profile: unchanged until the reach and the reading are confirmed. |
+
+### Step 4: Extend the Microsoft AutoUpdate profile
+
+Build the profile from Microsoft's global Intune profile. Microsoft's [Defender updates](https://learn.microsoft.com/en-us/defender-endpoint/mac-updates) page (page date 2026-09-18) says "For Intune, use the following complete configuration profile to configure global MAU settings:" and "To configure a global channel and a Defender-specific override, combine both settings in one managed profile." The result is one profile that holds the global keys, Defender's record and the Office records. On a Mac that already has recipe 17's profile, this step edits that profile in place and uploads no second one. Whether Intune lets you replace the uploaded file in place is `[PILOT]`. The only replace statement in the saved sources is the preference-file template's, "open the list file in another editor, and then reupload the file in Intune."
+
+Microsoft prints each part but no assembled profile. Copy Microsoft's profile, add these keys to its inner payload and keep the rest. Microsoft's print carries the payload type `com.microsoft.autoupdate2` and the scope `System`.
+
+```xml
+<key>ChannelName</key>
+<string>Current</string>
+<key>HowToCheck</key>
+<string>AutomaticDownload</string>
+<key>EnableCheckForUpdatesButton</key>
+<true/>
+<key>DisableInsiderCheckbox</key>
+<true/>
+<key>AcknowledgedDataCollectionPolicy</key>
+<string>RequiredDataOnly</string>
+<key>Applications</key>
+<dict>
+    <key>/Applications/Microsoft Defender.app</key>
+    <dict>
+        <key>App Domain</key>
+        <string>com.microsoft.wdav</string>
+        <key>Application ID</key>
+        <string>WDAV00</string>
+        <key>ChannelName</key>
+        <string>Current</string>
+    </dict>
+    <key>/Applications/Microsoft Word.app</key>
+    <dict>
+        <key>App Domain</key>
+        <string>com.microsoft.office</string>
+        <key>Application ID</key>
+        <string>MSWD2019</string>
+        <key>UpdateDeadline.DaysBeforeForcedQuit</key>
+        <integer>5</integer>
+    </dict>
+</dict>
+```
+
+The Defender record is the one recipe 17 prints, unchanged, and it carries no deadline key. The Word record repeats for the other four Office apps, each with its own path and identifier:
+
+| App | Record key | `Application ID` | `App Domain` |
+|---|---|---|---|
+| Word | `/Applications/Microsoft Word.app` | `MSWD2019` | `com.microsoft.office` |
+| Excel | `/Applications/Microsoft Excel.app` | `XCEL2019` | `com.microsoft.office` |
+| PowerPoint | `/Applications/Microsoft PowerPoint.app` | `PPT32019` | `com.microsoft.office` |
+| Outlook | `/Applications/Microsoft Outlook.app` | `OPIM2019` | `com.microsoft.office` |
+| OneNote | `/Applications/Microsoft OneNote.app` `[ASSUMED]` | `ONMC2019` | `com.microsoft.office` `[ASSUMED]` |
+
+Microsoft's [license information](https://learn.microsoft.com/en-us/microsoft-365-apps/mac/mau-set-license-info) page (page date 2024-03-13) prints `App Domain` `com.microsoft.office` in its Excel example and says "the following entry is required in the application registry within the Microsoft AutoUpdate preferences." The paths for Word, Excel, PowerPoint and Outlook come from Microsoft's deadline and MAU preferences pages, and the identifiers come from the msupdate page's table. No saved source prints OneNote's path, so its record key and its `App Domain` are both `[ASSUMED]`. A record that holds both `App Domain` and a deadline is `[ASSUMED]` too, because Microsoft prints them in separate examples.
+
+Each key has a reason, and Microsoft's pages disagree on two of them:
+
+- **Global keys.** Microsoft's global profile prints `ChannelName` `Current`, `HowToCheck` `AutomaticDownload`, `EnableCheckForUpdatesButton` true and `DisableInsiderCheckbox` false. This recipe keeps the first three as Microsoft prints them, including `EnableCheckForUpdatesButton`.
+- **`DisableInsiderCheckbox` true is a departure.** Microsoft's global profile prints false beside the comment "Allow users to select an update channel." This recipe sets it true, and Microsoft's MAU preferences page says the key "Should be used to disable channel selection by end users."
+- **`AcknowledgedDataCollectionPolicy`.** The key sits in the `com.microsoft.autoupdate2` domain and takes `RequiredDataOnly`. Microsoft's MAU preferences page says "Not setting or incorrectly setting this preference leads to Microsoft AutoUpdate (MAU):" followed by "Repeatedly showing Data Collection policy". Microsoft's [privacy preferences](https://learn.microsoft.com/en-us/microsoft-365-apps/privacy/mac-privacy-preferences) page (page date 2026-10-13) says "Regardless of which value you set, the dialog won't be shown to your users and only required data will be sent." This recipe resolves neither statement, and what a Mac does with the key is `[PILOT]`.
+- **`AppCustomPref` stays unset.** Microsoft's license page says "You can manually tell Microsoft AutoUpdate what kind of license the Microsoft Office Apps have." and, of a subscription example, "Following preference setting in Microsoft AutoUpdate is required:". Microsoft's MAU preferences page says "Setting this option incorrectly prevents updates for Microsoft 365 apps." This recipe resolves neither statement. Leave the key unset, and treat it as the documented fallback if Office stops updating, because the license page also says "if IT admins manage Microsoft AutoUpdate preferences, they might need to manually adjust the plist files".
+- **Left out on purpose.** The MAU preferences page says "LCID entry is now deprecated." and, of `ApplicationsSystem`, "Setting this preference might conflict with the Applications dictionary." and "It's advisable not to set it." Teams has no record, as the callouts say. Microsoft lists `ONDR18` as OneDrive's identifier, and this recipe adds no OneDrive record (a design choice; OneDrive's update ring stays at its default).
+- **Left unset on purpose.** `OptionalUpdatesDeferralsDays`, `GuardAgainstAppModification` and `UpdateDeadline.StartAutomaticUpdates` stay unset. Microsoft's page says of the first "This defines the number of days to wait to offer/install updates after an update is released." and of `StartAutomaticUpdates` "Number of days before forced update date that MAU treats every update as AutomaticDownload." The guide explains each.
+
+Microsoft's pages give three check intervals, and this recipe resolves none of them. Microsoft's [deploy updates](https://learn.microsoft.com/en-us/microsoft-365-apps/mac/deploy-updates-for-office-for-mac) page (page date 2024-09-18) says "By default, Microsoft AutoUpdate automatically checks for updates every 12 hours." The MAU preferences page says "It checks for updates only after at least 12 hours." and "Default is set to check every 13 hours." Which interval a Mac uses is `[PILOT]`.
+
+The deadline is a per-app key inside the five Office records only, because Microsoft's [deadline](https://learn.microsoft.com/en-us/microsoft-365-apps/mac/mau-deadline) page (page date 2025-05-12) says the deadline can cover "All Microsoft applications updated by MAU. For example, Skype for Business, Remote Desktop, and Microsoft Defender for Endpoint." and "The default is for the deadline to apply to all applications that receive updates from MAU." The same page says "If you define a deadline for all applications, you can still configure a different deadline for a specific app." At the deadline, the page says "Microsoft AutoUpdate forcibly closes the applications without saving data and begins applying the updates." Keep that in mind when you choose a value.
+
+> **Ask the admin:** Should the update deadline reach only the Office apps, or every app that Microsoft AutoUpdate updates?
+
+| Option | When to choose | Recorded as |
+|---|---|---|
+| Per-app, the five Office records only (this recipe's design default; the basis is Microsoft's statement that the default scope is every app, Defender included) | You want Defender and any other MAU app left without a deadline. The Step 4 fragment is this option. | Deadline scope: per-app, Office records only. |
+| Every app that Microsoft AutoUpdate updates | You accept that the deadline reaches Defender Macs too, as Microsoft's two quotes on scope in this step say. This recipe prints no top-level deadline fragment, so build that form from Microsoft's deadline page. | Deadline scope: global; fragment taken from Microsoft's page. |
+| No deadline | You prefer that apps update on Microsoft AutoUpdate's own schedule. | Deadline scope: none; the deadline keys are left out. |
+
+> **Ask the admin:** How many days before the forced quit should the Office deadline be?
+
+| Option | When to choose | Recorded as |
+|---|---|---|
+| 5 (this recipe's design default, a design choice; the basis is Microsoft's example value) | Microsoft's deadline page gives the possible values as "various (example: 5)" and says "There's no default value." | `UpdateDeadline.DaysBeforeForcedQuit`: 5 in each Office record. |
+| Another value of 3 or more | Your update policy needs a different window. Microsoft's page for `StartAutomaticUpdates` says "Value less than three is treated as three. Value can't be bigger than DaysBeforeForcedQuit." As reasoning from that, a value below 3 leaves `StartAutomaticUpdates` at its default of 3, greater than the deadline, so keep the value at 3 or more (reasoning, not a Microsoft statement). | `UpdateDeadline.DaysBeforeForcedQuit`: your value, 3 or more, in each Office record. |
+
+### Step 5: Build the Office suite profile
+
+The suite-wide keys live in the `com.microsoft.office` preference domain. Microsoft's [suite-wide preferences](https://learn.microsoft.com/en-us/microsoft-365-apps/mac/preferences-office) page (page date 2026-04-03) says "These keys are CFPreferences-compatible, which means that it can be set by using enterprise management software for Mac, such as Microsoft Intune and Jamf Pro." The fixed keys are these, and the decision blocks that follow add the rest:
+
+```xml
+<key>OfficeAutoSignIn</key>
+<true/>
+<key>ShowWhatsNewOnLaunch</key>
+<false/>
+<key>InstallDefender</key>
+<false/>
+```
+
+- **`OfficeAutoSignIn` true** is this recipe's design choice. The page lists "false (default) true". Whether it signs a user in silently is `[ASSUMED]`, as Step 1 says of Platform SSO.
+- **`ShowWhatsNewOnLaunch` false** is this recipe's design choice. The page lists "true (default) false".
+- **`InstallDefender` false**, because recipe 17 is the single Defender install path (this recipe's design choice). The page lists "true (default) false" and says "This preference must be implemented through a Configuration Profile/MDM to be effective. It doesn't work when using the defaults command." Microsoft's [updater types](https://learn.microsoft.com/en-us/microsoft-365-apps/mac/updater-types-used-by-microsoft-autoupdate) page (page date 2024-10-01) says "the updater doesn't include other apps needed during the initial install, such as MAU, Defender, etc."
+- **`OfficeActivationEmailAddress`** is not set.
+
+The suite page also says "The app exclusion preferences will only work with the Suite installer package." No saved source says that Intune's Microsoft 365 Apps for macOS app type uses the Suite installer, so the effect of every exclusion key under that app type is `[PILOT]`.
+
+> **Ask the admin:** Should the Office profile keep the Copilot app from installing?
+
+| Option | When to choose | Recorded as |
+|---|---|---|
+| Leave `InstallCopilot` unset (this recipe's design default; the basis is Microsoft's default of true) | You want Microsoft's default. The page lists "true (default) false" with availability 16.106, and says "This preference must be applied through a Configuration Profile or Mobile Device Management (MDM) to be effective. It doesn't work with the defaults command." Microsoft's msupdate page lists `MSCP10` as the Copilot app's application identifier, and the privacy page (see the connected experiences block) says analyzing-content experiences set to FALSE remove Copilot features. Whether the Intune app type installs the Copilot app is `[PILOT]`. | `InstallCopilot`: not set. Copilot license: as the Prerequisites block records. |
+| Set `InstallCopilot` to false | You don't want the Copilot app on these Macs. Whether the key keeps the app off under the Intune app type is `[PILOT]`. | `InstallCopilot`: false. |
+
+Macro security has six keys that Microsoft's [macro security](https://learn.microsoft.com/en-us/microsoft-365-apps/mac/set-preference-macro-security-office-for-mac) page (page date 2024-05-22) gives values for. The page says of `VisualBasicMacroExecutionState` "DisabledWithWarnings (default) DisabledWithoutWarnings EnabledWithoutWarnings (not recommended)" and "The user interface is disabled if this preference is set via a Configuration Profile." For `VBAObjectModelIsTrusted` and `AllowVisualBasicToBindToSystem` it says "To improve security, forcibly set this value to false via a Configuration Profile." For `DisableVisualBasicExternalDylibs` and `DisableVisualBasicToBindToPopen` it says "Unless non-Microsoft extensions are being used, set this value to true via a Configuration Profile to improve security." For `DisableVisualBasicMacScript` it says "To improve security, set this value to false via a Configuration Profile." That last statement runs against the two before it, so this recipe flags the inconsistency, quotes it and leaves the key unset.
+
+> **Ask the admin:** Which macro security values should the Office profile set?
+
+| Option | When to choose | Recorded as |
+|---|---|---|
+| Microsoft's secure values (this recipe's design default; the basis is the macro security page's "improve security" comments) | You use no non-Microsoft extensions. | `VisualBasicMacroExecutionState`: `DisabledWithWarnings`. `VBAObjectModelIsTrusted`: false. `AllowVisualBasicToBindToSystem`: false. `DisableVisualBasicExternalDylibs`: true. `DisableVisualBasicToBindToPopen`: true. `DisableVisualBasicMacScript`: not set. |
+| Microsoft's secure values, with the two extension keys unset | You use non-Microsoft extensions, which the page's "Unless non-Microsoft extensions are being used" opening covers. | The same record, with `DisableVisualBasicExternalDylibs` and `DisableVisualBasicToBindToPopen`: not set. |
+| No macro key set | Another control sets macro security for these Macs. | Macro keys: not set. |
+
+Two privacy decisions follow. Microsoft's [privacy preferences](https://learn.microsoft.com/en-us/microsoft-365-apps/privacy/mac-privacy-preferences) page (page date 2026-10-13) puts `DiagnosticDataTypePreference` in the `com.microsoft.office` domain and says "`BasicDiagnosticData`(this value sets the level to Required)" and "If you don't set this preference, both required and optional diagnostic data are sent to Microsoft".
+
+> **Ask the admin:** Which diagnostic data level should the Office profile set?
+
+| Option | When to choose | Recorded as |
+|---|---|---|
+| `BasicDiagnosticData` (this recipe's design default, a design choice) | You want the Required level. | `DiagnosticDataTypePreference`: `BasicDiagnosticData`. |
+| Leave it unset | You accept Microsoft's unset behavior, which the page words as "both required and optional diagnostic data are sent to Microsoft". | `DiagnosticDataTypePreference`: not set. |
+
+The privacy page names four connected-experience keys and what each does when unset. For `OfficeExperiencesAnalyzingContentPreference` it says "If you don't set this preference, connected experiences that analyze content are available to users." and "If you set this preference to FALSE, Microsoft Copilot features won't be available to your users in certain apps." For `OfficeExperiencesDownloadingContentPreference` it says "If you don't set this preference, connected experiences that download online content are available to users." For `OptionalConnectedExperiencesPreference` it says "If you don't set this preference, optional connected experiences are available to users with a Microsoft 365 (or Office 365) subscription". For `ConnectedOfficeExperiencesPreference` it says "If you don't set this preference, all connected experiences are available to your users" and, of FALSE, that "most other connected experiences are also turned off, such as coauthoring and online file storage."
+
+> **Ask the admin:** Which connected-experience keys should the Office profile set?
+
+| Option | When to choose | Recorded as |
+|---|---|---|
+| Set none of the four (this recipe's design default, a design choice; the basis is that FALSE on the first key removes Copilot features and FALSE on the last removes coauthoring and online file storage) | You want every connected experience available, as Microsoft's unset behavior says. | The four connected-experience keys: not set. |
+| Set one or more to FALSE | Your policy turns a connected experience off, and you accept its effect from the page's FALSE statement. | The keys you set, each: FALSE. |
+
+### Step 6: Build the Outlook profile
+
+The Outlook keys live in the `com.microsoft.Outlook` domain, with the casing that Microsoft's [Outlook preferences](https://learn.microsoft.com/en-us/microsoft-365-apps/mac/preferences-outlook) page (page date 2026-09-17) prints, "| Domain | com.microsoft.Outlook | | Key | DefaultEmailAddressOrDomain |". The page says "All of these keys are CFPreferences-compatible, which means that they can be set by using enterprise management (MDM) software for Mac, such as Microsoft Intune and Jamf Pro." The page gives `AllowedEmailDomains` as an array of strings, "| Key | AllowedEmailDomains | | Data Type | Array of Strings |", and says "Specify one or more domains users are allowed to add in Outlook." Of what it does to accounts that already exist, the page says "Doesn't remove or disconnect accounts already added in Outlook."
+
+```xml
+<key>AllowedEmailDomains</key>
+<array>
+    <string>your corporate domain</string>
+</array>
+```
+
+Replace the string with the value of `<CORPORATE_DOMAIN>`, and add one string for each further domain. The page also lists `DisableImport` and `DisableExport`, and this recipe leaves both unset. It leaves `EnableNewOutlook` at Microsoft's default too, which the page prints as "2 = Switch displayed, default on (default)". The configuration guide labels each Outlook key as new Outlook only or both.
+
+> **Ask the admin:** Which email domains may users add in Outlook, and do you block import and export?
+
+| Option | When to choose | Recorded as |
+|---|---|---|
+| Set `AllowedEmailDomains` to `<CORPORATE_DOMAIN>` and leave `DisableImport` and `DisableExport` unset (this recipe's design default; the basis is the planner's choice, because Microsoft states no recommendation) | You want users limited to your domain and free to import and export. Existing accounts stay, as Microsoft's page says of accounts already added. | `AllowedEmailDomains`: `<CORPORATE_DOMAIN>`. `DisableImport` and `DisableExport`: not set. |
+| Set no `AllowedEmailDomains` | Users add accounts from any domain (reasoning, not a Microsoft statement). | `AllowedEmailDomains`: not set. |
+| Also set `DisableImport`, `DisableExport` or both | Your policy blocks import or export. The recipe gives no wording for their effect, because the saved page lists only the key names. | The keys you set, each with your value. |
+
+### Step 7: Build the two OneDrive profiles
+
+The OneDrive keys live in the `com.microsoft.OneDrive` domain, which Microsoft's [OneDrive deployment](https://learn.microsoft.com/en-us/sharepoint/deploy-and-configure-on-macos) page (page date 2026-09-29) lists as "`com.microsoft.OneDrive` | `com.microsoft.OneDrive-mac`" for the standalone app and the Store app. The page says "The standalone OneDrive sync app is necessary for deploying and configuring Folder Backup settings." Which OneDrive edition the Microsoft 365 suite installs is `[PILOT]`.
+
+```xml
+<key>DisablePersonalSync</key>
+<true/>
+<key>AllowTenantList</key>
+<dict>
+    <key>your tenant ID</key>
+    <true/>
+</dict>
+```
+
+Replace the inner key with the value of `<TENANT_ID>`. The page says "If you set the setting's value to True, users are prevented from adding or syncing personal accounts." for `DisablePersonalSync`, and it prints `AllowTenantList` as a dictionary whose entries are tenant IDs set to true. This recipe doesn't use `OpenAtLogin`, because the page says "The OpenAtLogin setting will be deprecated with Sync app 24.113."
+
+The second profile is OneDrive's background-services profile. The page says "You need to create system configuration profiles that OneDrive needs to open at sign-in and run reliably in the background." and "This configuration profile grants Background Service permissions to OneDrive." Copy the property list that Microsoft prints under that paragraph. Its payload type is `com.apple.servicemanagement`, with one rule for `com.microsoft.OneDrive` and one for `com.microsoft.OneDriveLauncher`, and the page says "This would be com.microsoft.OneDrive-mac for the Store app". Replace every `PayloadUUID` with a fresh value from `uuidgen`, replace the outer `PayloadIdentifier` with a reverse-DNS name of your own, and check the file with `plutil -lint`. This recipe prints no identifier value from Microsoft's sample.
+
+> **Ask the admin:** Should these Macs redirect Documents and Desktop to OneDrive (Folder Backup)?
+
+| Option | When to choose | Recorded as |
+|---|---|---|
+| Off (this recipe's design default, a design choice) | You don't redirect the folders. | Folder Backup: off; no Folder Backup key set. |
+| Silent | You want the move with no user interaction. Microsoft says "Use this setting to redirect and move your users' Documents and/or Desktop folders to OneDrive without any user interaction." and "If you don't set any of the following settings, then the default setting moves both folders into OneDrive." It prints `KFMSilentOptIn` with the tenant ID as its string value. | `KFMSilentOptIn`: `<TENANT_ID>`. |
+| Wizard | You want users to choose. Microsoft says "This setting displays a wizard that prompts users to move their Documents and Desktop folders to OneDrive." | `KFMOptInWithWizard`: set as the OneDrive page prints it. |
+
+To reverse a Folder Backup choice, set `KFMBlockOptIn` to 2. Microsoft says "If you set the value to 2, it redirects any folders previously used for Folder Backup back to the user's device and stops the setting from running further."
+
+### Step 8: Create and assign the five profiles
+
+Create one Templates > Custom profile on the device channel for each of the five preference domains. [Recipe 17's Step 6](17-mac-defender-for-endpoint.md#step-6-create-the-profiles-and-assign-the-profiles-only-group) gives the click path: the same text goes in **Name** and **Configuration profile name**, and each profile takes its own file. Give each new file its own reverse-DNS `PayloadIdentifier` and a fresh `PayloadUUID` from `uuidgen`, and check every one of the five `.mobileconfig` files with `plutil -lint` before you upload it. An existing Microsoft AutoUpdate profile keeps the identifiers it has.
+
+Microsoft prints a complete profile only for Microsoft AutoUpdate. For the Office, Outlook and OneDrive profiles, start from that profile's wrapper, set the preference domain as the payload type, and replace its keys with the keys from Steps 5 to 7. That the wrapper uses the preference domain as the payload type, as Microsoft's MAU print does, is `[ASSUMED]`, because no saved source prints a wrapper for these three domains. Microsoft's [deploy preferences](https://learn.microsoft.com/en-us/microsoft-365-apps/mac/deploy-preferences-for-office-for-mac) page (page date 2024-05-12) says "Most app preferences can be deployed through Configuration Profiles or a Mobile Device Management (MDM) server." and Microsoft's Outlook page points to a Configuration Profile with the words "use a Configuration Profile."
+
+| Name and Configuration profile name | Preference domain | Assign to |
+|---|---|---|
+| `Microsoft AutoUpdate` | `com.microsoft.autoupdate2` | `<PROFILES_GROUP>` and `<OFFICE_APP_GROUP>` |
+| `Microsoft Office Suite` | `com.microsoft.office` | `<OFFICE_APP_GROUP>` |
+| `Microsoft Outlook` | `com.microsoft.Outlook` | `<OFFICE_APP_GROUP>` |
+| `Microsoft OneDrive` | `com.microsoft.OneDrive` | `<OFFICE_APP_GROUP>` |
+| `Microsoft OneDrive Background Services` | `com.apple.servicemanagement` | `<OFFICE_APP_GROUP>` |
+
+These names are this recipe's choice. Assign each profile to the pilot Macs first, as Step 9 says, and make no second profile for a domain that already has one.
+
+### Step 9: Confirm every profile reached the pilot Macs
+
+Don't start Step 10 until both checks hold, as [recipe 17's Step 7](17-mac-defender-for-endpoint.md#step-7-gate-on-profile-delivery) does for Defender.
+
+1. Open each of the five profiles and read its check-in report for the pilot Mac. Every row reads **Succeeded**.
+2. On the pilot Mac, run `sudo profiles show -type configuration` and read whether all five profiles are present or absent (`[PILOT]`, because no saved source states what the command prints for these payloads).
+
+Microsoft's deploy preferences page says "the user might need to quit all Office apps and restart the device for the preferences to take effect." This order, profiles first and the app second, rests on Microsoft's statements and on reasoning, and the reasoning is this recipe's own. Microsoft says "The app exclusion preferences will only work with the Suite installer package." and, of `InstallCopilot`, "This preference must be applied through a Configuration Profile or Mobile Device Management (MDM) to be effective." The Mac needs the exclusion keys before the suite installs (reasoning, not a Microsoft statement).
+
+### Step 10: Add Microsoft 365 Apps for macOS and make it Required
+
+In the Intune admin center, Microsoft's [Microsoft 365 Apps for macOS](https://learn.microsoft.com/en-us/intune/app-management/deployment/add-microsoft-365-macos) page (page date 2025-10-02) says "Select Apps > All Apps > Create." and "Select macOS in the Microsoft 365 Apps section of the Select app type pane." The page says "By using this app type, you can install Word, Excel, PowerPoint, Outlook, OneNote, Teams, and OneDrive." and "The apps that you want are displayed as one app in the list of apps in the Intune admin center." It also says "Make sure that all suite names that you use are unique."
+
+Under assignments, Microsoft's page says "Select the Required or Available for enrolled devices group assignments for the app suite." Choose Required and assign the app to `<OFFICE_APP_GROUP>`, the pilot group first. The page warns "If any Microsoft 365 apps are open when Intune installs the app suite, users might lose data from unsaved files." so run the pilot when the pilot user has no unsaved work open.
+
+Whether the app type offers a choice of apps is `[PILOT]`. The page's suite description field says "For example, you could list the apps you've selected to include." and no step on the page selects any. Available for enrolled devices is the self-service alternative. Microsoft's deployment options page says "To install Office on a Mac, a user has to be an administrator on the device or know an administrator account name and password." and how Company Portal behaves under that route is `[PILOT]`.
+
+## Verification
+
+Check these on a pilot Mac, in this order. Every on-Mac output is `[PILOT]`, and you read each one as present or absent.
+
+1. **The app's install status in Intune.** The suite shows as one app, and its status for the pilot Mac reads installed.
+2. **Each profile's check-in report.** All five read **Succeeded**, as Step 9 says.
+3. **Discovered apps.** Microsoft's certificate update page says "Use the Discovered apps report to view installed app versions across managed devices." Read the Office version against 16.83.
+4. **About in an Office app.** The same page says "open any Office app and select the app name in the menu bar."
+5. **Quit, relaunch and read the profiles.** Quit and relaunch the Office apps, as Microsoft's deploy preferences page says ("the user might need to quit all Office apps and restart the device for the preferences to take effect."), then run `sudo profiles show -type configuration`.
+6. **The Microsoft AutoUpdate configuration.** Run `./msupdate --config` from the msupdate folder that Step 3 names. Microsoft's msupdate page says "-c | --config Display current AutoUpdate configuration". It also says "you might see a privacy prompt when running msupdate for the first time." and "If an update is pending for MAU itself, that update must be applied before any applications can be updated."
+7. **An activated sign-in.** The user signs in and activates Office, as Step 1 says, and Office isn't in reduced functionality mode.
+
+## Rollback/Recovery
+
+Rung 1 stops the install, rung 2 turns a deadline off, rung 3 reverses Folder Backup and rung 4 covers a profile.
+
+**Rung 1: Stop the install.** Microsoft's Intune page says "You cannot uninstall the 'Microsoft 365 apps for macOS' app suite through Intune." Unassigning the app from `<OFFICE_APP_GROUP>` stops new installs (reasoning, not a Microsoft statement).
+
+- **What you lose:** nothing on a Mac that already has the suite. You remove it from the Mac by another route.
+
+**Rung 2: Turn a deadline off.** Microsoft's deadline page says "you should turn off the deadline by setting empty values in your management configuration profile" and prints both keys as 0, `UpdateDeadline.DaysBeforeForcedQuit` and `UpdateDeadline.StartAutomaticUpdates`. Push 0, wait for the Mac to check in, then remove the keys. The page says "Deleting the management configuration profile doesn't turn off the deadline." and "The deadline settings remain in the user configuration profile because the management profile originally wrote those settings to the user profile." It also says "Settings in the management configuration profile take precedence, because those settings are also written to the user configuration profile." The MAU preferences page says "Value less than three is treated as three. Value can't be bigger than DaysBeforeForcedQuit." and this recipe resolves how that sentence sits beside a value of 0. Microsoft's example is top-level, so turning off a per-app deadline by pushing 0 for `UpdateDeadline.DaysBeforeForcedQuit` in each Office record is `[ASSUMED]`.
+
+- **What you lose:** the forced update date. Apps update on Microsoft AutoUpdate's own schedule.
+
+**Rung 3: Reverse Folder Backup.** Set `KFMBlockOptIn` to 2, as Step 7 says. Microsoft says "If you set the value to 2, it redirects any folders previously used for Folder Backup back to the user's device and stops the setting from running further."
+
+- **What you lose:** the redirect of Documents and Desktop to OneDrive.
+
+**Rung 4: Unassign a profile.** Whether unassigning a profile returns its keys to Microsoft's defaults is `[ASSUMED]`, because the deploy preferences page says only that "the preferences you deploy might overwrite existing preference settings configured by the user." An edit to the Microsoft AutoUpdate profile reaches every Mac in `<PROFILES_GROUP>` and `<OFFICE_APP_GROUP>`, Defender Macs included.
+
+- **What you lose:** the keys that profile set on the Macs it no longer reaches, and the user values they overwrote may not return.
+
+## Configuration-Caused Failures
+
+For profile failures, use [macOS Configuration Profile Not Applied](../l1-runbooks/12-macos-profile-not-applied.md). Rows tagged `[PILOT]` describe behavior that no saved source states and that no pilot has read.
+
+| Misconfiguration | Symptom | Runbook or fix |
+|---|---|---|
+| Two profiles write one preference domain (`[ASSUMED]`, because no Microsoft text says how macOS or Intune treats them). | One profile's keys win, or neither's do. | Keep one profile per domain, as Step 8 says, and use [macOS Configuration Profile Not Applied](../l1-runbooks/12-macos-profile-not-applied.md). |
+| A managed `Applications` dictionary lists only Defender. Microsoft says "If an app isn't listed and the user never launched the app, the app never updates." Whether it masks Office is `[PILOT]`. | The Office apps are missing from `./msupdate --list` and never update. | Read it as Step 3 says, then add the Office records as Step 4 says. |
+| Delta updates fail beside a security agent. Microsoft says "File Delta and Binary Delta updates might cause issues if a security app on the end user's device modifies installed apps." | An Office update fails on a Mac that runs a security agent. | Set `GuardAgainstAppModification`, which Microsoft's MAU page says is "Needed as some security apps were modifying installed apps under /Applications folder, causing updates to fail." The [configuration guide](../admin-setup-macos/14-microsoft-365-apps-configuration.md) explains it. |
+| The user's license or contact with the licensing service lapses. Microsoft says "If the device can't contact the Office Licensing Service after 30 days, Office goes into reduced functionality mode." | Office runs in reduced functionality mode. | Check the license and the Mac's network, as the [configuration guide](../admin-setup-macos/14-microsoft-365-apps-configuration.md) says. |
+| The Mac can't reach the Microsoft AutoUpdate endpoint. Microsoft says "this endpoint should be added to your organization's safe list." | Updates are not discovered or applied. | Add the endpoint root from Prerequisites to the safe list. |
+| The app fails to install. | The suite doesn't appear on the Mac, or its status reads failed. | Use [macOS App Not Installed](../l1-runbooks/13-macos-app-not-installed.md#app-install-failed). |
+| Sign-in to Office fails. | The user can't sign in or activate. | Use [macOS Platform SSO Sign-In Failure](../l1-runbooks/35-macos-sso-sign-in-failure.md). |
+
+## See Also
+
+- [macOS Configuration Profile Not Applied](../l1-runbooks/12-macos-profile-not-applied.md)—the L1 runbook for a profile that doesn't apply
+- [macOS App Not Installed](../l1-runbooks/13-macos-app-not-installed.md#app-install-failed)—the L1 runbook whose App Install Failed section covers a suite that doesn't install
+- [macOS Platform SSO Sign-In Failure](../l1-runbooks/35-macos-sso-sign-in-failure.md)—the L1 runbook for a sign-in that fails
+- [macOS Microsoft 365 Apps Configuration](../admin-setup-macos/14-microsoft-365-apps-configuration.md)—the reference behind this recipe
+- [macOS Microsoft Defender for Endpoint Configuration](../admin-setup-macos/13-defender-for-endpoint-configuration.md)—the guide for the Defender record that this recipe's profile keeps
+- [macOS Configuration Profiles](../admin-setup-macos/03-configuration-profiles.md)—the guide for configuration profiles
+- [macOS Enterprise SSO Plug-in & Migration Guide](../admin-setup-macos/09-enterprise-sso-plugin-migration.md)—the guide for single sign-on
+- [Mac with Microsoft Defender for Endpoint: Intune Onboarding](17-mac-defender-for-endpoint.md)—the recipe whose Microsoft AutoUpdate profile this recipe extends
+- [Mac with Passwordless Platform SSO: Secure Enclave Key Provisioning](11-mac-platform-sso-secure-enclave-key.md)—a recipe for single sign-on on Macs
+- [Mac with Password-Sync Platform SSO: Fallback Provisioning](12-mac-platform-sso-password-sync.md)—the Password method recipe for single sign-on

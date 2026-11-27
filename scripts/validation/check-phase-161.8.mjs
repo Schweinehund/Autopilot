@@ -53,7 +53,7 @@ const DOCS = [
     file: 'docs/recipes/20-mac-microsoft-365-apps.md',
     title: 'Mac with Microsoft 365 Apps: Intune Deployment and Configuration',
     summaryOpening: 'Following this recipe yields ',
-    minDecisionBlocks: 0,
+    minDecisionBlocks: 9,
   },
   {
     id: 'RE-256',
@@ -63,7 +63,18 @@ const DOCS = [
   },
 ];
 // [surface, filename the surface must link to]. A pair enters this list in the commit that lands its link.
-const WIRING = [];
+const WIRING = [
+  ['docs/recipes/20-mac-microsoft-365-apps.md', '12-macos-profile-not-applied.md'],
+  ['docs/recipes/20-mac-microsoft-365-apps.md', '13-macos-app-not-installed.md'],
+  ['docs/recipes/20-mac-microsoft-365-apps.md', '35-macos-sso-sign-in-failure.md'],
+  ['docs/recipes/20-mac-microsoft-365-apps.md', '14-microsoft-365-apps-configuration.md'],
+  ['docs/recipes/20-mac-microsoft-365-apps.md', '13-defender-for-endpoint-configuration.md'],
+  ['docs/recipes/20-mac-microsoft-365-apps.md', '03-configuration-profiles.md'],
+  ['docs/recipes/20-mac-microsoft-365-apps.md', '09-enterprise-sso-plugin-migration.md'],
+  ['docs/recipes/20-mac-microsoft-365-apps.md', '17-mac-defender-for-endpoint.md'],
+  ['docs/recipes/20-mac-microsoft-365-apps.md', '11-mac-platform-sso-secure-enclave-key.md'],
+  ['docs/recipes/20-mac-microsoft-365-apps.md', '12-mac-platform-sso-password-sync.md'],
+];
 const RE_INDEX = 'docs/_registry/RE-index.md';
 const FILENAME_MAP = 'scripts/pipeline/filename-map.md';
 const MAP_SCRIPT = 'scripts/pipeline/build-filename-map.mjs';
