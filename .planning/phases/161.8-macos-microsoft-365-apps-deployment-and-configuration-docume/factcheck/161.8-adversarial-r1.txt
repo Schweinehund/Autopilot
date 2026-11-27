@@ -1,0 +1,84 @@
+I've started two Finder agents in parallel. One covers recipe 20. The other covers guide 14, the Document C changed ranges, and whether the shared Microsoft AutoUpdate profile is described the same way everywhere. I'll merge their reports and pass them to the Adversary when both finish.
+
+Finder A is done: 36 candidate issues in recipe 20. Waiting on Finder B before starting the Adversary.
+
+Both Finders are done. Together they raised 72 items, which come down to 65 distinct issues once 7 duplicates are merged: 1 Critical, 15 Medium and 49 Low. The Adversary is now re-checking each one against the saved sources and decisions D-01 to D-34. The Referee will rule after that.
+
+The Adversary disproved 24 of the 65 issues. Most of those disproofs cite a D-NN decision that requires the flagged wording. That leaves 41 issues standing, including the Critical: the Folder Backup rollback never says to remove the opt-in key first, so setting `KFMBlockOptIn` to 2 has no effect. The Referee is now re-checking every ruling against the live files and saved sources. Its ruling table is the last step before the final report.
+
+# Adversarial review: recipe 20, guide 14 and the Document C ranges
+
+38 of the 65 issues hold up after review: 1 Critical, 10 Medium and 27 Low. Every confirmed issue was re-checked against the live files, the saved source bytes and the text of D-01 to D-34.
+
+I ran two Finders in parallel instead of the skill's single Finder, because checking the claims meant reading about 40 source files. One took recipe 20; the other took guide 14, the Document C ranges, and whether the four documents describe the shared AutoUpdate profile the same way. No agent read `.planning/todos/` or the earlier fact-check outputs, and no tenant, group, device or profile names appear here.
+
+## Summary
+| | Count |
+|---|---|
+| Distinct issues raised (72 raised, 7 duplicates merged) | 65 |
+| Disproved by the Adversary | 24 (the Referee agreed with 23) |
+| Rejected by the Referee though the Adversary let them stand | 3 |
+| **Confirmed** | **38** |
+
+## Critical
+1. **Folder Backup rollback does nothing** (recipe 20:278 and :337). The rollback says to set `KFMBlockOptIn` to 2 but never says to remove `KFMSilentOptIn` or `KFMOptInWithWizard` first. The OneDrive source, line 589, says "This setting doesn't take effect if you enabled `KFMOptInWithWizard` or `KFMSilentOptIn`."
+
+## Medium
+1. **Step 4 produces duplicate plist keys** (recipe 20:98-100). "Add these keys … keep the rest" adds keys that Microsoft's file already has, so `DisableInsiderCheckbox` ends up both false and true. On the path that extends recipe 17's profile, it also adds a second `Applications` dictionary. Line 98 also names two different files to start from.
+2. **The seventh macro security key is missing** (recipe 20:203 and :209, guide 14:119). The source has 7 keys. `VisualBasicEntirelyDisabled` is left out of the default labeled "Microsoft's secure values". Guide 14:119 also follows the count with an unrelated sentence about `OfficeActivationEmailAddress`.
+3. **`msupdate --list` can't show whether an app is registered** (recipe 20:86 and :352). It lists only available updates, so an app that is up to date looks unregistered. The source says `--config` displays the configuration.
+4. **The Step 3 reading can't be taken** (recipe 20:86 and :94). It needs a Mac that has Office, but the default build has none until Step 10.
+5. **"Pilot first" can't apply to the shared AutoUpdate profile** (recipe 20:294). An in-place edit reaches all of `<PROFILES_GROUP>` at once.
+6. **Rollback Rung 2 breaks D-21** (recipe 20:333). There is no step to wait for check-in before removing the keys, and it's unclear whether to push the deadline keys at top level or in each app's record.
+7. **D-05's "harmless" tag is missing.** Neither file says that a Defender record on a Mac without Defender is `[ASSUMED]` harmless, as D-05 requires.
+8. **The OneDrive default sentence is out of context** (guide 14:145). In the source, the sentence belongs under `KFMSilentOptIn`. Here it follows a table with every Folder Backup key unset, so it reads as "OneDrive moves both folders by default."
+9. **The suite exclusion keys aren't tagged `[PILOT]`** (guide 14:66 and :105-106). D-03 requires the tag.
+
+## Low (27)
+- **Recipe 20:**
+  - Two quotes are cut short or lose a condition: the privacy "unless" clause, and the work or school sign-in condition.
+  - Line 151 calls a prose bullet a profile "comment"; guide 14:75 and :77 do the same.
+  - Deactivation is described as admin-only, and D-16's admin-center path is missing.
+  - It never says that `OfficeAutoSignIn` suppresses first-run dialogs.
+  - It doesn't say to replace the inner `PayloadIdentifier`; guide 14:147 has the same gap.
+  - The wizard row should record `<TENANT_ID>` instead of saying "as the OneDrive page prints it".
+  - `<OFFICE_APP_GROUP>` is never defined as a device group.
+  - There's no pointer to the saved removal route.
+  - "May" is used where Google style wants "might"; guide 14:226 does the same.
+  - The Summary is one sentence of about 90 words.
+  - The priv:197 quote that D-07 requires is missing.
+- **Guide 14:**
+  - The `EnableCheckForUpdatesButton` default is given as "Not recorded" when the source says `true`.
+  - The Cloud Policy path doesn't name its console (the Intune admin center).
+  - The settings catalog quote comes from frontmatter that names macOS, which contradicts "without a macOS qualifier".
+  - The LTSC 2021 end date has passed but is still written in future tense.
+  - It writes "7" instead of "seven".
+  - The msupdate page is mentioned before it's linked.
+  - The reasoning label is missing at :47.
+  - The in-place edit isn't tagged `[PILOT]`.
+  - The scope of the activation rule to four apps is dropped.
+  - See Also has no links to recipes 11 and 12, which D-26 requires.
+  - Raw Markdown table rows are quoted in prose.
+  - A missing license is wrongly tied to reduced functionality mode.
+- **Guide 13, recipe 17 and the index:**
+  - Guide 13:235 and :334 reject the xplat file for setting a global `ChannelName`, which recipe 20 also does.
+  - Recipe 17:107 starts a sentence with lowercase "[recipe 20]".
+  - index:295 lacks "(not yet pilot-tested)".
+
+## Problems with the decisions themselves
+The Referee raised these as problems in the decisions, not in the documents:
+- **D-08 and D-27:** they ask the docs to set Microsoft's 12-hour wording against the 13-hour wording, but the 12-hour line comes from a key marked "DO NOT USE".
+- **D-20:** its "quit and relaunch" wording drops the source's "restart the device".
+- **D-05 with D-04:** one profile assigned to both groups can't be piloted first.
+- **D-06:** it doesn't say where the Mac with Office for the reading comes from.
+
+Medium items 4 and 5 can't be fully fixed in the documents until these are settled.
+
+## Disproved (for reference)
+Most of the 27 rejected issues were behavior that a D-NN decision explicitly requires. For example, D-08 and D-27 require the 12-hour quote, and D-05 requires assigning the profile to both groups. Four other rejections are worth knowing:
+- **`App Domain` tagging:** the saved sources print `App Domain` only for Excel, so the `[ASSUMED]` tags on Word, PowerPoint and Outlook are correct.
+- **Deadline for every app:** the deadline page does give enough to build that form.
+- **`^th^` markup:** it is in the source bytes.
+- **Recipe 17 and guide 13 "omit the global keys":** both already state them, at recipe 17:107 and guide 13:229.
+
+Want me to fix the 38 confirmed issues? If you'd rather settle the four decision problems first, I'll leave Medium items 4 and 5 until you have.
