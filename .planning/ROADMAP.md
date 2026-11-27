@@ -66,6 +66,7 @@ Full per-phase goals, dependencies, requirements and success criteria are in `##
 - [ ] **Phase 161.5: macOS Microsoft Defender for Endpoint onboarding and configuration documents through Intune** (INSERTED) — Defender for Endpoint onboarding and configuration for Intune-managed Macs: document set
 - [ ] **Phase 161.6: macOS software update enforcement recipe using declarative device management (DDM) through Intune** (INSERTED) — DDM software update enforcement for Intune-managed Macs: device recipe
 - [ ] **Phase 161.7: macOS FileVault disk encryption recipe through Intune** (INSERTED) — FileVault enforcement, recovery key escrow and rotation for Intune-managed Macs: device recipe
+- [ ] **Phase 161.8: macOS Microsoft 365 apps deployment and configuration documents through Intune** (INSERTED) — Microsoft 365 apps for Intune-managed Macs: device recipe, admin guide and the recipe 17 AutoUpdate correction
 - [ ] **Phase 162: Riders — Glossary & DEFER-121-07-A Cleanup** — Add kiosk-class glossary terms and close the recurring `DEFER-121-07-A` open-item resurfacing
 - [ ] **Phase 163: STORIS ClickOnce Investigation** — Investigate the per-user ClickOnce install on the pilot device and record the outcome (positive or documented negative) in RE-237
 - [ ] **Phase 164: L2 Kiosk Block-Dialog Triage Runbook** — Ship and wire the numbered L2 runbook that triages the kiosk block-dialog symptom
@@ -130,16 +131,6 @@ Plans:
 **Wave 4** *(blocked on Wave 3 completion)*
 
 - [ ] 161-04-PLAN.md — VND-02 + VND-03: the `$script:BundledScripts` install order with the reachable 70002 gate and the hive-unload line, both comment surfaces amended, the README assembly/detection/re-pin sections, the `NOTICE` re-hash, the owner's `checkpoint:human-action` pilot run with a non-halting `decline` and an in-process redaction pass, the RE-237 Step 8 ruling and Asset Provenance correction with a fact check and a hand-built meaning judge, and the forty-row needle list handed to Phase 167
-
-### Phase 161.8: macOS Microsoft 365 apps deployment and configuration documents through Intune (INSERTED)
-
-**Goal:** [Urgent work - to be planned]
-**Requirements**: TBD
-**Depends on:** Phase 161
-**Plans:** 0 plans
-
-Plans:
-- [ ] TBD (run /gsd-plan-phase 161.8 to break down)
 
 ### Phase 161.1: macOS Platform SSO Recipes and Zero-Trust Configuration (INSERTED)
 
@@ -369,6 +360,24 @@ Plans:
 
 **Wave 4** *(blocked on Wave 3 completion)*
 - [x] 161.7-04-PLAN.md -- FVE-01, FVE-02: post-wave comparison, secrets checks, the D-18 Phase 167 and HARN-04 notes and needle list before the pilot; the owner's pilot checkpoint with the pilot-route block (only the owner may decline); present-or-absent readings written back; the status rule (Draft expected); the STATE carry-forwards
+
+### Phase 161.8: macOS Microsoft 365 apps deployment and configuration documents through Intune (INSERTED)
+
+**Goal:** An admin can deploy and configure Microsoft 365 apps (Word, Excel, PowerPoint, Outlook, OneNote, Teams, OneDrive) on single-user ADE-enrolled Intune-managed Macs from one device recipe and look up every setting in one admin guide: the preference profiles (one combined Microsoft AutoUpdate profile shared with recipe 17's Defender record, `com.microsoft.office`, `com.microsoft.Outlook`, `com.microsoft.OneDrive` and OneDrive background services) land first, then Intune's Microsoft 365 Apps for macOS app type as Required, with licensing through the Microsoft 365 admin center; recipe 17 and guide 13 stop describing the AutoUpdate profile as Defender-only. Source todo `.planning/todos/pending/2026-11-26-add-macos-microsoft-365-apps-and-configuration-recipe.md`.
+**Requirements**: OFC-01, OFC-02, OFC-03, OFC-04
+**Depends on:** Phase 161
+**Success Criteria** (what must be TRUE):
+
+  1. Recipe 20 (`docs/recipes/20-mac-microsoft-365-apps.md`, RE-255) delivers OFC-01's build: license and existing-install checks, the five Custom profiles confirmed before the app is Required, a per-app Office-only update deadline, Ask-the-admin blocks, verification in Intune and on the Mac, and a rollback that turns a deadline off before removing it.
+  2. Guide 14 (`docs/admin-setup-macos/14-microsoft-365-apps-configuration.md`, RE-256) holds the configuration reference, the install-route and Cloud Policy alternatives, a section quoting where Microsoft's pages disagree, and a failure table routed to existing runbooks.
+  3. Recipe 17 and guide 13 describe one shared Microsoft AutoUpdate profile, their dated `[PILOT]` lines unchanged, with check-phase-161.5 and the 161.5 quote checker equal before and after.
+  4. Both documents are registered (Draft unless the owner pilot ran), wired from the surfaces OFC-04 names, both registry canaries match the registry, and `scripts/validation/check-phase-161.8.mjs` passes.
+  5. Every Microsoft claim traces to a saved source or carries `[PILOT]` or `[ASSUMED]`, one fresh-process judge run checked both documents and the correction, `/adversarial-review` ran on them or its non-run is recorded, and no tenant ID, group name, device name or other identifier is committed.
+
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (run /gsd-plan-phase 161.8 to break down)
 
 ### Phase 162: Riders — Glossary & DEFER-121-07-A Cleanup
 

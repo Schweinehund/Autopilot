@@ -3,6 +3,7 @@ created: 2026-11-26T18:12:36.815Z
 title: Add macOS Microsoft 365 apps and configuration recipe
 area: docs
 severity: minor
+resolves_phase: 161.8
 files:
   - docs/recipes/17-mac-defender-for-endpoint.md (Step 3 and its [PILOT] note; Step 4 MAU profile)
 ---
