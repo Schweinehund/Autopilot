@@ -10,7 +10,8 @@
 //
 // Checks, in run order:
 //   V-161.7-FIXTURES            inline fixtures prove the decision-block parser rejects malformed blocks and the
-//                               GUID, serial and recovery-key rules fire and stay silent where they must
+//                               GUID, serial and recovery-key rules fire and stay silent where they must, and the wiring
+//                               link test tells a markdown link from a bare file name
 //   V-161.7-REGISTRY            one exact RE-254 registry row (Draft or Approved equal to the frontmatter status), a
 //                               filename-map row, and both pipeline canaries equal to the registry's live counts
 //   V-161.7-FRONTMATTER-SUMMARY nine keys, fixed fields, 1 to 90 day window, visible block, one H1, Summary first
@@ -138,9 +139,10 @@ const GUID_RE = new RegExp('(?<![0-9A-Za-z])' + HEX + '{8}-(?:' + HEX + '{4}-){3
 // A serial field name, S/N or a Mac- device name (recipe 16's naming), up to 40 characters on the same line, then a
 // 10 to 12 character token that holds a letter and a digit. The letter-plus-digit test sits inside the token group
 // as two lookaheads (WR-01), so a plain long word cannot consume the lazy match before a real token. The s/n
-// alternative needs no letter, digit or slash before it and a word boundary after it (WR-02).
+// alternative needs no letter, digit or slash before it and a word boundary after it (WR-02). The Mac-
+// alternative needs no letter, digit, slash or hyphen before it, so a recipe slug such as NN-mac-... does not fire (PT-4).
 const TOKEN = '(?=' + AN + '*[A-Za-z])(?=' + AN + '*[0-9])' + AN + '{10,12}';
-const SERIAL_RE = new RegExp('(?:serial|(?<![A-Za-z0-9/])s\\/n\\b|\\bMac-)[^\\n]{0,40}?(?<![A-Za-z0-9])(' + TOKEN + ')(?![A-Za-z0-9])', 'gi');
+const SERIAL_RE = new RegExp('(?:serial|(?<![A-Za-z0-9/])s\\/n\\b|(?<![A-Za-z0-9/-])Mac-)[^\\n]{0,40}?(?<![A-Za-z0-9])(' + TOKEN + ')(?![A-Za-z0-9])', 'gi');
 // Recovery key (D-20): six groups of four joined by hyphens, or exactly 24 letters and digits, each hit counted
 // only when the match holds a letter and a digit.
 const KEY_DASH_RE = new RegExp('(?<![A-Za-z0-9-])' + AN + '{4}(?:-' + AN + '{4}){5}(?![A-Za-z0-9-])', 'g');
@@ -184,10 +186,12 @@ const bad = (problems) => ({ pass: false, detail: problems.join('; ') });
 
 // ── V-161.7-FIXTURES ──────────────────────────────────────────────────────────────────────────
 const EXPECT_PARSER = 7;
-const EXPECT_IDENT = 11;
+const EXPECT_IDENT = 13;
 const EXPECT_KEY = 7;
-check('V-161.7-FIXTURES: 7 parser cases, 11 identifier cases and 7 recovery-key cases fire or stay silent as required', () => {
+const EXPECT_LINK = 2;
+check('V-161.7-FIXTURES: 7 parser cases, 13 identifier cases, 7 recovery-key cases and 2 link cases fire or stay silent as required', () => {
   const problems = [];
+  const name = DOC.file.split('/').pop();
   const lead = '> **Ask the admin:** Which one?';
   const doc = (...rest) => ['# T', '', '## Branch', '', ...rest].join('\n');
   const c2 = [lead, '', CASE2_HEADER, '|---|---|---|', '| a | b | c |', '| d | e | f |'];
@@ -225,6 +229,8 @@ check('V-161.7-FIXTURES: 7 parser cases, 11 identifier cases and 7 recovery-key 
     ['a plain 10 to 12 letter word, then a real token, fires (WR-01)', scanSerial('serial number: ' + 'environment ' + mixedToken) >= 1],
     ['a path such as docs/notes plus a mixed token stays silent (WR-02)', scanSerial('See docs/notes ' + mixedToken + ' for it.') === 0],
     ['a UTF-16LE buffer with a GUID outside the allowlist fires after decode (PT-7)', scanGuid(decode(utf16), allow) >= 1],
+    ['the recipe file name, then sets the and a 10-character payload word, stays silent (PT-4)', scanSerial(name + ' sets the ' + 'FileVault' + '2' + ' payload') === 0],
+    ['S/N plus a 10 to 12 character token fires (PT-5)', scanSerial('S/N ' + mixedToken) >= 1],
   ];
   for (const [label, passed] of identCases) if (!passed) problems.push('identifier: ' + label + ' failed');
 
@@ -240,10 +246,16 @@ check('V-161.7-FIXTURES: 7 parser cases, 11 identifier cases and 7 recovery-key 
   ];
   for (const [label, passed] of keyCases) if (!passed) problems.push('key: ' + label + ' failed');
 
-  if (parserN !== EXPECT_PARSER || identCases.length !== EXPECT_IDENT || keyCases.length !== EXPECT_KEY) {
-    problems.push('the label counts differ from the cases run (' + parserN + ' parser, ' + identCases.length + ' identifier, ' + keyCases.length + ' key)');
+  const linkCases = [
+    ['a bare file name is not a link (PT-5)', linksTo('see ' + name, name) === false],
+    ['a relative link with a fragment is a link (PT-5)', linksTo('[x](../recipes/' + name + '#step-5)', name) === true],
+  ];
+  for (const [label, passed] of linkCases) if (!passed) problems.push('link: ' + label + ' failed');
+
+  if (parserN !== EXPECT_PARSER || identCases.length !== EXPECT_IDENT || keyCases.length !== EXPECT_KEY || linkCases.length !== EXPECT_LINK) {
+    problems.push('the label counts differ from the cases run (' + parserN + ' parser, ' + identCases.length + ' identifier, ' + keyCases.length + ' key, ' + linkCases.length + ' link)');
   }
-  return problems.length ? bad(problems) : ok(parserN + ' parser cases, ' + identCases.length + ' identifier cases, ' + keyCases.length + ' key cases, allowlist of ' + allow.size);
+  return problems.length ? bad(problems) : ok(parserN + ' parser cases, ' + identCases.length + ' identifier cases, ' + keyCases.length + ' key cases, ' + linkCases.length + ' link cases, allowlist of ' + allow.size);
 });
 
 // ── V-161.7-REGISTRY ──────────────────────────────────────────────────────────────────────────
