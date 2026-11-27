@@ -4,18 +4,18 @@ milestone: v1.23
 milestone_name: phase summary (Phases 160-167) — IN PROGRESS
 current_phase: "161.8"
 current_phase_name: macOS Microsoft 365 apps deployment and configuration documents through Intune
-status: discussed
+status: planned
 stopped_at: Completed 161.7-04-PLAN.md
-last_updated: "2026-11-27T13:47:00.390Z"
+last_updated: "2026-11-27T16:01:17.606Z"
 last_activity: 2026-11-27
-last_activity_desc: Phase 161.8 inserted and discussed (grill tree Q1-Q24, adversarial review 48 real, CONTEXT D-01..D-33, OFC-01..04); next /gsd-plan-phase 161.8
-state_head: ece3a2f901e7bcfe8a0693fd2517bfd57e305f59
+last_activity_desc: Phase 161.8 planned (research 220-row ledger, pattern map, 5 plans, checker 0 blockers); next /gsd-execute-phase 161.8
+state_head: 10c42aa6d47836988a1813a756a7e950333b4329
 progress:
   total_phases: 16
   completed_phases: 2
-  total_plans: 48
+  total_plans: 53
   completed_plans: 45
-  percent: 13
+  percent: 6
 ---
 
 # Project State
@@ -29,7 +29,7 @@ See: .planning/PROJECT.md (updated 2026-11-21 after Phase 161.1)
 
 ## Current Position
 
-Phase 161.8 (macOS Microsoft 365 apps deployment and configuration documents through Intune, inserted 2026-11-27 under /goal, Jira RTS-1038) — DISCUSSED: grill tree Q1-Q24, Finder 49 / Adversary disproved 1 and downgraded 6 / Referee 48 real incl. 3 Critical plus Q25-Q41, CONTEXT D-01..D-33, OFC-01..04; next /gsd-plan-phase 161.8. Its D-18 plan edits recipe 17 and guide 13 (the Microsoft AutoUpdate profile lines, dated [PILOT] lines untouched); the owner is told before the 161.5-05 pilot resumes at Step 7. Owner tenant action (not docs): the tenant's Defender Microsoft AutoUpdate profile is renamed and extended only by the owner, after the D-06 reading.
+Phase 161.8 (macOS Microsoft 365 apps deployment and configuration documents through Intune, inserted 2026-11-27 under /goal, Jira RTS-1038) — PLANNED (5 sequential plans, checker 0 blockers and 2 budget warnings dispositioned, decision coverage 34/34; ready for /gsd-execute-phase 161.8) after DISCUSSED: grill tree Q1-Q24, Finder 49 / Adversary disproved 1 and downgraded 6 / Referee 48 real incl. 3 Critical plus Q25-Q41, CONTEXT D-01..D-34, OFC-01..04. Its D-18 plan edits recipe 17 and guide 13 (the Microsoft AutoUpdate profile lines, dated [PILOT] lines untouched); the owner is told before the 161.5-05 pilot resumes at Step 7. Owner tenant action (not docs): the tenant's Defender Microsoft AutoUpdate profile is renamed and extended only by the owner, after the D-06 reading.
 Phase: 161.7 (macOS FileVault disk encryption recipe through Intune) — PLANS 1-4 COMPLETE, owner pilot DECLINED 2026-11-26 and owed as a verify-work human test: recipe 19 (RE-254) stays Draft with its 27 `[PILOT]` tags unread (leaf 6/6, judge 152/158 with 6 fixed, adversarial 19 confirmed and applied, diff-scoped judge 18/19 with E11 fixed, apex 117/0/0, registry 248 rows, Approved 238, canaries 248 and 238); FVE-01 and FVE-02 flipped in Draft-allowed form; 161.7-04 closed with the Phase 161.7 carry-forwards block below; next /gsd-verify-work 161.7 (pilot UAT) and /gsd-secure-phase 161.7 after any pilot write-back. Open tenant action (owner, not docs): the only macOS FileVault policy found (name searches FileVault, Encrypt, FDE, Disk; Endpoint security disk encryption holds only Windows BitLocker policies) has an enrollmentProfileName filter listing two profile names, and the enrollment profile the owner created for the Defender Macs is not one of them; the owner answered that the Defender Macs are covered, which conflicts with that filter unless another policy carries FileVault settings under a different name (not checked: settings inside other Settings Catalog policies) or the filter changed; the enrollment profile list read on 2026-11-26 (17 rows) did not show the owner's profile, so that list is partial or stale. Ask the owner what covers them. Phase 161.6 (macOS software update enforcement recipe using declarative device management (DDM) through Intune) — VERIFIED human_needed (5/5), SECURED 29/29; OWNER PILOT IN PROGRESS; the Plan, Status and Next lines below are its record.
 Plan: 5 of 5 complete. The owner first declined the pilot, then started it on 2026-11-25 (browser-driven, recipe 18 Steps 1-6); UAT test 1 in 161.6-UAT.md is the pilot record (notes 2 and 3).
 Status: Pilot done so far, all readings committed to recipe 18 as bold [PILOT]: Step 1 (two legacy update profiles found, neither assigned), Step 2 (pilot group assigned, 2 Macs; broad group created as a Dynamic Device group, rule device.deviceOSType -eq "MacMDM", pilot excluded at policy assignment), Step 3 values (Delay in Days pilot 3 / broad 10, Install Time 12:00, deferrals pilot 2 / broad 7 for minor, major and system, Notifications default true), Steps 4-5 pilot policies created and assigned to the pilot group only (Software Update Settings: deferrals 2, Download / Install OS Updates / Install Security Update AlwaysOn, Program Enrollment AlwaysOff; Enforce Latest: Delay 3, Install Time 12:00). Readings: catalog names and preview / (Unsupported) labels; Enforce Latest scheduled a major upgrade (26.5.2 to 27.2.1, notification text recorded); Delay in Days counted from policy creation for an already-posted update; deadline shown in the notification, not in System Settings (Verification pass rule amended to read the notification); automatic update controls on and greyed out and no beta option while enforcement assigned; Supervised Yes for both pilot Macs. Tenant object names are in the Intune admin center (policies named "macOS - DDM Software Update Settings - Pilot" and "macOS - DDM Enforce Latest - Pilot").
