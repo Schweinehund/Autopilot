@@ -24,7 +24,7 @@ This guide is the configuration reference behind [recipe 20](../recipes/20-mac-m
 
 - **The procedure.** [Recipe 20](../recipes/20-mac-microsoft-365-apps.md) holds the steps, the decision blocks and the verification list. This guide explains them and doesn't repeat them.
 - **A guide to other operating systems.** It covers the macOS apps only.
-- **A guide to Edge or the standalone Microsoft 365 Copilot app.** Neither one is part of the suite that recipe 20 installs.
+- **A guide to Edge or the standalone Microsoft 365 Copilot app.** This guide covers neither one. Whether the Intune app type installs the Copilot app is `[PILOT]`.
 - **A guide to shared Macs.** Shared and multi-user Macs, LTSC deployment and shared computer activation are outside the build. The activation section names LTSC and the Volume License Serializer only to say where they sit.
 - **An L1 runbook.** The Configuration-Caused Failures section routes to the L1 runbooks for a profile that doesn't apply, an app that doesn't install and a sign-in that fails.
 
@@ -77,7 +77,7 @@ One `com.microsoft.autoupdate2` profile holds the global keys, Defender's record
 | `DisableInsiderCheckbox` | `true`, a departure | `FALSE` | Microsoft's global profile prints false beside "Allow users to select an update channel." This build sets true, and the page says the key "Should be used to disable channel selection by end users." | MAU preferences; Defender updates |
 | `AcknowledgedDataCollectionPolicy` | `RequiredDataOnly` | Unset | It is the one accepted value, and the key sits in this domain. The two pages disagree about it, as the disagreement section shows. | MAU preferences; privacy preferences |
 | `Applications` | A record for Defender and one for each Office app | Unset | The page says "If an app isn't listed and the user never launched the app, the app never updates." | MAU preferences |
-| `App Domain` | `com.microsoft.office` on each Office record | Unset | Microsoft's license page says "the following entry is required in the application registry within the Microsoft AutoUpdate preferences." | Set Office License Info |
+| `App Domain` | `com.microsoft.office` on the Excel record in Microsoft's example; the same value on the other Office records is `[ASSUMED]` | Unset | Microsoft's license page says "the following entry is required in the application registry within the Microsoft AutoUpdate preferences." | Set Office License Info |
 | `UpdateDeadline.DaysBeforeForcedQuit` | 5 inside each Office record, by default | No default value | The deadline page says "There's no default value." and gives 5 as its example. | Deadline |
 | `UpdateDeadline.StartAutomaticUpdates` | Unset | 3 | The deadline page says "This setting is optional. The default value is 3." | Deadline; MAU preferences |
 | `OptionalUpdatesDeferralsDays` | Unset | Unset | See the deferrals paragraph. | MAU preferences; deferred updates |
@@ -223,7 +223,7 @@ Route a profile that doesn't apply to [macOS Configuration Profile Not Applied](
 | A managed `Applications` dictionary lists only Defender (`[PILOT]`) | The Office apps never update | Read the dictionary as recipe 20's Step 3 says, then add the Office records. |
 | A Cloud Policy setting overlaps a profile setting. Microsoft says Cloud Policy takes precedence over preference settings, and whether that reaches a Mac is `[PILOT]`. | A profile value doesn't take effect | Set each overlapping setting in one place only. |
 | An update deadline closes an open app. Microsoft says "Microsoft AutoUpdate forcibly closes the applications without saving data and begins applying the updates." | A user loses unsaved work | Turn the deadline off as recipe 20's rollback says, or lengthen it. |
-| The Mac can't reach the Microsoft AutoUpdate endpoint. Microsoft says "this endpoint should be added to your organization's safe list." | Updates aren't discovered or applied | Add the endpoint root to the safe list. |
+| The Mac can't reach the Microsoft AutoUpdate endpoint. Microsoft says "this endpoint should be added to your organization's safe list." | Updates may not be discovered or applied | Add the endpoint root to the safe list. |
 | The suite fails to install. | The apps are missing from the Mac | [macOS App Not Installed](../l1-runbooks/13-macos-app-not-installed.md#app-install-failed) |
 
 ## Renewal / Maintenance
