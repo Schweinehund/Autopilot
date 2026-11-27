@@ -232,7 +232,7 @@ Microsoft states that the Intune app type comes with Microsoft AutoUpdate (MAU),
 
 **Expiry.** Read the expiration with `mdatp health --field product_expiration`.
 
-> **What breaks if misconfigured:** In Intune, the xplat MAU file sets `ChannelName` for all MAU apps (Microsoft states), so it isn't uploaded. Symptom appears in: other apps' updates on the Mac.
+> **What breaks if misconfigured:** In Intune, the xplat MAU file sets `ChannelName` for all MAU apps (Microsoft states), so recipe 17 skips it. Symptom appears in: other apps' updates on the Mac.
 
 > **What breaks if misconfigured:** In Intune, a second MAU profile with the same identifier may replace the first (`[ASSUMED]`). Symptom appears in: the Mac's update channel for Defender.
 
