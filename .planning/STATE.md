@@ -6,12 +6,12 @@ current_phase: "161.7"
 current_phase_name: macOS FileVault disk encryption recipe through Intune
 status: verifying
 stopped_at: Completed 161.7-04-PLAN.md
-last_updated: "2026-11-27T05:59:50.125Z"
+last_updated: "2026-11-27T13:47:00.390Z"
 last_activity: 2026-11-26
 last_activity_desc: Phase 161.7 executed through 161.7-03, verified human_needed, secured; 161.7-04 paused at the owner pilot
-state_head: 7a93a990f3b6cbdf2c40cea610161164a4a4ab96
+state_head: ece3a2f901e7bcfe8a0693fd2517bfd57e305f59
 progress:
-  total_phases: 15
+  total_phases: 16
   completed_phases: 2
   total_plans: 48
   completed_plans: 45
@@ -315,6 +315,7 @@ No open blockers. v1.22 shipped clean: 39/39 Validated, 6/6 phases verified, mil
 - Phase 161.5 inserted after Phase 161.4: macOS Microsoft Defender for Endpoint onboarding and configuration documents through Intune (owner /goal 2026-11-25, todo 2026-11-25; other Defender platforms captured as five pending todos)
 - Phase 161.6 inserted after Phase 161.5: macOS software update enforcement recipe using DDM through Intune (owner /goal 2026-11-25, todo 2026-11-25-add-macos-ddm-software-update-recipe; queued behind 161.5's owner pilot) (URGENT)
 - Phase 161.7 inserted after Phase 161: macOS FileVault disk encryption recipe through Intune (source todo 2026-11-25-add-macos-filevault-recipe.md)
+- Phase 161.8 inserted after Phase 161: macOS Microsoft 365 apps deployment and configuration documents through Intune (source todo 2026-11-26-add-macos-microsoft-365-apps-and-configuration-recipe.md) (URGENT)
 
 ## Deferred Items
 
