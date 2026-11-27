@@ -59,7 +59,7 @@ Two alternatives exist, and the build uses neither:
 
 ### One profile for each domain
 
-Two profiles that write one preference domain have an undefined outcome `[ASSUMED]`, so the build creates one profile for each domain and edits the Microsoft AutoUpdate profile in place on a Mac that already has recipe 17's (whether Intune replaces the uploaded file in place is `[PILOT]`). A `WDAV00` record on a Mac without Defender is `[ASSUMED]` harmless. The five domains are `com.microsoft.autoupdate2`, `com.microsoft.office`, `com.microsoft.Outlook`, `com.microsoft.OneDrive` and `com.apple.servicemanagement` for OneDrive's background services.
+Two profiles that write one preference domain have an undefined outcome `[ASSUMED]`, so the build creates one profile for each domain and edits the Microsoft AutoUpdate profile in place on a Mac that already has recipe 17's (whether Intune replaces the uploaded file in place is `[PILOT]`). On a Mac with recipe 17's profile, the combined profile is piloted as a copy on `<OFFICE_APP_GROUP>`, the pilot group that [recipe 20's Prerequisites](../recipes/20-mac-microsoft-365-apps.md#prerequisites) define, which the existing profile excludes, so no Mac holds two profiles for one domain (reasoning, not a Microsoft statement). A `WDAV00` record on a Mac without Defender is `[ASSUMED]` harmless. The five domains are `com.microsoft.autoupdate2`, `com.microsoft.office`, `com.microsoft.Outlook`, `com.microsoft.OneDrive` and `com.apple.servicemanagement` for OneDrive's background services.
 
 ### Profiles before the app
 
@@ -181,7 +181,7 @@ Read each Mac's Office version before the suite goes to it. Microsoft's [certifi
 
 Ten pairs of statements in Microsoft's saved pages disagree or sit side by side without a reconciling sentence. Each entry quotes both sides with their page dates. This guide resolves none of them, and the behavior of each on a Mac is `[PILOT]` unless the entry says otherwise.
 
-**1. Twelve hours against thirteen.** Microsoft's [deploy updates](https://learn.microsoft.com/en-us/microsoft-365-apps/mac/deploy-updates-for-office-for-mac) page (page date 2024-09-18) says "By default, Microsoft AutoUpdate automatically checks for updates every 12 hours." The [MAU preferences](https://learn.microsoft.com/en-us/microsoft-365-apps/mac/mau-preferences) page (page date 2026-10-08) says "It checks for updates only after at least 12 hours." and "Default is set to check every 13 hours."
+**1. Twelve hours against thirteen.** Microsoft's [deploy updates](https://learn.microsoft.com/en-us/microsoft-365-apps/mac/deploy-updates-for-office-for-mac) page (page date 2024-09-18) says "By default, Microsoft AutoUpdate automatically checks for updates every 12 hours." The [MAU preferences](https://learn.microsoft.com/en-us/microsoft-365-apps/mac/mau-preferences) page (page date 2026-10-08) says "Default is set to check every 13 hours."
 
 **2. The data-collection acknowledgment.** The MAU preferences page says "Not setting or incorrectly setting this preference leads to Microsoft AutoUpdate (MAU):" followed by "Repeatedly showing Data Collection policy". Microsoft's [privacy preferences](https://learn.microsoft.com/en-us/microsoft-365-apps/privacy/mac-privacy-preferences) page (page date 2026-10-13) says "Regardless of which value you set, the dialog won't be shown to your users and only required data will be sent."
 
@@ -208,6 +208,7 @@ Ten pairs of statements in Microsoft's saved pages disagree or sit side by side 
 - **The app's install status in Intune.** Intune delivered the suite to the Mac.
 - **A profile's check-in report reading Succeeded.** Intune delivered that profile. It doesn't show that the Mac applies the keys, which the next two checks read (reasoning, not a Microsoft statement).
 - **`sudo profiles show -type configuration`.** The profile is present on the Mac (reasoning, not a Microsoft statement).
+- **First-run dialogs at first launch.** Whether a suite key took effect (`[PILOT]`). A restart is conditional, because Microsoft's [deploy preferences](https://learn.microsoft.com/en-us/microsoft-365-apps/mac/deploy-preferences-for-office-for-mac) page (page date 2024-05-12) says a restart might be needed "Depending on which preferences you're configuring and how you deploy those preferences".
 - **`./msupdate --config`.** Microsoft's [msupdate](https://learn.microsoft.com/en-us/microsoft-365-apps/mac/update-office-for-mac-using-msupdate) page (page date 2026-09-17) says "-c | --config Display current AutoUpdate configuration", so the output shows the configuration that Microsoft AutoUpdate holds.
 - **An activated sign-in.** The user holds a license and Office isn't in reduced functionality mode.
 
