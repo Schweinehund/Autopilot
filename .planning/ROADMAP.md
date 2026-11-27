@@ -374,11 +374,11 @@ Plans:
   4. Both documents are registered (Draft unless the owner pilot ran), wired from the surfaces OFC-04 names, both registry canaries match the registry, and `scripts/validation/check-phase-161.8.mjs` passes.
   5. Every Microsoft claim traces to a saved source or carries `[PILOT]` or `[ASSUMED]`, one fresh-process judge run checked both documents and the correction, `/adversarial-review` ran on them or its non-run is recorded, and no tenant ID, group name, device name or other identifier is committed.
 
-**Plans:** 5 plans (strictly sequential on master; every plan appends to `161.8-EVIDENCE.md`)
+**Plans:** 1/5 plans executed (strictly sequential on master; every plan appends to `161.8-EVIDENCE.md`)
 
 Plans:
 **Wave 1**
-- [ ] 161.8-01-PLAN.md -- pre-edit gate baseline (D-18 before-values and recipe 05 pins included), the D-01 preference-surface re-measure, the 220-row ledger proven by the 161.5 quote checker run by path, identifier and tenant counts over every planning file, OFC-01..04 verified, ROADMAP line 31, the 161.4 scope note and backlog 999.24 to 999.31
+- [x] 161.8-01-PLAN.md -- pre-edit gate baseline (D-18 before-values and recipe 05 pins included), the D-01 preference-surface re-measure, the 220-row ledger proven by the 161.5 quote checker run by path, identifier and tenant counts over every planning file, OFC-01..04 verified, ROADMAP line 31, the 161.4 scope note and backlog 999.24 to 999.31
 
 **Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 161.8-02-PLAN.md -- **Tracer**: recipe 20 and guide 14 registered RE-255 and RE-256 Draft with the two-row filename-map canary bump 248 to 250 and the seven-check `check-phase-161.8.mjs` leaf (empty GUID allowlist, runtime tenant-name check); then the recipe 20 body, the guide 14 body, the index, overview, guide 04 and recipe 05 wiring and the gate comparison
