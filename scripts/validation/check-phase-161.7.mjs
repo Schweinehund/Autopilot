@@ -142,10 +142,11 @@ const GUID_RE = new RegExp('(?<![0-9A-Za-z])' + HEX + '{8}-(?:' + HEX + '{4}-){3
 // alternative needs no letter, digit or slash before it and a word boundary after it (WR-02). The Mac-
 // alternative needs no letter, digit, slash or hyphen before it, so a recipe slug such as NN-mac-... does not fire (PT-4).
 const TOKEN = '(?=' + AN + '*[A-Za-z])(?=' + AN + '*[0-9])' + AN + '{10,12}';
+// shortcut: serial values under a table header and images are not scanned; widen if a pilot record ever uses a table
 const SERIAL_RE = new RegExp('(?:serial|(?<![A-Za-z0-9/])s\\/n\\b|(?<![A-Za-z0-9/-])Mac-)[^\\n]{0,40}?(?<![A-Za-z0-9])(' + TOKEN + ')(?![A-Za-z0-9])', 'gi');
-// Recovery key (D-20): six groups of four joined by hyphens, or exactly 24 letters and digits, each hit counted
+// Recovery key (D-20): six groups of four joined by hyphens or single spaces, or exactly 24 letters and digits, each hit counted
 // only when the match holds a letter and a digit.
-const KEY_DASH_RE = new RegExp('(?<![A-Za-z0-9-])' + AN + '{4}(?:-' + AN + '{4}){5}(?![A-Za-z0-9-])', 'g');
+const KEY_DASH_RE = new RegExp('(?<![A-Za-z0-9-])' + AN + '{4}(?:[- ]' + AN + '{4}){5}(?![A-Za-z0-9-])', 'g');
 const KEY_FLAT_RE = new RegExp('(?<![A-Za-z0-9])' + AN + '{24}(?![A-Za-z0-9])', 'g');
 const mixed = (s) => /[A-Za-z]/.test(s) && /[0-9]/.test(s);
 const SKIP_EXT = new Set(['.png', '.jpg', '.jpeg', '.gif', '.bmp', '.webp', '.ico', '.zip', '.gz', '.7z', '.tar', '.docx', '.pdf']);
@@ -187,9 +188,9 @@ const bad = (problems) => ({ pass: false, detail: problems.join('; ') });
 // ── V-161.7-FIXTURES ──────────────────────────────────────────────────────────────────────────
 const EXPECT_PARSER = 7;
 const EXPECT_IDENT = 13;
-const EXPECT_KEY = 7;
+const EXPECT_KEY = 8;
 const EXPECT_LINK = 2;
-check('V-161.7-FIXTURES: 7 parser cases, 13 identifier cases, 7 recovery-key cases and 2 link cases fire or stay silent as required', () => {
+check('V-161.7-FIXTURES: 7 parser cases, 13 identifier cases, 8 recovery-key cases and 2 link cases fire or stay silent as required', () => {
   const problems = [];
   const name = DOC.file.split('/').pop();
   const lead = '> **Ask the admin:** Which one?';
@@ -243,6 +244,7 @@ check('V-161.7-FIXTURES: 7 parser cases, 13 identifier cases, 7 recovery-key cas
     ['six dash-joined groups of letters only stay silent', scanKey('Key ' + dashed(6, 'ABCD')) === 0],
     ['a 25-character mixed token stays silent', scanKey('Key ' + 'AB12'.repeat(6) + 'Z') === 0],
     ['seven dash-joined mixed groups stay silent', scanKey('Key ' + dashed(7, 'AB12')) === 0],
+    ['six space-joined groups of four, letters and digits, fires (PT-7)', scanKey('Key ' + Array(6).fill('AB12').join(' ')) >= 1],
   ];
   for (const [label, passed] of keyCases) if (!passed) problems.push('key: ' + label + ' failed');
 
