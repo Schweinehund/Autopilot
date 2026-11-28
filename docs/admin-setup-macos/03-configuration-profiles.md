@@ -258,7 +258,7 @@ The **Full Disk Encryption** category contains three sub-payloads: **FileVault**
 
 #### In Intune admin center
 
-Navigation: **Endpoint security** > **Firewall** (under **Manage**) > platform **macOS** > profile **macOS firewall**. The alternative is a settings catalog policy: **Devices** > **Manage devices** > **Configuration** > **Create** > **New policy** > **Settings catalog** > **Networking** > **Firewall** `[PILOT]`, because Microsoft's [settings catalog reference](https://learn.microsoft.com/en-us/intune/device-configuration/settings-catalog/ref-apple-settings) page (page date 2024-11-13) says the Firewall configuration is in the Security category and also maps the Firewall settings to Networking > Firewall.
+Navigation: **Endpoint security** > **Firewall** (under **Manage**) > platform **macOS** > profile **macOS firewall**. The alternative is a settings catalog policy: **Devices** > **Manage devices** > **Configuration** > **Create** > **New policy** > **Settings catalog** > **Networking** > **Firewall** `[PILOT]`. Microsoft's [settings catalog reference](https://learn.microsoft.com/en-us/intune/device-configuration/settings-catalog/ref-apple-settings) page (page date 2024-11-13) says the Firewall configuration is in the Security category and also maps the Firewall settings to Networking > Firewall, and this guide resolves neither.
 
 Key settings:
 
