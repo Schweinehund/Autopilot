@@ -119,6 +119,8 @@ Key settings to configure per organizational policy:
 - **Password modification:** Allow or block password changes
 - **Content caching:** Allow or block local content caching
 
+For AirDrop, iCloud, camera, screenshot, content caching and erase restrictions with a per-key supervision column, see [Mac Secure Baseline: Firewall, Gatekeeper, Screen Lock and Restrictions through Intune](../recipes/21-mac-secure-baseline.md).
+
 > **What breaks if misconfigured:** Overly restrictive settings may block legitimate business workflows. Insufficient restrictions may allow data exfiltration through AirDrop or Screen capture.
 
 > Symptom appears in: device (feature unavailable) or Intune admin center (compliance policy detects unrestricted setting). See: [Profile Not Applied](../l1-runbooks/12-macos-profile-not-applied.md)
@@ -256,17 +258,19 @@ The **Full Disk Encryption** category contains three sub-payloads: **FileVault**
 
 #### In Intune admin center
 
-Navigation: **Devices** > **Manage devices** > **Configuration** > **Create** > **New policy** > **Settings catalog** > **Networking** > **Firewall** + **Security** > **Security preferences**
+Navigation: **Endpoint security** > **Firewall** (under **Manage**) > platform **macOS** > profile **macOS firewall**. The alternative is a settings catalog policy: **Devices** > **Manage devices** > **Configuration** > **Create** > **New policy** > **Settings catalog** > **Networking** > **Firewall** `[PILOT]`, because Microsoft's [settings catalog reference](https://learn.microsoft.com/en-us/intune/device-configuration/settings-catalog/ref-apple-settings) page (page date 2024-11-13) says the Firewall configuration is in the Security category and also maps the Firewall settings to Networking > Firewall.
 
 Key settings:
 
-- **Application firewall:** Enable/Disable
-- **Block all incoming connections:** Yes/No
-- **Stealth mode:** Enable/Disable
+- **Enable Firewall:** Not configured (default) or Yes. Recommended: Yes
+- **Block all incoming connections:** Not configured (default) or Yes. Recommended: Not configured
+- **Enable stealth mode:** Not configured (default) or Yes. Recommended: Yes
 
-> **What breaks if misconfigured:** Enabling "Block all incoming connections" without exceptions for management traffic (APNs, IME) can break MDM communication and app deployment.
+Microsoft's [endpoint security firewall settings reference](https://learn.microsoft.com/en-us/intune/device-configuration/endpoint-security/ref-firewall-settings) page (page date 2024-08-19) says of Block all incoming connections: "Block all incoming connections except connections that are required for basic Internet services such as DHCP, Bonjour, and IPSec. This blocks all sharing services." Microsoft's [macOS compliance settings](https://learn.microsoft.com/en-us/intune/device-security/compliance/ref-macos-settings) page (page date 2025-09-05) says: "This setting also blocks all sharing services, including screen sharing, remote access, iTunes music sharing, and more." No saved Microsoft or Apple source says that MDM or app-deployment traffic needs an incoming connection (reasoning, not a pilot result). [Mac Secure Baseline: Firewall, Gatekeeper, Screen Lock and Restrictions through Intune](../recipes/21-mac-secure-baseline.md) leaves Block all incoming connections at Not configured by default.
 
-> Symptom appears in: Intune admin center (device stops checking in) and on device (apps fail to install). See: [Profile Not Applied](../l1-runbooks/12-macos-profile-not-applied.md)
+> **What breaks if misconfigured:** Setting Block all incoming connections to Yes blocks all sharing services, including screen sharing and remote access.
+
+> Symptom appears in: device (screen sharing, remote access and other sharing services are blocked). See: [Profile Not Applied](../l1-runbooks/12-macos-profile-not-applied.md)
 
 **Critical:** Like FileVault, firewall has configuration profile (enforce) AND compliance policy (detect). Deploy both. See [Compliance Policies](05-compliance-policy.md).
 
@@ -274,7 +278,9 @@ Key settings:
 
 #### In Intune admin center
 
-Navigation: **Devices** > **Manage devices** > **Configuration** > **Create** > **New policy** > **Settings catalog** > **System Policy** > **System Policy Control** (Allow Identified Developer: True, Enable Assessment: True) + **System Policy Managed** (Disable Override: True)
+Navigation: **Devices** > **Manage devices** > **Configuration** > **Create** > **New policy** > **Settings catalog** > **System Policy Control** > **System Policy Control** (Allow Identified Developers: True, Enable Assessment: True) + **System Policy Managed** (Disable Override: True)
+
+Apple's developer news item [Updates to runtime protection in macOS Sequoia](https://developer.apple.com/news/?id=saqachfa) (August 6, 2024) says "In macOS Sequoia, users will no longer be able to Control-click to override Gatekeeper when opening software that isn't signed correctly or notarized. They'll need to visit System Settings > Privacy & Security to review security information for software before allowing it to run." Apple's [System Policy Managed declaration](https://github.com/apple/device-management/blob/9e7fdbe23990b2551c4b29b39bc8b0de956805eb/mdm/profiles/com.apple.systempolicy.managed.yaml) (repository commit 9e7fdbe2) describes `DisableOverride` as "If `true`, disables the Finder's contextual menu item." Apple's [Gatekeeper and runtime protection](https://support.apple.com/guide/security/gatekeeper-and-runtime-protection-sec5599b66df/web) page says "users can override Gatekeeper policies to open any software unless restricted by a device management service." This guide resolves none of these statements, and whether `DisableOverride` affects the System Settings route on macOS 15, 26 or 27 is `[PILOT]`. Step 5 of [Mac Secure Baseline: Firewall, Gatekeeper, Screen Lock and Restrictions through Intune](../recipes/21-mac-secure-baseline.md) builds the Gatekeeper object.
 
 > **What breaks if misconfigured:** If Gatekeeper is not enforced through configuration profile, users can change the setting to allow apps from "Anywhere."
 
@@ -335,7 +341,7 @@ Continue with Platform SSO setup in [07-platform-sso-setup.md](07-platform-sso-s
 | FileVault enabled without `Defer = Enabled` | Intune / device | Profile fails to apply; encryption never starts | [Profile Not Applied](../l1-runbooks/12-macos-profile-not-applied.md) |
 | FileVault without recovery key escrow Location (or device not Intune-encrypted) | Intune | Admin cannot retrieve recovery key for locked device | [Profile Not Applied](../l1-runbooks/12-macos-profile-not-applied.md) |
 | Expecting admin recovery-key access on a Personal/BYOD device | Intune | Key not visible to admin (Corporate-only by design — not a failure) | [Profile Not Applied](../l1-runbooks/12-macos-profile-not-applied.md) |
-| Firewall blocks incoming without MDM exceptions | Intune | Device stops checking in; app deployment fails | [Profile Not Applied](../l1-runbooks/12-macos-profile-not-applied.md) |
+| Block all incoming connections set to Yes | Intune | Sharing services such as screen sharing and remote access are blocked | [Profile Not Applied](../l1-runbooks/12-macos-profile-not-applied.md) |
 | SSID case mismatch in Wi-Fi profile | Intune | Device cannot connect to network | [Profile Not Applied](../l1-runbooks/12-macos-profile-not-applied.md) |
 | Gatekeeper not enforced via config profile | Intune | User overrides Gatekeeper; compliance policy detects but cannot prevent | [Profile Not Applied](../l1-runbooks/12-macos-profile-not-applied.md) |
 | Certificate profile missing for enterprise Wi-Fi | Intune | 802.1X authentication fails on device | [Profile Not Applied](../l1-runbooks/12-macos-profile-not-applied.md) |
@@ -348,6 +354,7 @@ Continue with Platform SSO setup in [07-platform-sso-setup.md](07-platform-sso-s
 - [macOS ADE Lifecycle Overview](../macos-lifecycle/00-ade-lifecycle.md)
 - [macOS Terminal Commands Reference](../reference/macos-commands.md)
 - [Network Endpoints Reference](../reference/endpoints.md#macos-ade-endpoints)
+- [Mac Secure Baseline: Firewall, Gatekeeper, Screen Lock and Restrictions through Intune](../recipes/21-mac-secure-baseline.md)
 
 ---
 
@@ -367,6 +374,7 @@ Continue with Platform SSO setup in [07-platform-sso-setup.md](07-platform-sso-s
 
 | Date | Change | Author |
 |------|--------|--------|
+| 2026-11-27 | Phase 161.9: corrected the Firewall section (the endpoint security path, the sourced Block all incoming statement, the sharing-services callout and symptom), the Gatekeeper labels and a macOS 15 note, and the firewall failure row; added recipe 21 pointers | — |
 | 2026-11-25 | Quick 261125-0yb: moved the Wi-Fi and Email navigation lines from the Settings catalog to the template path used for VPN, because Microsoft lists Wi-Fi and Email among the policies to create with templates | — |
 | 2026-11-24 | Phase 161.3: corrected the VPN section's navigation path to Microsoft's template path, replaced its connection-type, server-address and authentication examples with Microsoft's macOS labels, labeled its failure note as reasoning, and added a pointer to the GlobalProtect recipe | — |
 | 2026-11-22 | Phase 161.2: added a pointer in the Privacy Preferences (PPPC) section to the SentinelOne agent deployment guide | — |

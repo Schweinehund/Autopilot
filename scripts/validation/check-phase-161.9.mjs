@@ -76,6 +76,7 @@ const WIRING = [
   ['docs/recipes/21-mac-secure-baseline.md', '13-macos-compliance.md'],
   ['docs/index.md', '21-mac-secure-baseline.md'],
   ['docs/admin-setup-macos/00-overview.md', '21-mac-secure-baseline.md'],
+  ['docs/admin-setup-macos/03-configuration-profiles.md', '21-mac-secure-baseline.md'],
 ];
 const RE_INDEX = 'docs/_registry/RE-index.md';
 const FILENAME_MAP = 'scripts/pipeline/filename-map.md';
