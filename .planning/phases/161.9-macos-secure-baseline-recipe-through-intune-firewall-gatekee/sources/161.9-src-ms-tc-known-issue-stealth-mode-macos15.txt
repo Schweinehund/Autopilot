@@ -1,0 +1,124 @@
+Known issue: macOS devices using stealth mode turn non-compliant after upgrading to macOS 15 | Microsoft Community Hub
+Open Side Menu
+Skip to content
+Tech CommunityCommunity Hubs
+Products
+Topics
+Blogs
+Events
+Skills Hub
+Community
+RegisterSign In
+Microsoft Community Hub
+CommunitiesProducts
+Microsoft Intune
+Intune Customer Success
+Blog Post
+Intune Customer Success
+2 MIN READ
+Known issue: macOS devices using stealth mode turn non-compliant after upgrading to macOS 15
+Intune_Support_Team
+Silver ContributorSep 19, 2024
+Updated 9/24/24: Starting in macOS 15, if you block incoming connections, it will also include stealth mode. We’re actively working on a change to only check Stealth Mode if Incoming connections is not configured. This means you’ll no longer need to configure both settings and can safely set Stealth Mode to Not configured if Incoming connections is set to Block.
+We were recently alerted that some macOS devices may turn non-compliant after upgrading to macOS 15 if Stealth Mode is enabled in a device compliance policy. This setting is in the macOS compliance policy located under System Security. When stealth mode is enabled, the Mac devices do not respond to either “ping” requests or connection attempts from a closed TCP or UDP network. Stealth mode can be configured through compliance policy or by configuring firewall through the settings catalog.
+Screen shot from the Microsoft Intune admin center of a macOS compliance policy.
+After devices upgrade to macOS 15, they may report a non-compliant status with the Enable stealth mode setting showing an error:
+Screen shot of an error for the Enable Stealth Mode setting.
+Workaround
+If you're experiencing an issue where the device turns non-compliant after upgrading to macOS 15, you can mitigate this by configuring the Stealth Mode setting to be Not configured for devices running macOS 15 and later:
+Screen shot of Not Configured for Stealth Mode from the Intune admin center UI.
+If you set Stealth Mode to Not configured in your device compliance policy, you can still enable Stealth Mode by configuring a device configuration policy to enable stealth mode on the device. This setting is located in the macOS settings catalog under Networking > Firewall:
+Screen shot of where to enable Stealth Mode in the settings picker for Firewall.
+Screen shot of the Enable Stealth mode in the firewall setting.
+Additionally, if you want to prevent devices from upgrading to macOS 15, you can configure software update delay restrictions in the settings catalog. This will delay macOS 15 from being offered on devices for a specified period of time:
+Screen shot of where to delay software updates.
+We’ll continue to update this post as new information becomes available. If you have questions or comments for the Intune team, reply to this post or reach out on X @IntuneSuppTeam.
+Post updates:
+09/24/24: Starting in macOS 15, if you block incoming connections, it will also include stealth mode. We’re actively working on a change to only check Stealth Mode if Incoming connections is not configured. This means you’ll no longer need to configure both settings and can safely set Stealth Mode to Not configured if Incoming connections is set to Block.
+Updated Sep 24, 2024Version 3.0
+macos
+support tip
+LikeLike
+CommentComment
+Intune_Support_Team
+Silver Contributor
+Joined October 11, 2018
+Send Message
+View Profile
+Intune Customer Success
+Follow this blog board to get notified when there's new activity
+Sign in to reply
+Share this page
+LinkedIn
+Facebook
+X
+Reddit
+Bluesky
+RSS
+Email
+What's new
+Surface Pro
+Surface Laptop
+Surface Laptop Studio 2
+Copilot for organizations
+Copilot for personal use
+AI in Windows
+Explore Microsoft products
+Windows 11 apps
+Microsoft Store
+Account profile
+Download Center
+Microsoft Store support
+Returns
+Order tracking
+Certified Refurbished
+Microsoft Store Promise
+Flexible Payments
+Education
+Microsoft in education
+Devices for education
+Microsoft Teams for Education
+Microsoft 365 Education
+How to buy for your school
+Educator training and development
+Deals for students and parents
+AI for education
+Business
+Microsoft AI
+Microsoft Security
+Dynamics 365
+Microsoft 365
+Microsoft Power Platform
+Microsoft Teams
+Microsoft 365 Copilot
+Small Business
+Developer & IT
+Azure
+Microsoft Developer
+Microsoft Learn
+Support for AI marketplace apps
+Microsoft Tech Community
+Microsoft Marketplace
+Marketplace Rewards
+Visual Studio
+Company
+Careers
+About Microsoft
+Company news
+Privacy at Microsoft
+Investors
+Diversity and inclusion
+Accessibility
+Sustainability
+California Consumer Privacy Act (CCPA) Opt-Out IconYour Privacy ChoicesConsumer Health Privacy
+Sitemap
+Contact Microsoft
+Privacy
+Manage cookies
+Terms of use
+Trademarks
+Safety & eco
+Recycling
+About our ads
+© Microsoft
+Share this pageShare on LinkedInShare on FacebookShare on XShare on RedditShare on BlueskySubscribe via RSSShare via email

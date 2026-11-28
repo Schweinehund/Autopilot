@@ -28,7 +28,7 @@
 - ✅ **v1.1 APv2 Documentation & Admin Setup Guides** — Phases 11-19 (shipped 2026-04-13)
 - ✅ **v1.0 Autopilot Documentation & Troubleshooting Guides** — Phases 1-10 (shipped 2026-04-10)
 
-**Active milestone: v1.23.** Roadmap created 2026-09-10 — 48/48 requirements mapped across 16 phases (160-167 plus the inserted 161.1, 161.2, 161.3, 161.4, 161.5, 161.6, 161.7 and 161.8; Phase 161.4 has no requirement ID yet), zero orphans. Phase numbering continues from the v1.22 close at Phase 159. Next: `/gsd-discuss-phase 160`.
+**Active milestone: v1.23.** Roadmap created 2026-09-10 — 51/51 requirements mapped across 17 phases (160-167 plus the inserted 161.1, 161.2, 161.3, 161.4, 161.5, 161.6, 161.7, 161.8 and 161.9; Phase 161.4 has no requirement ID yet), zero orphans. Phase numbering continues from the v1.22 close at Phase 159. Next: `/gsd-discuss-phase 160`.
 
 ## Phases
 
@@ -67,6 +67,7 @@ Full per-phase goals, dependencies, requirements and success criteria are in `##
 - [ ] **Phase 161.6: macOS software update enforcement recipe using declarative device management (DDM) through Intune** (INSERTED) — DDM software update enforcement for Intune-managed Macs: device recipe
 - [ ] **Phase 161.7: macOS FileVault disk encryption recipe through Intune** (INSERTED) — FileVault enforcement, recovery key escrow and rotation for Intune-managed Macs: device recipe
 - [ ] **Phase 161.8: macOS Microsoft 365 apps deployment and configuration documents through Intune** (INSERTED) — Microsoft 365 apps for Intune-managed Macs: device recipe, admin guide and the recipe 17 AutoUpdate correction
+- [ ] **Phase 161.9: macOS secure baseline recipe through Intune (firewall, Gatekeeper, screen lock and login window, restrictions)** (INSERTED) — Firewall, Gatekeeper, screen lock, login-window banner, restrictions and external storage for Intune-managed Macs: device recipe plus the guide 03, guide 06 and recipe 13 corrections
 - [ ] **Phase 162: Riders — Glossary & DEFER-121-07-A Cleanup** — Add kiosk-class glossary terms and close the recurring `DEFER-121-07-A` open-item resurfacing
 - [ ] **Phase 163: STORIS ClickOnce Investigation** — Investigate the per-user ClickOnce install on the pilot device and record the outcome (positive or documented negative) in RE-237
 - [ ] **Phase 164: L2 Kiosk Block-Dialog Triage Runbook** — Ship and wire the numbered L2 runbook that triages the kiosk block-dialog symptom
@@ -131,16 +132,6 @@ Plans:
 **Wave 4** *(blocked on Wave 3 completion)*
 
 - [ ] 161-04-PLAN.md — VND-02 + VND-03: the `$script:BundledScripts` install order with the reachable 70002 gate and the hive-unload line, both comment surfaces amended, the README assembly/detection/re-pin sections, the `NOTICE` re-hash, the owner's `checkpoint:human-action` pilot run with a non-halting `decline` and an in-process redaction pass, the RE-237 Step 8 ruling and Asset Provenance correction with a fact check and a hand-built meaning judge, and the forty-row needle list handed to Phase 167
-
-### Phase 161.9: macOS secure baseline recipe through Intune (firewall, Gatekeeper, screen lock and login window, restrictions) (INSERTED)
-
-**Goal:** [Urgent work - to be planned]
-**Requirements**: TBD
-**Depends on:** Phase 161
-**Plans:** 0 plans
-
-Plans:
-- [ ] TBD (run /gsd-plan-phase 161.9 to break down)
 
 ### Phase 161.1: macOS Platform SSO Recipes and Zero-Trust Configuration (INSERTED)
 
@@ -401,6 +392,23 @@ Plans:
 
 **Wave 5** *(blocked on Wave 4 completion)*
 - [x] 161.8-05-PLAN.md -- OFC-01, OFC-02, OFC-04: post-wave comparison, identifier and tenant checks, the D-31 Phase 167 and HARN-04 notes and needle list before the pilot; the owner's pilot checkpoint (non-halting decline); redacted write-back, the two-document status rule and the STATE carry-forwards
+
+### Phase 161.9: macOS secure baseline recipe through Intune (firewall, Gatekeeper, screen lock and login window, restrictions) (INSERTED)
+
+**Goal:** An admin can harden ADE-enrolled Intune-managed Macs on macOS 15, 26 or 27 from one device recipe: an inventory of existing settings, then four independently assignable objects (an endpoint security macOS firewall profile with stealth mode; a settings catalog profile for Gatekeeper, screen lock and the login-window banner; a Restrictions profile for AirDrop and iCloud; a DDM Disk Management profile for external storage) assigned to a baseline pilot group then a baseline group, paired with recipe 13's compliance policy; guide 03, guide 06 and recipe 13 stop claiming that blocking incoming connections breaks MDM and point to the recipe. Source todo `.planning/todos/pending/2026-11-25-add-macos-secure-baseline-recipe.md`.
+**Requirements**: SBL-01, SBL-02, SBL-03
+**Depends on:** Phase 161
+**Success Criteria** (what must be TRUE):
+
+  1. Recipe 21 (`docs/recipes/21-mac-secure-baseline.md`, RE-257) delivers SBL-01's build: the inventory step, the four objects with their values and Ask-the-admin blocks, a per-row supervision column, the baseline groups kept apart from recipe 17's profiles group, the compliance pairing with the compliance Stealth Mode caution, verification in Intune and on the Mac, and a per-object rollback.
+  2. Guide 03's Firewall, Gatekeeper and Restrictions sections, guide 06:61 and recipe 13's two "Enforced by" cells and Step 4 caution carry the 161.9-CONTEXT.md D-06 corrections, with the named validators and the content-pin diff equal before and after except for the intended changes.
+  3. Recipe 21 is registered (Draft unless the owner pilot ran), wired from the recipes index and guide 03, both registry canaries match the registry, and `scripts/validation/check-phase-161.9.mjs` passes.
+  4. Every Microsoft and Apple claim traces to a saved source or carries `[PILOT]`, one fresh-process judge run checked the recipe and every changed range, `/adversarial-review` ran on them or its non-run is recorded, and no tenant ID, group name, device name or other identifier is committed.
+
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (run /gsd-plan-phase 161.9 to break down)
 
 ### Phase 162: Riders — Glossary & DEFER-121-07-A Cleanup
 

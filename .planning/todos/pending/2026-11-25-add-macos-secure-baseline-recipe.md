@@ -3,6 +3,7 @@ created: 2026-11-25T18:00:00.000Z
 title: Add macOS secure baseline recipe (firewall, Gatekeeper, screen lock, restrictions)
 area: docs
 severity: minor
+resolves_phase: 161.9
 files:
   - docs/recipes/
   - docs/admin-setup-macos/03-configuration-profiles.md
