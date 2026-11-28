@@ -18,15 +18,18 @@
 // or a missing target; linkHolds resolves the target from the surface's own directory and needs the file),
 // WR-04 (the registry check compared a row prefix; it now compares the whole row, the filename-map path cell and
 // both row counts), and PT-8 (the decision-block floor equals the authored block count).
+// Added by quick 261128-cfx (161.9 PT-7): V-161.9-NOCLAIM fails if the firewall claim that SBL-02 removed returns to guide 03 or guide 06.
 //
 // Checks, in run order:
 //   V-161.9-FIXTURES            inline fixtures prove the decision-block parser rejects malformed blocks, the GUID and
-//                               serial rules fire and stay silent where they must, and linkHolds resolves a link target
+//                               serial rules fire and stay silent where they must, linkHolds resolves a link target, and the
+//                               removed-claim needles fire on the removed text and stay silent on the sourced text
 //   V-161.9-REGISTRY            one exact registry row and filename-map row, and both pipeline canaries equal the registry
 //   V-161.9-FRONTMATTER-SUMMARY nine keys, fixed fields, 1 to 90 day window, visible block, one H1, Summary first
 //   V-161.9-DECISIONBLOCK       every Ask-the-admin lead-in: one blank line and a Case 2 table; the count meets the floor
 //   V-161.9-WIRING              each (surface, filename) pair holds as a resolving link and the three barred hubs name nothing
 //   V-161.9-NOSECRETS           GUID and serial rules over recipe 21 and the phase directory, with an empty allowlist
+//   V-161.9-NOCLAIM             guide 03 and guide 06 hold none of the three removed firewall-claim phrases
 //
 // Usage: node scripts/validation/check-phase-161.9.mjs [--verbose]
 // Exit code: 0 if every check passes; 1 if any FAIL.
@@ -86,6 +89,15 @@ const BUNDLE_SCRIPT = 'scripts/pipeline/build-publish-bundle.mjs';
 const BARRED_HUBS = ['docs/common-issues.md', 'docs/quick-ref-l1.md', 'docs/quick-ref-l2.md'];
 const CASE2_HEADER = '| Option | When to choose | Recorded as |';
 const FM_KEYS = ['doc_id', 'status', 'owner', 'doc_type', 'platform', 'last_verified', 'review_by', 'applies_to', 'audience'];
+// SBL-02 removed an unsourced firewall claim from guide 03 and guide 06 (161.9 PT-7). The needles are literal phrases, never
+// the bare words, because guide 03's delivery-channel paragraph legitimately names APNs and IME.
+const CLAIM_FILES = ['docs/admin-setup-macos/03-configuration-profiles.md', 'docs/admin-setup-macos/06-config-failures.md'];
+const CLAIM_NEEDLES = ['break MDM communication', 'without MDM exceptions', '(APNs, IME)'];
+// Whitespace runs collapse to one space and case folds, so a phrase wrapped across a line break still counts.
+function claimHits(text) {
+  const s = text.replace(/\s+/g, ' ').toLowerCase();
+  return CLAIM_NEEDLES.reduce((n, x) => n + s.split(x.toLowerCase()).length - 1, 0);
+}
 
 // Phase 167 archives phase directories, so the phase directory is resolved at run time from two places.
 const PHASE_NAME = '161.9-macos-secure-baseline-recipe-through-intune-firewall-gatekee';
@@ -208,7 +220,8 @@ const bad = (problems) => ({ pass: false, detail: problems.join('; ') });
 const EXPECT_PARSER = 7;
 const EXPECT_IDENT = 12;
 const EXPECT_LINK = 6;
-check('V-161.9-FIXTURES: 7 parser cases, 12 identifier cases and 6 link cases fire or stay silent as required', () => {
+const EXPECT_CLAIM = 3;
+check('V-161.9-FIXTURES: 7 parser cases, 12 identifier cases, 6 link cases and 3 claim cases fire or stay silent as required', () => {
   const problems = [];
   const name = DOC.file.split('/').pop();
   const lead = '> **Ask the admin:** Which one?';
@@ -262,10 +275,17 @@ check('V-161.9-FIXTURES: 7 parser cases, 12 identifier cases and 6 link cases fi
   ];
   for (const [label, passed] of linkCases) if (!passed) problems.push('link: ' + label + ' failed');
 
-  if (parserN !== EXPECT_PARSER || identCases.length !== EXPECT_IDENT || linkCases.length !== EXPECT_LINK) {
-    problems.push('the label counts differ from the cases run (' + parserN + ' parser, ' + identCases.length + ' identifier, ' + linkCases.length + ' link)');
+  const claimCases = [
+    ['the removed guide 06 row fires', claimHits('| Firewall blocks incoming without MDM exceptions | Intune | Device stops checking in; app deployment fails |') >= 1],
+    ['the removed callout tail, wrapped across a line break, fires', claimHits('can break MDM\ncommunication and app deployment.') >= 1],
+    ['the current sourced callout joined with the delivery-channel sentence stays silent', claimHits('Setting Block all incoming connections to Yes blocks all sharing services, including screen sharing and remote access. If a profile fails to deliver, troubleshoot APNs connectivity, not the IME agent.') === 0],
+  ];
+  for (const [label, passed] of claimCases) if (!passed) problems.push('claim: ' + label + ' failed');
+
+  if (parserN !== EXPECT_PARSER || identCases.length !== EXPECT_IDENT || linkCases.length !== EXPECT_LINK || claimCases.length !== EXPECT_CLAIM) {
+    problems.push('the label counts differ from the cases run (' + parserN + ' parser, ' + identCases.length + ' identifier, ' + linkCases.length + ' link, ' + claimCases.length + ' claim)');
   }
-  return problems.length ? bad(problems) : ok(parserN + ' parser cases, ' + identCases.length + ' identifier cases, ' + linkCases.length + ' link cases');
+  return problems.length ? bad(problems) : ok(parserN + ' parser cases, ' + identCases.length + ' identifier cases, ' + linkCases.length + ' link cases, ' + claimCases.length + ' claim cases');
 });
 
 // ── V-161.9-REGISTRY ──────────────────────────────────────────────────────────────────────────
@@ -378,6 +398,18 @@ check('V-161.9-NOSECRETS: no GUID or serial value in recipe 21 or the phase dire
   const hits = Object.entries(count).filter(([, v]) => v > 0).map(([k, v]) => k + '=' + v);
   if (hits.length) return bad(['hits (counts only): ' + hits.join(', ') + '; files: ' + [...paths].join(', ')]);
   return ok('GUID 0, SERIAL 0 across ' + files.length + ' files; empty allowlist; phase directory ' + PHASE_DIR);
+});
+
+// ── V-161.9-NOCLAIM ───────────────────────────────────────────────────────────────────────────
+check('V-161.9-NOCLAIM: guide 03 and guide 06 hold none of the three removed firewall-claim phrases', () => {
+  const problems = [];
+  for (const f of CLAIM_FILES) {
+    const text = readFile(f);
+    if (text === null) { problems.push(f + ' missing'); continue; }
+    const n = claimHits(text);
+    if (n > 0) problems.push(f + ' holds ' + n + ' hit(s) of the removed claim');
+  }
+  return problems.length ? bad(problems) : ok('0 hits of ' + CLAIM_NEEDLES.length + ' phrases across ' + CLAIM_FILES.length + ' files');
 });
 
 // ── Run ───────────────────────────────────────────────────────────────────────────────────────
