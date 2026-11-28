@@ -405,7 +405,7 @@ Plans:
   3. Recipe 21 is registered (Draft unless the owner pilot ran), wired from the recipes index and guide 03, both registry canaries match the registry, and `scripts/validation/check-phase-161.9.mjs` passes.
   4. Every Microsoft and Apple claim traces to a saved source or carries `[PILOT]`, one fresh-process judge run checked the recipe and every changed range, `/adversarial-review` ran on them or its non-run is recorded, and no tenant ID, group name, device name or other identifier is committed.
 
-**Plans:** 2/5 plans executed (strictly sequential on master; every plan appends to `161.9-EVIDENCE.md`)
+**Plans:** 3/5 plans executed (strictly sequential on master; every plan appends to `161.9-EVIDENCE.md`)
 
 Plans:
 **Wave 1**
@@ -415,7 +415,7 @@ Plans:
 - [x] 161.9-02-PLAN.md -- **Tracer**: recipe 21 registered RE-257 Draft with the filename-map canary bump 250 to 251 and the six-check `check-phase-161.9.mjs` leaf (WR-01, WR-04 and PT-8 fixed, no tenant check); then the recipe 21 body in two tasks, the index and overview wiring and the gate comparison
 
 **Wave 3** *(blocked on Wave 2 completion)*
-- [ ] 161.9-03-PLAN.md -- SBL-02: the D-06 corrections of guide 03, guide 06 and recipe 13 (sourced firewall statement, endpoint security path, macOS 15 Gatekeeper note, compliance Stealth Mode caution, links to recipe 21) bracketed by the seven D-06 validators and the content-pin check, with google-style and google-style-verify on the changed hunks
+- [x] 161.9-03-PLAN.md -- SBL-02: the D-06 corrections of guide 03, guide 06 and recipe 13 (sourced firewall statement, endpoint security path, macOS 15 Gatekeeper note, compliance Stealth Mode caution, links to recipe 21) bracketed by the seven D-06 validators and the content-pin check, with google-style and google-style-verify on the changed hunks
 
 **Wave 4** *(blocked on Wave 3 completion)*
 - [ ] 161.9-04-PLAN.md -- one fresh `claude -p` fact-check judge on recipe 21 and every changed range with a packet under `factcheck/`, `/adversarial-review` in a fresh read-only process with identifier containment (orchestrator hand-off if the route fails), dispositions and gates
