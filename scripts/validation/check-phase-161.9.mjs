@@ -56,7 +56,7 @@ const DOC = {
   file: 'docs/recipes/21-mac-secure-baseline.md',
   title: 'Mac Secure Baseline: Firewall, Gatekeeper, Screen Lock and Restrictions through Intune',
   summaryOpening: 'Following this recipe yields ',
-  minDecisionBlocks: 0,
+  minDecisionBlocks: 8,
   mapName: 'mac-secure-baseline-firewall-gatekeeper-screen-lock-and-restrictions-through-intune.docx',
 };
 // [surface, filename the surface must link to], one pair per line. A pair enters this list in the commit that lands its link.
@@ -69,6 +69,7 @@ const WIRING = [
   ['docs/recipes/21-mac-secure-baseline.md', '19-mac-filevault.md'],
   ['docs/recipes/21-mac-secure-baseline.md', '03-configuration-profiles.md'],
   ['docs/recipes/21-mac-secure-baseline.md', '13-defender-for-endpoint-configuration.md'],
+  ['docs/recipes/21-mac-secure-baseline.md', '07-platform-sso-setup.md'],
 ];
 const RE_INDEX = 'docs/_registry/RE-index.md';
 const FILENAME_MAP = 'scripts/pipeline/filename-map.md';
