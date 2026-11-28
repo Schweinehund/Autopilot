@@ -258,7 +258,7 @@ The **Full Disk Encryption** category contains three sub-payloads: **FileVault**
 
 #### In Intune admin center
 
-Navigation: **Endpoint security** > **Firewall** (under **Manage**) > platform **macOS** > profile **macOS firewall**. The alternative is a settings catalog policy: **Devices** > **Manage devices** > **Configuration** > **Create** > **New policy** > **Settings catalog** > **Networking** > **Firewall** `[PILOT]`. Microsoft's [settings catalog reference](https://learn.microsoft.com/en-us/intune/device-configuration/settings-catalog/ref-apple-settings) page (page date 2024-11-13) says the Firewall configuration is in the Security category and also maps the Firewall settings to Networking > Firewall, and this guide resolves neither.
+Navigation: **Endpoint security** > **Firewall** (under **Manage**) > platform **macOS** > profile **macOS firewall**. The alternative is a settings catalog policy: **Devices** > **Manage devices** > **Configuration** > **Create** > **New policy** > **Settings catalog** > **Networking** > **Firewall** `[PILOT]`. Microsoft's [settings catalog reference](https://learn.microsoft.com/en-us/intune/device-configuration/settings-catalog/ref-apple-settings) page (page date 2024-11-13) says "This configuration is located in the Security category of the settings catalog." and its table of template settings lists Enable Firewall under "Networking > Firewall", and this guide resolves neither.
 
 Key settings:
 
@@ -278,7 +278,7 @@ Microsoft's [endpoint security firewall settings reference](https://learn.micros
 
 #### In Intune admin center
 
-Navigation: **Devices** > **Manage devices** > **Configuration** > **Create** > **New policy** > **Settings catalog** > **System Policy Control** > **System Policy Control** (Allow Identified Developers: True, Enable Assessment: True) + **System Policy Managed** (Disable Override: True)
+Navigation: **Devices** > **Manage devices** > **Configuration** > **Create** > **New policy** > **Settings catalog** > **System Policy Control** > **System Policy Control** (Allow Identified Developers: True, Enable Assessment: True) + **System Policy Managed** (Disable Override: True) `[PILOT]`
 
 Apple's developer news item [Updates to runtime protection in macOS Sequoia](https://developer.apple.com/news/?id=saqachfa) (August 6, 2024) says "In macOS Sequoia, users will no longer be able to Control-click to override Gatekeeper when opening software that isn't signed correctly or notarized. They'll need to visit System Settings > Privacy & Security to review security information for software before allowing it to run." Apple's [System Policy Managed declaration](https://github.com/apple/device-management/blob/9e7fdbe23990b2551c4b29b39bc8b0de956805eb/mdm/profiles/com.apple.systempolicy.managed.yaml) (repository commit 9e7fdbe2) describes `DisableOverride` as "If `true`, disables the Finder's contextual menu item." Apple's [Gatekeeper and runtime protection](https://support.apple.com/guide/security/gatekeeper-and-runtime-protection-sec5599b66df/web) page says "users can override Gatekeeper policies to open any software unless restricted by a device management service." This guide resolves none of these statements, and whether `DisableOverride` affects the System Settings route on macOS 15, 26 or 27 is `[PILOT]`. Step 5 of [Mac Secure Baseline: Firewall, Gatekeeper, Screen Lock and Restrictions through Intune](../recipes/21-mac-secure-baseline.md) builds the Gatekeeper object.
 
