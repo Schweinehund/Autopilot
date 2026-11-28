@@ -397,3 +397,9 @@ For profile failures, use [macOS Configuration Profile Not Applied](../l1-runboo
 - [Mac with Microsoft Defender for Endpoint: Intune Onboarding](17-mac-defender-for-endpoint.md)—the recipe whose Microsoft AutoUpdate profile this recipe extends
 - [Mac with Passwordless Platform SSO: Secure Enclave Key Provisioning](11-mac-platform-sso-secure-enclave-key.md)—a recipe for single sign-on on Macs
 - [Mac with Password-Sync Platform SSO: Fallback Provisioning](12-mac-platform-sso-password-sync.md)—the Password method recipe for single sign-on
+
+## Version History
+
+| Date | Change | Author |
+|------|--------|--------|
+| 2026-11-28 | Quick 261128-ajp: Step 2 opens by saying it checks existing installs and installs nothing, with a link to Step 10, and its existing-installs decision block gives an action for an App Store copy and for a volume-licensed copy, quoting Microsoft's two in-place upgrade steps; Step 3 adds a note for a tenant whose only Intune-managed Mac is the pilot Mac | — |
