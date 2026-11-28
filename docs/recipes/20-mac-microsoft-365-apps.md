@@ -353,7 +353,7 @@ Rung 1 stops the install, rung 2 turns a deadline off, rung 3 reverses Folder Ba
 
 **Rung 3: Reverse Folder Backup.** Remove `KFMSilentOptIn` and `KFMOptInWithWizard` from the profile first, then set `KFMBlockOptIn` to 2, as Step 7 says. Microsoft says "If you set the value to 2, it redirects any folders previously used for Folder Backup back to the user's device and stops the setting from running further."
 
-- **What you lose:** the redirect of Documents and Desktop to OneDrive.
+- **What you lose:** the redirect of Documents and Desktop to OneDrive. Of enabling `KFMBlockOptIn`, Microsoft says "If the user previously moved their Desktop and Documents folders, the files in those folders remain in OneDrive." Whether value 2 brings the files back to the Mac is `[PILOT]`, because the page doesn't say. Tell users where their files are before you push the change.
 
 **Rung 4: Unassign a profile.** Whether unassigning a profile returns its keys to Microsoft's defaults is `[ASSUMED]`, because the deploy preferences page says only that "the preferences you deploy might overwrite existing preference settings configured by the user." An edit to the Microsoft AutoUpdate profile reaches every Mac in `<PROFILES_GROUP>` and `<OFFICE_APP_GROUP>`, Defender Macs included (reasoning, not a Microsoft statement). Before the cutover, roll back the copy by unassigning it and then removing the exclusion. After the cutover, re-upload the previous file (`[PILOT]`). A re-upload doesn't turn off a deadline; use rung 2 first.
 
