@@ -405,10 +405,23 @@ Plans:
   3. Recipe 21 is registered (Draft unless the owner pilot ran), wired from the recipes index and guide 03, both registry canaries match the registry, and `scripts/validation/check-phase-161.9.mjs` passes.
   4. Every Microsoft and Apple claim traces to a saved source or carries `[PILOT]`, one fresh-process judge run checked the recipe and every changed range, `/adversarial-review` ran on them or its non-run is recorded, and no tenant ID, group name, device name or other identifier is committed.
 
-**Plans:** 0 plans
+**Plans:** 5 plans (strictly sequential on master; every plan appends to `161.9-EVIDENCE.md`)
 
 Plans:
-- [ ] TBD (run /gsd-plan-phase 161.9 to break down)
+**Wave 1**
+- [ ] 161.9-01-PLAN.md -- pre-edit gate baseline (content-pin residency and the D-06 pins included), the 161-row ledger proven by the 161.5 quote checker run by path, identifier counts over every planning file, the D-25 checkpoint:decision on the RE-257 triple, SBL-01..03 verified, the 161.4 scope note and backlog 999.33 to 999.38
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [ ] 161.9-02-PLAN.md -- **Tracer**: recipe 21 registered RE-257 Draft with the filename-map canary bump 250 to 251 and the six-check `check-phase-161.9.mjs` leaf (WR-01, WR-04 and PT-8 fixed, no tenant check); then the recipe 21 body in two tasks, the index and overview wiring and the gate comparison
+
+**Wave 3** *(blocked on Wave 2 completion)*
+- [ ] 161.9-03-PLAN.md -- SBL-02: the D-06 corrections of guide 03, guide 06 and recipe 13 (sourced firewall statement, endpoint security path, macOS 15 Gatekeeper note, compliance Stealth Mode caution, links to recipe 21) bracketed by the seven D-06 validators and the content-pin check, with google-style and google-style-verify on the changed hunks
+
+**Wave 4** *(blocked on Wave 3 completion)*
+- [ ] 161.9-04-PLAN.md -- one fresh `claude -p` fact-check judge on recipe 21 and every changed range with a packet under `factcheck/`, `/adversarial-review` in a fresh read-only process with identifier containment (orchestrator hand-off if the route fails), dispositions and gates
+
+**Wave 5** *(blocked on Wave 4 completion)*
+- [ ] 161.9-05-PLAN.md -- SBL-01, SBL-03: post-wave comparison, identifier checks, the D-28 Phase 167 and HARN-04 notes and needle list before the pilot; the owner's pilot checkpoint (non-halting decline); redacted write-back, the status rule and the STATE carry-forwards
 
 ### Phase 162: Riders — Glossary & DEFER-121-07-A Cleanup
 
