@@ -1,0 +1,29 @@
+---
+doc_id: RE-257
+status: Draft
+owner: Intune Admin Lead
+doc_type: Guide
+platform: macOS
+last_verified: 2026-11-27
+review_by: 2027-02-25
+applies_to: ADE-enrolled, Intune-managed Macs on macOS 15, 26 or 27 that get a firewall, Gatekeeper, screen lock, login window, restrictions and external storage baseline from four Intune policy objects assigned to a baseline pilot group, then a baseline group
+audience: admin
+---
+
+**Platform:** macOS · **Doc Type:** Guide · **Doc ID:** RE-257 · **Status:** Draft
+
+# Mac Secure Baseline: Firewall, Gatekeeper, Screen Lock and Restrictions through Intune
+
+## Summary
+
+Following this recipe yields ADE-enrolled, Intune-managed Macs on macOS 15, 26 or 27 whose existing settings you inventoried first, then four independently assignable Intune objects (an endpoint security macOS firewall profile with stealth mode, a settings catalog profile for Gatekeeper, screen lock and the login-window banner, a settings catalog Restrictions profile, and a settings catalog DDM Disk Management profile for external storage) assigned to `<BASELINE_PILOT_GROUP>` and then `<BASELINE_GROUP>`, and paired with the compliance policy that [recipe 13](13-macos-zero-trust-compliant-device-access.md) builds (this is the design's aim, not an observed result, because no pilot has run the recipe).
+
+> This recipe hasn't been pilot-tested on a device.
+
+## Prerequisites
+
+- **This recipe is NOT:** FileVault and the `DisableFDEAutoLogin` key ([recipe 19](19-mac-filevault.md) owns them, and Apple's [Login Window declaration](https://github.com/apple/device-management/blob/9e7fdbe23990b2551c4b29b39bc8b0de956805eb/mdm/profiles/com.apple.loginwindow.yaml) (repository commit 9e7fdbe2) says of that key "If `true`, the system disables the automatic login option when using FileVault."), software updates ([recipe 18](18-mac-ddm-software-updates.md)), Microsoft Defender and Defender device control ([recipe 17](17-mac-defender-for-endpoint.md) and [Defender for Endpoint Configuration](../admin-setup-macos/13-defender-for-endpoint-configuration.md)), building a compliance policy ([recipe 13](13-macos-zero-trust-compliant-device-access.md) owns it), local password complexity and Platform SSO ([recipe 11](11-mac-platform-sso-secure-enclave-key.md), [recipe 12](12-mac-platform-sso-password-sync.md) and [Configuration Profiles](../admin-setup-macos/03-configuration-profiles.md)), PPPC and system extensions (recipes 14 and 17), the Apple Intelligence restriction keys, a new admin guide or runbook, any tenant change, and Windows. Apple's [Restrictions declaration](https://github.com/apple/device-management/blob/9e7fdbe23990b2551c4b29b39bc8b0de956805eb/mdm/profiles/com.apple.applicationaccess.yaml) (repository commit 9e7fdbe2) says of the Apple Intelligence reports key "Deprecated: use the declarative management `com.apple.configuration.intelligence.settings` configuration.", so this recipe sets no Apple Intelligence key. The same declaration lists the sharing-modification keys `allowFileSharingModification` and `allowInternetSharingModification`, and this recipe doesn't set them. Recovery Lock, the Lock Screen Message payload (Apple's [Login Window payload settings](https://support.apple.com/guide/deployment/login-window-payload-settings-dep2a822b29/web) page lists "Lock Screen Message payload settings" as its own payload) and the macOS 27 lock-screen Wi-Fi keys are out of scope too. The Login Window declaration lists `ForceWifiConfigurationOnLockScreen` and `ForceCaptivePortalConnectionFromLockScreen` as introduced in macOS 27.0, and this recipe sets neither. No saved source names a macOS key for the guest account, so this recipe sets none.
+- **macOS 15, 26 or 27 as the fleet floor.** This is the recipe's design choice, following [recipe 17](17-mac-defender-for-endpoint.md), [recipe 19](19-mac-filevault.md) and [recipe 20](20-mac-microsoft-365-apps.md). Apple's [Storage management declarative configuration](https://support.apple.com/guide/deployment/storage-management-declarative-configuration-dep2b9f009ed/web) page says "Minimum supported operating system versions and channels: macOS 15 device." and Apple's [Disk Management declaration](https://github.com/apple/device-management/blob/9e7fdbe23990b2551c4b29b39bc8b0de956805eb/declarative/declarations/configurations/diskmanagement.settings.yaml) (repository commit 9e7fdbe2) lists "macOS: introduced: '15.0'". Step 7 builds the object that needs macOS 15.
+- **ADE enrollment and Intune management.** The Macs enroll through automated device enrollment, and [macOS Enrollment Profile Configuration](../admin-setup-macos/02-enrollment-profile.md) covers that enrollment.
+- **A supervision state that you read, not assume.** Apple's Storage management page says "Requires supervision: Yes." for the Disk Management configuration, and Apple's Disk Management declaration lists "allowed-enrollments: - supervised - local" for macOS. This recipe doesn't assume that ADE enrollment alone makes a Mac supervised. The Mac's supervision state is `[PILOT]`, and so is how to read it on the device record. Every settings table in the Steps carries a Needs supervision column that reads Apple's own declaration or Apple's Mac restrictions table.
+- **No Intune security baseline for macOS is used.** Microsoft's [Learn about Intune security baselines for Windows devices](https://learn.microsoft.com/en-us/intune/device-security/security-baselines/overview) page (page date 2026-11-12) carries the title "Learn about Intune security baselines for Windows devices" and says "This feature applies to: - Windows 11 - Windows 10 version 1809 and later". That page's scope is Windows, so this recipe builds the baseline from individual policies. This recipe makes no claim about what Microsoft offers beyond that page.

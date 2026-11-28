@@ -259,3 +259,4 @@
 | RE-254 | docs/recipes/19-mac-filevault.md | mac-with-filevault-intune-enforcement-and-recovery-key-escrow.docx |
 | RE-255 | docs/recipes/20-mac-microsoft-365-apps.md | mac-with-microsoft-365-apps-intune-deployment-and-configuration.docx |
 | RE-256 | docs/admin-setup-macos/14-microsoft-365-apps-configuration.md | macos-microsoft-365-apps-configuration.docx |
+| RE-257 | docs/recipes/21-mac-secure-baseline.md | mac-secure-baseline-firewall-gatekeeper-screen-lock-and-restrictions-through-intune.docx |
