@@ -341,7 +341,7 @@ Continue with Platform SSO setup in [07-platform-sso-setup.md](07-platform-sso-s
 | FileVault enabled without `Defer = Enabled` | Intune / device | Profile fails to apply; encryption never starts | [Profile Not Applied](../l1-runbooks/12-macos-profile-not-applied.md) |
 | FileVault without recovery key escrow Location (or device not Intune-encrypted) | Intune | Admin cannot retrieve recovery key for locked device | [Profile Not Applied](../l1-runbooks/12-macos-profile-not-applied.md) |
 | Expecting admin recovery-key access on a Personal/BYOD device | Intune | Key not visible to admin (Corporate-only by design — not a failure) | [Profile Not Applied](../l1-runbooks/12-macos-profile-not-applied.md) |
-| Block all incoming connections set to Yes | Intune | Sharing services such as screen sharing and remote access are blocked | [Profile Not Applied](../l1-runbooks/12-macos-profile-not-applied.md) |
+| Block all incoming connections set to Yes | Intune | Screen sharing, remote access and other sharing services are blocked | [Profile Not Applied](../l1-runbooks/12-macos-profile-not-applied.md) |
 | SSID case mismatch in Wi-Fi profile | Intune | Device cannot connect to network | [Profile Not Applied](../l1-runbooks/12-macos-profile-not-applied.md) |
 | Gatekeeper not enforced via config profile | Intune | User overrides Gatekeeper; compliance policy detects but cannot prevent | [Profile Not Applied](../l1-runbooks/12-macos-profile-not-applied.md) |
 | Certificate profile missing for enterprise Wi-Fi | Intune | 802.1X authentication fails on device | [Profile Not Applied](../l1-runbooks/12-macos-profile-not-applied.md) |

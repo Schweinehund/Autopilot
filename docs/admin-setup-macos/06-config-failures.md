@@ -58,7 +58,7 @@ This is the consolidated reverse-lookup table for all macOS administrator setup 
 |------------------|--------|---------|-------|---------|
 | New profile via Endpoint protection template (deprecated) | Intune | Profile may not contain latest settings; stale template | [Configuration Profiles](03-configuration-profiles.md) | [Profile Not Applied](../l1-runbooks/12-macos-profile-not-applied.md) |
 | FileVault without recovery key escrow | Intune | Admin cannot retrieve recovery key for locked device | [Configuration Profiles](03-configuration-profiles.md) | [Profile Not Applied](../l1-runbooks/12-macos-profile-not-applied.md) |
-| Firewall blocks incoming without MDM exceptions | Intune | Device stops checking in; app deployment fails | [Configuration Profiles](03-configuration-profiles.md) | [Profile Not Applied](../l1-runbooks/12-macos-profile-not-applied.md) |
+| Block all incoming connections set to Yes | Intune | Screen sharing, remote access and other sharing services are blocked | [Configuration Profiles](03-configuration-profiles.md) | [Profile Not Applied](../l1-runbooks/12-macos-profile-not-applied.md) |
 | SSID case mismatch in Wi-Fi profile | Intune | Device cannot connect to network | [Configuration Profiles](03-configuration-profiles.md) | [Profile Not Applied](../l1-runbooks/12-macos-profile-not-applied.md) |
 | Gatekeeper not enforced via config profile | Intune | User overrides Gatekeeper; compliance policy detects but cannot prevent | [Configuration Profiles](03-configuration-profiles.md) | [Profile Not Applied](../l1-runbooks/12-macos-profile-not-applied.md) |
 | Certificate profile missing for enterprise Wi-Fi | Intune | 802.1X authentication fails on device | [Configuration Profiles](03-configuration-profiles.md) | [Profile Not Applied](../l1-runbooks/12-macos-profile-not-applied.md) |
@@ -104,5 +104,6 @@ This is the consolidated reverse-lookup table for all macOS administrator setup 
 
 | Date | Change | Author |
 |------|--------|--------|
+| 2026-11-27 | Phase 161.9: reworded the firewall row to the sourced sharing-services effect | — |
 | 2026-11-22 | Phase 161.2: added two App Deployment Failures rows for the SentinelOne agent PKG app | — |
 | 2026-07-05 | v1.15 EEE reformat — content not re-reviewed | — |
