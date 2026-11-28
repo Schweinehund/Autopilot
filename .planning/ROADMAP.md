@@ -900,3 +900,12 @@ Plans:
 
 Plans:
 - [ ] TBD (promote with /gsd-review-backlog when ready)
+
+### Phase 999.40: Recipe 17 merge lines after the Office-only AutoUpdate profile (BACKLOG)
+
+**Goal:** [Captured for future planning] Quick 261128-bel (owner direction 2026-11-28, Defender is a POC): recipe 20 now builds an Office-only Microsoft AutoUpdate profile for Macs without Defender, but recipe 17 lines 116 and 146 still say to merge Defender's record into an existing AutoUpdate profile; in a tenant that ran recipe 20 first, that existing profile is the Office-only one, which reaches Macs without Defender. Reword them to point at recipe 20's combined profile on `<PROFILES_GROUP>`, keeping every dated `[PILOT]` line byte-identical (check-phase-161.5 and the 161.5 quote checker before and after).
+**Requirements:** TBD
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (promote with /gsd-review-backlog when ready)
