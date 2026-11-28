@@ -6,16 +6,16 @@ current_phase: "161.8"
 current_phase_name: macOS Microsoft 365 apps deployment and configuration documents through Intune
 status: verifying
 stopped_at: Completed 161.8-05-PLAN.md
-last_updated: "2026-11-28T01:13:30.750Z"
+last_updated: "2026-11-28T02:44:01.100Z"
 last_activity: 2026-11-27
 last_activity_desc: Phase 161.8 executed (5/5 plans), verified human_needed (5/5), secured 47/47; owner pilot declined 2026-11-27 and owed; ponytail PT-1..PT-7 fixed in quick 261127-hhm, PT-8..PT-11 and code review in backlog 999.32
-state_head: aeebb9f4e8261b0525209b87041e7b97a6c9199c
+state_head: 1f80219db801f5ea7120d16b4e731ae154923e2b
 progress:
-  total_phases: 16
+  total_phases: 17
   completed_phases: 2
   total_plans: 53
   completed_plans: 50
-  percent: 13
+  percent: 12
 ---
 
 # Project State
@@ -344,6 +344,7 @@ No open blockers. v1.22 shipped clean: 39/39 Validated, 6/6 phases verified, mil
 - Phase 161.6 inserted after Phase 161.5: macOS software update enforcement recipe using DDM through Intune (owner /goal 2026-11-25, todo 2026-11-25-add-macos-ddm-software-update-recipe; queued behind 161.5's owner pilot) (URGENT)
 - Phase 161.7 inserted after Phase 161: macOS FileVault disk encryption recipe through Intune (source todo 2026-11-25-add-macos-filevault-recipe.md)
 - Phase 161.8 inserted after Phase 161: macOS Microsoft 365 apps deployment and configuration documents through Intune (source todo 2026-11-26-add-macos-microsoft-365-apps-and-configuration-recipe.md) (URGENT)
+- Phase 161.9 inserted after Phase 161: macOS secure baseline recipe through Intune (source todo 2026-11-25-add-macos-secure-baseline-recipe.md; owner /goal 2026-11-27)
 
 ## Deferred Items
 

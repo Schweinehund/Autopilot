@@ -1,0 +1,494 @@
+Login Window device management payload settings for Apple devices - Apple Support
+Apple
+Store
+Mac
+iPad
+iPhone
+Watch
+Vision
+AirPods
+Home
+Entertainment
+Accessories
+Support
+0+
+Apple Platform Deployment
+Search this guide
+Clear Search
+Table of Contents
+Apple Platform Deployment
+Welcome
+Intro to Apple Platform Deployment
+What’s new
+Plan the deployment
+Intro to device management
+Declarative device management
+Intro to declarative device management
+Use declarative device management to manage Apple devices
+Device management
+Intro to device management
+Intro to device management payloads
+About device supervision
+Choose a deployment model
+Device enrollment methods
+Enrollment methods for Apple devices
+Account-driven enrollment methods
+User Enrollment and device management
+Device Enrollment and device management
+Automated Device Enrollment and device management
+Deploy Apple TV
+Deploy Apple Vision Pro
+Deploy Apple Watch
+Deploy shared devices
+Shared device overview
+Use Return to Service for Apple devices
+Deploy Shared iPad
+Shared iPad overview
+Prepare Shared iPad
+Choose a device management service
+Device management migration
+Plan your device management migration
+Migrate managed devices
+Back up and restore managed devices
+Back up managed Apple devices
+Restore managed Apple devices
+Use standards-based services
+Prepare your environment
+Deploy devices with Apple School Manager or Apple Business
+Use Apple Configurator
+Configure devices
+Install apps with Apple Configurator
+Add Apple devices to Apple School Manager or Apple Business
+Configure your network for device management
+Configure devices to work with APNs
+Collect logs from Apple devices
+Configure devices with cellular connections
+Prepare to use eSIMs with Apple devices
+Use a device management service to deploy devices with cellular connections
+Support for private 5G and LTE networks
+Support for 5G Network Slicing
+Speed up downloads
+Intro to content caching
+Set up content caching
+Use DNS TXT records
+Advanced content caching settings
+Content caching metrics
+Set up a shared internet connection
+Use identity services
+Intro to Apple identity services
+Extensible Single Sign-on on Apple devices
+Intro to Single Sign-on
+Enrollment SSO for iPhone, iPad, and Apple Vision Pro
+Platform Single Sign-on
+Platform SSO for Mac
+Platform SSO with Automated Device Enrollment
+Use custom header fields with Platform Single Sign-on
+Kerberos SSO extension
+Integrate Apple devices with Microsoft services
+Integrate with Microsoft Entra ID
+Integrate with Microsoft Exchange
+Use Microsoft Exchange to identify an iPhone, iPad, or Apple Vision Pro
+Integrate Mac computers with Active Directory
+About Managed Apple Accounts
+About Managed Apple Accounts
+iCloud for Managed Apple Accounts
+Review the setup process
+Manage Setup Assistant
+Managed Migration Assistant for macOS
+Set up local macOS accounts
+Device management configuration options
+Review declarative configurations
+Plan your configurations
+Review device management payloads
+Review device management restrictions
+Manage software updates
+About software updates
+Software update process
+Install and enforce software updates
+Test software updates with the AppleSeed for IT beta program
+Distribute content
+Intro to content distribution
+Content distribution methods
+Distribute apps
+Distribute managed apps
+Distribute Custom Apps
+Distribute unlisted apps
+Distribute proprietary in-house apps
+Distribute packages to Mac computers
+Get app bundle IDs
+Bundle IDs for iPhone and iPad Apple apps
+Bundle IDs for Apple TV Apple apps
+Get the bundle ID for a Mac app
+Manage Apple apps
+Manage Safari
+Distribute Apple Creator Studio apps
+Manage organizational data
+Manage login items and background tasks on Mac
+Allow and deny apps and binaries
+Integrate with File Providers
+Integrate with networks
+How Apple devices join Wi-Fi networks
+Optimize your Wi-Fi networks
+Connect to 802.1X networks
+Wi-Fi roaming support
+Cisco network enhancements
+Wi-Fi and Ethernet specifications for Apple devices
+Use VPN for secure access
+VPN overview
+Use a VPN proxy and certificate configuration
+Use network relays
+Filter content
+Use AirPlay
+Ensure device security
+Intro to device management security
+Manage privacy consent
+Background Security Improvements
+Lock and locate devices
+Erase devices
+Activation Lock
+Manage accessory access
+Enforce password policies
+Use persistent tokens
+Use built-in network security features
+Managed Device Attestation
+Managed Device Attestation
+Deploy Managed Device Attestation
+Manage certificates
+Intro to certificate management
+Distribute certificates
+Smart card integration
+Intro to smart card integration
+Smart card support on iPhone and iPad
+Supported smart card functions on iPhone and iPad
+Use a smart card on iPhone and iPad
+Smart card support on Mac
+Supported smart card functions on Mac
+Use a smart card on Mac
+Configure a Mac for smart card–only authentication
+FileVault and smart card usage
+Advanced smart card options
+macOS system security
+Startup security
+System extensions in macOS
+FileVault
+Intro to FileVault
+Use secure and bootstrap tokens
+Manage FileVault with device management
+App security on a Mac
+Device management settings
+Declarative configurations and status reports
+Declarative status reports
+Declarative app configuration
+Accessibility declarative configuration
+Apple Intelligence declarative configuration
+App settings configuration
+Audio accessory declarative configuration
+Authentication credentials and identity asset declaration
+Background task management declarative
+Calendar declarative configuration
+Certificates declarative configuration
+Contacts declarative configuration
+Content caching declarative configuration
+DNS settings declarative configuration
+DNS proxy declarative configuration
+Exchange declarative configuration
+Extensible SSO declarative configuration
+External intelligence declarative configuration
+Google Accounts declarative configuration
+Keyboard declarative configuration
+LDAP declarative configuration
+Legacy interactive profile declarative configuration
+Legacy profile declarative configuration
+Mail declarative configuration
+Math and Calculator app declarative configuration
+Managed Migration Assistant declarative configuration
+Network relay declarative configuration
+Packages declarative configuration
+Passcode declarative configuration
+Passkey Attestation declarative configuration
+Safari bookmarks declarative configuration
+Safari browsing management declarative configuration
+Safari extensions management declarative configuration
+Screen Sharing declarative configuration
+Service configuration files declarative configuration
+Siri declarative configuration
+Software Update declarative configuration
+Software Update settings declarative configuration
+Storage management declarative configuration
+Subscribed Calendars declarative configuration
+VPN configurations
+VPN plugin declarative configuration
+Always-on VPN declarative configuration
+IKEv2 VPN declarative configuration
+IPSec VPN declarative configuration
+Web content filter plugin declarative configuration
+Device management lists
+Device management service enrollment information
+Device management service User Enrollment information
+Device management payloads for Device Enrollment
+Device management payloads for Automated Device Enrollment
+Device management payload lists
+Payload list for iPhone and iPad
+Payload list for Mac
+Payload list for Apple TV
+Payload list for Apple Watch
+Payload list for Apple Vision Pro
+Payload list for Shared iPad
+Payload list available in Apple Configurator for Mac
+Device management restriction lists
+Restrictions for iPhone and iPad
+Restrictions for Mac
+Restrictions for Apple TV
+Restrictions for Apple Watch
+Restrictions for Apple Vision Pro
+Restrictions for supervised devices
+Restrictions available in Apple Configurator for Mac
+Device management command lists
+Device management command list
+Device management command settings options list
+Device management query lists
+Device information queries
+Device network information queries
+Operating system queries
+Installed app queries
+Security queries
+Device management payload settings
+Accessibility payload settings
+Active Directory Certificate payload settings
+AirPlay payload settings
+AirPlay Security payload settings
+AirPrint payload settings
+App Lock payload settings
+Associated Domains payload settings
+Automated Certificate Management Environment (ACME) payload settings
+Autonomous Single App Mode payload settings
+Calendar payload settings
+Cellular payload settings
+Cellular Private Network payload settings
+Certificate Preference payload settings
+Certificate Revocation payload settings
+Certificate Transparency payload settings
+Certificates payload settings
+Conference Room Display payload settings
+Contacts payload settings
+Content Caching payload settings
+Directory Service payload settings
+DNS Proxy payload settings
+DNS Settings payload settings
+Dock payload settings
+Domains payload settings
+Energy Saver payload settings
+Exchange ActiveSync (EAS) payload settings
+Exchange Web Services (EWS) payload settings
+Extensible Single Sign-on payload settings
+Extensible Single Sign-on Kerberos payload settings
+Extensions payload settings
+FileVault payload settings
+Finder payload settings
+Firewall payload settings
+Fonts payload settings
+Global HTTP Proxy payload settings
+Google Accounts payload settings
+Home Screen Layout payload settings
+Identification payload settings
+Identity Preference payload settings
+Kernel Extension Policy payload settings
+LDAP payload settings
+Lights Out Management payload settings
+Lock Screen Message payload settings
+Login Window payload settings
+Managed Login Items payload settings
+Mail payload settings
+Network settings
+Wi-Fi settings
+Ethernet settings
+WEP, WPA, WPA2, WPA2/WPA3 settings
+Dynamic WEP, WPA Enterprise, and WPA2 Enterprise settings
+EAP settings
+HotSpot 2.0 settings
+Legacy Hotspot settings
+Cisco Fastlane settings
+Network Proxy Configuration settings
+Network Usage Rules payload settings
+Notifications payload settings
+Parental Controls payload settings
+Passcode payload settings
+Printing payload settings
+Privacy Preferences Policy Control payload settings
+Relay payload settings
+SCEP payload settings
+Security payload settings
+Setup Assistant payload settings
+Single Sign-on payload settings
+Smart Card payload settings
+Subscribed Calendars payload settings
+System Extensions payload settings
+System Migration payload settings
+Time Machine payload settings
+TV Remote payload settings
+VPN device management settings
+VPN device management settings overview
+AppLayerVPN payload settings
+IKEv2 settings
+IPsec settings
+L2TP settings
+VPN Proxy settings
+Web Clips payload settings
+Web Content Filter payload settings
+Xsan payload settings
+Additional resources
+Join AppleSeed for IT
+Professional services
+Deployment and management training
+Apple Technical Partners
+Apple web resources
+Glossary
+Document revision history
+Copyright and trademarks
+Login Window device management payload settings for Apple devices
+You can configure Login Window settings for users of a Mac that enrolls in a device management service. Use the Login Window payloads to configure settings for user login, control the user’s ability to restart and shut down the Mac from the login window, and set the appearance of the login window.
+The Login Window payloads support the following. For more information, see Payload information.
+Supported payload identifiers: com.apple.loginwindow, com.apple.mcxloginscripts
+Supported operating systems and channels: macOS device.
+Supported enrollment methods: Device Enrollment, Automated Device Enrollment.
+Duplicates allowed: True—more than one Login Window payload can be delivered to a device. False—Login Scripts can deliver only one payload to a device.
+You can use the settings in the tables below with the Login Window payloads.
+Note: Each device management service developer implements these settings differently. To learn how various Login Window settings are applied to your devices and users, consult your developer’s device management service documentation.
+Login Window window options
+Setting
+Description
+Required
+Show additional information in the menu bar
+Cycles through the hostname, macOS version, and IP address when the menu bar is clicked.
+No
+Host information
+Enters a message that’s displayed above the login prompt. You might use this to provide a warning about unauthorized use.
+No
+Login Prompt
+Select Name and password text fields if you want users to enter both their user name and password.
+Select List of users able to use these computers then choose what appears on the Login window:
+Show local users
+Show mobile accounts
+Show network users
+Show Mac computer’s administrator accounts
+Show “Other”
+No
+Show buttons
+Shows the buttons you’d like users to see:
+The Sleep button
+The Restart button
+The Shut Down button
+No
+Automatic login user name
+A device management service can use this feature to configure the auto-login behavior on supervised Mac computers with macOS 14 or later.
+No
+Automatic login password
+An optional user password to set up auto login. If this key doesn’t exist but a user name does exist, the system sets up auto login the next time the user logs in to the Mac. Requires macOS 14 or later.
+No
+Login Window options
+Setting
+Description
+Required
+Password hint when needed and available
+Shows the password hint.
+No
+Apple Account setup during login
+When a new user logs in, prevents the Apple Account setup screen from appearing.
+No
+Siri setup during login
+When a new user logs in, prevents the Siri setup screen from appearing.
+No
+>console login
+Allows users to use >console at the login window.
+No
+Fast User Switching
+Allows Fast User Switching to be turned on.
+No
+Log out users after a period of inactivity
+Select the amount of inactivity time before a user is automatically logged out. The minimum is five minutes.
+No
+Mac computer administrators may refresh content or disable management
+Allows Mac administrators on the computer to refresh or disable the management features.
+No
+Set Mac computer name to computer record name
+Forces the name of the Mac to be set as the computer record name.
+No
+External accounts
+Allows external accounts to log in. Available in macOS 10.14.4 or earlier.
+No
+Start screen saver after a specified time
+Select the amount of time before a screen saver appears. The options are:
+Never
+1 minute
+2 minutes
+5 minutes
+10 minutes
+20 minutes
+30 minutes
+60 minutes
+No
+User screen saver module
+Select a path to force the screen saver to use a specific module.
+No
+Login Window access
+Setting
+Description
+Required
+Specify authorized users and groups
+Select the users or groups than can either be allowed or specifically not allowed to log in to the Mac computers.
+No
+Local-only users
+Permit only local users to log in. Network users won’t be allowed to log in.
+No
+Local-only users use available workgroup settings
+Local users are forced to use any available workgroup settings.
+No
+Ignore workgroup nesting
+If users are part of a nested workgroup, only the settings of the user’s workgroup are enforced.
+No
+Combine available workgroup settings
+If users are part of a nested workgroup, all nested workgroup settings are enforced.
+No
+Always show workgroup dialog during log in
+If the workgroup has a specific dialog, that dialog is shown when users log in.
+No
+Login Window (com.apple.mcxloginscripts) scripts
+Setting
+Description
+Required
+Login script
+Select the script that runs when users log in.
+No
+Execute the Mac computer’s LoginHook script
+Run any LoginHook script in addition to the Login script.
+No
+Logout script
+Select the script that runs when users log out.
+No
+Execute the Mac computer’s LogoutHook script
+Run any LogoutHook script in addition to the Logout script.
+No
+Published Date: September 17, 2026
+See alsoIntro to device managementPlan your configurations for Apple devicesApple Developer documentation: Login Window
+Previous
+Lock Screen Message payload settings
+Next
+Managed Login Items payload settings
+Helpful?
+Yes
+No
+Character limit:
+250
+Please don’t include any personal information in your comment.
+Maximum character limit is 250.
+Submit
+Thanks for your feedback.
+Apple Footer
+
+Apple
+Support
+Apple Platform Deployment
+Login Window device management payload settings for Apple devices
+United States
+Copyright © 2026 Apple Inc. All rights reserved.
+Privacy Policy Terms of Use Sales and Refunds Site Map

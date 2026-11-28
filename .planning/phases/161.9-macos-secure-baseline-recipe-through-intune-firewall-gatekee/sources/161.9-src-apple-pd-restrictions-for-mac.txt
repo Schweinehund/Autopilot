@@ -1,0 +1,738 @@
+Device management restrictions for Mac computers - Apple Support
+Apple
+Store
+Mac
+iPad
+iPhone
+Watch
+Vision
+AirPods
+Home
+Entertainment
+Accessories
+Support
+0+
+Apple Platform Deployment
+Search this guide
+Clear Search
+Table of Contents
+Apple Platform Deployment
+Welcome
+Intro to Apple Platform Deployment
+What’s new
+Plan the deployment
+Intro to device management
+Declarative device management
+Intro to declarative device management
+Use declarative device management to manage Apple devices
+Device management
+Intro to device management
+Intro to device management payloads
+About device supervision
+Choose a deployment model
+Device enrollment methods
+Enrollment methods for Apple devices
+Account-driven enrollment methods
+User Enrollment and device management
+Device Enrollment and device management
+Automated Device Enrollment and device management
+Deploy Apple TV
+Deploy Apple Vision Pro
+Deploy Apple Watch
+Deploy shared devices
+Shared device overview
+Use Return to Service for Apple devices
+Deploy Shared iPad
+Shared iPad overview
+Prepare Shared iPad
+Choose a device management service
+Device management migration
+Plan your device management migration
+Migrate managed devices
+Back up and restore managed devices
+Back up managed Apple devices
+Restore managed Apple devices
+Use standards-based services
+Prepare your environment
+Deploy devices with Apple School Manager or Apple Business
+Use Apple Configurator
+Configure devices
+Install apps with Apple Configurator
+Add Apple devices to Apple School Manager or Apple Business
+Configure your network for device management
+Configure devices to work with APNs
+Collect logs from Apple devices
+Configure devices with cellular connections
+Prepare to use eSIMs with Apple devices
+Use a device management service to deploy devices with cellular connections
+Support for private 5G and LTE networks
+Support for 5G Network Slicing
+Speed up downloads
+Intro to content caching
+Set up content caching
+Use DNS TXT records
+Advanced content caching settings
+Content caching metrics
+Set up a shared internet connection
+Use identity services
+Intro to Apple identity services
+Extensible Single Sign-on on Apple devices
+Intro to Single Sign-on
+Enrollment SSO for iPhone, iPad, and Apple Vision Pro
+Platform Single Sign-on
+Platform SSO for Mac
+Platform SSO with Automated Device Enrollment
+Use custom header fields with Platform Single Sign-on
+Kerberos SSO extension
+Integrate Apple devices with Microsoft services
+Integrate with Microsoft Entra ID
+Integrate with Microsoft Exchange
+Use Microsoft Exchange to identify an iPhone, iPad, or Apple Vision Pro
+Integrate Mac computers with Active Directory
+About Managed Apple Accounts
+About Managed Apple Accounts
+iCloud for Managed Apple Accounts
+Review the setup process
+Manage Setup Assistant
+Managed Migration Assistant for macOS
+Set up local macOS accounts
+Device management configuration options
+Review declarative configurations
+Plan your configurations
+Review device management payloads
+Review device management restrictions
+Manage software updates
+About software updates
+Software update process
+Install and enforce software updates
+Test software updates with the AppleSeed for IT beta program
+Distribute content
+Intro to content distribution
+Content distribution methods
+Distribute apps
+Distribute managed apps
+Distribute Custom Apps
+Distribute unlisted apps
+Distribute proprietary in-house apps
+Distribute packages to Mac computers
+Get app bundle IDs
+Bundle IDs for iPhone and iPad Apple apps
+Bundle IDs for Apple TV Apple apps
+Get the bundle ID for a Mac app
+Manage Apple apps
+Manage Safari
+Distribute Apple Creator Studio apps
+Manage organizational data
+Manage login items and background tasks on Mac
+Allow and deny apps and binaries
+Integrate with File Providers
+Integrate with networks
+How Apple devices join Wi-Fi networks
+Optimize your Wi-Fi networks
+Connect to 802.1X networks
+Wi-Fi roaming support
+Cisco network enhancements
+Wi-Fi and Ethernet specifications for Apple devices
+Use VPN for secure access
+VPN overview
+Use a VPN proxy and certificate configuration
+Use network relays
+Filter content
+Use AirPlay
+Ensure device security
+Intro to device management security
+Manage privacy consent
+Background Security Improvements
+Lock and locate devices
+Erase devices
+Activation Lock
+Manage accessory access
+Enforce password policies
+Use persistent tokens
+Use built-in network security features
+Managed Device Attestation
+Managed Device Attestation
+Deploy Managed Device Attestation
+Manage certificates
+Intro to certificate management
+Distribute certificates
+Smart card integration
+Intro to smart card integration
+Smart card support on iPhone and iPad
+Supported smart card functions on iPhone and iPad
+Use a smart card on iPhone and iPad
+Smart card support on Mac
+Supported smart card functions on Mac
+Use a smart card on Mac
+Configure a Mac for smart card–only authentication
+FileVault and smart card usage
+Advanced smart card options
+macOS system security
+Startup security
+System extensions in macOS
+FileVault
+Intro to FileVault
+Use secure and bootstrap tokens
+Manage FileVault with device management
+App security on a Mac
+Device management settings
+Declarative configurations and status reports
+Declarative status reports
+Declarative app configuration
+Accessibility declarative configuration
+Apple Intelligence declarative configuration
+App settings configuration
+Audio accessory declarative configuration
+Authentication credentials and identity asset declaration
+Background task management declarative
+Calendar declarative configuration
+Certificates declarative configuration
+Contacts declarative configuration
+Content caching declarative configuration
+DNS settings declarative configuration
+DNS proxy declarative configuration
+Exchange declarative configuration
+Extensible SSO declarative configuration
+External intelligence declarative configuration
+Google Accounts declarative configuration
+Keyboard declarative configuration
+LDAP declarative configuration
+Legacy interactive profile declarative configuration
+Legacy profile declarative configuration
+Mail declarative configuration
+Math and Calculator app declarative configuration
+Managed Migration Assistant declarative configuration
+Network relay declarative configuration
+Packages declarative configuration
+Passcode declarative configuration
+Passkey Attestation declarative configuration
+Safari bookmarks declarative configuration
+Safari browsing management declarative configuration
+Safari extensions management declarative configuration
+Screen Sharing declarative configuration
+Service configuration files declarative configuration
+Siri declarative configuration
+Software Update declarative configuration
+Software Update settings declarative configuration
+Storage management declarative configuration
+Subscribed Calendars declarative configuration
+VPN configurations
+VPN plugin declarative configuration
+Always-on VPN declarative configuration
+IKEv2 VPN declarative configuration
+IPSec VPN declarative configuration
+Web content filter plugin declarative configuration
+Device management lists
+Device management service enrollment information
+Device management service User Enrollment information
+Device management payloads for Device Enrollment
+Device management payloads for Automated Device Enrollment
+Device management payload lists
+Payload list for iPhone and iPad
+Payload list for Mac
+Payload list for Apple TV
+Payload list for Apple Watch
+Payload list for Apple Vision Pro
+Payload list for Shared iPad
+Payload list available in Apple Configurator for Mac
+Device management restriction lists
+Restrictions for iPhone and iPad
+Restrictions for Mac
+Restrictions for Apple TV
+Restrictions for Apple Watch
+Restrictions for Apple Vision Pro
+Restrictions for supervised devices
+Restrictions available in Apple Configurator for Mac
+Device management command lists
+Device management command list
+Device management command settings options list
+Device management query lists
+Device information queries
+Device network information queries
+Operating system queries
+Installed app queries
+Security queries
+Device management payload settings
+Accessibility payload settings
+Active Directory Certificate payload settings
+AirPlay payload settings
+AirPlay Security payload settings
+AirPrint payload settings
+App Lock payload settings
+Associated Domains payload settings
+Automated Certificate Management Environment (ACME) payload settings
+Autonomous Single App Mode payload settings
+Calendar payload settings
+Cellular payload settings
+Cellular Private Network payload settings
+Certificate Preference payload settings
+Certificate Revocation payload settings
+Certificate Transparency payload settings
+Certificates payload settings
+Conference Room Display payload settings
+Contacts payload settings
+Content Caching payload settings
+Directory Service payload settings
+DNS Proxy payload settings
+DNS Settings payload settings
+Dock payload settings
+Domains payload settings
+Energy Saver payload settings
+Exchange ActiveSync (EAS) payload settings
+Exchange Web Services (EWS) payload settings
+Extensible Single Sign-on payload settings
+Extensible Single Sign-on Kerberos payload settings
+Extensions payload settings
+FileVault payload settings
+Finder payload settings
+Firewall payload settings
+Fonts payload settings
+Global HTTP Proxy payload settings
+Google Accounts payload settings
+Home Screen Layout payload settings
+Identification payload settings
+Identity Preference payload settings
+Kernel Extension Policy payload settings
+LDAP payload settings
+Lights Out Management payload settings
+Lock Screen Message payload settings
+Login Window payload settings
+Managed Login Items payload settings
+Mail payload settings
+Network settings
+Wi-Fi settings
+Ethernet settings
+WEP, WPA, WPA2, WPA2/WPA3 settings
+Dynamic WEP, WPA Enterprise, and WPA2 Enterprise settings
+EAP settings
+HotSpot 2.0 settings
+Legacy Hotspot settings
+Cisco Fastlane settings
+Network Proxy Configuration settings
+Network Usage Rules payload settings
+Notifications payload settings
+Parental Controls payload settings
+Passcode payload settings
+Printing payload settings
+Privacy Preferences Policy Control payload settings
+Relay payload settings
+SCEP payload settings
+Security payload settings
+Setup Assistant payload settings
+Single Sign-on payload settings
+Smart Card payload settings
+Subscribed Calendars payload settings
+System Extensions payload settings
+System Migration payload settings
+Time Machine payload settings
+TV Remote payload settings
+VPN device management settings
+VPN device management settings overview
+AppLayerVPN payload settings
+IKEv2 settings
+IPsec settings
+L2TP settings
+VPN Proxy settings
+Web Clips payload settings
+Web Content Filter payload settings
+Xsan payload settings
+Additional resources
+Join AppleSeed for IT
+Professional services
+Deployment and management training
+Apple Technical Partners
+Apple web resources
+Glossary
+Document revision history
+Copyright and trademarks
+Device management restrictions for Mac computers
+You can set restrictions for Mac computers that enroll in a device management service. The default state for all restrictions listed below is on unless the term “Default is off” is in the Restriction Functionality column.
+Note: Not all restrictions are available in all device management services and they have the ability to change the default state for any restriction. To learn more about device management restrictions availability for your devices, consult your developer’s device management service documentation.
+Setting
+Minimum supported operating system
+Supervised
+Restriction functionality
+CodingAssistantAllowExternalIntegrations
+macOS 26
+Yes
+The coding assistant can be turned off using device management in Xcode 26 by setting it to FALSE in a configuration profile with a com.apple.dt.Xcode PayloadType.
+Allow Safari summary
+macOS 15.4
+Yes
+Prevents the ability to summarize content in Safari.
+Allow Notes transcription
+macOS 15.4
+Yes
+Prevents transcription in Notes.
+Allow Mail smart replies
+macOS 15.4
+Yes
+Prevents smart replies in Mail.
+Allow Apple Intelligence reports
+macOS 15.4
+Yes
+Prevents Apple Intelligence reports.
+Allow external intelligence workspace IDs
+macOS 15.3
+Yes
+If present, Apple Intelligence allows only the given external integration workspace ID to be used, and requires a sign-in in order to make requests; the user needs to sign in to integrations that support signing in.
+This is an array of strings but is currently restricted to a single element. Multiple payloads are combined using an intersect operation. This means the allowed set of workspace IDs can become the empty set if conflicting values are specified in multiple payloads.
+Allow Notes transcription summary
+macOS 15.3
+Yes
+Prevents the transcription summarization in Notes.
+Allow external intelligence integrations
+macOS 15.2
+Yes
+Prevents the use of external, cloud-based intelligence services with Siri. This currently includes ChatGPT and Google Lens (visual intelligence).
+Allow signing in to external intelligence integrations
+macOS 15.2
+Yes (macOS 15.2 to 15.3)
+No (macOS 15.4)
+Forces external intelligence providers into anonymous mode. If a user is already signed in to an external intelligence provider, applying this restriction signs them out.
+IDEProhibitOnDeviceModelInteraction
+macOS 15.1
+No
+Prevents Xcode Predictive Code Completion.
+Needs to be set to TRUE in an com.apple.dt.Xcode payload.
+Allow Mail summary
+macOS 15.1
+Yes
+Prevents the ability to create summaries of email messages manually.
+This doesn’t affect automatic summary generation.
+Allow media sharing
+macOS 15.1
+Yes
+Prevents modification of Media Sharing settings.
+Force bypass screen capture alert
+macOS 15.1
+Yes
+Prevents showing the screen capture alert dialog.
+Default is off.
+Allow writing tools
+macOS 15
+Yes
+Prevents Apple Intelligence writing tools.
+Allow Image Playground
+macOS 15
+Yes
+Prevents users from using Image Playground.
+Allow Genmoji
+macOS 15
+Yes
+Prevents users from creating a Genmoji.
+Allow iPhone mirroring
+macOS 15
+Yes
+On iPhone, prevents an iPhone from mirroring to a Mac.
+On Mac, prevents a Mac from mirroring an iPhone.
+Force on-device-only dictation
+macOS 14
+No
+Prevents dictated content from being sent to Siri servers for processing. Supported on Mac computers with Apple silicon.
+Default is off.
+Modify device name
+macOS 14
+No
+Users can’t change the name of the device as shown in Settings > General > About.
+Modify account settings
+macOS 14
+No
+Users can’t create new accounts or change their user name, password, or other settings associated with their account.
+Modify Touch ID fingerprints
+macOS 14
+No
+Users can’t add or remove existing Touch ID information.
+Siri
+macOS 14
+No
+Siri can’t be used.
+Remote Desktop management modification
+macOS 14
+No
+Prevents the user from modifying Remote Desktop management settings.
+File Sharing modification
+macOS 14
+No
+Prevents the user from modifying file sharing settings.
+Allow Bluetooth modification
+macOS 14
+No
+Prevents the user from modifying Bluetooth settings.
+Printer sharing modification
+macOS 14
+No
+Prevents the user from modifying printer sharing settings.
+Allow Internet sharing modification
+macOS 14
+No
+Prevents the user from modifying Internet sharing settings.
+Remote Apple events modification
+macOS 14
+No
+Prevents the user from modifying remote Apple events settings.
+Local user account creation
+macOS 14
+No
+Prevents a user with the role of administrator from creating new users in Users & Groups.
+Freeform in iCloud
+macOS 14
+No
+Prevents the user from storing Freeform files in iCloud.
+Startup Disk modification
+macOS 14
+No
+Prevents the user from selecting a different startup disk.
+Time Machine backups
+macOS 14
+No
+Prevents the user from setting up and using a Time Machine backup.
+Universal Control
+macOS 13
+No
+Prevents the user from using Universal Control.
+Install a configuration profile
+macOS 13
+No
+Users can’t manually install configuration profiles in System Settings.
+Allow accessory connections
+macOS 13
+No
+The device can always connect to specific accessories while locked. Allows new accessories to connect without authorization.
+See Manage accessory access.
+AirPlay security
+macOS 12.3
+No
+Users can’t use AirPlay to stream content to the Mac.
+Erase All Content and Settings
+macOS 12.0.1
+No
+Users can’t erase their device and reset it to factory defaults.
+iCloud Private Relay
+macOS 12.0.1
+No
+Prevents the user from turning on iCloud Private Relay.
+Allow personalized ads delivered by Apple
+macOS 12.0.1
+No
+Users’ data won’t be used by the Apple advertising platform to deliver personalized ads.
+Enforce Face ID or Touch ID timeout
+macOS 12.0.1 (Touch ID)
+No
+The value, in seconds, after which the biometric unlock requires a password to authenticate. The default value is 48 hours.
+Screenshots and screen recordings
+macOS 10.14.4
+No
+Users can’t save a screenshot or recording of the screen.
+Handoff
+macOS 10.15
+No
+Users can’t use Handoff with their Apple devices.
+Screen sharing
+macOS 10.14.4
+No
+Users can’t enable screen sharing.
+AirPlay, View Screen by Classroom, and screen sharing
+macOS 10.14.4
+No
+Teachers using Classroom can’t use AirPlay with students’ screens, view students’ screens, or share students’ screens.
+Classroom to perform AirPlay and View Screen without prompting
+macOS 10.14.4
+Yes
+Students in managed classes aren’t prompted when the teacher uses AirPlay or View Screen.
+Default is off.
+Classroom can focus students on a single app and lock the device without prompting
+macOS 10.14.4
+Yes
+Teachers can lock an app open or lock the device without first prompting the user.
+Default is off.
+Automatic joining Classroom classes without prompting
+macOS 10.14.4
+Yes
+Students can join a class without prompting the teacher.
+Default is off.
+Require teacher permission to leave Classroom teacher-created classes
+macOS 10.14.4
+Yes
+Students need to request permission before they can leave a teacher-created class.
+Default is off.
+Password AutoFill
+macOS 10.14
+No
+Users can’t use AutoFill Passwords, and no prompt is shown to pick a saved password from iCloud Keychain or third-party password managers.
+Proximity AutoFill
+macOS 10.14
+No
+Users’ devices won’t advertise themselves to nearby devices for passwords by use of Proximity AutoFill. On devices with iOS, iPadOS, and macOS this feature restricts only Wi-Fi password requests.
+Share passwords
+macOS 10.14
+No
+Users can’t share their passwords with the AirDrop passwords feature or with the Passwords app.
+Modify Dictation
+macOS 10.13
+Yes
+Users can’t use dictation on their device.
+Content caching
+macOS 10.13
+No
+Content caching isn’t permitted.
+Siri profanity filter
+macOS 10.13
+No
+The profanity filter in Siri can be stopped.
+Default is off.
+Modify password
+macOS 10.13
+No
+Users can’t change the set password.
+Safari AutoFill
+macOS 10.13
+No
+Safari doesn’t keep track of what users enter in web forms.
+Send diagnostic and usage data to Apple
+macOS 10.13
+No
+Users can’t choose to send diagnostic information to Apple.
+Game Center
+macOS 10.13
+No
+The Game Center app and its icon are removed.
+Add Game Center friends
+macOS 10.13
+No
+Users can’t find or add friends in Game Center.
+Multiplayer gaming
+macOS 10.13
+No
+Users can’t play multiplayer games in Game Center.
+AirDrop
+macOS 10.13
+No
+Users can’t use AirDrop.
+Modify Wallpaper
+macOS 10.13
+No
+Users can’t modify the wallpaper for the desktop.
+Use Touch ID to unlock device
+macOS 10.12.4
+No
+Users need to use a password to unlock the device.
+iCloud Photos
+macOS 10.12
+No
+Users can’t use their iCloud Photos.
+Apple Music
+macOS 10.12
+No
+Users can’t use Apple Music.
+iCloud Mail
+macOS 10.12
+No
+Mail isn’t uploaded to iCloud.
+iCloud Contacts
+macOS 10.12
+No
+Contacts aren’t uploaded to iCloud.
+iCloud Calendars
+macOS 10.12
+No
+Calendars aren’t uploaded to iCloud.
+iCloud Reminders
+macOS 10.12
+No
+Reminders aren’t uploaded to iCloud.
+iCloud Bookmarks
+macOS 10.12
+No
+Safari bookmarks aren’t uploaded to iCloud.
+iCloud Keychain
+macOS 10.12
+No
+iCloud Keychain can’t be used.
+Define and Look Up
+OS X 10.11
+No
+Users can’t Control-click a selection and use Look Up to locate any information about the selection.
+Siri Suggestions
+OS X 10.11
+No
+During search, Siri can’t offer suggestions for apps, people, locations, and more.
+iCloud Documents and Data
+OS X 10.11
+No
+Documents and data aren’t added to iCloud.
+Use of cameras
+OS X 10.11
+No
+Cameras are unavailable and the Camera icon is removed from the Home Screen in iOS and iPadOS. Users can’t take photographs or videos.
+App Store app adoption
+OS X 10.10
+No
+Apps that shipped with macOS can’t be adopted by the App Store.
+Require administrator password to install or update apps
+OS X 10.9
+No
+An administrator password is required in order to update any apps.
+Show on Desktop
+OS X 10.7
+No
+Internal storage devices.
+External storage devices.
+CDs, DVDs, and iPod devices.
+Connected servers.
+Show warning before emptying trash
+OS X 10.7
+No
+Allow or deny.
+Connect to a server
+OS X 10.7
+No
+Allow or deny.
+Eject
+OS X 10.7
+No
+Allow or deny.
+Burn disc
+OS X 10.7
+No
+Allow or deny.
+Go to folder
+OS X 10.7
+No
+Allow or deny.
+Restart
+OS X 10.7
+No
+Allow or deny.
+Shut Down
+OS X 10.7
+No
+Allow or deny.
+Log out
+OS X 10.7
+No
+Allow or deny.
+Published Date: March 31, 2025
+See alsoIntro to device managementThe Restrictions payloadDevice management restrictions for supervised Apple devicesApple Developer documentation: Restrictions
+Previous
+Restrictions for iPhone and iPad
+Next
+Restrictions for Apple TV
+Helpful?
+Yes
+No
+Character limit:
+250
+Please don’t include any personal information in your comment.
+Maximum character limit is 250.
+Submit
+Thanks for your feedback.
+Apple Footer
+
+Apple
+Support
+Apple Platform Deployment
+Device management restrictions for Mac computers
+United States
+Copyright © 2026 Apple Inc. All rights reserved.
+Privacy Policy Terms of Use Sales and Refunds Site Map

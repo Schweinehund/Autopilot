@@ -132,6 +132,16 @@ Plans:
 
 - [ ] 161-04-PLAN.md — VND-02 + VND-03: the `$script:BundledScripts` install order with the reachable 70002 gate and the hive-unload line, both comment surfaces amended, the README assembly/detection/re-pin sections, the `NOTICE` re-hash, the owner's `checkpoint:human-action` pilot run with a non-halting `decline` and an in-process redaction pass, the RE-237 Step 8 ruling and Asset Provenance correction with a fact check and a hand-built meaning judge, and the forty-row needle list handed to Phase 167
 
+### Phase 161.9: macOS secure baseline recipe through Intune (firewall, Gatekeeper, screen lock and login window, restrictions) (INSERTED)
+
+**Goal:** [Urgent work - to be planned]
+**Requirements**: TBD
+**Depends on:** Phase 161
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (run /gsd-plan-phase 161.9 to break down)
+
 ### Phase 161.1: macOS Platform SSO Recipes and Zero-Trust Configuration (INSERTED)
 
 **Goal:** An admin can build a working ADE-enrolled Mac from either of two device recipes, passwordless Secure Enclave key Platform SSO or password-sync Platform SSO, and apply a zero-trust configuration that ties Platform SSO to compliance policy and Conditional Access; the recipes link to RE-123 and RE-124 rather than repeating them. Source todo: `.planning/todos/pending/2026-11-18-add-macos-platform-sso-recipes-and-zero-trust-configuration.md`.
