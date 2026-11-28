@@ -405,11 +405,11 @@ Plans:
   3. Recipe 21 is registered (Draft unless the owner pilot ran), wired from the recipes index and guide 03, both registry canaries match the registry, and `scripts/validation/check-phase-161.9.mjs` passes.
   4. Every Microsoft and Apple claim traces to a saved source or carries `[PILOT]`, one fresh-process judge run checked the recipe and every changed range, `/adversarial-review` ran on them or its non-run is recorded, and no tenant ID, group name, device name or other identifier is committed.
 
-**Plans:** 5 plans (strictly sequential on master; every plan appends to `161.9-EVIDENCE.md`)
+**Plans:** 1/5 plans executed (strictly sequential on master; every plan appends to `161.9-EVIDENCE.md`)
 
 Plans:
 **Wave 1**
-- [ ] 161.9-01-PLAN.md -- pre-edit gate baseline (content-pin residency and the D-06 pins included), the 161-row ledger proven by the 161.5 quote checker run by path, identifier counts over every planning file, the D-25 checkpoint:decision on the RE-257 triple, SBL-01..03 verified, the 161.4 scope note and backlog 999.33 to 999.38
+- [x] 161.9-01-PLAN.md -- pre-edit gate baseline (content-pin residency and the D-06 pins included), the 161-row ledger proven by the 161.5 quote checker run by path, identifier counts over every planning file, the D-25 checkpoint:decision on the RE-257 triple, SBL-01..03 verified, the 161.4 scope note and backlog 999.33 to 999.38
 
 **Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 161.9-02-PLAN.md -- **Tracer**: recipe 21 registered RE-257 Draft with the filename-map canary bump 250 to 251 and the six-check `check-phase-161.9.mjs` leaf (WR-01, WR-04 and PT-8 fixed, no tenant check); then the recipe 21 body in two tasks, the index and overview wiring and the gate comparison
