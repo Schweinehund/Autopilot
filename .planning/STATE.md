@@ -361,6 +361,7 @@ No open blockers. v1.22 shipped clean: 39/39 Validated, 6/6 phases verified, mil
 | 261126-u33 | 161.7 pre-pilot gates: diff-scoped judge E11 (user-group pilot route not covered) and E6 (fold-back status check), ponytail PT-6 attribution and PT-7 leaf key separator | 2026-11-26 | 66811de3 | [261126-u33-161-7-pre-pilot-gates-judge-e11-pt-6-pt-](./quick/261126-u33-161-7-pre-pilot-gates-judge-e11-pt-6-pt-/) |
 | 261127-gk0 | Apply the 161.8 plan-04 rulings R1-R4 (reading Mac, static pilot ring, 12h vs 13h, restart wording) to recipe 20 and guide 14, CONTEXT D-35, ledger M120 retired and M234 added, recipe 17 link capitalized | 2026-11-27 | c76fc633 | [261127-gk0-apply-the-161-8-plan-04-rulings-r1-r4-to](./quick/261127-gk0-apply-the-161-8-plan-04-rulings-r1-r4-to/) |
 | 261127-hhm | 161.8 ponytail PT-1 (profiles ahead of the app for later Macs) and PT-2 to PT-7 fixed in recipe 20 and guide 14; ledger M235 | 2026-11-27 | 742e5ef9 | [261127-hhm-fix-161-8-ponytail-pt-1-to-pt-7-in-recip](./quick/261127-hhm-fix-161-8-ponytail-pt-1-to-pt-7-in-recip/) |
+| 261128-ajp | Recipe 20 Step 2 existing-install routes made concrete (App Store copy removed first, volume-licensed copy upgraded in place), Step 3 note for a single pilot Mac (owner direction 2026-11-28; 161.8 D-35/D-08 amendment owed), Version History section; ledger M236-M237 | 2026-11-28 | dc055158 | [261128-ajp-recipe-20-step-2-existing-install-routes](./quick/261128-ajp-recipe-20-step-2-existing-install-routes/) |
 
 ### Roadmap Evolution
 
