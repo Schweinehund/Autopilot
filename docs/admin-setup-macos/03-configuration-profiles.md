@@ -22,7 +22,7 @@ This guide covers macOS MDM configuration profiles delivered through the Setting
 
 > For macOS provisioning terminology, see the [macOS Glossary](../_glossary-macos.md).
 
-> **Settings Catalog required:** All new macOS configuration profiles must be created through the Settings Catalog in Intune (the Firewall is the exception, see the Firewall section)
+> **Settings Catalog required:** All new macOS configuration profiles must be created through the Settings Catalog in Intune (unless a section of this guide names another route)
 
 > (Devices > Manage devices > Configuration > Create > New policy > Settings catalog).
 
@@ -374,6 +374,7 @@ Continue with Platform SSO setup in [07-platform-sso-setup.md](07-platform-sso-s
 
 | Date | Change | Author |
 |------|--------|--------|
+| 2026-11-28 | Quick 261128-cfx: the Settings Catalog note now points to the sections that name another route, instead of naming the Firewall as the only exception | — |
 | 2026-11-27 | Phase 161.9: corrected the Firewall section (the endpoint security path, the sourced Block all incoming statement, the sharing-services callout and symptom), the Gatekeeper labels and a macOS 15 note, and the firewall failure row; added recipe 21 pointers | — |
 | 2026-11-25 | Quick 261125-0yb: moved the Wi-Fi and Email navigation lines from the Settings catalog to the template path used for VPN, because Microsoft lists Wi-Fi and Email among the policies to create with templates | — |
 | 2026-11-24 | Phase 161.3: corrected the VPN section's navigation path to Microsoft's template path, replaced its connection-type, server-address and authentication examples with Microsoft's macOS labels, labeled its failure note as reasoning, and added a pointer to the GlobalProtect recipe | — |

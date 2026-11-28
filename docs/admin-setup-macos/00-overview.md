@@ -32,7 +32,7 @@ This guide walks Intune administrators through configuring a complete macOS Auto
 
 2. **[Enrollment Profile](02-enrollment-profile.md)** -- Configure enrollment profile with user affinity, authentication method, Await Configuration, locked enrollment, and Setup Assistant screen customization.
 
-3. **[Configuration Profiles](03-configuration-profiles.md)** -- Deploy Wi-Fi, VPN, email, restrictions, and FileVault profiles through Settings Catalog, and the firewall profile with endpoint security. Configuration profiles enforce settings; compliance policies detect non-compliance.
+3. **[Configuration Profiles](03-configuration-profiles.md)** -- Deploy Wi-Fi, VPN, email, restrictions, FileVault, and firewall profiles through the Settings Catalog, a template, or endpoint security, as each section of that guide says. Configuration profiles enforce settings; compliance policies detect non-compliance.
 
 4. **[App Deployment](04-app-deployment.md)** -- Deploy macOS apps through DMG, PKG (managed and unmanaged), and VPP/Apps and Books with size limits, detection rules, and uninstall capabilities documented per type.
 
@@ -101,6 +101,7 @@ Guides 12 to 14 build on guides 02 to 04 and sit outside the 11-node sequence lo
 
 | Date | Change | Author |
 |------|--------|--------|
+| 2026-11-28 | Quick 261128-cfx: the Configuration Profiles entry now names the Settings Catalog, template, and endpoint security routes that guide 03's sections give | -- |
 | 2026-11-27 | Phase 161.9: added recipe 21 (the macOS secure baseline recipe) to See Also | -- |
 | 2026-11-27 | Phase 161.8: added guide 14 to the guide list and recipe 20 and guide 14 to See Also | -- |
 | 2026-11-26 | Phase 161.7: added recipe 19 (the macOS FileVault recipe) to See Also | -- |
