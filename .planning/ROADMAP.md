@@ -891,3 +891,12 @@ Plans:
 
 Plans:
 - [ ] TBD (promote with /gsd-review-backlog when ready)
+
+### Phase 999.39: Phase 161.9 code review and ponytail deferrals (BACKLOG)
+
+**Goal:** [Captured for future planning] Phase 161.9 review dispositions (161.9-REVIEW-DISPOSITION.md): WR-01 the leaf's link check still counts links inside inline code, HTML comments and dangling `#fragments`, guards 13 of recipe 21's ~40 relative links and none of its anchored ones (the same family as 999.32 for the 161.8 leaf); IN-01 `fenceMask` and duplicate frontmatter keys; IN-02 NOSECRETS scans only recipe 21 and skips two subtrees holding a local scratch path; IN-03 the wrong-directory fixture passes only because the path is absent; IN-04 the Managed Apple Accounts block records options that change no setting; IN-05 four docs say flatly that Intune has no macOS security baseline while recipe 21 states only the page's Windows scope; PT-8 no pilot check for Disallowed external storage against DMG installs and Time Machine disks; PT-9 the rewritten guide 03 and guide 06 firewall rows still route to the Profile Not Applied runbook and name Intune where the symptom is on the device; PT-10 recipe 21 at ~10,500 words repeats 30 long quotes and the collision check and defines an unused `[ASSUMED]` legend (~1,200 words removable); PT-11 the leaf repeats the filename-map self-test's canary case (third phase running); PT-12 delete the 212 KB fact-check packet at milestone close, keeping its hash. WR-06 (guide 05 Stealth Mode caution) is already 999.34.
+**Requirements:** TBD
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (promote with /gsd-review-backlog when ready)
