@@ -124,9 +124,9 @@ This section was added 2026-11-27 for Phase 161.8, inserted after Phase 161.7 at
 
 This section was added 2026-11-27 for Phase 161.9, inserted after Phase 161.8 at the owner's request (/goal 2026-11-27); decisions in `161.9-CONTEXT.md` D-01..D-30.
 
-- [ ] **SBL-01**: An admin can harden ADE-enrolled, Intune-managed Macs on macOS 15, 26 or 27 from `docs/recipes/21-mac-secure-baseline.md` (RE-257): an inventory of existing firewall, Gatekeeper, restriction, login window, screen saver, passcode and Disk Management settings; an endpoint security macOS firewall profile (firewall and stealth mode on); a settings catalog profile for Gatekeeper, screen lock and the login-window banner; a Restrictions profile; a DDM Disk Management profile for external storage; Ask-the-admin blocks for the owner-only values; a per-row supervision column; assignment to baseline groups kept apart from recipe 17's profiles group; the compliance pairing with recipe 13; Verification in Intune and on the Mac; and a per-object rollback. Every claim traces to a saved Microsoft or Apple source or carries a `[PILOT]` tag, and no tenant value is committed. Approved only if the owner pilot ran and its readings passed, otherwise Draft.
+- [x] **SBL-01**: An admin can harden ADE-enrolled, Intune-managed Macs on macOS 15, 26 or 27 from `docs/recipes/21-mac-secure-baseline.md` (RE-257): an inventory of existing firewall, Gatekeeper, restriction, login window, screen saver, passcode and Disk Management settings; an endpoint security macOS firewall profile (firewall and stealth mode on); a settings catalog profile for Gatekeeper, screen lock and the login-window banner; a Restrictions profile; a DDM Disk Management profile for external storage; Ask-the-admin blocks for the owner-only values; a per-row supervision column; assignment to baseline groups kept apart from recipe 17's profiles group; the compliance pairing with recipe 13; Verification in Intune and on the Mac; and a per-object rollback. Every claim traces to a saved Microsoft or Apple source or carries a `[PILOT]` tag, and no tenant value is committed. Approved only if the owner pilot ran and its readings passed, otherwise Draft.
 - [x] **SBL-02**: The guide 03 Firewall, Gatekeeper and Restrictions lines, guide 06:61 and recipe 13's "Enforced by" cells and Step 4 line named in `161.9-CONTEXT.md` D-06 are corrected (no claim that blocking incoming connections breaks MDM; the endpoint security path; the macOS 15 Gatekeeper note; the compliance Stealth Mode caution; links to recipe 21), with the D-06 validators and the content-pin diff giving the same results before and after except for the intended changes.
-- [ ] **SBL-03**: Recipe 21 is registered in `docs/_registry/RE-index.md` (Draft unless SBL-01's pilot rule promoted it) with both registry canaries matching the registry; is linked from the `docs/index.md` recipe table, the macOS admin-setup overview, guide 03 and recipe 13; and the standalone structural leaf `scripts/validation/check-phase-161.9.mjs`, which makes no claim about prose truth and guards against committed device and tenant identifiers, passes; its apex wiring is handed to Phase 167.
+- [x] **SBL-03**: Recipe 21 is registered in `docs/_registry/RE-index.md` (Draft unless SBL-01's pilot rule promoted it) with both registry canaries matching the registry; is linked from the `docs/index.md` recipe table, the macOS admin-setup overview, guide 03 and recipe 13; and the standalone structural leaf `scripts/validation/check-phase-161.9.mjs`, which makes no claim about prose truth and guards against committed device and tenant identifiers, passes; its apex wiring is handed to Phase 167.
 
 ### ClickOnce — STORIS SCiX kiosk investigation (CLK)
 
@@ -230,9 +230,9 @@ Which phases cover which requirements.
 | OFC-02 | Phase 161.8 | Complete |
 | OFC-03 | Phase 161.8 | Complete |
 | OFC-04 | Phase 161.8 | Complete |
-| SBL-01 | Phase 161.9 | Pending |
+| SBL-01 | Phase 161.9 | Complete |
 | SBL-02 | Phase 161.9 | Complete |
-| SBL-03 | Phase 161.9 | Pending |
+| SBL-03 | Phase 161.9 | Complete |
 | CLK-01 | Phase 163 | Pending |
 | CLK-02 | Phase 163 | Pending |
 | HYG-01 | Phase 162 | Pending |

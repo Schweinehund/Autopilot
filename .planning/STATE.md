@@ -5,16 +5,16 @@ milestone_name: phase summary (Phases 160-167) — IN PROGRESS
 current_phase: "161.9"
 current_phase_name: macOS secure baseline recipe through Intune (firewall, Gatekeeper, screen lock and login window, restrictions)
 status: executing
-stopped_at: Completed 161.9-04-PLAN.md
-last_updated: "2026-11-28T06:48:25.217Z"
+stopped_at: Completed 161.9-05-PLAN.md
+last_updated: "2026-11-28T13:28:20.551Z"
 last_activity: 2026-11-28
 last_activity_desc: Phase 161.9 execution started
-state_head: "0bc5a0aff97c86f3f1ef6001c484d52e741b5e36"
+state_head: 0fb62d3a8cc4e220c1a5378e64c716d68ec49f54
 progress:
   total_phases: 17
   completed_phases: 2
   total_plans: 58
-  completed_plans: 54
+  completed_plans: 55
   percent: 12
 ---
 
@@ -133,6 +133,7 @@ Previous activity: 2026-11-25 - recipe 18 owner pilot Steps 1-6 and Verification
 | Phase 161.9 P01 | 14 min | 3 tasks | 3 files |
 | Phase 161.9 P02 | 31 min | 3 tasks | 8 files |
 | Phase 161.9 P03 | 25 min | 3 tasks | 9 files |
+| Phase 161.9 P05 | 40min | 3 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -403,8 +404,8 @@ docs/android-lifecycle/01-android-prerequisites.md
 
 ## Session Continuity
 
-Last session: 2026-11-28T06:48:25.217Z
-Stopped at: Completed 161.9-04-PLAN.md
+Last session: 2026-11-28T13:28:18.860Z
+Stopped at: Completed 161.9-05-PLAN.md
 Resume file: None
 Next action: `/gsd-execute-phase 161` (resumes 161-04 at Task 2; safe-resume gate will flag the three Task 1 commits)
 

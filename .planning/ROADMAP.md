@@ -405,7 +405,7 @@ Plans:
   3. Recipe 21 is registered (Draft unless the owner pilot ran), wired from the recipes index and guide 03, both registry canaries match the registry, and `scripts/validation/check-phase-161.9.mjs` passes.
   4. Every Microsoft and Apple claim traces to a saved source or carries `[PILOT]`, one fresh-process judge run checked the recipe and every changed range, `/adversarial-review` ran on them or its non-run is recorded, and no tenant ID, group name, device name or other identifier is committed.
 
-**Plans:** 4/5 plans executed (strictly sequential on master; every plan appends to `161.9-EVIDENCE.md`)
+**Plans:** 5/5 plans executed (strictly sequential on master; every plan appends to `161.9-EVIDENCE.md`)
 
 Plans:
 **Wave 1**
@@ -421,7 +421,7 @@ Plans:
 - [x] 161.9-04-PLAN.md -- one fresh `claude -p` fact-check judge on recipe 21 and every changed range with a packet under `factcheck/`, `/adversarial-review` in a fresh read-only process with identifier containment (orchestrator hand-off if the route fails), dispositions and gates
 
 **Wave 5** *(blocked on Wave 4 completion)*
-- [ ] 161.9-05-PLAN.md -- SBL-01, SBL-03: post-wave comparison, identifier checks, the D-28 Phase 167 and HARN-04 notes and needle list before the pilot; the owner's pilot checkpoint (non-halting decline); redacted write-back, the status rule and the STATE carry-forwards
+- [x] 161.9-05-PLAN.md -- SBL-01, SBL-03: post-wave comparison, identifier checks, the D-28 Phase 167 and HARN-04 notes and needle list before the pilot; the owner's pilot checkpoint (non-halting decline); redacted write-back, the status rule and the STATE carry-forwards
 
 ### Phase 162: Riders — Glossary & DEFER-121-07-A Cleanup
 
