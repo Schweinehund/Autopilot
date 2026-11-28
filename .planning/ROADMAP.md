@@ -425,7 +425,7 @@ Plans:
 
 ### Phase 162: Riders — Glossary & DEFER-121-07-A Cleanup
 
-**Goal**: The kiosk-class vocabulary is documented in the glossary, and the recurring `DEFER-121-07-A` open-item resurfacing at milestone close stops. **[SCOPE NOTE, 161.6 D-25]** Phase 161.6 (inserted 2026-11-25) found that the Deadline entry in `docs/_glossary-macos.md` defines the Apple Business Manager migration deadline, which collides with the update-enforcement deadline that recipe 18 describes; recipe 18 never links that entry, and this phase decides whether to disambiguate it. **[SCOPE NOTE, 161.8 D-33]** Phase 161.8 (inserted 2026-11-27) writes recipe 20 and admin guide 14 in the current label style, so both join this phase's scope beside recipes 14, 15, 17, 18 and 19 and admin guide 13.
+**Goal**: The kiosk-class vocabulary is documented in the glossary, and the recurring `DEFER-121-07-A` open-item resurfacing at milestone close stops. **[SCOPE NOTE, 161.6 D-25]** Phase 161.6 (inserted 2026-11-25) found that the Deadline entry in `docs/_glossary-macos.md` defines the Apple Business Manager migration deadline, which collides with the update-enforcement deadline that recipe 18 describes; recipe 18 never links that entry, and this phase decides whether to disambiguate it. **[SCOPE NOTE, 161.8 D-33]** Phase 161.8 (inserted 2026-11-27) writes recipe 20 and admin guide 14 in the current label style, so both join this phase's scope beside recipes 14, 15, 17, 18 and 19 and admin guide 13. **[SCOPE NOTE, 161.9 D-26]** Phase 161.9 (inserted 2026-11-27) writes recipe 21 in the current label style, so it joins this phase's scope beside recipes 14, 15, 17, 18, 19 and 20 and admin guides 13 and 14.
 **Depends on**: Nothing (pure modify, independent of every other phase)
 **Requirements**: HYG-01, HYG-02
 **Success Criteria** (what must be TRUE):
@@ -832,6 +832,60 @@ Plans:
 ### Phase 999.32: Phase 161.8 ponytail nice-to-haves (BACKLOG)
 
 **Goal:** [Captured for future planning] Phase 161.8 ponytail nice-to-haves (161.8-PONYTAIL-REVIEW.md): PT-8 check-phase-161.8.mjs requires 9 Ask-the-admin blocks in recipe 20 when it has 12, so three could be deleted without a failure, and its line 76 holds two wiring entries on one line; PT-9 recipe 20 repeats 12 long quotes twice and guide 14 repeats the recipe's license and install-check text (the label density is Phase 161.4's); PT-10 guide 14 prints the source's `13^th^` markup as literal carets; code review 161.8-REVIEW.md WR-01 (the leaf's wiring check passes for a wrong directory, an external URL, a fenced link or a missing target), WR-02 (the tenant check fails only through its pinned span count and names no file), WR-04 (the registry check tests only the row prefix and no row count) and IN-01..IN-04 (WR-03 is PT-8); PT-11 the phase's planning files total about 1.3 MB for about 85 KB of documents, including a 209 KB fact-check packet that no script reads, which joins the post-close deletion list. Fix the validator part before Phase 167 freezes the leaf and re-measure the Phase 167 needles in 161.8-EVIDENCE.md if a check count changes; recipe or guide text changes re-run the leaf, C17, nav-hub and check-prose-style.
+**Requirements:** TBD
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (promote with /gsd-review-backlog when ready)
+
+### Phase 999.33: Source for a macOS guest account key (BACKLOG)
+
+**Goal:** [Captured for future planning] Phase 161.9 D-11 and D-28: no saved Apple or Microsoft source names a macOS guest-account key (the only guest hits in the 161.9 sources are Shared iPad lines), so recipe 21 leaves the guest account out; save a source first, then decide whether recipe 21 gains a row.
+**Requirements:** TBD
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (promote with /gsd-review-backlog when ready)
+
+### Phase 999.34: Stealth Mode caution in the compliance guide (BACKLOG)
+
+**Goal:** [Captured for future planning] Phase 161.9 D-18 and D-28: guide 05's Stealth Mode row carries no macOS 15 caution; recipe 13 Step 4 gains one in Phase 161.9 from the Intune Customer Success known-issue post; decide whether guide 05 repeats it.
+**Requirements:** TBD
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (promote with /gsd-review-backlog when ready)
+
+### Phase 999.35: Lock Screen Message payload for Macs (BACKLOG)
+
+**Goal:** [Captured for future planning] Phase 161.9 D-02 and D-28: Apple documents a separate Lock Screen Message payload page; recipe 21 sets only the login-window banner.
+**Requirements:** TBD
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (promote with /gsd-review-backlog when ready)
+
+### Phase 999.36: Defender device control for read-only USB on Macs (BACKLOG)
+
+**Goal:** [Captured for future planning] Phase 161.9 D-13 and D-28: Disk Management's read-only value mounts only inherently read-only media, so a read-only USB policy belongs to Defender device control (guide 13); recipe 21 names it as the alternative only.
+**Requirements:** TBD
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (promote with /gsd-review-backlog when ready)
+
+### Phase 999.37: Firewall exception line in L2 runbook 11 (BACKLOG)
+
+**Goal:** [Captured for future planning] Phase 161.9 U1: L2 runbook 11 (macOS profile delivery) Scenario 4 tells the reader to add MDM server exceptions to the firewall profile and points to the network endpoints reference; it is Approved (RE-053), outside SBL-02's files and read by no validator; Phase 161.9 corrects the matching guide 03 and guide 06 lines only; decide whether it means a network firewall and reword it.
+**Requirements:** TBD
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (promote with /gsd-review-backlog when ready)
+
+### Phase 999.38: Unsourced Gatekeeper override lines in guides 03 and 06 (BACKLOG)
+
+**Goal:** [Captured for future planning] Phase 161.9 U3: the guide 03 Gatekeeper callout and failure row and the two guide 06 Gatekeeper rows say users can switch Gatekeeper to Anywhere or override it, with no saved source; Apple says users can override Gatekeeper unless restricted by a device management service; Phase 161.9 adds only the macOS 15 note to guide 03's Gatekeeper section.
 **Requirements:** TBD
 **Plans:** 0 plans
 
