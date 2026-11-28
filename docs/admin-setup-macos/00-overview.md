@@ -81,6 +81,7 @@ Guides 12 to 14 build on guides 02 to 04 and sit outside the 11-node sequence lo
 - [Mac with FileVault: Intune Enforcement and Recovery Key Escrow](../recipes/19-mac-filevault.md) -- recipe: turn on FileVault on ADE-enrolled, Intune-managed Macs with one Settings Catalog policy and escrow the personal recovery key to Intune (not yet pilot-tested)
 - [Mac with Microsoft 365 Apps: Intune Deployment and Configuration](../recipes/20-mac-microsoft-365-apps.md) -- recipe: install the Microsoft 365 apps on ADE-enrolled, Intune-managed single-user Macs after five Custom preference profiles that configure Microsoft AutoUpdate, the Office suite, Outlook and OneDrive
 - [macOS Microsoft 365 Apps Configuration](14-microsoft-365-apps-configuration.md) -- guide: the install routes, the key reference, activation, Cloud Policy, the places where Microsoft's pages disagree and the failure table for the Microsoft 365 apps build
+- [Mac Secure Baseline: Firewall, Gatekeeper, Screen Lock and Restrictions through Intune](../recipes/21-mac-secure-baseline.md) -- recipe: set a firewall with stealth mode, Gatekeeper, screen lock, a login-window message, restrictions and external storage on ADE-enrolled, Intune-managed Macs with four independently assignable Intune objects
 
 ---
 *Next step: [ABM Configuration](01-abm-configuration.md)*
@@ -100,6 +101,7 @@ Guides 12 to 14 build on guides 02 to 04 and sit outside the 11-node sequence lo
 
 | Date | Change | Author |
 |------|--------|--------|
+| 2026-11-27 | Phase 161.9: added recipe 21 (the macOS secure baseline recipe) to See Also | -- |
 | 2026-11-27 | Phase 161.8: added guide 14 to the guide list and recipe 20 and guide 14 to See Also | -- |
 | 2026-11-26 | Phase 161.7: added recipe 19 (the macOS FileVault recipe) to See Also | -- |
 | 2026-11-25 | Phase 161.6: added recipe 18 (the macOS declarative software update recipe) to See Also | -- |

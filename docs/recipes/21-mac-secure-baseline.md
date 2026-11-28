@@ -22,11 +22,11 @@ Following this recipe yields ADE-enrolled, Intune-managed Macs on macOS 15, 26 o
 
 ## Prerequisites
 
-- **This recipe is NOT:** FileVault and the `DisableFDEAutoLogin` key ([recipe 19](19-mac-filevault.md) owns them, and Apple's [Login Window declaration](https://github.com/apple/device-management/blob/9e7fdbe23990b2551c4b29b39bc8b0de956805eb/mdm/profiles/com.apple.loginwindow.yaml) (repository commit 9e7fdbe2) says of that key "If `true`, the system disables the automatic login option when using FileVault."), software updates ([recipe 18](18-mac-ddm-software-updates.md)), Microsoft Defender and Defender device control ([recipe 17](17-mac-defender-for-endpoint.md) and [Defender for Endpoint Configuration](../admin-setup-macos/13-defender-for-endpoint-configuration.md)), building a compliance policy ([recipe 13](13-macos-zero-trust-compliant-device-access.md) owns it), local password complexity and Platform SSO ([recipe 11](11-mac-platform-sso-secure-enclave-key.md), [recipe 12](12-mac-platform-sso-password-sync.md) and [Configuration Profiles](../admin-setup-macos/03-configuration-profiles.md)), PPPC and system extensions (recipes 14 and 17), the Apple Intelligence restriction keys, a new admin guide or runbook, any tenant change, and Windows. Apple's [Restrictions declaration](https://github.com/apple/device-management/blob/9e7fdbe23990b2551c4b29b39bc8b0de956805eb/mdm/profiles/com.apple.applicationaccess.yaml) (repository commit 9e7fdbe2) says of the Apple Intelligence reports key "Deprecated: use the declarative management `com.apple.configuration.intelligence.settings` configuration.", so this recipe sets no Apple Intelligence key. The same declaration lists the sharing-modification keys `allowFileSharingModification` and `allowInternetSharingModification`, and this recipe doesn't set them. Recovery Lock, the Lock Screen Message payload (Apple's [Login Window payload settings](https://support.apple.com/guide/deployment/login-window-payload-settings-dep2a822b29/web) page lists "Lock Screen Message payload settings" as its own payload) and the macOS 27 lock-screen Wi-Fi keys are out of scope too. The Login Window declaration lists `ForceWifiConfigurationOnLockScreen` and `ForceCaptivePortalConnectionFromLockScreen` as introduced in macOS 27.0, and this recipe sets neither. No saved source names a macOS key for the guest account, so this recipe sets none.
+- **This recipe is NOT:** FileVault and the `DisableFDEAutoLogin` key ([recipe 19](19-mac-filevault.md) owns them, and Apple's [Login Window declaration](https://github.com/apple/device-management/blob/9e7fdbe23990b2551c4b29b39bc8b0de956805eb/mdm/profiles/com.apple.loginwindow.yaml) (repository commit 9e7fdbe2) says of that key "If `true`, the system disables the automatic login option when using FileVault."), software updates ([recipe 18](18-mac-ddm-software-updates.md)), Microsoft Defender and Defender device control ([recipe 17](17-mac-defender-for-endpoint.md) and [Defender for Endpoint Configuration](../admin-setup-macos/13-defender-for-endpoint-configuration.md)), building a compliance policy ([recipe 13](13-macos-zero-trust-compliant-device-access.md) owns it), local password complexity and Platform SSO ([recipe 11](11-mac-platform-sso-secure-enclave-key.md), [recipe 12](12-mac-platform-sso-password-sync.md) and [Configuration Profiles](../admin-setup-macos/03-configuration-profiles.md)), PPPC and system extensions ([recipe 14](14-mac-sentinelone-agent.md) and recipe 17), the Apple Intelligence restriction keys, a new admin guide or runbook, any tenant change, and Windows. Apple's [Restrictions declaration](https://github.com/apple/device-management/blob/9e7fdbe23990b2551c4b29b39bc8b0de956805eb/mdm/profiles/com.apple.applicationaccess.yaml) (repository commit 9e7fdbe2) says of the Apple Intelligence reports key "Deprecated: use the declarative management `com.apple.configuration.intelligence.settings` configuration.", so this recipe sets no Apple Intelligence key. The same declaration lists the sharing-modification keys `allowFileSharingModification` and `allowInternetSharingModification`, and this recipe doesn't set them. Recovery Lock, the Lock Screen Message payload (Apple's [Login Window payload settings](https://support.apple.com/guide/deployment/login-window-payload-settings-dep2a822b29/web) page lists "Lock Screen Message payload settings" as its own payload) and the macOS 27 lock-screen Wi-Fi keys are out of scope too. The Login Window declaration lists `ForceWifiConfigurationOnLockScreen` and `ForceCaptivePortalConnectionFromLockScreen` as introduced in macOS 27.0, and this recipe sets neither. No saved source names a macOS key for the guest account, so this recipe sets none.
 - **macOS 15, 26 or 27 as the fleet floor.** This is the recipe's design choice, following [recipe 17](17-mac-defender-for-endpoint.md), [recipe 19](19-mac-filevault.md) and [recipe 20](20-mac-microsoft-365-apps.md). Apple's [Storage management declarative configuration](https://support.apple.com/guide/deployment/storage-management-declarative-configuration-dep2b9f009ed/web) page says "Minimum supported operating system versions and channels: macOS 15 device." and Apple's [Disk Management declaration](https://github.com/apple/device-management/blob/9e7fdbe23990b2551c4b29b39bc8b0de956805eb/declarative/declarations/configurations/diskmanagement.settings.yaml) (repository commit 9e7fdbe2) lists "macOS: introduced: '15.0'". Step 7 builds the object that needs macOS 15.
 - **ADE enrollment and Intune management.** The Macs enroll through automated device enrollment, and [macOS Enrollment Profile Configuration](../admin-setup-macos/02-enrollment-profile.md) covers that enrollment.
 - **A supervision state that you read, not assume.** Apple's Storage management page says "Requires supervision: Yes." for the Disk Management configuration, and Apple's Disk Management declaration lists "allowed-enrollments: - supervised - local" for macOS. This recipe doesn't assume that ADE enrollment alone makes a Mac supervised. The Mac's supervision state is `[PILOT]`, and so is how to read it on the device record. Every settings table in the Steps carries a Needs supervision column that reads Apple's own declaration or Apple's Mac restrictions table.
-- **No Intune security baseline for macOS is used.** Microsoft's [Learn about Intune security baselines for Windows devices](https://learn.microsoft.com/en-us/intune/device-security/security-baselines/overview) page (page date 2026-11-12) carries the title "Learn about Intune security baselines for Windows devices" and says "This feature applies to: - Windows 11 - Windows 10 version 1809 and later". That page's scope is Windows, so this recipe builds the baseline from individual policies. This recipe makes no claim about what Microsoft offers beyond that page.
+- **No Intune security baseline for macOS is used.** Microsoft's [Learn about Intune security baselines for Windows devices](https://learn.microsoft.com/en-us/intune/device-security/security-baselines/overview) page (page date 2026-11-12) has a title that begins "Learn about Intune security baselines for Windows devices" and says "This feature applies to: - Windows 11 - Windows 10 version 1809 and later". That page's scope is Windows, so this recipe builds the baseline from individual policies. This recipe makes no claim about what Microsoft offers beyond that page.
 
 ## Unsupported and Anti-Feature Callouts
 
@@ -200,3 +200,215 @@ This object carries no passcode key. Microsoft's device restrictions page (page 
 If the pilot shows that `idleTime` doesn't lock the session on a supervised Mac, the named fallback is a settings catalog DDM Passcode policy. Microsoft's settings catalog reference says it is in the Declarative Device Management category, and this recipe sets only `MaximumInactivityInMinutes`, `MaximumGracePeriodInMinutes` at 0 and `ChangeAtNextAuth` at false. Apple's Passcode declaration (repository commit 9e7fdbe2) says of the inactivity key "When the device reaches this limit, the device locks and the user must enter the passcode to unlock it. In the absence of this key, the user can select any period. In macOS, the system translates this to screensaver settings." It says of the grace key "A value of `0` means no grace period, and the device requires a passcode immediately." and of `ChangeAtNextAuth` "If `true`, the system forces a password reset the next time the user tries to authenticate." Microsoft's compliance page says "We recommend managing device passwords using a settings catalog policy with Change At Next Auth configured to False." The fallback needs a supervised or local enrollment, and the declaration lists "macOS: introduced: '13.0' allowed-enrollments: - supervised - local". The fallback isn't free of a passcode. Apple's declaration says "The presence of this configuration type causes the device to present the user with a passcode entry mechanism. The configuration controls the complexity of the passcode." and, of `RequirePasscode`, "The presence of any other keys implicitly requires a passcode, and overrides this key's value." Whether the fallback prompts a password change on a Platform SSO account is `[PILOT]`. The fallback is pilot-only and never the baseline, and this recipe doesn't use the legacy passcode payload.
 
 **Login window.** Apple's Login Window declaration says "The com.apple.loginwindow payload creates managed preferences on macOS for system/device profiles." This object sets `LoginwindowText` and, if Step 3 chose it, `SHOWFULLNAME`, and nothing else from that payload. The callouts table lists the keys it leaves out. The collision check found no `loginwindow`, `SHOWFULLNAME`, `LoginwindowText` or `screensaver` text in recipes 11 and 12 or the Platform SSO setup guide (0 matches in each), so this object's keys collide with no key those three documents set.
+
+### Step 6: Build macOS Baseline - Restrictions
+
+Create one settings catalog profile in the Restrictions category and name it `macOS Baseline - Restrictions`. Microsoft's [settings catalog](https://learn.microsoft.com/en-us/intune/device-configuration/settings-catalog/) page (page date 2026-09-17) lists "block cloud features like backup and document sync (Restrictions)". Apple's Restrictions declaration (repository commit 9e7fdbe2) lists for macOS "introduced: '10.7' multiple: true devicechannel: true userchannel: true supervised: false". Microsoft's Device restrictions template page (page date 2026-05-14) supplies behavior text for the blocks in this step and never a catalog name. The catalog display names for these keys are `[PILOT]`, so the blocks and the table give Apple's keys in code.
+
+Apple's `allowCloudDocumentSync`, `allowCloudKeychainSync` and `allowCloudPhotoLibrary` descriptions each end with the same sentence about Managed Apple Accounts, so the first decision comes before the keys.
+
+> **Ask the admin:** Do any of your users sign in to iCloud with Managed Apple Accounts?
+
+| Option | When to choose | Recorded as |
+|---|---|---|
+| No, personal Apple Accounts only (this recipe's recommended default; a design choice, not a Microsoft or Apple recommendation) | Your users sign in to iCloud with personal Apple Accounts only. Apple's descriptions say "Support for this restriction on unsupervised devices and with Managed Apple Accounts is deprecated." for the three iCloud keys that carry it, and whether the iCloud blocks apply to Managed Apple Accounts is `[PILOT]`. | Managed Apple Accounts: none in use. |
+| Yes | Some users sign in with Managed Apple Accounts. Read each iCloud block's effect on those accounts in the pilot `[PILOT]`. | Managed Apple Accounts: in use, and the pilot reads each iCloud block for them. |
+
+Apple's declaration describes `allowAirDrop` as "If `false`, the system disables AirDrop." Apple's [Restrictions for Mac](https://support.apple.com/guide/deployment/restrictions-for-mac-depba790e53/web) page lists "AirDrop macOS 10.13 No Users can't use AirDrop."
+
+> **Ask the admin:** Should the baseline block AirDrop?
+
+| Option | When to choose | Recorded as |
+|---|---|---|
+| Block (this recipe's recommended default; a design choice, not a Microsoft or Apple recommendation) | No Mac in the baseline needs AirDrop. | `allowAirDrop`: `false`. |
+| Not configured | Some baseline Macs use AirDrop. | `allowAirDrop`: Not configured. |
+
+Apple's declaration describes `allowCloudDesktopAndDocuments` as "If `false`, the system disables iCloud Desktop and Document services." Apple's description for this key carries no deprecation text. Microsoft's Device restrictions page says "Block iCloud desktop and documents sync: Yes blocks iCloud from syncing the desktop and documents folders to the cloud."
+
+> **Ask the admin:** Should the baseline block iCloud Desktop and Documents?
+
+| Option | When to choose | Recorded as |
+|---|---|---|
+| Block (this recipe's recommended default; a design choice, not a Microsoft or Apple recommendation) | Corporate files shouldn't sync from the Desktop and Documents folders to iCloud. | `allowCloudDesktopAndDocuments`: `false`. |
+| Not configured | You allow iCloud Desktop and Documents on the baseline Macs. | `allowCloudDesktopAndDocuments`: Not configured. |
+
+Apple's declaration describes `allowCloudDocumentSync` as "If `false`, the system disables document and key-value syncing to iCloud." and ends with "Support for this restriction on unsupervised devices and with Managed Apple Accounts is deprecated." Apple's Restrictions for Mac page lists "iCloud Documents and Data OS X 10.11 No Documents and data aren't added to iCloud." Microsoft's Device restrictions page says "Block iCloud Document and Data Sync: Yes prevents iCloud from syncing documents and data. When set to Not configured (default), Intune doesn't change or update this setting. By default, the OS might allow document and key-value synchronization to your iCloud storage space." The effect of this deprecation on unsupervised Macs is `[PILOT]`.
+
+> **Ask the admin:** Should the baseline block iCloud document and key-value sync?
+
+| Option | When to choose | Recorded as |
+|---|---|---|
+| Block (this recipe's recommended default; a design choice, not a Microsoft or Apple recommendation) | Documents and data shouldn't sync to iCloud from the baseline Macs. | `allowCloudDocumentSync`: `false`. |
+| Not configured | You allow iCloud document sync on the baseline Macs. | `allowCloudDocumentSync`: Not configured. |
+
+Apple's declaration describes `allowCloudKeychainSync` as "If `false`, the system disables iCloud Keychain synchronization." and ends with "Support for this restriction on unsupervised devices and with Managed Apple Accounts is deprecated." Apple's Restrictions for Mac page lists "iCloud Keychain macOS 10.12 No iCloud Keychain can't be used." Microsoft's Device restrictions page says "Block iCloud Keychain sync: Yes disables syncing credentials stored in the Keychain to iCloud. When set to Not configured (default), Intune doesn't change or update this setting. By default, the OS might allow users to sync these credentials." The effect of the deprecation on unsupervised Macs is `[PILOT]`.
+
+> **Ask the admin:** Should the baseline block iCloud Keychain sync?
+
+| Option | When to choose | Recorded as |
+|---|---|---|
+| Block (this recipe's recommended default; a design choice, not a Microsoft or Apple recommendation) | Credentials shouldn't sync from the baseline Macs to iCloud. | `allowCloudKeychainSync`: `false`. |
+| Not configured | You allow iCloud Keychain on the baseline Macs. | `allowCloudKeychainSync`: Not configured. |
+
+Apple's declaration describes `allowCamera` as "If `false`, the system disables the camera and removes its icon from the Home Screen, and users are unable to take photographs. Support for this restriction on unsupervised devices is deprecated." Apple's Restrictions for Mac page lists "Use of cameras OS X 10.11 No Cameras are unavailable". The effect of the deprecation on unsupervised Macs is `[PILOT]`.
+
+> **Ask the admin:** Should the baseline block the camera?
+
+| Option | When to choose | Recorded as |
+|---|---|---|
+| Not configured (this recipe's recommended default; a design choice, because most Macs use the camera for meetings) | The baseline Macs join video meetings. | `allowCamera`: Not configured. |
+| Block | No Mac in the baseline needs a camera. | `allowCamera`: `false`. |
+
+Apple's declaration describes `allowScreenShot` as "If `false`, the system disables saving a screenshot of the display and capturing a screen recording." Apple's Restrictions for Mac page lists "Screenshots and screen recordings macOS 10.14.4 No Users can't save a screenshot or recording of the screen."
+
+> **Ask the admin:** Should the baseline block screenshots and screen recordings?
+
+| Option | When to choose | Recorded as |
+|---|---|---|
+| Not configured (this recipe's recommended default; a design choice, because the key also blocks screen recording) | Users record or capture the screen for support or training. | `allowScreenShot`: Not configured. |
+| Block | Screenshots and recordings must stay off the baseline Macs. | `allowScreenShot`: `false`. |
+
+Apple's declaration describes `allowContentCaching` as "If `false`, the system disables content caching. This restriction is not supported on the user channel." Apple's Restrictions for Mac page lists no row for this key, so this recipe reads its supervision need from the declaration alone.
+
+> **Ask the admin:** Should the baseline block content caching?
+
+| Option | When to choose | Recorded as |
+|---|---|---|
+| Not configured (this recipe's recommended default; a design choice) | Some baseline Macs act as content caches. | `allowContentCaching`: Not configured. |
+| Block | No baseline Mac acts as a content cache. | `allowContentCaching`: `false`. |
+
+Apple's declaration describes `allowEraseContentAndSettings` as "If `false`, the system disables the Erase All Content and Settings option in the Reset UI." Three saved statements about supervision disagree, and this recipe resolves none of them. Microsoft's Device restrictions page says "Block users from erasing all content and settings on device: Yes disables the reset option on supervised devices." Apple's Restrictions for Mac page lists "Erase All Content and Settings macOS 12.0.1 No Users can't erase their device and reset it to factory defaults." with Supervised "No", and Apple's declaration lists `supervised: true` only in its iOS block for the key. What the key does on a Mac that isn't supervised is `[PILOT]`.
+
+> **Ask the admin:** Should the baseline block erasing all content and settings?
+
+| Option | When to choose | Recorded as |
+|---|---|---|
+| Not configured (this recipe's recommended default; a design choice) | Your help desk uses the Reset UI to repurpose Macs. | `allowEraseContentAndSettings`: Not configured. |
+| Block | Users must not reset a baseline Mac themselves. | `allowEraseContentAndSettings`: `false`. |
+
+Apple's declaration describes `allowCloudPhotoLibrary` as "If `false`, the system disables iCloud Photo Library. The system removes any photos from local storage that aren't fully downloaded from iCloud Photo Library to the device. Support for this restriction on unsupervised devices and with Managed Apple Accounts is deprecated." Apple's Restrictions for Mac page lists "iCloud Photos macOS 10.12 No Users can't use their iCloud Photos." Blocking the key can remove photos from a Mac, so this recipe leaves it Not configured by default. The effect of the deprecation on unsupervised Macs is `[PILOT]`.
+
+> **Ask the admin:** Should the baseline block iCloud Photo Library?
+
+| Option | When to choose | Recorded as |
+|---|---|---|
+| Not configured (this recipe's recommended default; the basis is Apple's sentence that the system removes photos that aren't fully downloaded) | Users keep photos in iCloud Photo Library on the baseline Macs. | `allowCloudPhotoLibrary`: Not configured. |
+| Block | Users keep no photos in iCloud Photo Library, and you accept that the system removes photos that aren't fully downloaded. | `allowCloudPhotoLibrary`: `false`. |
+
+| Key | Recommended value | Needs supervision | Deprecation text in Apple's description | Source |
+|---|---|---|---|---|
+| `allowAirDrop` | `false` | No: Apple's Mac restrictions table says No, and the macOS block in the declaration carries no `supervised: true` | None | The AirDrop row and the declaration |
+| `allowCloudDesktopAndDocuments` | `false` | No: the declaration alone, with no `supervised: true`, because Apple's Mac restrictions table has no row for it | None | The declaration |
+| `allowCloudDocumentSync` | `false` | No: Apple's Mac restrictions table lists the iCloud Documents and Data row as No | "Support for this restriction on unsupervised devices and with Managed Apple Accounts is deprecated." | The declaration and the iCloud Documents and Data row |
+| `allowCloudKeychainSync` | `false` | No: Apple's Mac restrictions table lists iCloud Keychain as No | "Support for this restriction on unsupervised devices and with Managed Apple Accounts is deprecated." | The declaration and the iCloud Keychain row |
+| `allowCamera` | Not configured | No: Apple's Mac restrictions table lists Use of cameras as No | "Support for this restriction on unsupervised devices is deprecated." | The declaration and the Use of cameras row |
+| `allowScreenShot` | Not configured | No: Apple's Mac restrictions table lists Screenshots and screen recordings as No | None | The declaration and the Screenshots row |
+| `allowContentCaching` | Not configured | No: the declaration alone, with no `supervised: true`, because Apple's Mac restrictions table has no row for it | None | The declaration |
+| `allowEraseContentAndSettings` | Not configured | Apple's table says No, and Microsoft's template says "supervised devices", unresolved `[PILOT]` | None | The declaration, Apple's Erase row and Microsoft's template row |
+| `allowCloudPhotoLibrary` | Not configured | No: Apple's Mac restrictions table lists iCloud Photos as No | "Support for this restriction on unsupervised devices and with Managed Apple Accounts is deprecated." | The declaration and the iCloud Photos row |
+
+### Step 7: Build macOS Baseline - External Storage
+
+Create one settings catalog profile in the Declarative Device Management category, and add Disk Management to it. Microsoft's settings catalog reference page says "Use Disk Management setting to install disk management settings on devices. This configuration is located in the Declarative Device Management (DDM) category of the settings catalog." Name the profile `macOS Baseline - External Storage`. Set `ExternalStorage` to the Step 3 value, and leave `NetworkStorage` Not configured. Apple's Disk Management declaration lists `NetworkStorage` with the same three values as `ExternalStorage`, and Apple's Storage management page says "Network Storage Specifies the mount policy for network storage:".
+
+Apple's Storage management page says "Minimum supported operating system versions and channels: macOS 15 device." and "Requires supervision: Yes." Apple's declaration lists "macOS: introduced: '15.0' allowed-enrollments: - supervised - local allowed-scopes: - system", so it names supervised or local enrollments. The page also says "Not all configurations and their settings are available in all device management services." How Intune reports this profile on a Mac that isn't supervised is `[PILOT]`.
+
+`ReadOnly` isn't a choice in this build. Apple's page and declaration describe it as mounting only inherently read-only media, and they say that writable USB storage isn't mounted even in read-only mode (see Step 3). Defender device control, which [Defender for Endpoint Configuration](../admin-setup-macos/13-defender-for-endpoint-configuration.md) covers, is the read-only USB alternative (reasoning, not a Microsoft or Apple statement). This recipe doesn't use `allowUSBRestrictedMode` for storage. Apple's Restrictions declaration says "If `false`, the system allows iOS devices to always connect to USB accessories while locked." and "In macOS, allows new USB and Thunderbolt accessories, and SD cards to connect without authorization."
+
+| Setting | Value | Needs supervision | Source |
+|---|---|---|---|
+| Disk Management `ExternalStorage` | The Step 3 value, `Disallowed` by default | Yes: "Requires supervision: Yes." | Apple's declaration lists "Allowed", "ReadOnly" and "Disallowed" and says "`Disallowed`: The system can't mount any external storage." |
+| Disk Management `NetworkStorage` | Not configured | Yes: "Requires supervision: Yes." | Apple's declaration lists the same three values. |
+
+### Step 8: Assign the objects
+
+Assign each object to `<BASELINE_PILOT_GROUP>` first. Run Verification on the pilot Macs, and then assign the same objects to `<BASELINE_GROUP>`. Assigning one object at a time is an option, not a rule, and each object can be unassigned on its own.
+
+| Name | Type | Assign to |
+|---|---|---|
+| `macOS Baseline - Firewall` | Endpoint security macOS firewall profile | `<BASELINE_PILOT_GROUP>`, then `<BASELINE_GROUP>` |
+| `macOS Baseline - Gatekeeper, Screen Lock and Login Window` | Settings catalog profile | `<BASELINE_PILOT_GROUP>`, then `<BASELINE_GROUP>` |
+| `macOS Baseline - Restrictions` | Settings catalog profile | `<BASELINE_PILOT_GROUP>`, then `<BASELINE_GROUP>` |
+| `macOS Baseline - External Storage` | Settings catalog profile with Disk Management in the DDM category | `<BASELINE_PILOT_GROUP>`, then `<BASELINE_GROUP>` |
+
+### Step 9: Pair the objects with compliance
+
+Pair the objects with the compliance policy that [recipe 13's Step 4](13-macos-zero-trust-compliant-device-access.md#step-4-create-the-macos-compliance-policy) builds. [macOS Compliance Policies](../admin-setup-macos/05-compliance-policy.md) explains the split between a compliance check and the configuration that enforces it. Confirm that two compliance values match these steps. Microsoft's compliance page says of the Firewall setting "Use Enable to help protect devices from unauthorized access. Enabling this feature allows you to handle incoming internet connections, and use stealth mode.", which matches Step 4. It lists "Mac App Store and identified developers - Install apps for the Mac app store and from identified developers.", which matches Step 5 when you keep the default from Step 3.
+
+Don't set Stealth Mode in the compliance policy for Macs on macOS 15 and later. Microsoft's known-issue post says "some macOS devices may turn non-compliant after upgrading to macOS 15 if Stealth Mode is enabled in a device compliance policy." and "you can mitigate this by configuring the Stealth Mode setting to be Not configured for devices running macOS 15 and later". The post's workaround is "you can still enable Stealth Mode by configuring a device configuration policy to enable stealth mode on the device. This setting is located in the macOS settings catalog under Networking > Firewall". Step 4's endpoint security macOS firewall profile serves the same purpose as that workaround (reasoning, not a Microsoft statement). The post also says "We're actively working on a change to only check Stealth Mode if Incoming connections is not configured." and shows "Updated Sep 24, 2024". This recipe doesn't say whether that change shipped.
+
+The application firewall controls incoming connections, and it isn't Defender network protection (reasoning, not a Microsoft or Apple statement). Microsoft's [network protection](https://learn.microsoft.com/en-us/defender-endpoint/network-protection-macos) page (page date 2026-09-18) says "Network protection is disabled by default.", and [recipe 17](17-mac-defender-for-endpoint.md) adds no network protection key. Whether Block all incoming connections affects the SentinelOne or GlobalProtect extensions is `[PILOT]`, and that's one reason Step 3 defaults it to Not configured.
+
+## What the User Sees
+
+Each item here is `[PILOT]`, because no saved source states what a user sees. The login window can show your `<LOGIN_BANNER_TEXT>` as a message before the login prompt, and where it appears on a Mac with FileVault turned on is `[PILOT]`. After `idleTime` seconds of inactivity, the Mac can show a password prompt, and what a signed-in user sees is `[PILOT]`. A user who opens software that isn't signed correctly or notarized can be sent to System Settings > Privacy & Security, as Apple's macOS Sequoia sentence says in Step 5, and which override route remains is `[PILOT]`. On a supervised Mac, a USB stick can fail to mount when `ExternalStorage` is `Disallowed`, and what the user sees is `[PILOT]`.
+
+## Verification
+
+Check these on a pilot Mac in `<BASELINE_PILOT_GROUP>` before you assign `<BASELINE_GROUP>`. Read the Intune side first, and then the Mac. Read every output on the Mac as present or absent, and don't paste device identifiers into a ticket.
+
+**On the Intune side:**
+
+- **The per-setting status of each object.** Open each of the four objects and read the status of its settings for the pilot Mac. How Intune shows a per-setting status for each of the four object types is `[PILOT]`.
+
+**On the Mac:**
+
+- **The installed profiles.** Run `sudo profiles show`, which [macOS Terminal Commands Reference](../reference/macos-commands.md) lists, and read whether a profile for each object is present.
+- **The firewall state.** Run `/usr/libexec/ApplicationFirewall/socketfilterfw --getglobalstate`. [macOS Compliance Evaluation Investigation](../l2-runbooks/13-macos-compliance.md) gives this command with the expected output `Firewall is enabled.`
+- **The stealth mode state.** Run `/usr/libexec/ApplicationFirewall/socketfilterfw --getstealthmode` and read whether stealth mode is on (reasoning, not a Microsoft or Apple statement, because no saved source documents the command).
+- **The Gatekeeper state.** Run `spctl --status` and read whether assessments are enabled (reasoning, not a Microsoft or Apple statement, because no saved source documents the command).
+
+**Three checks only the pilot reads, each `[PILOT]`:**
+
+- **External storage.** Insert a test USB stick into a supervised pilot Mac and read whether it mounts. The expected result for `Disallowed` is that it doesn't.
+- **The screen lock.** Leave a signed-in session idle for `idleTime` seconds and read whether the screen locks and asks for a password. If it doesn't, Step 5 names the fallback.
+- **The Gatekeeper override route.** On macOS 15 or later, open software that isn't signed correctly or notarized, and read which override route System Settings > Privacy & Security still offers.
+
+## Rollback/Recovery
+
+Each of the four objects comes off on its own, and no rung touches `<PROFILES_GROUP>`. A baseline rollback never changes `<PROFILES_GROUP>` membership. What macOS restores when a payload is removed is `[PILOT]`, because no saved source states it.
+
+**Rung 1: Unassign or delete `macOS Baseline - Firewall`.** Remove the assignment from `<BASELINE_GROUP>` and then from `<BASELINE_PILOT_GROUP>`, or delete the profile. `AllowSigned` and `AllowSignedApp` need no rollback, because this recipe never set them and Apple's declaration says the system sets each to `true` when it is missing from the payload.
+
+- **What you lose:** the firewall and stealth mode settings that the profile set (reasoning, not a Microsoft or Apple statement).
+
+**Rung 2: Unassign or delete `macOS Baseline - Gatekeeper, Screen Lock and Login Window`.** Remove the assignments or delete the profile.
+
+- **What you lose:** the Gatekeeper, screen lock and login window settings that the profile set (reasoning, not a Microsoft or Apple statement).
+
+**Rung 3: Unassign or delete `macOS Baseline - Restrictions`.** Remove the assignments or delete the profile.
+
+- **What you lose:** the restrictions that the profile set (reasoning, not a Microsoft or Apple statement).
+
+**Rung 4: Unassign or delete `macOS Baseline - External Storage`.** Remove the assignments or delete the profile.
+
+- **What you lose:** the external storage setting that the profile set (reasoning, not a Microsoft or Apple statement).
+
+## Configuration-Caused Failures
+
+For profile failures, use [macOS Configuration Profile Not Applied](../l1-runbooks/12-macos-profile-not-applied.md). Rows tagged `[PILOT]` describe behavior that no saved source states and that no pilot has read.
+
+| Misconfiguration | Symptom | Runbook or fix |
+|---|---|---|
+| Microsoft says Block all incoming connections "blocks all sharing services", and its compliance page lists "screen sharing, remote access, iTunes music sharing, and more". | A sharing service stops after Block all incoming connections is set to Yes | Set the value back to Not configured as Step 3 says, and use [macOS Configuration Profile Not Applied](../l1-runbooks/12-macos-profile-not-applied.md). |
+| Apple says "the system uses the most restrictive union of settings" when more than one Firewall profile reaches a Mac. | An older, stricter Firewall profile wins over this recipe's firewall profile | Take the inventory in Step 1 and extend or replace the older object. |
+| Apple says "Requires supervision: Yes." for Disk Management, and of `ReadOnly` "Writable devices can't be mounted, such as USB storage or SSDs even in read-only mode." | A USB stick doesn't mount, or Intune doesn't report the External Storage profile | Read Step 7 and the supervision state of the Mac `[PILOT]`. |
+| Apple says a passcode configuration "causes the device to present the user with a passcode entry mechanism", and Microsoft says a password policy update means users "must change the password". | The DDM Passcode fallback prompts a password reset | Remove the fallback, and use [macOS Compliance Failure / Access Blocked](../l1-runbooks/14-macos-compliance-access-blocked.md) and [macOS Compliance Evaluation Investigation](../l2-runbooks/13-macos-compliance.md). |
+| Apple says "Support for this restriction on unsupervised devices and with Managed Apple Accounts is deprecated." for the iCloud keys. | An iCloud restriction does nothing on an unsupervised Mac `[PILOT]` | Read the supervision state of the Mac, and use [macOS Configuration Profile Not Applied](../l1-runbooks/12-macos-profile-not-applied.md). |
+| Microsoft says "some macOS devices may turn non-compliant after upgrading to macOS 15 if Stealth Mode is enabled in a device compliance policy." | A Mac turns non-compliant after a macOS 15 upgrade with compliance Stealth Mode on | Set compliance Stealth Mode to Not configured as Step 9 says, and use [macOS Compliance Failure / Access Blocked](../l1-runbooks/14-macos-compliance-access-blocked.md) and [macOS Compliance Evaluation Investigation](../l2-runbooks/13-macos-compliance.md). |
+
+## See Also
+
+- [Mac with Passwordless Platform SSO: Secure Enclave Key Provisioning](11-mac-platform-sso-secure-enclave-key.md)—the recipe that builds the Platform SSO configuration these screen lock values sit beside
+- [Mac with Password-Sync Platform SSO: Fallback Provisioning](12-mac-platform-sso-password-sync.md)—the Password method recipe that shares the local password guidance
+- [macOS Zero-Trust Access: Compliant Device and Phishing-Resistant Sign-In](13-macos-zero-trust-compliant-device-access.md)—the recipe that builds the compliance policy Step 9 pairs with
+- [Mac with Microsoft Defender for Endpoint: Intune Onboarding](17-mac-defender-for-endpoint.md)—the recipe that owns the profiles group and Defender
+- [Mac with Declarative Software Updates: Intune Enforcement and Settings](18-mac-ddm-software-updates.md)—the recipe that owns software updates
+- [Mac with FileVault: Intune Enforcement and Recovery Key Escrow](19-mac-filevault.md)—the recipe that owns FileVault and the enrollment-profile filter
+- [macOS Configuration Profiles](../admin-setup-macos/03-configuration-profiles.md)—the guide that holds the Firewall, Gatekeeper, Restrictions and Local Password Policy references
+- [macOS Compliance Policies](../admin-setup-macos/05-compliance-policy.md)—the guide for the split between compliance checks and configuration
+- [macOS Platform SSO Setup](../admin-setup-macos/07-platform-sso-setup.md)—the guide for the login window and the Platform SSO sign-in experience
+- [macOS Microsoft Defender for Endpoint Configuration](../admin-setup-macos/13-defender-for-endpoint-configuration.md)—the guide for Defender and Defender device control
+- [macOS Configuration Profile Not Applied](../l1-runbooks/12-macos-profile-not-applied.md)—the help desk runbook for profile failures
+- [macOS Compliance Failure / Access Blocked](../l1-runbooks/14-macos-compliance-access-blocked.md)—the help desk runbook for a compliance failure
+- [macOS Compliance Evaluation Investigation](../l2-runbooks/13-macos-compliance.md)—the escalation runbook for compliance evaluation
