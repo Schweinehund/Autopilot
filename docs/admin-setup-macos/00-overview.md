@@ -32,7 +32,7 @@ This guide walks Intune administrators through configuring a complete macOS Auto
 
 2. **[Enrollment Profile](02-enrollment-profile.md)** -- Configure enrollment profile with user affinity, authentication method, Await Configuration, locked enrollment, and Setup Assistant screen customization.
 
-3. **[Configuration Profiles](03-configuration-profiles.md)** -- Deploy Wi-Fi, VPN, email, restrictions, FileVault, and firewall profiles through Settings Catalog. Configuration profiles enforce settings; compliance policies detect non-compliance.
+3. **[Configuration Profiles](03-configuration-profiles.md)** -- Deploy Wi-Fi, VPN, email, restrictions, and FileVault profiles through Settings Catalog, and the firewall profile with endpoint security. Configuration profiles enforce settings; compliance policies detect non-compliance.
 
 4. **[App Deployment](04-app-deployment.md)** -- Deploy macOS apps through DMG, PKG (managed and unmanaged), and VPP/Apps and Books with size limits, detection rules, and uninstall capabilities documented per type.
 

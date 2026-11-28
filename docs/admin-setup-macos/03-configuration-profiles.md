@@ -16,13 +16,13 @@ platform: macOS
 
 ## Summary
 
-This guide covers macOS MDM configuration profiles delivered through the Settings Catalog -- Wi-Fi, VPN, Email, Restrictions, Local Password Policy, FileVault disk encryption, Firewall, Gatekeeper, Privacy Preferences, and Extensible/Platform SSO. It requires the Intune Administrator role and an Apple Business Manager-enrolled ADE device; FileVault Setup Assistant enforcement additionally requires macOS 14+ (14.4+ for Standard-role primary accounts).
+This guide covers macOS MDM configuration profiles delivered through the Settings Catalog (the Firewall's main route is endpoint security, see the Firewall section) -- Wi-Fi, VPN, Email, Restrictions, Local Password Policy, FileVault disk encryption, Firewall, Gatekeeper, Privacy Preferences, and Extensible/Platform SSO. It requires the Intune Administrator role and an Apple Business Manager-enrolled ADE device; FileVault Setup Assistant enforcement additionally requires macOS 14+ (14.4+ for Standard-role primary accounts).
 
 > **Platform gate:** This guide covers macOS ADE configuration with Apple Business Manager and Intune. For Windows Autopilot setup, see [Windows Admin Setup Guides](../admin-setup-apv1/00-overview.md).
 
 > For macOS provisioning terminology, see the [macOS Glossary](../_glossary-macos.md).
 
-> **Settings Catalog required:** All new macOS configuration profiles must be created through the Settings Catalog in Intune
+> **Settings Catalog required:** All new macOS configuration profiles must be created through the Settings Catalog in Intune (the Firewall is the exception, see the Firewall section)
 
 > (Devices > Manage devices > Configuration > Create > New policy > Settings catalog).
 
@@ -278,7 +278,7 @@ Microsoft's [endpoint security firewall settings reference](https://learn.micros
 
 #### In Intune admin center
 
-Navigation: **Devices** > **Manage devices** > **Configuration** > **Create** > **New policy** > **Settings catalog** > **System Policy Control** > **System Policy Control** (Allow Identified Developers: True, Enable Assessment: True) + **System Policy Managed** (Disable Override: True) `[PILOT]`
+Navigation: **Devices** > **Manage devices** > **Configuration** > **Create** > **New policy** > **Settings catalog** > **System Policy Control** > **System Policy Control** (Allow Identified Developers: True, Enable Assessment: True) + **System Policy Managed** (Disable Override: True), where the System Policy Managed category and the Disable Override label are `[PILOT]` names
 
 Apple's developer news item [Updates to runtime protection in macOS Sequoia](https://developer.apple.com/news/?id=saqachfa) (August 6, 2024) says "In macOS Sequoia, users will no longer be able to Control-click to override Gatekeeper when opening software that isn't signed correctly or notarized. They'll need to visit System Settings > Privacy & Security to review security information for software before allowing it to run." Apple's [System Policy Managed declaration](https://github.com/apple/device-management/blob/9e7fdbe23990b2551c4b29b39bc8b0de956805eb/mdm/profiles/com.apple.systempolicy.managed.yaml) (repository commit 9e7fdbe2) describes `DisableOverride` as "If `true`, disables the Finder's contextual menu item." Apple's [Gatekeeper and runtime protection](https://support.apple.com/guide/security/gatekeeper-and-runtime-protection-sec5599b66df/web) page says "users can override Gatekeeper policies to open any software unless restricted by a device management service." This guide resolves none of these statements, and whether `DisableOverride` affects the System Settings route on macOS 15, 26 or 27 is `[PILOT]`. Step 5 of [Mac Secure Baseline: Firewall, Gatekeeper, Screen Lock and Restrictions through Intune](../recipes/21-mac-secure-baseline.md) builds the Gatekeeper object.
 

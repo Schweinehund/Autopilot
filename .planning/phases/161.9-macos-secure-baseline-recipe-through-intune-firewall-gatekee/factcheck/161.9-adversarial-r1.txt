@@ -1,0 +1,53 @@
+I've started two Finders in parallel. One reviews the whole of recipe 21. The other reviews the Document B ranges and checks they match recipe 21. Next, the Adversary and then the Referee will each go through the merged findings in turn.
+
+Finder B has finished with 22 findings (6 Medium, 16 Low). The Adversary will start once Finder A on recipe 21 reports back.
+
+Both Finders have reported: 51 findings in total, 14 Medium and 37 Low, with no Critical. I've passed the merged list to the Adversary. It will try to disprove each finding against the source files, CONTEXT.md and the RESEARCH.md claim ledger. The Referee runs after it finishes.
+
+The Adversary has finished. It confirmed 22 of the 51 findings and rejected the other 29. The Referee is now going through all of them against the source files, including the ones closest to the line: A-M4 (Touch ID, where the D-10 wording itself may be wrong) and B-M1/B-M2 (the D-03/D-06 mandates). I'll give you the final report when it finishes.
+
+# Adversarial review: recipe 21 and the 161.9 Document B ranges
+
+The review confirmed 22 real issues: 5 Medium, 17 Low and no Critical. The two Finders raised 51, and the Adversary and Referee threw out the other 29. I have not changed any files.
+
+The Referee's own totals line says 26 real and 33 false positives. That adds up to 59, not 51. Its per-issue table and numbered list both give 22, so I've used 22.
+
+## Medium
+
+1. **`docs/recipes/21-mac-secure-baseline.md:271` and `:306` – wrong absence claim.** The recipe says Apple's Restrictions for Mac page has no content caching row. It does: `sources/161.9-src-apple-pd-restrictions-for-mac.txt:575-578` lists "Content caching / macOS 10.13 / No". The mistake comes from RESEARCH Correction 4, which used a case-sensitive grep.
+2. **`21-mac-secure-baseline.md:61`, `:64` and `:206` – iOS text used as macOS navigation.** The "(Security > Passcode)" and "(Restrictions)" paths quote the settings catalog page at `161.8-src-ms-intune-settings-catalog.md:83`. That line is under the iOS/iPadOS tab (`:82`), and the macOS tab (`:87-95`) gives neither path. So Step 6's Restrictions category has no macOS source, and the Passcode-location conflict at `:64` is partly invented. RESEARCH Correction 5(c) has the same error.
+3. **`21-mac-secure-baseline.md:25`, `:41`, `:316` and `:411` – guide 13 doesn't cover device control.** The recipe says guide 13 covers Defender device control and read-only USB. Guide 13 (`:26`, `:287`, `:290`) defers device control and says "neither document builds them". The error is in D-13's premise.
+4. **`21-mac-secure-baseline.md` Steps 8 and 9 (`:325`, `:336`) – staged rollout can block Macs.** Recipe 13 applies the compliance check Firewall = Enable to every Mac (`r13:116`). Recipe 13's own `:309` says a Mac with the firewall off and outside the firewall profile gets blocked. Recipe 21 turns the firewall on for the baseline groups only and gives no warning about Macs outside them.
+5. **`21-mac-secure-baseline.md:356` – the `profiles show` check doesn't fit Disk Management.** The step looks for "a profile for each object", but Disk Management is a declarative device management (DDM) declaration, not a profile. No saved source says `profiles show` lists DDM declarations, and the step has no tag.
+
+## Low
+
+**In recipe 21:**
+- **`:118` – Touch ID misread (the D-10 premise is wrong).** Recipe 11 `:236-238`, under "At the lock screen and after a restart", says Touch ID unlocks the Mac after the first unlock. Guide 07 `:80` agrees.
+- **`:373` – rollback cost understated.** Rung 1 doesn't mention that removing the firewall profile can break recipe 13 compliance and Conditional Access.
+- **`:396` – unlabelled reasoning.** Microsoft's "must change the password" sentence (`dr:879`) describes the Device restrictions template. The recipe applies it to the DDM Passcode fallback without labelling that as reasoning.
+- **`:280` – incomplete supervision claim.** The recipe says `supervised: true` appears "only in its iOS block", but visionOS has it too (`applicationaccess.yaml:1484-1486`).
+- **`:62-63` and `:75-76` – missed overlaps.** The Login Window payload's own screen saver and auto-logout settings (`pdlw:407-432`) aren't flagged as overlapping Step 5.
+- **`:183` – unreconciled mapping.** Microsoft maps "Do not allow user to override Gatekeeper" to Enable Assessment (`iapple:256`). The recipe quotes this but doesn't square it with its override cautions at `:42` and `:194`.
+- **`:98` – wrong step list.** It says Steps 4 and 5 enter the Step 3 values, but `ExternalStorage` is entered in Step 7.
+- **`:179` – "and no other" is untrue.** The Step 5 fallback at `:200` names the DDM category.
+- **`:344` – contradicts itself.** It says no saved source states what a user sees, then cites `devnews:116`, which does.
+- **`:393` – wrong runbook.** It links Profile Not Applied for a profile that did apply, and leaves out the `[PILOT]` from `:369`.
+- **`:44` – missing reason.** The "why unsupported" cell gives descriptions, not a reason.
+- **`:28` – D-14 not followed.** It doesn't link recipe 19's method for reading supervision state (`r19:28`, `:235`).
+- **`:253` – truncated quote.** The `pdrm:667` quote stops mid-sentence with no ellipsis.
+
+**In the Document B ranges and nearby text:**
+- **`docs/index.md:296` and `docs/admin-setup-macos/00-overview.md:84` – missing marker.** Both lack "(not yet pilot-tested)". Separately, recipe 20 at overview `:82` lacks it too.
+- **Guide 03 `:19`, `:25-29` and overview `:35` – stale text.** They still say the firewall is delivered through the Settings Catalog, which contradicts the new endpoint security main path at guide 03 `:261`.
+- **Guide 03 `:281` – unsourced names.** It asserts the System Policy Managed category and the "Disable Override" label, but no saved Microsoft source prints either. One `[PILOT]` tag at the end of the line doesn't make clear which part is unverified.
+- **`docs/l2-runbooks/11-macos-profile-delivery.md:137` and `:158-160` – now contradicted.** They still say the firewall blocks MDM check-ins, which guide 03 `:269` now contradicts. This is only covered by a ROADMAP backlog item, not a decision.
+
+## Closest rulings
+- **Dropped:** B-M1 and B-M2 (the catalog path and alternative in guide 03 `:261`), because D-03 and D-06 mandate that text and it is tagged or disclosed.
+- **Kept:** A-M4 (Touch ID), even though D-10 mandates the wording, because the sources contradict it.
+- **Decisions to amend:** D-10 and D-13, since their premises are factually wrong. A-M1 and A-M2 also mean RESEARCH Corrections 4 and 5(c) need fixing.
+
+The report contains no tenant, group, device or profile names, GUIDs or device identifiers.
+
+Do you want me to fix these? I'd do the recipe 21 Mediums first, then the Lows and the four sibling-doc items. Per CLAUDE.md, a change across several files would be paired with google-style-verify.
