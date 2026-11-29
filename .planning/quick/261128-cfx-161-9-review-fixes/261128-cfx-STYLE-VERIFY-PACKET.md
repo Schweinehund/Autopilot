@@ -11,9 +11,9 @@ Assembly (recorded verbatim; bash with set -o pipefail; the full script follows)
 set -o pipefail
 cd /d/claude/Autopilot || exit 1
 BASE=7252dcac26b209be7781ce9521c28f75d30b063d
-SCR=C:/Users/JOANDE~1/AppData/Local/Temp/claude/330aaa5ff5bef919/806a22c4-1fe1-4731-a0bb-f96dd72dd5dc/scratchpad/before-cfx
+SCR=C:/Users/JOANDE~1/AppData/Local/Temp/claude/330aaa5ff5bef919/{session-id}/scratchpad/before-cfx
 OUT=.planning/quick/261128-cfx-161-9-review-fixes/261128-cfx-STYLE-VERIFY-PACKET.md
-SELF=C:/Users/JOANDE~1/AppData/Local/Temp/claude/330aaa5ff5bef919/806a22c4-1fe1-4731-a0bb-f96dd72dd5dc/scratchpad/cfx-build-packet.sh
+SELF=C:/Users/JOANDE~1/AppData/Local/Temp/claude/330aaa5ff5bef919/{session-id}/scratchpad/cfx-build-packet.sh
 FILES="docs/admin-setup-macos/00-overview.md docs/admin-setup-macos/03-configuration-profiles.md docs/recipes/21-mac-secure-baseline.md"
 LABELS=(
  "PT-6: overview item 3 names the Settings Catalog, template and endpoint security routes, instead of assigning the Settings Catalog to restrictions and FileVault and endpoint security to the firewall"
