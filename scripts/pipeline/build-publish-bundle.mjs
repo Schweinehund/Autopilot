@@ -5,7 +5,7 @@
 //   build-filename-map.mjs (registry parse + filename regen), convert.ps1 (MD->.docx),
 //   guard-docx.mjs (post-conversion guard). No new conversion or guard logic here.
 //
-// Converts EVERY docs/_registry/RE-index.md Status:Approved doc (238 today) to .docx,
+// Converts EVERY docs/_registry/RE-index.md Status:Approved doc (239 today) to .docx,
 // names each output from scripts/pipeline/filename-map.md, runs guard-docx.mjs on every
 // converted .docx, and -- on a 100% clean pass -- writes a CSV manifest + static README
 // + a single versioned dist/docs-library-v<version>.zip (--version=, defaults to v1.17;
@@ -512,7 +512,7 @@ if (isMainModule && SELF_TEST) {
 
   process.stdout.write('build-publish-bundle --self-test (Phase 126 PUB-01..04 orchestrator proof)\n\n');
 
-  // (a) Approved selection yields exactly 238 rows (reuses the imported, self-test-proven parser)
+  // (a) Approved selection yields exactly 239 rows (reuses the imported, self-test-proven parser)
   //     (bumped 221 -> 223 at v1.18 close: RE-222/RE-223 recipes added in Phase 132, but this
   //      canary was MISSED then -- RED since the v1.18 close per FILENAME-MAP-SELFTEST-DRIFT
   //      (see 6acc429b, which only bumped build-filename-map.mjs's canary, not this one);
@@ -523,10 +523,12 @@ if (isMainModule && SELF_TEST) {
   //      both canaries bumped together)
   //     (bumped 237 -> 238 in Phase 161.1: RE-244 Secure Enclave key recipe promoted to Approved
   //      after the owner pilot; build-filename-map.mjs counts all registry rows and is unchanged)
-  stTry('(a) Approved selection yields exactly 238 rows', () => {
+  //     (bumped 238 -> 239 in Phase 161.6: RE-253 DDM software update recipe promoted to Approved
+  //      after the owner pilot; build-filename-map.mjs counts all registry rows and is unchanged)
+  stTry('(a) Approved selection yields exactly 239 rows', () => {
     const content = readFile(REGISTRY_REL_PATH);
     const rows = content ? parseRegistry(content).filter(r => r.status === 'Approved') : [];
-    stAssert('(a) Approved selection yields exactly 238 rows', rows.length === 238, 'rows.length=' + rows.length);
+    stAssert('(a) Approved selection yields exactly 239 rows', rows.length === 239, 'rows.length=' + rows.length);
   });
 
   // (b) CSV manifest join shape is correct (header + 1 row, exact match, D-03 columns only)

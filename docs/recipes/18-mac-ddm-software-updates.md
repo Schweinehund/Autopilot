@@ -1,22 +1,22 @@
 ---
 doc_id: RE-253
-status: Draft
+status: Approved
 owner: Intune Admin Lead
 doc_type: Guide
 platform: macOS
-last_verified: 2026-11-25
-review_by: 2027-02-23
+last_verified: 2026-11-29
+review_by: 2027-02-27
 applies_to: ADE-enrolled, Intune-managed Macs on macOS 14 or later that take Apple software updates through Intune's declarative Software Update policies
 audience: admin
 ---
 
-**Platform:** macOS · **Doc Type:** Guide · **Doc ID:** RE-253 · **Status:** Draft
+**Platform:** macOS · **Doc Type:** Guide · **Doc ID:** RE-253 · **Status:** Approved
 
 # Mac with Declarative Software Updates: Intune Enforcement and Settings
 
 ## Summary
 
-Following this recipe yields a pilot group and a broad group of ADE-enrolled, Intune-managed Macs, each held by one Software Update Enforce Latest policy and one Software Update Settings policy built from Apple's current keys, with the legacy MDM update settings retired and a Targeted Software Update policy ready for expedites and major upgrades (this is the design's aim, not an observed result, because no pilot has run the recipe).
+Following this recipe yields a pilot group and a broad group of ADE-enrolled, Intune-managed Macs, each held by one Software Update Enforce Latest policy and one Software Update Settings policy built from Apple's current keys, with the legacy MDM update settings retired and a Targeted Software Update policy ready for expedites and major upgrades (the owner pilot read Steps 1 to 6 and Verification between 2026-11-25 and 2026-11-29; the Targeted policy in Steps 7 and 8 is still the design's aim, not an observed result).
 
 > This recipe hasn't been pilot-tested on a device.
 
