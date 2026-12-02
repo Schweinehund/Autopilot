@@ -24,8 +24,8 @@ This guide walks you through setting up your new work Mac. It covers turning on 
 
 Make sure you have these items:
 
-- Your work email address and password.
-- Your phone, with the sign-in method that you already use for multifactor authentication (MFA). You must already be registered for MFA before you start.
+- Your work email address and password
+- Your phone, with the sign-in method that you already use for multifactor authentication (MFA). You must have already set up MFA for your work account before you start.
 - A Wi-Fi network that you can join.
 
 Don't use a personal Apple Account on this Mac.
@@ -36,6 +36,8 @@ Your Mac belongs to your organization, so Setup Assistant also connects it to yo
 
 ### Start Setup Assistant
 
+Setup Assistant opens the first time that you turn on your Mac.
+
 1. Press the power button.
 2. Choose your language.
 3. Choose your country or region.
@@ -43,7 +45,7 @@ Your Mac belongs to your organization, so Setup Assistant also connects it to yo
 
 ### Skip the transfer screen
 
-A screen might offer to transfer information from another Mac or device. This screen is called Migration Assistant. Choose not to transfer anything. If this screen shows a spinner that never finishes, contact the IT service desk.
+A screen might offer to transfer information from another Mac or device. This screen is Migration Assistant. Choose not to transfer anything. If this screen shows a spinner that never finishes, contact the IT service desk.
 
 ### Accept management
 
@@ -53,20 +55,21 @@ A screen tells you that your organization can manage this Mac. Select **Continue
 
 ### Sign in with your work account
 
-1. Enter your work email address and password. Your work account is your Microsoft Entra account.
+Your work account is your Microsoft Entra account. Expect to sign in at least twice.
+
+1. Enter your work email address and password.
 2. Approve the sign-in on your phone with your MFA method.
-3. Expect to sign in at least twice.
-4. If an **Unable to sign-in** message appears while Company Portal downloads, select **Try again**. Repeat until the download finishes.
+3. If an **Unable to sign-in** message appears while Company Portal downloads, select **Try again**. Repeat until the download finishes. If the message doesn't stop, contact the IT service desk.
 
 ### Create your Mac account
 
 The **Create a Computer Account** screen appears with **Full name** and **Account name** already filled in from your work account, and you can't change them. **Full name** shows your work sign-in name, usually your work email address. **Account name** shows the part before the @.
 
-1. In **Password**, enter a password, and then enter it again in the box beside it to verify it.
-2. **Hint** is optional. If you add a hint, don't include your password in it.
+1. In **Password**, enter a password, and then enter it again in the second password field to verify it.
+2. Optional: In **Hint**, enter a hint that doesn't include your password.
 3. Select **Continue**.
 
-This password is your Mac password. You use it to log in to your Mac and to unlock the disk after a restart. It doesn't change when your work password changes.
+This password is your Mac password. It's separate from your work password.
 
 ![The Create a Computer Account screen, with Full name, Account name, and Password fields and the Continue button. The example shows empty fields; on your Mac, Full name and Account name are already filled in.](media/macos-setup/create-computer-account.png)
 
@@ -75,7 +78,7 @@ This password is your Mac password. You use it to log in to your Mac and to unlo
 You might also see these screens, and the order can vary.
 
 - Location Services: Turn it on and keep it on, so that the Mac sets its time zone.
-- Apple Account: Sign in with your work email address, or skip the screen. Never use a personal Apple Account.
+- Apple Account: Sign in with your work email address, or skip the screen.
 - Touch ID: Set it up if your Mac has Touch ID. Your organization recommends setting it up.
 - Accessibility: Choose any options that you need, or continue.
 - Software Update and the update-completed screen: Follow the prompts. The Mac might restart.
@@ -92,7 +95,7 @@ When setup finishes, you arrive at the desktop already signed in to your work re
 
 If a **Registration required** notification appears, select it and sign in with your work account. If you cancel the sign-in, sign out of your Mac and sign back in to see the notification again.
 
-A window then says that your macOS account will be registered with Microsoft Entra. Use Touch ID or enter your Mac password to allow it.
+A window then asks to register your macOS account with Microsoft Entra. Use Touch ID or enter your Mac password to allow it.
 
 ![The Microsoft Entra registration window, which asks for Touch ID or your password to register your macOS account.](media/macos-setup/entra-registration-prompt.png)
 
@@ -106,7 +109,7 @@ Apps install on their own over time. The Microsoft 365 apps, including Word, Exc
 
 Your organization pre-approves your security software, so you shouldn't see an approval prompt for it. If one appears, approve nothing and contact the IT service desk.
 
-If your organization uses a VPN app, it installs already set up with your organization's address. You don't type a server address and you don't approve an extension. Connect the way your IT team instructs.
+If your organization uses a VPN app, it installs already set up with your organization's address. You don't enter a server address and you don't approve an extension. Connect the way your IT team instructs.
 
 ### Allow passwords and passkeys
 
@@ -116,7 +119,7 @@ If you decline, you can turn it on later:
 
 1. Open **System Settings**.
 2. Go to **General** > **AutoFill & Passwords**.
-3. Under **AutoFill from**, turn on **Company Portal**.
+3. Under **AutoFill from**, select the **Company Portal** switch to turn it on.
 
 ![The AutoFill & Passwords settings, with Company Portal turned on under AutoFill from.](media/macos-setup/autofill-company-portal.png)
 
@@ -124,9 +127,13 @@ If you decline, you can turn it on later:
 
 The first time Teams asks to use your microphone and your camera, allow both. Apple doesn't let your organization approve these two for you. If Teams asks for screen recording permission when you share your screen, you can allow it.
 
-### OneDrive and your folders
+### Sign in to OneDrive
 
-Depending on your organization's choice, OneDrive might move your Desktop and Documents folders silently, offer a wizard that moves them, or leave them alone.
+OneDrive starts on its own shortly after you first log in. If it doesn't, open **OneDrive** from **Applications**. If it asks you to sign in, sign in with your work email address. You can sign in to OneDrive only with your work account.
+
+After you sign in, OneDrive moves your Desktop and Documents folders into OneDrive automatically, and a notification tells you when it's done.
+
+If a prompt asks to allow OneDrive to share that you have notifications silenced when using Focus, select either **Allow** or **Don't Allow**. Either choice works.
 
 ## Day-to-day
 
@@ -145,13 +152,11 @@ Apps and websites that use your work account sign you in automatically. Your Mac
 
 After a restart, enter your Mac password. After that first unlock, you can use Touch ID to unlock your Mac.
 
-### iCloud and Location Services
+### iCloud Keychain
 
 Your organization turns off iCloud Keychain sync, so Passwords and Keychain sync isn't available in your iCloud settings.
 
-Keep Location Services on, so that the Mac sets its time zone.
-
-### Software updates
+### Install software updates before the deadline
 
 Your organization sets a deadline for each software update. A notification tells you the deadline.
 
@@ -165,11 +170,7 @@ At the deadline, macOS closes all open apps, even if you haven't saved a documen
 
 | Problem | What to do |
 |---------|------------|
-| The Migration Assistant transfer screen shows a spinner that never finishes. | Contact the IT service desk and tell them which screen you see. |
-| The **Unable to sign-in** message keeps appearing. | Keep selecting **Try again**. If the message doesn't stop, contact the IT service desk. |
-| The screen that says your Mac is being configured doesn't advance for more than 30 minutes. | Contact the IT service desk. |
 | You forgot your Mac password. | Contact the IT service desk. They can help you get back into your Mac. |
-| An approval prompt for your security software appears. | Approve nothing. Contact the IT service desk. |
 | Signing in to apps fails or keeps asking. | Contact the IT service desk. |
 
 ## Get help
@@ -197,6 +198,8 @@ The screenshots come from Microsoft's [macOS Platform Single Sign-on setup artic
 
 | Date | Change | Author |
 |------|--------|--------|
+| 2026-12-02 | Ponytail pass: removed duplicate troubleshooting rows and repeated statements; OneDrive section rewritten to match the build (auto start, automatic folder move with a notification, work account only) | -- |
+| 2026-12-02 | Google style pass: list punctuation, optional-step format, procedure intros, active voice, UI element bolding, task-based heading for software updates | -- |
 | 2026-12-02 | Create your Mac account: Full name and Account name arrive filled in and locked; the user sets only the password and an optional hint | -- |
 | 2026-12-02 | Added four screenshots from Microsoft Learn and corrected the passkey setting path to General > AutoFill & Passwords | -- |
 | 2026-12-02 | Quick 261202-cua: initial Draft of the macOS end-user setup guide | -- |
