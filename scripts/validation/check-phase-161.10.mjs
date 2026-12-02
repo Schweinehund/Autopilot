@@ -61,7 +61,7 @@ const DOC = {
   file: 'docs/recipes/22-mac-location-services.md',
   title: 'Mac Location Services and Automatic Time Zone through Intune',
   summaryOpening: 'Following this recipe yields ',
-  minDecisionBlocks: 6,
+  minDecisionBlocks: 7,
   mapName: 'mac-location-services-and-automatic-time-zone-through-intune.docx',
 };
 // [surface, filename the surface must link to], one pair per line. A pair enters this list in the commit that lands its link.
@@ -71,6 +71,11 @@ const WIRING = [
   ['docs/recipes/22-mac-location-services.md', '16-mac-device-name-from-serial.md'],
   ['docs/recipes/22-mac-location-services.md', '17-mac-defender-for-endpoint.md'],
   ['docs/recipes/22-mac-location-services.md', '21-mac-secure-baseline.md'],
+  ['docs/recipes/22-mac-location-services.md', '05-compliance-policy.md'],
+  ['docs/recipes/22-mac-location-services.md', 'macos-commands.md'],
+  ['docs/recipes/22-mac-location-services.md', '12-macos-profile-not-applied.md'],
+  ['docs/index.md', '22-mac-location-services.md'],
+  ['docs/admin-setup-macos/00-overview.md', '22-mac-location-services.md'],
 ];
 const RE_INDEX = 'docs/_registry/RE-index.md';
 const FILENAME_MAP = 'scripts/pipeline/filename-map.md';
