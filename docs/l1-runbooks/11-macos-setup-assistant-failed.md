@@ -36,6 +36,8 @@ Go directly to the section that matches the current device screen:
 - [Await Configuration Stuck](#await-configuration-stuck) -- Device shows "Your Mac is being configured" and does not advance
 - [Network / Connectivity Issue](#network-connectivity) -- Device shows a spinning globe, cannot reach the next Setup Assistant screen, or shows an error about connecting to Apple
 
+**End-user flow reference:** For the user-facing steps from power-on to the desktop, see [Set up your new work Mac (end-user guide)](../end-user-guides/macos-setup-assistant-and-first-sign-in.md).
+
 ---
 
 <a id="authentication-failure"></a>
@@ -142,5 +144,6 @@ See [macOS L2 Runbooks](../l2-runbooks/00-index.md) for enrollment log investiga
 
 | Date | Change | Author |
 |------|--------|--------|
+| 2026-12-02 | Quick 261202-cua: linked the macOS end-user setup guide | -- |
 | 2026-07-04 | v1.15 EEE reformat — content not re-reviewed | — |
 | 2026-04-14 | Initial version | -- |

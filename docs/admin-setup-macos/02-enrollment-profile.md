@@ -239,6 +239,7 @@ This table lists all 29 Setup Assistant screens with their minimum macOS version
 - [macOS ADE Lifecycle Overview](../macos-lifecycle/00-ade-lifecycle.md)
 - [PSSO Provisioning Walkthrough](../macos-lifecycle/01-psso-provisioning-walkthrough.md)
 - [macOS Provisioning Glossary](../_glossary-macos.md)
+- [Set up your new work Mac: Setup Assistant and first sign-in](../end-user-guides/macos-setup-assistant-and-first-sign-in.md) -- end-user guide: the Setup Assistant screens and sign-ins this profile produces, from the user's side
 
 ---
 
@@ -256,4 +257,5 @@ This table lists all 29 Setup Assistant screens with their minimum macOS version
 
 | Date | Change | Author |
 |------|--------|--------|
+| 2026-12-02 | Quick 261202-cua: linked the macOS end-user setup guide from See Also | -- |
 | 2026-07-05 | v1.15 EEE reformat — content not re-reviewed | — |
