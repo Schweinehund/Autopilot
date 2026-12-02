@@ -77,7 +77,7 @@ This password is your Mac password. It's separate from your work password.
 
 You might also see these screens, and the order can vary.
 
-- Location Services: Turn it on and keep it on, so that the Mac sets its time zone. If Location Services is turned off, the Mac turns it back on, and apps that had access before get it back.
+- Location Services: Turn it on and keep it on, so that the Mac sets its time zone. If Location Services is turned off, the Mac may turn it back on, and apps that had access before may get it back.
 - Apple Account: Sign in with your work email address, or skip the screen.
 - Touch ID: Set it up if your Mac has Touch ID. Your organization recommends setting it up.
 - Accessibility: Choose any options that you need, or continue.
