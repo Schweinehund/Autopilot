@@ -268,3 +268,4 @@ Rows tagged `[PILOT]` describe behavior that no saved source states and that no 
 - [macOS Compliance Policies](../admin-setup-macos/05-compliance-policy.md)—the macOS admin guide for the compliance policy and its minimum OS version
 - [Patch & Update Management Overview: Cross-Platform Hub](../operations/patch-management/00-overview.md)—the hub for patch and update management across platforms
 - [Supervision](../_glossary-macos.md#supervision)—the macOS glossary entry for supervision
+- [Mac Location Services and Automatic Time Zone through Intune](22-mac-location-services.md)—the recipe that keeps the Mac's time zone right, which the enforcement deadlines use

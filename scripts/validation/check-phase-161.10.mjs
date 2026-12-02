@@ -77,6 +77,8 @@ const WIRING = [
   ['docs/index.md', '22-mac-location-services.md'],
   ['docs/admin-setup-macos/00-overview.md', '22-mac-location-services.md'],
   ['docs/admin-setup-macos/02-enrollment-profile.md', '22-mac-location-services.md'],
+  ['docs/recipes/18-mac-ddm-software-updates.md', '22-mac-location-services.md'],
+  ['docs/recipes/21-mac-secure-baseline.md', '22-mac-location-services.md'],
 ];
 const RE_INDEX = 'docs/_registry/RE-index.md';
 const FILENAME_MAP = 'scripts/pipeline/filename-map.md';
@@ -408,6 +410,12 @@ check('V-161.10-WIRING: every (surface, filename) pair holds as a resolving link
     if (!row.includes('Disables Location Services')) problems.push(g02 + ' Location Services row lacks the skip-key title');
     if (!linkHolds(g02, row, '22-mac-location-services.md')) problems.push(g02 + ' Location Services row holds no resolving link to recipe 22');
   }
+  // D-19 and D-25 needles: no validator names the end-user guide, and it never links an admin recipe.
+  const eu = 'docs/end-user-guides/macos-setup-assistant-and-first-sign-in.md';
+  const euText = (readFile(eu) ?? '').replace(/\r/g, '');
+  const euBullets = euText.split('\n').filter((l) => l.startsWith('- Location Services:'));
+  if (euBullets.length !== 1 || !euBullets[0].includes('turns it back on')) problems.push(eu + ' lacks the one Location Services bullet that holds the turns-it-back-on needle');
+  if (euText.includes('22-mac-location-services.md')) problems.push(eu + ' names recipe 22 (the end-user guide holds no admin link)');
   const name = DOC.file.split('/').pop();
   for (const hub of BARRED_HUBS) {
     const t = readFile(hub);

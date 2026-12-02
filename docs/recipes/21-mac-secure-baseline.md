@@ -429,3 +429,4 @@ For profile failures, use [macOS Configuration Profile Not Applied](../l1-runboo
 - [macOS Configuration Profile Not Applied](../l1-runbooks/12-macos-profile-not-applied.md)—the help desk runbook for profile failures
 - [macOS Compliance Failure / Access Blocked](../l1-runbooks/14-macos-compliance-access-blocked.md)—the help desk runbook for a compliance failure
 - [macOS Compliance Evaluation Investigation](../l2-runbooks/13-macos-compliance.md)—the escalation runbook for compliance evaluation
+- [Mac Location Services and Automatic Time Zone through Intune](22-mac-location-services.md)—the recipe that turns on Location Services and automatic time zone with a root script
