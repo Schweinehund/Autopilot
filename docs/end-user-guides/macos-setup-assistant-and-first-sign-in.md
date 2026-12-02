@@ -49,6 +49,8 @@ A screen might offer to transfer information from another Mac or device. This sc
 
 A screen tells you that your organization can manage this Mac. Select **Continue**.
 
+![The Remote Management screen in Setup Assistant, with the Continue button highlighted. Your organization's name appears where the example shows Microsoft Corporation.](media/macos-setup/remote-management.png)
+
 ### Sign in with your work account
 
 1. Enter your work email address and password. Your work account is your Microsoft Entra account.
@@ -61,6 +63,8 @@ A screen tells you that your organization can manage this Mac. Select **Continue
 Setup Assistant might fill in your name and password from your work sign-in. Otherwise, it asks you to create a password.
 
 This password is your Mac password. You use it to log in to your Mac and to unlock the disk after a restart. It doesn't change when your work password changes.
+
+![The Create a Computer Account screen, with Full name, Account name, and Password fields and the Continue button.](media/macos-setup/create-computer-account.png)
 
 ### Other screens you might see
 
@@ -84,6 +88,10 @@ When setup finishes, you arrive at the desktop already signed in to your work re
 
 If a **Registration required** notification appears, select it and sign in with your work account. If you cancel the sign-in, sign out of your Mac and sign back in to see the notification again.
 
+A window then says that your macOS account will be registered with Microsoft Entra. Use Touch ID or enter your Mac password to allow it.
+
+![The Microsoft Entra registration window, which asks for Touch ID or your password to register your macOS account.](media/macos-setup/entra-registration-prompt.png)
+
 ### Turn on FileVault if asked
 
 Your organization turns on FileVault, which protects the data on your Mac's disk, and stores the recovery key. When you log in or log out, your Mac might ask for your Mac password to turn on FileVault. On some Macs the prompt doesn't appear, because FileVault turns on during Setup Assistant.
@@ -103,9 +111,10 @@ The first time you sign in to a Microsoft 365 app, a prompt asks to allow **Comp
 If you decline, you can turn it on later:
 
 1. Open **System Settings**.
-2. Go to **Passwords** > **Password options**.
-3. Find **Use passwords and passkeys from**.
-4. Turn on **Company Portal**.
+2. Go to **General** > **AutoFill & Passwords**.
+3. Under **AutoFill from**, turn on **Company Portal**.
+
+![The AutoFill & Passwords settings, with Company Portal turned on under AutoFill from.](media/macos-setup/autofill-company-portal.png)
 
 ### Allow Teams to use your microphone and camera
 
@@ -176,8 +185,13 @@ Contact your IT service desk. Tell them:
 - [macOS Local Password Recovery: Secure Enclave PSSO Devices](../l1-runbooks/37-macos-local-password-reset.md): the runbook for a user who forgot the Mac password.
 - [macOS ADE Triage](../decision-trees/06-macos-triage.md): the decision tree for routing a Mac enrollment problem.
 
+## Image credits
+
+The screenshots come from Microsoft's [macOS Platform Single Sign-on setup article](https://learn.microsoft.com/en-us/entra/identity/devices/device-join-macos-platform-single-sign-on), which Microsoft licenses under [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). They show an earlier macOS version, so your screens can look different.
+
 ## Version History
 
 | Date | Change | Author |
 |------|--------|--------|
+| 2026-12-02 | Added four screenshots from Microsoft Learn and corrected the passkey setting path to General > AutoFill & Passwords | -- |
 | 2026-12-02 | Quick 261202-cua: initial Draft of the macOS end-user setup guide | -- |
