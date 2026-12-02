@@ -261,3 +261,4 @@
 | RE-256 | docs/admin-setup-macos/14-microsoft-365-apps-configuration.md | macos-microsoft-365-apps-configuration.docx |
 | RE-257 | docs/recipes/21-mac-secure-baseline.md | mac-secure-baseline-firewall-gatekeeper-screen-lock-and-restrictions-through-intune.docx |
 | RE-258 | docs/end-user-guides/macos-setup-assistant-and-first-sign-in.md | set-up-your-new-work-mac-setup-assistant-and-first-sign-in.docx |
+| RE-259 | docs/recipes/22-mac-location-services.md | mac-location-services-and-automatic-time-zone-through-intune.docx |
