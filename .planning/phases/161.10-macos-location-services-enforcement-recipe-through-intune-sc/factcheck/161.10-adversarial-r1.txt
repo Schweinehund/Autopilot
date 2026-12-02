@@ -1,0 +1,40 @@
+# Adversarial review: recipe 22 and the Document B ranges
+
+Of the 33 issues the first reviewer raised, 20 held up after checking: 4 Medium and 16 Low. There are no Criticals. All three reviewers checked their claims against the live files, the saved sources and D-01 to D-31. No names, GUIDs or device identifiers are quoted below.
+
+The packet no longer matches the live end-user guide. In the packet, line 80 reads "turns it back on", but the live file says "may turn it back on". That edit was presumably made by the fix commit `91b07d19`. All rulings below are against the live text.
+
+## Medium
+
+1. **A reported failure of the Step 5 write is left out** (`docs/recipes/22-mac-location-services.md:40`, `:166`, `:174`). The macOS 10.13 community thread has a reply from October 2018 (L151-152). It runs the same plain-file root write that Step 5 uses, with sudo, and gets "Could not write domain". The recipe lists only reports where the write worked. Research ledger row L29 records the failure, but nothing carries it into the recipe.
+   - **D-04 also gets this source wrong.** It files L151-152 under the rejected `-currentHost` form. Fixing the recipe without correcting D-04 leaves the decision record out of step with the source.
+2. **The May 2022 reply is misrepresented** (`22-mac-location-services.md:176`). The recipe uses this reply to support the owner requirement. Read in full, it shows both files already set to 1 and owned by `_timed`. The poster changes the owner back to `_timed` (L427-429) and then reports the time is "still incorrect" (L430). One caveat: the Adversary noted the poster also deleted `TMAutomaticTimeZoneEnabled` earlier (L419), so the reply weakens the case for the method without disproving it outright. Either way, it doesn't support the owner requirement as the recipe says it does.
+3. **The per-version stop rule in Step 9 can't be applied as written** (`:102`, `:245-249`). Step 9 says not to assign the script to Macs on a version where it failed. Step 3 creates two plain groups with no version filter or dynamic rule. A Mac that later upgrades to an untested version stays in scope, so the D-24 gate can't be carried out.
+4. **Three Document B lines state the community method as fact** (`docs/index.md:297`, `docs/admin-setup-macos/00-overview.md:85`, `docs/recipes/21-mac-secure-baseline.md:432`). Each says the script "turns on" Location Services with no hedge. This conflicts with the D-03 trust model and with the recipe's own Summary. Recipe 18:271 ("aims to keep") and the index rows for recipes 14, 16, 19 and 20 all carry a hedge.
+
+## Low
+
+5. **No instruction protects an existing `timeServer`** (`:98`, `:262`). D-02 requires that a profile carrying only `timeZone` must not overwrite an existing `timeServer`, and Apple's source says the last payload installed wins. The recipe never tells the admin to add `timeZone` to the existing profile or to copy the `timeServer` value across. The lack of a catalog path is fine, because D-02 allows it.
+6. **The privacy sign-off doesn't cover the time zone report** (`:69-76` vs `:208-227`). The Step 7 attribute sends every Mac's `zone=` to Intune fleet-wide. That is coarse location data, and no sign-off covers it.
+7. **A quote is credited to the wrong Apple page** (`:237`). "Turn on 'Set time zone automatically…'" comes from the mchlp2996 page, but the recipe credits it to the mchlp1124 page it links.
+8. **Profile payloads are called "declarations"** (`:85`, `:98`, `:253`). Both Apple files are under `mdm/profiles/`, so they are payloads, not DDM declarations. This is confusing next to recipe 18, which uses real declarations.
+9. **The Apple privacy quote drops its condition** (`:76`). The source sentence starts "When you use Siri Suggestions or Safari Suggestions" (ls:247). Without that, sending data to Apple reads as a direct result of turning on Location Services.
+10. **The source list for `TMAutomaticTimeZoneEnabled` is incomplete** (`:168`). It leaves out the forced-check thread's February 2020 (L53) and May 2022 (L385) replies and gist 1 (L15), which D-06 lists. The May 2022 reply is the one the script's method comes from.
+11. **The `locationd` restart runs even when the write fails** (`:133-134`). The script sets `ls_changed=1` without checking the write, so `killall locationd` runs anyway. That contradicts "only when the Location Services item changed".
+12. **A failure-table row can't happen** (`:303`). "The attribute reports 0 in every field" is impossible, because `zone=` is a string that reads a zone or `unknown`.
+13. **Step 8's order has gaps** (`:233-235`). It never says to add the Mac to the pilot group only after steps 1-2, so the script may already have run. It also gives no way to make the script run, and under "Not configured" a restart won't run it again.
+14. **One rejected option gives no reason** (`:43`). The DeviceInformation `TimeZone` row says only "isn't used". The reason is in D-30: there's no macOS response key for it.
+15. **A pointer leads nowhere** (`:42`). "Leave network time to its own recipe" refers to a recipe that doesn't exist.
+16. **A link is missing its anchor** (`:236`). The link to "the `defaults read` section" lands at the top of the page instead of `#defaults-read`.
+17. **"Keep these groups apart" is ambiguous** (`:102`). It can be read as "no shared Macs", but Macs are expected to be in groups for recipes 17, 21 and 22 at the same time.
+18. **The end-user guide's history row doesn't match the bullet** (`docs/end-user-guides/macos-setup-assistant-and-first-sign-in.md:201` vs `:80`). The row says "turns it back on", but the bullet now says "may turn it back on".
+
+## Ruled false positives
+
+13 claims were dropped. The main reasons were:
+- **Allowed by locked decisions:** the four-field attribute (D-10), the rollback content (D-18) and excluding the Medium post's "Tested on" line (D-31 C5).
+- **Text is accurate:** the test stub really is "a write macOS ignores". The 8-hour quote is verbatim, the link title matches Apple's navigation entry, and the restart evidence cites both kinds of report.
+- **No source support:** the claim that the preference cache could later reset the file owner.
+- **Reasonable wording:** the "may" hedge and "assign the group to the script" are fine. The Summary sentence is about 110 words, not over 150.
+
+The fixes in items 1-4 and 18 change sourced claims or cross-document prose. If I apply them, they would go through the `google-style` plus `google-style-verify` pairing. Do you want me to fix all 18, only the Mediums, or a set you choose? Item 1 also needs your call on correcting the locked D-04 text.

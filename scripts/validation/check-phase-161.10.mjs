@@ -414,7 +414,7 @@ check('V-161.10-WIRING: every (surface, filename) pair holds as a resolving link
   const eu = 'docs/end-user-guides/macos-setup-assistant-and-first-sign-in.md';
   const euText = (readFile(eu) ?? '').replace(/\r/g, '');
   const euBullets = euText.split('\n').filter((l) => l.startsWith('- Location Services:'));
-  if (euBullets.length !== 1 || !euBullets[0].includes('turn it back on')) problems.push(eu + ' lacks the one Location Services bullet that holds the turn-it-back-on needle');
+  if (euBullets.length !== 1 || !euBullets[0].includes('turns it back on')) problems.push(eu + ' lacks the one Location Services bullet that holds the turns-it-back-on needle');
   if (euText.includes('22-mac-location-services.md')) problems.push(eu + ' names recipe 22 (the end-user guide holds no admin link)');
   const name = DOC.file.split('/').pop();
   for (const hub of BARRED_HUBS) {
@@ -441,6 +441,7 @@ case "$1" in
   write)
     path=$2; key=$3; type=$4; v=$5
     [ "$type" = -bool ] && { [ "$v" = YES ] && v=1 || v=0; }
+    case "$STUB_FAIL_WRITE" in *"$key"*) exit 1 ;; esac
     case "$STUB_IGNORE_WRITE" in *"$key"*) exit 0 ;; esac
     printf '%s\n' "$v" > "$STORE/val/$(k "$path" "$key")"
     case "$path" in *.plist) f=$path ;; *) f=$path.plist ;; esac
@@ -569,13 +570,14 @@ check('V-161.10-SCRIPTS: both sh fences hold no rejected form and no bare call, 
     rmSync(dir, { recursive: true, force: true });
   }
   if (problems.length) return bad(problems);
-  // five enforcement cases, from the behavior list of plan 161.10-02 Task 2
+  // six enforcement cases: five from the behavior list of plan 161.10-02 Task 2, and the failed Location Services write added by 161.10-04
   const cases = [
     ['all on: exit 0, no write, no chown, no killall', stubbedRun(enforce, allOn), (r) => r.rc === 0 && r.writes === 0 && r.chowns === 0 && r.killalls === 0],
     ['all off: exit 0, 4 writes, 2 chown, 1 killall locationd', stubbedRun(enforce, allOff), (r) => r.rc === 0 && r.writes === 4 && r.chowns === 2 && r.killalls === 1],
     ['a write macOS ignores: exit 1', stubbedRun(enforce, allOff, { STUB_IGNORE_WRITE: 'Active' }), (r) => r.rc === 1],
     ['a root-owned timed file: exit 0, 1 write, 1 chown, no killall', stubbedRun(enforce, rootOwned), (r) => r.rc === 0 && r.writes === 1 && r.chowns === 1 && r.killalls === 0],
     ['a failed chown: exit 1', stubbedRun(enforce, allOff, { STUB_CHOWN_FAIL: '1' }), (r) => r.rc === 1],
+    ['a failed Location Services write: exit 1, no killall', stubbedRun(enforce, allOff, { STUB_FAIL_WRITE: 'LocationServicesEnabled' }), (r) => r.rc === 1 && r.killalls === 0],
   ];
   for (const [label, r, want] of cases) {
     if (r.err) problems.push('case "' + label + '" could not start sh (' + r.err + ')');
