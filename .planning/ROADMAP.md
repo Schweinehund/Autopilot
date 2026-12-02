@@ -28,7 +28,7 @@
 - ✅ **v1.1 APv2 Documentation & Admin Setup Guides** — Phases 11-19 (shipped 2026-04-13)
 - ✅ **v1.0 Autopilot Documentation & Troubleshooting Guides** — Phases 1-10 (shipped 2026-04-10)
 
-**Active milestone: v1.23.** Roadmap created 2026-09-10 — 51/51 requirements mapped across 18 phases (160-167 plus the inserted 161.1, 161.2, 161.3, 161.4, 161.5, 161.6, 161.7, 161.8, 161.9 and 161.10; Phase 161.4 has no requirement ID yet, and Phase 161.10 gets its IDs at its discuss commit), zero orphans. Phase numbering continues from the v1.22 close at Phase 159. Next: `/gsd-discuss-phase 160`.
+**Active milestone: v1.23.** Roadmap created 2026-09-10 — 54/54 requirements mapped across 18 phases (160-167 plus the inserted 161.1, 161.2, 161.3, 161.4, 161.5, 161.6, 161.7, 161.8, 161.9 and 161.10; Phase 161.4 has no requirement ID yet), zero orphans. Phase numbering continues from the v1.22 close at Phase 159. Next: `/gsd-discuss-phase 160`.
 
 ## Phases
 
@@ -426,9 +426,16 @@ Plans:
 
 ### Phase 161.10: macOS Location Services enforcement recipe through Intune (scheduled shell script, time zone, Setup Assistant pane) (INSERTED)
 
-**Goal:** [Urgent work - to be planned]
-**Requirements**: TBD
+**Goal:** An admin can get a correct time zone on ADE-enrolled Intune-managed Macs on macOS 15, 26 or 27 from one device recipe: a root Intune shell script with a frequency that turns Location Services and automatic time zone on through an undocumented community method (every such step labeled, gated per macOS version by a pilot test before the broad group), a custom attribute that reports state and the effective zone, the Apple Time Server payload as the route for single-zone fleets and Ethernet-only Macs, and the Location Services Setup Assistant pane kept shown; guide 02's Location Services row, the end-user guide and recipe 18 carry the matching corrections. Decisions in `161.10-CONTEXT.md` D-01..D-30.
+**Requirements**: LOC-01, LOC-02, LOC-03
 **Depends on:** Phase 161
+**Success Criteria** (what must be TRUE):
+
+  1. Recipe 22 (`docs/recipes/22-mac-location-services.md`, RE-259) delivers LOC-01's build: the script and custom attribute inline with their Intune settings, the Time Server route with its inventory step, the Ask-the-admin blocks, the pilot and broad device groups with the per-version gate, verification with the behavioral test, and rollback; both scripts pass `sh -n`, `bash -n` and the three stubbed cases.
+  2. Guide 02:164, the end-user guide line 80 and recipe 18's See Also carry the 161.10-CONTEXT.md D-19 corrections, with the named validators and the content-pin diff equal before and after except for the intended changes.
+  3. Recipe 22 is registered (Draft unless the owner pilot ran), wired from the recipes index, the macOS overview, guide 02, recipe 21 and recipe 18, both registry canaries match the registry, and `scripts/validation/check-phase-161.10.mjs` passes.
+  4. Every Microsoft and Apple claim traces to a saved source or carries `[PILOT]` or `[ASSUMED]`, every community method is labeled as one, one fresh-process judge run checked the recipe and every changed range, `/adversarial-review` ran on them or its non-run is recorded, and no tenant ID, group name, device name or forum user name is committed.
+
 **Plans:** 0 plans
 
 Plans:
