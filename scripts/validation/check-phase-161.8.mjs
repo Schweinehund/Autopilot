@@ -115,8 +115,10 @@ const TODO_CANDIDATES = [
   '.planning/todos/pending/' + TODO_NAME,
   '.planning/todos/completed/' + TODO_NAME,
 ];
-// The count of todo spans that occur in no docs/ file and no saved source, measured by plan 161.8-01.
-const EXPECT_TENANT_SPANS = 1;
+// The count of todo spans that occur in no docs/ file and no saved source, measured by plan 161.8-01 as 1.
+// 0 since 04838ebd (2026-12-02): the repo is public, so the one tenant group name was scrubbed from the todo
+// itself; no tenant string is left to derive, and the count still fails if a new backticked span qualifies.
+const EXPECT_TENANT_SPANS = 0;
 
 // ── Markdown helpers ──────────────────────────────────────────────────────────────────────────
 function fenceMask(lines) {
