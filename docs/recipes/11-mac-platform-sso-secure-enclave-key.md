@@ -233,6 +233,12 @@ The user sees these stages. For the credential at each stage, see [End-User Sign
 
 - A **Registration required** notification appears in the Notification Center. The user selects it, signs in to the plug-in, and completes MFA, if required.
 
+**At first sign-in to a Microsoft 365 app.**
+
+- A prompt asks to allow **Company Portal** to provide passwords and passkeys. Tell users to allow it. Microsoft states that with the Secure Enclave method, users can use the credential saved to the Mac "as a passkey in the browser." Microsoft documents only the manual setting: in the **Settings** app, go to **Passwords** > **Password options**, "find **Use passwords and passkeys from** and enable **Company Portal** through the toggle switch." That text names an older path. The screenshot on the same Microsoft page shows the current one: **System Settings** > **General** > **AutoFill & Passwords**, then under **AutoFill from**, turn on **Company Portal**. The [macOS end-user setup guide](../end-user-guides/macos-setup-assistant-and-first-sign-in.md) uses the current path. The Intune Platform SSO settings and Apple's Extensible SSO and Restrictions payloads have no setting that turns it on for the user.
+- If the user declines, they can turn it on later at that same setting. Microsoft doesn't say what declining affects. Microsoft ties the setting only to passkey use in the browser, so Platform SSO sign-in to apps likely doesn't depend on it.
+- **[PILOT]** The owner saw this prompt at the first Teams sign-in on a pilot Mac. That the prompt and Microsoft's passkey setting are the same switch is an inference; no Microsoft page names the prompt.
+
 **At the lock screen and after a restart.**
 
 - Microsoft states that after a restart, users enter the local account password, and Touch ID can unlock the Mac after that initial unlock. The Secure Enclave method leaves the local account username and password as-is.
