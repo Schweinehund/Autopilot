@@ -1,0 +1,65 @@
+# Time Zone using Current Location scriptable? (Jamf Nation thread, page 1 of 2)
+fetched 2026-12-02
+raw HTML sha256 abf69b1535390e1e140de95329f448f07a9d6f5d4eb7e797c263f8f1048fdb18, 408382 bytes
+Trimmed: verbatim lines kept with their original line numbers; usernames, real names, employers, avatars and @mentions removed. Not a Microsoft or Apple statement.
+URL: see 161.10-SOURCES-INDEX.md
+
+L13: Contributor
+L19: 1
+L20: 2
+L21: Page 1 / 2
+L25: Honored Contributor
+L26: 13 years ago Mar 15, 2013 4:31 PM UTC
+L29: systemsetup -settimezone "America/New_York"
+L56: Valued Contributor
+L57: 13 years ago Apr 18, 2013 3:28 PM UTC
+L60: It only seems to do the first lookup after opening the Date & Time prefs.
+L70: /usr/sbin/systemsetup -settimezone $TimeZone
+L74: /bin/launchctl unload /System/Library/LaunchDaemons/com.apple.locationd.plist
+L78: /bin/launchctl load /System/Library/LaunchDaemons/com.apple.locationd.plist
+L90: Contributor
+L91: 12 years ago Dec 18, 2013 7:56 PM UTC
+L94: uuid= /usr/sbin/system_profiler SPHardwareDataType | grep "Hardware UUID" | cut -c22-57
+L97: /usr/bin/defaults write /private/var/db/locationd/Library/Preferences/ByHost/com.apple.locationd.notbackedup.$uuid LocationServicesEnabled -int 1
+L115: Esteemed Contributor
+L116: 11 years ago May 28, 2015 7:58 PM UTC
+L117: I was actually looking at this myself. Am I right in that this only works after opening up Date and Time? There's got to be a way to kick off the "Determining location..." portion that the System Preference pane. I'll be looking a bit more into this, but figured I'd ask.
+L121: Esteemed Contributor
+L122: 11 years ago May 29, 2015 4:01 PM UTC
+L128: But here's what I discovered which I find rather interesting: if you disable and re-enable wireless it automatically re-syncs after a 2-3 seconds (this assumes it reconnects to a wireless network with an active internet connection). Doesn't work with Ethernet. I'm wondering if disabling the wireless and re-enabling the wireless as part of the script would automatically sync to the right timezone. The downside is if the computer only has a wireless connection and for whatever reason cannot reconnect to the network (and therefore the JSS) you may run into logs for the policy not completing successfully. Something to think about.
+L180: Contributor
+L181: 9 years ago Mar 16, 2017 5:12 PM UTC
+L182: So the script itself works for me but the problem that I'm seeing is that this will only set the timezone to Eastern but if the person sits in the Pacific timezone then it won't update the time on the machine until after they've launched the Date & Time preference pane. Is there any way to get the time zone to set itself correctly based off their geo automatically?
+L187: Contributor
+L188: 9 years ago Jul 6, 2017 9:12 PM UTC
+L189: @<poster> I ran into the same problem - we were previously unloading and loading the LaunchD located in /System/Library/LaunchDaemons/com.apple.locationd.plist to get the change to stick, but SIP in Sierra neutered that. Finally had some time to dig in today and found this little gem that forces the auto timezone if you've set all the other stuff properly for automatic timezone discovery and enabling Location Services.
+L241: Contributor
+L242: 9 years ago Jul 6, 2017 9:49 PM UTC
+L243: Hiya @<poster> -- the issue we had run into is that we had bundled all this up in a Self Service job for our users who are traveling, and even after enabling location services and writing to the proper plists to set timezone auto adjust (code below), we were no longer able to unload/reload the com.apple.locationd.plist to enact the change in Sierra with SIP enabled. Opening up System Preferences and selecting the Time Zone radio button in Date & Time seemed to wake the system up and force it to detect that it should be setting TZ automatically, but I had difficulty until I came across that Python code above determining a way to do this with no user interaction and no restart.
+L244: # Enable location services and enforce ownership; path is no longer UUID dependent in Sierra
+L246: /usr/bin/defaults write /var/db/locationd/Library/Preferences/ByHost/com.apple.locationd.notbackedup. LocationServicesEnabled -int 1
+L263: Contributor
+L264: 9 years ago Jul 7, 2017 2:17 PM UTC
+L271: if [[ $OS_Version == 10.11* ]]; then
+L272: uuid=$(/usr/sbin/system_profiler SPHardwareDataType | grep "Hardware UUID" | cut -c22-57)
+L273: #Enable location services and enforce ownership
+L274: /usr/bin/defaults write /var/db/locationd/Library/Preferences/ByHost/com.apple.locationd."$uuid" LocationServicesEnabled -int 1
+L275: /usr/bin/defaults write /var/db/locationd/Library/Preferences/ByHost/com.apple.locationd.notbackedup."$uuid" LocationServicesEnabled -int 1
+L276: /usr/sbin/chown -R _locationd:_locationd /var/db/locationd
+L277: #Update Time Zone preference to auto-adjust based upon location
+L278: /usr/bin/defaults write /Library/Preferences/com.apple.timezone.auto Active 1
+L279: /usr/bin/defaults write /Library/Preferences/com.apple.locationmenu ShowSystemServices 1
+L280: elif [[ $OS_Version == 10.12* ]]; then
+L281: #Enable location services and enforce ownership; path is no longer UUID dependent in Sierra
+L282: /usr/bin/defaults write /var/db/locationd/Library/Preferences/ByHost/com.apple.locationd LocationServicesEnabled -int 1
+L283: /usr/bin/defaults write /var/db/locationd/Library/Preferences/ByHost/com.apple.locationd.notbackedup. LocationServicesEnabled -int 1
+L284: /usr/sbin/chown -R _locationd:_locationd /var/db/locationd
+L291: #Wi-Fi must be powered on to determine current location
+L292: /usr/sbin/networksetup -setairportpower $WiFiDI on
+L383: New Contributor
+L384: 8 years ago May 29, 2018 10:26 PM UTC
+L392: Valued Contributor
+L393: 8 years ago May 30, 2018 12:09 PM UTC
+L397: 1
+L398: 2
+L399: Page 1 / 2

@@ -1,0 +1,16 @@
+# Enable Location Services with a script (Medium post)
+fetched 2026-12-02
+raw HTML sha256 380917d34cd6e855932df55b56077e2abe3d178c41e5c44218cfafd31d96178f, 132838 bytes
+Trimmed: verbatim lines kept with their original line numbers; usernames, real names, employers, avatars and @mentions removed. Not a Microsoft or Apple statement.
+URL: see 161.10-SOURCES-INDEX.md
+
+L12: Enable Location Services with a script
+L14: Mar 2, 2025
+L19: Everyone says that Apple doesn’t allow us to programmatically enable location services, but is that really true? You tell me.
+L24: # Created : 2025-03-02
+L25: # Version : 1.0
+L26: # Tested on : macOS 26.5
+L29: defaults write /var/db/locationd/Library/Preferences/ByHost/com.apple.locationd LocationServicesEnabled -int 1
+L30: killall locationd
+L31: # For older macOS, can't remember which version, add this.
+L32: # launchctl kickstart -k system/com.apple.locationd

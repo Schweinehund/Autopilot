@@ -1,0 +1,31 @@
+# How to turn on location services on Mac (Hexnode help page)
+fetched 2026-12-02
+raw HTML sha256 27f3e4ded9bef2b8c8efac3016ce1442ac6fb0b4375c5371b43f8502f23b251c, 1547443 bytes
+Trimmed: verbatim lines kept with their original line numbers; usernames, real names, employers, avatars and @mentions removed. Not a Microsoft or Apple statement.
+URL: see 161.10-SOURCES-INDEX.md
+
+L14: File extension – .sh
+L15: Disclaimer:
+L16: The sample scripts provided below are adapted from third-party open-source sites.
+L17: How to enable Location Services on Mac?
+L18: Script to enable location services on macOS devices
+L19: sudo /usr/bin/defaults write
+L20: /var/db/locationd/Library/Preferences/ByHost/com.apple.locationd
+L21: LocationServicesEnabled –bool true
+L22: 1
+L23: 2
+L24: 3
+L25: sudo / usr / bin / defaults write
+L26: / var / db / locationd / Library / Preferences / ByHost / com . apple . locationd
+L27: LocationServicesEnabled – bool true
+L28: Execute this command and restart the device to enable Location Services.
+L29: What happens at the device end?
+L30: On restarting the device, Location Services will be enabled. It will not affect the existing location services setting of individual applications and services.
+L31: That is, the apps/services whose checkboxes had previously been marked will be allowed access. Further changes can be made by the admin user at the device end.
+L32: How to disable Location Services on Mac?
+L45: On restarting the device, Location Services will be disabled. None of the apps/services will be given access to the service.
+L46: Notes:
+L47: The scripts given above are OS version dependent.
+L48: The above scripts can only enable/disable Location Services. They cannot be used to specify the apps/services that should be given access to the location services.
+L49: How to view the current status of Location Services?
+L50: Script to check location service status

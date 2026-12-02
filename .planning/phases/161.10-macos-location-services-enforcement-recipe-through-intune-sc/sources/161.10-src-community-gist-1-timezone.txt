@@ -1,0 +1,12 @@
+# Enables location services and sets date and time automatically (GitHub gist 1)
+fetched 2026-12-02
+raw file sha256 60e9c09a6f6b08ab831d4b08c5dea5e7ac86ea531ae4dfd883ee69c2aac8d754, 1059 bytes
+Trimmed: verbatim lines kept with their original line numbers; usernames, real names, employers, avatars and @mentions removed. Not a Microsoft or Apple statement.
+URL: see 161.10-SOURCES-INDEX.md
+
+L1: #!/bin/zsh
+L6: uuid=$( /usr/sbin/ioreg -d2 -c IOPlatformExpertDevice | /usr/bin/awk -F\" '/IOPlatformUUID/{print $(NF-1)}' )
+L13: /usr/bin/defaults write /Library/Preferences/com.apple.timezone.auto Active -bool YES
+L14: /usr/bin/defaults write /private/var/db/timed/Library/Preferences/com.apple.timed.plist TMAutomaticTimeOnlyEnabled -bool YES
+L15: /usr/bin/defaults write /private/var/db/timed/Library/Preferences/com.apple.timed.plist TMAutomaticTimeZoneEnabled -bool YES
+L23: /usr/bin/killall locationd

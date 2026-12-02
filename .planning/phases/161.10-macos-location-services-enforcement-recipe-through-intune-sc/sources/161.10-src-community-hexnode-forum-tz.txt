@@ -1,0 +1,28 @@
+# Setting time zone on Macs based on current location (Hexnode forum thread)
+fetched 2026-12-02
+raw HTML sha256 9dfe459b8911231e4b7ea3a09e9377d6044165d2d489727077e40719809a7202, 373447 bytes
+Trimmed: verbatim lines kept with their original line numbers; usernames, real names, employers, avatars and @mentions removed. Not a Microsoft or Apple statement.
+URL: see 161.10-SOURCES-INDEX.md
+
+L30: Participant
+L31: 5 years ago
+L32: Feb 21, 2022
+L36: This script works on my M1 Mac running Big Sur 11.2.3 :
+L37: #!/bin/bash
+L38: #enabling location services
+L39: /usr/bin/defaults write /var/db/locationd/Library/Preferences/ByHost/com.apple.locationd LocationServicesEnabled -int 1
+L40: uuid=$(/usr/sbin/system_profiler SPHardwareDataType | grep "Hardware UUID" | cut -c22-57)
+L41: /usr/bin/defaults write /var/db/locationd/Library/Preferences/ByHost/com.apple.locationd.$uuid LocationServicesEnabled -int 1
+L42: #configure automatic timezone
+L43: /usr/bin/defaults write /Library/Preferences/com.apple.timezone.auto Active -bool YES
+L44: /usr/bin/defaults write /private/var/db/timed/Library/Preferences/com.apple.timed.plist TMAutomaticTimeOnlyEnabled -bool YES
+L45: /usr/bin/defaults write /private/var/db/timed/Library/Preferences/com.apple.timed.plist TMAutomaticTimeZoneEnabled -bool YES
+L80: Participant
+L81: 5 years ago
+L82: Feb 23, 2022
+L86: Works fine on my mac running mojave, but only after a device restart though. Thanks for this @<poster> !
+L91: Participant
+L92: 5 years ago
+L93: Feb 24, 2022
+L97: Doesn’t need a device reboot on my Mac (Big Sur 11.2.3). The checkbox gets automatically checked on running the script from the portal.
+L108: Hey there, @<poster> . On testing the script on a few Macs running different OS versions, we can confirm that the script requires a device reboot only for the older OS versions like Mojave.

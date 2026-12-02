@@ -1,0 +1,78 @@
+# Force checking set time zone automatically using current location (Jamf Nation thread)
+fetched 2026-12-02
+raw HTML sha256 f712091e8602d05eb1bd8d6c716a4c4cebcfae993da484842169f6c64ef74855, 386465 bytes
+Trimmed: verbatim lines kept with their original line numbers; usernames, real names, employers, avatars and @mentions removed. Not a Microsoft or Apple statement.
+URL: see 161.10-SOURCES-INDEX.md
+
+L13: New Contributor
+L18: /usr/bin/defaults write /Library/Preferences/com.apple.timezone.auto Active -bool true
+L19: But it seems to be deprecated.
+L21: /usr/sbin/systemsetup -setusingnetworktime on
+L22: Therefore I'm wondering if there is an option to force it somehow?
+L42: New Contributor
+L43: 6 years ago Feb 10, 2020 10:21 PM UTC
+L44: I'm currently using this and seems to be working fine... note WiFi must be active...
+L47: /usr/bin/defaults write /var/db/locationd/Library/Preferences/ByHost/com.apple.locationd LocationServicesEnabled -int 1
+L51: /usr/bin/defaults write /Library/Preferences/com.apple.timezone.auto Active -bool YES
+L52: /usr/bin/defaults write /private/var/db/timed/Library/Preferences/com.apple.timed.plist TMAutomaticTimeOnlyEnabled -bool YES
+L53: /usr/bin/defaults write /private/var/db/timed/Library/Preferences/com.apple.timed.plist TMAutomaticTimeZoneEnabled -bool YES
+L112: Honored Contributor
+L113: 6 years ago Apr 24, 2020 12:47 PM UTC
+L114: @<poster> I think @<poster> is referencing the set time by Location rather than set network time. That being said, the above script does appear to work but a restart was required for it to be recognized on my test device.
+L297: New Contributor
+L298: 6 years ago Apr 24, 2020 6:26 PM UTC
+L299: @<poster> I just tried running it and that checkbox does indeed become checked after a reboot. Thanks :) This is on a T2 mac.
+L313: New Contributor
+L314: 6 years ago Apr 29, 2020 10:59 AM UTC
+L316: sorry that I didn't reply anymore, but the script is working you just have to reboot after execution and the box is checked.
+L379: New Contributor
+L380: 4 years ago May 19, 2022 12:58 AM UTC
+L381: The example scripts here were no longer successfully enabling "set time zone automatically using current location setting" in my testing on latest macOS Monterey (not sure when these broke). Issue is that if you run `sudo defaults write` on preferences in `/private/var/db/timed` , macOS won't honor the settings since doing so will change the owner to root:wheel. Fix is to change ownership to _timed:_timed:
+L382: timedPrefs="/private/var/db/timed/Library/Preferences/com.apple.timed.plist"
+L383: dateTimePrefs="/private/var/db/timed/Library/Preferences/com.apple.preferences.datetime.plist"
+L384: # Set preferences.
+L385: /usr/bin/defaults write "$timedPrefs" TMAutomaticTimeZoneEnabled -bool TRUE
+L386: /usr/bin/defaults write "$dateTimePrefs" timezoneset -bool TRUE
+L387: /usr/sbin/chown "_timed:_timed" "$timedPrefs" "$dateTimePrefs" As a bonus, the setting appears to be loaded automatically after running this script, and a restart is no longer required.
+L392: Honored Contributor
+L393: 4 years ago May 19, 2022 6:09 PM UTC
+L401: The timing of your post is quite serendipitous, @<poster>
+L402: However, I ended up having to use `systemsetup` instead.
+L403: timedPrefs="/private/var/db/timed/Library/Preferences/com.apple.timed.plist"
+L404: defaults read $timedPrefs
+L405: {
+L406: NtpUseServicePort = 0;
+L407: TMAutomaticTimeOnlyEnabled = 1;
+L408: TMAutomaticTimeZoneEnabled = 1;
+L409: }
+L410: dateTimePrefs="/private/var/db/timed/Library/Preferences/com.apple.preferences.datetime.plist"
+L411: defaults read $dateTimePrefs
+L412: {
+L413: timezoneset = 1;
+L414: }
+L415: ls -lah $timedPrefs
+L416: -rw------- 1 _timed _timed 135B May 19 10:25 /private/var/db/timed/Library/Preferences/com.apple.timed.plist
+L417: ls -lah $dateTimePrefs
+L418: -rw------- 1 _timed _timed 59B Apr 18 10:43 /private/var/db/timed/Library/Preferences/com.apple.preferences.datetime.plist
+L419: defaults delete $timedPrefs TMAutomaticTimeZoneEnabled
+L420: defaults read $timedPrefs
+L421: {
+L422: NtpUseServicePort = 0;
+L423: TMAutomaticTimeOnlyEnabled = 1;
+L424: }
+L425: ls -lah $timedPrefs
+L426: -rw------- 1 root wheel 101B May 19 10:39 /private/var/db/timed/Library/Preferences/com.apple.timed.plist
+L427: /usr/sbin/chown "_timed:_timed" "$timedPrefs" "$dateTimePrefs"
+L428: ls -lah $timedPrefs
+L429: -rw------- 1 _timed _timed 101B May 19 10:39 /private/var/db/timed/Library/Preferences/com.apple.timed.plist
+L430: After all of the above, the time was still incorrect (i.e., the Mac had been in PDT and was back in MDT, but still showed as PDT).
+L431: systemsetup -gettimezone
+L432: Time Zone: America/Los_Angeles
+L433: systemsetup -settimezone 'America/Denver'
+L434: 2022-05-19 17:43:43.895 systemsetup[10464:153418] ### Error:-99 File:/AppleInternal/Library/BuildRoots/66382bca-8bca-11ec-aade-6613bcf0e2ee/Library/Caches/com.apple.xbs/Sources/Admin/InternetServices.m Line:379
+L435: Set TimeZone: America/Denver
+L436: systemsetup -gettimezone
+L437: Time Zone: America/Denver
+L438: date
+L439: Thu May 19 11:43:59 MDT 2022
+L440: With the error, I was surprised this actually worked (and persisted after a reboot).

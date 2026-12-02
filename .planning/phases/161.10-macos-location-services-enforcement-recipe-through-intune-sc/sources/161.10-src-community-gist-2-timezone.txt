@@ -1,0 +1,11 @@
+# Enable location services and set time zone automatically Mac (GitHub gist 2)
+fetched 2026-12-02
+raw file sha256 c5435ddc97a74dcf39a7929648fcff52cac43e0af00764e04fcdee9e0ddd82b0, 864 bytes
+Trimmed: verbatim lines kept with their original line numbers; usernames, real names, employers, avatars and @mentions removed. Not a Microsoft or Apple statement.
+URL: see 161.10-SOURCES-INDEX.md
+
+L1: #stolen from https://jamfnation.jamfsoftware.com/discussion.html?id=12979
+L5: /bin/launchctl unload /System/Library/LaunchDaemons/com.apple.locationd.plist
+L7: /usr/bin/defaults write /var/db/locationd/Library/Preferences/ByHost/com.apple.locationd.$uuid LocationServicesEnabled -int 1
+L8: /usr/sbin/chown -R _locationd:_locationd /var/db/locationd
+L9: /bin/launchctl load /System/Library/LaunchDaemons/com.apple.locationd.plist

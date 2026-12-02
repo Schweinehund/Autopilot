@@ -28,7 +28,7 @@
 - ✅ **v1.1 APv2 Documentation & Admin Setup Guides** — Phases 11-19 (shipped 2026-04-13)
 - ✅ **v1.0 Autopilot Documentation & Troubleshooting Guides** — Phases 1-10 (shipped 2026-04-10)
 
-**Active milestone: v1.23.** Roadmap created 2026-09-10 — 51/51 requirements mapped across 17 phases (160-167 plus the inserted 161.1, 161.2, 161.3, 161.4, 161.5, 161.6, 161.7, 161.8 and 161.9; Phase 161.4 has no requirement ID yet), zero orphans. Phase numbering continues from the v1.22 close at Phase 159. Next: `/gsd-discuss-phase 160`.
+**Active milestone: v1.23.** Roadmap created 2026-09-10 — 51/51 requirements mapped across 18 phases (160-167 plus the inserted 161.1, 161.2, 161.3, 161.4, 161.5, 161.6, 161.7, 161.8, 161.9 and 161.10; Phase 161.4 has no requirement ID yet, and Phase 161.10 gets its IDs at its discuss commit), zero orphans. Phase numbering continues from the v1.22 close at Phase 159. Next: `/gsd-discuss-phase 160`.
 
 ## Phases
 
@@ -68,6 +68,7 @@ Full per-phase goals, dependencies, requirements and success criteria are in `##
 - [ ] **Phase 161.7: macOS FileVault disk encryption recipe through Intune** (INSERTED) — FileVault enforcement, recovery key escrow and rotation for Intune-managed Macs: device recipe
 - [ ] **Phase 161.8: macOS Microsoft 365 apps deployment and configuration documents through Intune** (INSERTED) — Microsoft 365 apps for Intune-managed Macs: device recipe, admin guide and the recipe 17 AutoUpdate correction
 - [ ] **Phase 161.9: macOS secure baseline recipe through Intune (firewall, Gatekeeper, screen lock and login window, restrictions)** (INSERTED) — Firewall, Gatekeeper, screen lock, login-window banner, restrictions and external storage for Intune-managed Macs: device recipe plus the guide 03, guide 06 and recipe 13 corrections
+- [ ] **Phase 161.10: macOS Location Services enforcement recipe through Intune (scheduled shell script, time zone, Setup Assistant pane)** (INSERTED) — Location Services and automatic time zone on Intune-managed Macs: a scheduled shell script recipe plus the Setup Assistant pane guidance
 - [ ] **Phase 162: Riders — Glossary & DEFER-121-07-A Cleanup** — Add kiosk-class glossary terms and close the recurring `DEFER-121-07-A` open-item resurfacing
 - [ ] **Phase 163: STORIS ClickOnce Investigation** — Investigate the per-user ClickOnce install on the pilot device and record the outcome (positive or documented negative) in RE-237
 - [ ] **Phase 164: L2 Kiosk Block-Dialog Triage Runbook** — Ship and wire the numbered L2 runbook that triages the kiosk block-dialog symptom
@@ -422,6 +423,16 @@ Plans:
 
 **Wave 5** *(blocked on Wave 4 completion)*
 - [x] 161.9-05-PLAN.md -- SBL-01, SBL-03: post-wave comparison, identifier checks, the D-28 Phase 167 and HARN-04 notes and needle list before the pilot; the owner's pilot checkpoint (non-halting decline); redacted write-back, the status rule and the STATE carry-forwards
+
+### Phase 161.10: macOS Location Services enforcement recipe through Intune (scheduled shell script, time zone, Setup Assistant pane) (INSERTED)
+
+**Goal:** [Urgent work - to be planned]
+**Requirements**: TBD
+**Depends on:** Phase 161
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (run /gsd-plan-phase 161.10 to break down)
 
 ### Phase 162: Riders — Glossary & DEFER-121-07-A Cleanup
 

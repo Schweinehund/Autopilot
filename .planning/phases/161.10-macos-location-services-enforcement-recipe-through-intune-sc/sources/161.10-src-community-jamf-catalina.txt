@@ -1,0 +1,51 @@
+# Enabling Location Services in Catalina Programatically? (Jamf Nation thread)
+fetched 2026-12-02
+raw HTML sha256 9b6324d575f17d5ce945bb60731b3957c91d63bedd3ebc7260412ff5d568caf2, 339090 bytes
+Trimmed: verbatim lines kept with their original line numbers; usernames, real names, employers, avatars and @mentions removed. Not a Microsoft or Apple statement.
+URL: see 161.10-SOURCES-INDEX.md
+
+L22: Honored Contributor
+L23: 7 years ago Nov 18, 2019 7:23 PM UTC
+L24: From the talk at the latest Apple/Jamf Boston meetup, it doesn't sound like this is manageable anymore for privacy reasons. Unknown if management of it will come to supervised T2 devices...
+L65: New Contributor
+L66: 6 years ago Mar 5, 2020 7:34 PM UTC
+L67: Under Catalina it seems there are 2 spots where the key "LocationServicesEnabled" is stored . I have experienced that both spots must have the same values to have an effect on the LocationServices under macOS Catalina.
+L75: LastSystemVersion = "Mac OS X10.15.3/19D76";
+L85: ls_enabled_uuid=$(sudo -u "_locationd" defaults -currentHost read "${prefDomain}" LocationServicesEnabled)
+L86: ls_enabled_byhost=$(sudo defaults read "${byHostPath}" LocationServicesEnabled)
+L87: # process booleans
+L88: if [[ $ls_enabled_uuid && $ls_enabled_byhost ]]; then
+L89: echo "Location Services are already enabled."
+L90: else
+L91: # set booleans
+L92: sudo -u "_locationd" defaults -currentHost write "${prefDomain}" LocationServicesEnabled -int 1
+L93: sudo defaults write "${byHostPath}" LocationServicesEnabled -int 1
+L95: Unfortunately, the change only applies after a restart as long as SIP is enabled .
+L98: $ sudo launchctl unload "/System/Library/LaunchDaemons/com.apple.locationd.plist"
+L99: Password:
+L100: /System/Library/LaunchDaemons/com.apple.locationd.plist:
+L101: Operation not permitted while System Integrity Protection is engaged
+L144: New Contributor
+L145: 6 years ago Mar 6, 2020 9:33 PM UTC
+L148: sudo /usr/bin/defaults write /var/db/locationd/Library/Preferences/ByHost/com.apple.locationd LocationServicesEnabled -int 1
+L149: sudo /usr/bin/defaults write /Library/Preferences/com.apple.timezone.auto Active -bool true
+L157: New Contributor
+L158: 6 years ago Mar 6, 2020 9:33 PM UTC
+L159: This has been a futile battle for a while now, some alternatives are showing the Location page on Pre-staged enrollment and allow the owner to enable location services and/or prompt the users with a message and open the system preference page. The Plist approach only works on low version operating systems.
+L171: Contributor
+L172: 6 years ago Mar 12, 2020 1:54 PM UTC
+L177: LastSystemVersion = "Mac OS X10.15.3/19D76";
+L184: New Contributor
+L185: 6 years ago Mar 13, 2020 1:25 PM UTC
+L191: sudo -u "_locationd" defaults -currentHost write "/var/db/locationd/Library/Preferences/ByHost/com.apple.locationd" LocationServicesEnabled -int 1
+L198: Contributor
+L199: 6 years ago Mar 13, 2020 2:34 PM UTC
+L201: After seeing the results to the previous command you posted, I decided to try the script again and it seems to be working now. The reboot is required but that is not a problem for me.
+L208: Contributor
+L209: 5 years ago Jan 28, 2021 6:22 PM UTC
+L210: I just tested @<poster> two command lines in Big Sur and they worked. Did require a reboot.
+L217: Esteemed Contributor
+L218: 5 years ago May 19, 2021 1:38 PM UTC
+L219: @<poster> @<poster> Looks like the first command works to enable location services after a restart, but I'm not getting the 2nd command to enable the timezone based on location to work.
+L220: [removed]
+L221: [removed]

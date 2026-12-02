@@ -1,0 +1,16 @@
+# Manage Location Services on macOS (Roundfleet tutorial)
+fetched 2026-12-02
+raw HTML sha256 fb9fb57545e6317c0fb290638b0c4f0e558f778e4d2e3bb90d2ba12ac3a08f20, 294213 bytes
+Trimmed: verbatim lines kept with their original line numbers; usernames, real names, employers, avatars and @mentions removed. Not a Microsoft or Apple statement.
+URL: see 161.10-SOURCES-INDEX.md
+
+L21: sudo /usr/bin/defaults write /var/db/locationd/Library/Preferences/ByHost/com.apple.locationd LocationServicesEnabled -bool true
+L23: echo "⚠️ Device restart required for changes to take effect"
+L39: if sudo -u "_locationd" defaults -currentHost read "/var/db/locationd/Library/Preferences/ByHost/com.apple.locationd" LocationServicesEnabled 2> /dev/null ; then
+L272: System restart required - Changes take effect only after reboot
+L275: macOS version compatibility - Scripts tested on macOS 10.14+
+L276: Privacy compliance - Consider legal requirements in your jurisdiction
+L277: User notification - Inform users of location policy changes
+L282: sudo -u "_locationd" defaults -currentHost read "/var/db/locationd/Library/Preferences/ByHost/com.apple.locationd"
+L285: sudo launchctl unload /System/Library/LaunchDaemons/com.apple.locationd.plist
+L286: sudo launchctl load /System/Library/LaunchDaemons/com.apple.locationd.plist

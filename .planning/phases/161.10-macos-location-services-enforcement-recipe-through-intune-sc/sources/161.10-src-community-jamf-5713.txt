@@ -1,0 +1,59 @@
+# Enable Location Services Programmatically - 10.13+ (Jamf Nation thread, page 1 of 2)
+fetched 2026-12-02
+raw HTML sha256 f4850d0119411a6d778dbcc5fc5b1a0d78e1141116d54978d7b0f9b35bc679ca, 399880 bytes
+Trimmed: verbatim lines kept with their original line numbers; usernames, real names, employers, avatars and @mentions removed. Not a Microsoft or Apple statement.
+URL: see 161.10-SOURCES-INDEX.md
+
+L13: New Contributor
+L15: There was this script to enable them but it's no longer working.
+L18: launchctl unload /System/Library/LaunchDaemons/com.apple.locationd.plist
+L22: chown -R _locationd:_locationd /var/db/locationd
+L24: launchctl load /System/Library/LaunchDaemons/com.apple.locationd.plist
+L31: 1
+L32: 2
+L33: Page 1 / 2
+L121: Contributor
+L122: 8 years ago Oct 26, 2018 3:37 PM UTC
+L123: Getting "Could not write domain com.apple.locationd; exiting" as well.
+L124: executed the following:
+L125: sudo -u _locationd /usr/bin/defaults -currentHost write com.apple.locationd LocationServicesEnabled -int 1
+L149: Contributor
+L150: 8 years ago Oct 27, 2018 9:34 PM UTC
+L151: @<poster> Can you share what you did to get it to work? I have tried "/usr/bin/defaults write /var/db/locationd/Library/Preferences/ByHost/com.apple.locationd LocationServicesEnabled -int 1" with sudo and sudo -u _locationd with no luck, Still getting
+L152: 2018-10-27 17:31:33.409 defaults[5798:171447] Could not write domain /var/db/locationd/Library/Preferences/ByHost/com.apple.locationd; exiting
+L168: Contributor
+L169: 8 years ago Nov 2, 2018 2:34 PM UTC
+L171: #!/bin/sh
+L172: #Turning on location services
+L173: if [[ $locationStatus = 1 ]]; then
+L174: echo "Location Service is turned on"
+L175: else
+L176: echo "Enabling location Service"
+L177: sudo /usr/bin/defaults write /var/db/locationd/Library/Preferences/ByHost/com.apple.locationd LocationServicesEnabled -int 1
+L178: if [[ $locationStatus = 1 ]]; then
+L193: Valued Contributor
+L194: 8 years ago Nov 2, 2018 4:39 PM UTC
+L196: /usr/bin/defaults write /Library/Preferences/com.apple.timezone.auto Active -bool true
+L201: Contributor
+L202: 8 years ago Nov 2, 2018 5:01 PM UTC
+L203: Thanks for getting back to me <poster>, I tried that but didn't make a difference. Ran Composer to take a before and after snapshot and don't see the com.app.timezone.auto plist in the list. Can't imagine where this preference is hiding.
+L208: New Contributor
+L209: 7 years ago Feb 1, 2019 2:20 PM UTC
+L211: A restart is required because restarting the related launchdaemons is no longer possible because of SIP.
+L214: uuid= /usr/sbin/system_profiler SPHardwareDataType | grep "Hardware UUID" | cut -c22-57
+L217: /usr/bin/defaults write /Library/Preferences/com.apple.timezone.auto Active -bool YES
+L218: /usr/bin/defaults write /private/var/db/timed/Library/Preferences/com.apple.timed.plist TMAutomaticTimeOnlyEnabled -bool YES
+L219: /usr/bin/defaults write /private/var/db/timed/Library/Preferences/com.apple.timed.plist TMAutomaticTimeZoneEnabled -bool YES
+L230: Valued Contributor
+L231: 7 years ago May 9, 2019 5:27 PM UTC
+L232: Hey <poster>, thank you for this. One minor tweak is on your line with uuid=
+L233: uuid=$(/usr/sbin/system_profiler SPHardwareDataType | grep "Hardware UUID" | cut -c22-57)
+L248: /usr/bin/defaults write /Library/Preferences/com.apple.timezone.auto Active -bool YES
+L249: /usr/bin/defaults write /private/var/db/timed/Library/Preferences/com.apple.timed.plist TMAutomaticTimeOnlyEnabled -bool YES
+L250: /usr/bin/defaults write /private/var/db/timed/Library/Preferences/com.apple.timed.plist TMAutomaticTimeZoneEnabled -bool YES
+L282: Esteemed Contributor
+L283: 7 years ago Jul 15, 2019 6:46 AM UTC
+L285: uuid=$( /usr/sbin/ioreg -d2 -c IOPlatformExpertDevice | awk -F" '/IOPlatformUUID/{print $(NF-1)}' )
+L292: 1
+L293: 2
+L294: Page 1 / 2

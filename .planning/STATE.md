@@ -6,16 +6,16 @@ current_phase: "161.9"
 current_phase_name: macOS secure baseline recipe through Intune (firewall, Gatekeeper, screen lock and login window, restrictions)
 status: verifying
 stopped_at: Completed 161.9-05-PLAN.md
-last_updated: "2026-12-02T15:56:35.554Z"
-last_activity: 2026-11-28
+last_updated: "2026-12-02T19:07:32.072Z"
+last_activity: 2026-12-02
 last_activity_desc: Phase 161.9 executed (5/5 plans), review fixes quick 261128-cfx, verified human_needed (4/4), secured 48/48; owner pilot declined 2026-11-28 and owed; quick 261128-ajp and 261128-bel on recipe 20
-state_head: 4bbad1ebe9e13e5128285604a81bee19974b91f1
+state_head: 223a7b8e40d96593a9f9c3d61f7a026f9816d266
 progress:
-  total_phases: 17
+  total_phases: 18
   completed_phases: 2
   total_plans: 58
   completed_plans: 55
-  percent: 12
+  percent: 11
 ---
 
 # Project State
@@ -378,6 +378,7 @@ No open blockers. v1.22 shipped clean: 39/39 Validated, 6/6 phases verified, mil
 - Phase 161.7 inserted after Phase 161: macOS FileVault disk encryption recipe through Intune (source todo 2026-11-25-add-macos-filevault-recipe.md)
 - Phase 161.8 inserted after Phase 161: macOS Microsoft 365 apps deployment and configuration documents through Intune (source todo 2026-11-26-add-macos-microsoft-365-apps-and-configuration-recipe.md) (URGENT)
 - Phase 161.9 inserted after Phase 161: macOS secure baseline recipe through Intune (source todo 2026-11-25-add-macos-secure-baseline-recipe.md; owner /goal 2026-11-27)
+- Phase 161.10 inserted after Phase 161: macOS Location Services enforcement recipe through Intune (scheduled shell script, time zone, Setup Assistant pane), inserted 2026-12-02 under /goal
 
 ## Deferred Items
 
