@@ -1,0 +1,4 @@
+#!/bin/sh
+echo "chown $*" >> "$STORE/calls.log"
+[ "$STUB_CHOWN_FAIL" = 1 ] && exit 1
+printf '%s\n' "$1" > "$STORE/own/$(printf '%s' "$2|own" | tr '/|: ' '____')"

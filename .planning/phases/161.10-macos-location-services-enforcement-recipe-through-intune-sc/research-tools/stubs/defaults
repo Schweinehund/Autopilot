@@ -1,0 +1,17 @@
+#!/bin/sh
+# Stub for /usr/bin/defaults. State lives in $STORE. A root write leaves the file owned root:wheel (the 2022 report).
+k() { printf '%s' "$1|$2" | tr '/|: ' '____'; }
+echo "defaults $*" >> "$STORE/calls.log"
+case "$1" in
+  read)
+    [ -f "$STORE/val/$(k "$2" "$3")" ] || { echo "The domain/default pair of ($2, $3) does not exist" >&2; exit 1; }
+    cat "$STORE/val/$(k "$2" "$3")" ;;
+  write)
+    path=$2; key=$3; type=$4; v=$5
+    [ "$type" = -bool ] && { [ "$v" = YES ] && v=1 || v=0; }
+    case "$STUB_IGNORE_WRITE" in *"$key"*) exit 0 ;; esac   # a write macOS ignores
+    printf '%s\n' "$v" > "$STORE/val/$(k "$path" "$key")"
+    # owner is keyed by the file as stat sees it (.plist suffix added when missing)
+    case "$path" in *.plist) f=$path ;; *) f=$path.plist ;; esac
+    printf '%s\n' "root:wheel" > "$STORE/own/$(k "$f" own)" ;;
+esac
