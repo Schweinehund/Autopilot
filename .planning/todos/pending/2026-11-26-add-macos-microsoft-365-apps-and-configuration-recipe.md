@@ -10,7 +10,7 @@ files:
 
 ## Problem
 
-The Macs set up with Defender for Endpoint (recipe 17) need Microsoft 365 apps and their configuration, and no recipe covers that yet. These Macs enroll through a separate enrollment policy with no SentinelOne or GlobalProtect, and they receive the Defender profiles through `Sg_AZRA_MacOS_Default_V3.1`.
+The Macs set up with Defender for Endpoint (recipe 17) need Microsoft 365 apps and their configuration, and no recipe covers that yet. These Macs enroll through a separate enrollment policy with no SentinelOne or GlobalProtect, and they receive the Defender profiles through the Defender build's static device group.
 
 The two recipes are coupled through Microsoft AutoUpdate (MAU). The recipe 17 pilot on 2026-11-26 found no MAU profile in the tenant, so Step 6 created `Defender - Microsoft AutoUpdate`, a custom profile whose `PayloadIdentifier` is `com.microsoft.autoupdate2`. It pins Defender to the `Current` channel through an `Applications` dictionary. Microsoft's Defender updates page says that to configure a global channel and a Defender-specific override, you "combine both settings in one managed profile". An Office deployment that adds its own `com.microsoft.autoupdate2` profile would be a second profile with the same identifier, and recipe 17 Step 3 marks how macOS or Intune handles that as `[ASSUMED]`.
 
