@@ -28,8 +28,10 @@ Following this recipe yields a Knox Manage original console tenant that requests
 
 - **This recipe is NOT:** the Intune certificate infrastructure. Intune SCEP and PKCS profiles keep using their own connector, and nothing in this recipe changes them.
 - **An Enterprise AD CS issuing CA**, and an account that can create and publish certificate templates on it.
-- **A new Windows Server** for NDES and the SCC client. Samsung's [SCC prerequisites](https://docs.samsungknox.com/admin/knox-manage/original-console/samsung-cloud-connector/prerequisites-for-installing-scc/) (last updated June 17, 2026) list Windows Server 2008 R2 through 2025 (64-bit).
+- **A new Windows Server** for NDES and the SCC client. Samsung's [SCC prerequisites](https://docs.samsungknox.com/admin/knox-manage/original-console/samsung-cloud-connector/prerequisites-for-installing-scc/) (last updated June 17, 2026) list Windows Server 2008 R2 through 2025 (64-bit). The page lists no CPU, memory, or disk requirements.
+- **JDK 21 (64-bit) on that server** for SCC client 26.06, the current release. Samsung's prerequisites name Azul Zulu Prime 21.0.10 as the tested build. SCC client 2.8.1 and earlier need JDK 1.8.0 (64-bit) instead.
 - **Outbound TCP 10000 from that server, with no web proxy,** to the SCC endpoint for your Knox Manage region, for example `scc-us02.manage.samsungknox.com:10000` for region US 02. Samsung's prerequisites state that the connector doesn't function through a web proxy.
+- **An open firewall path from that server to the CA server.** Samsung's prerequisites also require an open path to the LDAP server, which applies only if Knox Manage uses LDAP.
 - **For the NDES installation:** an account in the local Administrators group with Enroll permission on the **Exchange Enrollment Agent (Offline request)** and **CEP Encryption** templates, and membership in Enterprise Admins for the installation only, as Microsoft's [NDES wiki](https://learn.microsoft.com/en-us/archive/technet-wiki/9063.active-directory-certificate-services-ad-cs-network-device-enrollment-service-ndes) (last updated January 9, 2024) describes.
 - **A Knox Manage administrator account** that can manage certificates and Knox Manage settings.
 
@@ -119,7 +121,7 @@ With the Dynamic challenge, Knox Manage retrieves a one-time password from `/cer
 
 The SCC client opens an outbound TLS channel to Samsung, which Knox Manage uses to reach NDES. Samsung's [SCC installation guide](https://docs.samsungknox.com/admin/knox-manage/original-console/samsung-cloud-connector/install-the-scc-client/) (last updated June 17, 2026) documents these steps.
 
-1. On the NDES server, install JDK 21 (64-bit), and set `JAVA_HOME` to it.
+1. On the NDES server, install JDK 21 (64-bit), and set `JAVA_HOME` to it. Samsung tested Azul Zulu Prime 21.0.10.
 2. On the server, run `Test-NetConnection <scc-endpoint> -Port 10000`, and confirm `TcpTestSucceeded : True` with no web proxy configured.
 3. In the Knox Manage console, go to **Setting** > **Configuration** > **Basic Configuration**, select the **Cloud Connector** tab, and click **Generate** if no secret token exists, then **Copy**.
 
@@ -128,6 +130,7 @@ The SCC client opens an outbound TLS channel to Samsung, which Knox Manage uses 
 4. In the console, click the **Download** icon, select the **Cloud Connector / Knox Remote Support** tab, and download the **Cloud Connector Client**.
 5. Run the installer, point it at the JDK home directory, keep the default destination `C:\SamsungSDS\`, and enter your tenant ID and the secret token. The tenant ID is the domain after the at sign in your Knox Manage sign-in name.
 6. Run `{SCC installation folder}\scc-client\bin\scc_service_install.bat`, and then start the **Samsung SDS Cloud Connector Client(1) Background Service** service.
+7. Optional: in `HKLM\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters`, set the DWORD values `TcpTimedWaitDelay` to `30` (default 240) and `MaxUserPort` to `65534` (default 5000), and then restart the server. Samsung's prerequisites recommend these values but don't require them.
 
 ### Step 6: Register the CA and the certificate template in Knox Manage
 
