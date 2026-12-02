@@ -60,11 +60,15 @@ A screen tells you that your organization can manage this Mac. Select **Continue
 
 ### Create your Mac account
 
-Setup Assistant might fill in your name and password from your work sign-in. Otherwise, it asks you to create a password.
+The **Create a Computer Account** screen appears with **Full name** and **Account name** already filled in from your work account, and you can't change them. **Full name** shows your work sign-in name, usually your work email address. **Account name** shows the part before the @.
+
+1. In **Password**, enter a password, and then enter it again in the box beside it to verify it.
+2. **Hint** is optional. If you add a hint, don't include your password in it.
+3. Select **Continue**.
 
 This password is your Mac password. You use it to log in to your Mac and to unlock the disk after a restart. It doesn't change when your work password changes.
 
-![The Create a Computer Account screen, with Full name, Account name, and Password fields and the Continue button.](media/macos-setup/create-computer-account.png)
+![The Create a Computer Account screen, with Full name, Account name, and Password fields and the Continue button. The example shows empty fields; on your Mac, Full name and Account name are already filled in.](media/macos-setup/create-computer-account.png)
 
 ### Other screens you might see
 
@@ -193,5 +197,6 @@ The screenshots come from Microsoft's [macOS Platform Single Sign-on setup artic
 
 | Date | Change | Author |
 |------|--------|--------|
+| 2026-12-02 | Create your Mac account: Full name and Account name arrive filled in and locked; the user sets only the password and an optional hint | -- |
 | 2026-12-02 | Added four screenshots from Microsoft Learn and corrected the passkey setting path to General > AutoFill & Passwords | -- |
 | 2026-12-02 | Quick 261202-cua: initial Draft of the macOS end-user setup guide | -- |
