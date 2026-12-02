@@ -3,8 +3,8 @@
 //
 // Standalone and hand-written, forked from check-phase-161.9.mjs into a single-document leaf (D-23). Node
 // built-ins only. It pins no line number and no file length. Every check is a static file read except
-// V-161.10-SCRIPTS (added by Task 2 of plan 161.10-02), which spawns sh and bash with argument arrays, never a
-// shell option, inside a temporary directory removed afterwards.
+// V-161.10-SCRIPTS, which spawns sh and bash with argument arrays, never a shell option, inside a temporary
+// directory removed afterwards.
 //
 // The v1.23 apex is wired by Phase 167, which adds the STRING '161.10' to CHAIN_EXTRA, never the number: in
 // JavaScript 161.10 === 161.1, and the chain builds the file name from the member.
@@ -18,7 +18,7 @@
 //
 // Parts of the 161.9 leaf dropped: the claim check, its file list, its needle list, its counting helper, its
 // expected-count constant and its three fixtures. Added: the hazard fixture, the community fixtures, COMMUNITY
-// and (Task 2) SCRIPTS.
+// and SCRIPTS.
 //
 // Checks, in run order:
 //   V-161.10-FIXTURES            inline fixtures: the decision-block parser, the GUID and serial rules, linkHolds, the
@@ -27,14 +27,16 @@
 //   V-161.10-FRONTMATTER-SUMMARY nine keys, fixed fields, 1 to 90 day window, visible block, one H1, Summary first
 //   V-161.10-DECISIONBLOCK       every Ask-the-admin lead-in: one blank line and a Case 2 table; the count meets the floor
 //   V-161.10-WIRING              each (surface, filename) pair holds as a resolving link and the three barred hubs name nothing
-//   V-161.10-SCRIPTS             added by Task 2: both sh fences, rejected forms, syntax and stubbed runs
+//   V-161.10-SCRIPTS             both sh fences: rejected forms, bare calls, syntax, and stubbed runs of both scripts
 //   V-161.10-NOSECRETS           GUID and serial rules over recipe 22 and the phase directory, plus the placeholder allowlist
 //   V-161.10-COMMUNITY           ten trimmed community copies in shape, and recipe 22 holds no @ and no handle-bearing host
 //
 // Usage: node scripts/validation/check-phase-161.10.mjs [--verbose]
 // Exit code: 0 if every check passes; 1 if any FAIL.
 
-import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
+import { readFileSync, existsSync, readdirSync, statSync, mkdtempSync, mkdirSync, writeFileSync, chmodSync, rmSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
 import { join, dirname, resolve, relative, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import process from 'node:process';
@@ -59,13 +61,16 @@ const DOC = {
   file: 'docs/recipes/22-mac-location-services.md',
   title: 'Mac Location Services and Automatic Time Zone through Intune',
   summaryOpening: 'Following this recipe yields ',
-  minDecisionBlocks: 0,
+  minDecisionBlocks: 6,
   mapName: 'mac-location-services-and-automatic-time-zone-through-intune.docx',
 };
 // [surface, filename the surface must link to], one pair per line. A pair enters this list in the commit that lands its link.
 const WIRING = [
   ['docs/recipes/22-mac-location-services.md', '18-mac-ddm-software-updates.md'],
   ['docs/recipes/22-mac-location-services.md', '02-enrollment-profile.md'],
+  ['docs/recipes/22-mac-location-services.md', '16-mac-device-name-from-serial.md'],
+  ['docs/recipes/22-mac-location-services.md', '17-mac-defender-for-endpoint.md'],
+  ['docs/recipes/22-mac-location-services.md', '21-mac-secure-baseline.md'],
 ];
 const RE_INDEX = 'docs/_registry/RE-index.md';
 const FILENAME_MAP = 'scripts/pipeline/filename-map.md';
@@ -394,6 +399,183 @@ check('V-161.10-WIRING: every (surface, filename) pair holds as a resolving link
     else if (t.includes(name)) problems.push(hub + ' names ' + name);
   }
   return problems.length ? bad(problems) : ok(WIRING.length + ' wiring pairs hold; ' + BARRED_HUBS.length + ' barred hubs name nothing');
+});
+
+// ── V-161.10-SCRIPTS ──────────────────────────────────────────────────────────────────────────
+// The only check that starts a process (D-21). It extracts the two sh fences from recipe 22 on every run, rewrites each
+// absolute command path to a stub under a fresh temporary directory, and runs the copy with sh and an argument array, so
+// no real defaults, stat, chown, killall, readlink or sed runs. A missing shell is a FAIL, never a skip (AS-9).
+// The stub bodies are held here as strings; they model the 2022 report (a root write leaves root:wheel) and BSD stat.
+const STUBS = {
+  defaults: String.raw`#!/bin/sh
+k() { printf '%s' "$1|$2" | tr '/|: ' '____'; }
+echo "defaults $*" >> "$STORE/calls.log"
+case "$1" in
+  read)
+    [ -f "$STORE/val/$(k "$2" "$3")" ] || { echo "The domain/default pair of ($2, $3) does not exist" >&2; exit 1; }
+    cat "$STORE/val/$(k "$2" "$3")" ;;
+  write)
+    path=$2; key=$3; type=$4; v=$5
+    [ "$type" = -bool ] && { [ "$v" = YES ] && v=1 || v=0; }
+    case "$STUB_IGNORE_WRITE" in *"$key"*) exit 0 ;; esac
+    printf '%s\n' "$v" > "$STORE/val/$(k "$path" "$key")"
+    case "$path" in *.plist) f=$path ;; *) f=$path.plist ;; esac
+    printf '%s\n' "root:wheel" > "$STORE/own/$(k "$f" own)" ;;
+esac
+`,
+  stat: String.raw`#!/bin/sh
+echo "stat $*" >> "$STORE/calls.log"
+[ "$1" = -f ] && [ "$2" = '%Su:%Sg' ] || { echo "stub stat: only -f %Su:%Sg is emulated" >&2; exit 2; }
+o="$STORE/own/$(printf '%s' "$3|own" | tr '/|: ' '____')"
+[ -f "$o" ] || { echo "stat: $3: stat: No such file or directory" >&2; exit 1; }
+cat "$o"
+`,
+  chown: String.raw`#!/bin/sh
+echo "chown $*" >> "$STORE/calls.log"
+[ "$STUB_CHOWN_FAIL" = 1 ] && exit 1
+printf '%s\n' "$1" > "$STORE/own/$(printf '%s' "$2|own" | tr '/|: ' '____')"
+`,
+  killall: String.raw`#!/bin/sh
+echo "killall $*" >> "$STORE/calls.log"
+`,
+  readlink: String.raw`#!/bin/sh
+echo "/var/db/timezone/zoneinfo/America/Denver"
+`,
+  sed: String.raw`#!/bin/sh
+exec sed "$@"
+`,
+};
+// Forms the fences must never hold (D-04 to D-06): each names a rejected design, not a style choice.
+const REJECTED = [
+  ['sudo', /\bsudo\b/],
+  ['a recursive chown', /\bchown\s+-[A-Za-z]*R/],
+  ['launchctl', /launchctl/],
+  ['-currentHost', /-currentHost/],
+  ['systemsetup', /systemsetup/],
+  ['killall timed', /killall\s+timed\b/],
+  ['the network-time key', /TMAutomaticTimeOnlyEnabled/],
+  ['the notbackedup file', /notbackedup/],
+  ['the per-host UUID file', /com\.apple\.locationd\.[A-Za-z$]/],
+  ['the -bool form for Location Services', /LocationServicesEnabled\s+-bool/],
+  ['the _locationd user', /_locationd/],
+];
+const rejectedForms = (text) => REJECTED.filter(([, re]) => re.test(text)).map(([n]) => n);
+const BARE_CALL = /(^|[\s(|;&{`])(defaults|stat|chown|killall|readlink|sed)(?=\s)/;
+const bareCalls = (text) => text.split('\n').filter((l) => !/^\s*#/.test(l) && BARE_CALL.test(l)).length;
+const shFences = (text) => [...text.matchAll(/^```sh\n([\s\S]*?)^```/gm)].map((m) => m[1]);
+const LS_FILE = '/var/db/locationd/Library/Preferences/ByHost/com.apple.locationd';
+const TZA_FILE = '/Library/Preferences/com.apple.timezone.auto';
+const TIMED_FILE = '/private/var/db/timed/Library/Preferences/com.apple.timed.plist';
+const DTP_FILE = '/private/var/db/timed/Library/Preferences/com.apple.preferences.datetime.plist';
+const storeName = (p, k) => (p + '|' + k).replace(/[/|: ]/g, '_');
+
+// Runs one script copy against the stubs in a fresh directory removed in a finally. Returns the exit code, the spawn
+// error code, stdout and the write calls the stubs logged.
+function stubbedRun(text, setup, env = {}) {
+  const dir = mkdtempSync(join(tmpdir(), 'loc22-'));
+  try {
+    mkdirSync(join(dir, 'stubs'));
+    mkdirSync(join(dir, 'store', 'val'), { recursive: true });
+    mkdirSync(join(dir, 'store', 'own'), { recursive: true });
+    for (const [n, body] of Object.entries(STUBS)) {
+      writeFileSync(join(dir, 'stubs', n), body);
+      chmodSync(join(dir, 'stubs', n), 0o755);
+    }
+    writeFileSync(join(dir, 'copy.sh'), text.replace(/\/usr\/(?:bin|sbin)\/(defaults|stat|chown|killall|readlink|sed)\b/g, './stubs/$1'));
+    setup({
+      val: (p, k, v) => writeFileSync(join(dir, 'store', 'val', storeName(p, k)), v + '\n'),
+      own: (p, o) => writeFileSync(join(dir, 'store', 'own', storeName(p, 'own')), o + '\n'),
+    });
+    const store = join(dir, 'store').split('\\').join('/');
+    const r = spawnSync('sh', ['copy.sh'], { cwd: dir, encoding: 'utf8', env: { ...process.env, STORE: store, ...env } });
+    const calls = existsSync(join(dir, 'store', 'calls.log')) ? readFileSync(join(dir, 'store', 'calls.log'), 'utf8').split('\n') : [];
+    return {
+      rc: r.status, err: r.error ? r.error.code : null, out: r.stdout ?? '',
+      writes: calls.filter((l) => l.startsWith('defaults write')).length,
+      chowns: calls.filter((l) => l.startsWith('chown')).length,
+      killalls: calls.filter((l) => l.startsWith('killall locationd')).length,
+    };
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+const allOn = ({ val, own }) => {
+  val(LS_FILE, 'LocationServicesEnabled', 1); val(TZA_FILE, 'Active', 1);
+  val(TIMED_FILE, 'TMAutomaticTimeZoneEnabled', 1); own(TIMED_FILE, '_timed:_timed');
+  val(DTP_FILE, 'timezoneset', 1); own(DTP_FILE, '_timed:_timed');
+};
+const allOff = () => {};
+const rootOwned = (s) => { allOn(s); s.own(TIMED_FILE, 'root:wheel'); };
+
+check('V-161.10-SCRIPTS: both sh fences hold no rejected form and no bare call, pass sh -n and bash -n, and behave against stubs', () => {
+  const text = readFile(DOC.file);
+  if (!text) return bad([DOC.file + ' missing']);
+  const fences = shFences(text);
+  if (fences.length !== 2) return bad(['expected exactly 2 sh fences, found ' + fences.length]);
+  const [enforce, report] = fences;
+  const problems = [];
+  if (!enforce.includes('LocationServicesEnabled')) problems.push('the first fence holds no LocationServicesEnabled write');
+  if (!/\bls=/.test(report)) problems.push('the second fence holds no ls= echo');
+  fences.forEach((f, i) => {
+    const tag = 'fence ' + (i + 1) + ': ';
+    if (!f.startsWith('#!/bin/sh\n')) problems.push(tag + 'does not start #!/bin/sh');
+    const rej = rejectedForms(f);
+    if (rej.length) problems.push(tag + 'holds rejected form(s): ' + rej.join(', '));
+    const bare = bareCalls(f);
+    if (bare) problems.push(tag + bare + ' non-comment line(s) call defaults, stat, chown, killall, readlink or sed without an absolute path');
+  });
+  // syntax: sh -n and bash -n on each fence, in a temporary directory
+  let syntaxOk = 0;
+  const dir = mkdtempSync(join(tmpdir(), 'loc22-syn-'));
+  try {
+    fences.forEach((f, i) => {
+      writeFileSync(join(dir, 'x' + i + '.sh'), f);
+      for (const shell of ['sh', 'bash']) {
+        const r = spawnSync(shell, ['-n', 'x' + i + '.sh'], { cwd: dir, encoding: 'utf8' });
+        if (r.error) problems.push('the shell ' + shell + ' could not start (' + r.error.code + ')');
+        else if (r.status !== 0) problems.push(shell + ' -n failed on fence ' + (i + 1));
+        else syntaxOk++;
+      }
+    });
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+  if (problems.length) return bad(problems);
+  // five enforcement cases, from the behavior list of plan 161.10-02 Task 2
+  const cases = [
+    ['all on: exit 0, no write, no chown, no killall', stubbedRun(enforce, allOn), (r) => r.rc === 0 && r.writes === 0 && r.chowns === 0 && r.killalls === 0],
+    ['all off: exit 0, 4 writes, 2 chown, 1 killall locationd', stubbedRun(enforce, allOff), (r) => r.rc === 0 && r.writes === 4 && r.chowns === 2 && r.killalls === 1],
+    ['a write macOS ignores: exit 1', stubbedRun(enforce, allOff, { STUB_IGNORE_WRITE: 'Active' }), (r) => r.rc === 1],
+    ['a root-owned timed file: exit 0, 1 write, 1 chown, no killall', stubbedRun(enforce, rootOwned), (r) => r.rc === 0 && r.writes === 1 && r.chowns === 1 && r.killalls === 0],
+    ['a failed chown: exit 1', stubbedRun(enforce, allOff, { STUB_CHOWN_FAIL: '1' }), (r) => r.rc === 1],
+  ];
+  for (const [label, r, want] of cases) {
+    if (r.err) problems.push('case "' + label + '" could not start sh (' + r.err + ')');
+    else if (!want(r)) problems.push('case "' + label + '" failed (exit ' + r.rc + ', ' + r.writes + ' writes, ' + r.chowns + ' chown, ' + r.killalls + ' killall)');
+  }
+  // two harness negatives: each mutation must be present, and must change the outcome, so the harness can fail
+  const readBack = /^.*Read-back failed: com\.apple\.timezone\.auto Active.*\n/m;
+  const ownerTest = 'if ! on_owned "$file" "$key"; then';
+  let negatives = 0;
+  if (!readBack.test(enforce)) problems.push('harness negative 1: the Active read-back line is not present to mutate');
+  else if (stubbedRun(enforce.replace(readBack, ''), allOff, { STUB_IGNORE_WRITE: 'Active' }).rc !== 0) problems.push('harness negative 1: dropping the Active read-back did not change the ignored-write case');
+  else negatives++;
+  if (!enforce.includes(ownerTest)) problems.push('harness negative 2: the owner test is not present to mutate');
+  else if (stubbedRun(enforce.replace(ownerTest, 'if ! on "$file" "$key"; then'), rootOwned).writes !== 0) problems.push('harness negative 2: the value-only test did not stop the root-owned write');
+  else negatives++;
+  // one rejected-form fixture: a copy with a recursive chown line appended must be flagged
+  const fixture = rejectedForms(enforce + '\n/usr/sbin/chown -R _locationd:_locationd /var/db/locationd\n');
+  const fixtureFired = fixture.includes('a recursive chown') ? 1 : 0;
+  if (!fixtureFired) problems.push('rejected-form fixture: a recursive chown line was not flagged');
+  // the report in two states
+  let states = 0;
+  for (const [label, setup, want] of [['on', allOn, 'ls=1 tzauto=1 tztimed=1 zone=America/Denver'], ['off', allOff, 'ls=0 tzauto=0 tztimed=0 zone=America/Denver']]) {
+    const r = stubbedRun(report, setup);
+    if (r.err || r.rc !== 0 || r.out !== want + '\n') problems.push('report in the ' + label + ' state did not print exactly one line in the expected format');
+    else states++;
+  }
+  if (problems.length) return bad(problems);
+  return ok('2 fences; syntax ' + syntaxOk + ' of 4; ' + cases.length + ' cases; ' + negatives + ' harness negatives caught; ' + fixtureFired + ' rejected-form fixture fired; report ' + states + ' states');
 });
 
 // ── V-161.10-NOSECRETS ────────────────────────────────────────────────────────────────────────
