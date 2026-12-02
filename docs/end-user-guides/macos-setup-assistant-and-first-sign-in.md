@@ -20,6 +20,162 @@ This guide walks you through setting up your new work Mac. It covers turning on 
 
 > **For administrators:** To configure the enrollment profile behind this setup, see the [macOS enrollment profile guide](../admin-setup-macos/02-enrollment-profile.md).
 
+## Before you start
+
+Make sure you have these items:
+
+- Your work email address and password.
+- Your phone, with the sign-in method that you already use for multifactor authentication (MFA). You must already be registered for MFA before you start.
+- A Wi-Fi network that you can join.
+
+Don't use a personal Apple Account on this Mac.
+
+## Turn on your Mac and start setup
+
+Your Mac belongs to your organization, so Setup Assistant also connects it to your organization's management service as it starts.
+
+### Start Setup Assistant
+
+1. Press the power button.
+2. Choose your language.
+3. Choose your country or region.
+4. Join your Wi-Fi network.
+
+### Skip the transfer screen
+
+A screen might offer to transfer information from another Mac or device. This screen is called Migration Assistant. Choose not to transfer anything. If this screen shows a spinner that never finishes, contact the IT service desk.
+
+### Accept management
+
+A screen tells you that your organization can manage this Mac. Select **Continue**.
+
+### Sign in with your work account
+
+1. Enter your work email address and password. Your work account is your Microsoft Entra account.
+2. Approve the sign-in on your phone with your MFA method.
+3. Expect to sign in at least twice.
+4. If an **Unable to sign-in** message appears while Company Portal downloads, select **Try again**. Repeat until the download finishes.
+
+### Create your Mac account
+
+Setup Assistant might fill in your name and password from your work sign-in. Otherwise, it asks you to create a password.
+
+This password is your Mac password. You use it to log in to your Mac and to unlock the disk after a restart. It doesn't change when your work password changes.
+
+### Other screens you might see
+
+You might also see these screens, and the order can vary.
+
+- Location Services: Turn it on and keep it on, so that the Mac sets its time zone.
+- Apple Account: Sign in with your work email address, or skip the screen. Never use a personal Apple Account.
+- Touch ID: Set it up if your Mac has Touch ID. Your organization recommends setting it up.
+- Accessibility: Choose any options that you need, or continue.
+- Software Update and the update-completed screen: Follow the prompts. The Mac might restart.
+
+### Wait for final configuration
+
+After you sign in, the Mac pauses while it finishes setting up. Wait for it to finish. If the screen that says your Mac is being configured doesn't advance for more than 30 minutes, contact the IT service desk.
+
+## At the desktop
+
+When setup finishes, you arrive at the desktop already signed in to your work resources. Company Portal is already installed.
+
+### Register your Mac if asked
+
+If a **Registration required** notification appears, select it and sign in with your work account. If you cancel the sign-in, sign out of your Mac and sign back in to see the notification again.
+
+### Turn on FileVault if asked
+
+Your organization turns on FileVault, which protects the data on your Mac's disk, and stores the recovery key. When you log in or log out, your Mac might ask for your Mac password to turn on FileVault. On some Macs the prompt doesn't appear, because FileVault turns on during Setup Assistant.
+
+### Let your apps arrive
+
+Apps install on their own over time. The Microsoft 365 apps, including Word, Excel, PowerPoint, Outlook, Teams, and OneDrive, install automatically. Your security software installs automatically too.
+
+Your organization pre-approves your security software, so you shouldn't see an approval prompt for it. If one appears, approve nothing and contact the IT service desk.
+
+If your organization uses a VPN app, it installs already set up with your organization's address. You don't type a server address and you don't approve an extension. Connect the way your IT team instructs.
+
+### Allow passwords and passkeys
+
+The first time you sign in to a Microsoft 365 app, a prompt asks to allow **Company Portal** to provide passwords and passkeys. Allow it.
+
+If you decline, you can turn it on later:
+
+1. Open **System Settings**.
+2. Go to **Passwords** > **Password options**.
+3. Find **Use passwords and passkeys from**.
+4. Turn on **Company Portal**.
+
+### Allow Teams to use your microphone and camera
+
+The first time Teams asks to use your microphone and your camera, allow both. Apple doesn't let your organization approve these two for you. If Teams asks for screen recording permission when you share your screen, you can allow it.
+
+### OneDrive and your folders
+
+Depending on your organization's choice, OneDrive might move your Desktop and Documents folders silently, offer a wizard that moves them, or leave them alone.
+
+## Day-to-day
+
+### Your two passwords
+
+| Password | What it does |
+|----------|--------------|
+| Mac password | Logs you in to your Mac and unlocks the disk after a restart. |
+| Work password | Signs you in with your work account. |
+
+The two passwords don't sync. After you change your work password, they differ.
+
+### Sign in to apps and unlock your Mac
+
+Apps and websites that use your work account sign you in automatically. Your Mac might ask you to confirm with Touch ID.
+
+After a restart, enter your Mac password. After that first unlock, you can use Touch ID to unlock your Mac.
+
+### iCloud and Location Services
+
+Your organization turns off iCloud Keychain sync, so Passwords and Keychain sync isn't available in your iCloud settings.
+
+Keep Location Services on, so that the Mac sets its time zone.
+
+### Software updates
+
+Your organization sets a deadline for each software update. A notification tells you the deadline.
+
+1. Read the deadline in the notification.
+2. Save your work.
+3. Install the update at a convenient time before the deadline.
+
+At the deadline, macOS closes all open apps, even if you haven't saved a document, and restarts if necessary. Your Mac might ask for your password to authorize the update. You can't change the automatic update settings.
+
+## Troubleshooting
+
+| Problem | What to do |
+|---------|------------|
+| The Migration Assistant transfer screen shows a spinner that never finishes. | Contact the IT service desk and tell them which screen you see. |
+| The **Unable to sign-in** message keeps appearing. | Keep selecting **Try again**. If the message doesn't stop, contact the IT service desk. |
+| The screen that says your Mac is being configured doesn't advance for more than 30 minutes. | Contact the IT service desk. |
+| You forgot your Mac password. | Contact the IT service desk. They can help you get back into your Mac. |
+| An approval prompt for your security software appears. | Approve nothing. Contact the IT service desk. |
+| Signing in to apps fails or keeps asking. | Contact the IT service desk. |
+
+## Get help
+
+Contact your IT service desk. Tell them:
+
+- Which step you were on.
+- The exact message that you see.
+- A photo of the screen, if you can take one.
+- The serial number of your Mac. Find it by selecting **Apple menu** > **About This Mac** > **System Report**, or on the label on the device.
+
+### For IT help desk agents
+
+- [macOS Setup Assistant Stuck or Failed](../l1-runbooks/11-macos-setup-assistant-failed.md): the runbook for a user stuck in Setup Assistant, including the configuring screen.
+- [macOS Company Portal Sign-In Failure](../l1-runbooks/15-macos-company-portal-sign-in.md): the runbook for a Company Portal sign-in problem.
+- [macOS Platform SSO Sign-In Failure](../l1-runbooks/35-macos-sso-sign-in-failure.md): the runbook for a work sign-in that fails or keeps asking.
+- [macOS Local Password Recovery: Secure Enclave PSSO Devices](../l1-runbooks/37-macos-local-password-reset.md): the runbook for a user who forgot the Mac password.
+- [macOS ADE Triage](../decision-trees/06-macos-triage.md): the decision tree for routing a Mac enrollment problem.
+
 ## Version History
 
 | Date | Change | Author |
