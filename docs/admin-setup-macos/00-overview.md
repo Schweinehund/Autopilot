@@ -82,6 +82,7 @@ Guides 12 to 14 build on guides 02 to 04 and sit outside the 11-node sequence lo
 - [Mac with Microsoft 365 Apps: Intune Deployment and Configuration](../recipes/20-mac-microsoft-365-apps.md) -- recipe: install the Microsoft 365 apps on ADE-enrolled, Intune-managed single-user Macs after five Custom preference profiles that configure Microsoft AutoUpdate, the Office suite, Outlook and OneDrive
 - [macOS Microsoft 365 Apps Configuration](14-microsoft-365-apps-configuration.md) -- guide: the install routes, the key reference, activation, Cloud Policy, the places where Microsoft's pages disagree and the failure table for the Microsoft 365 apps build
 - [Mac Secure Baseline: Firewall, Gatekeeper, Screen Lock and Restrictions through Intune](../recipes/21-mac-secure-baseline.md) -- recipe: set a firewall with stealth mode, Gatekeeper, screen lock, a login-window message, restrictions and external storage on ADE-enrolled, Intune-managed Macs with four independently assignable Intune objects
+- [Set up your new work Mac: Setup Assistant and first sign-in](../end-user-guides/macos-setup-assistant-and-first-sign-in.md) -- end-user guide: what the user does from first power-on through Setup Assistant to the desktop, and day to day
 
 ---
 *Next step: [ABM Configuration](01-abm-configuration.md)*
@@ -101,6 +102,7 @@ Guides 12 to 14 build on guides 02 to 04 and sit outside the 11-node sequence lo
 
 | Date | Change | Author |
 |------|--------|--------|
+| 2026-12-02 | Quick 261202-cua: added the macOS end-user setup guide (RE-258) to See Also | -- |
 | 2026-11-28 | Quick 261128-cfx: the Configuration Profiles entry now names the Settings Catalog, template, and endpoint security routes that guide 03's sections give | -- |
 | 2026-11-27 | Phase 161.9: added recipe 21 (the macOS secure baseline recipe) to See Also | -- |
 | 2026-11-27 | Phase 161.8: added guide 14 to the guide list and recipe 20 and guide 14 to See Also | -- |

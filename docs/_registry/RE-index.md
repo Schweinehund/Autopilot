@@ -265,6 +265,7 @@
 | RE-255 | docs/recipes/20-mac-microsoft-365-apps.md | Mac with Microsoft 365 Apps: Intune Deployment and Configuration | Guide | Draft |
 | RE-256 | docs/admin-setup-macos/14-microsoft-365-apps-configuration.md | macOS Microsoft 365 Apps Configuration | Guide | Draft |
 | RE-257 | docs/recipes/21-mac-secure-baseline.md | Mac Secure Baseline: Firewall, Gatekeeper, Screen Lock and Restrictions through Intune | Guide | Draft |
+| RE-258 | docs/end-user-guides/macos-setup-assistant-and-first-sign-in.md | Set up your new work Mac: Setup Assistant and first sign-in | Guide | Draft |
 
 ## Review Notes
 
