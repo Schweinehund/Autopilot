@@ -436,11 +436,11 @@ Plans:
   3. Recipe 22 is registered (Draft unless the owner pilot ran), wired from the recipes index, the macOS overview, guide 02, recipe 21 and recipe 18, both registry canaries match the registry, and `scripts/validation/check-phase-161.10.mjs` passes.
   4. Every Microsoft and Apple claim traces to a saved source or carries `[PILOT]` or `[ASSUMED]`, every community method is labeled as one, one fresh-process judge run checked the recipe and every changed range, `/adversarial-review` ran on them or its non-run is recorded, and no tenant ID, group name, device name or forum user name is committed.
 
-**Plans:** 5 plans (strictly sequential on master; every plan appends to `161.10-EVIDENCE.md`)
+**Plans:** 1/5 plans executed (strictly sequential on master; every plan appends to `161.10-EVIDENCE.md`)
 
 Plans:
 **Wave 1**
-- [ ] 161.10-01-PLAN.md -- pre-edit gate baseline (content-pin residency and the D-19 sites included), the 118-row ledger proven by the 161.5 quote checker and its line labels by the phase-local line check, identifier counts over every planning file, the RE-259 published-contract triple confirmed at a checkpoint:decision, and LOC-01..LOC-03 verified
+- [x] 161.10-01-PLAN.md -- pre-edit gate baseline (content-pin residency and the D-19 sites included), the 118-row ledger proven by the 161.5 quote checker and its line labels by the phase-local line check, identifier counts over every planning file, the RE-259 published-contract triple confirmed at a checkpoint:decision, and LOC-01..LOC-03 verified
 
 **Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 161.10-02-PLAN.md -- **Tracer**: recipe 22 registered RE-259 Draft with the filename-map canary bump 252 to 253 and the seven-check `check-phase-161.10.mjs` leaf (full-name phase resolution, structural community-copy guard); then Steps 1 to 7 with both script fences and the stubbed-run `V-161.10-SCRIPTS` check in one commit, then the callouts, the pilot test, the per-version gate, the Time Server route, the closing sections and the index and overview wiring
