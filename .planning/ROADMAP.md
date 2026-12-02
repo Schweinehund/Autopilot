@@ -436,7 +436,7 @@ Plans:
   3. Recipe 22 is registered (Draft unless the owner pilot ran), wired from the recipes index, the macOS overview, guide 02, recipe 21 and recipe 18, both registry canaries match the registry, and `scripts/validation/check-phase-161.10.mjs` passes.
   4. Every Microsoft and Apple claim traces to a saved source or carries `[PILOT]` or `[ASSUMED]`, every community method is labeled as one, one fresh-process judge run checked the recipe and every changed range, `/adversarial-review` ran on them or its non-run is recorded, and no tenant ID, group name, device name or forum user name is committed.
 
-**Plans:** 2/5 plans executed (strictly sequential on master; every plan appends to `161.10-EVIDENCE.md`)
+**Plans:** 3/5 plans executed (strictly sequential on master; every plan appends to `161.10-EVIDENCE.md`)
 
 Plans:
 **Wave 1**
@@ -446,7 +446,7 @@ Plans:
 - [x] 161.10-02-PLAN.md -- **Tracer**: recipe 22 registered RE-259 Draft with the filename-map canary bump 252 to 253 and the seven-check `check-phase-161.10.mjs` leaf (full-name phase resolution, structural community-copy guard); then Steps 1 to 7 with both script fences and the stubbed-run `V-161.10-SCRIPTS` check in one commit, then the callouts, the pilot test, the per-version gate, the Time Server route, the closing sections and the index and overview wiring
 
 **Wave 3** *(blocked on Wave 2 completion)*
-- [ ] 161.10-03-PLAN.md -- LOC-02: the D-19 corrections (guide 02 Location Services row, end-user guide sentence, recipe 18 and recipe 21 See Also lines) with leaf pairs and needles, bracketed by the D-19 validator set, the content-pin check and the apex, plus google-style-verify with its own style judge
+- [x] 161.10-03-PLAN.md -- LOC-02: the D-19 corrections (guide 02 Location Services row, end-user guide sentence, recipe 18 and recipe 21 See Also lines) with leaf pairs and needles, bracketed by the D-19 validator set, the content-pin check and the apex, plus google-style-verify with its own style judge
 
 **Wave 4** *(blocked on Wave 3 completion)*
 - [ ] 161.10-04-PLAN.md -- one fresh `claude -p` fact-check judge on recipe 22 and every changed range with a packet under `factcheck/`, `/adversarial-review` in a fresh read-only process, identifier containment and dispositions
