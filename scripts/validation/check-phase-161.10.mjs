@@ -465,8 +465,12 @@ const REJECTED = [
   ['the _locationd user', /_locationd/],
 ];
 const rejectedForms = (text) => REJECTED.filter(([, re]) => re.test(text)).map(([n]) => n);
-const BARE_CALL = /(^|[\s(|;&{`])(defaults|stat|chown|killall|readlink|sed)(?=\s)/;
-const bareCalls = (text) => text.split('\n').filter((l) => !/^\s*#/.test(l) && BARE_CALL.test(l)).length;
+// A call counts as safe only when the command name sits directly after its own absolute path: the stub rewrite below
+// handles exactly those two directories, so any other form (a bare name, /bin/chown) would run the real binary (T-161.10-11).
+const ABS_DIR = { defaults: '/usr/bin/', stat: '/usr/bin/', killall: '/usr/bin/', readlink: '/usr/bin/', sed: '/usr/bin/', chown: '/usr/sbin/' };
+const CALL_RE = /(^|[\s(|;&{`])((?:\/[A-Za-z0-9._-]+)*\/)?(defaults|stat|chown|killall|readlink|sed)(?=\s)/g;
+const bareCalls = (text) => text.split('\n').filter((l) => !/^\s*#/.test(l))
+  .reduce((n, l) => n + [...l.matchAll(CALL_RE)].filter((m) => (m[2] ?? '') !== ABS_DIR[m[3]]).length, 0);
 const shFences = (text) => [...text.matchAll(/^```sh\n([\s\S]*?)^```/gm)].map((m) => m[1]);
 const LS_FILE = '/var/db/locationd/Library/Preferences/ByHost/com.apple.locationd';
 const TZA_FILE = '/Library/Preferences/com.apple.timezone.auto';
@@ -568,10 +572,11 @@ check('V-161.10-SCRIPTS: both sh fences hold no rejected form and no bare call, 
   if (!enforce.includes(ownerTest)) problems.push('harness negative 2: the owner test is not present to mutate');
   else if (stubbedRun(enforce.replace(ownerTest, 'if ! on "$file" "$key"; then'), rootOwned).writes !== 0) problems.push('harness negative 2: the value-only test did not stop the root-owned write');
   else negatives++;
-  // one rejected-form fixture: a copy with a recursive chown line appended must be flagged
+  // one rejected-form fixture: a copy with a recursive chown line, a /bin/chown call or a bare chown call appended must be flagged
   const fixture = rejectedForms(enforce + '\n/usr/sbin/chown -R _locationd:_locationd /var/db/locationd\n');
-  const fixtureFired = fixture.includes('a recursive chown') ? 1 : 0;
-  if (!fixtureFired) problems.push('rejected-form fixture: a recursive chown line was not flagged');
+  const strayCall = bareCalls(enforce + '\n/bin/chown x y\n') > bareCalls(enforce) && bareCalls(enforce + '\nchown x y\n') > bareCalls(enforce);
+  const fixtureFired = fixture.includes('a recursive chown') && strayCall ? 1 : 0;
+  if (!fixtureFired) problems.push('rejected-form fixture: a recursive chown line, a /bin/chown call or a bare chown call was not flagged');
   // the report in two states
   let states = 0;
   for (const [label, setup, want] of [['on', allOn, 'ls=1 tzauto=1 tztimed=1 zone=America/Denver'], ['off', allOff, 'ls=0 tzauto=0 tztimed=0 zone=America/Denver']]) {
