@@ -76,6 +76,7 @@ const WIRING = [
   ['docs/recipes/22-mac-location-services.md', '12-macos-profile-not-applied.md'],
   ['docs/index.md', '22-mac-location-services.md'],
   ['docs/admin-setup-macos/00-overview.md', '22-mac-location-services.md'],
+  ['docs/admin-setup-macos/02-enrollment-profile.md', '22-mac-location-services.md'],
 ];
 const RE_INDEX = 'docs/_registry/RE-index.md';
 const FILENAME_MAP = 'scripts/pipeline/filename-map.md';
@@ -397,6 +398,16 @@ check('V-161.10-DECISIONBLOCK: every Ask-the-admin lead-in has one blank line an
 // A pair holds only through linkHolds (WR-01). The barred-hub test stays a plain substring test.
 check('V-161.10-WIRING: every (surface, filename) pair holds as a resolving link and no barred hub names recipe 22', () => {
   const problems = WIRING.filter(([f, name]) => !linkHolds(f, readFile(f) ?? '', name)).map(([f, name]) => f + ' holds no resolving link to ' + name);
+  // D-19 needle: no other validator reads guide 02's Location Services row (check-phase-97 pins five other needles).
+  const g02 = 'docs/admin-setup-macos/02-enrollment-profile.md';
+  const g02Rows = (readFile(g02) ?? '').replace(/\r/g, '').split('\n').filter((l) => l.startsWith('| Location Services |'));
+  if (g02Rows.length !== 1) problems.push(g02 + ' holds ' + g02Rows.length + ' Location Services rows, expected 1');
+  else {
+    const row = g02Rows[0];
+    if (!row.includes('Show')) problems.push(g02 + ' Location Services row lacks the Show recommendation');
+    if (!row.includes('Disables Location Services')) problems.push(g02 + ' Location Services row lacks the skip-key title');
+    if (!linkHolds(g02, row, '22-mac-location-services.md')) problems.push(g02 + ' Location Services row holds no resolving link to recipe 22');
+  }
   const name = DOC.file.split('/').pop();
   for (const hub of BARRED_HUBS) {
     const t = readFile(hub);

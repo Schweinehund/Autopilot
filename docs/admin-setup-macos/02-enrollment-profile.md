@@ -161,7 +161,7 @@ These screens appear during the first-run experience and can be shown or hidden 
 
 | Screen | Min macOS Version | Recommended | Notes |
 |--------|-------------------|-------------|-------|
-| Location Services | 10.11 | Organization preference | |
+| Location Services | 10.11 | Show (see [recipe 22](../recipes/22-mac-location-services.md)) | Apple's skip key `Location` is titled "Disables Location Services" |
 | Restore | 10.9-15.3 | Show | macOS 15.4+: cannot be hidden; user gets an alert instead of restoration screen |
 | Apple ID | 10.9 | Show | User needs for iCloud |
 | Terms and conditions | 10.9 | Show | |
@@ -257,5 +257,6 @@ This table lists all 29 Setup Assistant screens with their minimum macOS version
 
 | Date | Change | Author |
 |------|--------|--------|
+| 2026-12-02 | Phase 161.10: the Location Services row recommends Show, cites Apple's skip key and links recipe 22 | -- |
 | 2026-12-02 | Quick 261202-cua: linked the macOS end-user setup guide from See Also | -- |
 | 2026-07-05 | v1.15 EEE reformat — content not re-reviewed | — |
