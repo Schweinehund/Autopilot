@@ -141,7 +141,7 @@ This section was added 2026-12-02 for Phase 161.10, inserted after Phase 161.9 a
 This section was added 2026-12-02 for Phase 161.11, inserted after Phase 161.10 at the owner's request (/goal 2026-12-02); decisions in `161.11-CONTEXT.md` D-01 to D-25 and rulings in `discuss/161.11-referee.md`.
 
 - [ ] **ODF-01**: Recipe 20 (RE-255) documents the as-built Outlook and OneDrive first-run objects: Step 6's domain-list guidance, the three OneDrive keys, the File Provider auto-enable profile, the OneDrive notifications profile and the OneDrive start script; it updates every profile count, the one-profile-rule carve-out, the Step 9 gate, the Step 10 assignment, the rollback rungs, the failure rows and the Verification reads, and it stays Draft.
-- [ ] **ODF-02**: Guide 14 (RE-256) and the end-user guide (RE-258) match recipe 20: guide 14's Configuration: OneDrive table gains the three keys and its counts change, the end-user guide's OneDrive section is conditional on the Folder Backup choice and on when the app arrives, and both stay Draft.
+- [x] **ODF-02**: Guide 14 (RE-256) and the end-user guide (RE-258) match recipe 20: guide 14's Configuration: OneDrive table gains the three keys and its counts change, the end-user guide's OneDrive section is conditional on the Folder Backup choice and on when the app arrives, and both stay Draft.
 - [ ] **ODF-03**: A new leaf, `scripts/validation/check-phase-161.11.mjs`, checks the amended documents' structure, runs recipe 20's script fence under stubs, asserts that the fence equals the saved as-built copy, and runs the content rules; the registry rows for RE-255, RE-256 and RE-258 stay unchanged and Draft; the leaf is resolved by full phase-directory name, and Phase 167 adds the string `'161.11'` to CHAIN_EXTRA.
 
 ### ClickOnce — STORIS SCiX kiosk investigation (CLK)
@@ -253,7 +253,7 @@ Which phases cover which requirements.
 | LOC-02 | Phase 161.10 | Complete |
 | LOC-03 | Phase 161.10 | Complete |
 | ODF-01 | Phase 161.11 | Pending |
-| ODF-02 | Phase 161.11 | Pending |
+| ODF-02 | Phase 161.11 | Complete |
 | ODF-03 | Phase 161.11 | Pending |
 | CLK-01 | Phase 163 | Pending |
 | CLK-02 | Phase 163 | Pending |

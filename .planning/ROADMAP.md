@@ -466,7 +466,7 @@ Plans:
   4. Every recommendation that would change a tenant object is a backlog item or todo (D-23), and the owner pilot is owed in `161.11-UAT.md` (D-24); the tenant script comparison was closed on 2026-12-02 by a read-only byte comparison (identical).
 
 **Depends on:** Phase 161
-**Plans:** 2/5 plans executed
+**Plans:** 3/5 plans executed
 
 Plans:
 **Wave 1**
@@ -476,7 +476,7 @@ Plans:
 - [x] 161.11-02-PLAN.md -- recipe 20 amended (start-script fence tracer, Steps 6 to 10, counts, closing sections) and the check-phase-161.11 leaf
 
 **Wave 3** *(blocked on Wave 2 completion)*
-- [ ] 161.11-03-PLAN.md -- guide 14, the end-user guide and both hub lines match recipe 20, google-style-verify (ODF-02)
+- [x] 161.11-03-PLAN.md -- guide 14, the end-user guide and both hub lines match recipe 20, google-style-verify (ODF-02)
 
 **Wave 4** *(blocked on Wave 3 completion)*
 - [ ] 161.11-04-PLAN.md -- fresh-process fact-check judge and adversarial review with dispositions
