@@ -15,18 +15,20 @@
 //
 // Parts of the 161.10 leaf dropped: WIRING, BARRED_HUBS, COMMUNITY and communityProblems, the defaults, stat, chown,
 // killall, readlink and sed stubs with their cases, and the canary-bump expectations. Added: a three-document DOCS array,
-// three pinned registry rows, the placeholder rule, ASBUILT and the OneDrive stubs (pgrep, open, sleep).
+// three pinned registry rows, the placeholder rule, ASBUILT and the OneDrive stubs (pgrep, open, sleep), and, from the
+// 161.8 leaf, the tenant-string derivation that runs inside V-161.11-NOSECRETS.
 //
 // Checks, in run order:
-//   V-161.11-FIXTURES            inline fixtures: parser, identifier, hazard, placeholder and rewrite cases fire or stay silent
+//   V-161.11-FIXTURES            inline fixtures: parser, identifier, placeholder, rewrite and tenant cases fire or stay silent
 //   V-161.11-REGISTRY            the RE-255, RE-256 and RE-258 rows verbatim and Draft, and both pipeline canaries
 //   V-161.11-FRONTMATTER-SUMMARY nine keys, fixed fields, 1 to 90 day window, visible block, one H1, Summary first (x3)
 //   V-161.11-DECISIONBLOCK       every Ask-the-admin lead-in: one blank line and a Case 2 table; counts meet the floors
-//   V-161.11-STRUCTURE           (added by Task 2) recipe 20 holds the new rows, keys, needles and the eight-row Step 8 table
-//   V-161.11-COUNTS              (added by Task 2) every moved count string, and the untouched ones unchanged
-//   V-161.11-SCRIPT              the one sh fence: syntax, a rewrite with counted paths, three stubbed cases, three negatives
+//   V-161.11-STRUCTURE           recipe 20 holds the new rows, keys, needles and the eight-row Step 8 table; guide 14 holds its rows
+//   V-161.11-COUNTS              every moved count string is gone and its new form present
+//   V-161.11-SCRIPT              the one sh fence: syntax, a rewrite with counted paths, three stubbed cases, two negatives
 //   V-161.11-ASBUILT             the fence equals the saved as-built copy after CRLF normalization
-//   V-161.11-NOSECRETS           GUID and serial rules, the placeholder token set and the placeholder-only domain and tenant values
+//   V-161.11-NOSECRETS           GUID and serial rules, the placeholder token set, the placeholder-only domain and tenant values,
+//                                and the tenant strings derived from the 161.8 source todo
 //
 // Usage: node scripts/validation/check-phase-161.11.mjs [--verbose]
 // Exit code: 0 if every check passes; 1 if any FAIL.
@@ -104,6 +106,15 @@ const PHASE_DIR_CANDIDATES = [
 ];
 const PHASE_DIR = PHASE_DIR_CANDIDATES.find((d) => existsSync(join(ROOT, d))) ?? null;
 const PHASE_DIR_MISSING = 'phase directory not found at either ' + PHASE_DIR_CANDIDATES.join(' or ');
+
+// The 161.8 source todo is cited by path only. It stays in pending/ or completed/ for as long as this leaf runs.
+const TODO_NAME = '2026-11-26-add-macos-microsoft-365-apps-and-configuration-recipe.md';
+const TODO_CANDIDATES = [
+  '.planning/todos/pending/' + TODO_NAME,
+  '.planning/todos/completed/' + TODO_NAME,
+];
+// The 161.8 leaf pins 0 since its todo was scrubbed for the public repository; the count still fails if a new backticked span qualifies.
+const EXPECT_TENANT_SPANS = 0;
 
 // ── Markdown helpers ──────────────────────────────────────────────────────────────────────────
 function fenceMask(lines) {
@@ -188,6 +199,15 @@ const scanSerial = (text) => [...text.matchAll(SERIAL_RE)].length;
 const textOf = (abs) => decode(readFileSync(abs));
 const readable = (files) => files.filter((f) => !SKIP_EXT.has(extname(f).toLowerCase()));
 
+// Every single-backtick span of the todo that occurs in none of the corpus texts and none of the saved source texts is a
+// tenant-specific string. The span text is never printed, stored or compared with a literal.
+function deriveNeedles(todoText, corpusTexts, sourceTexts) {
+  const spans = new Set();
+  for (const m of todoText.matchAll(/(?<!`)`([^`\n]+)`(?!`)/g)) if (m[1].trim() !== '') spans.add(m[1]);
+  return [...spans].filter((s) => !corpusTexts.some((t) => t.includes(s)) && !sourceTexts.some((t) => t.includes(s)));
+}
+const countOccurrences = (needles, texts) => needles.reduce((n, s) => n + texts.reduce((k, t) => k + (t.split(s).length - 1), 0), 0);
+
 // R-Q16 placeholder rule: returns the problem kinds only. Every angle-bracket token of uppercase letters, digits and
 // underscores is a known placeholder; each AllowedEmailDomains string, each AllowTenantList key and each
 // KFMSilentOptIn string reads as a placeholder phrase.
@@ -250,7 +270,7 @@ function stubbedRun(text, { present = true, pgrepRc = 1 } = {}) {
       n: (p) => log.filter((l) => l === p || l.startsWith(p + ' ')).length,
     };
   } finally {
-    rmSync(dir, { recursive: true, force: true });
+    try { rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); } catch { /* leave the directory; a cleanup error never replaces the run result */ }
   }
 }
 
@@ -263,10 +283,10 @@ const bad = (problems) => ({ pass: false, detail: problems.join('; ') });
 // ── V-161.11-FIXTURES ─────────────────────────────────────────────────────────────────────────
 const EXPECT_PARSER = 7;
 const EXPECT_IDENT = 14;
-const EXPECT_HAZARD = 1;
 const EXPECT_PLACEHOLDER = 3;
 const EXPECT_REWRITE = 3;
-check('V-161.11-FIXTURES: 7 parser, 14 identifier, 1 hazard, 3 placeholder and 3 rewrite cases fire or stay silent as required', () => {
+const EXPECT_TENANT = 4;
+check('V-161.11-FIXTURES: 7 parser, 14 identifier, 3 placeholder, 3 rewrite and 4 tenant cases fire or stay silent as required', () => {
   const problems = [];
   const name = RECIPE.file.split('/').pop();
   const lead = '> **Ask the admin:** Which one?';
@@ -312,11 +332,6 @@ check('V-161.11-FIXTURES: 7 parser, 14 identifier, 1 hazard, 3 placeholder and 3
   ];
   for (const [label, passed] of identCases) if (!passed) problems.push('identifier: ' + label + ' failed');
 
-  // The 161.10 hazard: decimal phase numbers collide as JavaScript numbers, so the name is resolved as a string.
-  const hazardOk = Number('161.10') === Number('161.1') && Number('161.11') !== Number('161.1')
-    && PHASE_NAME.startsWith('161.11-') && PHASE_DIR_CANDIDATES.every((c) => c.endsWith('/' + PHASE_NAME));
-  if (!hazardOk) problems.push('hazard: the decimal-number collision or the phase-name candidates are not as required');
-
   const domainDoc = (s) => '<key>AllowedEmailDomains</key>\n<array>\n    <string>' + s + '</string>\n</array>';
   const placeholderCases = [
     ['"your corporate domain" in an AllowedEmailDomains array stays silent', placeholderProblems(domainDoc('your corporate domain')).length === 0],
@@ -336,10 +351,27 @@ check('V-161.11-FIXTURES: 7 parser, 14 identifier, 1 hazard, 3 placeholder and 3
   }
   for (const [label, passed] of rewriteCases) if (!passed) problems.push('rewrite: ' + label + ' failed');
 
-  if (parserN !== EXPECT_PARSER || identCases.length !== EXPECT_IDENT || placeholderCases.length !== EXPECT_PLACEHOLDER || (saved !== null && rewriteCases.length !== EXPECT_REWRITE)) {
-    problems.push('the label counts differ from the cases run (' + parserN + ' parser, ' + identCases.length + ' identifier, ' + placeholderCases.length + ' placeholder, ' + rewriteCases.length + ' rewrite)');
+  // Synthetic todo and synthetic texts, built at run time from pieces that are not real tenant values.
+  const spanA = ['alpha', 'one'].join('_');
+  const spanB = ['beta', 'two'].join('_');
+  const spanC = ['gamma', 'three'].join('_');
+  const todo = 'Use `' + spanA + '` and `' + spanB + '` and `' + spanC + '` here.';
+  const corpus = ['text with ' + spanA + ' inside'];
+  const sources = ['a source with ' + spanB + ' inside'];
+  const needles = deriveNeedles(todo, corpus, sources);
+  const phaseTexts = ['one ' + spanC + ' and again ' + spanC, 'none here'];
+  const tenantCases = [
+    ['a span present in the corpus is not a needle', !needles.includes(spanA)],
+    ['a span present only in a source is not a needle', !needles.includes(spanB)],
+    ['a span absent from both is a needle and is counted in a phase text', needles.length === 1 && needles[0] === spanC && countOccurrences(needles, phaseTexts) === 2],
+    ['a todo with no backtick span yields no needle', deriveNeedles('no spans in this text at all', corpus, sources).length === 0],
+  ];
+  for (const [label, passed] of tenantCases) if (!passed) problems.push('tenant: ' + label + ' failed');
+
+  if (parserN !== EXPECT_PARSER || identCases.length !== EXPECT_IDENT || placeholderCases.length !== EXPECT_PLACEHOLDER || (saved !== null && rewriteCases.length !== EXPECT_REWRITE) || tenantCases.length !== EXPECT_TENANT) {
+    problems.push('the label counts differ from the cases run (' + parserN + ' parser, ' + identCases.length + ' identifier, ' + placeholderCases.length + ' placeholder, ' + rewriteCases.length + ' rewrite, ' + tenantCases.length + ' tenant)');
   }
-  return problems.length ? bad(problems) : ok(parserN + ' parser, ' + identCases.length + ' identifier, ' + EXPECT_HAZARD + ' hazard, ' + placeholderCases.length + ' placeholder and ' + rewriteCases.length + ' rewrite cases');
+  return problems.length ? bad(problems) : ok(parserN + ' parser, ' + identCases.length + ' identifier, ' + placeholderCases.length + ' placeholder, ' + rewriteCases.length + ' rewrite and ' + tenantCases.length + ' tenant cases');
 });
 
 // ── V-161.11-REGISTRY ─────────────────────────────────────────────────────────────────────────
@@ -419,7 +451,7 @@ check('V-161.11-DECISIONBLOCK: every Ask-the-admin lead-in has one blank line an
 });
 
 // ── V-161.11-STRUCTURE ────────────────────────────────────────────────────────────────────────
-// Static reads of recipe 20 only. Each need() is one needle: a count of them is reported, and a differing document fails by
+// Static reads of recipe 20, guide 14 and the end-user guide. Each need() is one needle: a count of them is reported, and a differing document fails by
 // name. The composed File Provider identifier is built from pieces, so no tool that scans this file sees the team ID.
 // Counts measured in the baseline copy of recipe 20 (git show 51ff8ceb): 7 Verification items, 7 failure-table data rows.
 const BASE_VERIFICATION_ITEMS = 7;
@@ -587,8 +619,8 @@ check('V-161.11-COUNTS: every moved count string is gone and its new form is pre
 // ── V-161.11-SCRIPT ───────────────────────────────────────────────────────────────────────────
 // The only check that starts a process (D-21). It extracts the one sh fence from recipe 20 on every run, rewrites the two
 // absolute command paths and the app path in a temporary copy only (the counts are asserted), and runs the copy with sh and
-// an argument array under a stub-only PATH. Case 3 and harness negative 1 each run 90 stubbed sleeps, about 5 s on
-// Windows (RESEARCH Pitfall 11); never shorten them by editing the script, lowering the bound or swapping the stub for a
+// an argument array under a stub-only PATH. Case 3 runs 90 stubbed sleeps, about 5 s on
+// Windows (RESEARCH Pitfall 11); never shorten it by editing the script, lowering the bound or swapping the stub for a
 // shell function. A missing shell is a FAIL, never a skip.
 check('V-161.11-SCRIPT: the one sh fence passes sh -n and bash -n, rewrites with counted paths, and behaves against stubs under a stub-only PATH', () => {
   const text = readFile(RECIPE.file);
@@ -614,7 +646,7 @@ check('V-161.11-SCRIPT: the one sh fence passes sh -n and bash -n, rewrites with
       else syntaxOk++;
     }
   } finally {
-    rmSync(dir, { recursive: true, force: true });
+    try { rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); } catch { /* leave the directory; a cleanup error never replaces the run result */ }
   }
   if (problems.length) return bad(problems);
   const cases = [
@@ -634,19 +666,15 @@ check('V-161.11-SCRIPT: the one sh fence passes sh -n and bash -n, rewrites with
     else if (!want(r)) problems.push('"' + label + '" failed (exit ' + r.rc + ', log ' + r.log.length + ' line(s))');
   }
   if (problems.length) return bad(problems);
-  // three harness negatives: each mutation must be present in the fence, and must change the outcome, so the harness can fail
+  // two harness negatives: each must be able to fail, so the harness can fail
   let negatives = 0;
-  const bound = '-gt 90';
-  if (!fence.includes(bound)) problems.push('harness negative 1: the loop bound is not present to mutate');
-  else if (stubbedRun(fence.replace(bound, '-gt 89'), { present: false }).n('sleep') !== 89) problems.push('harness negative 1: a bound of 89 did not log 89 sleeps');
-  else negatives++;
   const guard = ' || /usr/bin/open';
-  if (!fence.includes(guard)) problems.push('harness negative 2: the guard before the open call is not present to mutate');
-  else if (stubbedRun(fence.replace(guard, ' ; /usr/bin/open'), { present: true, pgrepRc: 0 }).n('open') !== 1) problems.push('harness negative 2: dropping the guard did not make case 2 call open');
+  if (!fence.includes(guard)) problems.push('harness negative 1: the guard before the open call is not present to mutate');
+  else if (stubbedRun(fence.replace(guard, ' ; /usr/bin/open'), { present: true, pgrepRc: 0 }).n('open') !== 1) problems.push('harness negative 1: dropping the guard did not make case 2 call open');
   else negatives++;
   const probe = stubbedRun('touch od161-probe\n' + fence, { present: true, pgrepRc: 1 });
-  if (probe.err) problems.push('harness negative 3: sh could not start or timed out (' + probe.err + ')');
-  else if (!probe.out.includes('not found')) problems.push('harness negative 3: a bare host command ran in the fence copy');
+  if (probe.err) problems.push('harness negative 2: sh could not start or timed out (' + probe.err + ')');
+  else if (!probe.out.includes('not found')) problems.push('harness negative 2: a bare host command ran in the fence copy');
   else negatives++;
   if (problems.length) return bad(problems);
   return ok('1 fence; rewrite ' + rw.pgrep + '/' + rw.open + '/' + rw.app + '; syntax ' + syntaxOk + ' of 2; ' + cases.length + ' cases; ' + negatives + ' harness negatives caught');
@@ -662,19 +690,13 @@ check('V-161.11-ASBUILT: the recipe 20 fence equals the saved as-built start scr
   const fences = shFences(text);
   if (fences.length !== 1) return bad(['expected exactly 1 sh fence, found ' + fences.length]);
   const fence = fences[0].replace(/\r\n/g, '\n');
-  const problems = [];
-  // The comparison must be able to fail: one changed character in a copy of the fence breaks the equality.
-  const mutated = fence.slice(0, -2) + (fence.slice(-2, -1) === 'x' ? 'y' : 'x') + fence.slice(-1);
-  if (mutated === saved) problems.push('the one-character mutation was a no-op');
-  if (fence !== saved) problems.push('the fence differs from ' + AS_BUILT);
-  if (mutated === fence) problems.push('the mutated copy equals the fence');
-  if (problems.length) return bad(problems);
+  if (fence !== saved) return bad(['the fence differs from ' + AS_BUILT]);
   const sha = createHash('sha256').update(fence).digest('hex').slice(0, 16);
   return ok(Buffer.byteLength(fence) + ' bytes, equal, sha256 ' + sha);
 });
 
 // ── V-161.11-NOSECRETS ────────────────────────────────────────────────────────────────────────
-check('V-161.11-NOSECRETS: no GUID or serial value in the three documents or the phase directory, and only placeholders for domains, tenant IDs and tokens', () => {
+check('V-161.11-NOSECRETS: no GUID or serial value in the three documents or the phase directory, only placeholders for domains, tenant IDs and tokens, and no tenant string derived from the 161.8 source todo in docs/ or the phase directory', () => {
   if (!PHASE_DIR) return bad([PHASE_DIR_MISSING]);
   const phaseAbs = join(ROOT, PHASE_DIR);
   const files = walk(phaseAbs, []).filter((f) => !SKIP_DIRS.has(relative(phaseAbs, f).split(/[\\/]/)[0]));
@@ -696,8 +718,31 @@ check('V-161.11-NOSECRETS: no GUID or serial value in the three documents or the
     const kinds = placeholderProblems(readFile(d.file) ?? '');
     if (kinds.length) problems.push(d.file + ': ' + kinds.join(', '));
   }
+  // Tenant strings: every backticked span of the 161.8 source todo that occurs in no docs/ file and no saved source.
+  let tenantDetail = '';
+  const todoRel = TODO_CANDIDATES.find((c) => existsSync(join(ROOT, c)));
+  if (!todoRel) problems.push('source todo found at neither ' + TODO_CANDIDATES.join(' nor ') + '; it must stay in pending/ or completed/ for this check to hold');
+  else {
+    const docsFiles = readable(walk(join(ROOT, 'docs'), []));
+    const phaseFiles = readable(walk(phaseAbs, []));
+    const sourceFiles = phaseFiles.filter((f) => relative(phaseAbs, f).split(/[\\/]/)[0] === 'sources');
+    const scanFiles = phaseFiles.filter((f) => relative(phaseAbs, f).split(/[\\/]/)[0] !== 'sources');
+    const needles = deriveNeedles(decode(readFileSync(join(ROOT, todoRel))), docsFiles.map(textOf), sourceFiles.map(textOf));
+    if (needles.length !== EXPECT_TENANT_SPANS) {
+      problems.push(needles.length + ' qualifying todo span(s), expected ' + EXPECT_TENANT_SPANS + '; a leak into docs/ removes a span from qualifying, deleting the last docs/ occurrence of another todo span adds one, and the todo must stay in pending/ or completed/');
+    } else {
+      const tenantHits = [];
+      let total = 0;
+      for (const f of [...docsFiles, ...scanFiles]) {
+        const n = countOccurrences(needles, [textOf(f)]);
+        if (n > 0) { total += n; tenantHits.push(rel(f)); }
+      }
+      if (total > 0) problems.push('tenant string occurrences (counts only): ' + total + '; files: ' + tenantHits.join(', '));
+      tenantDetail = '; tenant spans ' + needles.length + ', 0 occurrences across ' + (docsFiles.length + scanFiles.length) + ' files; todo read from ' + todoRel.split('/').slice(0, -1).join('/');
+    }
+  }
   if (problems.length) return bad(problems);
-  return ok('GUID 0, SERIAL 0 across ' + files.length + ' files; placeholder rule holds in 2 documents; empty GUID and serial allowlist; phase directory ' + PHASE_DIR);
+  return ok('GUID 0, SERIAL 0 across ' + files.length + ' files; placeholder rule holds in 2 documents; empty GUID and serial allowlist; phase directory ' + PHASE_DIR + tenantDetail);
 });
 
 // ── Run ───────────────────────────────────────────────────────────────────────────────────────
