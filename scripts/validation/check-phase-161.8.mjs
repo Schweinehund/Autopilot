@@ -16,8 +16,9 @@
 //   V-161.8-FIXTURES            inline fixtures prove the decision-block parser rejects malformed blocks, the GUID and
 //                               serial rules fire and stay silent where they must, the link test tells a markdown link
 //                               from a bare file name, and the tenant-needle derivation behaves on synthetic text
-//   V-161.8-REGISTRY            per document one exact registry row (Draft or Approved equal to the frontmatter status)
-//                               and a filename-map row, and both pipeline canaries equal the registry's live counts
+//   V-161.8-REGISTRY            per document one whole registry row (status taken from the frontmatter) and one whole
+//                               filename-map row (Output Filename pinned in DOCS); the map's RE row count equals the
+//                               registry's, and both pipeline canaries equal the registry's live counts
 //   V-161.8-FRONTMATTER-SUMMARY nine keys, fixed fields, 1 to 90 day window, visible block, one H1, Summary first
 //   V-161.8-DECISIONBLOCK       every Ask-the-admin lead-in: one blank line and a Case 2 table; counts meet the floors
 //   V-161.8-WIRING              each (surface, path) pair holds when an unfenced relative link resolves to the pinned path and that path exists; the three barred hubs name nothing
@@ -36,8 +37,10 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const VERBOSE = process.argv.slice(2).includes('--verbose');
 
 // A file is UTF-16LE when it starts with the FF FE byte order mark, else UTF-8 (PT-7).
+// A UTF-16 file with no BOM, or a big-endian one, decodes with interleaved NUL characters, and stripping them restores its ASCII text for the scans (IN-04).
 function decode(buf) {
-  return buf.length >= 2 && buf[0] === 0xff && buf[1] === 0xfe ? buf.toString('utf16le') : buf.toString('utf8');
+  const s = buf.length >= 2 && buf[0] === 0xff && buf[1] === 0xfe ? buf.toString('utf16le') : buf.toString('utf8');
+  return s.replace(/\0/g, '');
 }
 
 function readFile(rel) {
@@ -46,19 +49,21 @@ function readFile(rel) {
 }
 
 // ── Config ────────────────────────────────────────────────────────────────────────────────────
-// The decision-block floor of each document rises as its body lands: the recipe body raises its floor, then the guide body.
+// Each floor equals the document's live block count, so a deleted or reformatted lead-in fails (999.32 PT-8). docx is the filename map's pinned Output Filename.
 const DOCS = [
   {
     id: 'RE-255',
     file: 'docs/recipes/20-mac-microsoft-365-apps.md',
     title: 'Mac with Microsoft 365 Apps: Intune Deployment and Configuration',
     summaryOpening: 'Following this recipe yields ',
-    minDecisionBlocks: 9,
+    docx: 'mac-with-microsoft-365-apps-intune-deployment-and-configuration.docx',
+    minDecisionBlocks: 12,
   },
   {
     id: 'RE-256',
     file: 'docs/admin-setup-macos/14-microsoft-365-apps-configuration.md',
     title: 'macOS Microsoft 365 Apps Configuration',
+    docx: 'macos-microsoft-365-apps-configuration.docx',
     minDecisionBlocks: 1,
   },
 ];
@@ -145,6 +150,12 @@ function frontmatter(content) {
   return fm;
 }
 
+// Key lines inside the frontmatter block, kept outside frontmatter()'s object so a repeated key is visible (IN-02).
+function fmKeyLines(content) {
+  const m = content.match(/^---\n([\s\S]*?)\n---\n/);
+  return m ? m[1].split('\n').filter((l) => /^[A-Za-z_]+:/.test(l)).length : 0;
+}
+
 const rel = (abs) => relative(ROOT, abs).split('\\').join('/');
 
 // A link holds when it sits outside a fence, has no URL scheme, and resolves from the surface's directory to exactly the pinned path, which must exist.
@@ -160,8 +171,6 @@ function linksTo(surface, text, target) {
   }
   return false;
 }
-
-const splitRow = (line) => line.trim().replace(/^\|/, '').replace(/\|$/, '').split(/(?<!\\)\|/).map((c) => c.trim());
 
 // ── Decision-block parser ─────────────────────────────────────────────────────────────────────
 // Returns { problems, count }. A block is an Ask-the-admin lead-in outside a fence. Both documents use Case 2
@@ -237,7 +246,7 @@ const bad = (problems) => ({ pass: false, detail: problems.join('; ') });
 
 // ── V-161.8-FIXTURES ──────────────────────────────────────────────────────────────────────────
 const EXPECT_PARSER = 7;
-const EXPECT_IDENT = 12;
+const EXPECT_IDENT = 13;
 const EXPECT_LINK = 6;
 const EXPECT_TENANT = 4;
 check('V-161.8-FIXTURES: ' + EXPECT_PARSER + ' parser cases, ' + EXPECT_IDENT + ' identifier cases, ' + EXPECT_LINK + ' link cases and ' + EXPECT_TENANT + ' tenant cases fire or stay silent as required', () => {
@@ -264,6 +273,7 @@ check('V-161.8-FIXTURES: ' + EXPECT_PARSER + ' parser cases, ' + EXPECT_IDENT + 
 
   const fresh = ['1a2b3c4d', '1a2b', '1a2b', '1a2b', '1a2b3c4d5e6f'].join('-');
   const mixedToken = 'AB12'.repeat(2) + 'CD';
+  const utf16Bare = Buffer.from('Use ' + fresh + ' here.', 'utf16le');
   const utf16 = Buffer.concat([Buffer.from([0xff, 0xfe]), Buffer.from('Use ' + fresh + ' here.', 'utf16le')]);
   const mauLabel = 'autoupdate' + '2';
   const identCases = [
@@ -277,6 +287,7 @@ check('V-161.8-FIXTURES: ' + EXPECT_PARSER + ' parser cases, ' + EXPECT_IDENT + 
     ['a plain 10 to 12 letter word, then a real token, fires (WR-01)', scanSerial('serial number: ' + 'environment ' + mixedToken) >= 1],
     ['a path such as docs/notes plus a mixed token stays silent (WR-02)', scanSerial('See docs/notes ' + mixedToken + ' for it.') === 0],
     ['a UTF-16LE buffer with a GUID fires after decode (PT-7)', scanGuid(decode(utf16)) >= 1],
+    ['a UTF-16LE buffer with no byte order mark and a GUID fires after decode (IN-04)', scanGuid(decode(utf16Bare)) >= 1],
     ['the recipe file name, then sets the and the 11-character update domain label, stays silent (PT-4)', scanSerial(name + ' sets the ' + mauLabel + ' preference domain') === 0],
     ['S/N plus a 10 to 12 character token fires (PT-5)', scanSerial('S/N ' + mixedToken) >= 1],
   ];
@@ -319,7 +330,7 @@ check('V-161.8-FIXTURES: ' + EXPECT_PARSER + ' parser cases, ' + EXPECT_IDENT + 
 });
 
 // ── V-161.8-REGISTRY ──────────────────────────────────────────────────────────────────────────
-check('V-161.8-REGISTRY: one exact registry row and filename-map row per document, and both canaries equal the registry', () => {
+check('V-161.8-REGISTRY: one whole registry row and filename-map row per document, equal row counts, and both canaries equal the registry', () => {
   const reg = readFile(RE_INDEX);
   const map = readFile(FILENAME_MAP);
   const mapSrc = readFile(MAP_SCRIPT);
@@ -330,26 +341,27 @@ check('V-161.8-REGISTRY: one exact registry row and filename-map row per documen
   for (const d of DOCS) {
     const text = readFile(d.file);
     if (!text) { problems.push(d.file + ' missing'); continue; }
+    const fm = frontmatter(text);
+    const status = fm ? fm.status : undefined;
+    if (!['Draft', 'Approved'].includes(status)) { problems.push(d.id + ': the frontmatter status is not Draft or Approved'); continue; }
     const rows = reg.split('\n').filter((l) => l.startsWith('| ' + d.id + ' |'));
     if (rows.length !== 1) { problems.push('expected exactly one ' + d.id + ' row, found ' + rows.length); continue; }
-    const [id, path, title, type, status] = splitRow(rows[0]);
-    const fm = frontmatter(text);
-    if (id !== d.id) problems.push(d.id + ': registry id differs');
-    if (path !== d.file) problems.push(d.id + ': registry path differs');
-    if (title !== d.title) problems.push(d.id + ': registry title differs');
-    if (type !== 'Guide') problems.push(d.id + ': registry doc type is not Guide');
-    if (!['Draft', 'Approved'].includes(status)) problems.push(d.id + ': registry status is not Draft or Approved');
-    if (!fm || fm.status !== status) problems.push(d.id + ': registry status differs from the frontmatter status');
-    if (!map.split('\n').some((l) => l.startsWith('| ' + d.id + ' |'))) problems.push('filename map has no ' + d.id + ' row');
+    const want = '| ' + [d.id, d.file, d.title, 'Guide', status].join(' | ') + ' |';
+    if (rows[0] !== want) problems.push(d.id + ': the registry row differs from the expected row ' + want);
+    const mapRows = map.split('\n').filter((l) => l.startsWith('| ' + d.id + ' |'));
+    const wantMap = '| ' + [d.id, d.file, d.docx].join(' | ') + ' |';
+    if (mapRows.length !== 1 || mapRows[0] !== wantMap) problems.push(d.id + ': the filename map needs exactly one row equal to ' + wantMap + ', found ' + mapRows.length + ' row(s)');
     seen.push(d.id + ' ' + status);
   }
   const regRows = reg.split('\n').filter((l) => l.startsWith('| RE-')).length;
+  const mapN = map.split('\n').filter((l) => l.startsWith('| RE-')).length;
+  if (mapN !== regRows) problems.push('filename map holds ' + mapN + ' RE rows, registry holds ' + regRows);
   const approved = reg.split('\n').filter((l) => /\| Approved \|\s*$/.test(l)).length;
   const mapLits = [...mapSrc.matchAll(/rows\.length === (\d{3})\b/g)].map((m) => +m[1]);
   const bundleLits = [...bundleSrc.matchAll(/rows\.length === (\d{3}),\s*'rows\.length='/g)].map((m) => +m[1]);
   if (mapLits.length !== 1 || mapLits[0] !== regRows) problems.push('filename-map canary ' + JSON.stringify(mapLits) + ' differs from the registry row count ' + regRows);
   if (bundleLits.length !== 1 || bundleLits[0] !== approved) problems.push('publish-bundle canary ' + JSON.stringify(bundleLits) + ' differs from the registry Approved count ' + approved);
-  return problems.length ? bad(problems) : ok(seen.join(', ') + '; filename-map canary ' + mapLits[0] + ' = ' + regRows + ' rows; publish-bundle canary ' + bundleLits[0] + ' = ' + approved + ' Approved');
+  return problems.length ? bad(problems) : ok(seen.join(', ') + '; filename map ' + mapN + ' rows = registry ' + regRows + ' rows; filename-map canary ' + mapLits[0] + ' = ' + regRows + ' rows; publish-bundle canary ' + bundleLits[0] + ' = ' + approved + ' Approved');
 });
 
 // ── V-161.8-FRONTMATTER-SUMMARY ───────────────────────────────────────────────────────────────
@@ -361,6 +373,8 @@ check('V-161.8-FRONTMATTER-SUMMARY: nine keys, fixed fields, 1 to 90 day window,
     const fm = text && frontmatter(text);
     if (!fm) { problems.push(d.file + ': missing or has no frontmatter'); continue; }
     const tag = d.id + ': ';
+    const keyLines = fmKeyLines(text);
+    if (keyLines !== FM_KEYS.length) problems.push(tag + 'frontmatter holds ' + keyLines + ' key lines, expected ' + FM_KEYS.length + ' (a repeated key)');
     if (Object.keys(fm).length !== FM_KEYS.length || FM_KEYS.some((k) => !(k in fm))) problems.push(tag + 'frontmatter keys are not exactly the nine required keys');
     if (fm.doc_id !== d.id) problems.push(tag + 'doc_id differs');
     if (fm.owner !== 'Intune Admin Lead') problems.push(tag + 'owner differs');
@@ -449,16 +463,18 @@ check('V-161.8-TENANT: the tenant strings derived from the source todo occur now
   const sourceFiles = phaseFiles.filter((f) => relative(phaseAbs, f).split(/[\\/]/)[0] === 'sources');
   const scanFiles = phaseFiles.filter((f) => relative(phaseAbs, f).split(/[\\/]/)[0] !== 'sources');
   const needles = deriveNeedles(decode(readFileSync(join(ROOT, todoRel))), docsFiles.map(textOf), sourceFiles.map(textOf));
-  if (needles.length !== EXPECT_TENANT_SPANS) {
-    return bad([needles.length + ' qualifying span(s), expected ' + EXPECT_TENANT_SPANS + '; a leak into docs/ removes a span from qualifying, deleting the last docs/ occurrence of another todo span adds one (the old Microsoft AutoUpdate row name, which 161.8-03 keeps only in recipe 17\'s dated note, is such a span), and the todo must stay in pending/ or completed/']);
-  }
+  const problems = [];
   const hits = [];
   let total = 0;
   for (const f of [...docsFiles, ...scanFiles]) {
     const n = countOccurrences(needles, [textOf(f)]);
     if (n > 0) { total += n; hits.push(rel(f)); }
   }
-  if (total > 0) return bad(['tenant string occurrences (counts only): ' + total + '; files: ' + hits.join(', ')]);
+  if (needles.length !== EXPECT_TENANT_SPANS) {
+    problems.push(needles.length + ' qualifying span(s) in ' + todoRel + ', expected ' + EXPECT_TENANT_SPANS + '; a leak into docs/ removes a span from qualifying, deleting the last docs/ occurrence of another todo span adds one (the old Microsoft AutoUpdate row name, which 161.8-03 keeps only in recipe 17\'s dated note, is such a span), and the todo must stay in pending/ or completed/');
+  }
+  if (total > 0) problems.push('tenant string occurrences (counts only): ' + total + '; files: ' + hits.join(', '));
+  if (problems.length) return bad(problems);
   return ok(needles.length + ' span(s), 0 occurrences across ' + (docsFiles.length + scanFiles.length) + ' files; todo read from ' + todoRel.split('/').slice(0, -1).join('/'));
 });
 
