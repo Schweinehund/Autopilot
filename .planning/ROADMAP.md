@@ -69,7 +69,7 @@ Full per-phase goals, dependencies, requirements and success criteria are in `##
 - [ ] **Phase 161.8: macOS Microsoft 365 apps deployment and configuration documents through Intune** (INSERTED) — Microsoft 365 apps for Intune-managed Macs: device recipe, admin guide and the recipe 17 AutoUpdate correction
 - [ ] **Phase 161.9: macOS secure baseline recipe through Intune (firewall, Gatekeeper, screen lock and login window, restrictions)** (INSERTED) — Firewall, Gatekeeper, screen lock, login-window banner, restrictions and external storage for Intune-managed Macs: device recipe plus the guide 03, guide 06 and recipe 13 corrections
 - [ ] **Phase 161.10: macOS Location Services enforcement recipe through Intune (scheduled shell script, time zone, Setup Assistant pane)** (INSERTED) — Location Services and automatic time zone on Intune-managed Macs: a scheduled shell script recipe plus the Setup Assistant pane guidance
-- [ ] **Phase 161.11: macOS Outlook and OneDrive first-run configuration through Intune** (INSERTED) — Formalize the 2026-12-02 POC Outlook and OneDrive tenant configs (allowed email domains, OneDrive first-run keys, File Provider auto-enable, notifications, first-login start) into the documents
+- [x] **Phase 161.11: macOS Outlook and OneDrive first-run configuration through Intune** (INSERTED) — Formalize the 2026-12-02 POC Outlook and OneDrive tenant configs (allowed email domains, OneDrive first-run keys, File Provider auto-enable, notifications, first-login start) into the documents (completed 2026-12-03)
 - [ ] **Phase 162: Riders — Glossary & DEFER-121-07-A Cleanup** — Add kiosk-class glossary terms and close the recurring `DEFER-121-07-A` open-item resurfacing
 - [ ] **Phase 163: STORIS ClickOnce Investigation** — Investigate the per-user ClickOnce install on the pilot device and record the outcome (positive or documented negative) in RE-237
 - [ ] **Phase 164: L2 Kiosk Block-Dialog Triage Runbook** — Ship and wire the numbered L2 runbook that triages the kiosk block-dialog symptom
@@ -466,7 +466,7 @@ Plans:
   4. Every recommendation that would change a tenant object is a backlog item or todo (D-23), and the owner pilot is owed in `161.11-UAT.md` (D-24); the tenant script comparison was closed on 2026-12-02 by a read-only byte comparison (identical).
 
 **Depends on:** Phase 161
-**Plans:** 5/5 plans executed
+**Plans:** 5/5 plans complete
 
 Plans:
 **Wave 1**
@@ -1050,6 +1050,7 @@ Plans:
 - W1: the 161.8 and 161.11 leaves' TENANT arms derive 0 spans since the todo scrub at 04838ebd, so only the manual out-of-repo needle scan detects a new tenant string. Make that scan a standing gate, or give the leaves a source that is not empty.
 - W2: no hash pin covers the bold dated readings in recipe 20 and guide 14, as recipe 17's six lines are pinned.
 - W3: the pre-scrub blobs of the 161.8 source todo hold a tenant string, and the commit before 04838ebd is reachable from origin/master. Rewriting the history of the public repository is the owner's decision.
+
 **Requirements:** TBD
 **Plans:** 0 plans
 
