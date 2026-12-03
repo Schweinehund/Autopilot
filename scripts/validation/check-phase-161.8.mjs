@@ -20,7 +20,7 @@
 //                               and a filename-map row, and both pipeline canaries equal the registry's live counts
 //   V-161.8-FRONTMATTER-SUMMARY nine keys, fixed fields, 1 to 90 day window, visible block, one H1, Summary first
 //   V-161.8-DECISIONBLOCK       every Ask-the-admin lead-in: one blank line and a Case 2 table; counts meet the floors
-//   V-161.8-WIRING              each (surface, filename) pair holds as a link target and the three barred hubs name nothing
+//   V-161.8-WIRING              each (surface, path) pair holds when an unfenced relative link resolves to the pinned path and that path exists; the three barred hubs name nothing
 //   V-161.8-NOSECRETS           GUID and serial rules over both documents and the phase directory
 //   V-161.8-TENANT              the tenant-string needles, derived at run time from the source todo, occur nowhere
 //
@@ -62,36 +62,37 @@ const DOCS = [
     minDecisionBlocks: 1,
   },
 ];
-// [surface, filename the surface must link to]. A pair enters this list in the commit that lands its link.
+// [surface, repo-relative path the surface must link to]. A pair enters this list in the commit that lands its link.
 const WIRING = [
-  ['docs/recipes/20-mac-microsoft-365-apps.md', '12-macos-profile-not-applied.md'],
-  ['docs/recipes/20-mac-microsoft-365-apps.md', '13-macos-app-not-installed.md'],
-  ['docs/recipes/20-mac-microsoft-365-apps.md', '35-macos-sso-sign-in-failure.md'],
-  ['docs/recipes/20-mac-microsoft-365-apps.md', '14-microsoft-365-apps-configuration.md'],
-  ['docs/recipes/20-mac-microsoft-365-apps.md', '13-defender-for-endpoint-configuration.md'],
-  ['docs/recipes/20-mac-microsoft-365-apps.md', '03-configuration-profiles.md'],
-  ['docs/recipes/20-mac-microsoft-365-apps.md', '09-enterprise-sso-plugin-migration.md'],
-  ['docs/recipes/20-mac-microsoft-365-apps.md', '17-mac-defender-for-endpoint.md'],
-  ['docs/recipes/20-mac-microsoft-365-apps.md', '11-mac-platform-sso-secure-enclave-key.md'],
-  ['docs/recipes/20-mac-microsoft-365-apps.md', '12-mac-platform-sso-password-sync.md'],  ['docs/admin-setup-macos/14-microsoft-365-apps-configuration.md', '20-mac-microsoft-365-apps.md'],
-  ['docs/admin-setup-macos/14-microsoft-365-apps-configuration.md', '17-mac-defender-for-endpoint.md'],
-  ['docs/admin-setup-macos/14-microsoft-365-apps-configuration.md', '13-defender-for-endpoint-configuration.md'],
-  ['docs/admin-setup-macos/14-microsoft-365-apps-configuration.md', '03-configuration-profiles.md'],
-  ['docs/admin-setup-macos/14-microsoft-365-apps-configuration.md', '09-enterprise-sso-plugin-migration.md'],
-  ['docs/admin-setup-macos/14-microsoft-365-apps-configuration.md', '12-macos-profile-not-applied.md'],
-  ['docs/admin-setup-macos/14-microsoft-365-apps-configuration.md', '13-macos-app-not-installed.md'],
-  ['docs/admin-setup-macos/14-microsoft-365-apps-configuration.md', '35-macos-sso-sign-in-failure.md'],
-  ['docs/index.md', '20-mac-microsoft-365-apps.md'],
-  ['docs/index.md', '14-microsoft-365-apps-configuration.md'],
-  ['docs/admin-setup-macos/00-overview.md', '20-mac-microsoft-365-apps.md'],
-  ['docs/admin-setup-macos/00-overview.md', '14-microsoft-365-apps-configuration.md'],
-  ['docs/admin-setup-macos/04-app-deployment.md', '20-mac-microsoft-365-apps.md'],
-  ['docs/admin-setup-macos/04-app-deployment.md', '14-microsoft-365-apps-configuration.md'],
-  ['docs/recipes/05-enterprise-update-plan.md', '20-mac-microsoft-365-apps.md'],
-  ['docs/recipes/17-mac-defender-for-endpoint.md', '20-mac-microsoft-365-apps.md'],
-  ['docs/recipes/17-mac-defender-for-endpoint.md', '14-microsoft-365-apps-configuration.md'],
-  ['docs/admin-setup-macos/13-defender-for-endpoint-configuration.md', '20-mac-microsoft-365-apps.md'],
-  ['docs/admin-setup-macos/13-defender-for-endpoint-configuration.md', '14-microsoft-365-apps-configuration.md'],
+  ['docs/recipes/20-mac-microsoft-365-apps.md', 'docs/l1-runbooks/12-macos-profile-not-applied.md'],
+  ['docs/recipes/20-mac-microsoft-365-apps.md', 'docs/l1-runbooks/13-macos-app-not-installed.md'],
+  ['docs/recipes/20-mac-microsoft-365-apps.md', 'docs/l1-runbooks/35-macos-sso-sign-in-failure.md'],
+  ['docs/recipes/20-mac-microsoft-365-apps.md', 'docs/admin-setup-macos/14-microsoft-365-apps-configuration.md'],
+  ['docs/recipes/20-mac-microsoft-365-apps.md', 'docs/admin-setup-macos/13-defender-for-endpoint-configuration.md'],
+  ['docs/recipes/20-mac-microsoft-365-apps.md', 'docs/admin-setup-macos/03-configuration-profiles.md'],
+  ['docs/recipes/20-mac-microsoft-365-apps.md', 'docs/admin-setup-macos/09-enterprise-sso-plugin-migration.md'],
+  ['docs/recipes/20-mac-microsoft-365-apps.md', 'docs/recipes/17-mac-defender-for-endpoint.md'],
+  ['docs/recipes/20-mac-microsoft-365-apps.md', 'docs/recipes/11-mac-platform-sso-secure-enclave-key.md'],
+  ['docs/recipes/20-mac-microsoft-365-apps.md', 'docs/recipes/12-mac-platform-sso-password-sync.md'],
+  ['docs/admin-setup-macos/14-microsoft-365-apps-configuration.md', 'docs/recipes/20-mac-microsoft-365-apps.md'],
+  ['docs/admin-setup-macos/14-microsoft-365-apps-configuration.md', 'docs/recipes/17-mac-defender-for-endpoint.md'],
+  ['docs/admin-setup-macos/14-microsoft-365-apps-configuration.md', 'docs/admin-setup-macos/13-defender-for-endpoint-configuration.md'],
+  ['docs/admin-setup-macos/14-microsoft-365-apps-configuration.md', 'docs/admin-setup-macos/03-configuration-profiles.md'],
+  ['docs/admin-setup-macos/14-microsoft-365-apps-configuration.md', 'docs/admin-setup-macos/09-enterprise-sso-plugin-migration.md'],
+  ['docs/admin-setup-macos/14-microsoft-365-apps-configuration.md', 'docs/l1-runbooks/12-macos-profile-not-applied.md'],
+  ['docs/admin-setup-macos/14-microsoft-365-apps-configuration.md', 'docs/l1-runbooks/13-macos-app-not-installed.md'],
+  ['docs/admin-setup-macos/14-microsoft-365-apps-configuration.md', 'docs/l1-runbooks/35-macos-sso-sign-in-failure.md'],
+  ['docs/index.md', 'docs/recipes/20-mac-microsoft-365-apps.md'],
+  ['docs/index.md', 'docs/admin-setup-macos/14-microsoft-365-apps-configuration.md'],
+  ['docs/admin-setup-macos/00-overview.md', 'docs/recipes/20-mac-microsoft-365-apps.md'],
+  ['docs/admin-setup-macos/00-overview.md', 'docs/admin-setup-macos/14-microsoft-365-apps-configuration.md'],
+  ['docs/admin-setup-macos/04-app-deployment.md', 'docs/recipes/20-mac-microsoft-365-apps.md'],
+  ['docs/admin-setup-macos/04-app-deployment.md', 'docs/admin-setup-macos/14-microsoft-365-apps-configuration.md'],
+  ['docs/recipes/05-enterprise-update-plan.md', 'docs/recipes/20-mac-microsoft-365-apps.md'],
+  ['docs/recipes/17-mac-defender-for-endpoint.md', 'docs/recipes/20-mac-microsoft-365-apps.md'],
+  ['docs/recipes/17-mac-defender-for-endpoint.md', 'docs/admin-setup-macos/14-microsoft-365-apps-configuration.md'],
+  ['docs/admin-setup-macos/13-defender-for-endpoint-configuration.md', 'docs/recipes/20-mac-microsoft-365-apps.md'],
+  ['docs/admin-setup-macos/13-defender-for-endpoint-configuration.md', 'docs/admin-setup-macos/14-microsoft-365-apps-configuration.md'],
 ];
 const RE_INDEX = 'docs/_registry/RE-index.md';
 const FILENAME_MAP = 'scripts/pipeline/filename-map.md';
@@ -142,6 +143,22 @@ function frontmatter(content) {
     if (kv) fm[kv[1]] = kv[2].trim();
   }
   return fm;
+}
+
+const rel = (abs) => relative(ROOT, abs).split('\\').join('/');
+
+// A link holds when it sits outside a fence, has no URL scheme, and resolves from the surface's directory to exactly the pinned path, which must exist.
+// Equality on the resolved path rejects a wrong directory independently of existence, and keeps case exact on both platforms (WR-01).
+function linksTo(surface, text, target) {
+  const lines = text.split('\n');
+  const mask = fenceMask(lines);
+  const open = lines.filter((l, i) => !mask[i]).join('\n');
+  for (const m of open.matchAll(/\]\(([^)\s]+)\)/g)) {
+    const t = m[1].split('#')[0];
+    if (t === '' || /^[a-z][a-z0-9+.-]*:/i.test(t)) continue;
+    if (rel(resolve(ROOT, dirname(surface), t)) === target && existsSync(join(ROOT, target))) return true;
+  }
+  return false;
 }
 
 const splitRow = (line) => line.trim().replace(/^\|/, '').replace(/\|$/, '').split(/(?<!\\)\|/).map((c) => c.trim());
@@ -197,7 +214,6 @@ function walk(absDir, out) {
   }
   return out;
 }
-const rel = (abs) => relative(ROOT, abs).split('\\').join('/');
 const scanGuid = (text) => [...text.matchAll(GUID_RE)].length;
 const scanSerial = (text) => [...text.matchAll(SERIAL_RE)].length;
 const textOf = (abs) => decode(readFileSync(abs));
@@ -222,9 +238,9 @@ const bad = (problems) => ({ pass: false, detail: problems.join('; ') });
 // ── V-161.8-FIXTURES ──────────────────────────────────────────────────────────────────────────
 const EXPECT_PARSER = 7;
 const EXPECT_IDENT = 12;
-const EXPECT_LINK = 2;
+const EXPECT_LINK = 6;
 const EXPECT_TENANT = 4;
-check('V-161.8-FIXTURES: 7 parser cases, 12 identifier cases, 2 link cases and 4 tenant cases fire or stay silent as required', () => {
+check('V-161.8-FIXTURES: ' + EXPECT_PARSER + ' parser cases, ' + EXPECT_IDENT + ' identifier cases, ' + EXPECT_LINK + ' link cases and ' + EXPECT_TENANT + ' tenant cases fire or stay silent as required', () => {
   const problems = [];
   const name = DOCS[0].file.split('/').pop();
   const lead = '> **Ask the admin:** Which one?';
@@ -266,9 +282,16 @@ check('V-161.8-FIXTURES: 7 parser cases, 12 identifier cases, 2 link cases and 4
   ];
   for (const [label, passed] of identCases) if (!passed) problems.push('identifier: ' + label + ' failed');
 
+  const surface = DOCS[1].file;
+  const target = DOCS[0].file;
+  const fenceLine = '`'.repeat(3);
   const linkCases = [
-    ['a bare file name is not a link (PT-5)', linksTo('see ' + name, name) === false],
-    ['a relative link with a fragment is a link (PT-5)', linksTo('[x](../recipes/' + name + '#step-5)', name) === true],
+    ['a bare file name is not a link (PT-5)', linksTo(surface, 'see ' + name, target) === false],
+    ['a relative link with a fragment is a link (PT-5)', linksTo(surface, '[x](../recipes/' + name + '#step-5)', target) === true],
+    ['a link into the wrong directory is not a link to the target (WR-01)', linksTo(surface, '[x](../admin-setup-ios/00-overview.md)', 'docs/admin-setup-macos/00-overview.md') === false],
+    ['an external URL that would resolve onto the target is not a link (WR-01)', linksTo(surface, '[x](https://example.com/../../../recipes/' + name + ')', target) === false],
+    ['a link inside a fence is not a link (WR-01)', linksTo(surface, [fenceLine, '[x](../recipes/' + name + '#step-5)', fenceLine].join('\n'), target) === false],
+    ['a link to a path that resolves equal but does not exist is not a link (WR-01)', linksTo(surface, '[x](../recipes/99-not-a-file.md)', 'docs/recipes/99-not-a-file.md') === false],
   ];
   for (const [label, passed] of linkCases) if (!passed) problems.push('link: ' + label + ' failed');
 
@@ -380,11 +403,9 @@ check('V-161.8-DECISIONBLOCK: every Ask-the-admin lead-in has one blank line and
 });
 
 // ── V-161.8-WIRING ────────────────────────────────────────────────────────────────────────────
-// A pair holds only when the surface has a markdown link whose target path ends in the filename, optionally
-// followed by a fragment (WR-04). The barred-hub test stays a plain substring test.
-const linksTo = (text, name) => new RegExp('\\]\\((?:[^)\\s]*\\/)?' + name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?:#[^)\\s]*)?\\)').test(text);
-check('V-161.8-WIRING: every (surface, filename) pair holds as a link target and no barred hub names either document', () => {
-  const problems = WIRING.filter(([f, name]) => !linksTo(readFile(f) ?? '', name)).map(([f, name]) => f + ' holds no link to ' + name);
+// A pair holds only when linksTo resolves an unfenced relative link to the pinned path (WR-01). The barred-hub test stays a plain substring test.
+check('V-161.8-WIRING: every (surface, path) pair holds as a resolving link and no barred hub names either document', () => {
+  const problems = WIRING.filter(([f, target]) => !linksTo(f, readFile(f) ?? '', target)).map(([f, target]) => f + ' holds no link to ' + target);
   for (const d of DOCS) {
     const name = d.file.split('/').pop();
     for (const hub of BARRED_HUBS) {
