@@ -81,6 +81,8 @@ const DOCS = [
   },
 ];
 const RECIPE = DOCS[0];
+const GUIDE = DOCS[1];
+const END_USER = DOCS[2];
 const RE_INDEX = 'docs/_registry/RE-index.md';
 const FILENAME_MAP = 'scripts/pipeline/filename-map.md';
 const MAP_SCRIPT = 'scripts/pipeline/build-filename-map.mjs';
@@ -434,7 +436,7 @@ function sectionLines(text, prefix) {
   for (let i = start + 1; i < lines.length; i++) if (!mask[i] && /^#{1,3} /.test(lines[i])) { end = i; break; }
   return lines.slice(start, end);
 }
-check('V-161.11-STRUCTURE: recipe 20 holds the eight-row Step 8 table, the new keys and profiles, the Silent pairing and the identifier once', () => {
+check('V-161.11-STRUCTURE: recipe 20 holds the eight-row Step 8 table, the new keys and profiles, the Silent pairing and the identifier once, and guide 14 and the end-user guide hold their new rows and sentences', () => {
   const text = readFile(RECIPE.file);
   if (!text) return bad([RECIPE.file + ' missing']);
   const problems = [];
@@ -481,6 +483,30 @@ check('V-161.11-STRUCTURE: recipe 20 holds the eight-row Step 8 table, the new k
   need(failRows.length - 2 === BASE_FAILURE_ROWS + 4, 'the failure table holds ' + (failRows.length - 2) + ' data rows, expected ' + (BASE_FAILURE_ROWS + 4));
   const items = ver.filter((l) => /^\d+\. \*\*/.test(l)).length;
   need(items === BASE_VERIFICATION_ITEMS + 4, 'the Verification list holds ' + items + ' items, expected ' + (BASE_VERIFICATION_ITEMS + 4));
+  // 161.11-03 needles: guide 14 (RE-256) and the end-user guide (RE-258)
+  const guideText = readFile(GUIDE.file);
+  const euText = readFile(END_USER.file);
+  if (!guideText || !euText) return bad([GUIDE.file + ' or ' + END_USER.file + ' missing']);
+  const norm = (t) => t.replace(new RegExp('[' + String.fromCharCode(8216, 8217) + ']', 'g'), "'").replace(/\*\*|__|\*|`/g, '').replace(/\s+/g, ' ');
+  const g1 = sectionLines(guideText, '## Configuration: OneDrive');
+  const g2 = sectionLines(guideText, '## Configuration: Outlook');
+  const g3 = sectionLines(guideText, '### One profile for each domain');
+  if (!g1 || !g2 || !g3) return bad(['guide 14 lacks the Configuration: OneDrive, Configuration: Outlook or One profile for each domain heading']);
+  const oneDrive = g1.join('\n');
+  const keyRow = (k) => g1.filter((l) => l.startsWith('| `' + k + '` |')).map(splitRow);
+  for (const [k, value] of [['DisableTutorial', '`true`'], ['DisableFREAnimation', '`1`'], ['KFMSilentOptInWithNotification', null], ['DisableAutoConfig', 'Unset'], ['KFMSilentOptIn', 'Unset']]) {
+    const rows = keyRow(k);
+    need(rows.length === 1 && rows[0].length === 5 && (value === null || rows[0][1] === value), 'guide 14 Configuration: OneDrive lacks exactly one five-column row for ' + k + (value ? ' with the value ' + value : ''));
+  }
+  need(keyRow('KFMSilentOptInWithNotification').length === 1 && keyRow('KFMSilentOptInWithNotification')[0][1].includes('Silent'), 'guide 14 KFMSilentOptInWithNotification row does not tie its value to the Silent row');
+  for (const n of ['26.213.1101', 'ManagementDomainAutoEnablementList', 'com.apple.notificationsettings', 'OneDrive start script', "a third enables its File Provider domain", '14-mac-sentinelone-agent.md', '#step-7-build-the-onedrive-profiles-and-the-start-script']) {
+    need(oneDrive.includes(n), 'guide 14 Configuration: OneDrive lacks "' + n + '"');
+  }
+  need(/^\*\*\[PILOT\]\*\* On 2026-12-02/m.test(g2.join('\n')) && norm(g2.join('\n')).includes('Preference file'), 'guide 14 Configuration: Outlook lacks the bold dated PILOT beside Preference file');
+  need(g3.join('\n').includes('`multiple: false`') && g3.join('\n').includes('`multiple: true`'), 'guide 14 One profile for each domain lacks the multiple: false and multiple: true carve-out');
+  need(norm(euText).includes(norm('OneDrive starts on its own after your Mac finishes installing it, which can be some time after you first log in.')), 'the end-user guide lacks the R-N3 start sentence');
+  need(norm(euText).includes(norm("If your organization moves your Desktop and Documents folders into OneDrive, OneDrive does it after you sign in, and a notification tells you when it's done.")), 'the end-user guide lacks the R-N3 conditional folder-move sentence');
+  need(euText.split('\n').filter((l) => l.startsWith('- Location Services:')).length === 1, 'the end-user guide does not hold exactly one Location Services bullet');
   // Task 3 needles are appended above this line.
   return problems.length ? bad(problems) : ok(needles + ' needles hold');
 });
@@ -524,9 +550,24 @@ const MOVED_OTHER = [
   ['docs/index.md', 'index Version History row', null, '| 2026-12-03 | Phase 161.11: the recipe 20 row counts seven Custom profiles | -- |'],
   ['docs/admin-setup-macos/00-overview.md', '#20 overview recipe 20 entry', 'after five Custom preference profiles that configure Microsoft AutoUpdate', 'after seven Custom profiles that configure Microsoft AutoUpdate'],
   ['docs/admin-setup-macos/00-overview.md', 'overview Version History row', null, '| 2026-12-03 | Phase 161.11: the recipe 20 entry counts seven Custom profiles | -- |'],
+  // guide 14 (RE-256): rows #6, #17 (which covers M5), #18 and M1, then the appended Version History row
+  [GUIDE.file, '#17 and M5 guide 14 intro', 'five Custom profiles', 'seven Custom profiles that land first'],
+  [GUIDE.file, '#6 guide 14 profile list', "and a second profile carries OneDrive's background-services permission", "a second profile carries OneDrive's background-services permission, a third enables its File Provider domain, and a fourth sets its notifications"],
+  [GUIDE.file, '#18 guide 14 key count', 'carries two keys', 'carries four keys in the design default, plus the Folder Backup keys of the row you choose: two for Silent, one for Wizard'],
+  [GUIDE.file, 'M1 guide 14 domain list', 'The five domains are', 'The seven payload types are'],
+  [GUIDE.file, 'guide 14 Version History row', null, '| 2026-12-03 | Phase 161.11: the guide counts seven Custom profiles and covers the three new OneDrive keys, the File Provider and notifications profiles, the start script and the Outlook Preference file object |'],
+  // end-user guide (RE-258): R-N3's two sentences replace the old ones
+  [END_USER.file, 'R-N3 OneDrive start sentence', 'OneDrive starts on its own shortly after you first log in.', 'OneDrive starts on its own after your Mac finishes installing it, which can be some time after you first log in.'],
+  [END_USER.file, 'R-N3 folder-move sentence', 'After you sign in, OneDrive moves your Desktop and Documents folders into OneDrive automatically', "If your organization moves your Desktop and Documents folders into OneDrive, OneDrive does it after you sign in, and a notification tells you when it's done."],
+  [END_USER.file, 'end-user Version History row', null, '| 2026-12-03 | Phase 161.11: Sign in to OneDrive says that OneDrive starts after your Mac finishes installing it and that the folder move depends on your organization | -- |'],
 ];
-// [file, string, occurrences in the baseline copy]
-const UNTOUCHED_OTHER = [];
+// [file, string, occurrences in the baseline copy (git show 51ff8ceb); 'four keys' is the baseline 1 plus the one in row #18's new text]
+const UNTOUCHED_OTHER = [
+  [GUIDE.file, 'seven apps', 2],
+  [GUIDE.file, 'seven key entries', 1],
+  [GUIDE.file, 'five Office apps', 1],
+  [GUIDE.file, 'four keys', 2],
+];
 const occurrences = (text, s) => text.split(s).length - 1;
 check('V-161.11-COUNTS: every moved count string is gone and its new form present once, and the untouched counts are unchanged', () => {
   const text = readFile(RECIPE.file);

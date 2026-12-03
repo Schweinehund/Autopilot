@@ -131,9 +131,9 @@ The first time Teams asks to use your microphone and your camera, allow both. Ap
 
 ### Sign in to OneDrive
 
-OneDrive starts on its own shortly after you first log in. If it doesn't, open **OneDrive** from **Applications**. If it asks you to sign in, sign in with your work email address. You can sign in to OneDrive only with your work account.
+OneDrive starts on its own after your Mac finishes installing it, which can be some time after you first log in. If it doesn't, open **OneDrive** from **Applications**. If it asks you to sign in, sign in with your work email address. You can sign in to OneDrive only with your work account.
 
-After you sign in, OneDrive moves your Desktop and Documents folders into OneDrive automatically, and a notification tells you when it's done.
+If your organization moves your Desktop and Documents folders into OneDrive, OneDrive does it after you sign in, and a notification tells you when it's done.
 
 If a prompt asks to allow OneDrive to share that you have notifications silenced when using Focus, select either **Allow** or **Don't Allow**. Either choice works.
 
@@ -200,6 +200,7 @@ The screenshots come from Microsoft's [macOS Platform Single Sign-on setup artic
 
 | Date | Change | Author |
 |------|--------|--------|
+| 2026-12-03 | Phase 161.11: Sign in to OneDrive says that OneDrive starts after your Mac finishes installing it and that the folder move depends on your organization | -- |
 | 2026-12-02 | Quick 261202-reb: Let your apps arrive says what to do if Word or Excel shows a blank sign-in box | -- |
 | 2026-12-02 | Quick 261202-pyh: the Location Services bullet says that a Mac your organization has set up for it may turn it back on | -- |
 | 2026-12-02 | Phase 161.10: the Location Services bullet says the Mac is set up to turn it back on | -- |
