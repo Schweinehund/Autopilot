@@ -517,8 +517,18 @@ const UNTOUCHED = [
   ['six keys', 1],
   ['four connected-experience keys', 2],
 ];
+// The same shape for the other documents (RESEARCH rows #6, #17 to #20, M1 and M5 and the Version History rows):
+// [file, label, old string, new string].
+const MOVED_OTHER = [
+  ['docs/index.md', '#19 index recipe 20 row', 'after five Custom preference profiles that configure Microsoft AutoUpdate', 'after seven Custom profiles that configure Microsoft AutoUpdate'],
+  ['docs/index.md', 'index Version History row', null, '| 2026-12-03 | Phase 161.11: the recipe 20 row counts seven Custom profiles | -- |'],
+  ['docs/admin-setup-macos/00-overview.md', '#20 overview recipe 20 entry', 'after five Custom preference profiles that configure Microsoft AutoUpdate', 'after seven Custom profiles that configure Microsoft AutoUpdate'],
+  ['docs/admin-setup-macos/00-overview.md', 'overview Version History row', null, '| 2026-12-03 | Phase 161.11: the recipe 20 entry counts seven Custom profiles | -- |'],
+];
+// [file, string, occurrences in the baseline copy]
+const UNTOUCHED_OTHER = [];
 const occurrences = (text, s) => text.split(s).length - 1;
-check('V-161.11-COUNTS: every moved recipe 20 count string is gone and its new form present once, and the untouched counts are unchanged', () => {
+check('V-161.11-COUNTS: every moved count string is gone and its new form present once, and the untouched counts are unchanged', () => {
   const text = readFile(RECIPE.file);
   if (!text) return bad([RECIPE.file + ' missing']);
   const problems = [];
@@ -527,7 +537,18 @@ check('V-161.11-COUNTS: every moved recipe 20 count string is gone and its new f
     if (newS !== null && occurrences(text, newS) !== 1) problems.push(label + ': the new string occurs ' + occurrences(text, newS) + ' time(s), expected 1');
   }
   for (const [s, n] of UNTOUCHED) if (occurrences(text, s) !== n) problems.push('untouched "' + s + '" occurs ' + occurrences(text, s) + ' time(s), baseline ' + n);
-  return problems.length ? bad(problems) : ok(MOVED.length + ' moved, ' + UNTOUCHED.length + ' untouched');
+  for (const [file, label, oldS, newS] of MOVED_OTHER) {
+    const t = readFile(file);
+    if (!t) { problems.push(file + ' missing'); continue; }
+    if (oldS !== null && occurrences(t, oldS) !== 0) problems.push(label + ' (' + file + '): the old string still occurs ' + occurrences(t, oldS) + ' time(s)');
+    if (newS !== null && occurrences(t, newS) !== 1) problems.push(label + ' (' + file + '): the new string occurs ' + occurrences(t, newS) + ' time(s), expected 1');
+  }
+  for (const [file, s, n] of UNTOUCHED_OTHER) {
+    const t = readFile(file);
+    if (!t) { problems.push(file + ' missing'); continue; }
+    if (occurrences(t, s) !== n) problems.push('untouched "' + s + '" in ' + file + ' occurs ' + occurrences(t, s) + ' time(s), baseline ' + n);
+  }
+  return problems.length ? bad(problems) : ok((MOVED.length + MOVED_OTHER.length) + ' moved, ' + (UNTOUCHED.length + UNTOUCHED_OTHER.length) + ' untouched');
 });
 
 
