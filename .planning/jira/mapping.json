@@ -1161,7 +1161,7 @@
         },
         "161.11": {
           "issueKey": "RTS-1049",
-          "status": "in_progress",
+          "status": "done",
           "name": "macOS Outlook and OneDrive first-run configuration through Intune (allowed email domains, OneDrive first-run keys, File Provider auto-enable, notifications, first-login start)"
         }
       },
