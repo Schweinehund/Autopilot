@@ -19,7 +19,7 @@
 // WR-04 (the registry check compared a row prefix; it now compares the whole row, the filename-map path cell and
 // both row counts), and PT-8 (the decision-block floor equals the authored block count).
 // Added by quick 261128-cfx (161.9 PT-7): V-161.9-NOCLAIM fails if the firewall claim that SBL-02 removed returns to guide 03 or guide 06.
-// Added by quick 261203-buh (backlog 999.39): WR-01 (links in code spans, fences and HTML comments never count, a fragment must be a real anchor, and every relative link of recipe 21 resolves), IN-03 (wiring pairs pin a repo-relative path) and IN-01 (a fence closes only on a bare line).
+// Added by quick 261203-buh (backlog 999.39): WR-01 (links in code spans, fences and HTML comments never count, a fragment must be a real anchor, and every relative link of recipe 21 resolves), IN-03 (wiring pairs pin a repo-relative path), IN-01 (a fence closes only on a bare line, and a repeated frontmatter key is reported) and IN-02 (NOSECRETS scans recipe 21, the five other edited docs and the phase directory outside sources/, against a digest allowlist).
 //
 // Checks, in run order:
 //   V-161.9-FIXTURES            inline fixtures prove the decision-block parser rejects malformed blocks and keeps a fence open past
@@ -27,17 +27,19 @@
 //                               pins the resolved path and rejects masked, dangling and wrong-directory links, and the
 //                               removed-claim needles fire on the removed text and stay silent on the sourced text
 //   V-161.9-REGISTRY            one exact registry row and filename-map row, and both pipeline canaries equal the registry
-//   V-161.9-FRONTMATTER-SUMMARY nine keys, fixed fields, 1 to 90 day window, visible block, one H1, Summary first
+//   V-161.9-FRONTMATTER-SUMMARY nine keys, no repeated key, fixed fields, 1 to 90 day window, visible block, one H1, Summary first
 //   V-161.9-DECISIONBLOCK       every Ask-the-admin lead-in: one blank line and a Case 2 table; the count meets the floor
 //   V-161.9-WIRING              every relative link and anchor in recipe 21 resolves, each (surface, target path) pair holds as a
 //                               resolving link, and the three barred hubs name nothing
-//   V-161.9-NOSECRETS           GUID and serial rules over recipe 21 and the phase directory, with an empty allowlist
+//   V-161.9-NOSECRETS           GUID and serial rules over recipe 21, the five other docs this phase edited and the phase directory
+//                               outside sources/, with a SHA-256 digest allowlist of three Microsoft-published GUIDs
 //   V-161.9-NOCLAIM             guide 03 and guide 06 hold none of the three removed firewall-claim phrases
 //
 // Usage: node scripts/validation/check-phase-161.9.mjs [--verbose]
 // Exit code: 0 if every check passes; 1 if any FAIL.
 
 import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { join, dirname, resolve, relative, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import process from 'node:process';
@@ -128,11 +130,14 @@ function frontmatter(content) {
   const m = content.match(/^---\n([\s\S]*?)\n---\n/);
   if (!m) return null;
   const fm = {};
+  const repeated = [];
   for (const line of m[1].split('\n')) {
     const kv = line.match(/^([A-Za-z_]+):\s*(.*)$/);
-    if (kv) fm[kv[1]] = kv[2].trim();
+    if (!kv) continue;
+    if (kv[1] in fm && !repeated.includes(kv[1])) repeated.push(kv[1]);
+    fm[kv[1]] = kv[2].trim();
   }
-  return fm;
+  return { fm, repeated };
 }
 
 const splitRow = (line) => line.trim().replace(/^\|/, '').replace(/\|$/, '').split(/(?<!\\)\|/).map((c) => c.trim());
@@ -221,7 +226,7 @@ function checkDecisionBlocks(content) {
 }
 
 // ── NOSECRETS rules (counts and paths only, never the matched text) ───────────────────────────
-// Every pattern is assembled from pieces, so this file holds no GUID-shaped literal.
+// Every pattern is assembled from pieces, so this file holds no GUID-shaped literal; the allowlist holds digests, never values.
 const HEX = '[0-9a-fA-F]';
 const AN = '[A-Za-z0-9]';
 const GUID_RE = new RegExp('(?<![0-9A-Za-z])' + HEX + '{8}-(?:' + HEX + '{4}-){3}' + HEX + '{12}(?![0-9A-Za-z])', 'g');
@@ -234,8 +239,27 @@ const TOKEN = '(?=' + AN + '*[A-Za-z])(?=' + AN + '*[0-9])' + AN + '{10,12}';
 // shortcut: serial values under a table header and images are not scanned; widen if a pilot record ever uses a table
 const SERIAL_RE = new RegExp('(?:serial|(?<![A-Za-z0-9/])s\\/n\\b|(?<![A-Za-z0-9/-])Mac-)[^\\n]{0,40}?(?<![A-Za-z0-9])(' + TOKEN + ')(?![A-Za-z0-9])', 'gi');
 const SKIP_EXT = new Set(['.png', '.jpg', '.jpeg', '.gif', '.bmp', '.webp', '.ico', '.zip', '.gz', '.7z', '.tar', '.docx', '.pdf']);
-// The secrets rule skips these phase-directory subtrees: they quote saved sources and judge packets.
-const SKIP_DIRS = new Set(['sources', 'factcheck', 'discuss']);
+// The secrets rule skips sources/ only: saved Microsoft pages carry page-metadata GUIDs.
+const SKIP_DIRS = new Set(['sources']);
+// Recipe 21 plus the five other docs this phase edited; each one that exists is scanned.
+const SCAN_DOCS = [
+  DOC.file,
+  'docs/index.md',
+  'docs/admin-setup-macos/00-overview.md',
+  'docs/admin-setup-macos/03-configuration-profiles.md',
+  'docs/admin-setup-macos/06-config-failures.md',
+  'docs/recipes/13-macos-zero-trust-compliant-device-access.md',
+];
+const sha256 = (s) => createHash('sha256').update(s).digest('hex');
+// SHA-256 digests of lower-cased GUIDs that Microsoft publishes. The values sit in saved sources, so no GUID literal is held here.
+const GUID_ALLOW = new Set([
+  // Microsoft Learn page-metadata id, held by .planning/phases/161.9-*/sources/161.9-src-ms-intune-es-firewall.md
+  '555f0397b4f146cff2bc5657b9a8470e5f78f36f90b8a42f5ed92c7f53b48dae',
+  // Microsoft Learn page-metadata id, held by .planning/phases/161.9-*/sources/161.9-src-ms-intune-es-firewall.md
+  '02d8616d6648ce049d03c7065311682f0c1082a39b45164d7f85ef3d6feb6e92',
+  // Microsoft's published authenticator id that recipe 13 quotes, held by .planning/phases/161.1-*/sources/161.1-src-entra-psso.txt
+  '0525e80ccc3195f55b3f6984ebdd24edb64c59d64cb726025beaeba183cd09bd',
+]);
 
 function walk(absDir, out) {
   for (const name of readdirSync(absDir)) {
@@ -247,7 +271,7 @@ function walk(absDir, out) {
   return out;
 }
 const rel = (abs) => relative(ROOT, abs).split('\\').join('/');
-const scanGuid = (text) => [...text.matchAll(GUID_RE)].length;
+const scanGuid = (text, allow = GUID_ALLOW) => [...text.matchAll(GUID_RE)].filter((m) => !allow.has(sha256(m[0].toLowerCase()))).length;
 const scanSerial = (text) => [...text.matchAll(SERIAL_RE)].length;
 const textOf = (abs) => decode(readFileSync(abs));
 const readable = (files) => files.filter((f) => !SKIP_EXT.has(extname(f).toLowerCase()));
@@ -259,11 +283,11 @@ const ok = (detail) => ({ pass: true, detail });
 const bad = (problems) => ({ pass: false, detail: problems.join('; ') });
 
 // ── V-161.9-FIXTURES ──────────────────────────────────────────────────────────────────────────
-const EXPECT_PARSER = 8;
-const EXPECT_IDENT = 12;
+const EXPECT_PARSER = 9;
+const EXPECT_IDENT = 13;
 const EXPECT_LINK = 11;
 const EXPECT_CLAIM = 3;
-check('V-161.9-FIXTURES: 8 parser cases, 12 identifier cases, 11 link cases and 3 claim cases fire or stay silent as required', () => {
+check('V-161.9-FIXTURES: 9 parser cases, 13 identifier cases, 11 link cases and 3 claim cases fire or stay silent as required', () => {
   const problems = [];
   const name = DOC.file.split('/').pop();
   const lead = '> **Ask the admin:** Which one?';
@@ -283,9 +307,12 @@ check('V-161.9-FIXTURES: 8 parser cases, 12 identifier cases, 11 link cases and 
   }
   const fenced = checkDecisionBlocks(doc('```', ...c2, '```')).count === 0;
   if (!fenced) problems.push('parser: a lead-in inside a fence was counted');
+  const rep2 = ['---', 'status: Draft', 'status: Approved', '---', ''].join('\n');
+  const repKeys = frontmatter(rep2)?.repeated ?? [];
+  if (!(repKeys.length === 1 && repKeys[0] === 'status')) problems.push('parser: a repeated frontmatter key was not reported');
   const infoFenced = checkDecisionBlocks(doc('```', '```js', ...c2, '```')).count === 0;
   if (!infoFenced) problems.push('parser: a line with an info string closed the fence');
-  const parserN = parserCases.length + 2;
+  const parserN = parserCases.length + 3;
 
   const fresh = ['1a2b3c4d', '1a2b', '1a2b', '1a2b', '1a2b3c4d5e6f'].join('-');
   const mixedToken = 'AB12'.repeat(2) + 'CD';
@@ -293,6 +320,7 @@ check('V-161.9-FIXTURES: 8 parser cases, 12 identifier cases, 11 link cases and 
   const label11 = 'baseline' + '26';
   const identCases = [
     ['a GUID fires', scanGuid('Use ' + fresh + ' here.') >= 1],
+    ['a GUID whose digest is in the allow set stays silent', scanGuid('Use ' + fresh + ' here.', new Set([sha256(fresh.toLowerCase())])) === 0],
     ['serial field plus a 10 to 12 character token fires', scanSerial('Serial number: ' + mixedToken) >= 1],
     ['SerialNumber field plus a token fires', scanSerial('SerialNumber = ' + 'Z9'.repeat(5)) >= 1],
     ['a Mac- device name plus a token fires', scanSerial('Mac-' + 'C0'.repeat(5) + ' shows 26.1') >= 1],
@@ -353,7 +381,7 @@ check('V-161.9-REGISTRY: one exact registry row and filename-map row, matching r
   const mapLines = map.split('\n');
   const rows = regLines.filter((l) => l.startsWith('| ' + DOC.id + ' |'));
   if (rows.length !== 1) return bad(['expected exactly one ' + DOC.id + ' registry row, found ' + rows.length]);
-  const fm = frontmatter(text);
+  const fm = frontmatter(text)?.fm;
   const status = fm ? fm.status : null;
   if (!['Draft', 'Approved'].includes(status)) problems.push('frontmatter status is not Draft or Approved');
   const want = '| ' + [DOC.id, DOC.file, DOC.title, 'Guide', status].join(' | ') + ' |';
@@ -380,9 +408,11 @@ check('V-161.9-REGISTRY: one exact registry row and filename-map row, matching r
 check('V-161.9-FRONTMATTER-SUMMARY: nine keys, fixed fields, 1 to 90 day window, visible block, one H1, Summary first', () => {
   const problems = [];
   const text = readFile(DOC.file);
-  const fm = text && frontmatter(text);
-  if (!fm) return bad([DOC.file + ': missing or has no frontmatter']);
+  const parsed = text && frontmatter(text);
+  if (!parsed) return bad([DOC.file + ': missing or has no frontmatter']);
+  const { fm, repeated } = parsed;
   const tag = DOC.id + ': ';
+  if (repeated.length) problems.push(tag + 'frontmatter repeats key(s): ' + repeated.join(', '));
   if (Object.keys(fm).length !== FM_KEYS.length || FM_KEYS.some((k) => !(k in fm))) problems.push(tag + 'frontmatter keys are not exactly the nine required keys');
   if (fm.doc_id !== DOC.id) problems.push(tag + 'doc_id differs');
   if (fm.owner !== 'Intune Admin Lead') problems.push(tag + 'owner differs');
@@ -444,11 +474,11 @@ check('V-161.9-WIRING: every relative link and anchor in recipe 21 resolves, eve
 });
 
 // ── V-161.9-NOSECRETS ─────────────────────────────────────────────────────────────────────────
-check('V-161.9-NOSECRETS: no GUID or serial value in recipe 21 or the phase directory', () => {
+check('V-161.9-NOSECRETS: no GUID outside the digest allowlist and no serial value in recipe 21, the five other docs this phase edited, or the phase directory outside sources/', () => {
   if (!PHASE_DIR) return bad(['phase directory not found at either ' + PHASE_DIR_CANDIDATES.join(' or ')]);
   const phaseAbs = join(ROOT, PHASE_DIR);
   const files = walk(phaseAbs, []).filter((f) => !SKIP_DIRS.has(relative(phaseAbs, f).split(/[\\/]/)[0]));
-  if (existsSync(join(ROOT, DOC.file))) files.push(join(ROOT, DOC.file));
+  for (const d of SCAN_DOCS) if (existsSync(join(ROOT, d))) files.push(join(ROOT, d));
   const count = { GUID: 0, SERIAL: 0 };
   const paths = new Set();
   for (const f of readable(files)) {
@@ -461,7 +491,7 @@ check('V-161.9-NOSECRETS: no GUID or serial value in recipe 21 or the phase dire
   }
   const hits = Object.entries(count).filter(([, v]) => v > 0).map(([k, v]) => k + '=' + v);
   if (hits.length) return bad(['hits (counts only): ' + hits.join(', ') + '; files: ' + [...paths].join(', ')]);
-  return ok('GUID 0, SERIAL 0 across ' + files.length + ' files; empty allowlist; phase directory ' + PHASE_DIR);
+  return ok('GUID 0, SERIAL 0 across ' + files.length + ' files; ' + GUID_ALLOW.size + '-entry allowlist (SHA-256 digests of Microsoft-published GUIDs); phase directory ' + PHASE_DIR);
 });
 
 // ── V-161.9-NOCLAIM ───────────────────────────────────────────────────────────────────────────

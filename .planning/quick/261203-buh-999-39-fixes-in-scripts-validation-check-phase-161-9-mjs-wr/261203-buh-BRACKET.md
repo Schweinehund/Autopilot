@@ -33,8 +33,17 @@ C2-WR01-MASK-OK
 C5-IN01-FENCE-OK
 M1-IN03-MUTANT-OK
 
+Task 2:
+
+LEAF2-OK
+LEAF2-SRC-OK
+DIGEST-OK
+C3-IN01-DUPKEY-OK
+C4-IN02-SCOPE-OK
+
 ## Needle scans
 
+needle-scan: needles=33 excluded=5 corpusFiles=661 files=4117 hits=0 hitFiles=0
 needle-scan: needles=33 excluded=5 corpusFiles=661 files=4117 hits=0 hitFiles=0
 
 ## After
