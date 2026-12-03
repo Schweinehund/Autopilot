@@ -132,9 +132,9 @@ This section was added 2026-11-27 for Phase 161.9, inserted after Phase 161.8 at
 
 This section was added 2026-12-02 for Phase 161.10, inserted after Phase 161.9 at the owner's request (/goal 2026-12-02); decisions in `161.10-CONTEXT.md` D-01..D-30.
 
-- [ ] **LOC-01**: An admin can get a correct time zone on ADE-enrolled, Intune-managed Macs on macOS 15, 26 or 27 from `docs/recipes/22-mac-location-services.md` (RE-259): a root Intune shell script with a frequency that turns Location Services and automatic time zone on (every step labeled a community method, not a Microsoft or Apple statement, plus `[PILOT]`), idempotent with a read-back exit code; a custom attribute that reports state and the effective zone; the Time Server payload route for single-zone fleets and Ethernet-only Macs, never both on one Mac; the Location Services Setup Assistant pane shown; Ask-the-admin blocks for privacy sign-off, Wi-Fi, account type and frequency; pilot and broad device groups with a per-macOS-version pilot gate before the broad group; verification in Intune and on the Mac with a behavioral test; and rollback. Every claim traces to a saved source or carries a `[PILOT]` or `[ASSUMED]` tag, and no tenant value is committed. Approved only if the owner pilot ran and its readings passed, otherwise Draft.
+- [x] **LOC-01**: An admin can get a correct time zone on ADE-enrolled, Intune-managed Macs on macOS 15, 26 or 27 from `docs/recipes/22-mac-location-services.md` (RE-259): a root Intune shell script with a frequency that turns Location Services and automatic time zone on (every step labeled a community method, not a Microsoft or Apple statement, plus `[PILOT]`), idempotent with a read-back exit code; a custom attribute that reports state and the effective zone; the Time Server payload route for single-zone fleets and Ethernet-only Macs, never both on one Mac; the Location Services Setup Assistant pane shown; Ask-the-admin blocks for privacy sign-off, Wi-Fi, account type and frequency; pilot and broad device groups with a per-macOS-version pilot gate before the broad group; verification in Intune and on the Mac with a behavioral test; and rollback. Every claim traces to a saved source or carries a `[PILOT]` or `[ASSUMED]` tag, and no tenant value is committed. Approved only if the owner pilot ran and its readings passed, otherwise Draft.
 - [x] **LOC-02**: Guide 02's Location Services row recommends Show and cites Apple's skip key, the end-user guide (RE-258) line 80 gains its one sentence, and recipe 18 gains a See Also line, as named in `161.10-CONTEXT.md` D-19, with the validators that read those files and the content-pin diff giving the same results before and after except for the intended changes.
-- [ ] **LOC-03**: Recipe 22 is registered in `docs/_registry/RE-index.md` (Draft unless LOC-01's pilot rule promoted it) with both registry canaries matching the registry; is linked from the `docs/index.md` recipe table, the macOS admin-setup overview, guide 02, recipe 21 and recipe 18; and the standalone structural leaf `scripts/validation/check-phase-161.10.mjs`, which makes no claim about prose truth, runs the recipe's script checks and guards against committed device and tenant identifiers, passes; its apex wiring is handed to Phase 167 as the string `'161.10'`.
+- [x] **LOC-03**: Recipe 22 is registered in `docs/_registry/RE-index.md` (Draft unless LOC-01's pilot rule promoted it) with both registry canaries matching the registry; is linked from the `docs/index.md` recipe table, the macOS admin-setup overview, guide 02, recipe 21 and recipe 18; and the standalone structural leaf `scripts/validation/check-phase-161.10.mjs`, which makes no claim about prose truth, runs the recipe's script checks and guards against committed device and tenant identifiers, passes; its apex wiring is handed to Phase 167 as the string `'161.10'`.
 
 ### ClickOnce — STORIS SCiX kiosk investigation (CLK)
 
@@ -241,9 +241,9 @@ Which phases cover which requirements.
 | SBL-01 | Phase 161.9 | Complete |
 | SBL-02 | Phase 161.9 | Complete |
 | SBL-03 | Phase 161.9 | Complete |
-| LOC-01 | Phase 161.10 | Pending |
+| LOC-01 | Phase 161.10 | Complete |
 | LOC-02 | Phase 161.10 | Complete |
-| LOC-03 | Phase 161.10 | Pending |
+| LOC-03 | Phase 161.10 | Complete |
 | CLK-01 | Phase 163 | Pending |
 | CLK-02 | Phase 163 | Pending |
 | HYG-01 | Phase 162 | Pending |

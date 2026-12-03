@@ -436,7 +436,7 @@ Plans:
   3. Recipe 22 is registered (Draft unless the owner pilot ran), wired from the recipes index, the macOS overview, guide 02, recipe 21 and recipe 18, both registry canaries match the registry, and `scripts/validation/check-phase-161.10.mjs` passes.
   4. Every Microsoft and Apple claim traces to a saved source or carries `[PILOT]` or `[ASSUMED]`, every community method is labeled as one, one fresh-process judge run checked the recipe and every changed range, `/adversarial-review` ran on them or its non-run is recorded, and no tenant ID, group name, device name or forum user name is committed.
 
-**Plans:** 4/5 plans executed (strictly sequential on master; every plan appends to `161.10-EVIDENCE.md`)
+**Plans:** 5/5 plans executed (strictly sequential on master; every plan appends to `161.10-EVIDENCE.md`)
 
 Plans:
 **Wave 1**
@@ -452,7 +452,7 @@ Plans:
 - [x] 161.10-04-PLAN.md -- one fresh `claude -p` fact-check judge on recipe 22 and every changed range with a packet under `factcheck/`, `/adversarial-review` in a fresh read-only process, identifier containment and dispositions
 
 **Wave 5** *(blocked on Wave 4 completion)*
-- [ ] 161.10-05-PLAN.md -- LOC-01, LOC-03: post-wave comparison, identifier checks, the D-23 Phase 167 and HARN-04 notes (the string '161.10' and the duplicate guard) and needle list before the pilot; the owner pilot checkpoint (decline is non-halting); status rule, STATE carry-forwards and the D-27 pre-push steps
+- [x] 161.10-05-PLAN.md -- LOC-01, LOC-03: post-wave comparison, identifier checks, the D-23 Phase 167 and HARN-04 notes (the string '161.10' and the duplicate guard) and needle list before the pilot; the owner pilot checkpoint (decline is non-halting); status rule, STATE carry-forwards and the D-27 pre-push steps
 
 ### Phase 162: Riders — Glossary & DEFER-121-07-A Cleanup
 
