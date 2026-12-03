@@ -465,10 +465,14 @@ Plans:
   3. `scripts/validation/check-phase-161.11.mjs` passes (structure, the stubbed script run's three cases, the as-built equality and the no-secrets rules), the 161.8 and 161.10 leaves, check-phase-54 and the apex stay green, and the count-only tenant needle scan reads zero.
   4. Every recommendation that would change a tenant object is a backlog item or todo (D-23), and the owner pilot plus the tenant script comparison are owed in `161.11-UAT.md` (D-24).
 **Depends on:** Phase 161
-**Plans:** 0 plans
+**Plans:** 5 plans
 
 Plans:
-- [ ] TBD (run /gsd-plan-phase 161.11 to break down)
+- [ ] 161.11-01-PLAN.md -- pre-edit gate baseline, ledger proof, count-only needle scan, ODF-01..03 verified
+- [ ] 161.11-02-PLAN.md -- recipe 20 amended (start-script fence tracer, Steps 6 to 10, counts, closing sections) and the check-phase-161.11 leaf
+- [ ] 161.11-03-PLAN.md -- guide 14, the end-user guide and both hub lines match recipe 20, google-style-verify (ODF-02)
+- [ ] 161.11-04-PLAN.md -- fresh-process fact-check judge and adversarial review with dispositions
+- [ ] 161.11-05-PLAN.md -- post-wave comparison, Phase 167 scope notes, D-23 backlog and todo, owner pilot (decline supported), UAT and STATE (ODF-01, ODF-03)
 
 ### Phase 162: Riders — Glossary & DEFER-121-07-A Cleanup
 
