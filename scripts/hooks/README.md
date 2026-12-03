@@ -78,3 +78,32 @@ After install, every `git push` runs the hook. To bypass in an emergency: `git p
 ```bash
 rm .git/hooks/pre-push
 ```
+
+### Tenant needle scan
+
+Besides the archived-history checks, `pre-push.sh` scans what a push would publish for tenant needles
+(backlog 999.49 W1). It is local only and never runs in CI. The needles are derived in memory from a
+private ledger that lives outside the repository. Point the hook at it with either:
+
+```bash
+export AUTOPILOT_NEEDLE_LEDGER="<path to your private ledger>"
+git config --local autopilot.needleLedger "<path to your private ledger>"   # stored in the untracked .git/config
+```
+
+The environment variable wins. `git config --type=path` expands a leading `~/`, so the stored value needs
+no user name.
+
+- **What is scanned.** Every blob that is new on the remote at any pushed commit, including one deleted later
+  in the same range, plus every commit and tag object (identity lines and message). A scan of the checked-out
+  HEAD is not enough: this repository pushes many commits at once, and a needle that was added and then removed
+  inside the range would pass it. The work is done by `161.11-needle-scan.mjs --push` under
+  `.planning/phases/161.11-*/research-tools/` (or `.planning/milestones/*-phases/` after milestone close).
+- **Output.** The tool's count line and the paths of the hit files. Never a needle or the ledger path.
+- **No ledger configured, or the file is missing.** The hook prints a `WARNING` to stderr that names the
+  variable and the config key, skips the scan and allows the push.
+- **Ledger configured.** The hook fails closed: a hit, an empty ledger, an unreadable ledger, a missing scan
+  tool or a tool crash all block the push.
+- **A new remote.** A push to a remote with no tracking refs scans all history, which takes a while and blocks
+  on any historical needle. Bypass deliberately with `git push --no-verify`.
+
+After any change to `pre-push.sh`, re-run the install `cp` above: git runs only the installed copy.

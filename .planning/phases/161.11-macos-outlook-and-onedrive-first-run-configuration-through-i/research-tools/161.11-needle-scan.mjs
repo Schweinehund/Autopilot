@@ -7,6 +7,7 @@
 //
 // Usage:
 //   node 161.11-needle-scan.mjs "$HOME/.claude/projects/D--claude-Autopilot/memory/project_macos_poc_tenant_group_ledger.md"
+//   node 161.11-needle-scan.mjs <ledger> --push <rev-list args>
 //   node 161.11-needle-scan.mjs --self-test
 //
 // Derivation: candidates are the ledger's single-backtick spans, its table data cells, every GUID-shaped string and
@@ -15,15 +16,19 @@
 // string and is dropped. The rest are needles. This phase's own authored files (CONTEXT, discuss/) are NOT in the
 // corpus: they are unpushed and unconfirmed as public, so they stay scanned.
 //
-// Scan: every path of `git ls-files` (the index, so stage a new file before scanning), case-insensitive. Binary files
-// (a NUL byte in the first 8000 bytes) are skipped; a file starting FF FE is decoded as UTF-16LE first.
+// Scan, default mode: every path of `git ls-files` (the index, so stage a new file before scanning), case-insensitive.
+// Binary files (a NUL byte in the first 8000 bytes) are skipped; a file starting FF FE is decoded as UTF-16LE first.
+// Scan, --push mode (scripts/hooks/pre-push.sh calls this): the objects `git rev-list --objects <rev-list args>` names,
+// meaning every blob a push would publish, even one deleted later in the range, plus each commit and tag object with its
+// tree/parent/object sha lines dropped, so identity lines and messages are scanned and raw hex never matches a needle.
 // Exit 0 clean, 1 on any hit or on 0 needles (a vacuous scan is a failure), 2 when the ledger cannot be read.
 import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', '..');
+// Asked of git, not counted in `..` steps: milestone close moves this folder one level deeper.
+const ROOT = execFileSync('git', ['rev-parse', '--show-toplevel'], { cwd: dirname(fileURLToPath(import.meta.url)) }).toString().trim();
 const CORPUS_SHA = '5b6659fb47db0319e6eba00114c701960c5c0b50';
 
 const HEX = '[0-9a-fA-F]';
@@ -90,21 +95,33 @@ function selfTest() {
 const gitBuf = (args, input) => execFileSync('git', args, { cwd: ROOT, maxBuffer: 1 << 30, input });
 const decode = (b) => (b.length >= 2 && b[0] === 0xff && b[1] === 0xfe ? b.toString('utf16le') : b.toString('utf8'));
 
-function corpusTexts() {
-  const names = gitBuf(['ls-tree', '-r', '--name-only', CORPUS_SHA]).toString('utf8').split('\n')
-    .filter((f) => f.startsWith('docs/') || /^\.planning\/phases\/[^/]+\/sources\//.test(f));
-  const out = gitBuf(['cat-file', '--batch'], names.map((f) => CORPUS_SHA + ':' + f).join('\n') + '\n');
-  const texts = [];
+// Feeds object names to `cat-file --batch`; returns [{ name, type, buf }]. "<name> missing" lines carry no body.
+function batchObjects(names) {
+  const out = gitBuf(['cat-file', '--batch'], names.join('\n') + '\n');
+  const objs = [];
   let pos = 0;
   while (pos < out.length) {
     const nl = out.indexOf(0x0a, pos);
     const head = out.toString('utf8', pos, nl).split(' ');
-    if (head[1] !== 'blob') { pos = nl + 1; continue; } // "<name> missing" lines carry no body
+    if (head[1] === 'missing') { pos = nl + 1; continue; }
     const size = Number(head[2]);
-    texts.push(decode(out.subarray(nl + 1, nl + 1 + size)).toLowerCase());
+    objs.push({ name: head[0], type: head[1], buf: out.subarray(nl + 1, nl + 1 + size) });
     pos = nl + 1 + size + 1;
   }
+  return objs;
+}
+
+function corpusTexts() {
+  const names = gitBuf(['ls-tree', '-r', '--name-only', CORPUS_SHA]).toString('utf8').split('\n')
+    .filter((f) => f.startsWith('docs/') || /^\.planning\/phases\/[^/]+\/sources\//.test(f));
+  const texts = batchObjects(names.map((f) => CORPUS_SHA + ':' + f)).filter((o) => o.type === 'blob').map((o) => decode(o.buf).toLowerCase());
   return { texts, files: names.length };
+}
+
+// Decoded text, or null for a binary file.
+function textOrNull(b) {
+  const utf16 = b.length >= 2 && b[0] === 0xff && b[1] === 0xfe;
+  return !utf16 && b.subarray(0, 8000).includes(0) ? null : decode(b);
 }
 
 function trackedFiles() {
@@ -113,9 +130,28 @@ function trackedFiles() {
   for (const p of names) {
     let b;
     try { b = readFileSync(resolve(ROOT, p)); } catch { continue; } // deleted in the working tree
-    const utf16 = b.length >= 2 && b[0] === 0xff && b[1] === 0xfe;
-    if (!utf16 && b.subarray(0, 8000).includes(0)) continue; // binary
-    files.push({ path: p, text: decode(b) });
+    const text = textOrNull(b);
+    if (text !== null) files.push({ path: p, text });
+  }
+  return files;
+}
+
+function pushedFiles(revArgs) {
+  const paths = new Map();
+  for (const l of gitBuf(['rev-list', '--objects', ...revArgs]).toString('utf8').split('\n')) {
+    const i = l.indexOf(' ');
+    paths.set(i < 0 ? l : l.slice(0, i), i < 0 ? '' : l.slice(i + 1));
+  }
+  paths.delete('');
+  const files = [];
+  for (const o of batchObjects([...paths.keys()])) {
+    if (o.type === 'blob') {
+      const text = textOrNull(o.buf);
+      if (text !== null) files.push({ path: paths.get(o.name), text });
+    } else if (o.type === 'commit' || o.type === 'tag') {
+      const text = o.buf.toString('utf8').split('\n').filter((l) => !/^(tree|parent|object) /.test(l)).join('\n');
+      files.push({ path: o.type + ' ' + o.name.slice(0, 12), text });
+    }
   }
   return files;
 }
@@ -126,7 +162,7 @@ if (!arg) { console.log('usage: 161.11-needle-scan.mjs <ledger path> | --self-te
 let ledger;
 try { ledger = readFileSync(arg, 'utf8'); } catch { console.log('needle-scan: ledger unreadable'); process.exit(2); }
 const { texts, files: corpusFiles } = corpusTexts();
-const files = trackedFiles();
+const files = process.argv[3] === '--push' ? pushedFiles(process.argv.slice(4)) : trackedFiles();
 const r = scan(ledger, texts, files);
 console.log('needle-scan: needles=' + r.needles + ' excluded=' + r.excluded + ' corpusFiles=' + corpusFiles + ' files=' + files.length + ' hits=' + r.hits + ' hitFiles=' + r.hitFiles.length);
 for (const p of r.hitFiles) console.log(p);
