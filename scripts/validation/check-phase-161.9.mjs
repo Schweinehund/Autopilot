@@ -19,15 +19,18 @@
 // WR-04 (the registry check compared a row prefix; it now compares the whole row, the filename-map path cell and
 // both row counts), and PT-8 (the decision-block floor equals the authored block count).
 // Added by quick 261128-cfx (161.9 PT-7): V-161.9-NOCLAIM fails if the firewall claim that SBL-02 removed returns to guide 03 or guide 06.
+// Added by quick 261203-buh (backlog 999.39): WR-01 (links in code spans, fences and HTML comments never count, a fragment must be a real anchor, and every relative link of recipe 21 resolves), IN-03 (wiring pairs pin a repo-relative path) and IN-01 (a fence closes only on a bare line).
 //
 // Checks, in run order:
-//   V-161.9-FIXTURES            inline fixtures prove the decision-block parser rejects malformed blocks, the GUID and
-//                               serial rules fire and stay silent where they must, linkHolds resolves a link target, and the
+//   V-161.9-FIXTURES            inline fixtures prove the decision-block parser rejects malformed blocks and keeps a fence open past
+//                               an info-string line, the GUID and serial rules fire and stay silent where they must, linkHolds
+//                               pins the resolved path and rejects masked, dangling and wrong-directory links, and the
 //                               removed-claim needles fire on the removed text and stay silent on the sourced text
 //   V-161.9-REGISTRY            one exact registry row and filename-map row, and both pipeline canaries equal the registry
 //   V-161.9-FRONTMATTER-SUMMARY nine keys, fixed fields, 1 to 90 day window, visible block, one H1, Summary first
 //   V-161.9-DECISIONBLOCK       every Ask-the-admin lead-in: one blank line and a Case 2 table; the count meets the floor
-//   V-161.9-WIRING              each (surface, filename) pair holds as a resolving link and the three barred hubs name nothing
+//   V-161.9-WIRING              every relative link and anchor in recipe 21 resolves, each (surface, target path) pair holds as a
+//                               resolving link, and the three barred hubs name nothing
 //   V-161.9-NOSECRETS           GUID and serial rules over recipe 21 and the phase directory, with an empty allowlist
 //   V-161.9-NOCLAIM             guide 03 and guide 06 hold none of the three removed firewall-claim phrases
 //
@@ -62,25 +65,25 @@ const DOC = {
   minDecisionBlocks: 18,
   mapName: 'mac-secure-baseline-firewall-gatekeeper-screen-lock-and-restrictions-through-intune.docx',
 };
-// [surface, filename the surface must link to], one pair per line. A pair enters this list in the commit that lands its link.
+// [surface, repo-relative target path the surface must link to], one pair per line. A pair enters this list in the commit that lands its link.
 const WIRING = [
-  ['docs/recipes/21-mac-secure-baseline.md', '11-mac-platform-sso-secure-enclave-key.md'],
-  ['docs/recipes/21-mac-secure-baseline.md', '12-mac-platform-sso-password-sync.md'],
-  ['docs/recipes/21-mac-secure-baseline.md', '13-macos-zero-trust-compliant-device-access.md'],
-  ['docs/recipes/21-mac-secure-baseline.md', '17-mac-defender-for-endpoint.md'],
-  ['docs/recipes/21-mac-secure-baseline.md', '18-mac-ddm-software-updates.md'],
-  ['docs/recipes/21-mac-secure-baseline.md', '19-mac-filevault.md'],
-  ['docs/recipes/21-mac-secure-baseline.md', '03-configuration-profiles.md'],
-  ['docs/recipes/21-mac-secure-baseline.md', '13-defender-for-endpoint-configuration.md'],
-  ['docs/recipes/21-mac-secure-baseline.md', '07-platform-sso-setup.md'],
-  ['docs/recipes/21-mac-secure-baseline.md', '05-compliance-policy.md'],
-  ['docs/recipes/21-mac-secure-baseline.md', '12-macos-profile-not-applied.md'],
-  ['docs/recipes/21-mac-secure-baseline.md', '14-macos-compliance-access-blocked.md'],
-  ['docs/recipes/21-mac-secure-baseline.md', '13-macos-compliance.md'],
-  ['docs/index.md', '21-mac-secure-baseline.md'],
-  ['docs/admin-setup-macos/00-overview.md', '21-mac-secure-baseline.md'],
-  ['docs/admin-setup-macos/03-configuration-profiles.md', '21-mac-secure-baseline.md'],
-  ['docs/recipes/13-macos-zero-trust-compliant-device-access.md', '21-mac-secure-baseline.md'],
+  ['docs/recipes/21-mac-secure-baseline.md', 'docs/recipes/11-mac-platform-sso-secure-enclave-key.md'],
+  ['docs/recipes/21-mac-secure-baseline.md', 'docs/recipes/12-mac-platform-sso-password-sync.md'],
+  ['docs/recipes/21-mac-secure-baseline.md', 'docs/recipes/13-macos-zero-trust-compliant-device-access.md'],
+  ['docs/recipes/21-mac-secure-baseline.md', 'docs/recipes/17-mac-defender-for-endpoint.md'],
+  ['docs/recipes/21-mac-secure-baseline.md', 'docs/recipes/18-mac-ddm-software-updates.md'],
+  ['docs/recipes/21-mac-secure-baseline.md', 'docs/recipes/19-mac-filevault.md'],
+  ['docs/recipes/21-mac-secure-baseline.md', 'docs/admin-setup-macos/03-configuration-profiles.md'],
+  ['docs/recipes/21-mac-secure-baseline.md', 'docs/admin-setup-macos/13-defender-for-endpoint-configuration.md'],
+  ['docs/recipes/21-mac-secure-baseline.md', 'docs/admin-setup-macos/07-platform-sso-setup.md'],
+  ['docs/recipes/21-mac-secure-baseline.md', 'docs/admin-setup-macos/05-compliance-policy.md'],
+  ['docs/recipes/21-mac-secure-baseline.md', 'docs/l1-runbooks/12-macos-profile-not-applied.md'],
+  ['docs/recipes/21-mac-secure-baseline.md', 'docs/l1-runbooks/14-macos-compliance-access-blocked.md'],
+  ['docs/recipes/21-mac-secure-baseline.md', 'docs/l2-runbooks/13-macos-compliance.md'],
+  ['docs/index.md', 'docs/recipes/21-mac-secure-baseline.md'],
+  ['docs/admin-setup-macos/00-overview.md', 'docs/recipes/21-mac-secure-baseline.md'],
+  ['docs/admin-setup-macos/03-configuration-profiles.md', 'docs/recipes/21-mac-secure-baseline.md'],
+  ['docs/recipes/13-macos-zero-trust-compliant-device-access.md', 'docs/recipes/21-mac-secure-baseline.md'],
 ];
 const RE_INDEX = 'docs/_registry/RE-index.md';
 const FILENAME_MAP = 'scripts/pipeline/filename-map.md';
@@ -112,9 +115,10 @@ function fenceMask(lines) {
   const mask = new Array(lines.length).fill(false);
   let fence = null;
   for (let i = 0; i < lines.length; i++) {
-    const m = lines[i].match(/^ {0,3}(`{3,}|~{3,})/);
+    const m = lines[i].match(/^ {0,3}(`{3,}|~{3,})(.*)$/);
     if (!fence) { if (m) fence = m[1]; }
-    else if (m && m[1][0] === fence[0] && m[1].length >= fence.length) fence = null;
+    // CommonMark: a closing fence takes no info string, so a line of backticks plus js stays inside the fence.
+    else if (m && m[1][0] === fence[0] && m[1].length >= fence.length && m[2].trim() === '') fence = null;
     else mask[i] = true;
   }
   return mask;
@@ -133,24 +137,62 @@ function frontmatter(content) {
 
 const splitRow = (line) => line.trim().replace(/^\|/, '').replace(/\|$/, '').split(/(?<!\\)\|/).map((c) => c.trim());
 
-// ── Link resolution (WR-01) ───────────────────────────────────────────────────────────────────
-// shortcut: inline code spans and reference-style links are not parsed, widen if a surface ever uses them
-function linkTargets(text) {
-  const lines = text.split('\n');
+// ── GitHub anchor model (copied from check-phase-161.2.mjs: githubSlug, stripHeadingText, computeAnchorSetFromContent) ──
+function githubSlug(text) {
+  return text.toLowerCase().replace(/[^a-z0-9 _-]/g, '').replace(/ /g, '-');
+}
+const stripHeadingText = (raw) => raw.replace(/\*\*/g, '').replace(/`/g, '').trim();
+// Explicit <a id> anchors verbatim, plus every heading's slug with encounter-order dedup (-1, -2, ...), fences masked.
+function computeAnchorSetFromContent(content) {
+  const set = new Set();
+  const lines = content.split('\n');
   const mask = fenceMask(lines);
-  const out = [];
   for (let i = 0; i < lines.length; i++) {
     if (mask[i]) continue;
-    for (const m of lines[i].matchAll(/\]\(([^)\s]+)\)/g)) out.push(m[1].split('#')[0]);
+    for (const m of lines[i].matchAll(/<a\s+id\s*=\s*"([a-zA-Z0-9_-]+)"\s*>\s*<\/a>/g)) set.add(m[1]);
   }
-  return out;
+  const seen = new Map();
+  for (let i = 0; i < lines.length; i++) {
+    if (mask[i]) continue;
+    const m = lines[i].match(/^#{1,6}\s+(.*)$/);
+    if (!m) continue;
+    const base = githubSlug(stripHeadingText(m[1]));
+    const count = seen.get(base) ?? 0;
+    seen.set(base, count + 1);
+    set.add(count === 0 ? base : base + '-' + count);
+  }
+  return set;
 }
 
-// A pair holds only when some link target has no URL scheme, ends in the filename and resolves from the
-// surface's own directory to a file that exists.
-function linkHolds(surface, text, name) {
-  return linkTargets(text).some((t) =>
-    !/^[a-z][a-z0-9+.-]*:/i.test(t) && t.split('/').pop() === name && existsSync(resolve(ROOT, dirname(surface), t)));
+// ── Link resolution (WR-01) ───────────────────────────────────────────────────────────────────
+const hasScheme = (t) => /^[a-z][a-z0-9+.-]*:/i.test(t);
+
+// Raw link targets, fragment kept. Fenced lines, single-line inline code spans and HTML comments (one line or several) never count.
+// shortcut: reference-style links and code spans that cross a line break are not parsed, widen if a surface ever uses them
+function linkRefs(text) {
+  const lines = text.split('\n');
+  const mask = fenceMask(lines);
+  const kept = lines.map((l, i) => (mask[i] ? '' : l.replace(/`[^`\n]*`/g, (s) => ' '.repeat(s.length))));
+  const clean = kept.join('\n').replace(/<!--[\s\S]*?-->/g, (s) => s.replace(/[^\n]/g, ' '));
+  return [...clean.matchAll(/\]\(([^)\s]+)\)/g)].map((m) => m[1]);
+}
+
+// Repo-relative forward-slash path the target resolves to from the surface's own directory, or null when the target has a URL
+// scheme, is not an existing regular file, or carries a fragment that is not an anchor of the target file.
+function resolveRef(surface, target) {
+  if (hasScheme(target)) return null;
+  const i = target.indexOf('#');
+  const file = i < 0 ? target : target.slice(0, i);
+  const frag = i < 0 ? '' : target.slice(i + 1);
+  const abs = file === '' ? resolve(ROOT, surface) : resolve(ROOT, dirname(surface), file);
+  if (!existsSync(abs) || !statSync(abs).isFile()) return null;
+  if (frag !== '' && !computeAnchorSetFromContent(readFile(rel(abs)) ?? '').has(frag)) return null;
+  return rel(abs);
+}
+
+// A pair holds when some link in the surface resolves to exactly the pinned repo-relative path.
+function linkHolds(surface, text, target) {
+  return linkRefs(text).some((t) => resolveRef(surface, t) === target);
 }
 
 // ── Decision-block parser ─────────────────────────────────────────────────────────────────────
@@ -217,11 +259,11 @@ const ok = (detail) => ({ pass: true, detail });
 const bad = (problems) => ({ pass: false, detail: problems.join('; ') });
 
 // ── V-161.9-FIXTURES ──────────────────────────────────────────────────────────────────────────
-const EXPECT_PARSER = 7;
+const EXPECT_PARSER = 8;
 const EXPECT_IDENT = 12;
-const EXPECT_LINK = 6;
+const EXPECT_LINK = 11;
 const EXPECT_CLAIM = 3;
-check('V-161.9-FIXTURES: 7 parser cases, 12 identifier cases, 6 link cases and 3 claim cases fire or stay silent as required', () => {
+check('V-161.9-FIXTURES: 8 parser cases, 12 identifier cases, 11 link cases and 3 claim cases fire or stay silent as required', () => {
   const problems = [];
   const name = DOC.file.split('/').pop();
   const lead = '> **Ask the admin:** Which one?';
@@ -241,7 +283,9 @@ check('V-161.9-FIXTURES: 7 parser cases, 12 identifier cases, 6 link cases and 3
   }
   const fenced = checkDecisionBlocks(doc('```', ...c2, '```')).count === 0;
   if (!fenced) problems.push('parser: a lead-in inside a fence was counted');
-  const parserN = parserCases.length + 1;
+  const infoFenced = checkDecisionBlocks(doc('```', '```js', ...c2, '```')).count === 0;
+  if (!infoFenced) problems.push('parser: a line with an info string closed the fence');
+  const parserN = parserCases.length + 2;
 
   const fresh = ['1a2b3c4d', '1a2b', '1a2b', '1a2b', '1a2b3c4d5e6f'].join('-');
   const mixedToken = 'AB12'.repeat(2) + 'CD';
@@ -263,15 +307,22 @@ check('V-161.9-FIXTURES: 7 parser cases, 12 identifier cases, 6 link cases and 3
   ];
   for (const [label, passed] of identCases) if (!passed) problems.push('identifier: ' + label + ' failed');
 
-  const target = '19-mac-filevault.md';
+  const file19 = '19-mac-filevault.md';
+  const target = 'docs/recipes/' + file19;
   const surface = DOC.file;
+  const ovMac = 'docs/admin-setup-macos/00-overview.md';
   const linkCases = [
-    ['a bare file name is not a link', linkHolds(surface, 'see ' + target, target) === false],
-    ['a relative link with a fragment to an existing file holds', linkHolds(surface, '[x](' + target + '#step-5)', target) === true],
-    ['a link into a wrong directory fails', linkHolds(surface, '[x](../l1-runbooks/' + target + ')', target) === false],
-    ['an external URL ending in the file name fails', linkHolds(surface, '[x](https://example.invalid/docs/' + target + ')', target) === false],
-    ['the same relative link inside a fenced block fails', linkHolds(surface, ['```', '[x](' + target + ')', '```'].join('\n'), target) === false],
-    ['a link to a file that does not exist fails', linkHolds(surface, '[x](99-no-such-file.md)', '99-no-such-file.md') === false],
+    ['a bare file name is not a link', linkHolds(surface, 'see ' + file19, target) === false],
+    ['a relative link with a real fragment to an existing file holds', linkHolds(surface, '[x](' + file19 + '#summary)', target) === true],
+    ['a link with a dangling fragment fails', linkHolds(surface, '[y](' + file19 + '#nope-no-such-anchor)', target) === false],
+    ['a link wrapped in inline code fails', linkHolds(surface, '`[x](' + file19 + ')`', target) === false],
+    ['a link inside a one-line HTML comment fails', linkHolds(surface, '<!-- [y](' + file19 + ') -->', target) === false],
+    ['a link inside a two-line HTML comment fails', linkHolds(surface, ['<!--', '[y](' + file19 + ')', '-->'].join('\n'), target) === false],
+    ['a same-named file in another directory fails', linkHolds(surface, '[x](../admin-setup-ios/00-overview.md)', ovMac) === false],
+    ['the same file name in the pinned directory holds', linkHolds(surface, '[x](../admin-setup-macos/00-overview.md)', ovMac) === true],
+    ['an external URL ending in the file name fails', linkHolds(surface, '[x](https://example.invalid/docs/' + file19 + ')', target) === false],
+    ['the same relative link inside a fenced block fails', linkHolds(surface, ['```', '[x](' + file19 + ')', '```'].join('\n'), target) === false],
+    ['a link to a file that does not exist fails', linkHolds(surface, '[x](99-no-such-file.md)', 'docs/recipes/99-no-such-file.md') === false],
   ];
   for (const [label, passed] of linkCases) if (!passed) problems.push('link: ' + label + ' failed');
 
@@ -367,16 +418,29 @@ check('V-161.9-DECISIONBLOCK: every Ask-the-admin lead-in has one blank line and
 });
 
 // ── V-161.9-WIRING ────────────────────────────────────────────────────────────────────────────
-// A pair holds only through linkHolds (WR-01). The barred-hub test stays a plain substring test.
-check('V-161.9-WIRING: every (surface, filename) pair holds as a resolving link and no barred hub names recipe 21', () => {
-  const problems = WIRING.filter(([f, name]) => !linkHolds(f, readFile(f) ?? '', name)).map(([f, name]) => f + ' holds no resolving link to ' + name);
+// Every relative link of recipe 21 must resolve, with its fragment (WR-01). A pair holds only through linkHolds. The barred-hub
+// test stays a plain substring test.
+check('V-161.9-WIRING: every relative link and anchor in recipe 21 resolves, every (surface, target) pair holds as a resolving link, and no barred hub names recipe 21', () => {
+  const problems = [];
+  const doc = readFile(DOC.file);
+  let nRel = 0, nAnchored = 0;
+  if (doc === null) problems.push(DOC.file + ' missing');
+  else {
+    for (const t of linkRefs(doc)) {
+      if (hasScheme(t)) continue;
+      nRel++;
+      if (t.includes('#')) nAnchored++;
+      if (resolveRef(DOC.file, t) === null) problems.push(DOC.file + ': link ' + t + ' does not resolve');
+    }
+  }
+  for (const [f, target] of WIRING) if (!linkHolds(f, readFile(f) ?? '', target)) problems.push(f + ' holds no resolving link to ' + target);
   const name = DOC.file.split('/').pop();
   for (const hub of BARRED_HUBS) {
     const t = readFile(hub);
     if (t === null) problems.push(hub + ' missing');
     else if (t.includes(name)) problems.push(hub + ' names ' + name);
   }
-  return problems.length ? bad(problems) : ok(WIRING.length + ' wiring pairs hold; ' + BARRED_HUBS.length + ' barred hubs name nothing');
+  return problems.length ? bad(problems) : ok(nRel + ' relative links in recipe 21 resolve, ' + nAnchored + ' of them anchored; ' + WIRING.length + ' wiring pairs hold; ' + BARRED_HUBS.length + ' barred hubs name nothing');
 });
 
 // ── V-161.9-NOSECRETS ─────────────────────────────────────────────────────────────────────────
