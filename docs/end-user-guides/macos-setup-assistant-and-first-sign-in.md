@@ -107,6 +107,8 @@ Your organization turns on FileVault, which protects the data on your Mac's disk
 
 Apps install on their own over time. The Microsoft 365 apps, including Word, Excel, PowerPoint, Outlook, Teams, and OneDrive, install automatically. Your security software installs automatically too.
 
+If Word or Excel shows a blank sign-in box, press Command+Q to quit the app, open it again, either right away or after you open Outlook, and then select **Sign in**.
+
 Your organization pre-approves your security software, so you shouldn't see an approval prompt for it. If one appears, approve nothing and contact the IT service desk.
 
 If your organization uses a VPN app, it installs already set up with your organization's address. You don't enter a server address and you don't approve an extension. Connect the way your IT team instructs.
@@ -198,6 +200,7 @@ The screenshots come from Microsoft's [macOS Platform Single Sign-on setup artic
 
 | Date | Change | Author |
 |------|--------|--------|
+| 2026-12-02 | Quick 261202-reb: Let your apps arrive says what to do if Word or Excel shows a blank sign-in box | -- |
 | 2026-12-02 | Quick 261202-pyh: the Location Services bullet says that a Mac your organization has set up for it may turn it back on | -- |
 | 2026-12-02 | Phase 161.10: the Location Services bullet says the Mac is set up to turn it back on | -- |
 | 2026-12-02 | Ponytail pass: removed duplicate troubleshooting rows and repeated statements; OneDrive section rewritten to match the build (auto start, automatic folder move with a notification, work account only) | -- |
