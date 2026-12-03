@@ -1,0 +1,6 @@
+| # | File:lines | Verdict | Reason |
+|---|---|---|---|
+| 7 | docs/recipes/20-mac-microsoft-365-apps.md:453 | DRIFT | The header says only that "Intune retries it". The After text adds a specific count, "up to three more times". That number isn't named in the header, and it's a claim about Intune's retry behaviour. Intune's macOS script retry count is an admin setting, so the "(reasoning, not a Microsoft statement)" label doesn't cover the figure. "With the script's message" is also new, though minor. |
+| 13 | docs/admin-setup-macos/14-microsoft-365-apps-configuration.md:258 | DRIFT | The added sentence "Recipe 20 quotes both declarations at repository commit 9e7fdbe2" is a bare factual statement. It isn't an instruction, a quotation, tagged, or reasoning-labelled (the label sits on the next sentence), and it doesn't match the context section. Only the File Provider declaration is shown pinned at 9e7fdbe2. No text in the packet gives the commit for the notifications declaration, or shows recipe 20 quoting it rather than citing its `multiple: true` value. |
+
+TOTALS: hunks=14 preserved=12 not_preserved=2
