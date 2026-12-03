@@ -466,7 +466,7 @@ Plans:
   4. Every recommendation that would change a tenant object is a backlog item or todo (D-23), and the owner pilot is owed in `161.11-UAT.md` (D-24); the tenant script comparison was closed on 2026-12-02 by a read-only byte comparison (identical).
 
 **Depends on:** Phase 161
-**Plans:** 4/5 plans executed
+**Plans:** 5/5 plans executed
 
 Plans:
 **Wave 1**
@@ -482,7 +482,7 @@ Plans:
 - [x] 161.11-04-PLAN.md -- fresh-process fact-check judge and adversarial review with dispositions
 
 **Wave 5** *(blocked on Wave 4 completion)*
-- [ ] 161.11-05-PLAN.md -- post-wave comparison, Phase 167 scope notes, D-23 backlog and todo, owner pilot (decline supported), UAT and STATE (ODF-01, ODF-03)
+- [x] 161.11-05-PLAN.md -- post-wave comparison, Phase 167 scope notes, D-23 backlog and todo, owner pilot (decline supported), UAT and STATE (ODF-01, ODF-03)
 
 ### Phase 162: Riders — Glossary & DEFER-121-07-A Cleanup
 
