@@ -294,7 +294,7 @@ Step-by-step, admin-decision-point-driven provisioning recipes -- each yields a 
 | [Mac with FileVault: Intune Enforcement and Recovery Key Escrow](recipes/19-mac-filevault.md) | Turn on FileVault on ADE-enrolled, Intune-managed Macs in Setup Assistant with one Settings Catalog policy and an enrollment-profile filter, escrow the personal recovery key to Intune, set rotation, give the help desk and the user their key retrieval paths, and cover Macs already encrypted without an escrowed key (not yet pilot-tested) |
 | [Mac with Microsoft 365 Apps: Intune Deployment and Configuration](recipes/20-mac-microsoft-365-apps.md) | Install Word, Excel, PowerPoint, Outlook, OneNote, Teams and OneDrive on ADE-enrolled, Intune-managed single-user Macs with Intune's Microsoft 365 Apps for macOS app type, after five Custom preference profiles that configure Microsoft AutoUpdate, the Office suite, Outlook and OneDrive, with an update deadline, activation and verification, rollback and a failure table (not yet pilot-tested) |
 | [Mac Secure Baseline: Firewall, Gatekeeper, Screen Lock and Restrictions through Intune](recipes/21-mac-secure-baseline.md) | Set a firewall with stealth mode, Gatekeeper, screen lock, a login-window message, restrictions and external storage on ADE-enrolled, Intune-managed Macs with four independently assignable Intune objects, after an inventory of existing settings, assigned to a baseline pilot group and then a baseline group and paired with the macOS compliance policy, with verification, rollback and a failure table |
-| [Mac Location Services and Automatic Time Zone through Intune](recipes/22-mac-location-services.md) | Keep the time zone right on ADE-enrolled, Intune-managed Macs with a root shell script that turns on Location Services and automatic time zone and a custom attribute that reports the state, or with the Time Server payload for one fixed zone, assigned to a location pilot group and then a location group, with verification, rollback and a failure table |
+| [Mac Location Services and Automatic Time Zone through Intune](recipes/22-mac-location-services.md) | Keep the time zone right on ADE-enrolled, Intune-managed Macs with a root shell script that aims to turn on Location Services and automatic time zone and a custom attribute that reports the state, or with the Time Server payload for one fixed zone, assigned to a location pilot group and then a location group, with verification, rollback and a failure table |
 
 ---
 
@@ -401,6 +401,7 @@ This table cross-links glossaries, capability matrices, lifecycle overviews, and
 
 | Date | Change | Author |
 |------|--------|--------|
+| 2026-12-02 | Quick 261202-pyh: the RE-259 row says that the script aims to turn on Location Services and automatic time zone | -- |
 | 2026-12-02 | Phase 161.10: registered RE-259 (the macOS Location Services and automatic time zone recipe) in the Device Configuration Recipes table | -- |
 | 2026-11-27 | Phase 161.9: registered RE-257 (the macOS secure baseline recipe) in the Device Configuration Recipes table | -- |
 | 2026-11-27 | Phase 161.8: registered RE-255 (the macOS Microsoft 365 apps recipe) in the Device Configuration Recipes table and linked RE-256 (guide 14) from the macOS Admin Setup Guides row | -- |

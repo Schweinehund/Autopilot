@@ -247,7 +247,7 @@ Ethernet-only Macs. If any Mac in scope runs Ethernet-only, repeat the test with
 
 Before you assign `<LOCATION_GROUP>`, run the Step 8 test on a pilot Mac on each macOS version in your fleet. If it fails on a version, don't assign the script to Macs on that version. Use the Time Server route or report only. The Step 3 groups have no version filter, so add to `<LOCATION_GROUP>` only the Macs on a version that passed, and check that membership again after a Mac upgrades macOS (reasoning, not a Microsoft statement).
 
-Report only means that you assign the Step 7 custom attribute without the Step 5 script, so Intune shows the state and changes nothing. Assign `<LOCATION_GROUP>` to the Step 6 script and the Step 7 attribute for the macOS versions that passed.
+Report only means that you assign the Step 7 custom attribute without the Step 5 script, so Intune shows the state and changes nothing. Assign the Step 7 attribute, without the Step 6 script, to the Mac group that you recorded for the route "report only" in Step 1. Assign `<LOCATION_GROUP>` to the Step 6 script and the Step 7 attribute for the macOS versions that passed.
 
 ### Step 10: Use the Time Server route for one fixed zone
 
