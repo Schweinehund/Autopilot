@@ -9,13 +9,17 @@
 // rule and the relative paths of offending files, and never the matched text.
 //
 // Checks, in run order:
-//   V-161.6-FIXTURES            inline fixtures prove the decision-block parser rejects malformed blocks and the
-//                               identifier rules fire and stay silent where they must
+//   V-161.6-FIXTURES            inline fixtures prove the decision-block parser rejects malformed blocks, the identifier
+//                               rules fire and stay silent where they must, linkHolds resolves exact paths, and
+//                               registryCounts reads the registry the way the generator does
 //   V-161.6-REGISTRY            one exact RE-253 registry row (Draft or Approved equal to the frontmatter status), a
 //                               filename-map row, and both pipeline canaries equal to the registry's live counts
+//                               (rows and Approved counted with the generator's row filter and column split)
 //   V-161.6-FRONTMATTER-SUMMARY nine keys, fixed fields, 1 to 90 day window, visible block, one H1, Summary first
-//   V-161.6-DECISIONBLOCK       every Ask-the-admin lead-in: one blank line and a valid table; count meets the floor
-//   V-161.6-WIRING              each (surface, filename) pair holds and the three barred hubs name nothing
+//   V-161.6-DECISIONBLOCK       every Ask-the-admin lead-in: one blank line and a valid table; count meets the floor;
+//                               no blockquote line mentions ask the admin in any other spelling
+//   V-161.6-WIRING              each (surface, path) pair holds as a resolving markdown link and the three barred hubs
+//                               name nothing
 //   V-161.6-NOSECRETS           GUID and field-anchored serial rules over recipe 18 and the phase directory; the
 //                               GUID allowlist size is pinned; files that start with the FF FE byte order mark are
 //                               decoded as UTF-16LE
@@ -49,16 +53,16 @@ const DOC = {
   summaryOpening: 'Following this recipe yields ',
   minDecisionBlocks: 7,
 };
-// [surface, filename the surface must name]
+// [surface, repo-relative path the surface must link to]
 const WIRING = [
-  [DOC.file, '05-enterprise-update-plan.md'],
-  [DOC.file, '02-macos-update-enforcement.md'],
-  ['docs/recipes/05-enterprise-update-plan.md', '18-mac-ddm-software-updates.md'],
-  ['docs/operations/patch-management/02-macos-update-enforcement.md', '18-mac-ddm-software-updates.md'],
-  ['docs/index.md', '18-mac-ddm-software-updates.md'],
-  ['docs/admin-setup-macos/00-overview.md', '18-mac-ddm-software-updates.md'],
-  ['docs/operations/patch-management/00-overview.md', '18-mac-ddm-software-updates.md'],
-  ['docs/operations/drift-migration/02-macos-drift-detection.md', '18-mac-ddm-software-updates.md'],
+  [DOC.file, 'docs/recipes/05-enterprise-update-plan.md'],
+  [DOC.file, 'docs/operations/patch-management/02-macos-update-enforcement.md'],
+  ['docs/recipes/05-enterprise-update-plan.md', DOC.file],
+  ['docs/operations/patch-management/02-macos-update-enforcement.md', DOC.file],
+  ['docs/index.md', DOC.file],
+  ['docs/admin-setup-macos/00-overview.md', DOC.file],
+  ['docs/operations/patch-management/00-overview.md', DOC.file],
+  ['docs/operations/drift-migration/02-macos-drift-detection.md', DOC.file],
 ];
 const RE_INDEX = 'docs/_registry/RE-index.md';
 const FILENAME_MAP = 'scripts/pipeline/filename-map.md';
@@ -120,6 +124,34 @@ function frontmatter(content) {
 
 const splitRow = (line) => line.trim().replace(/^\|/, '').replace(/\|$/, '').split(/(?<!\\)\|/).map((c) => c.trim());
 
+// ── Link resolution (WR-04) ───────────────────────────────────────────────────────────────────
+// shortcut: inline code spans, reference-style links and HTML comments are not parsed, widen if a surface ever uses them
+function linkTargets(text) {
+  const lines = text.split('\n');
+  const mask = fenceMask(lines);
+  const out = [];
+  for (let i = 0; i < lines.length; i++) {
+    if (mask[i]) continue;
+    for (const m of lines[i].matchAll(/\]\(([^)\s]+)\)/g)) out.push(m[1].split('#')[0]);
+  }
+  return out;
+}
+
+// A pair holds only when some link target has no URL scheme, resolves from the surface's own directory to exactly
+// the repo-relative target path, and that file exists. Comparing full paths closes the same-basename gap.
+function linkHolds(surface, text, target) {
+  const want = resolve(ROOT, target);
+  return existsSync(want) && linkTargets(text).some((t) => !/^[a-z][a-z0-9+.-]*:/i.test(t) && resolve(ROOT, dirname(surface), t) === want);
+}
+
+// ── Registry counts (IN-02) ───────────────────────────────────────────────────────────────────
+// Twin of parseRegistry in scripts/pipeline/build-filename-map.mjs: the same line filter and the same split on every
+// pipe, where part 5 is the Status cell. The leaf stays standalone, so it replicates the rule rather than importing it.
+function registryCounts(text) {
+  const rows = text.split(/\r?\n/).filter((l) => /^\|\s*RE-\d+\s*\|/.test(l));
+  return { rows: rows.length, approved: rows.filter((l) => l.split('|').map((s) => s.trim())[5] === 'Approved').length };
+}
+
 // ── Decision-block parser ─────────────────────────────────────────────────────────────────────
 // Returns { problems, count, case1 }. A block is an Ask-the-admin lead-in outside a fence.
 function checkDecisionBlocks(content) {
@@ -129,7 +161,9 @@ function checkDecisionBlocks(content) {
   const problems = [];
   let count = 0;
   let case1 = 0;
+  let loose = 0;
   for (let i = 0; i < lines.length; i++) {
+    if (!mask[i] && /^ {0,3}>.*ask the admin/i.test(lines[i])) loose++;
     if (mask[i] || !/^> \*\*Ask the admin:\*\*/.test(lines[i])) continue;
     count++;
     const tag = 'block at lead-in #' + count;
@@ -153,6 +187,7 @@ function checkDecisionBlocks(content) {
     }
   }
   if (case1 > 1) problems.push(case1 + ' Case 1 blocks, at most one is allowed');
+  if (loose !== count) problems.push(loose + ' blockquote line(s) mention ask the admin, ' + count + ' spelled as the exact lead-in (IN-01)');
   return { problems, count, case1 };
 }
 
@@ -205,9 +240,11 @@ const ok = (detail) => ({ pass: true, detail });
 const bad = (problems) => ({ pass: false, detail: problems.join('; ') });
 
 // ── V-161.6-FIXTURES ──────────────────────────────────────────────────────────────────────────
-const EXPECT_PARSER = 8;
+const EXPECT_PARSER = 9;
 const EXPECT_IDENT = 12;
-check('V-161.6-FIXTURES: 8 parser cases and 12 identifier cases fire or stay silent as required', () => {
+const EXPECT_LINK = 6;
+const EXPECT_REGISTRY = 2;
+check('V-161.6-FIXTURES: 9 parser cases, 12 identifier cases, 6 link cases and 2 registry cases fire or stay silent as required', () => {
   const problems = [];
   const lead = '> **Ask the admin:** Which one?';
   const doc = (...rest) => ['# T', '', '## Branch', '', ...rest].join('\n');
@@ -221,6 +258,7 @@ check('V-161.6-FIXTURES: 8 parser cases and 12 identifier cases fire or stay sil
     ['Case 1 dead branch', doc(...c1('no-such-heading')), true],
     ['one data row', doc(lead, '', CASE2_HEADER, '|---|---|---|', '| a | b | c |'), true],
     ['table with no separator row', doc(lead, '', CASE2_HEADER, '| a | b | c |', '| d | e | f |', '| g | h | i |'), true],
+    ['lead-in with the colon outside the bold, then a valid table', doc('> **Ask the admin**: Which one?', '', ...c2.slice(2)), true],
   ];
   for (const [label, text, want] of parserCases) {
     if ((checkDecisionBlocks(text).problems.length > 0) !== want) problems.push('parser: ' + label + (want ? ' passed but should fail' : ' failed but should pass'));
@@ -250,8 +288,30 @@ check('V-161.6-FIXTURES: 8 parser cases and 12 identifier cases fire or stay sil
     ['S/N plus a 10 to 12 character token fires (WR-02 boundary)', scanSerial('S/N ' + mixedToken) >= 1],
   ];
   for (const [label, passed] of identCases) if (!passed) problems.push('identifier: ' + label + ' failed');
-  if (parserN !== EXPECT_PARSER || identCases.length !== EXPECT_IDENT) problems.push('the label counts differ from the cases run (' + parserN + ' parser, ' + identCases.length + ' identifier)');
-  return problems.length ? bad(problems) : ok(parserN + ' parser cases, ' + identCases.length + ' identifier cases, allowlist of ' + allow.size);
+
+  const plan = 'docs/recipes/05-enterprise-update-plan.md';
+  const overview = 'docs/operations/patch-management/00-overview.md';
+  const linkCases = [
+    ['a bare file name is not a link', linkHolds(DOC.file, 'see 05-enterprise-update-plan.md', plan) === false],
+    ['a relative link with a fragment to the exact target holds', linkHolds('docs/index.md', '[x](recipes/' + DOC.file.split('/').pop() + '#step-5)', DOC.file) === true],
+    ['a link to a same-named file in another existing directory fails', linkHolds(DOC.file, '[x](../admin-setup-macos/00-overview.md)', overview) === false],
+    ['an external URL ending in the file name fails', linkHolds(DOC.file, '[x](https://example.invalid/docs/recipes/05-enterprise-update-plan.md)', plan) === false],
+    ['the right relative link inside a fenced block fails', linkHolds(DOC.file, ['```', '[x](05-enterprise-update-plan.md)', '```'].join('\n'), plan) === false],
+    ['a link to a target path that does not exist fails', linkHolds(DOC.file, '[x](99-no-such-file.md)', 'docs/recipes/99-no-such-file.md') === false],
+  ];
+  for (const [label, passed] of linkCases) if (!passed) problems.push('link: ' + label + ' failed');
+
+  const regRow = '|  RE-1 | p | t | Guide | Approved | extra |';
+  const registryCases = [
+    ['a row with two leading spaces, Approved in the fifth cell and a sixth cell counts as 1 row and 1 Approved', JSON.stringify(registryCounts(regRow)) === '{"rows":1,"approved":1}'],
+    ['a prose line whose id has no digits counts as 0 rows', registryCounts('| RE-x | p | t | Guide | Approved |').rows === 0],
+  ];
+  for (const [label, passed] of registryCases) if (!passed) problems.push('registry: ' + label + ' failed');
+
+  if (parserN !== EXPECT_PARSER || identCases.length !== EXPECT_IDENT || linkCases.length !== EXPECT_LINK || registryCases.length !== EXPECT_REGISTRY) {
+    problems.push('the label counts differ from the cases run (' + parserN + ' parser, ' + identCases.length + ' identifier, ' + linkCases.length + ' link, ' + registryCases.length + ' registry)');
+  }
+  return problems.length ? bad(problems) : ok(parserN + ' parser cases, ' + identCases.length + ' identifier cases, ' + linkCases.length + ' link cases, ' + registryCases.length + ' registry cases, allowlist of ' + allow.size);
 });
 
 // ── V-161.6-REGISTRY ──────────────────────────────────────────────────────────────────────────
@@ -274,8 +334,7 @@ check('V-161.6-REGISTRY: one exact RE-253 row, a filename-map row, and both cana
   if (!['Draft', 'Approved'].includes(status)) problems.push('registry status is not Draft or Approved');
   if (!fm || fm.status !== status) problems.push('registry status differs from the frontmatter status');
   if (!map.split('\n').some((l) => l.startsWith('| ' + DOC.id + ' |'))) problems.push('filename map has no ' + DOC.id + ' row');
-  const regRows = reg.split('\n').filter((l) => l.startsWith('| RE-')).length;
-  const approved = reg.split('\n').filter((l) => /\| Approved \|\s*$/.test(l)).length;
+  const { rows: regRows, approved } = registryCounts(reg);
   const mapLits = [...mapSrc.matchAll(/rows\.length === (\d{3})\b/g)].map((m) => +m[1]);
   const bundleLits = [...bundleSrc.matchAll(/rows\.length === (\d{3}),\s*'rows\.length='/g)].map((m) => +m[1]);
   if (mapLits.length !== 1 || mapLits[0] !== regRows) problems.push('filename-map canary ' + JSON.stringify(mapLits) + ' differs from the registry row count ' + regRows);
@@ -324,8 +383,8 @@ check('V-161.6-DECISIONBLOCK: every Ask-the-admin lead-in has one blank line and
 });
 
 // ── V-161.6-WIRING ────────────────────────────────────────────────────────────────────────────
-check('V-161.6-WIRING: every (surface, filename) pair holds and no barred hub names recipe 18', () => {
-  const problems = WIRING.filter(([f, name]) => !(readFile(f) ?? '').includes(name)).map(([f, name]) => f + ' does not name ' + name);
+check('V-161.6-WIRING: every (surface, target) pair holds as a resolving link and no barred hub names recipe 18', () => {
+  const problems = WIRING.filter(([f, target]) => !linkHolds(f, readFile(f) ?? '', target)).map(([f, target]) => f + ' holds no resolving link to ' + target);
   const name = DOC.file.split('/').pop();
   for (const hub of BARRED_HUBS) {
     const t = readFile(hub);
