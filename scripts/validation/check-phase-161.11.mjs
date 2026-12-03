@@ -416,7 +416,100 @@ check('V-161.11-DECISIONBLOCK: every Ask-the-admin lead-in has one blank line an
   return problems.length ? bad(problems) : ok(details.join('; '));
 });
 
-// <STRUCTURE and COUNTS are inserted here by Task 2>
+// ── V-161.11-STRUCTURE ────────────────────────────────────────────────────────────────────────
+// Static reads of recipe 20 only. Each need() is one needle: a count of them is reported, and a differing document fails by
+// name. The composed File Provider identifier is built from pieces, so no tool that scans this file sees the team ID.
+const NOTIF_KEYS = ['BundleIdentifier', 'NotificationsEnabled', 'AlertType', 'BadgesEnabled', 'SoundsEnabled', 'ShowInNotificationCenter', 'ShowInLockScreen'];
+const COMPOSED_ID = 'com.microsoft.OneDrive.FileProvider (' + ['UBF8T', '346G9'].join('') + ')';
+// The lines of one section: from its heading to the next heading of level 1 to 3 outside a fence.
+function sectionLines(text, prefix) {
+  const lines = text.split('\n');
+  const mask = fenceMask(lines);
+  const start = lines.findIndex((l, i) => !mask[i] && l.startsWith(prefix));
+  if (start < 0) return null;
+  let end = lines.length;
+  for (let i = start + 1; i < lines.length; i++) if (!mask[i] && /^#{1,3} /.test(lines[i])) { end = i; break; }
+  return lines.slice(start, end);
+}
+check('V-161.11-STRUCTURE: recipe 20 holds the eight-row Step 8 table, the new keys and profiles, the Silent pairing and the identifier once', () => {
+  const text = readFile(RECIPE.file);
+  if (!text) return bad([RECIPE.file + ' missing']);
+  const problems = [];
+  let needles = 0;
+  const need = (cond, msg) => { needles++; if (!cond) problems.push(msg); };
+  const s7 = sectionLines(text, '### Step 7:');
+  const s8 = sectionLines(text, '### Step 8:');
+  if (!s7 || !s8) return bad(['the Step 7 or Step 8 heading is missing']);
+  const s7Text = s7.join('\n');
+  // Task 2 needles: Step 8 table, Step 7 keys, Silent row, identifier, File Provider and notification keys
+  const table = s8.filter((l) => l.startsWith('|'));
+  const data = table.slice(2).map(splitRow);
+  need(data.length === 8, 'the Step 8 table holds ' + data.length + ' data rows, expected 8');
+  need(data.filter((c) => c[0].includes('Microsoft OneDrive File Provider') && c[1].includes('com.apple.fileproviderd') && c[2].includes('<OFFICE_APP_GROUP>')).length === 1, 'no single Step 8 row for the File Provider profile');
+  need(data.filter((c) => c[0].includes('Microsoft OneDrive Notifications') && c[1].includes('com.apple.notificationsettings') && c[2].includes('<OFFICE_APP_GROUP>')).length === 1, 'no single Step 8 row for the notifications profile');
+  const startS7 = text.split('\n').findIndex((l) => l.startsWith('### Step 7:'));
+  const afterS7 = text.split('\n').slice(startS7);
+  const open = afterS7.findIndex((l) => l === '```xml');
+  const close = open < 0 ? -1 : afterS7.findIndex((l, i) => i > open && l === '```');
+  const firstXml = open < 0 || close < 0 ? '' : afterS7.slice(open, close).join('\n');
+  need(/<key>DisableTutorial<\/key>\s*<true\/>/.test(firstXml), 'the first Step 7 xml fence lacks DisableTutorial followed by <true/>');
+  need(/<key>DisableFREAnimation<\/key>\s*<integer>1<\/integer>/.test(firstXml), 'the first Step 7 xml fence lacks DisableFREAnimation followed by <integer>1</integer>');
+  const folder = (name) => s7.filter((l) => l.startsWith('| ' + name + ' ') || l.startsWith('| ' + name + '|'));
+  need(folder('Silent').length === 1 && folder('Silent')[0].includes('KFMSilentOptInWithNotification'), 'the Silent row does not hold KFMSilentOptInWithNotification exactly once as a row');
+  need(folder('Off').length === 1 && !folder('Off')[0].includes('KFMSilentOptInWithNotification'), 'the Off row holds KFMSilentOptInWithNotification or is missing');
+  need(folder('Wizard').length === 1 && !folder('Wizard')[0].includes('KFMSilentOptInWithNotification'), 'the Wizard row holds KFMSilentOptInWithNotification or is missing');
+  need(text.split(COMPOSED_ID).length - 1 === 1, 'the composed File Provider identifier does not occur exactly once');
+  need(s7Text.includes('ManagementDomainAutoEnablementList'), 'Step 7 lacks ManagementDomainAutoEnablementList');
+  for (const k of NOTIF_KEYS) need(s7Text.includes('`' + k + '`'), 'Step 7 lacks the notification key ' + k);
+  // Task 3 needles are appended above this line.
+  return problems.length ? bad(problems) : ok(needles + ' needles hold');
+});
+
+// ── V-161.11-COUNTS ───────────────────────────────────────────────────────────────────────────
+// [label, old string, new string]. A null old string means the row keeps the existing string and only the new one is
+// checked; a null new string means only the old one is checked. The rows come from RESEARCH Edit Sites rows #1 to #5,
+// #7 to #16 and M3 (recipe 20 only: rows #6 and #17 to #20 and M1 and M5 belong to guide 14 and the hubs).
+const MOVED = [
+  ['#1 applies_to', 'with five Custom preference profiles assigned first', 'with seven Custom profiles assigned first'],
+  ['#2 Summary', 'Five Custom preference profiles configure them', 'Seven Custom profiles configure them'],
+  ['#3 how to use', 'Step 8 creates and assigns the five Custom profiles', 'Step 8 creates and assigns the seven Custom profiles'],
+  ['M3 steps intro', 'Steps 4 to 7 build the preference profiles, Step 8', 'Steps 4 to 7 build the preference profiles and the OneDrive start script, Step 8'],
+  ['#4 Step 7 heading', '### Step 7: Build the two OneDrive profiles', '### Step 7: Build the OneDrive profiles and the start script'],
+  ['#5 second profile kept', null, "The second profile is OneDrive's background-services profile."],
+  ['#5 third profile', null, 'The third profile'],
+  ['#5 fourth profile', null, 'The fourth profile'],
+  ['#7 Step 8 heading', '### Step 8: Create and assign the five profiles', '### Step 8: Create and assign the seven profiles'],
+  ['#8 Step 8 intro', 'for each of the five preference domains', 'for each of the seven payload types in the table below'],
+  ['#9 profiles in the tenant', 'the tenant holds six profiles while each Mac gets five', 'the tenant holds eight profiles while each Mac gets seven'],
+  ['#10 Step 9 check 1', 'each of the five profiles', 'each of the seven profiles'],
+  ['#11 Step 9 check 2', 'all five profiles', 'all seven profiles'],
+  ['#12 Step 9 pilot-Mac branch', 'the four profiles other than Microsoft AutoUpdate', 'the six profiles other than Microsoft AutoUpdate'],
+  ['#13 Step 10 widening', 'assign the four profiles that Step 8 gives to', 'assign the six profiles that Step 8 gives to'],
+  ['#14 Step 10 Defender Macs', 'this puts the four profiles on Defender Macs', 'this puts the six profiles on Defender Macs'],
+  ['#15 Verification check 2', 'All five read **Succeeded**', 'All seven read **Succeeded**'],
+  ['#16 OpenAtLogin row', 'Use the background-services profile in Step 7. |', 'Use the background-services profile in Step 7, which permits OneDrive to run at login, and the Step 7 start script, which starts it after the suite installs. |'],
+];
+// R-Q11 "leave untouched" strings, with the occurrence counts measured in the baseline copy of recipe 20 (git show 51ff8ceb).
+const UNTOUCHED = [
+  ['five apps', 3],
+  ['five Office records', 4],
+  ['the other four Office apps', 1],
+  ['six keys', 1],
+  ['four connected-experience keys', 2],
+];
+const occurrences = (text, s) => text.split(s).length - 1;
+check('V-161.11-COUNTS: every moved recipe 20 count string is gone and its new form present once, and the untouched counts are unchanged', () => {
+  const text = readFile(RECIPE.file);
+  if (!text) return bad([RECIPE.file + ' missing']);
+  const problems = [];
+  for (const [label, oldS, newS] of MOVED) {
+    if (oldS !== null && occurrences(text, oldS) !== 0) problems.push(label + ': the old string still occurs ' + occurrences(text, oldS) + ' time(s)');
+    if (newS !== null && occurrences(text, newS) !== 1) problems.push(label + ': the new string occurs ' + occurrences(text, newS) + ' time(s), expected 1');
+  }
+  for (const [s, n] of UNTOUCHED) if (occurrences(text, s) !== n) problems.push('untouched "' + s + '" occurs ' + occurrences(text, s) + ' time(s), baseline ' + n);
+  return problems.length ? bad(problems) : ok(MOVED.length + ' moved, ' + UNTOUCHED.length + ' untouched');
+});
+
 
 // ── V-161.11-SCRIPT ───────────────────────────────────────────────────────────────────────────
 // The only check that starts a process (D-21). It extracts the one sh fence from recipe 20 on every run, rewrites the two
