@@ -91,10 +91,16 @@ The **Account Settings** section of the enrollment profile decides *which macOS 
 
 | Setting | Options | When / why |
 |---------|---------|------------|
-| Create a local admin account | Yes / No | **Yes** to provision a managed break-glass admin. Its password is auto-generated per device, escrowed in Intune (device record > **Local admin password**), and rotated every 6 months by default. Required if the primary account is **Standard** (macOS requires ≥1 admin account). |
+| Create a local admin account | Yes / No | **Yes** to provision a managed break-glass admin. Its password is auto-generated per device, escrowed in Intune (the device's **Passwords and keys** pane, in the **Local administrator account password** section), and rotated every 6 months by default. Required if the primary account is **Standard** (macOS requires ≥1 admin account). |
 | Admin account username / full name | static or tokens (`{{partialUPN}}`, `{{serialNumber}}`, `{{onPremisesSamAccountName}}`, `{{managedDeviceName}}`) | Name the managed admin. Keep it generic (for example `admin`) and consistent across the fleet. |
 | Hide in Users & Groups | Yes / Not configured | **Yes** to keep the break-glass admin off the login window and out of System Settings > Users & Groups. Recommended. |
 | Admin account password rotation period (days) | blank = 6-month default / custom | Set a shorter cycle for a tighter security posture. |
+
+Microsoft's macOS LAPS page also says:
+
+- Viewing and rotating the password need the **View macOS admin password** and **Rotate macOS admin password** permissions (category **Enrollment programs**), which "aren't included with any Intune built-in role or with the Microsoft Entra built-in role of Intune Administrator". Assign them through a custom Intune role.
+- "The local admin account does not receive a secure token, due to platform limitations."
+- On macOS versions earlier than 26.4, a Mac that enrolls with a local admin account and a targeted passcode profile "prompts for an admin password reset". The workaround is to "manually rotate the admin password after the reset on the device to keep the Intune and device password state in sync". Upgrading to macOS 26.4 resolves the issue.
 
 > **Exclude this managed administrator from Platform SSO.**
 
@@ -257,6 +263,7 @@ This table lists all 29 Setup Assistant screens with their minimum macOS version
 
 | Date | Change | Author |
 |------|--------|--------|
+| 2026-12-03 | Quick 261203-h3o (999.51 E4): the local admin row names Microsoft's Passwords and keys location, and a list after the table adds the custom role, the secure token limit, and the known issue before macOS 26.4. Not a full re-review | -- |
 | 2026-12-02 | Phase 161.10: the Location Services row recommends Show, cites Apple's skip key and links recipe 22 | -- |
 | 2026-12-02 | Quick 261202-cua: linked the macOS end-user setup guide from See Also | -- |
 | 2026-07-05 | v1.15 EEE reformat — content not re-reviewed | — |

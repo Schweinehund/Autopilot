@@ -164,9 +164,9 @@ tenants. Up to 3,000 VPP tokens are supported per Intune tenant.
 
 > 📋 Community pattern—MEDIUM confidence
 >
-> **Installomator** is a community-OSS, MIT-licensed Bash command-line tool for macOS app
+> **Installomator** is a community-OSS, Apache-2.0-licensed Bash command-line tool for macOS app
 > install/update automation. **Intuneomator** is a Swift-based wrapper that bridges
-> Installomator's 900+ application labels into Intune deployment workflows. Both projects are
+> Installomator's application labels into Intune deployment workflows. Both projects are
 > community-maintained on GitHub and are **NOT Microsoft-supported**.
 >
 > Many macOS administrators run these tools alongside Intune to automate app patching for the

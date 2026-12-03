@@ -30,6 +30,7 @@ Use this runbook when a user cannot log in to their Mac because their local pass
 - Access to Microsoft Entra admin center (https://entra.microsoft.com)—read-only is sufficient
 - Device serial number
 - User's UPN (email address)
+- For Path B, an Intune role with **View macOS admin password** set to **Yes** (category **Enrollment programs**). Microsoft says that permission and **Rotate macOS admin password** "aren't included with any Intune built-in role or with the Microsoft Entra built-in role of Intune Administrator", so an Intune admin assigns them through a custom role.
 
 ## Steps
 
@@ -84,21 +85,21 @@ This path uses the personal FileVault recovery key that Intune automatically esc
 
 ### Recovery Path B — macOS LAPS Managed Admin Account (Secondary)
 
-This path uses the Intune-managed local administrator account (LAPS) that Intune provisions on corporate Macs as a break-glass recovery mechanism. The LAPS account password is auto-generated and auto-rotated by Intune (default rotation: 6 months).
+This path uses the Intune-managed local administrator account (LAPS) that Intune provisions on corporate Macs as a break-glass recovery mechanism. The LAPS account password is auto-generated and auto-rotated by Intune (default rotation: 6 months). Microsoft's [macOS LAPS page](https://learn.microsoft.com/en-us/intune/device-security/laps/setup-macos) says "The local admin account does not receive a secure token, due to platform limitations." It also lists a known issue for macOS versions earlier than 26.4: a Mac that enrolls with a local admin account and a targeted passcode profile "prompts for an admin password reset", and the workaround is to "manually rotate the admin password after the reset on the device to keep the Intune and device password state in sync". If the password from Intune doesn't work on such a Mac, escalate as Escalation Criteria says.
 
 **Step B1—Retrieve the LAPS password from Intune**
 
 1. In the Intune admin center, navigate to **Devices** > **All devices** > search for the device by serial number > select the device.
-2. Select **Local administrator password** from the device menu (under **Monitor**).
-3. Click **Show local administrator password**.
-4. Note the **Account** name displayed (this is the login name for the LAPS administrator account on this specific device) and the **Password**.
+2. Under **Monitor**, select **Passwords and keys**.
+3. Read the password in the **Local administrator account password** section.
+4. Note the password. The admin account name is the **Admin account username** that the macOS enrollment profile sets; see [Account Settings: Local Admin and Local User Accounts](../admin-setup-macos/02-enrollment-profile.md#account-settings-local-admin-and-local-user-accounts).
    - Retrieve this password immediately before the recovery session begins, as it may rotate.
 
 **Step B2—Log in as the LAPS administrator at the macOS login window**
 
 1. > **Say to the user:** "At the macOS login window, look for a way to switch users or log in as a different user. You may see an 'Other...' option or a list of accounts. Click 'Other...' if it appears, or look for a way to type a different username."
 
-2. > **Say to the user:** "In the username field, type exactly: [provide the LAPS Account name from Intune]. Then in the password field, type the password I will give you. Press Return to log in."
+2. > **Say to the user:** "In the username field, type exactly: [provide the LAPS admin account name]. Then in the password field, type the password I will give you. Press Return to log in."
 
 3. The Mac logs in to the LAPS managed administrator session.
 
@@ -188,5 +189,6 @@ See [macOS Platform SSO Investigation (L2 #27)](../l2-runbooks/27-macos-sso-inve
 
 | Date | Change | Author |
 |------|--------|--------|
+| 2026-12-03 | Quick 261203-h3o (999.51 E4): Step B1 names Microsoft's Passwords and keys location and drops two labels no Microsoft page confirms; the prerequisites and Path B add the custom role, the secure token limit, and the known issue before macOS 26.4. Not a full re-review | — |
 | 2026-07-04 | v1.15 EEE reformat — content not re-reviewed | — |
 | 2026-06-29 | Initial version | -- |

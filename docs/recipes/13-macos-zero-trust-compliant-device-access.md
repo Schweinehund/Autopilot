@@ -119,6 +119,8 @@ A compliance policy defines what a compliant Mac is. Microsoft warns that withou
 
    Don't add the compliance Stealth Mode setting for Macs on macOS 15 and later. Microsoft's [known-issue post](https://techcommunity.microsoft.com/blog/intunecustomersuccess/known-issue-macos-devices-using-stealth-mode-turn-non-compliant-after-upgrading-/4250583) (updated Sep 24, 2024) says "some macOS devices may turn non-compliant after upgrading to macOS 15 if Stealth Mode is enabled in a device compliance policy." and "you can mitigate this by configuring the Stealth Mode setting to be Not configured for devices running macOS 15 and later". The post's workaround is "you can still enable Stealth Mode by configuring a device configuration policy to enable stealth mode on the device. This setting is located in the macOS settings catalog under Networking > Firewall". The endpoint security macOS firewall profile in [recipe 21](21-mac-secure-baseline.md) turns stealth mode on, and it serves the same purpose as that workaround (reasoning, not a Microsoft statement).
 
+   The macOS Security Compliance Project's [baseline for the CIS Apple macOS 26.0 Tahoe v1.1.0 Benchmark (Level 1)](https://github.com/usnistgov/macos_security/blob/tahoe/baselines/cis_lvl1.yaml) requires stealth mode: it lists the rule `system_settings_firewall_stealth_mode_enable`, titled "Enable Firewall Stealth Mode". Whether this compliance policy should also check stealth mode on macOS 15 and later is pending a security decision.
+
 3. Choose the minimum OS version:
 
    > **Ask the admin:** Which minimum macOS version does your fleet need?

@@ -16,8 +16,14 @@ Old sentences removed from guide 07; each count is base/after, so the removal ch
 
 Note: guide 08 Version History already had one data row (the v1.15 row, Author em dash), unlike the plan's premise of an empty table. The new row went in as the first data row with that Author cell.
 
+## E5 verdicts
+
+E5 VERDICT guide 05: no now-false statement. It never mentions custom compliance; its line 19 scope sentence lists the built-in checks ("covering System Integrity Protection, OS version/build requirements, password rules, FileVault encryption, firewall, and Gatekeeper checks") and the "no Intune security baselines" claim is about baselines, which release 2607 did not change.
+E5 VERDICT L2 runbook 13: no now-false statement. Step 5 says "for each compliance setting type" and lists SIP, FileVault, firewall, OS version and password checks; it never claims the list is exhaustive and it skipped Gatekeeper before 2607, so the custom compliance release did not make it false. Scenario 5 (Gatekeeper without enforcement profile) is about built-in settings and stays true.
+
 ## Needle scans
 
+needle-scan: needles=33 excluded=5 corpusFiles=661 files=4137 hits=0 hitFiles=0
 needle-scan: needles=33 excluded=5 corpusFiles=661 files=4137 hits=0 hitFiles=0
 
 ## Before
