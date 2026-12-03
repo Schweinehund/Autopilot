@@ -463,7 +463,7 @@ Plans:
   1. Recipe 20 documents the five objects as `161.11-CONTEXT.md` D-01 to D-18 rule, with every profile count changed per D-12, the one-profile-rule carve-out, the Step 9 gate and Step 10 assignment, and the printed script fence equal to `discuss/161.11-as-built-onedrive-start.sh`; it stays Draft.
   2. Guide 14 and the end-user guide match recipe 20 (D-07, D-14, D-15, D-19) after a google-style pass proven by google-style-verify; both stay Draft.
   3. `scripts/validation/check-phase-161.11.mjs` passes (structure, the stubbed script run's three cases, the as-built equality and the no-secrets rules), the 161.8 and 161.10 leaves, check-phase-54 and the apex stay green, and the count-only tenant needle scan reads zero.
-  4. Every recommendation that would change a tenant object is a backlog item or todo (D-23), and the owner pilot plus the tenant script comparison are owed in `161.11-UAT.md` (D-24).
+  4. Every recommendation that would change a tenant object is a backlog item or todo (D-23), and the owner pilot is owed in `161.11-UAT.md` (D-24); the tenant script comparison was closed on 2026-12-02 by a read-only byte comparison (identical).
 **Depends on:** Phase 161
 **Plans:** 5 plans
 
