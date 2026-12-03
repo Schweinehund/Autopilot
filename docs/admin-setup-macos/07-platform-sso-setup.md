@@ -366,7 +366,7 @@ Platform SSO supports two ways the macOS login account comes into existence:
 
 | Setting | What it does | When to use |
 |---|---|---|
-| FileVault Policy (`AttemptAuthentication` / `RequireAuthentication` / `AllowOfflineGracePeriod` / `AllowAuthenticationGracePeriod`) | Verifies the **Entra** password at the **FileVault unlock** screen; grace-period variants bound how long a Mac stays unlockable **offline** before re-checking with Entra | Password method only. Apple's schema says of `AttemptAuthentication`: "If offline, unlock continues if the local account password matches." Of `AllowOfflineGracePeriod`, which works with `RequireAuthentication`, it says: "If `AllowOfflineGracePeriod` isn't set, then the device denies offline access." |
+| FileVault Policy (`AttemptAuthentication` / `RequireAuthentication` / `AllowOfflineGracePeriod` / `AllowAuthenticationGracePeriod`) | Verifies the **Entra** password at the **FileVault unlock** screen; grace-period variants bound how long a Mac stays unlockable **offline** before re-checking with Entra | Password method; enforce online password re-validation. Apple's schema says of `AttemptAuthentication`: "If offline, unlock continues if the local account password matches." Of `AllowOfflineGracePeriod`, which works with `RequireAuthentication`, it says: "If `AllowOfflineGracePeriod` isn't set, then the device denies offline access." |
 | LoginPolicy / UnlockPolicy | Same idea for the **login window** and **lock-screen unlock** | Password method |
 
 > **Not the disk-encryption FileVault.** PSSO **FileVault Policy** only governs Entra-password verification at unlock;

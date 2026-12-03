@@ -48,6 +48,9 @@ Fetched: 2026-12-03, 15049 bytes, sha256 f8518d1e00268edb
 128:- **Admin account username** - Specify the account name or use one of the following supported variables to dynamically create the name. By default, this field uses *Admin*.
 90:- Set **View macOS admin password** to **Yes**
 89:- Set **Rotate macOS admin password** to **Yes**
+87:Category: **Enrollment programs**:
+167:- Category: **Enrollment programs** with **View macOS admin password** set to **Yes**
+185:- Category: **Enrollment programs** with **Rotate macOS admin password** set to **Yes**
 
 ## S5 wn.md
 URL: https://learn.microsoft.com/en-us/intune/whats-new/?accept=text/markdown

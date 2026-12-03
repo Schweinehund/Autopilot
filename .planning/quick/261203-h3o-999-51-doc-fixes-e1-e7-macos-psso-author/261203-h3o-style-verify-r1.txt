@@ -1,0 +1,6 @@
+| # | File:lines | Verdict | Reason |
+|---|---|---|---|
+| 3 | docs/admin-setup-macos/07-platform-sso-setup.md:369 | DRIFT | The header names only replacing the disabled-account example. The Before "When to use" cell was "Password method; enforce online password re-validation (for example cut off a disabled account)". The After cell drops the example and also drops the use case "enforce online password re-validation". That purpose still holds for `RequireAuthentication` when the Mac is online, and Apple's line 399 says an online wrong credential "requires a valid Platform SSO authentication to proceed". The cell now gives no reason to use the setting beyond "Password method only". |
+| 15 | docs/recipes/22-mac-location-services.md:36 | DRIFT | The header says the guide 05 link stays. The link stays, but its "Do this instead" description changed from "covers what macOS compliance does cover" to "covers the built-in macOS compliance settings". The header doesn't name this narrowing, and nothing in the context section supports it as a claim about what guide 05 contains. The quotes ("Microsoft Intune now supports custom compliance settings for macOS." and "macOS devices use a Bash shell script.") match S5:1210 and S6:58, and the `[ASSUMED]` reasoning label is kept. |
+
+TOTALS: hunks=18 preserved=16 not_preserved=2
