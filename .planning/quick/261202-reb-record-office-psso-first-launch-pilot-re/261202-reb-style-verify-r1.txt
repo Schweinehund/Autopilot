@@ -1,0 +1,12 @@
+| # | Hunk | Verdict | Reason |
+|---|------|---------|--------|
+| 4 | R2 `docs/recipes/20-mac-microsoft-365-apps.md:354` | STRENGTHENED | The dated reading is supported: blank box at first launch, and the context doesn't record whether first-run dialogs were absent. The overclaim is the new sentence "That reading tells apart the two steps that Step 5's reading couldn't separate." The proposed read (wait for registration, open Word before Outlook, select **Sign in**) is a *first* launch after registration, not a *relaunch*. If it succeeds, it shows neither the relaunch nor Outlook was needed, which points to registration timing. If it fails, relaunch-after-registration and Outlook's sign-in are still confounded unless Word is relaunched again without Outlook, and the read doesn't specify that. So it doesn't by itself separate the two candidate triggers the context leaves open. A smaller issue: "Step 5's `OfficeAutoSignIn` reading" sits inside Verification step 5, so "Step 5" is ambiguous. It means recipe Step 5. |
+| 5 | R3 `docs/recipes/20-mac-microsoft-365-apps.md:409` | STRENGTHENED | It carries over R2's overclaim: "the next pilot's read that tells the two possible triggers apart." The rest of the row matches R1 and R2. |
+
+Notes on the PRESERVED hunks:
+
+- **R1:** Every clause traces to the context. That covers the ADE wipe on 26.7.3, recipe 11 Platform SSO, `OfficeAutoSignIn = 1`, registration complete, and the blank box with the quoted strings. It also covers Teams and OneDrive signing in, Word relaunched after Outlook, and **Sign in** completing automatically. The open points are stated as open: the trigger, registration timing, Excel after relaunch, PowerPoint and OneNote, and silent sign-in. The Microsoft quotes are kept. Only the `[ASSUMED]` clause and its "as Step 1 says" cross-reference were replaced, and that was the named change.
+- **E1:** It gives only the two routes: reopen right away, or reopen after opening Outlook, then **Sign in**. Command+Q is just how to quit, so it isn't a new route. Applying the remedy to Excel goes slightly past the pilot, which only showed Word recovering. But the heading names Word or Excel, and the sentence makes no promise that it works.
+- **E2:** A row was added and nothing else changed.
+
+TOTALS: hunks=5 preserved=3 not_preserved=2
