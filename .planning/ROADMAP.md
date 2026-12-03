@@ -28,7 +28,7 @@
 - ✅ **v1.1 APv2 Documentation & Admin Setup Guides** — Phases 11-19 (shipped 2026-04-13)
 - ✅ **v1.0 Autopilot Documentation & Troubleshooting Guides** — Phases 1-10 (shipped 2026-04-10)
 
-**Active milestone: v1.23.** Roadmap created 2026-09-10 — 54/54 requirements mapped across 19 phases (160-167 plus the inserted 161.1, 161.2, 161.3, 161.4, 161.5, 161.6, 161.7, 161.8, 161.9, 161.10 and 161.11; Phase 161.4 has no requirement ID yet), zero orphans. Phase numbering continues from the v1.22 close at Phase 159. Next: `/gsd-discuss-phase 160`.
+**Active milestone: v1.23.** Roadmap created 2026-09-10 — 57/57 requirements mapped across 19 phases (160-167 plus the inserted 161.1, 161.2, 161.3, 161.4, 161.5, 161.6, 161.7, 161.8, 161.9, 161.10 and 161.11; Phase 161.4 has no requirement ID yet), zero orphans. Phase numbering continues from the v1.22 close at Phase 159. Next: `/gsd-discuss-phase 160`.
 
 ## Phases
 
@@ -457,8 +457,13 @@ Plans:
 
 ### Phase 161.11: macOS Outlook and OneDrive first-run configuration through Intune (allowed email domains, OneDrive first-run keys, File Provider auto-enable, notifications, first-login start) (INSERTED)
 
-**Goal:** [Urgent work - to be planned]
-**Requirements**: TBD
+**Goal:** An admin reading recipe 20 and guide 14 can rebuild the Outlook and OneDrive first-run objects the tenant runs since 2026-12-02 (allowed email domains, three OneDrive first-run keys, the File Provider auto-enable profile, the OneDrive notifications profile and the OneDrive start script), each with its sourced behavior, its macOS floor, its place in recipe 20's profiles-first order, its rollback, failure and verification rows and its pilot state, without any tenant value in the repository; the end-user guide matches. Decisions in `161.11-CONTEXT.md` D-01 to D-25 (rulings in `discuss/161.11-referee.md`).
+**Requirements**: ODF-01, ODF-02, ODF-03
+**Success Criteria** (what must be TRUE):
+  1. Recipe 20 documents the five objects as `161.11-CONTEXT.md` D-01 to D-18 rule, with every profile count changed per D-12, the one-profile-rule carve-out, the Step 9 gate and Step 10 assignment, and the printed script fence equal to `discuss/161.11-as-built-onedrive-start.sh`; it stays Draft.
+  2. Guide 14 and the end-user guide match recipe 20 (D-07, D-14, D-15, D-19) after a google-style pass proven by google-style-verify; both stay Draft.
+  3. `scripts/validation/check-phase-161.11.mjs` passes (structure, the stubbed script run's three cases, the as-built equality and the no-secrets rules), the 161.8 and 161.10 leaves, check-phase-54 and the apex stay green, and the count-only tenant needle scan reads zero.
+  4. Every recommendation that would change a tenant object is a backlog item or todo (D-23), and the owner pilot plus the tenant script comparison are owed in `161.11-UAT.md` (D-24).
 **Depends on:** Phase 161
 **Plans:** 0 plans
 
