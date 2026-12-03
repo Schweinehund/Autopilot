@@ -1158,6 +1158,11 @@
           "issueKey": "RTS-1048",
           "status": "in_progress",
           "name": "macOS Location Services enforcement recipe through Intune (scheduled shell script, time zone, Setup Assistant pane)"
+        },
+        "161.11": {
+          "issueKey": "RTS-1049",
+          "status": "in_progress",
+          "name": "macOS Outlook and OneDrive first-run configuration through Intune (allowed email domains, OneDrive first-run keys, File Provider auto-enable, notifications, first-login start)"
         }
       },
       "note": "2026-11-18: auth restored; Epic and 9 phase Stories created and synced (160 Done, 161 In Progress, rest To Do). Superseded note: 2026-09-10: Epic NOT created. Atlassian MCP returns the generic 'trouble completing this action' error on every call and the REST fallback's refresh_token was rotated/invalidated by the earlier session. Re-run `/mcp` to re-auth, then `jira-milestone create v1.23` (fills epicKey, status=created) and `sync v1.23` after ROADMAP approval."
