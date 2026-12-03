@@ -10,8 +10,10 @@
 // phase may edit blocked a mandated edit in Phase 155). The secrets check reports counts only, never the
 // matched text (D-36).
 //
-// The documents this leaf covers are listed in RECIPES (recipe 14) and GUIDES (the admin guide, added by
-// 161.2-05); later plans raise minDecisionBlocks as recipe 14 gains its decision blocks.
+// The documents this leaf covers are listed in RECIPES (recipe 14) and GUIDES (the admin guide).
+//
+// Changed by quick 261203-bui (999.5 IN-01): current comments; SELF reads this file's source with a planted-entry
+// negative control; runner labels show the check position.
 //
 // Assertion classes:
 //   V-161.2-FIXTURES      inline fixtures prove the decision-block parser rejects a missing blank line,
@@ -36,7 +38,8 @@
 //   V-161.2-HUBWIRING     each of the seven D-25 and D-42 surfaces names the document filenames it must carry
 //   V-161.2-CROSSLINK     recipe 14 links the admin guide and recipe 11, the admin guide links recipe 14,
 //                          and every such link and fragment resolves
-//   V-161.2-SELF          CHAIN_PHASES excludes 161.2 and CHAIN_SKIP is an empty Set
+//   V-161.2-SELF          this file's source declares an empty CHAIN_PHASES and an empty CHAIN_SKIP, and a
+//                          planted 161.2 entry is caught
 //
 // Usage: node scripts/validation/check-phase-161.2.mjs [--verbose]
 // Exit code: 0 if all PASS or SKIPPED; 1 if any FAIL.
@@ -64,7 +67,7 @@ const FILENAME_MAP_SCRIPT = 'scripts/pipeline/build-filename-map.mjs';
 const PUBLISH_BUNDLE_SCRIPT = 'scripts/pipeline/build-publish-bundle.mjs';
 const FILENAME_MAP = 'scripts/pipeline/filename-map.md';
 
-// The documents this leaf covers. 161.2-04 raises minDecisionBlocks for RE-247; 161.2-05 fills GUIDES.
+// The documents this leaf covers: RECIPES holds recipe 14 and GUIDES holds the admin guide.
 const RECIPES = [
   {
     id: 'RE-247',
@@ -690,17 +693,27 @@ checks.push({
 });
 
 // === V-161.2-SELF ===
+function selfProblems(src) {
+  const problems = [];
+  if (!/^const CHAIN_PHASES = \[[^\]]*\];$/m.test(src)) problems.push('no column-0 CHAIN_PHASES declaration');
+  const skip = src.match(/^const CHAIN_SKIP = new Set\(\[([^\]]*)\]\);$/m);
+  if (!skip) problems.push('no column-0 CHAIN_SKIP declaration');
+  else if (skip[1].trim() !== '') problems.push('CHAIN_SKIP non-empty -- empty-Set invariant violated');
+  if (/^const CHAIN_\w+ = .*161\.2/m.test(src)) problems.push('a CHAIN_ declaration names 161.2 -- self-reference regression');
+  return problems;
+}
 checks.push({
   id: 'SELF',
   name: 'V-161.2-SELF: CHAIN_PHASES does NOT include 161.2; CHAIN_SKIP is empty Set',
   run() {
-    if (CHAIN_PHASES.includes('161.2') || CHAIN_PHASES.includes(161.2)) {
-      return { pass: false, detail: 'CHAIN_PHASES includes 161.2 -- self-reference regression' };
-    }
-    if (CHAIN_SKIP.size !== 0) {
-      return { pass: false, detail: 'CHAIN_SKIP non-empty (' + [...CHAIN_SKIP].join(',') + ') -- empty-Set invariant violated' };
-    }
-    return { pass: true, detail: 'CHAIN_PHASES = [] and CHAIN_SKIP = [] (standalone leaf; the apex wiring is Phase 167)' };
+    // Reads this file's own source: a check on the live constants alone can never fail while they hold their values.
+    const src = readFile('scripts/validation/check-phase-161.2.mjs');
+    if (src === null) return { pass: false, detail: 'own source not readable' };
+    const planted = src.replace('const CHAIN_PHASES = [];', "const CHAIN_PHASES = ['161.2'];");
+    if (selfProblems(planted).length === 0) return { pass: false, detail: 'negative control did not fire' };
+    const problems = selfProblems(src);
+    if (problems.length) return { pass: false, detail: problems.join('; ') };
+    return { pass: true, detail: 'source declares an empty CHAIN_PHASES and an empty CHAIN_SKIP (standalone leaf; the apex wiring is Phase 167); a planted 161.2 entry was caught' };
   }
 });
 
@@ -713,10 +726,10 @@ function padLabel(s) {
 
 let passed = 0, failed = 0, skipped = 0;
 console.log('check-phase-161.2 -- Phase 161.2 deliverables (macOS SentinelOne agent recipe and admin document)\n');
-for (const check of checks) {
+for (const [i, check] of checks.entries()) {
   let result;
   try { result = check.run(); } catch (e) { result = { pass: false, detail: 'Unexpected error: ' + e.message }; }
-  const prefix = '[' + check.id + '/' + checks.length + '] ' + check.name;
+  const prefix = '[' + (i + 1) + '/' + checks.length + '] ' + check.name;
   const showDetail = result.detail && (VERBOSE || !result.pass || result.skipped);
   if (result.skipped) {
     skipped++;
