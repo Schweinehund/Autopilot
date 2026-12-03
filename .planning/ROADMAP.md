@@ -1027,7 +1027,7 @@ Plans:
 
 ### Phase 999.47: Phase 161.11 read-only settings catalog and notifications profile checks (BACKLOG)
 
-**Goal:** [Captured for future planning] Phase 161.11 R-Q13: read-only check whether the Intune settings catalog lists the OneDrive keys, the Outlook `AllowedEmailDomains` key, the `com.apple.fileproviderd` `ManagementDomainAutoEnablementList` key and the notifications category, with recipe 14's 2026-11-24 picker reading as precedent. Fold in the plan 161.11-04 carry-forwards for the owner to read: confirm the existing notifications profile carries Apple's `NotificationSettings` array (recipe 20 now says it is required), and settle whether `CriticalAlertEnabled` applies on macOS, which would make R-Q6's every-key-written-out wording too strong (add the key at its default or reword). Any change to a tenant object is a tenant change and a new phase.
+**Goal:** [Captured for future planning] Phase 161.11 R-Q13: read-only check whether the Intune settings catalog lists the OneDrive keys, the Outlook `AllowedEmailDomains` key, the `com.apple.fileproviderd` `ManagementDomainAutoEnablementList` key and the notifications category, with recipe 14's 2026-11-24 picker reading as precedent. Fold in the plan 161.11-04 carry-forwards for the owner to read: confirm the existing notifications profile carries Apple's `NotificationSettings` array (recipe 20 now says it is required; read-only Graph read on 2026-12-03: present, with all seven keys in one dictionary, so this part is settled), and settle whether `CriticalAlertEnabled` applies on macOS, which would make R-Q6's every-key-written-out wording too strong (add the key at its default or reword). Any change to a tenant object is a tenant change and a new phase.
 **Requirements:** TBD
 **Plans:** 0 plans
 
@@ -1050,6 +1050,22 @@ Plans:
 - W1: the 161.8 and 161.11 leaves' TENANT arms derive 0 spans since the todo scrub at 04838ebd, so only the manual out-of-repo needle scan detects a new tenant string. Make that scan a standing gate, or give the leaves a source that is not empty.
 - W2: no hash pin covers the bold dated readings in recipe 20 and guide 14, as recipe 17's six lines are pinned.
 - W3: the pre-scrub blobs of the 161.8 source todo hold a tenant string, and the commit before 04838ebd is reachable from origin/master. Rewriting the history of the public repository is the owner's decision.
+
+**Requirements:** TBD
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (promote with /gsd-review-backlog when ready)
+
+### Phase 999.50: Phase 161.11 as-built versus recipe 20 gaps from the 2026-12-03 Intune read (BACKLOG)
+
+**Goal:** [Captured for future planning] A read-only Graph read of the 161.11 tenant objects on 2026-12-03 matched recipe 20 for the File Provider, notifications, Background Services and OneDrive profiles and the start script (SHA-256 equal to the recipe's `sh` fence). It found three gaps:
+
+- G1: the Outlook `AllowedEmailDomains` profile reports Error `-2016341103` (`0x87D11391`) for setting `ConfigurationXmlPcl` on the pilot Mac running macOS 26.7.3, and Succeeded on the Mac running 27.2.1. The uploaded file holds only the one array key. The cause is unknown: read `defaults read /Library/Managed\ Preferences/com.microsoft.Outlook` (and the user-level copy) on the failing Mac, and check for a second profile that names `com.microsoft.Outlook`. Record the reading before any change.
+- G2: the tenant builds the Outlook keys as an Intune Preference file profile, while recipe 20 Step 8 says one Templates > Custom profile per payload type. Either rebuild as a Custom `.mobileconfig` (a tenant change and a new phase; pairs with 999.45's Outlook rebuild) or document the Preference file as an accepted alternative with a source. G1 may depend on this.
+- G3: the tenant's OneDrive profile runs Silent Folder Backup (`KFMSilentOptIn` and `KFMSilentOptInWithNotification`), while recipe 20's design default is Off. Silent is a documented option, so either record the POC's choice as a deviation in the as-built record or make Off the tenant's state (a tenant change).
+
+Also noted: the second script version reports success on the 26.7.3 Mac (run after the 2026-12-02 upload). Whether that Mac was wiped first is unread, so recipe 20's "hasn't run on a wiped Mac" sentence stays until it is read. Any change to a tenant object needs the owner's go-ahead.
 
 **Requirements:** TBD
 **Plans:** 0 plans
