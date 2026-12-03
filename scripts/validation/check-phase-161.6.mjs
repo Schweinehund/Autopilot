@@ -16,8 +16,9 @@
 //   V-161.6-FRONTMATTER-SUMMARY nine keys, fixed fields, 1 to 90 day window, visible block, one H1, Summary first
 //   V-161.6-DECISIONBLOCK       every Ask-the-admin lead-in: one blank line and a valid table; count meets the floor
 //   V-161.6-WIRING              each (surface, filename) pair holds and the three barred hubs name nothing
-//   V-161.6-NOSECRETS           GUID and field-anchored serial rules over recipe 18 and the phase directory; files that
-//                               start with the FF FE byte order mark are decoded as UTF-16LE
+//   V-161.6-NOSECRETS           GUID and field-anchored serial rules over recipe 18 and the phase directory; the
+//                               GUID allowlist size is pinned; files that start with the FF FE byte order mark are
+//                               decoded as UTF-16LE
 //
 // Usage: node scripts/validation/check-phase-161.6.mjs [--verbose]
 // Exit code: 0 if every check passes; 1 if any FAIL.
@@ -158,9 +159,15 @@ function checkDecisionBlocks(content) {
 // ── NOSECRETS rules (counts and paths only, never the matched text) ───────────────────────────
 // Every pattern is assembled from pieces, so this file holds no GUID literal.
 const HEX = '[0-9a-fA-F]';
+const AN = '[A-Za-z0-9]';
 const GUID_RE = new RegExp('(?<![0-9A-Za-z])' + HEX + '{8}-(?:' + HEX + '{4}-){3}' + HEX + '{12}(?![0-9A-Za-z])', 'g');
-// A serial field name, S/N or a Mac- device name (recipe 16's naming), up to 40 characters on the same line, then a 10 to 12 character token.
-const SERIAL_RE = /(?:serial|s\/n|\bMac-)[^\n]{0,40}?(?<![A-Za-z0-9])([A-Za-z0-9]{10,12})(?![A-Za-z0-9])/gi;
+// A serial field name, S/N or a Mac- device name (recipe 16's naming), up to 40 characters on the same line, then a
+// 10 to 12 character token that holds a letter and a digit. The letter-plus-digit test sits inside the token group
+// as two lookaheads (WR-01), so a plain long word cannot consume the lazy match before a real token. The s/n
+// alternative needs no letter, digit or slash before it and a word boundary after it (WR-02).
+const TOKEN = '(?=' + AN + '*[A-Za-z])(?=' + AN + '*[0-9])' + AN + '{10,12}';
+// shortcut: a serial wrapped onto the next line is not matched, widen if a pilot record ever wraps one
+const SERIAL_RE = new RegExp('(?:serial|(?<![A-Za-z0-9/])s\\/n\\b|\\bMac-)[^\\n]{0,40}?(?<![A-Za-z0-9])(' + TOKEN + ')(?![A-Za-z0-9])', 'gi');
 const SKIP_EXT = new Set(['.png', '.jpg', '.jpeg', '.gif', '.bmp', '.webp', '.ico', '.zip', '.gz', '.7z', '.tar', '.docx', '.pdf']);
 // The GUID and serial rules skip these phase-directory subtrees: they quote saved sources and judge packets.
 const SKIP_DIRS = new Set(['sources', 'factcheck', 'discuss']);
@@ -176,7 +183,8 @@ function walk(absDir, out) {
 }
 const rel = (abs) => relative(ROOT, abs).split('\\').join('/');
 
-// Every upper-cased GUID in the saved sources/ files (Microsoft's sample values), read at run time.
+// Every upper-cased GUID in the saved sources/ files (the page-metadata GUIDs in the saved pages, not sample values),
+// read at run time. A new saved source can add GUIDs, so EXPECT_ALLOWLIST pins the size (WR-03).
 function allowlist() {
   const set = new Set();
   const dir = PHASE_DIR && join(ROOT, PHASE_DIR, 'sources');
@@ -188,7 +196,7 @@ function allowlist() {
   return set;
 }
 const scanGuid = (text, allow) => [...text.matchAll(GUID_RE)].filter((m) => !allow.has(m[0].toUpperCase())).length;
-const scanSerial = (text) => [...text.matchAll(SERIAL_RE)].filter((m) => /[A-Za-z]/.test(m[1]) && /[0-9]/.test(m[1])).length;
+const scanSerial = (text) => [...text.matchAll(SERIAL_RE)].length;
 
 // ── Runner ────────────────────────────────────────────────────────────────────────────────────
 const CHECKS = [];
@@ -198,8 +206,8 @@ const bad = (problems) => ({ pass: false, detail: problems.join('; ') });
 
 // ── V-161.6-FIXTURES ──────────────────────────────────────────────────────────────────────────
 const EXPECT_PARSER = 8;
-const EXPECT_IDENT = 9;
-check('V-161.6-FIXTURES: 8 parser cases and 9 identifier cases fire or stay silent as required', () => {
+const EXPECT_IDENT = 12;
+check('V-161.6-FIXTURES: 8 parser cases and 12 identifier cases fire or stay silent as required', () => {
   const problems = [];
   const lead = '> **Ask the admin:** Which one?';
   const doc = (...rest) => ['# T', '', '## Branch', '', ...rest].join('\n');
@@ -225,17 +233,21 @@ check('V-161.6-FIXTURES: 8 parser cases and 9 identifier cases fire or stay sile
   if (allow.size === 0) problems.push('allowlist: no GUID read from the saved sources');
   const inList = [...allow][0] ?? '';
   const fresh = ['1a2b3c4d', '1a2b', '1a2b', '1a2b', '1a2b3c4d5e6f'].join('-');
+  const mixedToken = 'AB12'.repeat(2) + 'CD';
   const utf16 = Buffer.concat([Buffer.from([0xff, 0xfe]), Buffer.from('Use ' + fresh + ' here.', 'utf16le')]);
   const identCases = [
     ['GUID outside the allowlist fires', scanGuid('Use ' + fresh + ' here.', allow) >= 1],
     ['allowlisted GUID stays silent', inList !== '' && scanGuid('Use ' + inList + ' here.', allow) === 0],
-    ['serial field plus a 10 to 12 character token fires', scanSerial('Serial number: ' + 'AB12'.repeat(2) + 'CD') >= 1],
+    ['serial field plus a 10 to 12 character token fires', scanSerial('Serial number: ' + mixedToken) >= 1],
     ['SerialNumber field plus a token fires', scanSerial('SerialNumber = ' + 'Z9'.repeat(5)) >= 1],
     ['a Mac- device name plus a token fires', scanSerial('Mac-' + 'C0'.repeat(5) + ' shows 26.1') >= 1],
     ['the words serial number is plus a token fires', scanSerial('The serial number is ' + 'K7'.repeat(6)) >= 1],
     ['the words serial number plus ordinary words stay silent', scanSerial('The serial number comes from the device record and nowhere else.') === 0],
     ['a long letters-only word after the field stays silent', scanSerial('serial number: ' + 'environment') === 0],
+    ['a plain 10 to 12 letter word, then a real token, fires (WR-01)', scanSerial('serial number: ' + 'environment ' + mixedToken) >= 1],
+    ['a path such as docs/notes plus a mixed token stays silent (WR-02)', scanSerial('See docs/notes ' + mixedToken + ' for it.') === 0],
     ['a UTF-16LE buffer with a GUID outside the allowlist fires after decode (PT-7)', scanGuid(decode(utf16), allow) >= 1],
+    ['S/N plus a 10 to 12 character token fires (WR-02 boundary)', scanSerial('S/N ' + mixedToken) >= 1],
   ];
   for (const [label, passed] of identCases) if (!passed) problems.push('identifier: ' + label + ' failed');
   if (parserN !== EXPECT_PARSER || identCases.length !== EXPECT_IDENT) problems.push('the label counts differ from the cases run (' + parserN + ' parser, ' + identCases.length + ' identifier)');
@@ -324,10 +336,11 @@ check('V-161.6-WIRING: every (surface, filename) pair holds and no barred hub na
 });
 
 // ── V-161.6-NOSECRETS ─────────────────────────────────────────────────────────────────────────
+const EXPECT_ALLOWLIST = 28;
 check('V-161.6-NOSECRETS: no stray GUID and no serial value in recipe 18 or the phase directory', () => {
   if (!PHASE_DIR) return bad(['phase directory not found at either ' + PHASE_DIR_CANDIDATES.join(' or ')]);
   const allow = allowlist();
-  if (allow.size === 0) return bad(['the GUID allowlist read empty from ' + PHASE_DIR + '/sources']);
+  if (allow.size !== EXPECT_ALLOWLIST) return bad(['the GUID allowlist holds ' + allow.size + ', the pin is ' + EXPECT_ALLOWLIST + '; a new saved source must bump EXPECT_ALLOWLIST in the same commit']);
   const phaseAbs = join(ROOT, PHASE_DIR);
   const files = walk(phaseAbs, []).filter((f) => !SKIP_DIRS.has(relative(phaseAbs, f).split(/[\\/]/)[0]));
   if (existsSync(join(ROOT, DOC.file))) files.push(join(ROOT, DOC.file));
@@ -344,7 +357,7 @@ check('V-161.6-NOSECRETS: no stray GUID and no serial value in recipe 18 or the 
   }
   const hits = Object.entries(count).filter(([, v]) => v > 0).map(([k, v]) => k + '=' + v);
   if (hits.length) return bad(['hits (counts only): ' + hits.join(', ') + '; files: ' + [...paths].join(', ')]);
-  return ok('GUID 0, SERIAL 0 across ' + files.length + ' files; allowlist ' + allow.size + '; phase directory ' + PHASE_DIR);
+  return ok('GUID 0, SERIAL 0 across ' + files.length + ' files; allowlist ' + allow.size + ' (pin ' + EXPECT_ALLOWLIST + '); phase directory ' + PHASE_DIR);
 });
 
 // ── Run ───────────────────────────────────────────────────────────────────────────────────────
