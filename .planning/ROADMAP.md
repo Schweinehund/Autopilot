@@ -464,14 +464,24 @@ Plans:
   2. Guide 14 and the end-user guide match recipe 20 (D-07, D-14, D-15, D-19) after a google-style pass proven by google-style-verify; both stay Draft.
   3. `scripts/validation/check-phase-161.11.mjs` passes (structure, the stubbed script run's three cases, the as-built equality and the no-secrets rules), the 161.8 and 161.10 leaves, check-phase-54 and the apex stay green, and the count-only tenant needle scan reads zero.
   4. Every recommendation that would change a tenant object is a backlog item or todo (D-23), and the owner pilot is owed in `161.11-UAT.md` (D-24); the tenant script comparison was closed on 2026-12-02 by a read-only byte comparison (identical).
+
 **Depends on:** Phase 161
 **Plans:** 5 plans
 
 Plans:
+**Wave 1**
 - [ ] 161.11-01-PLAN.md -- pre-edit gate baseline, ledger proof, count-only needle scan, ODF-01..03 verified
+
+**Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 161.11-02-PLAN.md -- recipe 20 amended (start-script fence tracer, Steps 6 to 10, counts, closing sections) and the check-phase-161.11 leaf
+
+**Wave 3** *(blocked on Wave 2 completion)*
 - [ ] 161.11-03-PLAN.md -- guide 14, the end-user guide and both hub lines match recipe 20, google-style-verify (ODF-02)
+
+**Wave 4** *(blocked on Wave 3 completion)*
 - [ ] 161.11-04-PLAN.md -- fresh-process fact-check judge and adversarial review with dispositions
+
+**Wave 5** *(blocked on Wave 4 completion)*
 - [ ] 161.11-05-PLAN.md -- post-wave comparison, Phase 167 scope notes, D-23 backlog and todo, owner pilot (decline supported), UAT and STATE (ODF-01, ODF-03)
 
 ### Phase 162: Riders — Glossary & DEFER-121-07-A Cleanup
