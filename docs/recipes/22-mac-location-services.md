@@ -178,7 +178,7 @@ How the change takes effect. The script runs `killall locationd` only when the L
 
 What the exit code means. The script reads every item back, value and owner, and exits 1 on any mismatch or failed owner change, so Intune retries. Microsoft says "Select how many times the script should run if it returns a non-zero exit code (zero means success)." and "A script run status of Failed indicates that the script returned a non-zero exit code or the script is malformed." The script echoes one line per action. The read-back reads the files the script wrote, so it can't show that macOS honors them.
 
-What the checks cover. The script passed `sh -n` and `bash -n`, and a run against stand-in commands in six cases: everything on, everything off, a write that macOS ignores, a `timed` file owned by `root:wheel`, a failed owner change and a failed Location Services write. The check for this recipe in the repository reruns those cases every time it runs. No pilot has run the script on a Mac. The owner read `stat -f %Su:%Sg` is `[ASSUMED]`, and so is the way `defaults` adds `.plist` to a path that has no suffix.
+What the checks cover. The script passed `sh -n` and `bash -n`, and a run against stand-in commands in seven cases: everything on, everything off, a write that macOS ignores, `com.apple.timed.plist` owned by `root:wheel`, `com.apple.preferences.datetime.plist` owned by `root:wheel`, a failed owner change and a failed Location Services write. The check for this recipe in the repository reruns those cases every time it runs. No pilot has run the script on a Mac. The owner read `stat -f %Su:%Sg` is `[ASSUMED]`, and so is the way `defaults` adds `.plist` to a path that has no suffix.
 
 Microsoft's page says "Shell scripts begin with `#!` and are in a valid location such as `#!/bin/sh` or `#!/usr/bin/env zsh`." The script starts with `#!/bin/sh`.
 
@@ -214,16 +214,18 @@ The same Microsoft page gives the path for a custom attribute: "Select Devices >
 LS=/var/db/locationd/Library/Preferences/ByHost/com.apple.locationd
 TZA=/Library/Preferences/com.apple.timezone.auto
 TIMED=/private/var/db/timed/Library/Preferences/com.apple.timed.plist
+DTP=/private/var/db/timed/Library/Preferences/com.apple.preferences.datetime.plist
 
 on() { [ "$(/usr/bin/defaults read "$1" "$2" 2>/dev/null)" = 1 ]; }
 flag() { if "$1" "$2" "$3"; then echo 1; else echo 0; fi; }
-timed_ok() { on "$TIMED" TMAutomaticTimeZoneEnabled && [ "$(/usr/bin/stat -f %Su:%Sg "$TIMED" 2>/dev/null)" = "_timed:_timed" ]; }
+on_owned() { on "$1" "$2" && [ "$(/usr/bin/stat -f %Su:%Sg "$1" 2>/dev/null)" = "_timed:_timed" ]; }
+timed_ok() { on_owned "$TIMED" TMAutomaticTimeZoneEnabled && on_owned "$DTP" timezoneset; }
 
 zone=$(/usr/bin/readlink /etc/localtime 2>/dev/null | /usr/bin/sed 's#.*/zoneinfo/##')
 echo "ls=$(flag on "$LS" LocationServicesEnabled) tzauto=$(flag on "$TZA" Active) tztimed=$(flag timed_ok) zone=${zone:-unknown}"
 ```
 
-The script prints one line, `ls=<0|1> tzauto=<0|1> tztimed=<0|1> zone=<zone>`. Microsoft says "The output echoed by the script is reported in the Result column." The field `tztimed` is 1 only when the value reads 1 and the owner reads `_timed:_timed`, the same "on" as in Step 5, so a `root:wheel` owner shows as 0 across the fleet (this recipe's choice). The field `zone` comes from `readlink /etc/localtime` `[ASSUMED]`, and it is the only field not read from the files the Step 5 script wrote. Microsoft's saved page doesn't say what account a custom attribute script runs as, so root is `[ASSUMED]`. At the pilot, compare the attribute with the same readings taken by hand.
+The script prints one line, `ls=<0|1> tzauto=<0|1> tztimed=<0|1> zone=<zone>`. Microsoft says "The output echoed by the script is reported in the Result column." The field `tztimed` is 1 only when both `timed` items are on in the Step 5 sense: `TMAutomaticTimeZoneEnabled` in `com.apple.timed.plist` and `timezoneset` in `com.apple.preferences.datetime.plist` each read 1, and each of those two files has the owner `_timed:_timed`. So a `root:wheel` owner on either file shows as 0 across the fleet (this recipe's choice). The attribute covers all four items that the Step 5 script enforces: `ls` and `tzauto` report one item each, and `tztimed` reports the two `timed` items together. The field `zone` comes from `readlink /etc/localtime` `[ASSUMED]`, and it is the only field not read from the files the Step 5 script wrote. Microsoft's saved page doesn't say what account a custom attribute script runs as, so root is `[ASSUMED]`. At the pilot, compare the attribute with the same readings taken by hand.
 
 ### Step 8: Run the pilot test on each macOS version
 
@@ -274,7 +276,7 @@ Check one Mac per macOS version before you widen the assignment. Read the Intune
 
 - [ ] Under **Devices** > **By platform** > **macOS** > **Manage devices** > **Scripts**, select the script and open **Device status**. A Success means only that the values were written: Microsoft says "A script run status of Success indicates that the script returned zero as the exit code." A Failed means a non-zero exit code or a malformed script. Microsoft says the agent collects logs from `/Library/Logs/Microsoft/Intune` and `~/Library/Logs/Microsoft/Intune`.
 - [ ] If the script never runs, check that the agent is installed at `/Library/Intune/Microsoft Intune Agent.app`, as Microsoft's page says.
-- [ ] Under **Devices** > **By platform** > **macOS** > **Organize devices** > **Custom attributes for macOS**, open the attribute. Microsoft says "The output echoed by the script is reported in the Result column." The Result reads `ls=1 tzauto=1 tztimed=1` and the expected zone.
+- [ ] Under **Devices** > **By platform** > **macOS** > **Organize devices** > **Custom attributes for macOS**, open the attribute. Microsoft says "The output echoed by the script is reported in the Result column." The Result reads `ls=1 tzauto=1 tztimed=1` and the expected zone. Here `tztimed=1` means that both `timed` items read 1 and both `timed` files have the `_timed:_timed` owner.
 - [ ] On the Mac, take the Step 8 command-line readings: the zone, `sudo defaults read` of each item and the owner of each file. They show what the script wrote, not that macOS honors it. The Step 8 pass condition is the test of that.
 
 ## Rollback/Recovery
@@ -298,7 +300,7 @@ Check one Mac per macOS version before you widen the assignment. Read the Intune
 | The script never runs | Microsoft says "Shell scripts require that the Microsoft Intune management agent is successfully installed on the macOS device." Check the agent at `/Library/Intune/Microsoft Intune Agent.app`. | -- |
 | The script's status reads Failed | The script exits 1 when a read-back mismatches or an owner change fails. Microsoft says "A script run status of Failed indicates that the script returned a non-zero exit code or the script is malformed." Intune retries up to the Step 6 count. Run the Step 8 readings by hand. | -- |
 | The status reads Success but the Location Services toggle is off | A Success means only that the values were written, and a frequency script reports status only the first time it runs. Run the Step 8 test on that macOS version `[PILOT]`, and use the Step 9 gate. | -- |
-| The attribute reports `tztimed=0` | The `timed` file reads `root:wheel` or its value isn't 1. A May 2022 reply in the forced-check thread says a root write leaves `root:wheel` (a community report, not a Microsoft or Apple statement `[PILOT]`). The next run of the script writes the value and changes the owner. | -- |
+| The attribute reports `tztimed=0` | One of the two `timed` files reads `root:wheel`, or `TMAutomaticTimeZoneEnabled` or `timezoneset` doesn't read 1. A May 2022 reply in the forced-check thread says a root write leaves `root:wheel` (a community report, not a Microsoft or Apple statement `[PILOT]`). The next run of the script writes the value and changes the owner. | -- |
 | The attribute reports `ls=0 tzauto=0 tztimed=0` | The custom attribute script may not run as root (`[ASSUMED]`). Compare the attribute with the same readings taken by hand. | -- |
 | The zone is wrong on an Ethernet-only Mac | A community report, not a Microsoft or Apple statement `[PILOT]`, says "Doesn't work with Ethernet." Move the Mac group to the Time Server route in Step 10. | -- |
 | A Time Server profile changed the time server | Apple's file says the last payload installed wins, and a payload with only `timeZone` might leave the time server as it is `[PILOT]`. Compare the Step 2 inventory. | [macOS Configuration Profile Not Applied](../l1-runbooks/12-macos-profile-not-applied.md) |

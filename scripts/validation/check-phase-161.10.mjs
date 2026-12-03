@@ -535,6 +535,7 @@ const allOn = ({ val, own }) => {
 };
 const allOff = () => {};
 const rootOwned = (s) => { allOn(s); s.own(TIMED_FILE, 'root:wheel'); };
+const rootOwnedDtp = (s) => { allOn(s); s.own(DTP_FILE, 'root:wheel'); };
 
 check('V-161.10-SCRIPTS: both sh fences hold no rejected form and no bare call, pass sh -n and bash -n, and behave against stubs', () => {
   const text = readFile(DOC.file);
@@ -570,12 +571,13 @@ check('V-161.10-SCRIPTS: both sh fences hold no rejected form and no bare call, 
     rmSync(dir, { recursive: true, force: true });
   }
   if (problems.length) return bad(problems);
-  // six enforcement cases: five from the behavior list of plan 161.10-02 Task 2, and the failed Location Services write added by 161.10-04
+  // seven enforcement cases: the five from 161.10-02, the failed Location Services write from 161.10-04 and the datetime owner case from quick 261202-pyh
   const cases = [
     ['all on: exit 0, no write, no chown, no killall', stubbedRun(enforce, allOn), (r) => r.rc === 0 && r.writes === 0 && r.chowns === 0 && r.killalls === 0],
     ['all off: exit 0, 4 writes, 2 chown, 1 killall locationd', stubbedRun(enforce, allOff), (r) => r.rc === 0 && r.writes === 4 && r.chowns === 2 && r.killalls === 1],
     ['a write macOS ignores: exit 1', stubbedRun(enforce, allOff, { STUB_IGNORE_WRITE: 'Active' }), (r) => r.rc === 1],
     ['a root-owned timed file: exit 0, 1 write, 1 chown, no killall', stubbedRun(enforce, rootOwned), (r) => r.rc === 0 && r.writes === 1 && r.chowns === 1 && r.killalls === 0],
+    ['a root-owned datetime file: exit 0, 1 write, 1 chown, no killall', stubbedRun(enforce, rootOwnedDtp), (r) => r.rc === 0 && r.writes === 1 && r.chowns === 1 && r.killalls === 0],
     ['a failed chown: exit 1', stubbedRun(enforce, allOff, { STUB_CHOWN_FAIL: '1' }), (r) => r.rc === 1],
     ['a failed Location Services write: exit 1, no killall', stubbedRun(enforce, allOff, { STUB_FAIL_WRITE: 'LocationServicesEnabled' }), (r) => r.rc === 1 && r.killalls === 0],
   ];
@@ -583,7 +585,7 @@ check('V-161.10-SCRIPTS: both sh fences hold no rejected form and no bare call, 
     if (r.err) problems.push('case "' + label + '" could not start sh (' + r.err + ')');
     else if (!want(r)) problems.push('case "' + label + '" failed (exit ' + r.rc + ', ' + r.writes + ' writes, ' + r.chowns + ' chown, ' + r.killalls + ' killall)');
   }
-  // two harness negatives: each mutation must be present, and must change the outcome, so the harness can fail
+  // three harness negatives: each mutation must be present, and must change the outcome, so the harness can fail
   const readBack = /^.*Read-back failed: com\.apple\.timezone\.auto Active.*\n/m;
   const ownerTest = 'if ! on_owned "$file" "$key"; then';
   let negatives = 0;
@@ -593,14 +595,19 @@ check('V-161.10-SCRIPTS: both sh fences hold no rejected form and no bare call, 
   if (!enforce.includes(ownerTest)) problems.push('harness negative 2: the owner test is not present to mutate');
   else if (stubbedRun(enforce.replace(ownerTest, 'if ! on "$file" "$key"; then'), rootOwned).writes !== 0) problems.push('harness negative 2: the value-only test did not stop the root-owned write');
   else negatives++;
+  const dtpClause = ' && on_owned "$DTP" timezoneset';
+  const dtpWant = 'ls=1 tzauto=1 tztimed=0 zone=America/Denver\n';
+  if (!report.includes(dtpClause)) problems.push('harness negative 3: the datetime clause is not present to mutate in the report');
+  else if (stubbedRun(report.replace(dtpClause, ''), rootOwnedDtp).out === dtpWant) problems.push('harness negative 3: dropping the datetime clause from timed_ok did not change the root-owned datetime report');
+  else negatives++;
   // one rejected-form fixture: a copy with a recursive chown line, a /bin/chown call or a bare chown call appended must be flagged
   const fixture = rejectedForms(enforce + '\n/usr/sbin/chown -R _locationd:_locationd /var/db/locationd\n');
   const strayCall = bareCalls(enforce + '\n/bin/chown x y\n') > bareCalls(enforce) && bareCalls(enforce + '\nchown x y\n') > bareCalls(enforce);
   const fixtureFired = fixture.includes('a recursive chown') && strayCall ? 1 : 0;
   if (!fixtureFired) problems.push('rejected-form fixture: a recursive chown line, a /bin/chown call or a bare chown call was not flagged');
-  // the report in two states
+  // the report in four states
   let states = 0;
-  for (const [label, setup, want] of [['on', allOn, 'ls=1 tzauto=1 tztimed=1 zone=America/Denver'], ['off', allOff, 'ls=0 tzauto=0 tztimed=0 zone=America/Denver']]) {
+  for (const [label, setup, want] of [['on', allOn, 'ls=1 tzauto=1 tztimed=1 zone=America/Denver'], ['off', allOff, 'ls=0 tzauto=0 tztimed=0 zone=America/Denver'], ['root-owned timed file', rootOwned, 'ls=1 tzauto=1 tztimed=0 zone=America/Denver'], ['root-owned datetime file', rootOwnedDtp, 'ls=1 tzauto=1 tztimed=0 zone=America/Denver']]) {
     const r = stubbedRun(report, setup);
     if (r.err || r.rc !== 0 || r.out !== want + '\n') problems.push('report in the ' + label + ' state did not print exactly one line in the expected format');
     else states++;
