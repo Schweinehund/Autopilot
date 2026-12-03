@@ -302,6 +302,7 @@ NUAL (New User At Login Window) allows any organizational user with Entra creden
 - `Temporary` is a valid value in the Apple schema for `NewUserAuthorizationMode` only. It is **not surfaced in the Intune Settings Catalog UI**—to use it, deploy through a custom profile or direct plist.
 - `UserAuthorizationMode` does NOT accept `Temporary`—the allowed values are Standard / Admin / Groups only.
 - **Behavioral asymmetry example:** Setting `NewUserAuthorizationMode: Admin` + `UserAuthorizationMode: Standard` grants administrator rights at first login, then reverts to standard at every subsequent PSSO sign-in. The administrator promotion is overwritten on the second sign-in.
+- Microsoft's [Platform SSO scenarios page](https://learn.microsoft.com/en-us/intune/device-configuration/settings-catalog/configure-platform-sso-scenarios-macos) says of both modes: "Currently, **Standard** and **Admin** values are supported." `Groups` is a value in Apple's schema that Intune doesn't support for either mode.
 
 ---
 
@@ -358,4 +359,5 @@ those sections rather than restating them.
 
 | Date | Change | Author |
 |------|--------|--------|
+| 2026-12-03 | Quick 261203-h3o (999.51 E2): the NUAL notes quote Microsoft's Standard and Admin limit for both authorization modes. Not a full re-review | — |
 | 2026-07-06 | v1.15 EEE reformat — content not re-reviewed | — |
