@@ -298,6 +298,8 @@ def run(base, disp_path):
         old = git_show(base, f)
         if old is None:
             continue                      # new file: no before-state to preserve
+        if not pathlib.Path(f).exists():
+            continue                      # deleted file: no after-state to compare
         new = pathlib.Path(f).read_text(encoding="utf-8", errors="replace")
         if old == new:
             continue

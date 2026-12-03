@@ -1,0 +1,4 @@
+| # | File:lines | Verdict | Reason |
+|---|------------|---------|--------|
+
+TOTALS: hunks=12 preserved=12 not_preserved=0
