@@ -940,3 +940,12 @@ Plans:
 
 Plans:
 - [ ] TBD (promote with /gsd-review-backlog when ready)
+
+### Phase 999.41: Phase 161.10 code review and ponytail deferrals (BACKLOG)
+
+**Goal:** [Captured for future planning] Phase 161.10 review dispositions (161.10-REVIEW-DISPOSITION.md): PT-2 the `check-phase-161.10.mjs` leaf takes about 24 s on Git Bash because every stub call forks a `printf | tr` pipeline; measure it on ubuntu-latest and key the stub store by path before Phase 167 adds the leaf to the apex chain (apex about 17 s today); PT-8 the 138 KB `factcheck/161.10-FACTCHECK-PACKET.md` can be removed at milestone close, as earlier phases' packets.
+**Requirements:** TBD
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (promote with /gsd-review-backlog when ready)
