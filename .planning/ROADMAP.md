@@ -28,7 +28,7 @@
 - ✅ **v1.1 APv2 Documentation & Admin Setup Guides** — Phases 11-19 (shipped 2026-04-13)
 - ✅ **v1.0 Autopilot Documentation & Troubleshooting Guides** — Phases 1-10 (shipped 2026-04-10)
 
-**Active milestone: v1.23.** Roadmap created 2026-09-10 — 57/57 requirements mapped across 20 phases (160-167 plus the inserted 161.1, 161.2, 161.3, 161.4, 161.5, 161.6, 161.7, 161.8, 161.9, 161.10, 161.11 and 161.12; Phase 161.4 has no requirement ID yet), zero orphans. Phase numbering continues from the v1.22 close at Phase 159. Next: `/gsd-discuss-phase 160`.
+**Active milestone: v1.23.** Roadmap created 2026-09-10 — 60/60 requirements mapped across 20 phases (160-167 plus the inserted 161.1, 161.2, 161.3, 161.4, 161.5, 161.6, 161.7, 161.8, 161.9, 161.10, 161.11 and 161.12; Phase 161.4 has no requirement ID yet), zero orphans. Phase numbering continues from the v1.22 close at Phase 159. Next: `/gsd-discuss-phase 160`.
 
 ## Phases
 
@@ -487,8 +487,14 @@ Plans:
 
 ### Phase 161.12: macOS secure baseline gap closure against mSCP CIS Level 1 for macOS 27 (INSERTED)
 
-**Goal:** [Urgent work - to be planned]
-**Requirements**: TBD
+**Goal:** An admin reading recipe 23 can see, for every one of the 97 rules of mSCP `cis_lvl1_macos_27.0` (commit `cc1cc8c8`), exactly one recorded disposition and the recipe, object and key that carries it, can build the profile-route keys from recipe 21, can report the rest from a Mac without changing it, and can tell which choices still wait for the CISO; nothing in the tenant changes. Promoted from backlog 999.52.
+**Requirements**: CIS-01, CIS-02, CIS-03
+**Success Criteria** (what must be TRUE):
+  1. Recipe 23 (RE-260, Draft) holds the 97-row ledger with one disposition per rule from `161.12-CONTEXT.md` D-01's closed list, the Scope, Pilot, Projected and OS notes columns, the projected pass count as a projection, the report-only route (D-12, D-13) and the CC BY 4.0 attribution (D-24); no unpiloted route is called enforced.
+  2. Recipe 21 carries the keys D-04 and D-07 to D-09 name, with sources and supervision columns, five objects counted everywhere, and the Step 1 inventory extended; it stays Draft.
+  3. The password-policy and `screenUnlockMode` blocks (D-05, D-11) read as pending the CISO, and recipes 13, 18 and 22 and guides 03 and 05 carry the D-10, D-11, D-15 and D-17 notes, after a google-style pass proven by google-style-verify.
+  4. `scripts/validation/check-phase-161.12.mjs` passes and is in `CHAIN_EXTRA` as `'161.12'`; the 161.9 to 161.11 leaves, check-phase-54 and the apex stay green; the filename-map canary reads 254; the count-only tenant needle scan reads zero.
+  5. The D-21 backlog discharges and new backlog items are recorded, the ponytail audit's findings are routed per D-23, and the owner pilot (D-20) is either recorded as counts or recorded as owed.
 **Depends on:** Phase 161.9, Phase 161.11
 **Plans:** 0 plans
 

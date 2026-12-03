@@ -144,6 +144,14 @@ This section was added 2026-12-02 for Phase 161.11, inserted after Phase 161.10 
 - [x] **ODF-02**: Guide 14 (RE-256) and the end-user guide (RE-258) match recipe 20: guide 14's Configuration: OneDrive table gains the three keys and its counts change, the end-user guide's OneDrive section is conditional on the Folder Backup choice and on when the app arrives, and both stay Draft.
 - [x] **ODF-03**: A new leaf, `scripts/validation/check-phase-161.11.mjs`, checks the amended documents' structure, runs recipe 20's script fence under stubs, asserts that the fence equals the saved as-built copy, and runs the content rules; the registry rows for RE-255, RE-256 and RE-258 stay unchanged and Draft; the leaf is resolved by full phase-directory name, and Phase 167 adds the string `'161.11'` to CHAIN_EXTRA.
 
+### macOS -- CIS Level 1 gap closure (CIS)
+
+This section was added 2026-12-03 for Phase 161.12, inserted after Phase 161.11 under the owner /goal of 2026-12-03 and promoted from backlog 999.52; decisions in `161.12-CONTEXT.md` D-01 to D-24 and rulings in `discuss/161.12-referee.md`.
+
+- [ ] **CIS-01**: A new recipe 23 (`docs/recipes/23-mac-cis-level-1-compliance.md`, RE-260, Draft) carries a ledger in which every one of the 97 rules of mSCP `cis_lvl1_macos_27.0` at commit `cc1cc8c8` has exactly one disposition from the closed list, with Scope, Pilot, Projected and OS notes columns and the projected pass count stated as a projection, plus the report-only route (a root shell script running the generated compliance script with `--check` and a custom attribute) and the CC BY 4.0 attribution; a new leaf, `scripts/validation/check-phase-161.12.mjs`, guards the ledger and the source pins and joins `CHAIN_EXTRA`; the registry and the filename-map canary (253 to 254) are updated
+- [ ] **CIS-02**: Recipe 21 (RE-257, stays Draft) carries the profile-route keys the ledger maps to it: the four flipped login-window and guest defaults with opt-outs, the ten legacy Apple Intelligence and Siri restriction keys, the other Apple-documented restriction keys, and the new "macOS Baseline - CIS Preferences" Custom profile, each with its source and supervision columns, its object count recounted to five and its Step 1 inventory extended
+- [ ] **CIS-03**: Recipe 23's password-policy and `screenUnlockMode` decision blocks are written as recommended defaults pending the CISO, and the sibling notes land: recipe 18 (deferral of 30 days or fewer), recipe 22 Step 10 (`timeServer`), recipe 13 (one link sentence), guide 03 (CIS as a compliance regime) and guide 05 (the stealth mode known-issue caution)
+
 ### ClickOnce — STORIS SCiX kiosk investigation (CLK)
 
 `[MEASURED]` `Trace-StorisEula.ps1` ships in `assets/recipes/06-walk-up-avd-kiosk/diagnostics/` and RE-237 states it is untested. STORIS SCiX has no public documentation — every claim is `[PILOT]`.
@@ -255,6 +263,9 @@ Which phases cover which requirements.
 | ODF-01 | Phase 161.11 | Complete |
 | ODF-02 | Phase 161.11 | Complete |
 | ODF-03 | Phase 161.11 | Complete |
+| CIS-01 | Phase 161.12 | Pending |
+| CIS-02 | Phase 161.12 | Pending |
+| CIS-03 | Phase 161.12 | Pending |
 | CLK-01 | Phase 163 | Pending |
 | CLK-02 | Phase 163 | Pending |
 | HYG-01 | Phase 162 | Pending |
@@ -268,8 +279,8 @@ Which phases cover which requirements.
 
 **Coverage:**
 
-- v1.23 requirements: 57 total
-- Mapped to phases: 57
+- v1.23 requirements: 60 total
+- Mapped to phases: 60
 - Unmapped: 0
 
 ---
