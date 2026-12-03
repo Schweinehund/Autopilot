@@ -419,6 +419,9 @@ check('V-161.11-DECISIONBLOCK: every Ask-the-admin lead-in has one blank line an
 // ── V-161.11-STRUCTURE ────────────────────────────────────────────────────────────────────────
 // Static reads of recipe 20 only. Each need() is one needle: a count of them is reported, and a differing document fails by
 // name. The composed File Provider identifier is built from pieces, so no tool that scans this file sees the team ID.
+// Counts measured in the baseline copy of recipe 20 (git show 51ff8ceb): 7 Verification items, 7 failure-table data rows.
+const BASE_VERIFICATION_ITEMS = 7;
+const BASE_FAILURE_ROWS = 7;
 const NOTIF_KEYS = ['BundleIdentifier', 'NotificationsEnabled', 'AlertType', 'BadgesEnabled', 'SoundsEnabled', 'ShowInNotificationCenter', 'ShowInLockScreen'];
 const COMPOSED_ID = 'com.microsoft.OneDrive.FileProvider (' + ['UBF8T', '346G9'].join('') + ')';
 // The lines of one section: from its heading to the next heading of level 1 to 3 outside a fence.
@@ -461,6 +464,23 @@ check('V-161.11-STRUCTURE: recipe 20 holds the eight-row Step 8 table, the new k
   need(text.split(COMPOSED_ID).length - 1 === 1, 'the composed File Provider identifier does not occur exactly once');
   need(s7Text.includes('ManagementDomainAutoEnablementList'), 'Step 7 lacks ManagementDomainAutoEnablementList');
   for (const k of NOTIF_KEYS) need(s7Text.includes('`' + k + '`'), 'Step 7 lacks the notification key ' + k);
+  // Task 3 needles: Step 9 gate, Step 10 script assignment, Verification, Rollback and the failure rows
+  const s9 = sectionLines(text, '### Step 9:');
+  const s10 = sectionLines(text, '### Step 10:');
+  const ver = sectionLines(text, '## Verification');
+  const fail = sectionLines(text, '## Configuration-Caused Failures');
+  if (!s9 || !s10 || !ver || !fail) return bad(['the Step 9, Step 10, Verification or Configuration-Caused Failures heading is missing']);
+  need(s9.join('\n').includes('On a Mac below macOS 26.4, a File Provider row that reads other than **Succeeded**'), 'Step 9 lacks the below-26.4 sentence');
+  need(s10.join('\n').includes('OneDrive start script') && s10.join('\n').includes('<OFFICE_APP_GROUP>'), 'Step 10 lacks the OneDrive start script assignment to <OFFICE_APP_GROUP>');
+  need(s10.join('\n').includes("The OneDrive start script isn't part of this widening"), 'Step 10 lacks the one-sentence widening exclusion');
+  need(text.split('\n').filter((l) => l.startsWith('**Rung 5:')).length === 1, 'the document does not hold exactly one Rung 5');
+  const failRows = fail.filter((l) => l.startsWith('|'));
+  for (const n of ['The File Provider identifier is wrong.', 'The OneDrive start script times out.', 'An Outlook domain is missing from', 'A second notifications profile names']) {
+    need(failRows.filter((l) => l.startsWith('| ' + n)).length === 1, 'the failure table lacks the row that starts "' + n + '"');
+  }
+  need(failRows.length - 2 === BASE_FAILURE_ROWS + 4, 'the failure table holds ' + (failRows.length - 2) + ' data rows, expected ' + (BASE_FAILURE_ROWS + 4));
+  const items = ver.filter((l) => /^\d+\. \*\*/.test(l)).length;
+  need(items === BASE_VERIFICATION_ITEMS + 4, 'the Verification list holds ' + items + ' items, expected ' + (BASE_VERIFICATION_ITEMS + 4));
   // Task 3 needles are appended above this line.
   return problems.length ? bad(problems) : ok(needles + ' needles hold');
 });
