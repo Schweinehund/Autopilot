@@ -618,10 +618,10 @@ Per-phase completion tables for shipped milestones are archived alongside their 
 | 1. Harness and tooling | DONE 2026-12-03 by quick batch 261203-bud (7 items; each entry carries its marker; follow-ups noted there). Measured on Windows only: the five changed leaves and the new shell-script test are pending CI dispatch on ubuntu | 999.5 (WR-04 and PT-13 `bash -n` checks, IN-01..05), 999.13 PT-8, 999.14 (kept script test), 999.16 (PT-7, WR-01..04, IN-01, IN-02), 999.32 (PT-8, WR-01, WR-02, WR-04, IN-01..04), 999.39 (WR-01, IN-01..03), 999.41 PT-2, 999.49 (IN-05, W1 pre-push hook) |
 | 1b. Post-close deletions | Milestone close (Phase 167), keeping hashes | 999.5 (PT-8, PT-12, and the one-shot quote-check tools of WR-06..08), 999.23 PT-9, 999.32 PT-11, 999.39 PT-12, 999.41 PT-8, 999.49 PT-9 |
 | 2. Glossary | Phase 162 | 999.19 |
-| 3. Document re-verification and fixes | One inserted phase or a quick batch | 999.1, 999.2, 999.3, 999.4, 999.7, 999.12, 999.15, 999.17, 999.18, 999.20, 999.21, 999.22, 999.30, 999.33, 999.34, 999.37, 999.38, 999.40; document parts of 999.5 (recipe 14 `mv -fh` guard and token guard), 999.13 (PT-7, PT-10), 999.14 (rename example), 999.23 PT-8, 999.32 (PT-9, PT-10), 999.39 (IN-04, IN-05, PT-8..10), 999.48 (R-N3 wording, end-user Version History row), 999.5 IN-05 |
+| 3. Document re-verification and fixes | One inserted phase or a quick batch | 999.51 E1-E7, 999.50 G3 and G4 document parts, 999.1, 999.2, 999.3, 999.4, 999.7, 999.12, 999.15, 999.17, 999.18, 999.20, 999.21, 999.22, 999.30, 999.33, 999.34, 999.37, 999.38, 999.40; document parts of 999.5 (recipe 14 `mv -fh` guard and token guard), 999.13 (PT-7, PT-10), 999.14 (rename example), 999.23 PT-8, 999.32 (PT-9, PT-10), 999.39 (IN-04, IN-05, PT-8..10), 999.48 (R-N3 wording, end-user Version History row), 999.5 IN-05 |
 | 4. Owner decisions on tenant changes | One owner session | 999.44 (with 999.49 IN-03 and IN-04), 999.45 with 999.50 G2, 999.46, 999.50 G3, 999.49 W3 (history rewrite, declined on 2026-12-02), 999.47 settings catalog read |
 | 5. Blocked on a Mac | Parked until a Mac on macOS 26.4 or later, or a wiped pilot Mac, is available | 999.6, 999.42, 999.43, 999.47 (`CriticalAlertEnabled`), 999.48 (pilot alignment, restart read) |
-| 6. New scope | v1.24 candidates at milestone close | 999.24, 999.25, 999.26, 999.27, 999.28, 999.29, 999.31, 999.35, 999.36 |
+| 6. New scope | v1.24 candidates at milestone close | 999.51 E8, 999.24, 999.25, 999.26, 999.27, 999.28, 999.29, 999.31, 999.35, 999.36 |
 
 ### Phase 999.1: L1 runbook 13 Sync advice does not trigger unmanaged PKG installs (BACKLOG)
 
@@ -1039,9 +1039,29 @@ Plans:
 
 - G1: RESOLVED AS TRANSIENT on 2026-12-03. The Outlook `AllowedEmailDomains` profile reported Error `-2016341103` (`0x87D11391`) for setting `ConfigurationXmlPcl` on the pilot Mac running macOS 26.7.3, stamped about six hours after that Mac enrolled. At 14:11 UTC the same Mac's status read Succeeded, last reported at its 12:10 UTC check-in, and the device's own profile list also read Succeeded. The file and payload were unchanged, no other tenant profile or settings catalog policy names `com.microsoft.Outlook`, and the Mac running 27.2.1 succeeded throughout. The profile's summary counters lag the per-device status. The cause of the first error is unread. Microsoft documents neither code; a Microsoft Q&A thread ties `-2016341103` to plist validation, which doesn't fit a file that succeeds on both Macs. Optional: confirm on the Mac with `defaults read "/Library/Managed Preferences/com.microsoft.Outlook"`.
 - G2: the tenant builds the Outlook keys as an Intune Preference file profile, while recipe 20 Step 8 says one Templates > Custom profile per payload type. Either rebuild as a Custom `.mobileconfig` (a tenant change and a new phase; pairs with 999.45's Outlook rebuild) or document the Preference file as an accepted alternative with a source.
-- G3: the tenant's OneDrive profile runs Silent Folder Backup (`KFMSilentOptIn` and `KFMSilentOptInWithNotification`), while recipe 20's design default is Off. Silent is a documented option, so either record the POC's choice as a deviation in the as-built record or make Off the tenant's state (a tenant change).
+- G3: the tenant's OneDrive profile runs Silent Folder Backup (`KFMSilentOptIn` and `KFMSilentOptInWithNotification`), while recipe 20's design default is Off. Silent is a documented option, so either record the POC's choice as a deviation in the as-built record or make Off the tenant's state (a tenant change). OWNER RULING 2026-12-03: keep Silent and lock it on (see G4); the document side remains: record Silent plus the lock as the POC build in recipe 20 and guide 14.
 
+- G4: TENANT CHANGED 2026-12-03 with the owner's go-ahead (CISO question 4). Microsoft says the standalone OneDrive app "requires Full Disk Access" for Folder Backup, and no profile granted it, which is the likely reason Folder Backup did not run on the pilot Mac. Two changes, both on the two POC build groups and verified by read-back: (1) a new PPPC custom profile granting `com.microsoft.OneDrive` `SystemPolicyAllFiles` (Developer ID code requirement, team `UBF8T346G9`); (2) `KFMBlockOptOut` = true added to the OneDrive profile, with no other key changed. Owed: a pilot-Mac check (OneDrive listed under Full Disk Access, Desktop and Documents backed up, Stop Backup unavailable), then recipe 20 Step 7, its Verification and failure rows, and guide 14 document the Full Disk Access profile and `KFMBlockOptOut` with Microsoft's quotes.
 Also noted: the second script version reports success on the 26.7.3 Mac (run after the 2026-12-02 upload). Whether that Mac was wiped first is unread, so recipe 20's "hasn't run on a wiped Mac" sentence stays until it is read. Any change to a tenant object needs the owner's go-ahead.
+
+**Requirements:** TBD
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (promote with /gsd-review-backlog when ready)
+
+### Phase 999.51: macOS document errors found by the 2026-12-03 CISO question research (BACKLOG)
+
+**Goal:** [Captured for future planning] Research for seven CISO questions on 2026-12-03 checked first-party sources against the corpus. Re-verify each item at fix time:
+
+- E1: guide 07 (`docs/admin-setup-macos/07-platform-sso-setup.md`, the optional settings table) recommends `User Authorization Mode` = `Groups` "for just-in-time admin via live Entra group membership" and offers `Groups` for New User Authorization Mode. Microsoft's Platform SSO settings page says of both modes: "Currently, **Standard** and **Admin** values are supported." Guide 07 is Approved.
+- E2: guide 08 (`08-auth-methods-deep-dive.md`, the authorization-mode table) lists `Groups` for both modes without that limit.
+- E3: guide 07's claim that the FileVault policy can cut off a disabled account holds only for the Password method and only online with `AttemptAuthentication`; offline the local password still unlocks (Apple schema). The owner kept the Secure Enclave method on 2026-12-03, so the guide should say plainly that the Secure Enclave build has no Entra check at FileVault, login or unlock, and that offboarding sends the remote lock at account-disable time.
+- E4: L1 runbook 37 ("Local administrator password" under Monitor) and guide 02 ("Local admin password") name the LAPS location differently from Microsoft Learn ("Passwords and keys" > "Local administrator account password"). Both also omit that viewing and rotating need a custom role (no built-in role has "View macOS admin password" or "Rotate macOS admin password"), that the admin account gets no secure token, and the known issue before macOS 26.4.
+- E5: Intune added macOS custom compliance (Bash script plus JSON rules) in service release 2607, July 2026. Recipe 22's "No saved Microsoft page covers a macOS custom compliance rule" row, guide 05 and L2 runbook 13 predate it; check each for a now-false statement.
+- E6: `docs/operations/app-lifecycle/02-macos-pkg-dmg-pipeline.md` calls Installomator "MIT-licensed"; GitHub reports Apache-2.0. Its "900+ labels" figure is unverified.
+- E7: recipe 13 says not to add the compliance Stealth Mode setting on macOS 15 and later, while CIS Level 1 requires stealth mode. The CISO answer recommends following CIS unless a pilot shows breakage; reconcile once the CISO rules.
+- E8 (new content, not an error): no document covers third-party Mac app patching. Owner ruling 2026-12-03: Microsoft AutoUpdate and App Store auto-update first, then Patch My Mac, already licensed under the Patch My PC Enterprise Premium tier. Intune Enterprise App Management is Windows-only.
 
 **Requirements:** TBD
 **Plans:** 0 plans
