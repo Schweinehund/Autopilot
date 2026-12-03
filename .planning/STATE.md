@@ -418,6 +418,13 @@ No open blockers. v1.22 shipped clean: 39/39 Validated, 6/6 phases verified, mil
 | 261202-pyh | 161.10 review fixes: custom attribute reads timezoneset and both timed owners; leaf stub-only PATH, full community-copy scan, spawn timeouts, new cases; stale research drafts removed; four hub lines hedged; Step 9 report-only group | 2026-12-02 | 3674d6e4 | [261202-pyh-161-10-review-fixes-locfix](./quick/261202-pyh-161-10-review-fixes-locfix/) |
 | 261202-reb | Office sign-in pilot reading: recipe 20 OfficeAutoSignIn [PILOT] reading (Word signed in only after a relaunch post Platform SSO registration) and end-user blank-sign-in sentence; todo completed | 2026-12-02 | 4f350e01 | [261202-reb-record-office-psso-first-launch-pilot-re](./quick/261202-reb-record-office-psso-first-launch-pilot-re/) |
 | 261203-3ny | 161.11 review fixes: guide 14 carried through (Verification, failures, Renewal); start-script timeout row; Step 8 header, servicemanagement tag, item 11 read method, Apple Bundle-ID (Team-ID) quote; leaf tenant derivation restored, retrying cleanup, dead guards and exact-shape locks removed; three dead files deleted; backlog 999.49 | 2026-12-03 | 2aa15675 | [261203-3ny-161-11-review-fixes-odfix](./quick/261203-3ny-161-11-review-fixes-odfix/) |
+| 261203-bue | 999.13 PT-8 cleanup of scripts/validation/check-phase-161.5.mjs | 2026-12-03 | a7786b37 | .planning/quick/261203-bue-999-13-pt-8-cleanup-of-scripts-validation-check-phase-161-5 |
+| 261203-buf | 999.16 fixes in scripts/validation/check-phase-161.6.mjs | 2026-12-03 | 8facd183 | .planning/quick/261203-buf-999-16-fixes-in-scripts-validation-check-phase-161-6-mjs-pt |
+| 261203-bug | 999.32 fixes in scripts/validation/check-phase-161.8.mjs | 2026-12-03 | ca2e32da | .planning/quick/261203-bug-999-32-fixes-in-scripts-validation-check-phase-161-8-mjs-pt |
+| 261203-buh | 999.39 fixes in scripts/validation/check-phase-161.9.mjs | 2026-12-03 | 2ea0ae5b | .planning/quick/261203-buh-999-39-fixes-in-scripts-validation-check-phase-161-9-mjs-wr |
+| 261203-bui | 999.5 WR-04/PT-13 and IN-01..05 plus 999.14 script test | 2026-12-03 | 0d41317f | .planning/quick/261203-bui-999-5-wr-04-pt-13-and-in-01-05-plus-999-14-script-test-add-o |
+| 261203-buj | 999.49 W1 and IN-05 | 2026-12-03 | 7c8d7163 | .planning/quick/261203-buj-999-49-w1-and-in-05-add-a-local-git-pre-push-hook-step-exten |
+| 261203-buk | 999.41 PT-2 | 2026-12-03 | 4ad9e9e3 | .planning/quick/261203-buk-999-41-pt-2-speed-up-scripts-validation-check-phase-161-10-m |
 
 ### Roadmap Evolution
 

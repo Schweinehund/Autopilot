@@ -1,0 +1,144 @@
+{
+  "schema_version": 1,
+  "batch_id": "261203-bud",
+  "created_at": "2026-12-03T14:31:39.625Z",
+  "options": {},
+  "base_revision": "d55842fc5092941544bf9d43299223876076e09c",
+  "items": [
+    {
+      "quick_id": "261203-bue",
+      "client_id": null,
+      "description": "999.13 PT-8 cleanup of scripts/validation/check-phase-161.5.mjs: remove the dead SKIP branch, fix the self-test label (8 vs 9 cases), add a table-missing-separator test, fix the `offboarding` name-match false-alarm risk, drop the no-op allowlist (detail in .planning/phases/161.5-*/161.5-PONYTAIL-REVIEW.md). Rules: baseline the leaf standalone before and after (8 PASS now); negative control for every tightened check; if the check count changes, update the Phase 167 needles in 161.5-EVIDENCE.md in the same commit; never delete registry canary lines; do not push.",
+      "status": "complete",
+      "depends_on": [],
+      "planned_files": [
+        "scripts/validation/check-phase-161.5.mjs",
+        ".planning/phases/161.5-macos-microsoft-defender-for-endpoint-onboarding-and-configu/161.5-EVIDENCE.md"
+      ],
+      "directory": null,
+      "worktree": null,
+      "dispatched_worktree": null,
+      "dispatched_branch": null,
+      "dispatched_base": null,
+      "wave": 0,
+      "commit": "a7786b37",
+      "failure_reason": null
+    },
+    {
+      "quick_id": "261203-buf",
+      "client_id": null,
+      "description": "999.16 fixes in scripts/validation/check-phase-161.6.mjs: PT-7 decode files starting FF FE as utf16le (+fixture); WR-01 move the serial letter-plus-digit filter into the regex; WR-02 word boundary on `s/n`; WR-03 pin the GUID allowlist size; WR-04 WIRING checks the link resolves; IN-01 decision-block lead-in spellings; IN-02 registry canary row counting matches the generator's parser (detail in 161.6-REVIEW.md, 161.6-PONYTAIL-REVIEW.md; Lean item declined by owner). Rules: baseline standalone before/after (6 PASS now); negative control per tightened check; secret-class guards report counts and paths only (public repo); if a tightened check goes red on the real corpus report it, don't loosen it; update Phase 167 needles in 161.6-EVIDENCE.md if the check count changes; never delete registry canary lines; do not push.",
+      "status": "complete",
+      "depends_on": [],
+      "planned_files": [
+        "scripts/validation/check-phase-161.6.mjs",
+        ".planning/phases/161.6-macos-software-update-enforcement-recipe-using-declarative-d/161.6-EVIDENCE.md"
+      ],
+      "directory": null,
+      "worktree": null,
+      "dispatched_worktree": null,
+      "dispatched_branch": null,
+      "dispatched_base": null,
+      "wave": 0,
+      "commit": "8facd183",
+      "failure_reason": null
+    },
+    {
+      "quick_id": "261203-bug",
+      "client_id": null,
+      "description": "999.32 fixes in scripts/validation/check-phase-161.8.mjs: PT-8 require >= 12 Ask-the-admin blocks in recipe 20 and one wiring entry per line; WR-01 wiring check rejects wrong directory, external URL, fenced link and missing target; WR-02 tenant check names the file; WR-04 registry check compares the whole row and the row count; IN-01..IN-04 (detail in 161.8-REVIEW.md, 161.8-PONYTAIL-REVIEW.md). Rules: baseline standalone before/after (7 PASS now); negative control per tightened check; report real-corpus reds instead of loosening; update Phase 167 needles in 161.8-EVIDENCE.md if the check count changes; never delete registry canary lines; do not push.",
+      "status": "complete",
+      "depends_on": [],
+      "planned_files": [
+        "scripts/validation/check-phase-161.8.mjs"
+      ],
+      "directory": null,
+      "worktree": null,
+      "dispatched_worktree": null,
+      "dispatched_branch": null,
+      "dispatched_base": null,
+      "wave": 0,
+      "commit": "ca2e32da",
+      "failure_reason": null
+    },
+    {
+      "quick_id": "261203-buh",
+      "client_id": null,
+      "description": "999.39 fixes in scripts/validation/check-phase-161.9.mjs: WR-01 link check ignores inline code, HTML comments and dangling fragments and covers every relative and anchored link in recipe 21; IN-01 fenceMask and duplicate frontmatter keys; IN-02 NOSECRETS scope (a real hit on a local scratch path is expected: report count and path only, never the value); IN-03 the wrong-directory fixture must fail for the right reason (detail in 161.9-REVIEW-DISPOSITION.md; PT-11 declined by owner). Rules: baseline standalone before/after (7 PASS now); negative control per tightened check; report real-corpus reds instead of loosening; update Phase 167 needles in 161.9-EVIDENCE.md if the check count changes; never delete registry canary lines; do not push.",
+      "status": "complete",
+      "depends_on": [],
+      "planned_files": [
+        "scripts/validation/check-phase-161.9.mjs",
+        ".planning/quick/261203-buh-999-39-fixes-in-scripts-validation-check-phase-161-9-mjs-wr/261203-buh-BRACKET.md"
+      ],
+      "directory": null,
+      "worktree": null,
+      "dispatched_worktree": null,
+      "dispatched_branch": null,
+      "dispatched_base": null,
+      "wave": 0,
+      "commit": "2ea0ae5b",
+      "failure_reason": null
+    },
+    {
+      "quick_id": "261203-bui",
+      "client_id": null,
+      "description": "999.5 WR-04/PT-13 and IN-01..05 plus 999.14 script test: add one small kept test under scripts/validation/ (not a phase leaf) that extracts the embedded shell scripts from recipes 14, 15 and 16 and runs `bash -n` or `sh -n` on each, plus recipe 16's stand-in ioreg/scutil self-test; apply the validator-side parts of IN-01..05 from 161.2-REVIEW-DISPOSITION.md (document-side parts stay in backlog group 3). Mark ubuntu behaviour \"pending CI dispatch\"; negative control (a planted syntax error fails); do not push.",
+      "status": "complete",
+      "depends_on": [],
+      "planned_files": [
+        "scripts/validation/recipe-shell-scripts-test.mjs   # new, kept test (not a phase leaf, in no apex chain)",
+        "scripts/validation/check-phase-161.2.mjs           # 999.5 IN-01 only; stays 12 checks"
+      ],
+      "directory": null,
+      "worktree": null,
+      "dispatched_worktree": null,
+      "dispatched_branch": null,
+      "dispatched_base": null,
+      "wave": 0,
+      "commit": "0d41317f",
+      "failure_reason": null
+    },
+    {
+      "quick_id": "261203-buj",
+      "client_id": null,
+      "description": "999.49 W1 and IN-05: add a local git pre-push hook step (extend the repo's existing pre-push hook chain, which prints \"pre-push: OK - no archived history\") that runs .planning/phases/161.11-*/research-tools/161.11-needle-scan.mjs against a private ledger path read from an env var or a gitignored local config file, blocks the push on any hit, prints counts and paths only, and skips with a loud warning when no ledger is configured (CI and other machines); never commit the ledger contents or its path. IN-05: exclude .planning/STATE.md from the verify-meaning scan. Negative control: a planted needle blocks a dry run; do not push.",
+      "status": "complete",
+      "depends_on": [],
+      "planned_files": [
+        "scripts/hooks/pre-push.sh",
+        "scripts/hooks/README.md",
+        ".planning/phases/161.11-macos-outlook-and-onedrive-first-run-configuration-through-i/research-tools/161.11-needle-scan.mjs",
+        "scripts/docs-style/verify-meaning.py",
+        "scripts/docs-style/_DISPOSITIONS.tsv"
+      ],
+      "directory": null,
+      "worktree": null,
+      "dispatched_worktree": null,
+      "dispatched_branch": null,
+      "dispatched_base": null,
+      "wave": 0,
+      "commit": "7c8d7163",
+      "failure_reason": null
+    },
+    {
+      "quick_id": "261203-buk",
+      "client_id": null,
+      "description": "999.41 PT-2: speed up scripts/validation/check-phase-161.10.mjs (about 24 s on Git Bash) by keying the stub store by path instead of forking a printf|tr pipeline per stub call; keep every check and its result identical (8 PASS now); measure wall time before and after locally; ubuntu timing pending CI dispatch; do not push.",
+      "status": "complete",
+      "depends_on": [],
+      "planned_files": [
+        "scripts/validation/check-phase-161.10.mjs",
+        ".planning/quick/261203-buk-999-41-pt-2-speed-up-scripts-validation-check-phase-161-10-m/261203-buk-LEAF-BEFORE.txt"
+      ],
+      "directory": null,
+      "worktree": null,
+      "dispatched_worktree": null,
+      "dispatched_branch": null,
+      "dispatched_base": null,
+      "wave": 0,
+      "commit": "4ad9e9e3",
+      "failure_reason": null
+    }
+  ]
+}
