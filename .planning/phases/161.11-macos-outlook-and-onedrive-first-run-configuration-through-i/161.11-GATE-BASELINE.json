@@ -1,0 +1,609 @@
+{
+ "phase_baseline": {
+  "sha": "51ff8ceba01b325493a482d63ed1924f625cd86a",
+  "sha_short": "51ff8ceb",
+  "branch": "master",
+  "measured_at": "2026-12-03T05:49:45.488Z",
+  "structural_gate": {
+   "c17-eee-contract": {
+    "script": "scripts/validation/c17-eee-contract.mjs",
+    "invocation": "node scripts/validation/c17-eee-contract.mjs",
+    "exitCode": 0,
+    "tallyLine": "C17 summary: 259 files checked, 0 with violations, 0 total violations",
+    "filesChecked": 259
+   },
+   "v1.5-milestone-audit": {
+    "script": "scripts/validation/v1.5-milestone-audit.mjs",
+    "invocation": "node scripts/validation/v1.5-milestone-audit.mjs",
+    "exitCode": 0,
+    "tallyLine": "Summary: 12 passed, 0 failed, 0 skipped"
+   },
+   "v1.6-milestone-audit": {
+    "script": "scripts/validation/v1.6-milestone-audit.mjs",
+    "invocation": "node scripts/validation/v1.6-milestone-audit.mjs",
+    "exitCode": 0,
+    "tallyLine": "Summary: 15 passed, 0 failed, 0 skipped"
+   },
+   "v1.7-milestone-audit": {
+    "script": "scripts/validation/v1.7-milestone-audit.mjs",
+    "invocation": "node scripts/validation/v1.7-milestone-audit.mjs",
+    "exitCode": 0,
+    "tallyLine": "Summary: 15 passed, 0 failed, 0 skipped"
+   },
+   "v1.8-milestone-audit": {
+    "script": "scripts/validation/v1.8-milestone-audit.mjs",
+    "invocation": "node scripts/validation/v1.8-milestone-audit.mjs",
+    "exitCode": 0,
+    "tallyLine": "Summary: 15 passed, 0 failed, 0 skipped"
+   },
+   "check-nav-hub-links": {
+    "script": "scripts/validation/check-nav-hub-links.mjs",
+    "invocation": "node scripts/validation/check-nav-hub-links.mjs",
+    "exitCode": 0,
+    "tallyLine": "check-nav-hub-links summary: 0 hub-presence failure(s), 0 corpus-link failure(s), 0 total"
+   },
+   "v1.9-milestone-audit": {
+    "script": "scripts/validation/v1.9-milestone-audit.mjs",
+    "invocation": "node scripts/validation/v1.9-milestone-audit.mjs",
+    "exitCode": 0,
+    "tallyLine": "Summary: 15 passed, 0 failed, 0 skipped"
+   },
+   "v1.10-milestone-audit": {
+    "script": "scripts/validation/v1.10-milestone-audit.mjs",
+    "invocation": "node scripts/validation/v1.10-milestone-audit.mjs",
+    "exitCode": 0,
+    "tallyLine": "Summary: 15 passed, 0 failed, 0 skipped"
+   },
+   "v1.11-milestone-audit": {
+    "script": "scripts/validation/v1.11-milestone-audit.mjs",
+    "invocation": "node scripts/validation/v1.11-milestone-audit.mjs",
+    "exitCode": 0,
+    "tallyLine": "Summary: 15 passed, 0 failed, 0 skipped"
+   },
+   "v1.12-milestone-audit": {
+    "script": "scripts/validation/v1.12-milestone-audit.mjs",
+    "invocation": "node scripts/validation/v1.12-milestone-audit.mjs",
+    "exitCode": 0,
+    "tallyLine": "Summary: 15 passed, 0 failed, 0 skipped"
+   },
+   "v1.13-milestone-audit": {
+    "script": "scripts/validation/v1.13-milestone-audit.mjs",
+    "invocation": "node scripts/validation/v1.13-milestone-audit.mjs",
+    "exitCode": 0,
+    "tallyLine": "Summary: 15 passed, 0 failed, 0 skipped"
+   },
+   "v1.14-milestone-audit": {
+    "script": "scripts/validation/v1.14-milestone-audit.mjs",
+    "invocation": "node scripts/validation/v1.14-milestone-audit.mjs",
+    "exitCode": 0,
+    "tallyLine": "Summary: 15 passed, 0 failed, 0 skipped"
+   },
+   "v1.15-milestone-audit": {
+    "script": "scripts/validation/v1.15-milestone-audit.mjs",
+    "invocation": "node scripts/validation/v1.15-milestone-audit.mjs",
+    "exitCode": 0,
+    "tallyLine": "Summary: 16 passed, 0 failed, 0 skipped"
+   },
+   "v1.16-milestone-audit": {
+    "script": "scripts/validation/v1.16-milestone-audit.mjs",
+    "invocation": "node scripts/validation/v1.16-milestone-audit.mjs",
+    "exitCode": 0,
+    "tallyLine": "Summary: 16 passed, 0 failed, 0 skipped"
+   },
+   "v1.17-milestone-audit": {
+    "script": "scripts/validation/v1.17-milestone-audit.mjs",
+    "invocation": "node scripts/validation/v1.17-milestone-audit.mjs",
+    "exitCode": 0,
+    "tallyLine": "Summary: 16 passed, 0 failed, 0 skipped"
+   },
+   "v1.18-milestone-audit": {
+    "script": "scripts/validation/v1.18-milestone-audit.mjs",
+    "invocation": "node scripts/validation/v1.18-milestone-audit.mjs",
+    "exitCode": 0,
+    "tallyLine": "Summary: 16 passed, 0 failed, 0 skipped"
+   },
+   "v1.19-milestone-audit": {
+    "script": "scripts/validation/v1.19-milestone-audit.mjs",
+    "invocation": "node scripts/validation/v1.19-milestone-audit.mjs",
+    "exitCode": 0,
+    "tallyLine": "Summary: 16 passed, 0 failed, 0 skipped"
+   },
+   "check-phase-50": {
+    "script": "scripts/validation/check-phase-50.mjs",
+    "invocation": "node scripts/validation/check-phase-50.mjs",
+    "exitCode": 0,
+    "tallyLine": "Summary: 26 passed, 0 failed, 0 skipped"
+   },
+   "v1.22-milestone-audit": {
+    "script": "scripts/validation/v1.22-milestone-audit.mjs",
+    "invocation": "node scripts/validation/v1.22-milestone-audit.mjs",
+    "exitCode": 0,
+    "tallyLine": "Summary: 16 passed, 0 failed, 0 skipped"
+   },
+   "check-phase-57": {
+    "script": "scripts/validation/check-phase-57.mjs",
+    "invocation": "node scripts/validation/check-phase-57.mjs",
+    "exitCode": 0,
+    "tallyLine": "Summary: 26 passed, 0 failed, 0 skipped"
+   },
+   "check-phase-54": {
+    "script": "scripts/validation/check-phase-54.mjs",
+    "invocation": "node scripts/validation/check-phase-54.mjs",
+    "exitCode": 0,
+    "tallyLine": "Summary: 32 passed, 0 failed, 0 skipped"
+   },
+   "check-phase-56": {
+    "script": "scripts/validation/check-phase-56.mjs",
+    "invocation": "node scripts/validation/check-phase-56.mjs",
+    "exitCode": 0,
+    "tallyLine": "Summary: 32 passed, 0 failed, 0 skipped"
+   },
+   "check-phase-58": {
+    "script": "scripts/validation/check-phase-58.mjs",
+    "invocation": "node scripts/validation/check-phase-58.mjs",
+    "exitCode": 0,
+    "tallyLine": "Summary: 26 passed, 0 failed, 0 skipped"
+   },
+   "v1.20-milestone-audit": {
+    "script": "scripts/validation/v1.20-milestone-audit.mjs",
+    "invocation": "node scripts/validation/v1.20-milestone-audit.mjs",
+    "exitCode": 0,
+    "tallyLine": "Summary: 16 passed, 0 failed, 0 skipped"
+   },
+   "check-phase-59": {
+    "script": "scripts/validation/check-phase-59.mjs",
+    "invocation": "node scripts/validation/check-phase-59.mjs",
+    "exitCode": 0,
+    "tallyLine": "Summary: 36 passed, 0 failed, 0 skipped"
+   },
+   "v1.21-milestone-audit": {
+    "script": "scripts/validation/v1.21-milestone-audit.mjs",
+    "invocation": "node scripts/validation/v1.21-milestone-audit.mjs",
+    "exitCode": 0,
+    "tallyLine": "Summary: 16 passed, 0 failed, 0 skipped"
+   },
+   "check-phase-79": {
+    "script": "scripts/validation/check-phase-79.mjs",
+    "invocation": "node scripts/validation/check-phase-79.mjs",
+    "exitCode": 0,
+    "tallyLine": "Result: 2 PASS, 0 FAIL, 0 SKIPPED"
+   },
+   "check-phase-81": {
+    "script": "scripts/validation/check-phase-81.mjs",
+    "invocation": "node scripts/validation/check-phase-81.mjs",
+    "exitCode": 0,
+    "tallyLine": "Result: 9 PASS, 0 FAIL, 0 SKIPPED"
+   },
+   "check-phase-87": {
+    "script": "scripts/validation/check-phase-87.mjs",
+    "invocation": "node scripts/validation/check-phase-87.mjs",
+    "exitCode": 0,
+    "tallyLine": "Result: 2 PASS, 0 FAIL, 0 SKIPPED"
+   },
+   "check-phase-92": {
+    "script": "scripts/validation/check-phase-92.mjs",
+    "invocation": "node scripts/validation/check-phase-92.mjs",
+    "exitCode": 0,
+    "tallyLine": "Result: 9 PASS, 0 FAIL, 0 SKIPPED"
+   },
+   "check-phase-97": {
+    "script": "scripts/validation/check-phase-97.mjs",
+    "invocation": "node scripts/validation/check-phase-97.mjs",
+    "exitCode": 0,
+    "tallyLine": "Result: 16 PASS, 0 FAIL, 0 SKIPPED"
+   },
+   "check-phase-110": {
+    "script": "scripts/validation/check-phase-110.mjs",
+    "invocation": "node scripts/validation/check-phase-110.mjs",
+    "exitCode": 0,
+    "tallyLine": "Result: 7 PASS, 0 FAIL, 0 SKIPPED"
+   },
+   "check-phase-99": {
+    "script": "scripts/validation/check-phase-99.mjs",
+    "invocation": "node scripts/validation/check-phase-99.mjs",
+    "exitCode": 0,
+    "tallyLine": "Result: 23 PASS, 0 FAIL, 0 SKIPPED"
+   },
+   "check-phase-114": {
+    "script": "scripts/validation/check-phase-114.mjs",
+    "invocation": "node scripts/validation/check-phase-114.mjs",
+    "exitCode": 0,
+    "tallyLine": "Result: 7 PASS, 0 FAIL, 0 SKIPPED"
+   },
+   "check-phase-123": {
+    "script": "scripts/validation/check-phase-123.mjs",
+    "invocation": "node scripts/validation/check-phase-123.mjs",
+    "exitCode": 0,
+    "tallyLine": "Result: 6 PASS, 0 FAIL, 0 SKIPPED"
+   },
+   "check-phase-122": {
+    "script": "scripts/validation/check-phase-122.mjs",
+    "invocation": "node scripts/validation/check-phase-122.mjs",
+    "exitCode": 0,
+    "tallyLine": "Result: 6 PASS, 0 FAIL, 0 SKIPPED"
+   },
+   "check-phase-126": {
+    "script": "scripts/validation/check-phase-126.mjs",
+    "invocation": "node scripts/validation/check-phase-126.mjs",
+    "exitCode": 0,
+    "tallyLine": "Result: 7 PASS, 0 FAIL, 0 SKIPPED"
+   },
+   "check-phase-132": {
+    "script": "scripts/validation/check-phase-132.mjs",
+    "invocation": "node scripts/validation/check-phase-132.mjs",
+    "exitCode": 0,
+    "tallyLine": "Result: 5 PASS, 0 FAIL, 0 SKIPPED"
+   },
+   "check-phase-136": {
+    "script": "scripts/validation/check-phase-136.mjs",
+    "invocation": "node scripts/validation/check-phase-136.mjs",
+    "exitCode": 0,
+    "tallyLine": "Result: 11 PASS, 0 FAIL, 0 SKIPPED"
+   },
+   "check-phase-137": {
+    "script": "scripts/validation/check-phase-137.mjs",
+    "invocation": "node scripts/validation/check-phase-137.mjs",
+    "exitCode": 0,
+    "tallyLine": "Result: 5 PASS, 0 FAIL, 0 SKIPPED"
+   },
+   "check-phase-147": {
+    "script": "scripts/validation/check-phase-147.mjs",
+    "invocation": "node scripts/validation/check-phase-147.mjs",
+    "exitCode": 0,
+    "tallyLine": "Result: 8 PASS, 0 FAIL, 0 SKIPPED"
+   },
+   "check-phase-148": {
+    "script": "scripts/validation/check-phase-148.mjs",
+    "invocation": "node scripts/validation/check-phase-148.mjs",
+    "exitCode": 0,
+    "tallyLine": "Result: 9 PASS, 0 FAIL, 0 SKIPPED"
+   },
+   "check-phase-151": {
+    "script": "scripts/validation/check-phase-151.mjs",
+    "invocation": "node scripts/validation/check-phase-151.mjs",
+    "exitCode": 0,
+    "tallyLine": "Result: 7 PASS, 0 FAIL, 0 SKIPPED"
+   },
+   "check-phase-152": {
+    "script": "scripts/validation/check-phase-152.mjs",
+    "invocation": "node scripts/validation/check-phase-152.mjs",
+    "exitCode": 0,
+    "tallyLine": "Result: 9 PASS, 0 FAIL, 0 SKIPPED"
+   },
+   "check-phase-145": {
+    "script": "scripts/validation/check-phase-145.mjs",
+    "invocation": "node scripts/validation/check-phase-145.mjs",
+    "exitCode": 0,
+    "tallyLine": "Result: 16 PASS, 0 FAIL, 0 SKIPPED"
+   },
+   "check-phase-155": {
+    "script": "scripts/validation/check-phase-155.mjs",
+    "invocation": "node scripts/validation/check-phase-155.mjs",
+    "exitCode": 0,
+    "tallyLine": "Result: 10 PASS, 0 FAIL, 0 SKIPPED"
+   },
+   "check-phase-156": {
+    "script": "scripts/validation/check-phase-156.mjs",
+    "invocation": "node scripts/validation/check-phase-156.mjs",
+    "exitCode": 0,
+    "tallyLine": "Result: 10 PASS, 0 FAIL, 0 SKIPPED"
+   },
+   "check-phase-161.1": {
+    "script": "scripts/validation/check-phase-161.1.mjs",
+    "invocation": "node scripts/validation/check-phase-161.1.mjs",
+    "exitCode": 0,
+    "tallyLine": "Result: 11 PASS, 0 FAIL, 0 SKIPPED"
+   },
+   "check-phase-161.2": {
+    "script": "scripts/validation/check-phase-161.2.mjs",
+    "invocation": "node scripts/validation/check-phase-161.2.mjs",
+    "exitCode": 0,
+    "tallyLine": "Result: 12 PASS, 0 FAIL, 0 SKIPPED"
+   },
+   "check-phase-161.3": {
+    "script": "scripts/validation/check-phase-161.3.mjs",
+    "invocation": "node scripts/validation/check-phase-161.3.mjs",
+    "exitCode": 0,
+    "tallyLine": "Result: 8 PASS, 0 FAIL, 0 SKIPPED"
+   },
+   "check-phase-158": {
+    "script": "scripts/validation/check-phase-158.mjs",
+    "invocation": "node scripts/validation/check-phase-158.mjs",
+    "exitCode": 0,
+    "tallyLine": "Result: 12 PASS, 0 FAIL, 0 SKIPPED"
+   },
+   "check-phase-161.6": {
+    "script": "scripts/validation/check-phase-161.6.mjs",
+    "invocation": "node scripts/validation/check-phase-161.6.mjs",
+    "exitCode": 0,
+    "tallyLine": "Result: 6 PASS, 0 FAIL, 0 SKIPPED"
+   },
+   "check-phase-161.7": {
+    "script": "scripts/validation/check-phase-161.7.mjs",
+    "invocation": "node scripts/validation/check-phase-161.7.mjs",
+    "exitCode": 0,
+    "tallyLine": "Result: 6 PASS, 0 FAIL, 0 SKIPPED"
+   },
+   "check-phase-161.5": {
+    "script": "scripts/validation/check-phase-161.5.mjs",
+    "invocation": "node scripts/validation/check-phase-161.5.mjs",
+    "exitCode": 0,
+    "tallyLine": "Result: 8 PASS, 0 FAIL, 0 SKIPPED"
+   },
+   "check-phase-161.9": {
+    "script": "scripts/validation/check-phase-161.9.mjs",
+    "invocation": "node scripts/validation/check-phase-161.9.mjs",
+    "exitCode": 0,
+    "tallyLine": "Result: 7 PASS, 0 FAIL, 0 SKIPPED"
+   },
+   "check-phase-161.8": {
+    "script": "scripts/validation/check-phase-161.8.mjs",
+    "invocation": "node scripts/validation/check-phase-161.8.mjs",
+    "exitCode": 0,
+    "tallyLine": "Result: 7 PASS, 0 FAIL, 0 SKIPPED"
+   },
+   "check-phase-161.10": {
+    "script": "scripts/validation/check-phase-161.10.mjs",
+    "invocation": "node scripts/validation/check-phase-161.10.mjs",
+    "exitCode": 0,
+    "tallyLine": "Result: 8 PASS, 0 FAIL, 0 SKIPPED"
+   },
+   "check-phase-63": {
+    "script": "scripts/validation/check-phase-63.mjs",
+    "invocation": "node scripts/validation/check-phase-63.mjs",
+    "exitCode": 0,
+    "tallyLine": "Result: 32 PASS, 0 FAIL, 0 SKIPPED"
+   },
+   "check-prose-style": {
+    "script": "scripts/validation/check-prose-style.py",
+    "invocation": "python scripts/validation/check-prose-style.py",
+    "exitCode": 0,
+    "tallyLine": "check-prose-style summary: all assertions PASS -- 0 findings across the gated slice"
+   },
+   "check-phase-157": {
+    "script": "scripts/validation/check-phase-157.mjs",
+    "invocation": "node scripts/validation/check-phase-157.mjs",
+    "exitCode": 0,
+    "tallyLine": "Result: 34 PASS, 0 FAIL, 0 SKIPPED"
+   },
+   "check-phase-65": {
+    "script": "scripts/validation/check-phase-65.mjs",
+    "invocation": "node scripts/validation/check-phase-65.mjs",
+    "exitCode": 0,
+    "tallyLine": "Result: 33 PASS, 0 FAIL, 0 SKIPPED"
+   },
+   "check-phase-159": {
+    "script": "scripts/validation/check-phase-159.mjs",
+    "invocation": "node scripts/validation/check-phase-159.mjs (CHECK_PHASE_NESTED unset, foreground, 600000 ms timeout)",
+    "exitCode": 0,
+    "tallyLine": "Result: 117 PASS, 0 FAIL, 0 SKIPPED (total checks: 117)",
+    "wallClockMs": 103757,
+    "wallClock": "104s"
+   }
+  },
+  "pipeline": {
+   "build-filename-map": {
+    "invocation": "node scripts/pipeline/build-filename-map.mjs --self-test",
+    "exitCode": 0,
+    "tallyLine": "8 passed, 0 failed",
+    "rowsLengthLiteral": [
+     253
+    ],
+    "literalLines": [
+     302
+    ],
+    "literalInvocation": "grep -nE 'rows.length === [0-9]{3}' scripts/pipeline/build-filename-map.mjs (single three-digit literal expected)"
+   },
+   "build-publish-bundle": {
+    "invocation": "node scripts/pipeline/build-publish-bundle.mjs --self-test",
+    "exitCode": 0,
+    "tallyLine": "15 passed, 0 failed",
+    "rowsLengthLiteral": [
+     239
+    ],
+    "literalLines": [
+     531
+    ],
+    "literalInvocation": "grep -nE 'rows.length === [0-9]{3}' scripts/pipeline/build-publish-bundle.mjs (single three-digit literal expected)"
+   }
+  },
+  "registry": {
+   "rows": 253,
+   "approved": 239,
+   "mapRows": 253,
+   "re255": "| RE-255 | docs/recipes/20-mac-microsoft-365-apps.md | Mac with Microsoft 365 Apps: Intune Deployment and Configuration | Guide | Draft |",
+   "re256": "| RE-256 | docs/admin-setup-macos/14-microsoft-365-apps-configuration.md | macOS Microsoft 365 Apps Configuration | Guide | Draft |",
+   "re258": "| RE-258 | docs/end-user-guides/macos-setup-assistant-and-first-sign-in.md | Set up your new work Mac: Setup Assistant and first sign-in | Guide | Draft |",
+   "invocation": "in-process node: lines starting '| RE-' in docs/_registry/RE-index.md (approved = ending '| Approved |') and in scripts/pipeline/filename-map.md (mapRows); re255/re256/re258 are the full registry lines starting '| RE-NNN |'"
+  },
+  "pin_residency": {
+   "pins": 563,
+   "zero": 0,
+   "touching": 18,
+   "atRisk": 0,
+   "docs": 316,
+   "sha256": "d17ed8d44ced3a603dd44781b31d59dff504b0d0e627aeede970045d27e3d2d5",
+   "ranges": {
+    "docs/recipes/20-mac-microsoft-365-apps.md": [
+     [
+      1,
+      99999
+     ]
+    ],
+    "docs/admin-setup-macos/14-microsoft-365-apps-configuration.md": [
+     [
+      1,
+      99999
+     ]
+    ],
+    "docs/end-user-guides/macos-setup-assistant-and-first-sign-in.md": [
+     [
+      132,
+      138
+     ],
+     [
+      195,
+      215
+     ]
+    ],
+    "docs/index.md": [
+     [
+      295,
+      295
+     ],
+     [
+      399,
+      412
+     ]
+    ],
+    "docs/admin-setup-macos/00-overview.md": [
+     [
+      82,
+      82
+     ],
+     [
+      101,
+      115
+     ]
+    ]
+   },
+   "informationalWholeFileFiveFiles": {
+    "touching": 88,
+    "atRisk": 19,
+    "note": "literal reading of the plan text (every docs/ occurrence inside any of the five whole files); it counts pins that the planned edits never touch (pins on index.md and 00-overview.md nav lines and on the end-user guide outside the edit ranges), so atRisk above is the edit-range reading RESEARCH measured (whole of recipe 20 and guide 14, edit ranges elsewhere)"
+   },
+   "invocation": "in-process node (scratchpad, not committed): each pin counted by substring over docs/**/*.md with CRLF folded; touching/atRisk = pins with an occurrence inside the listed ranges and pins whose every docs/ occurrence lies inside them (the 161.10 pins.mjs method adapted to the 161.11 edit sites: whole recipe 20 and guide 14, edit ranges in the other three)"
+  },
+  "docs_facts": {
+   "dates": {
+    "recipe20": {
+     "last_verified": "2026-11-27",
+     "review_by": "2027-02-25"
+    },
+    "guide14": {
+     "last_verified": "2026-11-27",
+     "review_by": "2027-02-25"
+    },
+    "endUser": {
+     "last_verified": "2026-12-02",
+     "review_by": "2027-03-02"
+    }
+   },
+   "recipe20StepHeadings": 10,
+   "askTheAdminRecipe20": 12,
+   "askTheAdminGuide14": 1,
+   "recipe20ShFenceLines": 0,
+   "inboundLinksStep7Step8Slugs": [
+    0,
+    0
+   ],
+   "endUserLocationBullets": 1,
+   "amendment_markers": {
+    "roadmap": 3,
+    "requirements": 3
+   },
+   "scope_notes_161_11": {
+    "roadmap": 0,
+    "requirements": 0
+   },
+   "backlog_highest": 41,
+   "todos_pending": 13,
+   "invocation": "in-process node (scratchpad): headings and line patterns counted over the three documents; the inbound-link counts are git grep -c -F of each GitHub-style heading slug over the whole repository excluding the 161.11 phase directory; marker counts over ROADMAP.md and REQUIREMENTS.md; backlog_highest = highest ### Phase 999.NN; todos_pending = files in .planning/todos/pending/"
+  },
+  "secrets_rules": {
+   "guid": 0,
+   "serial": 0,
+   "filesScanned": 19,
+   "offendingPaths": [],
+   "scannedPhaseDirFiles": [
+    "161.11-01-PLAN.md",
+    "161.11-02-PLAN.md",
+    "161.11-03-PLAN.md",
+    "161.11-04-PLAN.md",
+    "161.11-05-PLAN.md",
+    "161.11-CONTEXT.md",
+    "161.11-GATE-BASELINE.json",
+    "161.11-PATTERNS.md",
+    "161.11-RESEARCH.md",
+    "discuss/161.11-adversary.md",
+    "discuss/161.11-as-built-onedrive-start.sh",
+    "discuss/161.11-finder.md",
+    "discuss/161.11-grill-tree.md",
+    "discuss/161.11-referee.md",
+    "research-tools/161.11-edit-sites.mjs",
+    "research-tools/161.11-stubbed-run-proto.mjs"
+   ],
+   "invocation": "in-process node script (scratchpad, not committed); GUID and serial rules assembled from pieces exactly as check-phase-161.10.mjs builds them; counts only; the three documents plus every regular file under the phase directory except the sources/ subtree (discuss/, research-tools/ and the five PLAN files included); UTF-16LE decoded when a file starts FF FE"
+  },
+  "ledger": {
+   "quoteCheck": {
+    "invocation": "node .planning/phases/161.5-macos-microsoft-defender-for-endpoint-onboarding-and-configu/161.5-quote-check.mjs .planning/phases/161.11-macos-outlook-and-onedrive-first-run-configuration-through-i/161.11-RESEARCH.md",
+    "exitCode": 0,
+    "lastLine": "found 60, missing 0"
+   },
+   "lineCheck": {
+    "invocation": "node .planning/phases/161.10-macos-location-services-enforcement-recipe-through-intune-sc/research-tools/161.10-line-check.mjs .planning/phases/161.11-macos-outlook-and-onedrive-first-run-configuration-through-i/161.11-RESEARCH.md",
+    "exitCode": 0,
+    "lastLine": "line-check: 60 rows, 0 bad"
+   },
+   "independentRows": 60,
+   "rowsByFamily": {
+    "M": 39,
+    "A": 21,
+    "L": 0
+   },
+   "suffixedIds": 0
+  },
+  "research_tools": {
+   "editSites": {
+    "invocation": "node .planning/phases/161.11-macos-outlook-and-onedrive-first-run-configuration-through-i/research-tools/161.11-edit-sites.mjs",
+    "exitCode": 0,
+    "lastLine": "56 strings, 0 missing"
+   },
+   "stubbedRunProto": {
+    "invocation": "node .planning/phases/161.11-macos-outlook-and-onedrive-first-run-configuration-through-i/research-tools/161.11-stubbed-run-proto.mjs (run by path; SH_BIN as listed)",
+    "results": {
+     "default sh": {
+      "exitCode": 0,
+      "lastLine": "Result: 8 PASS, 0 FAIL"
+     },
+     "SH_BIN=dash": {
+      "exitCode": 0,
+      "lastLine": "Result: 8 PASS, 0 FAIL"
+     },
+     "SH_BIN=bash": {
+      "exitCode": 0,
+      "lastLine": "Result: 8 PASS, 0 FAIL"
+     }
+    }
+   },
+   "asBuiltScript": {
+    "path": "discuss/161.11-as-built-onedrive-start.sh",
+    "bytes": 377,
+    "sha256": "2293c2fe179605426de5d0c74773b5bf347bbd04361aa103f4812ee264f105b8"
+   },
+   "tenantComparisonParagraphNamesSameSha256": true,
+   "tenantComparisonCommit": "5b6659fb"
+  },
+  "env_probes": {
+   "claudeVersion": "2.1.335 (Claude Code)",
+   "claudeAuthLoggedIn": true,
+   "claudePRoundTrip": "returned (pong)",
+   "sh": "/usr/bin/sh (GNU bash 5.2.37 msys, invoked as sh)",
+   "bash": "GNU bash, version 5.2.37(1)-release (x86_64-pc-msys)",
+   "dash": "/usr/bin/dash",
+   "powershellResolves": {
+    "sh": "C:\\Program Files\\Git\\usr\\bin\\sh.exe",
+    "bash": "C:\\Program Files\\Git\\usr\\bin\\bash.exe"
+   },
+   "pushRangeCount": 10,
+   "gitStatusPorcelain": [
+    "?? .claude/skills/fireworks-tech-graph/",
+    "?? .planning/milestone.lock",
+    "?? .planning/phases/161.8-macos-microsoft-365-apps-deployment-and-configuration-docume/.gitkeep",
+    "?? assets/recipes/06-walk-up-avd-kiosk.zip"
+   ],
+   "note": "the untracked paths are pre-existing and out of scope: .claude/skills/fireworks-tech-graph/, .planning/milestone.lock, the 161.8 phase directory .gitkeep and assets/recipes/06-walk-up-avd-kiosk.zip; the push-range count is recorded, never pinned"
+  }
+ }
+}
