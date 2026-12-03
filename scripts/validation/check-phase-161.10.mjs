@@ -24,6 +24,7 @@
 // Changed by quick 261202-pyh (161.10 review): the fence copies run under a stub-only PATH with an absolute-path
 // allowlist (WR-03), every community-copy line is scanned (WR-04), spawned shells time out after 30 s (IN-02), the
 // report reads both timed files (WR-01, IN-01), and the hazard fixture and the UUID placeholder are gone (PT-7).
+// Changed by quick 261203-buk (999.41 PT-2): the stub store is keyed by path, so a stub call forks no key pipeline.
 //
 // Checks, in run order:
 //   V-161.10-FIXTURES            inline fixtures: the decision-block parser, the GUID and serial rules, linkHolds and the
@@ -432,31 +433,33 @@ check('V-161.10-WIRING: every (surface, filename) pair holds as a resolving link
 // no real defaults, stat, chown, killall, readlink or sed runs. A fixed first line limits the copy's PATH to the stub
 // directory (WR-03), so a bare host command prints "not found" and never runs; only the stubs restore the host PATH.
 // A missing shell is a FAIL, never a skip (AS-9).
+// The store is keyed by path: a value at store/val<path>/<key>, an owner at store/own<path>/owner; every write makes the path directory.
+// shortcut: store paths are not normalized, so a path holding .. would leave the store; normalize if a fence path ever comes from input rather than a constant.
 // The stub bodies are held here as strings; they model the 2022 report (a root write leaves root:wheel) and BSD stat.
 const STUBS = {
   defaults: String.raw`#!/bin/sh
 PATH=$HOST_PATH
-k() { printf '%s' "$1|$2" | tr '/|: ' '____'; }
 echo "defaults $*" >> "$STORE/calls.log"
 case "$1" in
   read)
-    [ -f "$STORE/val/$(k "$2" "$3")" ] || { echo "The domain/default pair of ($2, $3) does not exist" >&2; exit 1; }
-    cat "$STORE/val/$(k "$2" "$3")" ;;
+    [ -f "$STORE/val$2/$3" ] || { echo "The domain/default pair of ($2, $3) does not exist" >&2; exit 1; }
+    cat "$STORE/val$2/$3" ;;
   write)
     path=$2; key=$3; type=$4; v=$5
     [ "$type" = -bool ] && { [ "$v" = YES ] && v=1 || v=0; }
     case "$STUB_FAIL_WRITE" in *"$key"*) exit 1 ;; esac
     case "$STUB_IGNORE_WRITE" in *"$key"*) exit 0 ;; esac
-    printf '%s\n' "$v" > "$STORE/val/$(k "$path" "$key")"
     case "$path" in *.plist) f=$path ;; *) f=$path.plist ;; esac
-    printf '%s\n' "root:wheel" > "$STORE/own/$(k "$f" own)" ;;
+    mkdir -p "$STORE/val$path" "$STORE/own$f"
+    printf '%s\n' "$v" > "$STORE/val$path/$key"
+    printf '%s\n' "root:wheel" > "$STORE/own$f/owner" ;;
 esac
 `,
   stat: String.raw`#!/bin/sh
 PATH=$HOST_PATH
 echo "stat $*" >> "$STORE/calls.log"
 [ "$1" = -f ] && [ "$2" = '%Su:%Sg' ] || { echo "stub stat: only -f %Su:%Sg is emulated" >&2; exit 2; }
-o="$STORE/own/$(printf '%s' "$3|own" | tr '/|: ' '____')"
+o="$STORE/own$3/owner"
 [ -f "$o" ] || { echo "stat: $3: stat: No such file or directory" >&2; exit 1; }
 cat "$o"
 `,
@@ -464,7 +467,8 @@ cat "$o"
 PATH=$HOST_PATH
 echo "chown $*" >> "$STORE/calls.log"
 [ "$STUB_CHOWN_FAIL" = 1 ] && exit 1
-printf '%s\n' "$1" > "$STORE/own/$(printf '%s' "$2|own" | tr '/|: ' '____')"
+mkdir -p "$STORE/own$2"
+printf '%s\n' "$1" > "$STORE/own$2/owner"
 `,
   killall: String.raw`#!/bin/sh
 echo "killall $*" >> "$STORE/calls.log"
@@ -509,7 +513,6 @@ const LS_FILE = '/var/db/locationd/Library/Preferences/ByHost/com.apple.location
 const TZA_FILE = '/Library/Preferences/com.apple.timezone.auto';
 const TIMED_FILE = '/private/var/db/timed/Library/Preferences/com.apple.timed.plist';
 const DTP_FILE = '/private/var/db/timed/Library/Preferences/com.apple.preferences.datetime.plist';
-const storeName = (p, k) => (p + '|' + k).replace(/[/|: ]/g, '_');
 
 // Runs one script copy against the stubs in a fresh directory removed in a finally. Returns the exit code, the spawn
 // error code (ETIMEDOUT after 30 s), stdout, stderr and the write calls the stubs logged.
@@ -525,8 +528,8 @@ function stubbedRun(text, setup, env = {}) {
     }
     writeFileSync(join(dir, 'copy.sh'), PREAMBLE + toStubs(text));
     setup({
-      val: (p, k, v) => writeFileSync(join(dir, 'store', 'val', storeName(p, k)), v + '\n'),
-      own: (p, o) => writeFileSync(join(dir, 'store', 'own', storeName(p, 'own')), o + '\n'),
+      val: (p, k, v) => { const d = join(dir, 'store', 'val', p); mkdirSync(d, { recursive: true }); writeFileSync(join(d, k), v + '\n'); },
+      own: (p, o) => { const d = join(dir, 'store', 'own', p); mkdirSync(d, { recursive: true }); writeFileSync(join(d, 'owner'), o + '\n'); },
     });
     const store = join(dir, 'store').split('\\').join('/');
     const r = spawnSync('sh', ['copy.sh'], { cwd: dir, encoding: 'utf8', timeout: 30000, env: { ...process.env, STORE: store, ...env } });

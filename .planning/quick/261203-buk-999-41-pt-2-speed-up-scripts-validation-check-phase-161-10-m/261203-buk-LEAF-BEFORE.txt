@@ -1,0 +1,17 @@
+PASS  V-161.10-FIXTURES: 7 parser, 12 identifier, 6 link and 8 community cases fire or stay silent as required
+      7 parser cases, 12 identifier cases, 6 link cases, 8 community cases
+PASS  V-161.10-REGISTRY: one exact registry row and filename-map row, matching row counts, and both canaries equal the registry
+      RE-259 Draft; 253 registry rows = 253 map rows; filename-map canary 253; publish-bundle canary 239 = 239 Approved
+PASS  V-161.10-FRONTMATTER-SUMMARY: nine keys, fixed fields, 1 to 90 day window, visible block, one H1, Summary first
+      RE-259 window 90 days; visible block, H1 and Summary hold
+PASS  V-161.10-DECISIONBLOCK: every Ask-the-admin lead-in has one blank line and a Case 2 table; the count meets the floor
+      RE-259 7 block(s), minimum 7
+PASS  V-161.10-WIRING: every (surface, filename) pair holds as a resolving link and no barred hub names recipe 22
+      13 wiring pairs hold; 3 barred hubs name nothing
+PASS  V-161.10-SCRIPTS: both sh fences hold no rejected form, no bare call and no unstubbed absolute path, pass sh -n and bash -n, and behave against stubs under a stub-only PATH
+      2 fences; syntax 4 of 4; 7 cases; 3 harness negatives caught; 1 PATH-limit probe held; 1 rejected-form fixture fired; report 4 states
+PASS  V-161.10-NOSECRETS: no GUID or serial value in recipe 22 or the phase directory, and only the allowed placeholders in recipe 22
+      GUID 0, SERIAL 0 across 39 files; placeholders within the 6-name allowlist; empty GUID and serial allowlist; phase directory .planning/phases/161.10-macos-location-services-enforcement-recipe-through-intune-sc
+PASS  V-161.10-COMMUNITY: ten trimmed community copies in shape, and recipe 22 holds no @ and no handle-bearing host
+      10 community copies in shape; recipe 22 holds no @ and no handle-bearing host
+Result: 8 PASS, 0 FAIL, 0 SKIPPED
