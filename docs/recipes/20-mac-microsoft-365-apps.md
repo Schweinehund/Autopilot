@@ -295,6 +295,21 @@ The second profile is OneDrive's background-services profile. The page says "You
 
 To reverse a Folder Backup choice, remove `KFMSilentOptIn` and `KFMOptInWithWizard` from the profile first and then set `KFMBlockOptIn` to 2, because Microsoft says "This setting doesn't take effect if you enabled `KFMOptInWithWizard` or `KFMSilentOptIn`." Microsoft also says "If you set the value to 2, it redirects any folders previously used for Folder Backup back to the user's device and stops the setting from running further."
 
+The OneDrive start script opens OneDrive at the first sign-in, once the Microsoft 365 install has put the app in place, and Step 10 assigns it. Here is the script as uploaded on 2026-12-02. **[PILOT]** On 2026-12-02, a read-only comparison found the tenant's stored script identical to this one, with its settings set to run as the signed-in user, once, with three retries and with notifications hidden. **[PILOT]** On 2026-12-02, the first version of the script failed on one wiped Mac on macOS 26.7.3, with `NSCocoaErrorDomain` 260 and `NSPOSIXErrorDomain` 2 for `/Applications/OneDrive.app`. The script probably ran before the suite had installed the app (reasoning, not a Microsoft statement). This second version hasn't run on a wiped Mac, and its outcome is a `[PILOT]` reading.
+
+```sh
+#!/bin/sh
+# Start OneDrive at first login. Waits for the Microsoft 365 install to put OneDrive in place.
+exe=/Applications/OneDrive.app/Contents/MacOS/OneDrive
+i=0
+while [ ! -x "$exe" ]; do
+  i=$((i + 1))
+  [ "$i" -gt 90 ] && { echo "OneDrive not installed after 45 minutes"; exit 1; }
+  sleep 30
+done
+/usr/bin/pgrep -xq OneDrive || /usr/bin/open -a /Applications/OneDrive.app
+```
+
 ### Step 8: Create and assign the five profiles
 
 Create one Templates > Custom profile on the device channel for each of the five preference domains. [Recipe 17's Step 6](17-mac-defender-for-endpoint.md#step-6-create-the-profiles-and-assign-the-profiles-only-group) gives the click path: the same text goes in **Name** and **Configuration profile name**, and each profile takes its own file. Give each new file its own reverse-DNS `PayloadIdentifier` and a fresh `PayloadUUID` from `uuidgen`, and check every `.mobileconfig` file with `plutil -lint` before you upload it. An existing Microsoft AutoUpdate profile keeps the identifiers it has, and the Office-only profile is a new file. If Step 3 chose two Microsoft AutoUpdate profiles, `com.microsoft.autoupdate2` has two, assigned so that each Mac gets one, and the tenant holds six profiles while each Mac gets five.
