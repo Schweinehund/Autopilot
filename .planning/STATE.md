@@ -11,7 +11,7 @@ last_activity: 2026-12-03
 last_activity_desc: Phase 161.11 complete, transitioned to Phase 161
 state_head: 10b916dd3543900f3ec1f5bc61cad6e9dd02eb6b
 progress:
-  total_phases: 19
+  total_phases: 20
   completed_phases: 2
   total_plans: 68
   completed_plans: 65
@@ -441,6 +441,7 @@ No open blockers. v1.22 shipped clean: 39/39 Validated, 6/6 phases verified, mil
 - Phase 161.9 inserted after Phase 161: macOS secure baseline recipe through Intune (source todo 2026-11-25-add-macos-secure-baseline-recipe.md; owner /goal 2026-11-27)
 - Phase 161.10 inserted after Phase 161: macOS Location Services enforcement recipe through Intune (scheduled shell script, time zone, Setup Assistant pane), inserted 2026-12-02 under /goal
 - Phase 161.11 inserted after Phase 161: macOS Outlook and OneDrive first-run configuration through Intune, formalizing the 2026-12-02 POC tenant configs, inserted 2026-12-02 under /goal
+- Phase 161.12 inserted after Phase 161: macOS secure baseline gap closure against mSCP CIS Level 1 for macOS 27, promoted from backlog 999.52, inserted 2026-12-03 under /goal
 
 ## Deferred Items
 

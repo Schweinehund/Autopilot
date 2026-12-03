@@ -28,7 +28,7 @@
 - ✅ **v1.1 APv2 Documentation & Admin Setup Guides** — Phases 11-19 (shipped 2026-04-13)
 - ✅ **v1.0 Autopilot Documentation & Troubleshooting Guides** — Phases 1-10 (shipped 2026-04-10)
 
-**Active milestone: v1.23.** Roadmap created 2026-09-10 — 57/57 requirements mapped across 19 phases (160-167 plus the inserted 161.1, 161.2, 161.3, 161.4, 161.5, 161.6, 161.7, 161.8, 161.9, 161.10 and 161.11; Phase 161.4 has no requirement ID yet), zero orphans. Phase numbering continues from the v1.22 close at Phase 159. Next: `/gsd-discuss-phase 160`.
+**Active milestone: v1.23.** Roadmap created 2026-09-10 — 57/57 requirements mapped across 20 phases (160-167 plus the inserted 161.1, 161.2, 161.3, 161.4, 161.5, 161.6, 161.7, 161.8, 161.9, 161.10, 161.11 and 161.12; Phase 161.4 has no requirement ID yet), zero orphans. Phase numbering continues from the v1.22 close at Phase 159. Next: `/gsd-discuss-phase 160`.
 
 ## Phases
 
@@ -70,6 +70,7 @@ Full per-phase goals, dependencies, requirements and success criteria are in `##
 - [ ] **Phase 161.9: macOS secure baseline recipe through Intune (firewall, Gatekeeper, screen lock and login window, restrictions)** (INSERTED) — Firewall, Gatekeeper, screen lock, login-window banner, restrictions and external storage for Intune-managed Macs: device recipe plus the guide 03, guide 06 and recipe 13 corrections
 - [ ] **Phase 161.10: macOS Location Services enforcement recipe through Intune (scheduled shell script, time zone, Setup Assistant pane)** (INSERTED) — Location Services and automatic time zone on Intune-managed Macs: a scheduled shell script recipe plus the Setup Assistant pane guidance
 - [x] **Phase 161.11: macOS Outlook and OneDrive first-run configuration through Intune** (INSERTED) — Formalize the 2026-12-02 POC Outlook and OneDrive tenant configs (allowed email domains, OneDrive first-run keys, File Provider auto-enable, notifications, first-login start) into the documents (completed 2026-12-03)
+- [ ] **Phase 161.12: macOS secure baseline gap closure against mSCP CIS Level 1 for macOS 27** (INSERTED) — Close the measured gap between the macOS secure baseline (recipe 21 and its sibling recipes) and the 97 rules of mSCP `cis_lvl1_macos_27.0` (promoted from backlog 999.52)
 - [ ] **Phase 162: Riders — Glossary & DEFER-121-07-A Cleanup** — Add kiosk-class glossary terms and close the recurring `DEFER-121-07-A` open-item resurfacing
 - [ ] **Phase 163: STORIS ClickOnce Investigation** — Investigate the per-user ClickOnce install on the pilot device and record the outcome (positive or documented negative) in RE-237
 - [ ] **Phase 164: L2 Kiosk Block-Dialog Triage Runbook** — Ship and wire the numbered L2 runbook that triages the kiosk block-dialog symptom
@@ -483,6 +484,16 @@ Plans:
 
 **Wave 5** *(blocked on Wave 4 completion)*
 - [x] 161.11-05-PLAN.md -- post-wave comparison, Phase 167 scope notes, D-23 backlog and todo, owner pilot (decline supported), UAT and STATE (ODF-01, ODF-03)
+
+### Phase 161.12: macOS secure baseline gap closure against mSCP CIS Level 1 for macOS 27 (INSERTED)
+
+**Goal:** [Urgent work - to be planned]
+**Requirements**: TBD
+**Depends on:** Phase 161.9, Phase 161.11
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (run /gsd-plan-phase 161.12 to break down)
 
 ### Phase 162: Riders — Glossary & DEFER-121-07-A Cleanup
 
@@ -1071,7 +1082,7 @@ Plans:
 
 ### Phase 999.52: Recipe 21 secure baseline gaps against CIS Level 1 for macOS 27 (BACKLOG)
 
-**Goal:** [Captured for future planning] An estimate on 2026-12-03 (a desk mapping, not a scan) compared NIST mSCP `cis_lvl1_macos_27.0.yaml` (97 rules plus `supplemental_cis_manual_27`) with recipes 21, 19, 18, 13, 14 and 17. About 17 rules are enforced or checked today (about 18%):
+**Goal:** [Captured for future planning] **[PROMOTED 2026-12-03 to Phase 161.12 under the owner /goal; the estimate below is superseded by the measured rule table in `161.12-RULE-TABLE.md`.]** An estimate on 2026-12-03 (a desk mapping, not a scan) compared NIST mSCP `cis_lvl1_macos_27.0.yaml` (97 rules plus `supplemental_cis_manual_27`) with recipes 21, 19, 18, 13, 14 and 17. About 17 rules are enforced or checked today (about 18%):
 
 - Covered: FileVault; firewall and stealth mode; screen saver password, delay and timeout; login-window text; four automatic update settings; minimum OS; AirDrop; Gatekeeper; internal disk encryption; SIP (checked only); antivirus.
 - Likely passing on macOS defaults but not pinned by any profile: authenticated root, AMFI, root disabled, guest account, most sharing services.
