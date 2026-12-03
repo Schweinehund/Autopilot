@@ -1,0 +1,78 @@
+Both Finders are running (one on recipe 20, one on guide 14, the end-user guide, the index and the overview). I'll merge their reports and pass them to the Adversary when they finish.
+
+Finder B finished: 6 MEDIUM and 18 LOW. I'm waiting on Finder A (recipe 20) before I merge the two reports and start the Adversary.
+
+Both Finders are done. Together they raised 50 findings after I merged duplicates: 1 Critical, 12 Medium and 37 Low.
+
+The Critical is that the notifications profile is written without Apple's required `NotificationSettings` array. Recipe 20 lists the notification keys at the top level, and guide 14 repeats that.
+
+The Adversary is now trying to disprove all 50. When it finishes, the Referee rules on each finding.
+
+The Adversary is done. It disproved 30 of the 49 merged findings and confirmed 19, and it said four of the confirmed ones are rated too high.
+
+It confirmed the missing `NotificationSettings` array (X1) but called it closer to Medium, because the tenant profile already exists. Most of its disproofs rest on two grounds: the wording is what a referee ruling or locked decision requires, or the line sits outside the changed ranges.
+
+The Referee is now checking those grounds against the live files and the saved sources. I'll present the final report when it returns.
+
+The review confirmed 18 of the 49 findings, 1 Medium and 17 Low, and three more are questions for you. All 18 are wording or accuracy fixes in the changed ranges; the Medium is the only one that would build a broken profile.
+
+The Referee's heading says "24 confirmed", but its list holds 18 items; I've used the list.
+
+# Adversarial review: phase 161.11 changed ranges
+
+## Summary
+- **Found by the two Finders:** 49 findings after merging duplicates (one on recipe 20, one on the other four files).
+- **Disproved by the Adversary:** 30.
+- **Confirmed by the Referee:** 18, ruled on the current file text.
+- **Owner questions:** 3. The wording is required by a ruling, but it may not match a source.
+
+## Medium
+
+1. **The notifications profile leaves out Apple's required `NotificationSettings` array.**
+   - **Where:** recipe 20:314-326 and :351, and guide 14:157.
+   - **Problem:** Apple's schema (`ns`:37-47) has one required top-level key, `NotificationSettings`, which is an array of item dictionaries. The other keys belong inside an item. Recipe 20 never names the array, and line 351 says to put the Step 7 keys straight into the inner payload, so an admin who follows it builds a malformed profile.
+   - **No ruling covers it:** R-Q6 sets the key list, not the structure.
+   - **Why Medium, not Critical:** the Step 9 Succeeded check would catch the failure on the pilot Mac, and the recipe is still Draft.
+
+## Low
+
+**Recipe 20**
+1. **:326:** "each other key … optional with a default of true" is wrong. `BundleIdentifier` is required with no default (`ns`:48-53), and `CriticalAlertEnabled` defaults to false.
+2. **:364 and :445, and guide 14:62:** the new "one background-services profile for each Mac" clause sits inside the one-profile rule, so it reads as a limit. Defender and SentinelOne Macs also get one from recipe 17 or 14. It needs a sentence saying those can sit alongside it.
+3. **:328 and guide 14:159:** "opens OneDrive at the first sign-in" contradicts :391 and R-Q18, which dropped the first-login wording.
+4. **:292:** the delete-reminder statement is paraphrased, but D-03 and R-Q2 say to quote all three statements. The "two of three" count itself is correct.
+5. **:262:** the as-built method for building the domain list can miss domains that only shared or resource mailboxes use. The same paragraph says to include them, R-Q12's rationale names this risk, and the recipe doesn't say so.
+6. **:274, :310 and :318:** the File Provider string and the notifications `BundleIdentifier` use the standalone app's IDs. The edition is still `[PILOT]`, and the Store app uses `-mac` IDs (`od`:76-77).
+7. **:404:** "doesn't block Step 10" makes no sense inside Verification, which runs after Step 10. The Referee says fix commit ed901b30 introduced this wording.
+8. **:308:** "On a Mac that enrolls later" also introduces Apple's general sentence about users turning domains off. The two sentences need separating.
+9. **:310:** the "`[ASSUMED]`, because Microsoft prints that team ID" logic is backwards: the print supports the value, it isn't the reason for the tag.
+10. **:345:** R-Q9 asks for the `sh`:247 quote. Only that quote supports four runs; the `sh`:88 sentence on its own reads as three.
+11. **:364:** after the inserted sentence, "These names are this recipe's choice" seems to point at Apple's payload-type names.
+12. **:55:** "Steps 4 to 7 build the preference profiles" now also covers the Apple payload profiles.
+13. **:294:** the sentence about the first sign-in reading runs on and is garbled.
+14. **:343:** it leaves out the `od`:161 requirement for OneDrive 26.027 and macOS 13 or later, which R-Q7 asks for.
+
+**Guide 14 and the overview**
+15. **Guide 14:132:** nothing warns that adding recipe 20's Custom Outlook profile next to the as-built Preference file object puts two profiles on one domain, which :62 calls undefined.
+16. **Guide 14:151:** "This guide sets none of the Folder Backup keys" contradicts the phase's new text at :136 and :146. When the Silent row is chosen, the `od` sentence does describe the build. Line 151 is older text, but this phase's edits made it wrong.
+17. **Guide 14:37 and overview:82:** the legend doesn't define the bold dated `[PILOT]` marker used at :132 and :136. Separately, the overview's recipe 20 entry lacks "(not yet pilot-tested)", which index:295 carries.
+
+## Owner questions (required wording that may not match a source)
+1. **`CriticalAlertEnabled`:** R-Q6 requires the "every key written out" wording. The schema doesn't mark this key as not applying to macOS, so it probably applies, which would make "every key" false. The Referee didn't confirm that schema convention against a saved source. Should the key be added, or the wording changed?
+2. **The restart test (R-Q7):** restarting the Mac can't tell OneDrive's own login item apart from the start script running again after the restart (`sh`:71). Should the test check the login item list instead?
+3. **End-user guide:136 (R-N3):** "a notification tells you when it's done" states as certain something `od`:639 makes optional. With the wizard row there is only a reminder (`od`:617). This repeats fact-check #139's open question.
+
+## Disproved (31)
+- **Required by a ruling or locked decision:** 11, including the "equal alternative" wording (R-N5).
+- **Outside the changed ranges:** 7.
+- **Not wrong as written:** 10.
+- **Raised again as owner questions above:** 3.
+
+How the three flagged points came out:
+- **Step 6's untagged as-built list method:** the missing tag was not raised as a finding, but finding 5 adds that the method can miss mailbox-only domains.
+- **The background-services clause:** the clause stands as accurate; finding 2 asks for a sentence saying other recipes' profiles can sit alongside it.
+- **The end-user guide's 2026-12-02 row:** not counted, since it's already logged in `deferred-items.md`.
+
+No tenant identifiers appear in this report.
+
+Want me to fix the 18 confirmed findings? New Version History rows would carry the date 2026-12-03. The three owner questions need your call first.

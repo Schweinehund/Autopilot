@@ -519,7 +519,7 @@ const MOVED = [
   ['#1 applies_to', 'with five Custom preference profiles assigned first', 'with seven Custom profiles assigned first'],
   ['#2 Summary', 'Five Custom preference profiles configure them', 'Seven Custom profiles configure them'],
   ['#3 how to use', 'Step 8 creates and assigns the five Custom profiles', 'Step 8 creates and assigns the seven Custom profiles'],
-  ['M3 steps intro', 'Steps 4 to 7 build the preference profiles, Step 8', 'Steps 4 to 7 build the preference profiles and the OneDrive start script, Step 8'],
+  ['M3 steps intro', 'Steps 4 to 7 build the preference profiles, Step 8', 'Steps 4 to 7 build the profiles and the OneDrive start script, Step 8'],
   ['#4 Step 7 heading', '### Step 7: Build the two OneDrive profiles', '### Step 7: Build the OneDrive profiles and the start script'],
   ['#5 second profile kept', null, "The second profile is OneDrive's background-services profile."],
   ['#5 third profile', null, 'The third profile'],
