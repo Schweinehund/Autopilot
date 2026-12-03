@@ -285,4 +285,4 @@ Which phases cover which requirements.
 
 ---
 *Requirements defined: 2026-09-10*
-*Last updated: 2026-12-02 (Phase 161.11 discuss): 57/57 requirements mapped across 19 phases (160-167 plus the inserted 161.1 to 161.11), zero orphans*
+*Last updated: 2026-12-03 (Phase 161.12 discuss): 60/60 requirements mapped across 20 phases (160-167 plus the inserted 161.1 to 161.12), zero orphans*
