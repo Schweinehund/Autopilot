@@ -5,16 +5,16 @@ milestone_name: phase summary (Phases 160-167) — IN PROGRESS
 current_phase: "161.11"
 current_phase_name: macOS Outlook and OneDrive first-run configuration through Intune
 status: executing
-stopped_at: Completed 161.11-03-PLAN.md
-last_updated: "2026-12-03T07:12:59.953Z"
+stopped_at: Completed 161.11-04-PLAN.md
+last_updated: "2026-12-03T08:07:17.013Z"
 last_activity: 2026-12-02
 last_activity_desc: Phase 161.10 execution started
-state_head: cf0a27bcb4a772622dba5ca6510b74c4919f3259
+state_head: 54c487be8deb3193afba9aca244cd70cb2ba0f1a
 progress:
   total_phases: 19
   completed_phases: 2
   total_plans: 68
-  completed_plans: 63
+  completed_plans: 64
   percent: 11
 ---
 
@@ -33,8 +33,8 @@ Phase 161.9 (macOS secure baseline recipe through Intune, inserted 2026-11-27 un
 
 Phase 161.8 (macOS Microsoft 365 apps deployment and configuration documents through Intune, inserted 2026-11-27 under /goal, Jira RTS-1038) — PLANS 1-5 COMPLETE 2026-11-27, VERIFIED human_needed (5/5), SECURED 47/47 (0 open), ponytail PT-1..PT-7 fixed (quick 261127-hhm) and PT-8..PT-11 plus code review WR-01..WR-04 in backlog 999.32, owner pilot DECLINED 2026-11-27 and owed as a verify-work human test: recipe 20 (RE-255) and guide 14 (RE-256) stay Draft with their `[PILOT]` tags unread (leaf 7/7, apex 117/0/0, registry 250 rows, Approved 238, canaries 250 and 238, ledger found 234 missing 0 after ponytail row M235), OFC-01, OFC-02 and OFC-04 flipped in Draft-allowed form, the Phase 161.8 carry-forwards block below holds the hand-offs; next /gsd-verify-work 161.8 (pilot UAT) and /gsd-secure-phase 161.8 after any pilot write-back (161.8-05: post-wave comparison, identifier and tenant counts 0, D-31 scope notes on Phase 167 success criterion 3 and HARN-04 and the needle list landed before the checkpoint, decline recorded after it; 161.8-04: one fresh claude -p judge over recipe 20, guide 14 and 25 changed ranges read TOTALS entries=384 supported=362 not_supported=22 with 15 fixes accepted and 7 Document C entries declined by word-diff proof, one read-only adversarial review confirmed 38 findings and every one is dispositioned (32 accepted, 2 declined, 2 blocked on owner rulings M-4 the D-06 Mac-with-Office reading and M-5 pilot-first on the shared profile, 1 deferred by the four-file cap to /gsd-quick, 1 Medium not itemized by the report), the Critical Folder Backup rollback fixed, ledger now 233 rows found 233 missing 0, leaf 7 PASS, check-phase-161.5 8 PASS and the 161.5 quote checker found 250 at baseline; four decision problems (D-08 with D-27, D-20, D-05 with D-04, D-06) go to the owner before the 161.8-05 pilot; 161.8-03: recipe 17 and guide 13 now describe one Microsoft AutoUpdate profile shared with recipe 20, dated pilot lines byte-identical by content hash, check-phase-161.5 8 PASS and the 161.5 quote checker found 250 missing 0 equal before and after, the leaf at 7 PASS with 29 wiring pairs, OFC-03 flipped, owner sentence below at the 2026-11-26 note; 161.8-02: recipe 20 RE-255 and guide 14 RE-256 landed as Draft with the filename-map canary at 250, check-phase-161.8 at 7 PASS, the four plan-02 surfaces wired with exact numstat, apex 117/0/0 in 105 s, ledger found 222 missing 0, no requirement flipped; 161.8-01: GATE-BASELINE at c9e96425 with apex 117/0/0 in 103 s, ledger found 220 missing 0, GUID/serial/tenant counts 0, preference surface re-measured at 138 summed entries, ROADMAP line 31 now 48/48 across 16 phases, 161.4 scope note and backlog 999.24-999.31 landed, check-phase-54 32/0/0 both sides, no requirement flipped; execution closed at 161.8-05) after PLANNED (5 sequential plans, checker 0 blockers and 2 budget warnings dispositioned, decision coverage 34/34) after DISCUSSED: grill tree Q1-Q24, Finder 49 / Adversary disproved 1 and downgraded 6 / Referee 48 real incl. 3 Critical plus Q25-Q41, CONTEXT D-01..D-34, OFC-01..04. Its D-18 plan edits recipe 17 and guide 13 (the Microsoft AutoUpdate profile lines, dated [PILOT] lines untouched); the owner is told before the 161.5-05 pilot resumes at Step 7. Owner tenant action (not docs): the tenant's Defender Microsoft AutoUpdate profile is renamed and extended only by the owner, after the D-06 reading.
 Phase: 161.11 (macOS Outlook and OneDrive first-run configuration through Intune, inserted 2026-12-02 under /goal, Jira RTS-1049) — PLANNED 2026-12-02: 5 sequential plans, checker 0 blockers and 1 advisory (plan 02 size, accepted), decision coverage 25/25; DISCUSSED: grill tree Q1-Q21, Finder 41 / Adversary disproved 4 / Referee 36 real (21 Medium, 15 Low) and 5 false positives, CONTEXT D-01..D-25, ODF-01..03; tenant OneDrive start script byte-compared identical 2026-12-02; next /gsd-execute-phase 161.11
-Plan: 3 of 5 complete (161.11-01 done 2026-12-03: pre-edit gate baseline at 51ff8ceb, ledger found 60 missing 0, count-only needle scan 33 needles 0 hits; 161.11-02 done 2026-12-03: recipe 20 amended with the five as-built objects and the nine-check check-phase-161.11 leaf, 61 gates equal, apex 117/0/0, ledger found 61 missing 0; 161.11-03 done 2026-12-03: guide 14, the end-user guide and both hub lines match recipe 20 (seven Custom profiles), verify-meaning PASS from BASE, one fresh claude -p style judge TOTALS hunks=42 preserved=34 not_preserved=8 all dispositioned, 17-gate bracket and apex 117/0/0 equal, ODF-02 Complete; ODF-01 and ODF-03 Pending)
-Status: Executing Phase 161.11; next 161.11-04 (fresh-process fact check and adversarial review of recipe 20 and the guides)
+Plan: 4 of 5 complete (161.11-01 done 2026-12-03: pre-edit gate baseline at 51ff8ceb, ledger found 60 missing 0, count-only needle scan 33 needles 0 hits; 161.11-02 done 2026-12-03: recipe 20 amended with the five as-built objects and the nine-check check-phase-161.11 leaf, 61 gates equal, apex 117/0/0, ledger found 61 missing 0; 161.11-03 done 2026-12-03: guide 14, the end-user guide and both hub lines match recipe 20 (seven Custom profiles), verify-meaning PASS from BASE, one fresh claude -p style judge TOTALS hunks=42 preserved=34 not_preserved=8 all dispositioned, 17-gate bracket and apex 117/0/0 equal, ODF-02 Complete; ODF-01 and ODF-03 Pending; 161.11-04 done 2026-12-03: one fresh claude -p fact-check judge TOTALS entries=162 supported=125 not_supported=37 (3 fixed, 34 declined) and one read-only adversarial review Referee confirmed 18 (1 Medium: the required NotificationSettings array, 17 Low; all 18 fixed; 3 owner questions carried), ledger found 65 missing 0, 17-gate bracket and apex 117/0/0 equal, requirements [] so ODF-01 and ODF-03 stay Pending)
+Status: Executing Phase 161.11; next 161.11-05 (owner pilot and phase close; carry-forwards in deferred-items.md under From 161.11-04)
 Phase: 161.10 (macOS Location Services enforcement recipe through Intune (scheduled shell script, time zone, Setup Assistant pane)) — PLANS 1-5 COMPLETE 2026-12-02, VERIFIED human_needed (4/4, 0 gaps), SECURED 49/49 (0 open), code review (0 critical, 4 warnings, 4 info) and ponytail (PT-1..PT-8) dispositioned: fixes in quick 261202-pyh, PT-2 and PT-8 in backlog 999.41; owner pilot DECLINED 2026-12-02 and owed as a verify-work human test (161.10-UAT.md); recipe 22 RE-259 Draft (inserted 2026-12-02 under /goal, Jira RTS-1048; CONTEXT D-01..D-31)
 Plan: 5 of 5 complete (161.10-01 to 161.10-05 done; owner pilot DECLINED 2026-12-02 and owed as a verify-work human test; recipe 22 RE-259 Draft; LOC-01..03 Complete)
 Status: Phase 161.10 plans complete, verified human_needed, secured; owner pilot owed
@@ -152,6 +152,7 @@ Previous activity: 2026-11-25 - recipe 18 owner pilot Steps 1-6 and Verification
 | Phase 161.11 P01 | 15 min | 2 tasks | 3 files |
 | Phase 161.11 P02 | 40 min | 3 tasks | 4 files |
 | Phase 161.11 P03 | 36 min | 3 tasks | 11 files |
+| Phase 161.11 P04 | 67 min | 3 tasks | 13 files |
 
 ## Accumulated Context
 
@@ -261,6 +262,8 @@ Previous activity: 2026-11-25 - recipe 18 owner pilot Steps 1-6 and Verification
 - [Phase 161.9]: 161.9-04: the fact-check judge round only labeled, re-quoted or tagged text, so it needed no ledger row, while the adversarial review found real source errors (Apple's Mac restrictions table has a Content caching row, the Security > Passcode and (Restrictions) catalog paths are iOS/iPadOS-tab text, guide 13 builds no device control) and fixed them from new ledger rows M56 and A109 to A113 — The index and overview carry no pilot marker for recipe 21 (finding L14 declined under the 161.9-02 wiring rule) and the L2 runbook 11 firewall lines stay with backlog 999.37 (L17); CONTEXT is not edited for the wrong D-10 and D-13 premises, and RESEARCH amendments 15 to 17 record them
 - [Phase 161.9]: 161.9-03: guide 03 Firewall now points to Endpoint security > Firewall (macOS firewall profile) with the settings catalog route kept as a PILOT-tagged alternative, and states only the sourced sharing-services effect of Block all incoming connections; the management-traffic claim and check-in symptom are removed
 - [Phase 161.11]: 161.11-03: the one-profile rule keeps R-Q1 verbatim and adds one design clause that the recipe builds one com.apple.servicemanagement profile per Mac, because the Step 8 payload-type note removed it from the rule
+- [Phase 161.11]: 161.11-04: the fact-check judge's 31 predating verdicts are declined on a BASE comparison and carried as a rubric-scope gap, not fixed
+- [Phase 161.11]: 161.11-04: all 18 Referee-confirmed review findings are accepted and fixed; three owner questions (R-N3 notification sentence, CriticalAlertEnabled, the restart test) are carried to 161.11-05, not fixed
 
 ### Pending Todos
 
@@ -442,8 +445,8 @@ docs/android-lifecycle/01-android-prerequisites.md
 
 ## Session Continuity
 
-Last session: 2026-12-03T07:12:37.819Z
-Stopped at: Completed 161.11-03-PLAN.md
+Last session: 2026-12-03T08:07:01.643Z
+Stopped at: Completed 161.11-04-PLAN.md
 Resume file: None
 Next action: `/gsd-execute-phase 161` (resumes 161-04 at Task 2; safe-resume gate will flag the three Task 1 commits)
 
