@@ -611,6 +611,18 @@ Per-phase completion tables for shipped milestones are archived alongside their 
 
 ## Backlog
 
+**Triage (2026-12-03, /gsd-review-backlog):** removed 999.8, 999.9, 999.10 and 999.11 (resolved by quicks 261125-0x8, 261125-04n and 261125-0yb, and promoted to Phase 161.4); promoted none; kept the rest under these routes. An item that mixes validator and document work appears in more than one row.
+
+| Group | Route | Items |
+|---|---|---|
+| 1. Harness and tooling | Quick task now, before Phase 167 records leaf check counts | 999.5 (WR-04 and PT-13 `bash -n` checks, IN-01..05), 999.13 PT-8, 999.14 (kept script test), 999.16, 999.32 (PT-8, WR-01, WR-02, WR-04, IN-01..04), 999.39 (WR-01, IN-01..03, PT-11), 999.41 PT-2, 999.49 (IN-05, PT-5, W1, W2) |
+| 1b. Post-close deletions | Milestone close (Phase 167), keeping hashes | 999.5 (PT-8, PT-12, and the one-shot quote-check tools of WR-06..08), 999.23 PT-9, 999.32 PT-11, 999.39 PT-12, 999.41 PT-8, 999.49 PT-9 |
+| 2. Glossary | Phase 162 | 999.19 |
+| 3. Document re-verification and fixes | One inserted phase or a quick batch | 999.1, 999.2, 999.3, 999.4, 999.7, 999.12, 999.15, 999.17, 999.18, 999.20, 999.21, 999.22, 999.30, 999.33, 999.34, 999.37, 999.38, 999.40; document parts of 999.5 (recipe 14 `mv -fh` guard and token guard), 999.13 (PT-7, PT-10), 999.14 (rename example), 999.23 PT-8, 999.32 (PT-9, PT-10), 999.39 (IN-04, IN-05, PT-8..10), 999.48 (R-N3 wording, end-user Version History row) |
+| 4. Owner decisions on tenant changes | One owner session | 999.44 (with 999.49 IN-03 and IN-04), 999.45 with 999.50 G2, 999.46, 999.50 G3, 999.49 W3 (history rewrite, declined on 2026-12-02), 999.47 settings catalog read |
+| 5. Blocked on a Mac | Parked until a Mac on macOS 26.4 or later, or a wiped pilot Mac, is available | 999.6, 999.42, 999.43, 999.47 (`CriticalAlertEnabled`), 999.48 (pilot alignment, restart read) |
+| 6. New scope | v1.24 candidates at milestone close | 999.24, 999.25, 999.26, 999.27, 999.28, 999.29, 999.31, 999.35, 999.36 |
+
 ### Phase 999.1: L1 runbook 13 Sync advice does not trigger unmanaged PKG installs (BACKLOG)
 
 **Goal:** [Captured for future planning] `docs/l1-runbooks/13-macos-app-not-installed.md` tells L1 to Sync from the Intune admin center to force an install. Microsoft's unmanaged macOS PKG page says PKG installs run at the Intune management agent's next check-in, which a portal Sync does not trigger. Found by the Phase 161.2 planner (RESEARCH R9, plan 08 record). Fix with a scoped correction and a Version History row.
@@ -668,42 +680,6 @@ Plans:
 ### Phase 999.7: Guide 02 uses the retired ADE Profiles path (BACKLOG)
 
 **Goal:** [Captured for future planning] docs/admin-setup-macos/02-enrollment-profile.md line 41 says Profiles > Create profile > macOS. Microsoft's macOS ADE page (ms.date 2026-10-28) says new policies belong under Enrollment program tokens > Enrollment policies > Create policy > macOS, that the older Profiles experience differs and won't receive new features, and its Device group (enrollment time grouping) tab is described only in the new experience. Found 2026-11-23 when the owner couldn't find the Device group tab while building recipe 14 Path A. Recipe 14 Path A step 1 now names the new path (claim C-191, quote-checked but not yet judged by a fresh fact-check process); guide 02 (an Approved doc from an earlier milestone) still needs its click path and field list updated, with its validators baselined first.
-**Requirements:** TBD
-**Plans:** 0 plans
-
-Plans:
-- [ ] TBD (promote with /gsd-review-backlog when ready)
-
-### Phase 999.8: Recipe 15 script and Step 2 follow-ups (BACKLOG, RESOLVED 2026-11-25 by quick 261125-0x8)
-
-**Goal:** [Captured for future planning] Phase 161.3 ponytail audit (2026-11-25), deferred because a script change needs a re-judge: PT-6 the recipe 15 pre-install script accepts an empty portal value (PORTAL='' passes the angle-bracket guard, writes an empty Portal string and exits 0; add `[ -n "$PORTAL" ] || exit 1` after the case) and the Verification plist read likely passes too; PT-7 Step 2's fallback `pkgutil --files <PKG_ID>` never says how to find <PKG_ID> (`pkgutil --pkgs | grep -i paloalto`, [ASSUMED]) and the signature check gives no stop condition (the 2026-11-25 pilot-Mac reading shows the chain starts `Developer ID Installer: Palo Alto Networks (PXPZ95SK77)`, so the stop condition can now cite it); PT-9 161.3-quote-check.mjs exports four functions but runs main() on import, and has no minimum quote length (shortest row 18 characters). Fold PT-6 and PT-7 into the next recipe 15 script edit with a ledger row and a fact-check re-run.
-**Requirements:** TBD
-**Plans:** 0 plans
-
-Plans:
-- [ ] TBD (promote with /gsd-review-backlog when ready)
-
-### Phase 999.9: Leaf anchor check duplicates the corpus link checker (BACKLOG, RESOLVED 2026-11-25 by quick 261125-04n)
-
-**Goal:** [Captured for future planning] Phase 161.3 ponytail PT-10: V-161.3-ANCHORS in scripts/validation/check-phase-161.3.mjs (about 32 lines) re-checks anchors with a minimal slug model, while scripts/validation/check-nav-hub-links.mjs already checks every relative link and anchor in docs/ with the full GitHub slug model, so the leaf can only disagree by false-failing. D-19 locked "anchor resolution" into the leaf. Deleting it takes the leaf from 9 checks to 8 (keep anchorSet, which DECISIONBLOCK uses); cheapest before the Phase 167 needle list records the count. Needs an owner ruling to amend D-19.
-**Requirements:** TBD
-**Plans:** 0 plans
-
-Plans:
-- [ ] TBD (promote with /gsd-review-backlog when ready)
-
-### Phase 999.10: Recipe reasoning-label convention hurts readability (BACKLOG, PROMOTED 2026-11-25 to Phase 161.4)
-
-**Goal:** [Captured for future planning] Phase 161.3 ponytail PT-11: recipe 15 (8,528 words) carries 45 "reasoning, not a ... statement" labels, 17 [ASSUMED] tags and 27 page-date citations, with lines over 1,700 characters (Step 2 paragraph, profile 1 row, Step 7 notes); recipes 14 and 15 share the convention, which the fact-check rubric's SUPPORTED rule requires. Proposed: one legend sentence near the top plus a short inline tag such as (inference), and split the longest paragraphs into numbered sub-items. A corpus convention change: needs the google-style plus google-style-verify pair (CLAUDE.md Documentation Authoring) and a rubric update.
-**Requirements:** TBD
-**Plans:** 0 plans
-
-Plans:
-- [ ] TBD (promote with /gsd-review-backlog when ready)
-
-### Phase 999.11: Wi-Fi and Email sections of the macOS configuration profiles guide use a Settings catalog path for template policies (BACKLOG, RESOLVED 2026-11-25 by quick 261125-0yb)
-
-**Goal:** [Captured for future planning] Found in Phase 161.3-02 (161.3-EVIDENCE.md out-of-scope finding 2): docs/admin-setup-macos/03-configuration-profiles.md `## Wi-Fi` and `## Email` give a navigation line ending in Settings catalog > Networking (and similar), but Microsoft's Settings catalog page lists VPN and Wi-Fi (ledger M15) and Email (M35) among the policies that should still be created using templates. Phase 161.3 corrected only the `## VPN` section (D-03 scope). Correct both paths against the saved Microsoft sources (161.3 sources/161.3-src-ms-apple-settings-catalog.md), with the 03 validators baselined before and after and a Version History row; 03 is Approved (RE-119).
 **Requirements:** TBD
 **Plans:** 0 plans
 
