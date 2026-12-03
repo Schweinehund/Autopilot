@@ -621,7 +621,7 @@ Per-phase completion tables for shipped milestones are archived alongside their 
 | 3. Document re-verification and fixes | One inserted phase or a quick batch | 999.51 E1-E7, 999.50 G3 and G4 document parts, 999.1, 999.2, 999.3, 999.4, 999.7, 999.12, 999.15, 999.17, 999.18, 999.20, 999.21, 999.22, 999.30, 999.33, 999.34, 999.37, 999.38, 999.40; document parts of 999.5 (recipe 14 `mv -fh` guard and token guard), 999.13 (PT-7, PT-10), 999.14 (rename example), 999.23 PT-8, 999.32 (PT-9, PT-10), 999.39 (IN-04, IN-05, PT-8..10), 999.48 (R-N3 wording, end-user Version History row), 999.5 IN-05 |
 | 4. Owner decisions on tenant changes | One owner session | 999.44 (with 999.49 IN-03 and IN-04), 999.45 with 999.50 G2, 999.46, 999.50 G3, 999.49 W3 (history rewrite, declined on 2026-12-02), 999.47 settings catalog read |
 | 5. Blocked on a Mac | Parked until a Mac on macOS 26.4 or later, or a wiped pilot Mac, is available | 999.6, 999.42, 999.43, 999.47 (`CriticalAlertEnabled`), 999.48 (pilot alignment, restart read) |
-| 6. New scope | v1.24 candidates at milestone close | 999.51 E8, 999.24, 999.25, 999.26, 999.27, 999.28, 999.29, 999.31, 999.35, 999.36 |
+| 6. New scope | v1.24 candidates at milestone close | 999.52 (G4 measurement is blocked on a Mac, group 5), 999.51 E8, 999.24, 999.25, 999.26, 999.27, 999.28, 999.29, 999.31, 999.35, 999.36 |
 
 ### Phase 999.1: L1 runbook 13 Sync advice does not trigger unmanaged PKG installs (BACKLOG)
 
@@ -1062,6 +1062,25 @@ Plans:
 - E6: `docs/operations/app-lifecycle/02-macos-pkg-dmg-pipeline.md` calls Installomator "MIT-licensed"; GitHub reports Apache-2.0. Its "900+ labels" figure is unverified.
 - E7: recipe 13 says not to add the compliance Stealth Mode setting on macOS 15 and later, while CIS Level 1 requires stealth mode. The CISO answer recommends following CIS unless a pilot shows breakage; reconcile once the CISO rules.
 - E8 (new content, not an error): no document covers third-party Mac app patching. Owner ruling 2026-12-03: Microsoft AutoUpdate and App Store auto-update first, then Patch My Mac, already licensed under the Patch My PC Enterprise Premium tier. Intune Enterprise App Management is Windows-only.
+
+**Requirements:** TBD
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (promote with /gsd-review-backlog when ready)
+
+### Phase 999.52: Recipe 21 secure baseline gaps against CIS Level 1 for macOS 27 (BACKLOG)
+
+**Goal:** [Captured for future planning] An estimate on 2026-12-03 (a desk mapping, not a scan) compared NIST mSCP `cis_lvl1_macos_27.0.yaml` (97 rules plus `supplemental_cis_manual_27`) with recipes 21, 19, 18, 13, 14 and 17. About 17 rules are enforced or checked today (about 18%):
+
+- Covered: FileVault; firewall and stealth mode; screen saver password, delay and timeout; login-window text; four automatic update settings; minimum OS; AirDrop; Gatekeeper; internal disk encryption; SIP (checked only); antivirus.
+- Likely passing on macOS defaults but not pinned by any profile: authenticated root, AMFI, root disabled, guest account, most sharing services.
+- G1, Settings Catalog additions to recipe 21 (about 18 rules): restrictions for Siri, Apple Intelligence (writing tools, external intelligence, mail and Notes summaries) and AirPlay receiver; login window (disable guest, disable automatic login, `SHOWFULLNAME` = true); the seven Safari rules.
+- G2, password policy (4 rules: lockout, history, maximum age, minimum length): needs an owner and CISO decision first. Secure Enclave Platform SSO Macs still have a local password; Microsoft's macOS LAPS page says to set password policy only through the settings catalog with Change at next authentication off.
+- G3, script-only rules: the 14 audit rules, the three sudo rules, sharing services, time server and the remaining OS rules. These belong with the mSCP custom compliance script from the CISO question 2-3 answer.
+- G4, measure first: generate mSCP's CIS Level 1 compliance script and run it on a pilot Mac to replace this estimate with a measured pass/fail list before choosing what to add. Needs a Mac.
+
+Also reconcile with 999.51 E7 (stealth mode compliance setting versus CIS). Any profile change is a tenant change and needs the owner's go-ahead.
 
 **Requirements:** TBD
 **Plans:** 0 plans
