@@ -25,6 +25,7 @@ E5 VERDICT L2 runbook 13: no now-false statement. Step 5 says "for each complian
 
 needle-scan: needles=33 excluded=5 corpusFiles=661 files=4137 hits=0 hitFiles=0
 needle-scan: needles=33 excluded=5 corpusFiles=661 files=4137 hits=0 hitFiles=0
+needle-scan: needles=33 excluded=5 corpusFiles=661 files=4138 hits=0 hitFiles=0
 
 ## Before
 
