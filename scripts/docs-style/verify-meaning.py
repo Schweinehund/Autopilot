@@ -85,7 +85,8 @@ def git_show(rev, path):
 def changed_files(base):
     out = subprocess.run(["git", "diff", "--name-only", base],
                          capture_output=True, text=True).stdout
-    return [f for f in out.split() if f.endswith(".md")]
+    # .planning/STATE.md: the harness rewrites it at every plan boundary; it is planning state, not docs prose (999.49 IN-05).
+    return [f for f in out.split() if f.endswith(".md") and f != ".planning/STATE.md"]
 
 
 def frontmatter(lines):
