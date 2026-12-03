@@ -4,7 +4,8 @@
 // Standalone and hand-written, forked from check-phase-161.9.mjs into a single-document leaf (D-23). Node
 // built-ins only. It pins no line number and no file length. Every check is a static file read except
 // V-161.10-SCRIPTS, which spawns sh and bash with argument arrays, never a shell option, inside a temporary
-// directory removed afterwards.
+// directory removed afterwards. Each spawn times out after 30 s, and each fence copy runs with PATH limited to the
+// stub directory.
 //
 // The v1.23 apex is wired by Phase 167, which adds the STRING '161.10' to CHAIN_EXTRA, never the number: in
 // JavaScript 161.10 === 161.1, and the chain builds the file name from the member.
@@ -20,14 +21,19 @@
 // expected-count constant and its three fixtures. Added: the hazard fixture, the community fixtures, COMMUNITY
 // and SCRIPTS.
 //
+// Changed by quick 261202-pyh (161.10 review): the fence copies run under a stub-only PATH with an absolute-path
+// allowlist (WR-03), every community-copy line is scanned (WR-04), spawned shells time out after 30 s (IN-02), the
+// report reads both timed files (WR-01, IN-01), and the hazard fixture and the UUID placeholder are gone (PT-7).
+//
 // Checks, in run order:
-//   V-161.10-FIXTURES            inline fixtures: the decision-block parser, the GUID and serial rules, linkHolds, the
-//                                161.10 === 161.1 hazard, and the community-copy guard fire or stay silent as required
+//   V-161.10-FIXTURES            inline fixtures: the decision-block parser, the GUID and serial rules, linkHolds and the
+//                                community-copy guard fire or stay silent as required
 //   V-161.10-REGISTRY            one exact registry row and filename-map row, and both pipeline canaries equal the registry
 //   V-161.10-FRONTMATTER-SUMMARY nine keys, fixed fields, 1 to 90 day window, visible block, one H1, Summary first
 //   V-161.10-DECISIONBLOCK       every Ask-the-admin lead-in: one blank line and a Case 2 table; the count meets the floor
 //   V-161.10-WIRING              each (surface, filename) pair holds as a resolving link and the three barred hubs name nothing
-//   V-161.10-SCRIPTS             both sh fences: rejected forms, bare calls, syntax, and stubbed runs of both scripts
+//   V-161.10-SCRIPTS             both sh fences: rejected forms, bare and stray absolute calls, syntax, and stubbed runs of
+//                                both scripts under a stub-only PATH, with a PATH-limit probe
 //   V-161.10-NOSECRETS           GUID and serial rules over recipe 22 and the phase directory, plus the placeholder allowlist
 //   V-161.10-COMMUNITY           ten trimmed community copies in shape, and recipe 22 holds no @ and no handle-bearing host
 //
@@ -87,7 +93,7 @@ const BUNDLE_SCRIPT = 'scripts/pipeline/build-publish-bundle.mjs';
 const BARRED_HUBS = ['docs/common-issues.md', 'docs/quick-ref-l1.md', 'docs/quick-ref-l2.md'];
 const CASE2_HEADER = '| Option | When to choose | Recorded as |';
 const FM_KEYS = ['doc_id', 'status', 'owner', 'doc_type', 'platform', 'last_verified', 'review_by', 'applies_to', 'audience'];
-const PLACEHOLDERS = ['LOCATION_PILOT_GROUP', 'LOCATION_GROUP', 'TIME_ZONE', 'PROFILES_GROUP', 'BASELINE_PILOT_GROUP', 'BASELINE_GROUP', 'UUID'];
+const PLACEHOLDERS = ['LOCATION_PILOT_GROUP', 'LOCATION_GROUP', 'TIME_ZONE', 'PROFILES_GROUP', 'BASELINE_PILOT_GROUP', 'BASELINE_GROUP'];
 const COMMUNITY_GLOB_PREFIX = '161.10-src-community-';
 const EXPECT_COMMUNITY_FILES = 10;
 const HANDLE_HOSTS = ['medium.com/@', 'gist.github.com', 'gist.githubusercontent.com'];
@@ -172,23 +178,26 @@ function checkDecisionBlocks(content) {
   return { problems, count };
 }
 
-// ── Community-copy guard (D-27, planner correction P1) ────────────────────────────────────────
-// One trimmed community copy, as an array of lines. Returns the problem kinds only, never the matched text. The
-// five header lines are checked for shape only: line 4 itself names the removed @mentions, and the second gist's
-// body keeps a handle-free forum URL.
+// ── Community-copy guard (D-27, planner correction P1, 161.10 WR-04) ──────────────────────────
+// One trimmed community copy, as an array of lines. Returns the problem kinds only, never the matched text. Lines 4
+// and 5 must equal the two fixed literals below (line 4 itself names the removed @mentions, so it is not scanned).
+// Every other line is scanned for @, handle-bearing hosts and email patterns, and the body (line 6 onward) also needs
+// the L<digits>: prefix. The second gist's body keeps a handle-free forum URL.
 const EMAIL_RE = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/;
+const COMMUNITY_LINE4 = 'Trimmed: verbatim lines kept with their original line numbers; usernames, real names, employers, avatars and @mentions removed. Not a Microsoft or Apple statement.';
+const COMMUNITY_LINE5 = 'URL: see 161.10-SOURCES-INDEX.md';
 function communityProblems(lines) {
   const kinds = new Set();
   if (lines.length < 6) kinds.add('fewer than six lines');
-  if (!(lines[3] ?? '').startsWith('Trimmed:')) kinds.add('line 4 does not start Trimmed:');
-  if (!(lines[4] ?? '').startsWith('URL: see 161.10-SOURCES-INDEX.md')) kinds.add('line 5 does not start the URL pointer');
-  for (const l of lines.slice(5)) {
-    if (l.trim() === '') continue;
-    if (!/^L[0-9]+: /.test(l)) kinds.add('a body line lacks the L<digits>: prefix');
-    if (l.replace(/@<poster>/g, '').includes('@')) kinds.add('a body line holds an @ that is not @<poster>');
-    if (HANDLE_HOSTS.some((h) => l.includes(h))) kinds.add('a body line holds a handle-bearing host');
-    if (EMAIL_RE.test(l)) kinds.add('a body line holds an email pattern');
-  }
+  if (lines[3] !== COMMUNITY_LINE4) kinds.add('line 4 is not the exact trimmed note');
+  if (lines[4] !== COMMUNITY_LINE5) kinds.add('line 5 is not the exact URL pointer');
+  lines.forEach((l, i) => {
+    if (i === 3 || i === 4 || l.trim() === '') return;
+    if (i >= 5 && !/^L[0-9]+: /.test(l)) kinds.add('a body line lacks the L<digits>: prefix');
+    if (l.replace(/@<poster>/g, '').includes('@')) kinds.add('a line holds an @ that is not @<poster>');
+    if (HANDLE_HOSTS.some((h) => l.includes(h))) kinds.add('a line holds a handle-bearing host');
+    if (EMAIL_RE.test(l)) kinds.add('a line holds an email pattern');
+  });
   return [...kinds];
 }
 
@@ -234,9 +243,8 @@ const bad = (problems) => ({ pass: false, detail: problems.join('; ') });
 const EXPECT_PARSER = 7;
 const EXPECT_IDENT = 12;
 const EXPECT_LINK = 6;
-const EXPECT_HAZARD = 1;
-const EXPECT_COMMUNITY = 6;
-check('V-161.10-FIXTURES: 7 parser, 12 identifier, 6 link, 1 hazard and 6 community cases fire or stay silent as required', () => {
+const EXPECT_COMMUNITY = 8;
+check('V-161.10-FIXTURES: 7 parser, 12 identifier, 6 link and 8 community cases fire or stay silent as required', () => {
   const problems = [];
   const name = DOC.file.split('/').pop();
   const lead = '> **Ask the admin:** Which one?';
@@ -290,15 +298,7 @@ check('V-161.10-FIXTURES: 7 parser, 12 identifier, 6 link, 1 hazard and 6 commun
   ];
   for (const [label, passed] of linkCases) if (!passed) problems.push('link: ' + label + ' failed');
 
-  // The 161.10 === 161.1 hazard: the number form loses the trailing zero, so the phase directory is found by the full name.
-  const hazardCases = [
-    ['the dotted phase number collapses in JavaScript and the phase name resolves by its full name',
-      Number('161.10') === Number('161.1') && String(161.10) === '161.1' && PHASE_NAME.startsWith('161.10-') &&
-      PHASE_DIR_CANDIDATES.every((d) => d.endsWith('/' + PHASE_NAME))],
-  ];
-  for (const [label, passed] of hazardCases) if (!passed) problems.push('hazard: ' + label + ' failed');
-
-  const head = ['# T', 'fetched x', 'raw sha256 x', 'Trimmed: verbatim lines kept; usernames and @mentions removed.', 'URL: see 161.10-SOURCES-INDEX.md', ''];
+  const head = ['# T', 'fetched x', 'raw sha256 x', COMMUNITY_LINE4, COMMUNITY_LINE5, ''];
   const handle = '@' + ['some', 'one'].join('');
   const email = ['a', 'b'].join('.') + '@' + ['example', 'invalid'].join('.');
   const communityCases = [
@@ -307,15 +307,16 @@ check('V-161.10-FIXTURES: 7 parser, 12 identifier, 6 link, 1 hazard and 6 commun
     ['a body line without the L<digits>: prefix fires', communityProblems([...head, 'thanks for this']).length > 0],
     ['a body line holding a handle-bearing host fires', communityProblems([...head, 'L12: see https://' + HANDLE_HOSTS[1] + '/x']).length > 0],
     ['a body line holding an email built at run time fires', communityProblems([...head, 'L12: write to ' + email]).length > 0],
-    ['a copy whose line 4 does not start Trimmed: fires', communityProblems([head[0], head[1], head[2], 'verbatim lines kept', head[4], '', 'L12: ok']).length > 0],
+    ['a copy whose line 4 is not the exact trimmed note fires', communityProblems([head[0], head[1], head[2], 'verbatim lines kept', head[4], '', 'L12: ok']).length > 0],
+    ['a header line 2 holding a handle-bearing host built at run time fires', communityProblems([head[0], 'fetched https://' + HANDLE_HOSTS[1] + '/x', head[2], head[3], head[4], '', 'L12: ok']).length > 0],
+    ['a line 5 with text after the pointer fires', communityProblems([head[0], head[1], head[2], head[3], COMMUNITY_LINE5 + ' see also', '', 'L12: ok']).length > 0],
   ];
   for (const [label, passed] of communityCases) if (!passed) problems.push('community: ' + label + ' failed');
 
-  if (parserN !== EXPECT_PARSER || identCases.length !== EXPECT_IDENT || linkCases.length !== EXPECT_LINK ||
-      hazardCases.length !== EXPECT_HAZARD || communityCases.length !== EXPECT_COMMUNITY) {
-    problems.push('the label counts differ from the cases run (' + parserN + ' parser, ' + identCases.length + ' identifier, ' + linkCases.length + ' link, ' + hazardCases.length + ' hazard, ' + communityCases.length + ' community)');
+  if (parserN !== EXPECT_PARSER || identCases.length !== EXPECT_IDENT || linkCases.length !== EXPECT_LINK || communityCases.length !== EXPECT_COMMUNITY) {
+    problems.push('the label counts differ from the cases run (' + parserN + ' parser, ' + identCases.length + ' identifier, ' + linkCases.length + ' link, ' + communityCases.length + ' community)');
   }
-  return problems.length ? bad(problems) : ok(parserN + ' parser cases, ' + identCases.length + ' identifier cases, ' + linkCases.length + ' link cases, ' + hazardCases.length + ' hazard case, ' + communityCases.length + ' community cases');
+  return problems.length ? bad(problems) : ok(parserN + ' parser cases, ' + identCases.length + ' identifier cases, ' + linkCases.length + ' link cases, ' + communityCases.length + ' community cases');
 });
 
 // ── V-161.10-REGISTRY ─────────────────────────────────────────────────────────────────────────
@@ -428,10 +429,13 @@ check('V-161.10-WIRING: every (surface, filename) pair holds as a resolving link
 // ── V-161.10-SCRIPTS ──────────────────────────────────────────────────────────────────────────
 // The only check that starts a process (D-21). It extracts the two sh fences from recipe 22 on every run, rewrites each
 // absolute command path to a stub under a fresh temporary directory, and runs the copy with sh and an argument array, so
-// no real defaults, stat, chown, killall, readlink or sed runs. A missing shell is a FAIL, never a skip (AS-9).
+// no real defaults, stat, chown, killall, readlink or sed runs. A fixed first line limits the copy's PATH to the stub
+// directory (WR-03), so a bare host command prints "not found" and never runs; only the stubs restore the host PATH.
+// A missing shell is a FAIL, never a skip (AS-9).
 // The stub bodies are held here as strings; they model the 2022 report (a root write leaves root:wheel) and BSD stat.
 const STUBS = {
   defaults: String.raw`#!/bin/sh
+PATH=$HOST_PATH
 k() { printf '%s' "$1|$2" | tr '/|: ' '____'; }
 echo "defaults $*" >> "$STORE/calls.log"
 case "$1" in
@@ -449,6 +453,7 @@ case "$1" in
 esac
 `,
   stat: String.raw`#!/bin/sh
+PATH=$HOST_PATH
 echo "stat $*" >> "$STORE/calls.log"
 [ "$1" = -f ] && [ "$2" = '%Su:%Sg' ] || { echo "stub stat: only -f %Su:%Sg is emulated" >&2; exit 2; }
 o="$STORE/own/$(printf '%s' "$3|own" | tr '/|: ' '____')"
@@ -456,6 +461,7 @@ o="$STORE/own/$(printf '%s' "$3|own" | tr '/|: ' '____')"
 cat "$o"
 `,
   chown: String.raw`#!/bin/sh
+PATH=$HOST_PATH
 echo "chown $*" >> "$STORE/calls.log"
 [ "$STUB_CHOWN_FAIL" = 1 ] && exit 1
 printf '%s\n' "$1" > "$STORE/own/$(printf '%s' "$2|own" | tr '/|: ' '____')"
@@ -467,6 +473,7 @@ echo "killall $*" >> "$STORE/calls.log"
 echo "/var/db/timezone/zoneinfo/America/Denver"
 `,
   sed: String.raw`#!/bin/sh
+PATH=$HOST_PATH
 exec sed "$@"
 `,
 };
@@ -491,6 +498,12 @@ const ABS_DIR = { defaults: '/usr/bin/', stat: '/usr/bin/', killall: '/usr/bin/'
 const CALL_RE = /(^|[\s(|;&{`])((?:\/[A-Za-z0-9._-]+)*\/)?(defaults|stat|chown|killall|readlink|sed)(?=\s)/g;
 const bareCalls = (text) => text.split('\n').filter((l) => !/^\s*#/.test(l))
   .reduce((n, l) => n + [...l.matchAll(CALL_RE)].filter((m) => (m[2] ?? '') !== ABS_DIR[m[3]]).length, 0);
+// The rewrite handles exactly the six commands under /usr/bin and /usr/sbin; a copy runs the result under a stub-only PATH.
+const toStubs = (text) => text.replace(/\/usr\/(?:bin|sbin)\/(defaults|stat|chown|killall|readlink|sed)\b/g, './stubs/$1');
+const PREAMBLE = 'HOST_PATH=$PATH; export HOST_PATH; PATH="$PWD/stubs"\n';
+// Counts non-comment lines (after the rewrite, and apart from line 1) that call an absolute path outside the six stubs.
+const STRAY_ABS_RE = /(?<![A-Za-z0-9._\/-])\/(?:usr|bin|sbin|opt|System|Applications)\//;
+const strayAbs = (text) => toStubs(text).split('\n').filter((l, i) => i > 0 && !/^\s*#/.test(l) && STRAY_ABS_RE.test(l)).length;
 const shFences = (text) => [...text.matchAll(/^```sh\n([\s\S]*?)^```/gm)].map((m) => m[1]);
 const LS_FILE = '/var/db/locationd/Library/Preferences/ByHost/com.apple.locationd';
 const TZA_FILE = '/Library/Preferences/com.apple.timezone.auto';
@@ -499,7 +512,7 @@ const DTP_FILE = '/private/var/db/timed/Library/Preferences/com.apple.preference
 const storeName = (p, k) => (p + '|' + k).replace(/[/|: ]/g, '_');
 
 // Runs one script copy against the stubs in a fresh directory removed in a finally. Returns the exit code, the spawn
-// error code, stdout and the write calls the stubs logged.
+// error code (ETIMEDOUT after 30 s), stdout, stderr and the write calls the stubs logged.
 function stubbedRun(text, setup, env = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'loc22-'));
   try {
@@ -510,16 +523,16 @@ function stubbedRun(text, setup, env = {}) {
       writeFileSync(join(dir, 'stubs', n), body);
       chmodSync(join(dir, 'stubs', n), 0o755);
     }
-    writeFileSync(join(dir, 'copy.sh'), text.replace(/\/usr\/(?:bin|sbin)\/(defaults|stat|chown|killall|readlink|sed)\b/g, './stubs/$1'));
+    writeFileSync(join(dir, 'copy.sh'), PREAMBLE + toStubs(text));
     setup({
       val: (p, k, v) => writeFileSync(join(dir, 'store', 'val', storeName(p, k)), v + '\n'),
       own: (p, o) => writeFileSync(join(dir, 'store', 'own', storeName(p, 'own')), o + '\n'),
     });
     const store = join(dir, 'store').split('\\').join('/');
-    const r = spawnSync('sh', ['copy.sh'], { cwd: dir, encoding: 'utf8', env: { ...process.env, STORE: store, ...env } });
+    const r = spawnSync('sh', ['copy.sh'], { cwd: dir, encoding: 'utf8', timeout: 30000, env: { ...process.env, STORE: store, ...env } });
     const calls = existsSync(join(dir, 'store', 'calls.log')) ? readFileSync(join(dir, 'store', 'calls.log'), 'utf8').split('\n') : [];
     return {
-      rc: r.status, err: r.error ? r.error.code : null, out: r.stdout ?? '',
+      rc: r.status, err: r.error ? r.error.code : null, out: r.stdout ?? '', errOut: r.stderr ?? '',
       writes: calls.filter((l) => l.startsWith('defaults write')).length,
       chowns: calls.filter((l) => l.startsWith('chown')).length,
       killalls: calls.filter((l) => l.startsWith('killall locationd')).length,
@@ -537,7 +550,7 @@ const allOff = () => {};
 const rootOwned = (s) => { allOn(s); s.own(TIMED_FILE, 'root:wheel'); };
 const rootOwnedDtp = (s) => { allOn(s); s.own(DTP_FILE, 'root:wheel'); };
 
-check('V-161.10-SCRIPTS: both sh fences hold no rejected form and no bare call, pass sh -n and bash -n, and behave against stubs', () => {
+check('V-161.10-SCRIPTS: both sh fences hold no rejected form, no bare call and no unstubbed absolute path, pass sh -n and bash -n, and behave against stubs under a stub-only PATH', () => {
   const text = readFile(DOC.file);
   if (!text) return bad([DOC.file + ' missing']);
   const fences = shFences(text);
@@ -553,6 +566,8 @@ check('V-161.10-SCRIPTS: both sh fences hold no rejected form and no bare call, 
     if (rej.length) problems.push(tag + 'holds rejected form(s): ' + rej.join(', '));
     const bare = bareCalls(f);
     if (bare) problems.push(tag + bare + ' non-comment line(s) call defaults, stat, chown, killall, readlink or sed without an absolute path');
+    const stray = strayAbs(f);
+    if (stray) problems.push(tag + stray + ' line(s) call an absolute path outside the six stubbed commands');
   });
   // syntax: sh -n and bash -n on each fence, in a temporary directory
   let syntaxOk = 0;
@@ -561,8 +576,8 @@ check('V-161.10-SCRIPTS: both sh fences hold no rejected form and no bare call, 
     fences.forEach((f, i) => {
       writeFileSync(join(dir, 'x' + i + '.sh'), f);
       for (const shell of ['sh', 'bash']) {
-        const r = spawnSync(shell, ['-n', 'x' + i + '.sh'], { cwd: dir, encoding: 'utf8' });
-        if (r.error) problems.push('the shell ' + shell + ' could not start (' + r.error.code + ')');
+        const r = spawnSync(shell, ['-n', 'x' + i + '.sh'], { cwd: dir, encoding: 'utf8', timeout: 30000 });
+        if (r.error) problems.push('the shell ' + shell + ' could not start or timed out (' + r.error.code + ')');
         else if (r.status !== 0) problems.push(shell + ' -n failed on fence ' + (i + 1));
         else syntaxOk++;
       }
@@ -582,7 +597,8 @@ check('V-161.10-SCRIPTS: both sh fences hold no rejected form and no bare call, 
     ['a failed Location Services write: exit 1, no killall', stubbedRun(enforce, allOff, { STUB_FAIL_WRITE: 'LocationServicesEnabled' }), (r) => r.rc === 1 && r.killalls === 0],
   ];
   for (const [label, r, want] of cases) {
-    if (r.err) problems.push('case "' + label + '" could not start sh (' + r.err + ')');
+    if (r.err) problems.push('case "' + label + '" could not start sh or timed out (' + r.err + ')');
+    else if (r.errOut.includes('not found')) problems.push('case "' + label + '": a command was not found under the stub-only PATH');
     else if (!want(r)) problems.push('case "' + label + '" failed (exit ' + r.rc + ', ' + r.writes + ' writes, ' + r.chowns + ' chown, ' + r.killalls + ' killall)');
   }
   // three harness negatives: each mutation must be present, and must change the outcome, so the harness can fail
@@ -600,20 +616,25 @@ check('V-161.10-SCRIPTS: both sh fences hold no rejected form and no bare call, 
   if (!report.includes(dtpClause)) problems.push('harness negative 3: the datetime clause is not present to mutate in the report');
   else if (stubbedRun(report.replace(dtpClause, ''), rootOwnedDtp).out === dtpWant) problems.push('harness negative 3: dropping the datetime clause from timed_ok did not change the root-owned datetime report');
   else negatives++;
-  // one rejected-form fixture: a copy with a recursive chown line, a /bin/chown call or a bare chown call appended must be flagged
+  // PATH-limit probe: the probe line goes before the fence text, whose last line is an exit; the bare touch must not be found
+  let probes = 0;
+  if (!stubbedRun('touch loc22-probe\n' + enforce, allOn).errOut.includes('not found')) problems.push('PATH-limit probe: a bare host command ran in the fence copy');
+  else probes++;
+  // one rejected-form fixture: a recursive chown line, a /bin/chown call, a bare chown call or an absolute path outside the six stubs, appended, must be flagged
   const fixture = rejectedForms(enforce + '\n/usr/sbin/chown -R _locationd:_locationd /var/db/locationd\n');
   const strayCall = bareCalls(enforce + '\n/bin/chown x y\n') > bareCalls(enforce) && bareCalls(enforce + '\nchown x y\n') > bareCalls(enforce);
-  const fixtureFired = fixture.includes('a recursive chown') && strayCall ? 1 : 0;
-  if (!fixtureFired) problems.push('rejected-form fixture: a recursive chown line, a /bin/chown call or a bare chown call was not flagged');
+  const strayPath = strayAbs(enforce + '\n/usr/bin/plutil -replace k -bool YES x\n') > strayAbs(enforce) && strayAbs(enforce + '\n/bin/rm -f x\n') > strayAbs(enforce);
+  const fixtureFired = fixture.includes('a recursive chown') && strayCall && strayPath ? 1 : 0;
+  if (!fixtureFired) problems.push('rejected-form fixture: a recursive chown line, a /bin/chown call, a bare chown call or a stray absolute path was not flagged');
   // the report in four states
   let states = 0;
   for (const [label, setup, want] of [['on', allOn, 'ls=1 tzauto=1 tztimed=1 zone=America/Denver'], ['off', allOff, 'ls=0 tzauto=0 tztimed=0 zone=America/Denver'], ['root-owned timed file', rootOwned, 'ls=1 tzauto=1 tztimed=0 zone=America/Denver'], ['root-owned datetime file', rootOwnedDtp, 'ls=1 tzauto=1 tztimed=0 zone=America/Denver']]) {
     const r = stubbedRun(report, setup);
-    if (r.err || r.rc !== 0 || r.out !== want + '\n') problems.push('report in the ' + label + ' state did not print exactly one line in the expected format');
+    if (r.err || r.rc !== 0 || r.errOut.includes('not found') || r.out !== want + '\n') problems.push('report in the ' + label + ' state did not print exactly one line in the expected format');
     else states++;
   }
   if (problems.length) return bad(problems);
-  return ok('2 fences; syntax ' + syntaxOk + ' of 4; ' + cases.length + ' cases; ' + negatives + ' harness negatives caught; ' + fixtureFired + ' rejected-form fixture fired; report ' + states + ' states');
+  return ok('2 fences; syntax ' + syntaxOk + ' of 4; ' + cases.length + ' cases; ' + negatives + ' harness negatives caught; ' + probes + ' PATH-limit probe held; ' + fixtureFired + ' rejected-form fixture fired; report ' + states + ' states');
 });
 
 // ── V-161.10-NOSECRETS ────────────────────────────────────────────────────────────────────────
