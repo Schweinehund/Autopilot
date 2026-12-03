@@ -26,7 +26,7 @@
 //                          names recipes 14, 15 and 17
 //
 // Usage: node scripts/validation/check-phase-161.5.mjs [--verbose]
-// Exit code: 0 if every check passes or is skipped; 1 if any FAIL.
+// Exit code: 0 if every check passes; 1 if any FAIL.
 
 import { readFileSync, existsSync, readdirSync, statSync, mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -204,7 +204,11 @@ function scanGuid(text, allow) {
   for (const m of text.matchAll(GUID_RE)) if (!allow.has(m[0].toUpperCase())) n++;
   return n;
 }
-const fileNameHit = (base) => NAME_STEMS.some((s) => base.toLowerCase().includes(s));
+// The off-boarding stem spares .md names: a runbook may use the word; Microsoft's package is not expected to be Markdown [ASSUMED] (999.13 PT-8).
+function fileNameHit(base) {
+  const b = base.toLowerCase();
+  return b.includes(NAME_STEMS[0]) || (b.includes(NAME_STEMS[1]) && extname(base).toLowerCase() !== '.md');
+}
 
 function walk(absDir, out) {
   for (const name of readdirSync(absDir)) {
@@ -269,6 +273,8 @@ check('V-161.5-FIXTURES: the decision-block parser rejects malformed blocks and 
   expectProblems('Case 1 dead branch', c1('no-such-heading'), true);
   expectProblems('Case 1 linkless Branch cell', [lead, '', CASE1_HEADER, '|---|---|---|---|', '| a | b | c | [x](#branch) |', '| d | e | f | no link here |'], true);
   expectProblems('one data row', [lead, '', CASE2_HEADER, '|---|---|---|', '| a | b | c |'], true);
+  // Three data rows, so only the separator rule (not the two-data-row rule) can fail this table.
+  expectProblems('no separator row', [lead, '', CASE2_HEADER, '| a | b | c |', '| d | e | f |', '| g | h | i |'], true);
   if (checkDecisionBlocks(doc('```', ...c2, '```')).count !== 0) problems.push('parser: a lead-in inside a fence was counted');
 
   if (githubSlug(stripHeadingText('A — B')) !== 'a--b') problems.push('slug: a spaced em dash did not give a double hyphen');
@@ -298,6 +304,8 @@ check('V-161.5-FIXTURES: the decision-block parser rejects malformed blocks and 
   if (!fileNameHit(gateway)) problems.push('secrets: FILENAME did not fire on the gateway onboarding package name');
   if (!fileNameHit('x-' + ['Off', 'boarding'].join('') + '.xml')) problems.push('secrets: FILENAME did not fire on an off-boarding basename');
   if (fileNameHit('161.5-src-ms-mde-offboard.md')) problems.push('secrets: FILENAME fired on the saved offboard source');
+  if (fileNameHit('mac-' + ['off', 'boarding'].join('') + '-runbook.md')) problems.push('secrets: FILENAME fired on a .md off-boarding document name');
+  if (!fileNameHit(['Windows', 'Defender', 'ATP', 'Onboarding'].join('') + '-notes.md')) problems.push('secrets: FILENAME did not fire on a .md onboarding name');
 
   // The real scan path (collect + scanFiles) over a temp tree: a binary-extension onboarding name must be flagged
   // (PT-1), and a prose identifier must be flagged in the phase directory but not under sources/ (PT-2).
@@ -313,7 +321,7 @@ check('V-161.5-FIXTURES: the decision-block parser rejects malformed blocks and 
     if (r.count.FILENAME !== 1) problems.push('secrets: the real scan path did not flag the .zip onboarding name once (got ' + r.count.FILENAME + ')');
     if (r.count.GUID !== 1) problems.push('secrets: the phase-directory GUID scan did not flag exactly the prose identifier outside sources/ (got ' + r.count.GUID + ')');
   } finally { rmSync(tmp, { recursive: true, force: true }); }
-  return problems.length ? bad(problems) : ok('8 parser cases, 2 slug cases, allowlist of ' + allow.size + ', 4 rules fire, 4 stay silent, 3 file-name cases, real scan path 2 cases');
+  return problems.length ? bad(problems) : ok('10 parser cases, 2 slug cases, allowlist of ' + allow.size + ', 4 rules fire, 4 stay silent, 5 file-name cases, real scan path 2 cases');
 });
 
 // ── V-161.5-REGISTRY ──────────────────────────────────────────────────────────────────────────
@@ -438,15 +446,15 @@ check('V-161.5-HUBWIRING: every (surface, filename) wiring pair holds, so a drop
 });
 
 // ── Run ───────────────────────────────────────────────────────────────────────────────────────
-let pass = 0, fail = 0, skip = 0;
+let pass = 0, fail = 0;
 for (const { name, fn } of CHECKS) {
   let r;
   try { r = fn(); } catch (e) { r = { pass: false, detail: 'threw: ' + e.message }; }
-  if (r.skipped) skip++;
-  else if (r.pass) pass++;
+  if (r.pass) pass++;
   else fail++;
-  console.log((r.skipped ? 'SKIP' : r.pass ? 'PASS' : 'FAIL') + '  ' + name);
+  console.log((r.pass ? 'PASS' : 'FAIL') + '  ' + name);
   if (VERBOSE || !r.pass) console.log('      ' + r.detail);
 }
-console.log('Result: ' + pass + ' PASS, ' + fail + ' FAIL, ' + skip + ' SKIPPED');
+// SKIPPED stays in the Result line: every leaf prints this format and the Phase 167 needle reads it.
+console.log('Result: ' + pass + ' PASS, ' + fail + ' FAIL, 0 SKIPPED');
 process.exit(fail > 0 ? 1 : 0);
