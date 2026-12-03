@@ -16,7 +16,8 @@
 //   V-161.6-FRONTMATTER-SUMMARY nine keys, fixed fields, 1 to 90 day window, visible block, one H1, Summary first
 //   V-161.6-DECISIONBLOCK       every Ask-the-admin lead-in: one blank line and a valid table; count meets the floor
 //   V-161.6-WIRING              each (surface, filename) pair holds and the three barred hubs name nothing
-//   V-161.6-NOSECRETS           GUID and field-anchored serial rules over recipe 18 and the phase directory
+//   V-161.6-NOSECRETS           GUID and field-anchored serial rules over recipe 18 and the phase directory; files that
+//                               start with the FF FE byte order mark are decoded as UTF-16LE
 //
 // Usage: node scripts/validation/check-phase-161.6.mjs [--verbose]
 // Exit code: 0 if every check passes; 1 if any FAIL.
@@ -29,9 +30,14 @@ import process from 'node:process';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const VERBOSE = process.argv.slice(2).includes('--verbose');
 
+// A file is UTF-16LE when it starts with the FF FE byte order mark, else UTF-8 (PT-7).
+function decode(buf) {
+  return buf.length >= 2 && buf[0] === 0xff && buf[1] === 0xfe ? buf.toString('utf16le') : buf.toString('utf8');
+}
+
 function readFile(rel) {
   const abs = join(ROOT, rel);
-  return existsSync(abs) ? readFileSync(abs, 'utf8').replace(/\r\n/g, '\n') : null;
+  return existsSync(abs) ? decode(readFileSync(abs)).replace(/\r\n/g, '\n') : null;
 }
 
 // ── Config ────────────────────────────────────────────────────────────────────────────────────
@@ -177,7 +183,7 @@ function allowlist() {
   if (!dir || !existsSync(dir)) return set;
   for (const f of walk(dir, [])) {
     if (SKIP_EXT.has(extname(f).toLowerCase())) continue;
-    for (const m of readFileSync(f, 'utf8').matchAll(GUID_RE)) set.add(m[0].toUpperCase());
+    for (const m of decode(readFileSync(f)).matchAll(GUID_RE)) set.add(m[0].toUpperCase());
   }
   return set;
 }
@@ -192,8 +198,8 @@ const bad = (problems) => ({ pass: false, detail: problems.join('; ') });
 
 // ── V-161.6-FIXTURES ──────────────────────────────────────────────────────────────────────────
 const EXPECT_PARSER = 8;
-const EXPECT_IDENT = 8;
-check('V-161.6-FIXTURES: 8 parser cases and 8 identifier cases fire or stay silent as required', () => {
+const EXPECT_IDENT = 9;
+check('V-161.6-FIXTURES: 8 parser cases and 9 identifier cases fire or stay silent as required', () => {
   const problems = [];
   const lead = '> **Ask the admin:** Which one?';
   const doc = (...rest) => ['# T', '', '## Branch', '', ...rest].join('\n');
@@ -219,6 +225,7 @@ check('V-161.6-FIXTURES: 8 parser cases and 8 identifier cases fire or stay sile
   if (allow.size === 0) problems.push('allowlist: no GUID read from the saved sources');
   const inList = [...allow][0] ?? '';
   const fresh = ['1a2b3c4d', '1a2b', '1a2b', '1a2b', '1a2b3c4d5e6f'].join('-');
+  const utf16 = Buffer.concat([Buffer.from([0xff, 0xfe]), Buffer.from('Use ' + fresh + ' here.', 'utf16le')]);
   const identCases = [
     ['GUID outside the allowlist fires', scanGuid('Use ' + fresh + ' here.', allow) >= 1],
     ['allowlisted GUID stays silent', inList !== '' && scanGuid('Use ' + inList + ' here.', allow) === 0],
@@ -228,6 +235,7 @@ check('V-161.6-FIXTURES: 8 parser cases and 8 identifier cases fire or stay sile
     ['the words serial number is plus a token fires', scanSerial('The serial number is ' + 'K7'.repeat(6)) >= 1],
     ['the words serial number plus ordinary words stay silent', scanSerial('The serial number comes from the device record and nowhere else.') === 0],
     ['a long letters-only word after the field stays silent', scanSerial('serial number: ' + 'environment') === 0],
+    ['a UTF-16LE buffer with a GUID outside the allowlist fires after decode (PT-7)', scanGuid(decode(utf16), allow) >= 1],
   ];
   for (const [label, passed] of identCases) if (!passed) problems.push('identifier: ' + label + ' failed');
   if (parserN !== EXPECT_PARSER || identCases.length !== EXPECT_IDENT) problems.push('the label counts differ from the cases run (' + parserN + ' parser, ' + identCases.length + ' identifier)');
@@ -327,7 +335,7 @@ check('V-161.6-NOSECRETS: no stray GUID and no serial value in recipe 18 or the 
   const paths = new Set();
   for (const f of files) {
     if (SKIP_EXT.has(extname(f).toLowerCase())) continue;
-    const text = readFileSync(f, 'utf8');
+    const text = decode(readFileSync(f));
     const g = scanGuid(text, allow);
     const s = scanSerial(text);
     count.GUID += g;
