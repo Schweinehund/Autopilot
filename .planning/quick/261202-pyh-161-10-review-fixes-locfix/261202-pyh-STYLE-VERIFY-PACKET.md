@@ -11,9 +11,9 @@ Assembly (recorded verbatim; bash with set -o pipefail; the full script follows)
 set -o pipefail
 cd /d/claude/Autopilot || exit 1
 BASE=c61413f160b14c23c6b61882fccd72b67b834bb3
-SCR=C:/Users/JOANDE~1/AppData/Local/Temp/claude/330aaa5ff5bef919/b19144ed-dc93-453d-84b9-da03d0729641/scratchpad/before-pyh
+SCR=<scratchpad>/before-pyh
 OUT=.planning/quick/261202-pyh-161-10-review-fixes-locfix/261202-pyh-STYLE-VERIFY-PACKET.md
-SELF=C:/Users/JOANDE~1/AppData/Local/Temp/claude/330aaa5ff5bef919/b19144ed-dc93-453d-84b9-da03d0729641/scratchpad/pyh-build-packet.sh
+SELF=<scratchpad>/pyh-build-packet.sh
 R22=docs/recipes/22-mac-location-services.md
 FILES="docs/admin-setup-macos/00-overview.md docs/end-user-guides/macos-setup-assistant-and-first-sign-in.md docs/index.md docs/recipes/21-mac-secure-baseline.md $R22"
 LABELS=(
