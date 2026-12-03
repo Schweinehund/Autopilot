@@ -28,7 +28,7 @@
 - ✅ **v1.1 APv2 Documentation & Admin Setup Guides** — Phases 11-19 (shipped 2026-04-13)
 - ✅ **v1.0 Autopilot Documentation & Troubleshooting Guides** — Phases 1-10 (shipped 2026-04-10)
 
-**Active milestone: v1.23.** Roadmap created 2026-09-10 — 54/54 requirements mapped across 18 phases (160-167 plus the inserted 161.1, 161.2, 161.3, 161.4, 161.5, 161.6, 161.7, 161.8, 161.9 and 161.10; Phase 161.4 has no requirement ID yet), zero orphans. Phase numbering continues from the v1.22 close at Phase 159. Next: `/gsd-discuss-phase 160`.
+**Active milestone: v1.23.** Roadmap created 2026-09-10 — 54/54 requirements mapped across 19 phases (160-167 plus the inserted 161.1, 161.2, 161.3, 161.4, 161.5, 161.6, 161.7, 161.8, 161.9, 161.10 and 161.11; Phase 161.4 has no requirement ID yet), zero orphans. Phase numbering continues from the v1.22 close at Phase 159. Next: `/gsd-discuss-phase 160`.
 
 ## Phases
 
@@ -69,6 +69,7 @@ Full per-phase goals, dependencies, requirements and success criteria are in `##
 - [ ] **Phase 161.8: macOS Microsoft 365 apps deployment and configuration documents through Intune** (INSERTED) — Microsoft 365 apps for Intune-managed Macs: device recipe, admin guide and the recipe 17 AutoUpdate correction
 - [ ] **Phase 161.9: macOS secure baseline recipe through Intune (firewall, Gatekeeper, screen lock and login window, restrictions)** (INSERTED) — Firewall, Gatekeeper, screen lock, login-window banner, restrictions and external storage for Intune-managed Macs: device recipe plus the guide 03, guide 06 and recipe 13 corrections
 - [ ] **Phase 161.10: macOS Location Services enforcement recipe through Intune (scheduled shell script, time zone, Setup Assistant pane)** (INSERTED) — Location Services and automatic time zone on Intune-managed Macs: a scheduled shell script recipe plus the Setup Assistant pane guidance
+- [ ] **Phase 161.11: macOS Outlook and OneDrive first-run configuration through Intune** (INSERTED) — Formalize the 2026-12-02 POC Outlook and OneDrive tenant configs (allowed email domains, OneDrive first-run keys, File Provider auto-enable, notifications, first-login start) into the documents
 - [ ] **Phase 162: Riders — Glossary & DEFER-121-07-A Cleanup** — Add kiosk-class glossary terms and close the recurring `DEFER-121-07-A` open-item resurfacing
 - [ ] **Phase 163: STORIS ClickOnce Investigation** — Investigate the per-user ClickOnce install on the pilot device and record the outcome (positive or documented negative) in RE-237
 - [ ] **Phase 164: L2 Kiosk Block-Dialog Triage Runbook** — Ship and wire the numbered L2 runbook that triages the kiosk block-dialog symptom
@@ -267,7 +268,7 @@ Plans:
 
 **Goal:** Recipes 14 and 15 (and the recipe template going forward) replace the long inline "reasoning, not a Microsoft statement or a pilot observation" labels with one legend sentence near the top and a short inline tag such as `(inference)`, and split the longest paragraphs (recipe 15 Step 2 item 2, the profile 1 row, the Step 7 notes) into numbered sub-items, without changing meaning. Promoted from backlog 999.10 (Phase 161.3 ponytail PT-11: recipe 15 carries 45 reasoning labels, 17 [ASSUMED] tags and 27 page-date citations, with lines over 1,700 characters). Needs the google-style plus google-style-verify pair (CLAUDE.md Documentation Authoring), an update to the 161.2/161.3 fact-check rubric SUPPORTED rule that requires the label, and a decision on whether the convention extends to the rest of the corpus. Best run after the 161.2 and 161.3 pilots write back, so the label pass doesn't collide with pilot edits. **[SCOPE NOTE, 161.5 D-21]** Phase 161.5 (inserted 2026-11-25) writes recipe 17 and admin guide 13 in the current label style, so both join this phase's scope beside recipes 14 and 15. **[SCOPE NOTE, 161.6 D-20]** Phase 161.6 (inserted 2026-11-25) writes recipe 18 in the current label style, so it joins this phase's scope beside recipes 14, 15 and 17 and admin guide 13. **[SCOPE NOTE, 161.7 D-31]** Phase 161.7 (inserted 2026-11-26) writes recipe 19 in the current label style, so it joins this phase's scope beside recipes 14, 15, 17 and 18 and admin guide 13.
 **Requirements**: TBD
-**Depends on:** Phase 161
+**Depends on:** Phase 161.8, Phase 161.10
 **Plans:** 0 plans
 
 Plans:
@@ -453,6 +454,16 @@ Plans:
 
 **Wave 5** *(blocked on Wave 4 completion)*
 - [x] 161.10-05-PLAN.md -- LOC-01, LOC-03: post-wave comparison, identifier checks, the D-23 Phase 167 and HARN-04 notes (the string '161.10' and the duplicate guard) and needle list before the pilot; the owner pilot checkpoint (decline is non-halting); status rule, STATE carry-forwards and the D-27 pre-push steps
+
+### Phase 161.11: macOS Outlook and OneDrive first-run configuration through Intune (allowed email domains, OneDrive first-run keys, File Provider auto-enable, notifications, first-login start) (INSERTED)
+
+**Goal:** [Urgent work - to be planned]
+**Requirements**: TBD
+**Depends on:** Phase 161
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (run /gsd-plan-phase 161.11 to break down)
 
 ### Phase 162: Riders — Glossary & DEFER-121-07-A Cleanup
 

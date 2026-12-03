@@ -6,15 +6,15 @@ current_phase: "161.10"
 current_phase_name: macOS Location Services enforcement recipe through Intune (scheduled shell script, time zone, Setup Assistant pane)
 status: executing
 stopped_at: Completed 161.9-05-PLAN.md
-last_updated: "2026-12-03T02:16:08.682Z"
+last_updated: "2026-12-03T03:42:01.213Z"
 last_activity: 2026-12-02
 last_activity_desc: Phase 161.10 execution started
-state_head: 4f350e01403d104f5de22c7f0cb762bd0f5b215e
+state_head: b0c0a08b6788638bebdaa993d0290850c5aebba5
 progress:
-  total_phases: 18
+  total_phases: 19
   completed_phases: 2
   total_plans: 63
-  completed_plans: 55
+  completed_plans: 60
   percent: 11
 ---
 
@@ -403,6 +403,7 @@ No open blockers. v1.22 shipped clean: 39/39 Validated, 6/6 phases verified, mil
 - Phase 161.8 inserted after Phase 161: macOS Microsoft 365 apps deployment and configuration documents through Intune (source todo 2026-11-26-add-macos-microsoft-365-apps-and-configuration-recipe.md) (URGENT)
 - Phase 161.9 inserted after Phase 161: macOS secure baseline recipe through Intune (source todo 2026-11-25-add-macos-secure-baseline-recipe.md; owner /goal 2026-11-27)
 - Phase 161.10 inserted after Phase 161: macOS Location Services enforcement recipe through Intune (scheduled shell script, time zone, Setup Assistant pane), inserted 2026-12-02 under /goal
+- Phase 161.11 inserted after Phase 161: macOS Outlook and OneDrive first-run configuration through Intune, formalizing the 2026-12-02 POC tenant configs, inserted 2026-12-02 under /goal
 
 ## Deferred Items
 
