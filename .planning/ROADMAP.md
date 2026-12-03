@@ -1042,3 +1042,12 @@ Plans:
 
 Plans:
 - [ ] TBD (promote with /gsd-review-backlog when ready)
+
+### Phase 999.49: Phase 161.11 code review and ponytail deferrals (BACKLOG)
+
+**Goal:** [Captured for future planning] Phase 161.11 review dispositions (161.11-REVIEW-DISPOSITION.md): IN-03 the start script's comment says first login and its `pgrep -xq OneDrive` guard rests on untagged process-name, `-q` and user-scope assumptions; the fence must stay byte-equal to the as-built tenant script, so the fix rides with 999.44's hardening; IN-04 when 999.44 writes `sleep` as `/bin/sleep`, extend check-phase-161.11's rewrite to stub `/bin/sleep`, update its counts and pass `LC_ALL=C` to the spawned shells; IN-05 exclude `.planning/STATE.md` from the verify-meaning scan instead of adding a disposition row at each plan boundary; PT-5 the leaf's registry canary lines repeat the pipeline self-tests, so drop them before Phase 167 records the leaf's check details (see 999.39); PT-9 the 139 KB style-verify packet and the 90 KB fact-check packet under the 161.11 `factcheck/` folder can be removed at milestone close with 999.41's packet, keeping their hashes.
+**Requirements:** TBD
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (promote with /gsd-review-backlog when ready)
