@@ -127,7 +127,7 @@ All 14 Auditing rules are `check-only`.
 | 47 | 5.1.5 | `os_system_wide_applications_configure` | `check-only` | [The report (Step 6)](#step-6-read-the-report): permissions on system-wide applications. | All baseline Macs | not read | unknown [PILOT] |  |
 | 48 | 6.4.1 | `os_terminal_secure_keyboard_enable` | `documented-route` | the macOS Baseline - CIS Preferences Custom profile ([recipe 21 Step 8](21-mac-secure-baseline.md#step-8-build-macos-baseline---cis-preferences)): `SecureKeyboardEntry` in `com.apple.Terminal`. | All baseline Macs | not read | pass [PILOT] |  |
 | 49 | 2.3.2.2 | `os_time_server_enabled` | `default-state` | No profile or script is needed. mSCP says `NOTE: The time synchronization daemon is enabled by default on macOS.` | All baseline Macs | not read | pass [PILOT] | The rule file carries a `15.0` override, so the check on a macOS 15 Mac can differ from the check on macOS 27. |
-| 50 | 5.7 | `os_unlock_active_user_session_disable` | `check-only` | [The report (Step 6)](#step-6-read-the-report): see the `screenUnlockMode` decision, which is pending. | All baseline Macs except the Platform SSO Macs of recipes 11 and 12 | not read | unknown [PILOT] |  |
+| 50 | 5.7 | `os_unlock_active_user_session_disable` | `check-only` | [The report (Step 6)](#step-6-read-the-report): see [the `screenUnlockMode` decision](#screen-unlock-on-platform-sso-macs), which is pending the CISO. | All baseline Macs except the Platform SSO Macs of recipes 11 and 12 | not read | unknown [PILOT] |  |
 | 51 | 5.1.6 | `os_world_writable_system_folder_configure` | `check-only` | [The report (Step 6)](#step-6-read-the-report): world-writable system folders. | All baseline Macs | not read | unknown [PILOT] |  |
 | 52 | 2.5.1.3 | `os_writing_tools_disable` | `documented-route` | [recipe 21 Step 6](21-mac-secure-baseline.md#step-6-build-macos-baseline---restrictions): `allowWritingTools`. | All baseline Macs | not read | pass [PILOT] | Apple introduced `allowWritingTools` in macOS 15.0 and deprecated it in 26.4. |
 
@@ -262,6 +262,19 @@ mSCP's CIS Level 1 baseline carries these values in its four password rules: 5 f
 |---|---|---|
 | CIS: maximum age 365 days and history 24 (this recipe's recommended default, pending the CISO) | The CISO wants the report's maximum lifetime and history rules to read as passing. This conflicts with the NIST and Microsoft advice in the configuration-profiles guide's best-practice paragraph. | `MaximumPasscodeAgeInDays` 365 and `PasscodeReuseLimit` 24 in the Passcode policy. |
 | NIST: no periodic expiry, and the history the CISO sets | The CISO follows the guide's best-practice paragraph, which says to leave password expiration not configured. | `MaximumPasscodeAgeInDays` left out and `PasscodeReuseLimit` at the CISO's value. The report reads the maximum lifetime rule as failing, and the history rule as failing unless the value is 24 or more. |
+
+### Screen unlock on Platform SSO Macs
+
+The rule `os_unlock_active_user_session_disable` (CIS 5.7, row 50) is `check-only`, because nothing in this recipe sets it. Two sentences of mSCP's rule text matter here. The first says "NOTE: Configuring this setting will change the user experience and disable TouchID from unlocking the screensaver." The second says "WARNING: Do not apply this rule if your organization uses smartcards and Platform Single Sign-On (PSSO)." The Macs of [recipe 11](11-mac-platform-sso-secure-enclave-key.md) and [recipe 12](12-mac-platform-sso-password-sync.md) use Platform SSO, and recipe 11 reports Microsoft's statement that Touch ID can unlock the Mac after the first unlock, so applying the setting there would undo what that recipe builds (reasoning, not an mSCP statement).
+
+mSCP's profile for the rule sets `screenUnlockMode` to 1 in a `com.apple.loginwindow` payload, and its fix writes the screen saver entry of the authorization database, with a branch for Platform SSO. What that change does on a Platform SSO Mac is `[PILOT]`.
+
+> **Ask the admin:** Should the unlock rule's setting go onto the Platform SSO Macs of recipes 11 and 12?
+
+| Option | When to choose | Recorded as |
+|---|---|---|
+| Don't apply it until a pilot reads the authorization-database change (this recipe's recommended default, pending the CISO) | The Macs use Platform SSO, which mSCP's warning says to exclude. | No setting. Row 50 stays `check-only`, and the report reads the rule the way the Projected column says, unknown until a pilot reads it. |
+| Apply it after that pilot | A pilot shows that sign-in and unlock still work on a Platform SSO Mac, and the CISO accepts that Touch ID no longer unlocks the screen saver. | A later phase's fix route sets it, and this recipe builds none. That route puts `screenUnlockMode` beside the other `com.apple.loginwindow` keys, because recipe 21 keeps one domain in one object. |
 
 ## Steps
 

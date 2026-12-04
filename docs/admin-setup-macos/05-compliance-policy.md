@@ -125,6 +125,8 @@ To build the FileVault policy step by step, see [Mac with FileVault: Intune Enfo
 - Incoming connections: Not configured / Block
 - Stealth Mode: Not configured / Enable
 
+Microsoft's known-issue post says "some macOS devices may turn non-compliant after upgrading to macOS 15 if Stealth Mode is enabled in a device compliance policy", and it says "you can mitigate this by configuring the Stealth Mode setting to be Not configured for devices running macOS 15 and later". Set stealth mode through the firewall profile in [recipe 21 Step 4](../recipes/21-mac-secure-baseline.md#step-4-build-macos-baseline---firewall) instead. Not configured is the recommended default for macOS 15 and later, pending the CISO.
+
 > Pair with firewall configuration profile to enforce. See [Configuration Profiles > Firewall](03-configuration-profiles.md#firewall).
 
 **Gatekeeper:**

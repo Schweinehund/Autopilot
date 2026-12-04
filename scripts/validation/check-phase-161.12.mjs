@@ -21,7 +21,8 @@
 //   V-161.12-PINS                the SHA-256 pins of the sources index match the saved bytes after CRLF to LF
 //   V-161.12-NOSECRETS           GUID and serial rules over recipe 23 and the phase directory, the placeholder set, no at sign
 //   V-161.12-FENCES              three sh fences, no fix flag, one inserted line, sh -n, the prepare and reader fences run on synthetic input
-//   V-161.12-WIRING              every relative link of recipe 23 resolves with its fragment, the nine recipe pairs and guide 03 hold, the hubs, recipe 21 and the sibling notes link to it, no barred hub names it
+//   V-161.12-WIRING              every relative link of recipe 23 resolves with its fragment, the nine recipe pairs and guide 03 hold, the hubs, recipe 21 and the sibling notes link to it, guide 05 links to recipe 21, no barred hub names it
+//   V-161.12-ROUTES              every documented-route row holds a relative link, every link resolves, and each key in its Route cell occurs in a linked file
 //   V-161.12-COUNTS              recipe 21 counts five objects and has ten Steps, each old count string is gone and its new form present, the Step 8 keys are named
 //
 // Usage: node scripts/validation/check-phase-161.12.mjs [--verbose]
@@ -69,7 +70,7 @@ const LEDGER_MIN = 5;
 const LEDGER_EXACT = true;
 const BASELINE_FILE = 'sources/cis_lvl1_macos_27.0.yaml';
 const INDEX_FILE = 'sources/161.12-SOURCES-INDEX.md';
-const MIN_DECISION_BLOCKS = 2;
+const MIN_DECISION_BLOCKS = 3;
 const RECIPE21_DECISION_FLOOR = 23;
 const PLACEHOLDERS = ['BASELINE_PILOT_GROUP', 'BASELINE_GROUP'];
 
@@ -481,8 +482,13 @@ const GUIDE03 = 'docs/admin-setup-macos/03-configuration-profiles.md';
 const SIBLING_LINKS = [
   ['docs/recipes/13-macos-zero-trust-compliant-device-access.md', 'password-policy'],
   [GUIDE03, 'password-policy'],
+  ['docs/recipes/18-mac-ddm-software-updates.md', ''],
+  ['docs/recipes/22-mac-location-services.md', ''],
 ];
-const linksToFragment = (surface, text, target, frag) => linkRefs(text).some((t) => t.endsWith('#' + frag) && resolveRef(surface, t) === target);
+// Guide 05 points at recipe 21 Step 4 for stealth mode.
+const GUIDE05 = 'docs/admin-setup-macos/05-compliance-policy.md';
+// An empty fragment means any resolving link to the target file.
+const linksToFragment = (surface, text, target, frag) => linkRefs(text).some((t) => (frag === '' || t.endsWith('#' + frag)) && resolveRef(surface, t) === target);
 
 
 // ── Counts analyzer ───────────────────────────────────────────────────────────────────────────
@@ -565,6 +571,40 @@ function countsProblems(read, pairs, needles, gone) {
   return problems;
 }
 
+// ── Routes analyzer ───────────────────────────────────────────────────────────────────────────
+// Every ledger row whose disposition is `documented-route` holds at least one relative link in its Route cell, every link
+// resolves (file and fragment), and every backticked token of the cell that is a key (a letter first, then letters, digits,
+// "." or "_", and not a file name) occurs in at least one linked file other than the surface. A row of any other disposition
+// is never read. Pure: resolveLink(target) gives a repo-relative path or null, readText(path) gives the text.
+const FILE_NAME = /\.(md|sh|yaml|yml|json|mjs|plist|csv|txt|zip|docx)$/i;
+const KEY_TOKEN = /^[A-Za-z][A-Za-z0-9._]*$/;
+function routesAnalyze(rows, surface, resolveLink, readText) {
+  const problems = [];
+  let nRows = 0, nLinks = 0, nKeys = 0;
+  for (const { cells } of rows) {
+    if (cells[3] !== '`documented-route`') continue;
+    nRows++;
+    const id = cells[2];
+    const cell = cells[4] ?? '';
+    const links = [...cell.matchAll(/\]\(([^)\s]+)\)/g)].map((m) => m[1]).filter((l) => !hasScheme(l));
+    if (links.length === 0) { problems.push(id + ': the Route cell holds no relative link'); continue; }
+    const files = new Set();
+    for (const l of links) {
+      nLinks++;
+      const f = resolveLink(l);
+      if (f === null) problems.push(id + ': link ' + l + ' does not resolve');
+      else if (f !== surface) files.add(f);
+    }
+    const bodies = [...files].map((f) => readText(f));
+    const keys = [...cell.matchAll(/`([^`]+)`/g)].map((m) => m[1]).filter((k) => KEY_TOKEN.test(k) && !FILE_NAME.test(k));
+    for (const k of keys) {
+      nKeys++;
+      if (!bodies.some((b) => b.includes(k))) problems.push(id + ': the key ' + k + ' occurs in none of the linked files');
+    }
+  }
+  return { problems, nRows, nLinks, nKeys };
+}
+
 // ── Runner ────────────────────────────────────────────────────────────────────────────────────
 const CHECKS = [];
 const check = (name, fn) => CHECKS.push({ name, fn });
@@ -579,7 +619,8 @@ const EXPECT_PLACEHOLDER = 3;
 const EXPECT_PARSER = 7;
 const EXPECT_FENCE = 7;
 const EXPECT_COUNTS = 6;
-check('V-161.12-FIXTURES: 12 ledger, 6 pins, 13 identifier, 3 placeholder, 7 parser, 7 fence and 6 counts cases fire or stay silent as required', () => {
+const EXPECT_ROUTES = 4;
+check('V-161.12-FIXTURES: 12 ledger, 6 pins, 13 identifier, 3 placeholder, 7 parser, 7 fence, 6 counts and 4 routes cases fire or stay silent as required', () => {
   const problems = [];
 
   // Ledger cases: a synthetic three-rule baseline and documents built from row cells.
@@ -724,10 +765,23 @@ check('V-161.12-FIXTURES: 12 ledger, 6 pins, 13 identifier, 3 placeholder, 7 par
   ];
   for (const [label, passed] of countsCases) if (!passed) problems.push('counts: ' + label + ' failed');
 
-  if (ledgerCases.length !== EXPECT_LEDGER || pinCases.length !== EXPECT_PINS || identCases.length !== EXPECT_IDENT || placeholderCases.length !== EXPECT_PLACEHOLDER || parserN !== EXPECT_PARSER || fenceCases.length !== EXPECT_FENCE || countsCases.length !== EXPECT_COUNTS) {
-    problems.push('the label counts differ from the cases run (' + ledgerCases.length + ' ledger, ' + pinCases.length + ' pins, ' + identCases.length + ' identifier, ' + placeholderCases.length + ' placeholder, ' + parserN + ' parser, ' + fenceCases.length + ' fence, ' + countsCases.length + ' counts)');
+  // Routes cases: synthetic ledger rows, a resolver that knows one file, and a reader that returns one text.
+  const rrow = (disp, route) => ({ cells: ['1', '1.1', '`some_rule`', '`' + disp + '`', route, 'All baseline Macs', 'not read', 'pass', ''] });
+  const rres = (l) => (l === 'a.md#x' || l === 'a.md' ? 'docs/a.md' : null);
+  const rtxt = () => 'the text holds KeyOne and nothing else';
+  const rp = (rows) => routesAnalyze(rows, 'docs/me.md', rres, rtxt).problems;
+  const routesCases = [
+    ['a documented-route row whose link resolves and whose key is present stays silent', rp([rrow('documented-route', '[a](a.md#x): `KeyOne`.')]).length === 0],
+    ['a key absent from the linked file fires', rp([rrow('documented-route', '[a](a.md#x): `KeyTwo`.')]).length > 0],
+    ['a documented-route row with no link fires', rp([rrow('documented-route', 'a plain sentence with `KeyOne`.')]).length > 0],
+    ['a check-only row with no link stays silent', rp([rrow('check-only', 'a plain sentence with `KeyTwo`.')]).length === 0],
+  ];
+  for (const [label, passed] of routesCases) if (!passed) problems.push('routes: ' + label + ' failed');
+
+  if (ledgerCases.length !== EXPECT_LEDGER || pinCases.length !== EXPECT_PINS || identCases.length !== EXPECT_IDENT || placeholderCases.length !== EXPECT_PLACEHOLDER || parserN !== EXPECT_PARSER || fenceCases.length !== EXPECT_FENCE || countsCases.length !== EXPECT_COUNTS || routesCases.length !== EXPECT_ROUTES) {
+    problems.push('the label counts differ from the cases run (' + ledgerCases.length + ' ledger, ' + pinCases.length + ' pins, ' + identCases.length + ' identifier, ' + placeholderCases.length + ' placeholder, ' + parserN + ' parser, ' + fenceCases.length + ' fence, ' + countsCases.length + ' counts, ' + routesCases.length + ' routes)');
   }
-  return problems.length ? bad(problems) : ok(ledgerCases.length + ' ledger, ' + pinCases.length + ' pins, ' + identCases.length + ' identifier, ' + placeholderCases.length + ' placeholder, ' + parserN + ' parser, ' + fenceCases.length + ' fence and ' + countsCases.length + ' counts cases');
+  return problems.length ? bad(problems) : ok(ledgerCases.length + ' ledger, ' + pinCases.length + ' pins, ' + identCases.length + ' identifier, ' + placeholderCases.length + ' placeholder, ' + parserN + ' parser, ' + fenceCases.length + ' fence, ' + countsCases.length + ' counts and ' + routesCases.length + ' routes cases');
 });
 
 // ── V-161.12-REGISTRY ─────────────────────────────────────────────────────────────────────────
@@ -874,7 +928,7 @@ check('V-161.12-FENCES: exactly three sh fences open #!/bin/sh and hold no fix f
 });
 
 // ── V-161.12-WIRING ───────────────────────────────────────────────────────────────────────────
-check('V-161.12-WIRING: every relative link in recipe 23 resolves with its fragment, it links to each of the nine recipes and to guide 03, the hubs, recipe 21 and the sibling notes link to it, and no barred hub names it', () => {
+check('V-161.12-WIRING: every relative link in recipe 23 resolves with its fragment, it links to each of the nine recipes and to guide 03, the hubs, recipe 21 and the sibling notes link to it, guide 05 links to recipe 21, and no barred hub names it', () => {
   const problems = [];
   const text = readFile(RECIPE);
   let nRel = 0, nAnchored = 0;
@@ -889,8 +943,11 @@ check('V-161.12-WIRING: every relative link in recipe 23 resolves with its fragm
   for (const [surface, frag] of SIBLING_LINKS) {
     const body = readFile(surface);
     if (body === null) problems.push(surface + ' missing');
-    else if (!linksToFragment(surface, body, RECIPE, frag)) problems.push(surface + ' holds no resolving link to ' + RECIPE + '#' + frag);
+    else if (!linksToFragment(surface, body, RECIPE, frag)) problems.push(surface + ' holds no resolving link to ' + RECIPE + (frag ? '#' + frag : ''));
   }
+  const g5 = readFile(GUIDE05);
+  if (g5 === null) problems.push(GUIDE05 + ' missing');
+  else if (!linkHolds(GUIDE05, g5, RECIPE21)) problems.push(GUIDE05 + ' holds no resolving link to ' + RECIPE21);
   const customRoutes = linkRefs(text).filter((l) => l === STEP8_FRAGMENT && resolveRef(RECIPE, l) !== null).length;
   if (customRoutes < CUSTOM_ROUTE_FLOOR) problems.push(RECIPE + ': ' + customRoutes + ' Custom-profile route link(s) resolve to recipe 21 Step 8, floor ' + CUSTOM_ROUTE_FLOOR);
   for (const surface of [...HUB_FILES, RECIPE21]) {
@@ -904,13 +961,27 @@ check('V-161.12-WIRING: every relative link in recipe 23 resolves with its fragm
     if (h === null) problems.push(hub + ' missing');
     else if (h.includes(name)) problems.push(hub + ' names ' + name);
   }
-  return problems.length ? bad(problems) : ok(nRel + ' relative links resolve, ' + nAnchored + ' of them anchored (' + customRoutes + ' to recipe 21 Step 8); ' + WIRING.length + ' recipe pairs and guide 03 hold; ' + (HUB_FILES.length + 1) + ' surfaces and ' + SIBLING_LINKS.length + ' sibling notes link to it; ' + BARRED_HUBS.length + ' barred hubs name nothing');
+  return problems.length ? bad(problems) : ok(nRel + ' relative links resolve, ' + nAnchored + ' of them anchored (' + customRoutes + ' to recipe 21 Step 8); ' + WIRING.length + ' recipe pairs and guide 03 hold; ' + (HUB_FILES.length + 1) + ' surfaces and ' + SIBLING_LINKS.length + ' sibling notes link to it, and guide 05 links to recipe 21; ' + BARRED_HUBS.length + ' barred hubs name nothing');
 });
 
 // ── V-161.12-COUNTS ───────────────────────────────────────────────────────────────────────────
 check('V-161.12-COUNTS: recipe 21 counts five objects and has ten Steps, every old count string is gone, its new form is present, and the named keys are there', () => {
   const problems = countsProblems(readFile, COUNT_PAIRS, NEEDLES, GONE);
   return problems.length ? bad(problems) : ok(COUNT_PAIRS.length + ' pairs, ' + NEEDLES.length + ' needles, ' + GONE.length + ' removed strings; ' + STEP_COUNT + ' Step headings with Step 8 the CIS Preferences heading');
+});
+
+// ── V-161.12-ROUTES ───────────────────────────────────────────────────────────────────────────
+check('V-161.12-ROUTES: every documented-route ledger row holds a relative link, every link resolves, and each key in its Route cell occurs in a linked file', () => {
+  if (!PHASE_DIR) return bad([PHASE_DIR_MISSING]);
+  const base = readFile(PHASE_DIR + '/' + BASELINE_FILE);
+  if (base === null) return bad([PHASE_DIR + '/' + BASELINE_FILE + ' missing']);
+  const text = readFile(RECIPE);
+  if (!text) return bad([RECIPE + ' missing']);
+  const l = ledgerAnalyze(text, baselineIdsOf(base), { exact: LEDGER_EXACT, min: LEDGER_MIN });
+  const r = routesAnalyze(l.rows, RECIPE, (t) => resolveRef(RECIPE, t), (f) => readFile(f) ?? '');
+  const problems = [...r.problems];
+  if (r.nRows !== l.counts['documented-route']) problems.push(r.nRows + ' rows read, the ledger counts ' + l.counts['documented-route'] + ' documented-route rows');
+  return problems.length ? bad(problems) : ok(r.nRows + ' documented-route rows checked, ' + r.nLinks + ' links resolve, ' + r.nKeys + ' keys found in a linked file');
 });
 
 // ── Run ───────────────────────────────────────────────────────────────────────────────────────

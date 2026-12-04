@@ -112,6 +112,8 @@ Apple's settings declaration (repository commit 9e7fdbe2) gives `MajorPeriodInDa
 | Pilot group 2 days, broad group 7 days for all three (this recipe's design default; no Microsoft or Apple source gives a value) | You want each deferral shorter than the group's Delay in Days. This is a design choice, not a device guarantee. | `MinorPeriodInDays`, `MajorPeriodInDays` and `SystemPeriodInDays`: 2 for `<PILOT_GROUP>` and 7 for `<BROAD_GROUP>`. |
 | Other values, 1 to 90 days | You want a different value for each update type or group. | Your values, each from 1 to 90. |
 
+CIS Level 1 asks for a software update deferral of 30 days or fewer, so keep each `Deferrals.*PeriodInDays` value at 30 or fewer. This recipe's defaults of 2 and 7 days already meet that. mSCP's check for that rule (row 43 of the ledger in [recipe 23](23-mac-cis-level-1-compliance.md)) reads `enforcedSoftwareUpdateDelay` and treats a missing key as 0, and Apple deprecated that key in macOS 26.0 and removed it in macOS 27.0, so the check passes whether or not a DDM deferral is set (reasoning from mSCP's check and Apple's file, not an mSCP statement). This note carries the intent that the check no longer tests.
+
 Apple's Install and enforce page (published 2025-09-24) says "on devices with iOS 18, iPadOS 18, macOS 15, tvOS 18.4, or later, organizations can set the notifications to be displayed only one hour before the enforcement deadline and to show the restart countdown." The page gives "if they aren't directly assigned to a user (like a kiosk deployment)" as an example.
 
 > **Ask the admin:** Should these Macs show every enforcement notification, or only the last hour and the restart countdown?
