@@ -21,7 +21,8 @@
 //   V-161.12-PINS                the SHA-256 pins of the sources index match the saved bytes after CRLF to LF
 //   V-161.12-NOSECRETS           GUID and serial rules over recipe 23 and the phase directory, the placeholder set, no at sign
 //   V-161.12-FENCES              three sh fences, no fix flag, one inserted line, sh -n, the prepare and reader fences run on synthetic input
-//   V-161.12-WIRING              every relative link of recipe 23 resolves with its fragment, the seven recipe pairs hold, no barred hub names it
+//   V-161.12-WIRING              every relative link of recipe 23 resolves with its fragment, the seven recipe pairs hold, the hubs and recipe 21 link to it, no barred hub names it
+//   V-161.12-COUNTS              recipe 21 counts five objects and has ten Steps, each old count string is gone and its new form present, the Step 8 keys are named
 //
 // Usage: node scripts/validation/check-phase-161.12.mjs [--verbose]
 // Exit code: 0 if every check passes; 1 if any FAIL.
@@ -474,6 +475,72 @@ const linkHolds = (surface, text, target) => linkRefs(text).some((t) => resolveR
 const WIRING = ['13-macos-zero-trust-compliant-device-access', '14-mac-sentinelone-agent', '17-mac-defender-for-endpoint', '18-mac-ddm-software-updates', '19-mac-filevault', '21-mac-secure-baseline', '22-mac-location-services'].map((n) => 'docs/recipes/' + n + '.md');
 const BARRED_HUBS = ['docs/common-issues.md', 'docs/quick-ref-l1.md', 'docs/quick-ref-l2.md'];
 
+
+// ── Counts analyzer ───────────────────────────────────────────────────────────────────────────
+// Recipe 21 counts five Intune objects and has ten Steps (the CIS Preferences Custom profile is Step 8). Every pair is
+// [file, old, new]: the old string occurs 0 times in the file and the new form at least once. A needle is [file, string]
+// that must occur at least once, and a gone string must occur 0 times in its file. Pure: it reads only its arguments.
+const RECIPE21 = 'docs/recipes/21-mac-secure-baseline.md';
+const STEP8_HEADING = '### Step 8: Build macOS Baseline - CIS Preferences';
+const STEP_COUNT = 10;
+const CUSTOM_ROUTE_FLOOR = 13;
+const STEP8_FRAGMENT = '21-mac-secure-baseline.md#step-8-build-macos-baseline---cis-preferences';
+const HUB_FILES = ['docs/index.md', 'docs/admin-setup-macos/00-overview.md'];
+const COUNT_PAIRS = [
+  [RECIPE21, 'from four Intune policy objects', 'from five Intune policy objects'],
+  [RECIPE21, 'then four independently assignable Intune objects (', 'then five independently assignable Intune objects ('],
+  [RECIPE21, 'as Step 9 says', 'as Step 10 says'],
+  [RECIPE21, 'build the four objects', 'build the five objects'],
+  [RECIPE21, 'Step 8 assigns them and Step 9 pairs them', 'Step 9 assigns them and Step 10 pairs them'],
+  [RECIPE21, 'add the four new ones', 'add the five new ones'],
+  [RECIPE21, 'Steps 4 to 7', 'Steps 4 to 8'],
+  [RECIPE21, 'Step 4 to 7', 'Step 4 to 8'],
+  [RECIPE21, 'after Step 8 has assigned', 'after Step 9 has assigned'],
+  [RECIPE21, 'retired after Step 8 assigns', 'retired after Step 9 assigns'],
+  [RECIPE21, 'Step 8 assigns each object', 'Step 9 assigns each object'],
+  [RECIPE21, 'Step 9 is written for the default', 'Step 10 is written for the default'],
+  [RECIPE21, 'Step 8 keeps it on', 'Step 9 keeps it on'],
+  [RECIPE21, 'before Step 8 assigns', 'before Step 9 assigns'],
+  [RECIPE21, 'compliance policy Step 9 pairs with', 'compliance policy Step 10 pairs with'],
+  [RECIPE21, 'Open each of the four objects', 'Open each of the five objects'],
+  [RECIPE21, 'each of the four object types', 'each of the five object types'],
+  [RECIPE21, 'each of the three profile objects', 'each of the four profile objects'],
+  [RECIPE21, 'Each of the four objects comes off', 'Each of the five objects comes off'],
+  [RECIPE21, '### Step 8: Assign the objects', '### Step 9: Assign the objects'],
+  [RECIPE21, '### Step 9: Pair the objects with compliance', '### Step 10: Pair the objects with compliance'],
+  ...HUB_FILES.map((f) => [f, 'with four independently assignable Intune objects', 'with five independently assignable Intune objects']),
+];
+const NEEDLES = [];
+const GONE = [];
+const occurrences = (hay, needle) => (needle === '' ? 0 : hay.split(needle).length - 1);
+function countsProblems(read, pairs, needles, gone) {
+  const problems = [];
+  const text = (f) => read(f) ?? null;
+  for (const [f, oldS, newS] of pairs) {
+    const body = text(f);
+    if (body === null) { problems.push(f + ' missing'); continue; }
+    const o = occurrences(body, oldS);
+    if (o !== 0) problems.push(f + ': the old string "' + oldS + '" occurs ' + o + ' time(s)');
+    if (occurrences(body, newS) < 1) problems.push(f + ': the new string "' + newS + '" is absent');
+  }
+  for (const [f, s] of needles) {
+    const body = text(f);
+    if (body === null) problems.push(f + ' missing');
+    else if (occurrences(body, s) < 1) problems.push(f + ': the needle "' + s + '" is absent');
+  }
+  for (const [f, s] of gone) {
+    const body = text(f);
+    if (body !== null && occurrences(body, s) > 0) problems.push(f + ': the removed text "' + s + '" is still present');
+  }
+  const r = text(RECIPE21);
+  if (r !== null) {
+    const heads = r.split('\n').filter((l) => /^### Step \d+: /.test(l));
+    if (heads.length !== STEP_COUNT) problems.push(RECIPE21 + ': ' + heads.length + ' Step heading(s), expected ' + STEP_COUNT);
+    if (!heads.includes(STEP8_HEADING)) problems.push(RECIPE21 + ': the heading "' + STEP8_HEADING + '" is absent');
+  }
+  return problems;
+}
+
 // ── Runner ────────────────────────────────────────────────────────────────────────────────────
 const CHECKS = [];
 const check = (name, fn) => CHECKS.push({ name, fn });
@@ -487,7 +554,8 @@ const EXPECT_IDENT = 13;
 const EXPECT_PLACEHOLDER = 3;
 const EXPECT_PARSER = 7;
 const EXPECT_FENCE = 7;
-check('V-161.12-FIXTURES: 12 ledger, 6 pins, 13 identifier, 3 placeholder, 7 parser and 7 fence cases fire or stay silent as required', () => {
+const EXPECT_COUNTS = 4;
+check('V-161.12-FIXTURES: 12 ledger, 6 pins, 13 identifier, 3 placeholder, 7 parser, 7 fence and 4 counts cases fire or stay silent as required', () => {
   const problems = [];
 
   // Ledger cases: a synthetic three-rule baseline and documents built from row cells.
@@ -616,10 +684,24 @@ check('V-161.12-FIXTURES: 12 ledger, 6 pins, 13 identifier, 3 placeholder, 7 par
   ];
   for (const [label, passed] of fenceCases) if (!passed) problems.push('fence: ' + label + ' failed');
 
-  if (ledgerCases.length !== EXPECT_LEDGER || pinCases.length !== EXPECT_PINS || identCases.length !== EXPECT_IDENT || placeholderCases.length !== EXPECT_PLACEHOLDER || parserN !== EXPECT_PARSER || fenceCases.length !== EXPECT_FENCE) {
-    problems.push('the label counts differ from the cases run (' + ledgerCases.length + ' ledger, ' + pinCases.length + ' pins, ' + identCases.length + ' identifier, ' + placeholderCases.length + ' placeholder, ' + parserN + ' parser, ' + fenceCases.length + ' fence)');
+  // Counts cases: a two-pair fixture over a ten-Step recipe, and three ways to break it.
+  const cStep = (n, title) => '### Step ' + n + ': ' + title;
+  const cHeads = (count) => Array.from({ length: count }, (_, i) => (i + 1 === 8 ? STEP8_HEADING : cStep(i + 1, 'Other'))).join('\n');
+  const cPairs = [[RECIPE21, 'four objects', 'five objects']];
+  const cRead = (body) => (f) => (f === RECIPE21 ? body : null);
+  const cp = (body) => countsProblems(cRead(body), cPairs, [], []);
+  const countsCases = [
+    ['a clean ten-Step recipe stays silent', cp('five objects\n' + cHeads(10)).length === 0],
+    ['an old count string left fires', cp('four objects and five objects\n' + cHeads(10)).length > 0],
+    ['a missing new string fires', cp('no count here\n' + cHeads(10)).length > 0],
+    ['a nine-Step recipe fires', cp('five objects\n' + cHeads(9)).length > 0],
+  ];
+  for (const [label, passed] of countsCases) if (!passed) problems.push('counts: ' + label + ' failed');
+
+  if (ledgerCases.length !== EXPECT_LEDGER || pinCases.length !== EXPECT_PINS || identCases.length !== EXPECT_IDENT || placeholderCases.length !== EXPECT_PLACEHOLDER || parserN !== EXPECT_PARSER || fenceCases.length !== EXPECT_FENCE || countsCases.length !== EXPECT_COUNTS) {
+    problems.push('the label counts differ from the cases run (' + ledgerCases.length + ' ledger, ' + pinCases.length + ' pins, ' + identCases.length + ' identifier, ' + placeholderCases.length + ' placeholder, ' + parserN + ' parser, ' + fenceCases.length + ' fence, ' + countsCases.length + ' counts)');
   }
-  return problems.length ? bad(problems) : ok(ledgerCases.length + ' ledger, ' + pinCases.length + ' pins, ' + identCases.length + ' identifier, ' + placeholderCases.length + ' placeholder, ' + parserN + ' parser and ' + fenceCases.length + ' fence cases');
+  return problems.length ? bad(problems) : ok(ledgerCases.length + ' ledger, ' + pinCases.length + ' pins, ' + identCases.length + ' identifier, ' + placeholderCases.length + ' placeholder, ' + parserN + ' parser, ' + fenceCases.length + ' fence and ' + countsCases.length + ' counts cases');
 });
 
 // ── V-161.12-REGISTRY ─────────────────────────────────────────────────────────────────────────
@@ -761,7 +843,7 @@ check('V-161.12-FENCES: exactly three sh fences open #!/bin/sh and hold no fix f
 });
 
 // ── V-161.12-WIRING ───────────────────────────────────────────────────────────────────────────
-check('V-161.12-WIRING: every relative link in recipe 23 resolves with its fragment, it links to each of the seven recipes, and no barred hub names it', () => {
+check('V-161.12-WIRING: every relative link in recipe 23 resolves with its fragment, it links to each of the seven recipes, the hubs and recipe 21 link to it, and no barred hub names it', () => {
   const problems = [];
   const text = readFile(RECIPE);
   let nRel = 0, nAnchored = 0;
@@ -773,13 +855,26 @@ check('V-161.12-WIRING: every relative link in recipe 23 resolves with its fragm
     if (resolveRef(RECIPE, t) === null) problems.push(RECIPE + ': link ' + t + ' does not resolve');
   }
   for (const target of WIRING) if (!linkHolds(RECIPE, text, target)) problems.push(RECIPE + ' holds no resolving link to ' + target);
+  const customRoutes = linkRefs(text).filter((l) => l === STEP8_FRAGMENT && resolveRef(RECIPE, l) !== null).length;
+  if (customRoutes < CUSTOM_ROUTE_FLOOR) problems.push(RECIPE + ': ' + customRoutes + ' Custom-profile route link(s) resolve to recipe 21 Step 8, floor ' + CUSTOM_ROUTE_FLOOR);
+  for (const surface of [...HUB_FILES, RECIPE21]) {
+    const body = readFile(surface);
+    if (body === null) problems.push(surface + ' missing');
+    else if (!linkHolds(surface, body, RECIPE)) problems.push(surface + ' holds no resolving link to ' + RECIPE);
+  }
   const name = RECIPE.split('/').pop();
   for (const hub of BARRED_HUBS) {
     const h = readFile(hub);
     if (h === null) problems.push(hub + ' missing');
     else if (h.includes(name)) problems.push(hub + ' names ' + name);
   }
-  return problems.length ? bad(problems) : ok(nRel + ' relative links resolve, ' + nAnchored + ' of them anchored; ' + WIRING.length + ' recipe pairs hold; ' + BARRED_HUBS.length + ' barred hubs name nothing');
+  return problems.length ? bad(problems) : ok(nRel + ' relative links resolve, ' + nAnchored + ' of them anchored (' + customRoutes + ' to recipe 21 Step 8); ' + WIRING.length + ' recipe pairs hold; ' + (HUB_FILES.length + 1) + ' surfaces link to it; ' + BARRED_HUBS.length + ' barred hubs name nothing');
+});
+
+// ── V-161.12-COUNTS ───────────────────────────────────────────────────────────────────────────
+check('V-161.12-COUNTS: recipe 21 counts five objects and has ten Steps, every old count string is gone, its new form is present, and the named keys are there', () => {
+  const problems = countsProblems(readFile, COUNT_PAIRS, NEEDLES, GONE);
+  return problems.length ? bad(problems) : ok(COUNT_PAIRS.length + ' pairs, ' + NEEDLES.length + ' needles, ' + GONE.length + ' removed strings; ' + STEP_COUNT + ' Step headings with Step 8 the CIS Preferences heading');
 });
 
 // ── Run ───────────────────────────────────────────────────────────────────────────────────────

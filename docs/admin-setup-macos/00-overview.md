@@ -81,8 +81,9 @@ Guides 12 to 14 build on guides 02 to 04 and sit outside the 11-node sequence lo
 - [Mac with FileVault: Intune Enforcement and Recovery Key Escrow](../recipes/19-mac-filevault.md) -- recipe: turn on FileVault on ADE-enrolled, Intune-managed Macs with one Settings Catalog policy and escrow the personal recovery key to Intune (not yet pilot-tested)
 - [Mac with Microsoft 365 Apps: Intune Deployment and Configuration](../recipes/20-mac-microsoft-365-apps.md) -- recipe: install the Microsoft 365 apps on ADE-enrolled, Intune-managed single-user Macs after seven Custom profiles that configure Microsoft AutoUpdate, the Office suite, Outlook and OneDrive (not yet pilot-tested)
 - [macOS Microsoft 365 Apps Configuration](14-microsoft-365-apps-configuration.md) -- guide: the install routes, the key reference, activation, Cloud Policy, the places where Microsoft's pages disagree and the failure table for the Microsoft 365 apps build
-- [Mac Secure Baseline: Firewall, Gatekeeper, Screen Lock and Restrictions through Intune](../recipes/21-mac-secure-baseline.md) -- recipe: set a firewall with stealth mode, Gatekeeper, screen lock, a login-window message, restrictions and external storage on ADE-enrolled, Intune-managed Macs with four independently assignable Intune objects
+- [Mac Secure Baseline: Firewall, Gatekeeper, Screen Lock and Restrictions through Intune](../recipes/21-mac-secure-baseline.md) -- recipe: set a firewall with stealth mode, Gatekeeper, screen lock, a login-window message, restrictions and external storage on ADE-enrolled, Intune-managed Macs with five independently assignable Intune objects
 - [Mac Location Services and Automatic Time Zone through Intune](../recipes/22-mac-location-services.md) -- recipe: keep the time zone right on ADE-enrolled, Intune-managed Macs with a root shell script that aims to turn on Location Services and automatic time zone and a custom attribute that reports the state, or with the Time Server payload for one fixed zone, assigned to a location pilot group and then a location group, with verification, rollback and a failure table
+- [Mac CIS Level 1 Compliance: Rule Ledger and Report-Only Check through Intune](../recipes/23-mac-cis-level-1-compliance.md) -- recipe: give every one of the 97 rules of mSCP's CIS Level 1 baseline for macOS 27 one disposition in a ledger, and read the failing rules with a report-only root shell script and a custom attribute that change nothing on the Mac, on ADE-enrolled, Intune-managed Macs that take the baseline of recipe 21, with verification, rollback and a failure table
 - [Set up your new work Mac: Setup Assistant and first sign-in](../end-user-guides/macos-setup-assistant-and-first-sign-in.md) -- end-user guide: what the user does from first power-on through Setup Assistant to the desktop, and day to day
 
 ---
@@ -103,6 +104,7 @@ Guides 12 to 14 build on guides 02 to 04 and sit outside the 11-node sequence lo
 
 | Date | Change | Author |
 |------|--------|--------|
+| 2026-12-04 | Phase 161.12: added recipe 23 (the macOS CIS Level 1 compliance recipe) to See Also; the recipe 21 entry counts five Intune objects | -- |
 | 2026-12-03 | Phase 161.11: the recipe 20 entry counts seven Custom profiles | -- |
 | 2026-12-02 | Quick 261202-pyh: the recipe 22 entry says that the script aims to turn on Location Services and automatic time zone | -- |
 | 2026-12-02 | Phase 161.10: added recipe 22 (the macOS Location Services and automatic time zone recipe) to See Also | -- |
