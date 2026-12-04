@@ -37,18 +37,6 @@ Following this recipe yields a ledger of all 97 rules in the macOS Security Comp
 | **Reading a pass count as compliance** | The projected pass count is a projection until a pilot reads the report, and the Pilot column reads `not read` on every row. | Compare the failing rule IDs from Step 6 with the Projected column. |
 | **CIS Level 2, iOS and iPadOS** | Out of scope. This recipe covers the Level 1 baseline for macOS only. | A later phase, if you need either. |
 
-## Unsupported and Anti-Feature Callouts
-
-| Feature | Why it's unsupported / what breaks | Do this instead |
-|---|---|---|
-| **A compliance policy that gates on the report** | The projection fails rules that nothing in this recipe sets, so a policy on the report would mark every baseline Mac noncompliant, and [recipe 13](13-macos-zero-trust-compliant-device-access.md) blocks Macs that aren't compliant (reasoning, not a Microsoft statement). A later phase may add one. | The custom attribute in Step 5 reports the result. Read it in Step 6. |
-| **The generated script's fix modes `--fix` and `--cfc`** | They change the Mac. This recipe reads and reports, so no fence in it passes either flag. A later phase may add a fix route. | The one inserted line in Step 3 runs the check only. |
-| **`--reset` and `--reset-all`** | mSCP's script runs `rm -f "$audit_plist"`, `rm -f "$audit_log"` and `rm -f "$audit_csv"` for `--reset`, and `--reset-all` finds and removes every audit plist and baseline log on the Mac. Without them each run adds to the log and the CSV in `/Library/Logs` and keeps plist keys from an earlier rule set (reasoning from the script's file paths, not an mSCP statement) `[PILOT]`. | Leave both out of the upload. The report reads only what the last `--check` run wrote. |
-| **Vendoring the generated script** | The script is about 250 KB and changes with the mSCP commit, so a copy in this repository would go stale. | Generate it at the pinned commit in Step 2. |
-| **mSCP's global `--os_version` to choose the OS** | mSCP's help text calls it the "version of the operating system to be referenced when generating guidance (eg: 14.0, 15.0)." In the research run, the 27.0 baseline file with `--os_version 26.0` gave a byte-identical script, so the option doesn't retarget the output (measured, not an mSCP statement). | Choose the OS by the baseline file, as Step 2 shows. |
-| **Reading a pass count as compliance** | The projected pass count is a projection until a pilot reads the report, and the Pilot column reads `not read` on every row. | Compare the failing rule IDs from Step 6 with the Projected column. |
-| **CIS Level 2, iOS and iPadOS** | Out of scope. This recipe covers the Level 1 baseline for macOS only. | A later phase, if you need either. |
-
 ## Rule Ledger
 
 The ledger holds every rule of the baseline once, in baseline order, with one disposition each. Each row says what this recipe projects the report to read for that rule, and no row says a rule is enforced, because no pilot has read any of them. The five dispositions in use are:
