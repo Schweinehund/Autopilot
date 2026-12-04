@@ -496,7 +496,7 @@ Plans:
   4. `scripts/validation/check-phase-161.12.mjs` passes and is in `CHAIN_EXTRA` as `'161.12'`; the 161.9 to 161.11 leaves, check-phase-54 and the apex stay green; the filename-map canary reads 254; the count-only tenant needle scan reads zero. **[SUCCESS-CRITERION AMENDMENT, 161.12 research]** The clause "and is in `CHAIN_EXTRA` as `'161.12'`" is superseded, not deleted: `CHAIN_EXTRA` lives only in the frozen v1.22 apex `scripts/validation/check-phase-159.mjs`, which no content phase edits, so the clause is rescoped to **a Phase 167 scope note that hands `'161.12'` (the string) to the new apex's `CHAIN_EXTRA`, with the leaf's needle list and expected counts in 161.12-EVIDENCE.md**, the precedent every decimal phase from 161.1 to 161.11 followed.
   5. The D-21 backlog discharges and new backlog items are recorded, the ponytail audit's findings are routed per D-23, and the owner pilot (D-20) is either recorded as counts or recorded as owed.
 **Depends on:** Phase 161.9, Phase 161.11
-**Plans:** 3/6 plans executed
+**Plans:** 4/6 plans executed
 
 Plans:
 **Wave 1**
@@ -509,7 +509,7 @@ Plans:
 - [x] 161.12-03-PLAN.md -- recipe 21 gains the fifth object (CIS Preferences Custom profile) and the CIS keys in Steps 3 to 6, with hub and count updates
 
 **Wave 4** *(blocked on Wave 3 completion)*
-- [ ] 161.12-04-PLAN.md -- decisions pending the CISO (password policy, screen unlock on Platform SSO Macs), sibling notes in recipes 13, 18, 22 and guides 03, 05, google-style-verify
+- [x] 161.12-04-PLAN.md -- decisions pending the CISO (password policy, screen unlock on Platform SSO Macs), sibling notes in recipes 13, 18, 22 and guides 03, 05, google-style-verify
 
 **Wave 5** *(blocked on Wave 4 completion)*
 - [ ] 161.12-05-PLAN.md -- fresh-process fact-check judge and adversarial review with dispositions (CIS-02, CIS-03)
