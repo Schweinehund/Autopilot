@@ -62,7 +62,7 @@ const FM_KEYS = ['doc_id', 'status', 'owner', 'doc_type', 'platform', 'last_veri
 const DISPOSITIONS = ['documented-route', 'check-only', 'default-state', 'decision-pending-CISO', 'exception', 'manual-audit'];
 const LEDGER_HEADER = '| # | CIS | Rule | Disposition | Route | Scope | Pilot | Projected | OS notes |';
 const LEDGER_MIN = 5;
-const LEDGER_EXACT = false;
+const LEDGER_EXACT = true;
 const BASELINE_FILE = 'sources/cis_lvl1_macos_27.0.yaml';
 const INDEX_FILE = 'sources/161.12-SOURCES-INDEX.md';
 const MIN_DECISION_BLOCKS = 0;
@@ -311,12 +311,12 @@ const ok = (detail) => ({ pass: true, detail });
 const bad = (problems) => ({ pass: false, detail: problems.join('; ') });
 
 // ── V-161.12-FIXTURES ─────────────────────────────────────────────────────────────────────────
-const EXPECT_LEDGER = 8;
+const EXPECT_LEDGER = 12;
 const EXPECT_PINS = 6;
 const EXPECT_IDENT = 13;
 const EXPECT_PLACEHOLDER = 3;
 const EXPECT_PARSER = 7;
-check('V-161.12-FIXTURES: 8 ledger, 6 pins, 13 identifier, 3 placeholder and 7 parser cases fire or stay silent as required', () => {
+check('V-161.12-FIXTURES: 12 ledger, 6 pins, 13 identifier, 3 placeholder and 7 parser cases fire or stay silent as required', () => {
   const problems = [];
 
   // Ledger cases: a synthetic three-rule baseline and documents built from row cells.
@@ -337,6 +337,17 @@ check('V-161.12-FIXTURES: 8 ledger, 6 pins, 13 identifier, 3 placeholder and 7 p
     ['a totals mismatch fires', lp(goodRows, goodTotals.replace('`check-only` 1', '`check-only` 2')).length > 0],
     ['a projected-pass mismatch fires', lp(goodRows, goodTotals, goodProj.replace('1 of', '2 of')).length > 0],
   ];
+  // Exact-mode cases: a synthetic baseline that ends with the supplemental rule, and the attribution paragraph.
+  const xids = ['alpha_rule', 'beta_rule', 'supplemental_cis_manual_27'];
+  const attrib = 'Attribution: mSCP, NIST, commit `cc1cc8c8`, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); modified: extracted and classified.';
+  const xRows = [rowOf(1, 'alpha_rule', 'documented-route', 'pass [PILOT]'), rowOf(2, 'beta_rule', 'check-only', 'fail'), rowOf(3, 'supplemental_cis_manual_27', 'manual-audit', 'n/a')];
+  const xTotals = '**Totals:** `documented-route` 1, `check-only` 1, `default-state` 0, `decision-pending-CISO` 0, `exception` 0, `manual-audit` 1, 3 rules.';
+  const xProj = '**Projected pass count:** 1 of the 2 rules the script checks. This is a projection until a pilot reads it.';
+  const xp = (rows, totals = xTotals, withAttr = true) => ledgerAnalyze(ledgerDoc(rows, totals, xProj).replace('\n## Next', (withAttr ? '\n' + attrib + '\n' : '') + '\n## Next'), xids, { exact: true, min: 3 }).problems;
+  ledgerCases.push(['an exact clean ledger with its attribution passes', xp(xRows).length === 0]);
+  ledgerCases.push(['a ledger one row short of the baseline fires in exact mode', xp(xRows.slice(1), xTotals.replace('`documented-route` 1', '`documented-route` 0').replace('3 rules', '2 rules')).length > 0]);
+  ledgerCases.push(['a second manual-audit row fires in exact mode', xp([xRows[0], rowOf(2, 'beta_rule', 'manual-audit', 'n/a'), xRows[2]], xTotals.replace('`check-only` 1', '`check-only` 0').replace('`manual-audit` 1', '`manual-audit` 2')).length > 0]);
+  ledgerCases.push(['a missing attribution paragraph fires in exact mode', xp(xRows, xTotals, false).length > 0]);
   for (const [label, passed] of ledgerCases) if (!passed) problems.push('ledger: ' + label + ' failed');
 
   // Pin cases: a synthetic index and files in a temporary directory, removed in a finally block.
