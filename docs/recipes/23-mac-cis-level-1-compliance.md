@@ -125,10 +125,10 @@ The 38 Operating System rules split as 19 `documented-route`, 16 `check-only`, 3
 
 | # | CIS | Rule | Disposition | Route | Scope | Pilot | Projected | OS notes |
 |---|---|---|---|---|---|---|---|---|
-| 53 | 5.2.1 | `pwpolicy_account_lockout_enforce` | `decision-pending-CISO` | [The password-policy decision](#password-policy), pending the CISO. | Secure Enclave Macs; password-sync Macs take no local policy | not read | fail (until the CISO decides and a policy lands; with no policy the check output is empty) [PILOT] |  |
-| 54 | 5.2.8 | `pwpolicy_history_enforce` | `decision-pending-CISO` | [The password-policy decision](#password-policy), pending the CISO. | Secure Enclave Macs; password-sync Macs take no local policy | not read | fail (until the CISO decides and a policy lands; with no policy the check output is empty) [PILOT] |  |
-| 55 | 5.2.7 | `pwpolicy_max_lifetime_enforce` | `decision-pending-CISO` | [The password-policy decision](#password-policy), pending the CISO. | Secure Enclave Macs; password-sync Macs take no local policy | not read | fail (until the CISO decides and a policy lands; with no policy the check output is empty) [PILOT] |  |
-| 56 | 5.2.2 | `pwpolicy_minimum_length_enforce` | `decision-pending-CISO` | [The password-policy decision](#password-policy), pending the CISO. | Secure Enclave Macs; password-sync Macs take no local policy | not read | fail (until the CISO decides and a policy lands; with no policy the check's awk prints fail) [PILOT] |  |
+| 53 | 5.2.1 | `pwpolicy_account_lockout_enforce` | `decision-pending-CISO` | [The password-policy decision](#password-policy), pending the CISO. | Secure Enclave Macs, if the CISO picks a policy; password-sync Macs take no local policy | not read | fail (until the CISO decides and a policy lands; with no policy the check output is empty) [PILOT] |  |
+| 54 | 5.2.8 | `pwpolicy_history_enforce` | `decision-pending-CISO` | [The password-policy decision](#password-policy), pending the CISO. | Secure Enclave Macs, if the CISO picks a policy; password-sync Macs take no local policy | not read | fail (until the CISO decides and a policy lands; with no policy the check output is empty) [PILOT] |  |
+| 55 | 5.2.7 | `pwpolicy_max_lifetime_enforce` | `decision-pending-CISO` | [The password-policy decision](#password-policy), pending the CISO. | Secure Enclave Macs, if the CISO picks a policy; password-sync Macs take no local policy | not read | fail (until the CISO decides and a policy lands; with no policy the check output is empty) [PILOT] |  |
+| 56 | 5.2.2 | `pwpolicy_minimum_length_enforce` | `decision-pending-CISO` | [The password-policy decision](#password-policy), pending the CISO. | Secure Enclave Macs, if the CISO picks a policy; password-sync Macs take no local policy | not read | fail (until the CISO decides and a policy lands; with no policy the check's awk prints fail) [PILOT] |  |
 
 All 4 Password Policy rules are `decision-pending-CISO`.
 
@@ -209,7 +209,7 @@ Each decision here is a recommended default, pending the CISO. Nothing in this s
 
 ### Password policy
 
-Secure Enclave Macs ([recipe 11](11-mac-platform-sso-secure-enclave-key.md)) take a local password policy, because with that method the local account password is independent of Entra, as the configuration-profiles guide says (reasoning from that guide, not a Microsoft statement). Password-sync Macs ([recipe 12](12-mac-platform-sso-password-sync.md)) take none. The [Local Password Policy (Passcode)](../admin-setup-macos/03-configuration-profiles.md#local-password-policy-passcode) section of the configuration-profiles guide says that with the Password method the local password is synced from Entra, so you manage expiration in Entra and not in a local policy, to avoid conflicts. This recipe applies the same carve-out to every local password setting (reasoning, not a Microsoft statement). The four password rules (rows 53 to 56) read `decision-pending-CISO` in the ledger, and each Scope cell records the carve-out.
+Secure Enclave Macs ([recipe 11](11-mac-platform-sso-secure-enclave-key.md)) can take a local password policy, because with that method the local account password is independent of Entra, as the configuration-profiles guide says (reasoning from that guide, not a Microsoft statement). Password-sync Macs ([recipe 12](12-mac-platform-sso-password-sync.md)) take none. The [Local Password Policy (Passcode)](../admin-setup-macos/03-configuration-profiles.md#local-password-policy-passcode) section of the configuration-profiles guide says that with the Password method the local password is synced from Entra, so you manage expiration in Entra and not in a local policy, to avoid conflicts. This recipe applies the same carve-out to every local password setting (reasoning, not a Microsoft statement). The four password rules (rows 53 to 56) read `decision-pending-CISO` in the ledger, and each Scope cell records the carve-out.
 
 The recommended route is the Passcode configuration in the settings catalog. Microsoft says "This configuration is located in the Declarative Device Management (DDM) category of the settings catalog." Apple lists the Passcode declaration for macOS 13.0 and later with the enrollment types supervised and local, and whether an ADE-enrolled Mac takes it under either type is `[PILOT]`. The setting names that the catalog shows for each Apple key in the table are `[PILOT]` too.
 
@@ -272,7 +272,7 @@ Step 1 decides the scope and who reads the report. Steps 2 and 3 generate and pr
 
 ### Step 1: Decide the scope and who reads the report
 
-The report covers the Macs that take the baseline in [recipe 21](21-mac-secure-baseline.md). Assign everything in this recipe to `<BASELINE_PILOT_GROUP>` first, and to `<BASELINE_GROUP>` only after a pilot Mac has produced a reading you understand. Name the person who reads the custom attribute (Step 6) and the person who owns exceptions (Step 7).
+The report covers the Macs that take the baseline in [recipe 21](21-mac-secure-baseline.md). Assign the 27.0 script and its custom attribute to the macOS 27 Macs of `<BASELINE_PILOT_GROUP>` (a device group that holds only them) first, and to the macOS 27 Macs of `<BASELINE_GROUP>` only after a pilot Mac has produced a reading you understand. Step 5 covers the macOS 26 pair. Name the person who reads the custom attribute (Step 6) and the person who owns exceptions (Step 7).
 
 Nothing in this recipe changes a setting on a Mac. The check reads settings, and the custom attribute reads one file. The scan does write: mSCP's script runs `/usr/bin/mcxrefresh -u $CURR_USER_UID` as part of each scan, and it writes the audit plist, the plist's last check time and the Mac's name, plus a log and a CSV file in `/Library/Logs`. What the refresh does on a Mac is `[PILOT]`.
 
@@ -326,13 +326,13 @@ Microsoft's path is "Select Devices > By platform > macOS > Manage devices > Scr
 | Hide script notifications on devices | Yes | No one needs to see a read-only check (this recipe's choice, reasoning, not a Microsoft statement). |
 | Script frequency | Every 1 day | A daily check keeps the report current (this recipe's choice; the exact value list is read in the admin center `[PILOT]`). |
 | Max number of times to retry if script fails | Not configured | A failed run only repeats a read-only check, and the next scheduled run repeats it anyway (reasoning, not a Microsoft statement). |
-| Assignments | `<BASELINE_PILOT_GROUP>` only | Assign a device group. Widen to `<BASELINE_GROUP>` after Step 6 reads well on the pilot Mac. |
+| Assignments | The macOS 27 Macs of `<BASELINE_PILOT_GROUP>` only | Assign a device group that holds only those Macs. Widen to the macOS 27 Macs of `<BASELINE_GROUP>` after Step 6 reads well on the pilot Mac. |
 
 Microsoft says "Shell scripts begin with `#!` and are in a valid location such as `#!/bin/sh` or `#!/usr/bin/env zsh`." Whether Intune accepts a shebang with an argument, as in `#!/bin/zsh --no-rcs`, is `[PILOT]`. If Intune rejects the upload, change the first line to `#!/bin/zsh`, which drops `--no-rcs` and so stops skipping the root user's and the system's rc files (reasoning, not an mSCP statement). For a macOS 26 Mac, repeat this step with the 26.0 script, as Step 5 describes. Assign the 27.0 script only to a group of Macs on macOS 27, and the 26.0 script only to a group of Macs on macOS 26, and keep a Mac on macOS 15 out of both (this recipe's rule, not a Microsoft or mSCP statement).
 
 ### Step 5: Add the custom attribute
 
-Microsoft's path is "Select Devices > By platform > macOS > Organize devices > Custom attributes for macOS > Add." Microsoft says "Available values are **String**, **Integer**, and **Date**." Choose String. Upload this script as `cis-report.sh` and assign it to `<BASELINE_PILOT_GROUP>`:
+Microsoft's path is "Select Devices > By platform > macOS > Organize devices > Custom attributes for macOS > Add." Microsoft says "Available values are **String**, **Integer**, and **Date**." Choose String. Upload this script as `cis-report.sh` and assign it to the same device group as the Step 4 script, the macOS 27 Macs of `<BASELINE_PILOT_GROUP>`:
 
 ```sh
 #!/bin/sh

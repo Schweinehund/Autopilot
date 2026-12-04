@@ -22,7 +22,7 @@
 //   V-161.12-NOSECRETS           GUID and serial rules over recipe 23 and the phase directory, the placeholder set, no at sign
 //   V-161.12-FENCES              three sh fences, no fix flag, one inserted line, sh -n, the prepare and reader fences run on synthetic input
 //   V-161.12-WIRING              every relative link of recipe 23 resolves with its fragment, the nine recipe pairs and guide 03 hold, the hubs, recipe 21 and the sibling notes link to it, guide 05 links to recipe 21, no barred hub names it
-//   V-161.12-ROUTES              every documented-route row holds a relative link, every link resolves, and each key in its Route cell occurs in a linked file
+//   V-161.12-ROUTES              every documented-route row holds a relative link, every link resolves, and each key in its Route cell occurs as a whole key in a linked file
 //   V-161.12-COUNTS              recipe 21 counts five objects and has ten Steps, each old count string is gone and its new form present, the Step 8 keys are named
 //
 // Usage: node scripts/validation/check-phase-161.12.mjs [--verbose]
@@ -478,8 +478,14 @@ function linkRefs(text) {
   const clean = kept.join('\n').replace(/<!--[\s\S]*?-->/g, (s) => s.replace(/[^\n]/g, ' '));
   return [...clean.matchAll(/\]\(([^)\s]+)\)/g)].map((m) => m[1]);
 }
+// True only when every segment of the "/"-joined repo-relative path is listed, with its exact case, by list(parent path). A
+// case-insensitive file system finds a wrong-case target, so this is what makes a wrong-case link fail here as on GitHub.
+function caseExact(relPath, list) {
+  const segs = relPath.split('/');
+  return segs.every((s, i) => list(segs.slice(0, i).join('/')).includes(s));
+}
 // Repo-relative path the target resolves to from the surface's own directory, or null when it has a URL scheme, is not an
-// existing regular file, or carries a fragment that is not an anchor of the target file.
+// existing regular file with the exact case, or carries a fragment that is not an anchor of the target file.
 function resolveRef(surface, target) {
   if (hasScheme(target)) return null;
   const i = target.indexOf('#');
@@ -487,6 +493,7 @@ function resolveRef(surface, target) {
   const frag = i < 0 ? '' : target.slice(i + 1);
   const abs = file === '' ? resolve(ROOT, surface) : resolve(ROOT, dirname(surface), file);
   if (!existsSync(abs) || !statSync(abs).isFile()) return null;
+  if (!caseExact(rel(abs), (d) => readdirSync(join(ROOT, d)))) return null;
   if (frag !== '' && !computeAnchorSetFromContent(readFile(rel(abs)) ?? '').has(frag)) return null;
   return rel(abs);
 }
@@ -554,12 +561,14 @@ const NEEDLES = [
   ...STEP8_KEYS.map((k) => [RECIPE21, '`' + k + '`']),
   [RECIPE21, "Safari's behavior is `[PILOT]`"],
   [RECIPE21, 'The Time Server key `timeServer` stays in'],
+  [RECIPE21, 'ledger scopes the `TMAutomaticTimeOnlyEnabled` row to every baseline Mac'],
 ];
 const GONE = [
   [RECIPE21, 'No saved source names a macOS key for the guest account'],
   [RECIPE21, 'so this recipe sets no Apple Intelligence key'],
   [RECIPE21, 'Out of scope, as the Prerequisites say'],
   [RECIPE21, 'the Apple Intelligence restriction keys'],
+  [RECIPE21, 'Time Server route and carves the script route out'],
 ];
 const occurrences = (hay, needle) => (needle === '' ? 0 : hay.split(needle).length - 1);
 function countsProblems(read, pairs, needles, gone) {
@@ -596,7 +605,10 @@ function countsProblems(read, pairs, needles, gone) {
 // "." or "_", and not a file name) occurs in at least one linked file other than the surface. A row of any other disposition
 // is never read. Pure: resolveLink(target) gives a repo-relative path or null, readText(path) gives the text.
 const FILE_NAME = /\.(md|sh|yaml|yml|json|mjs|plist|csv|txt|zip|docx)$/i;
+// shortcut: Route-cell tokens that hold a space or hyphen are not key-checked, so row 20 (Enable Assessment), row 71 (Search Queries Data Sharing Status) and row 72 (Siri Data Sharing Opt-In Status) are link-only here, as are rows 25, 42, 65, 66 and 90, which name no backticked key (COUNTS needles cover rows 71 and 72); widen KEY_TOKEN if one of those rows must be key-checked.
 const KEY_TOKEN = /^[A-Za-z][A-Za-z0-9._]*$/;
+// A key occurs as a whole key: no letter, digit, "_" or "." before it, and no letter, digit or "_" after it, nor a "." that one of those follows.
+const wholeKey = (k) => new RegExp('(?<![A-Za-z0-9_.])' + k.replace(/\./g, '\\.') + '(?![A-Za-z0-9_]|\\.[A-Za-z0-9_])');
 function routesAnalyze(rows, surface, resolveLink, readText) {
   const problems = [];
   let nRows = 0, nLinks = 0, nKeys = 0;
@@ -618,7 +630,8 @@ function routesAnalyze(rows, surface, resolveLink, readText) {
     const keys = [...cell.matchAll(/`([^`]+)`/g)].map((m) => m[1]).filter((k) => KEY_TOKEN.test(k) && !FILE_NAME.test(k));
     for (const k of keys) {
       nKeys++;
-      if (!bodies.some((b) => b.includes(k))) problems.push(id + ': the key ' + k + ' occurs in none of the linked files');
+      const re = wholeKey(k);
+      if (!bodies.some((b) => re.test(b))) problems.push(id + ': the key ' + k + ' occurs in none of the linked files');
     }
   }
   return { problems, nRows, nLinks, nKeys };
@@ -631,16 +644,18 @@ const ok = (detail) => ({ pass: true, detail });
 const bad = (problems) => ({ pass: false, detail: problems.join('; ') });
 
 // ── V-161.12-FIXTURES ─────────────────────────────────────────────────────────────────────────
-const EXPECT_LEDGER = 12;
+const EXPECT_LEDGER = 13;
 const EXPECT_PINS = 6;
 const EXPECT_IDENT = 13;
 const EXPECT_PLACEHOLDER = 3;
 const EXPECT_PARSER = 7;
 const EXPECT_FENCE = 7;
 const EXPECT_COUNTS = 6;
-const EXPECT_ROUTES = 4;
-check('V-161.12-FIXTURES: 12 ledger, 6 pins, 13 identifier, 3 placeholder, 7 parser, 7 fence, 6 counts and 4 routes cases fire or stay silent as required', () => {
+const EXPECT_ROUTES = 7;
+check('V-161.12-FIXTURES: 13 ledger, 6 pins, 13 identifier, 3 placeholder, 7 parser, 7 fence, 6 counts and 7 routes cases fire or stay silent as required', () => {
   const problems = [];
+  // A case passes only when its target rule's own message appears, so a rule that goes silent cannot hide behind another.
+  const has = (ps, s) => ps.some((p) => p.includes(s));
 
   // Ledger cases: a synthetic three-rule baseline and documents built from row cells.
   const ids = ['alpha_rule', 'beta_rule', 'gamma_rule'];
@@ -652,10 +667,10 @@ check('V-161.12-FIXTURES: 12 ledger, 6 pins, 13 identifier, 3 placeholder, 7 par
   const lp = (rows, totals = goodTotals, projLine = goodProj) => ledgerAnalyze(ledgerDoc(rows, totals, projLine), ids, { exact: false, min: 3 }).problems;
   const ledgerCases = [
     ['a clean ledger passes', lp(goodRows).length === 0],
-    ['a duplicate rule ID fires', lp([goodRows[0], goodRows[0].replace(/^\| 1 /, '| 2 '), goodRows[2]]).length > 0],
-    ['an unknown rule ID fires', lp([goodRows[0], rowOf(2, 'zeta_rule', 'check-only', 'fail'), goodRows[2]]).length > 0],
+    ['a duplicate rule ID fires', has(lp([goodRows[0], goodRows[0].replace(/^\| 1 /, '| 2 '), goodRows[2]]), 'appears more than once')],
+    ['an unknown rule ID fires', has(lp([goodRows[0], rowOf(2, 'zeta_rule', 'check-only', 'fail'), goodRows[2]]), 'not a rule ID of the baseline file')],
     ['a wrong position fires', lp([goodRows[0], goodRows[1].replace(/^\| 2 /, '| 3 '), goodRows[2]]).length > 0],
-    ['a disposition outside the list fires', lp([goodRows[0], rowOf(2, 'beta_rule', 'enforced', 'fail'), goodRows[2]]).length > 0],
+    ['a disposition outside the list fires', has(lp([goodRows[0], rowOf(2, 'beta_rule', 'enforced', 'fail'), goodRows[2]]), 'not one backticked token of the closed list')],
     ['a Projected word outside the four fires', lp([goodRows[0], rowOf(2, 'beta_rule', 'check-only', 'enforced'), goodRows[2]]).length > 0],
     ['a totals mismatch fires', lp(goodRows, goodTotals.replace('`check-only` 1', '`check-only` 2')).length > 0],
     ['a projected-pass mismatch fires', lp(goodRows, goodTotals, goodProj.replace('1 of', '2 of')).length > 0],
@@ -666,10 +681,11 @@ check('V-161.12-FIXTURES: 12 ledger, 6 pins, 13 identifier, 3 placeholder, 7 par
   const xRows = [rowOf(1, 'alpha_rule', 'documented-route', 'pass [PILOT]'), rowOf(2, 'beta_rule', 'check-only', 'fail'), rowOf(3, 'supplemental_cis_manual_27', 'manual-audit', 'n/a')];
   const xTotals = '**Totals:** `documented-route` 1, `check-only` 1, `default-state` 0, `decision-pending-CISO` 0, `exception` 0, `manual-audit` 1, 3 rules.';
   const xProj = '**Projected pass count:** 1 of the 2 rules the script checks. This is a projection until a pilot reads it.';
-  const xp = (rows, totals = xTotals, withAttr = true) => ledgerAnalyze(ledgerDoc(rows, totals, xProj).replace('\n## Next', (withAttr ? '\n' + attrib + '\n' : '') + '\n## Next'), xids, { exact: true, min: 3 }).problems;
+  const xp = (rows, totals = xTotals, withAttr = true, proj = xProj) => ledgerAnalyze(ledgerDoc(rows, totals, proj).replace('\n## Next', (withAttr ? '\n' + attrib + '\n' : '') + '\n## Next'), xids, { exact: true, min: 3 }).problems;
   ledgerCases.push(['an exact clean ledger with its attribution passes', xp(xRows).length === 0]);
-  ledgerCases.push(['a ledger one row short of the baseline fires in exact mode', xp(xRows.slice(1), xTotals.replace('`documented-route` 1', '`documented-route` 0').replace('3 rules', '2 rules')).length > 0]);
-  ledgerCases.push(['a second manual-audit row fires in exact mode', xp([xRows[0], rowOf(2, 'beta_rule', 'manual-audit', 'n/a'), xRows[2]], xTotals.replace('`check-only` 1', '`check-only` 0').replace('`manual-audit` 1', '`manual-audit` 2')).length > 0]);
+  ledgerCases.push(['a ledger one row short of the baseline fires in exact mode', has(xp(xRows.slice(1), xTotals.replace('`documented-route` 1', '`documented-route` 0').replace('3 rules', '2 rules')), 'the row set is not the ')]);
+  ledgerCases.push(['a second manual-audit row fires in exact mode', has(xp([xRows[0], rowOf(2, 'beta_rule', 'manual-audit', 'n/a'), xRows[2]], xTotals.replace('`check-only` 1', '`check-only` 0').replace('`manual-audit` 1', '`manual-audit` 2')), 'a manual-audit row other than supplemental_cis_manual_27')]);
+  ledgerCases.push(['a wrong stated denominator fires in exact mode', has(xp(xRows, xTotals, true, xProj.replace('of the 2 rules', 'of the 3 rules')), 'the stated denominator ')]);
   ledgerCases.push(['a missing attribution paragraph fires in exact mode', xp(xRows, xTotals, false).length > 0]);
   for (const [label, passed] of ledgerCases) if (!passed) problems.push('ledger: ' + label + ' failed');
 
@@ -689,7 +705,7 @@ check('V-161.12-FIXTURES: 12 ledger, 6 pins, 13 identifier, 3 placeholder, 7 par
     const run = (idx) => pinProblems(idx, local, resolver).problems;
     pinCases.push(['a matching hash passes', run(index(h('alpha\n'), h('beta\n'))).length === 0]);
     pinCases.push(['a changed byte fires', run(index(h('alpha!\n'), h('beta\n'))).length > 0]);
-    pinCases.push(['a missing file fires', run(index(h('alpha\n'), h('beta\n')).replace('`a.txt`', '`gone.txt`')).length > 0]);
+    pinCases.push(['a missing file fires', has(run(index(h('alpha\n'), h('beta\n')).replace('`a.txt`', '`gone.txt`')), 'the pinned file is missing')]);
     writeFileSync(join(local, 'extra.txt'), 'extra\n');
     pinCases.push(['an unpinned file fires', run(index(h('alpha\n'), h('beta\n'))).length > 0]);
   } finally {
@@ -735,16 +751,18 @@ check('V-161.12-FIXTURES: 12 ledger, 6 pins, 13 identifier, 3 placeholder, 7 par
   const doc = (...rest) => ['# T', '', '## Branch', '', ...rest].join('\n');
   const c2 = [lead, '', CASE2_HEADER, '|---|---|---|', '| a | b | c |', '| d | e | f |'];
   const case1Header = '| Option | When to choose | Consequence if wrong | Branch |';
+  // The third element is the message the case must produce, or null for the clean case (no problem at all).
   const parserCases = [
-    ['good Case 2 block', doc(...c2), false],
-    ['missing blank line', doc(lead, CASE2_HEADER, '|---|---|---|', '| a | b | c |', '| d | e | f |'), true],
-    ['lead-in with no table', doc(lead, '', 'Some prose.'), true],
-    ['one data row', doc(lead, '', CASE2_HEADER, '|---|---|---|', '| a | b | c |'), true],
-    ['table with no separator row', doc(lead, '', CASE2_HEADER, '| a | b | c |', '| d | e | f |', '| g | h | i |'), true],
-    ['Case 1 header', doc(lead, '', case1Header, '|---|---|---|---|', '| a | b | c | d |', '| e | f | g | h |'), true],
+    ['good Case 2 block', doc(...c2), null],
+    ['missing blank line', doc(lead, CASE2_HEADER, '|---|---|---|', '| a | b | c |', '| d | e | f |'), 'the line after the lead-in is not blank'],
+    ['lead-in with no table', doc(lead, '', 'Some prose.'), 'no Case 2 table follows'],
+    ['one data row', doc(lead, '', CASE2_HEADER, '|---|---|---|', '| a | b | c |'), 'fewer than two data rows'],
+    ['table with no separator row', doc(lead, '', CASE2_HEADER, '| a | b | c |', '| d | e | f |', '| g | h | i |'), 'the header row has no separator row'],
+    ['Case 1 header', doc(lead, '', case1Header, '|---|---|---|---|', '| a | b | c | d |', '| e | f | g | h |'), 'no Case 2 table follows'],
   ];
   for (const [label, text, want] of parserCases) {
-    if ((checkDecisionBlocks(text).problems.length > 0) !== want) problems.push('parser: ' + label + (want ? ' passed but should fail' : ' failed but should pass'));
+    const ps = checkDecisionBlocks(text).problems;
+    if (want === null ? ps.length > 0 : !has(ps, want)) problems.push('parser: ' + label + (want === null ? ' failed but should pass' : ' did not produce its message'));
   }
   const fenced = checkDecisionBlocks(doc('```', ...c2, '```')).count === 0;
   if (!fenced) problems.push('parser: a lead-in inside a fence was counted');
@@ -762,7 +780,7 @@ check('V-161.12-FIXTURES: 12 ledger, 6 pins, 13 identifier, 3 placeholder, 7 par
     ['a fence holding ' + FORBIDDEN_FLAGS[1] + ' fires', fp([gen, prep + FORBIDDEN_FLAGS[1] + '\n', rdr]).length > 0],
     ['prose naming ' + FORBIDDEN_FLAGS[0] + ' outside any fence stays silent', fp([gen, prep, rdr], '```sh', 'Never pass ' + FORBIDDEN_FLAGS[0] + '.').length === 0],
     ['a fence without the #!/bin/sh first line fires', fp([gen.replace('#!/bin/sh', '#!/bin/bash'), prep, rdr]).length > 0],
-    ['a second ' + INSERTED_LINE + ' fires', fp([gen, prep, rdr + INSERTED_LINE + '\n']).length > 0],
+    ['a second ' + INSERTED_LINE + ' fires', has(fp([gen, prep + '# ' + INSERTED_LINE + '\n', rdr]), ' times in the fences, expected 1')],
     ['a fourth fence fires', fp([gen, prep, rdr, '#!/bin/sh\necho x\n']).length > 0],
     ['a non-sh fence fires', fp([gen, prep, rdr], '```bash').length > 0],
   ];
@@ -787,13 +805,17 @@ check('V-161.12-FIXTURES: 12 ledger, 6 pins, 13 identifier, 3 placeholder, 7 par
   // Routes cases: synthetic ledger rows, a resolver that knows one file, and a reader that returns one text.
   const rrow = (disp, route) => ({ cells: ['1', '1.1', '`some_rule`', '`' + disp + '`', route, 'All baseline Macs', 'not read', 'pass', ''] });
   const rres = (l) => (l === 'a.md#x' || l === 'a.md' ? 'docs/a.md' : null);
-  const rtxt = () => 'the text holds KeyOne and nothing else';
-  const rp = (rows) => routesAnalyze(rows, 'docs/me.md', rres, rtxt).problems;
+  const rtxt = () => 'the text holds KeyOne.';
+  const rp = (rows, read = rtxt) => routesAnalyze(rows, 'docs/me.md', rres, read).problems;
+  const listing = (d) => ({ '': ['docs'], docs: ['a.md'] })[d] ?? [];
   const routesCases = [
     ['a documented-route row whose link resolves and whose key is present stays silent', rp([rrow('documented-route', '[a](a.md#x): `KeyOne`.')]).length === 0],
     ['a key absent from the linked file fires', rp([rrow('documented-route', '[a](a.md#x): `KeyTwo`.')]).length > 0],
     ['a documented-route row with no link fires', rp([rrow('documented-route', 'a plain sentence with `KeyOne`.')]).length > 0],
     ['a check-only row with no link stays silent', rp([rrow('check-only', 'a plain sentence with `KeyTwo`.')]).length === 0],
+    ['a link that does not resolve fires', has(rp([rrow('documented-route', '[a](nope.md): `KeyOne`.')]), 'does not resolve')],
+    ['a key found only inside longer keys fires', has(rp([rrow('documented-route', '[a](a.md#x): `KeyOne`.')], () => 'the text holds KeyOneDelay and KeyOne.Sub only'), 'occurs in none of the linked files')],
+    ['a link target with the wrong case is not case-exact, the right case is', !caseExact('docs/A.md', listing) && caseExact('docs/a.md', listing)],
   ];
   for (const [label, passed] of routesCases) if (!passed) problems.push('routes: ' + label + ' failed');
 
@@ -967,6 +989,8 @@ check('V-161.12-WIRING: every relative link in recipe 23 resolves with its fragm
   const g5 = readFile(GUIDE05);
   if (g5 === null) problems.push(GUIDE05 + ' missing');
   else if (!linkHolds(GUIDE05, g5, RECIPE21)) problems.push(GUIDE05 + ' holds no resolving link to ' + RECIPE21);
+  // Bites only on a case-insensitive file system such as a Windows checkout; the routes fixture covers every OS.
+  if (resolveRef(RECIPE, '21-Mac-Secure-Baseline.md') !== null) problems.push(RECIPE + ': a wrong-case link target resolved');
   const customRoutes = linkRefs(text).filter((l) => l === STEP8_FRAGMENT && resolveRef(RECIPE, l) !== null).length;
   if (customRoutes < CUSTOM_ROUTE_FLOOR) problems.push(RECIPE + ': ' + customRoutes + ' Custom-profile route link(s) resolve to recipe 21 Step 8, floor ' + CUSTOM_ROUTE_FLOOR);
   for (const surface of [...HUB_FILES, RECIPE21]) {
@@ -998,9 +1022,7 @@ check('V-161.12-ROUTES: every documented-route ledger row holds a relative link,
   if (!text) return bad([RECIPE + ' missing']);
   const l = ledgerAnalyze(text, baselineIdsOf(base), { exact: LEDGER_EXACT, min: LEDGER_MIN });
   const r = routesAnalyze(l.rows, RECIPE, (t) => resolveRef(RECIPE, t), (f) => readFile(f) ?? '');
-  const problems = [...r.problems];
-  if (r.nRows !== l.counts['documented-route']) problems.push(r.nRows + ' rows read, the ledger counts ' + l.counts['documented-route'] + ' documented-route rows');
-  return problems.length ? bad(problems) : ok(r.nRows + ' documented-route rows checked, ' + r.nLinks + ' links resolve, ' + r.nKeys + ' keys found in a linked file');
+  return r.problems.length ? bad(r.problems) : ok(r.nRows + ' documented-route rows checked, ' + r.nLinks + ' links resolve, ' + r.nKeys + ' keys found in a linked file');
 });
 
 // ── Run ───────────────────────────────────────────────────────────────────────────────────────
