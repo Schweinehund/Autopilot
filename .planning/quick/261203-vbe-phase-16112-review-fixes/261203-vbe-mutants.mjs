@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// 261203-vbe-mutants.mjs -- mutation proof for the Phase 161.12 leaf self-tests (quick 261203-vbe).
+// 261203-vbe-mutants.mjs -- mutation proof for the Phase 161.12 leaf self-tests (quick 261203-vbe), extended by quick 261204-06r to 21 mutants (M18 to M21).
 // Run from the checkout root: node .planning/quick/261203-vbe-phase-16112-review-fixes/261203-vbe-mutants.mjs
 // Node built-ins only. Each mutant is a copy of the leaf with one edit, written to scripts/validation/.mut-161.12.mjs (the leaf
 // derives ROOT from its own location) and run once. A mutant is killed when the check it targets turns FAIL. An anchor that
@@ -19,7 +19,7 @@ const leaf = read(LEAF);
 const recipe = read(RECIPE);
 const count = (hay, needle) => (needle === '' ? 0 : hay.split(needle).length - 1);
 
-const GUARD = '[ -s cis_lvl1_macos_27.0_compliance.sh ] || { echo "cis_lvl1_macos_27.0_compliance.sh is missing or empty here: run this from the folder that holds it" >&2; exit 1; }\n';
+const GUARD = '[ -f cis_lvl1_macos_27.0_compliance.sh ] && [ -s cis_lvl1_macos_27.0_compliance.sh ] || { echo "cis_lvl1_macos_27.0_compliance.sh is missing or empty here: run this from the folder that holds it" >&2; exit 1; }\n';
 
 // Line mutants: on the single leaf line that holds both "problems.push(" and the fragment, push becomes void.
 const LINE = [
@@ -39,6 +39,7 @@ const CODE = [
   ['M11', 'WR-03', 'V-161.12-FIXTURES', 'bodies.some((b) => re.test(b))', 'bodies.some((b) => b.includes(k))', false],
   ['M12', 'WR-05', 'V-161.12-FIXTURES', 'function caseExact(relPath, list) {', 'function caseExact(relPath, list) { return true;', false],
   ['M13', 'WR-05', 'V-161.12-WIRING', '  if (!caseExact(rel(abs), (d) => readdirSync(join(ROOT, d)))) return null;\n', '', true],
+  ['M21', 'vbe-WR-05', 'V-161.12-FIXTURES', "'(?<![A-Za-z0-9_.])' + ", '', false],
 ];
 // Fence-input mutants: A must occur exactly once in recipe 23, and every fence body is rewritten A to B before fenceBehavior runs.
 const FENCE = [
@@ -46,6 +47,9 @@ const FENCE = [
   ['M15', 'WR-06', GUARD, ''],
   ['M16', 'P-03', 'if (n == 0) { print "no-rules-in-plist"; exit }', ''],
   ['M17', 'WR-07', ' || { echo "unreadable-audit-plist"; exit 0; }', ''],
+  ['M18', 'vbe-WR-04', '[ -s cis_lvl1_macos_27.0_compliance.sh ]', '[ -e cis_lvl1_macos_27.0_compliance.sh ]'],
+  ['M19', 'vbe-WR-04', '[ -s cis_lvl1_macos_27.0_compliance.sh ]', '[ -f cis_lvl1_macos_27.0_compliance.sh ]'],
+  ['M20', 'vbe-IN-01', "tr -d '\\r' <", "sed 's/\\r$//' <"],
 ];
 
 function run(source) {

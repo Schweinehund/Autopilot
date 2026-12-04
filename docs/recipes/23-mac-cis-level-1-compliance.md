@@ -272,20 +272,23 @@ Step 1 decides the scope and who reads the report. Steps 2 and 3 generate and pr
 
 ### Step 1: Decide the scope and who reads the report
 
-The report covers the Macs that take the baseline in [recipe 21](21-mac-secure-baseline.md). Assign the 27.0 script and its custom attribute to the macOS 27 Macs of `<BASELINE_PILOT_GROUP>` (a device group that holds only them) first, and to the macOS 27 Macs of `<BASELINE_GROUP>` only after a pilot Mac has produced a reading you understand. Step 5 covers the macOS 26 pair. Name the person who reads the custom attribute (Step 6) and the person who owns exceptions (Step 7).
+The report covers the Macs that take the baseline in [recipe 21](21-mac-secure-baseline.md). Assign the 27.0 script and its custom attribute to the macOS 27 Macs of `<BASELINE_PILOT_GROUP>` (in a group that holds only them, built as the next paragraph describes) first, and to the macOS 27 Macs of `<BASELINE_GROUP>` only after a pilot Mac has produced a reading you understand. Step 5 covers the macOS 26 pair. Name the person who reads the custom attribute (Step 6) and the person who owns exceptions (Step 7).
+
+Each script reads one macOS version, so assign it to a group that holds only Macs on that version. A dynamic device group keeps that true when a Mac upgrades. Create the macOS 27 pilot group as a Security group with Membership type Dynamic Device, as [recipe 18](18-mac-ddm-software-updates.md)'s pilot created its broad group. Its rule joins three conditions with `-and`. The first is `(device.deviceOSType -eq "MacMDM")`, the condition that recipe 18's pilot read in the rule builder. The second selects macOS 27, and its property name and value format are `[PILOT]`. The third selects only the Macs of `<BASELINE_PILOT_GROUP>`. If that group is dynamic, reuse its rule. If it's an assigned group, which device property marks the pilot Macs in a rule is `[PILOT]`. If no device property marks the pilot Macs, make the macOS 27 pilot group an assigned group of only the pilot Macs on macOS 27, and move a pilot Mac into it when it upgrades. Recipe 18's own pilot group was an assigned group, so this case is likely. Build the macOS 27 group for `<BASELINE_GROUP>` and the two macOS 26 groups the same way. When a Mac upgrades from macOS 26 to 27, the rule moves it from the 26 group to the 27 group, so the 27.0 script and attribute apply to it in place of the 26.0 pair (reasoning, not a Microsoft statement). In an assigned group, the Mac keeps the 26.0 pair after the upgrade, and what the 26.0 script does on macOS 27 is `[PILOT]`.
 
 Nothing in this recipe changes a setting on a Mac. The check reads settings, and the custom attribute reads one file. The scan does write: mSCP's script runs `/usr/bin/mcxrefresh -u $CURR_USER_UID` as part of each scan, and it writes the audit plist, the plist's last check time and the Mac's name, plus a log and a CSV file in `/Library/Logs`. What the refresh does on a Mac is `[PILOT]`.
 
 ### Step 2: Generate the compliance script
 
-Generate the script on any host with Python 3.12 or later. mSCP's install guide says `Python >= 3.12.1`, and its project file says `requires-python = ">=3.12"`. Clone mSCP, check out the pinned commit and run the guidance command with the script option on the macOS 27.0 baseline file, `cis_lvl1_macos_27.0.yaml`. The environment commands follow mSCP's install guide. The clone, the checkout, the `set -e` line and the last line don't come from it, and the `set -e` line stops the commands at the first one that fails:
+Generate the script on any host with Python 3.12 or later. mSCP's install guide says `Python >= 3.12.1`, and its project file says `requires-python = ">=3.12"`. Clone mSCP, check out the pinned commit and run the guidance command with the script option on the macOS 27.0 baseline file, `cis_lvl1_macos_27.0.yaml`. The environment commands follow mSCP's install guide. The other lines don't come from it: the folder test skips the clone when an earlier run left a `macos_security` folder, `git fetch` and the checkout put that folder at the pinned commit, `set -e` stops the file at the first command that fails, and the last line generates the script. Save these lines as `generate-cis-script.sh` in a working folder and run `sh generate-cis-script.sh` from that folder. Don't paste them into a terminal, because `set -e` closes an interactive shell at the first command that fails. If a run stops partway, fix the cause and run the file again, because the folder test skips the clone.
 
 ```sh
 #!/bin/sh
 # Runs on the admin workstation and changes no Mac.
 set -e
-git clone https://github.com/usnistgov/macos_security
+[ -d macos_security ] || git clone https://github.com/usnistgov/macos_security
 cd macos_security
+git fetch
 git checkout cc1cc8c857fab06877e7fc5cb52ae217efdea1fc
 python3 -m venv .venv
 . .venv/bin/activate
@@ -294,7 +297,7 @@ python3 -m pip install --upgrade -r requirements.txt
 python3 mscp.py -o out guidance -s --no-docs src/mscp/data/baselines/macos/cis_lvl1_macos_27.0.yaml
 ```
 
-On Windows, run the commands in Git Bash, start Python with `python -X utf8` (the progress spinner raised an encoding error on its final tick in the research run, and the script was still written), and read `.venv/Scripts/activate` where the fence says `.venv/bin/activate`. The generator writes CR line ends on Windows, and Step 3 strips them (measured, not an mSCP statement).
+On Windows, run the file in Git Bash, start Python with `python -X utf8` (the progress spinner raised an encoding error on its final tick in the research run, and the script was still written), and change `.venv/bin/activate` to `.venv/Scripts/activate` in your copy. The generator writes CR line ends on Windows, and Step 3 strips them (measured, not an mSCP statement).
 
 The baseline file selects the operating system. For a macOS 26 Mac, run `python3 mscp.py --os_version 26.0 baseline -k cis_lvl1` first, then run the guidance command on the `cis_lvl1_macos_26.0.yaml` file that it writes (no saved source says where it writes it, so read the path from the command's output, `[PILOT]`). The global `--os_version` alone changes nothing, as the callouts say (measured, `[PILOT]` on a Mac).
 
@@ -302,18 +305,18 @@ Don't pass `--audit_name`. mSCP's help says it sets "the name of audit plist and
 
 ### Step 3: Prepare the script for Intune
 
-The Intune settings in Step 4 have no field for script arguments (reasoning, not a Microsoft statement), and the generated script with no arguments ends in a `while true` loop that shows a menu and waits. Microsoft says "Shell scripts that run for longer than 60 minutes are stopped and reported as *failed*." So the script has to receive `--check` before it starts. Save this as the prepared copy, in the folder that holds the generated script, and run it from that folder. mSCP builds that folder from the output directory and the baseline name, so for the command in Step 2 it is `out/cis_lvl1_macos_27.0`, and it names the script `cis_lvl1_macos_27.0_compliance.sh`:
+The Intune settings in Step 4 have no field for script arguments (reasoning, not a Microsoft statement), and the generated script with no arguments ends in a `while true` loop that shows a menu and waits. Microsoft says "Shell scripts that run for longer than 60 minutes are stopped and reported as *failed*." So the script has to receive `--check` before it starts. mSCP builds the output folder from the output directory and the baseline name, so for the command in Step 2 it is `out/cis_lvl1_macos_27.0`, and it names the script `cis_lvl1_macos_27.0_compliance.sh`. Save these commands as `prepare-intune.sh` in that folder and run `sh prepare-intune.sh` from it. Don't paste them into a terminal, because the `exit` line closes an interactive shell. They write the prepared copy, `cis_lvl1_macos_27.0_compliance.intune.sh`, beside the original:
 
 ```sh
 #!/bin/sh
 # Runs on the admin workstation. Writes the Intune copy of the script beside the original.
-[ -s cis_lvl1_macos_27.0_compliance.sh ] || { echo "cis_lvl1_macos_27.0_compliance.sh is missing or empty here: run this from the folder that holds it" >&2; exit 1; }
+[ -f cis_lvl1_macos_27.0_compliance.sh ] && [ -s cis_lvl1_macos_27.0_compliance.sh ] || { echo "cis_lvl1_macos_27.0_compliance.sh is missing or empty here: run this from the folder that holds it" >&2; exit 1; }
 tr -d '\r' < cis_lvl1_macos_27.0_compliance.sh | sed '1a\
 set -- --check' > cis_lvl1_macos_27.0_compliance.intune.sh
 head -2 cis_lvl1_macos_27.0_compliance.intune.sh
 ```
 
-The first command stops with a message, and writes no file, when the generated script is missing or empty in the folder that you run the fence from. The `tr` command strips the CR that a Windows generator writes, and the `sed` command inserts one line after the first line. The last command prints the first two lines of the prepared file, which read `#!/bin/zsh --no-rcs` (the shebang that mSCP's script opens with) and then `set -- --check`. The inserted line gives the script one argument, so the script takes its check branch and ends instead of waiting in the menu (reasoning from the script's argument handling, not an mSCP statement; `[PILOT]` on a Mac). The commands need a POSIX shell: macOS, Linux, or Git Bash or WSL on Windows.
+The first command stops with a message, and writes no file, when the generated script is missing or empty in the folder that you run `prepare-intune.sh` from. The `tr` command strips the CR that a Windows generator writes, and the `sed` command inserts one line after the first line. The last command prints the first two lines of the prepared file, which read `#!/bin/zsh --no-rcs` (the shebang that mSCP's script opens with) and then `set -- --check`. The inserted line gives the script one argument, so the script takes its check branch and ends instead of waiting in the menu (reasoning from the script's argument handling, not an mSCP statement; `[PILOT]` on a Mac). The commands need a POSIX shell: macOS, Linux, or Git Bash or WSL on Windows.
 
 ### Step 4: Add the script to Intune
 
@@ -326,7 +329,7 @@ Microsoft's path is "Select Devices > By platform > macOS > Manage devices > Scr
 | Hide script notifications on devices | Yes | No one needs to see a read-only check (this recipe's choice, reasoning, not a Microsoft statement). |
 | Script frequency | Every 1 day | A daily check keeps the report current (this recipe's choice; the exact value list is read in the admin center `[PILOT]`). |
 | Max number of times to retry if script fails | Not configured | A failed run only repeats a read-only check, and the next scheduled run repeats it anyway (reasoning, not a Microsoft statement). |
-| Assignments | The macOS 27 Macs of `<BASELINE_PILOT_GROUP>` only | Assign a device group that holds only those Macs. Widen to the macOS 27 Macs of `<BASELINE_GROUP>` after Step 6 reads well on the pilot Mac. |
+| Assignments | The macOS 27 Macs of `<BASELINE_PILOT_GROUP>` only | Assign the macOS 27 pilot group that Step 1 builds. Widen to the macOS 27 Macs of `<BASELINE_GROUP>` after Step 6 reads well on the pilot Mac. |
 
 Microsoft says "Shell scripts begin with `#!` and are in a valid location such as `#!/bin/sh` or `#!/usr/bin/env zsh`." Whether Intune accepts a shebang with an argument, as in `#!/bin/zsh --no-rcs`, is `[PILOT]`. If Intune rejects the upload, change the first line to `#!/bin/zsh`, which drops `--no-rcs` and so stops skipping the root user's and the system's rc files (reasoning, not an mSCP statement). For a macOS 26 Mac, repeat this step with the 26.0 script, as Step 5 describes. Assign the 27.0 script only to a group of Macs on macOS 27, and the 26.0 script only to a group of Macs on macOS 26, and keep a Mac on macOS 15 out of both (this recipe's rule, not a Microsoft or mSCP statement).
 
@@ -348,11 +351,11 @@ END { if (n == 0) { print "no-rules-in-plist"; exit }
 printf "checked=%s rules=%d fail=%d%s\n", t, n, f, ids }'
 ```
 
-The script reads the plist that the Step 4 script writes. mSCP's script names that plist from the baseline name, so for the 27.0 baseline it is `org.cis_lvl1_macos_27.0.audit.plist` under `/Library/Preferences`. A rule that fails has `finding = true`: mSCP's script counts a rule as compliant when its finding is `false`. The script prints the check time, the number of rules in the plist, the number that fail and their IDs. It prints `unreadable-audit-plist` when PlistBuddy exits with an error on the plist, and `no-rules-in-plist` when the plist holds no rule results, so an unread plist never shows as `fail=0`. It prints no host name, although the plist holds the Mac's name.
+The script reads the plist that the Step 4 script writes. mSCP's script names that plist from the baseline name, so for the 27.0 baseline it is `org.cis_lvl1_macos_27.0.audit.plist` under `/Library/Preferences`. A rule that fails has `finding = true`: mSCP's script counts a rule as compliant when its finding is `false`. The script prints the check time, the number of rules in the plist, the number that fail and their IDs. It prints `unreadable-audit-plist` when PlistBuddy exits with an error on the plist or can't run, and `no-rules-in-plist` when the plist holds no rule results, so an unread plist never shows as `fail=0`. It prints no host name, although the plist holds the Mac's name.
 
 Microsoft says "The result returned by the shell script must be 20 KB or less." The longest line this script prints, with all 96 rule IDs, is about 3.4 KB (measured). Microsoft says "Shell scripts provided in custom attribute profiles run every 8 hours on managed Macs and report their status." so a result can lag a check by up to 8 hours. The saved page doesn't say what account a custom attribute script runs as, so whether it can read the plist is `[PILOT]`, and so is how `PlistBuddy` prints the time (if it prints several words, `checked=` shows the first).
 
-For macOS 26 Macs, the 26.0 baseline writes `cis_lvl1_macos_26.0_compliance.sh` and the plist `org.cis_lvl1_macos_26.0.audit.plist`, because mSCP names both from the baseline file (measured, `[PILOT]` on a Mac). Change `27.0` to `26.0` in every file name in Step 3's fence and in the plist path in this fence, add that pair as a second script and a second custom attribute, and assign the pair to a group that holds only the macOS 26 Macs. The fences in this recipe stay on 27.0.
+For macOS 26 Macs, the 26.0 baseline writes `cis_lvl1_macos_26.0_compliance.sh` and the plist `org.cis_lvl1_macos_26.0.audit.plist`, because mSCP names both from the baseline file (measured, `[PILOT]` on a Mac). Change `27.0` to `26.0` in every file name in Step 3's fence and in the plist path in this fence, add that pair as a second script and a second custom attribute, and assign the pair to the macOS 26 groups that Step 1 builds. The fences in this recipe stay on 27.0.
 
 ### Step 6: Read the report
 
@@ -371,7 +374,7 @@ An exception is a row in your own copy of the ledger. Change its disposition to 
 
 ## What the User Sees
 
-Each item here is `[PILOT]`, because no pilot has run the recipe. Nothing visible is expected. The Step 3 script runs as the root user in the background (Step 4 leaves Run script as signed-in user at No) and hides the script notification, and the account of Step 5's attribute script is `[PILOT]`, as Step 5 says. The scan refreshes managed preferences for the current user, and what a user notices of that is `[PILOT]`.
+Each item here is `[PILOT]`, because no pilot has run the recipe. Nothing visible is expected. The prepared script from Step 3 runs as the root user in the background (Step 4 leaves Run script as signed-in user at No) and hides the script notification, and the account of Step 5's attribute script is `[PILOT]`, as Step 5 says. The scan refreshes managed preferences for the current user, and what a user notices of that is `[PILOT]`.
 
 ## Verification
 
@@ -407,9 +410,9 @@ This reading hasn't run on a pilot Mac, so every Projected cell in the ledger is
 | The script fails on its first line | The generator's CR line ends are still in the file, so the shebang line carries a CR (reasoning, not an mSCP statement `[PILOT]`). Prepare the script again in Step 3, which strips them. | -- |
 | The attribute reads `no-audit-plist` after the script ran | `--audit_name` was passed in Step 2, so the plist has another name. mSCP's help says the option sets "the name of audit plist and log (defaults to baseline name)". Generate the script again without it. | -- |
 | The attribute reads `no-audit-plist` and the script never ran on that Mac | The script isn't assigned to the Mac's group, or the Mac hasn't checked in. Read the script's device status. | -- |
-| The attribute reads `unreadable-audit-plist` | PlistBuddy exited with an error on the audit plist, so the file may be corrupt or cut short, and which files do that is `[PILOT]`. Read the script's device status, then the plist on the Mac. | -- |
+| The attribute reads `unreadable-audit-plist` | PlistBuddy exited with an error on the audit plist or couldn't run, so the file may be corrupt or cut short, and which files do that is `[PILOT]`. Read the script's device status, then the plist on the Mac. | -- |
 | The attribute reads `no-rules-in-plist` | The plist holds no rule results, for example after a scan that stopped before it wrote one (reasoning, not an mSCP statement). Read the script's device status, and read the attribute again after the next scheduled run. | -- |
-| The attribute's `checked=` time is old | The script's frequency is longer than you set, or the script stopped. Read the script's device status, then the Mac's check-in. | -- |
+| The attribute's `checked=` time is old | The script's frequency is longer than you set, the script stopped, or the Mac upgraded to another macOS version while it stayed in an assigned group for the old one, which Step 1's dynamic groups avoid. Read the script's device status, then the Mac's check-in. | -- |
 | Intune rejects the script upload | The shebang `#!/bin/zsh --no-rcs` carries an argument, which no saved Microsoft page covers `[PILOT]`. Change the first line to `#!/bin/zsh`. | -- |
 
 ## See Also

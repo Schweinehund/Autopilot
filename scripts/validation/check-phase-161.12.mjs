@@ -388,6 +388,12 @@ function fenceBehavior(fences, roles) {
     if (rm0.error) problems.push('the prepare fence could not run (' + rm0.error.code + ')');
     else if (rm0.status === 0 || !String(rm0.stderr).includes(GENERATED) || existsSync(join(dir, PREPARED))) problems.push('the prepare fence with no generated script exited ' + rm0.status + ', did not name ' + GENERATED + ' on stderr, or wrote ' + PREPARED + ' (the missing-input case)');
     else cases++;
+    // Prepare, empty input (vbe WR-04): an empty generated script stops the fence the same way and writes no copy.
+    writeFileSync(join(dir, GENERATED), '');
+    const re0 = sh(['prepare.sh']);
+    if (re0.error) problems.push('the prepare fence could not run (' + re0.error.code + ')');
+    else if (re0.status === 0 || !String(re0.stderr).includes(GENERATED) || existsSync(join(dir, PREPARED))) problems.push('the prepare fence with an empty generated script exited ' + re0.status + ', did not name ' + GENERATED + ' on stderr, or wrote ' + PREPARED + ' (the empty-input case)');
+    else cases++;
     // Prepare: a synthetic generated script with CRLF line ends and a mid-line CR (only tr removes it) goes through the prepare fence.
     writeFileSync(join(dir, GENERATED), '#!/bin/zsh --no-rcs\r\n# a\rcomment\r\necho hi\r\n');
     const rp = sh(['prepare.sh']);
@@ -651,8 +657,8 @@ const EXPECT_PLACEHOLDER = 3;
 const EXPECT_PARSER = 7;
 const EXPECT_FENCE = 7;
 const EXPECT_COUNTS = 6;
-const EXPECT_ROUTES = 7;
-check('V-161.12-FIXTURES: 13 ledger, 6 pins, 13 identifier, 3 placeholder, 7 parser, 7 fence, 6 counts and 7 routes cases fire or stay silent as required', () => {
+const EXPECT_ROUTES = 8;
+check('V-161.12-FIXTURES: 13 ledger, 6 pins, 13 identifier, 3 placeholder, 7 parser, 7 fence, 6 counts and 8 routes cases fire or stay silent as required', () => {
   const problems = [];
   // A case passes only when its target rule's own message appears, so a rule that goes silent cannot hide behind another.
   const has = (ps, s) => ps.some((p) => p.includes(s));
@@ -815,6 +821,7 @@ check('V-161.12-FIXTURES: 13 ledger, 6 pins, 13 identifier, 3 placeholder, 7 par
     ['a check-only row with no link stays silent', rp([rrow('check-only', 'a plain sentence with `KeyTwo`.')]).length === 0],
     ['a link that does not resolve fires', has(rp([rrow('documented-route', '[a](nope.md): `KeyOne`.')]), 'does not resolve')],
     ['a key found only inside longer keys fires', has(rp([rrow('documented-route', '[a](a.md#x): `KeyOne`.')], () => 'the text holds KeyOneDelay and KeyOne.Sub only'), 'occurs in none of the linked files')],
+    ['a key found only after a longer prefix fires', has(rp([rrow('documented-route', '[a](a.md#x): `KeyOne`.')], () => 'the text holds MyKeyOne and com.KeyOne only'), 'occurs in none of the linked files')],
     ['a link target with the wrong case is not case-exact, the right case is', !caseExact('docs/A.md', listing) && caseExact('docs/a.md', listing)],
   ];
   for (const [label, passed] of routesCases) if (!passed) problems.push('routes: ' + label + ' failed');
@@ -965,7 +972,8 @@ check('V-161.12-FENCES: exactly three sh fences open #!/bin/sh and hold no fix f
   if (r.problems.length) return bad(r.problems);
   const b = fenceBehavior(r.fences, r.roles);
   if (b.problems.length) return bad(b.problems);
-  return ok('3 fences; sh -n ' + b.syntax + ' of 3; both prepare cases and the five reader cases hold (' + b.cases + ' of 7); no fence holds ' + FORBIDDEN_FLAGS.join(', ') + '; "' + INSERTED_LINE + '" once');
+  if (b.cases !== 8) return bad(['FENCES ran ' + b.cases + ' of 8 cases']);
+  return ok('3 fences; sh -n ' + b.syntax + ' of 3; the three prepare cases and the five reader cases hold (' + b.cases + ' of 8); no fence holds ' + FORBIDDEN_FLAGS.join(', ') + '; "' + INSERTED_LINE + '" once');
 });
 
 // ── V-161.12-WIRING ───────────────────────────────────────────────────────────────────────────
