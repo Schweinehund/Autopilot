@@ -16,7 +16,7 @@
 //   V-161.12-FIXTURES            inline fixtures: ledger, pins, identifier, placeholder and decision-block cases fire or stay silent
 //   V-161.12-REGISTRY            the RE-260 row verbatim and Draft, the map row, and both pipeline canaries
 //   V-161.12-FRONTMATTER-SUMMARY nine keys, fixed fields, 1 to 90 day window, visible block, one H1, Summary first
-//   V-161.12-DECISIONBLOCK       every Ask-the-admin lead-in: one blank line and a Case 2 table
+//   V-161.12-DECISIONBLOCK       every Ask-the-admin lead-in in recipes 23 and 21: one blank line and a Case 2 table, recipe 21 at least 23
 //   V-161.12-LEDGER              every baseline rule ID once at its position, a closed disposition list, totals equal the rows
 //   V-161.12-PINS                the SHA-256 pins of the sources index match the saved bytes after CRLF to LF
 //   V-161.12-NOSECRETS           GUID and serial rules over recipe 23 and the phase directory, the placeholder set, no at sign
@@ -70,6 +70,7 @@ const LEDGER_EXACT = true;
 const BASELINE_FILE = 'sources/cis_lvl1_macos_27.0.yaml';
 const INDEX_FILE = 'sources/161.12-SOURCES-INDEX.md';
 const MIN_DECISION_BLOCKS = 0;
+const RECIPE21_DECISION_FLOOR = 23;
 const PLACEHOLDERS = ['BASELINE_PILOT_GROUP', 'BASELINE_GROUP'];
 
 // Phase 167 archives phase directories, so the phase directory is resolved at run time from two places, by the
@@ -510,8 +511,19 @@ const COUNT_PAIRS = [
   [RECIPE21, '### Step 9: Pair the objects with compliance', '### Step 10: Pair the objects with compliance'],
   ...HUB_FILES.map((f) => [f, 'with four independently assignable Intune objects', 'with five independently assignable Intune objects']),
 ];
-const NEEDLES = [];
-const GONE = [];
+const STEP6_KEYS = ['allowAssistant', 'forceOnDeviceOnlyDictation', 'allowWritingTools', 'allowMailSummary', 'allowExternalIntelligenceIntegrations', 'allowExternalIntelligenceIntegrationsSignIn', 'allowNotesTranscriptionSummary', 'allowMailSmartReplies', 'allowNotesTranscription', 'allowSafariSummary', 'allowAirPlayIncomingRequests', 'allowApplePersonalizedAdvertising', 'allowDiagnosticSubmission'];
+const NEEDLES = [
+  ...STEP6_KEYS.map((k) => [RECIPE21, '`' + k + '`']),
+  ...['RetriesUntilHint', 'DisableGuestAccount', 'EnableGuestAccount'].map((k) => [RECIPE21, '`' + k + '`']),
+  [RECIPE21, 'mcx.DisableAutoLoginClient`'],
+  [RECIPE21, 'use the declarative management'],
+];
+const GONE = [
+  [RECIPE21, 'No saved source names a macOS key for the guest account'],
+  [RECIPE21, 'so this recipe sets no Apple Intelligence key'],
+  [RECIPE21, 'Out of scope, as the Prerequisites say'],
+  [RECIPE21, 'the Apple Intelligence restriction keys'],
+];
 const occurrences = (hay, needle) => (needle === '' ? 0 : hay.split(needle).length - 1);
 function countsProblems(read, pairs, needles, gone) {
   const problems = [];
@@ -554,8 +566,8 @@ const EXPECT_IDENT = 13;
 const EXPECT_PLACEHOLDER = 3;
 const EXPECT_PARSER = 7;
 const EXPECT_FENCE = 7;
-const EXPECT_COUNTS = 4;
-check('V-161.12-FIXTURES: 12 ledger, 6 pins, 13 identifier, 3 placeholder, 7 parser, 7 fence and 4 counts cases fire or stay silent as required', () => {
+const EXPECT_COUNTS = 6;
+check('V-161.12-FIXTURES: 12 ledger, 6 pins, 13 identifier, 3 placeholder, 7 parser, 7 fence and 6 counts cases fire or stay silent as required', () => {
   const problems = [];
 
   // Ledger cases: a synthetic three-rule baseline and documents built from row cells.
@@ -695,6 +707,8 @@ check('V-161.12-FIXTURES: 12 ledger, 6 pins, 13 identifier, 3 placeholder, 7 par
     ['an old count string left fires', cp('four objects and five objects\n' + cHeads(10)).length > 0],
     ['a missing new string fires', cp('no count here\n' + cHeads(10)).length > 0],
     ['a nine-Step recipe fires', cp('five objects\n' + cHeads(9)).length > 0],
+    ['a needle that is absent fires', countsProblems(cRead('five objects\n' + cHeads(10)), cPairs, [[RECIPE21, 'needle-text']], []).length > 0],
+    ['removed text that is still present fires', countsProblems(cRead('five objects\nold sentence\n' + cHeads(10)), cPairs, [], [[RECIPE21, 'old sentence']]).length > 0],
   ];
   for (const [label, passed] of countsCases) if (!passed) problems.push('counts: ' + label + ' failed');
 
@@ -762,13 +776,18 @@ check('V-161.12-FRONTMATTER-SUMMARY: nine keys, fixed fields, 1 to 90 day window
 });
 
 // ── V-161.12-DECISIONBLOCK ────────────────────────────────────────────────────────────────────
-check('V-161.12-DECISIONBLOCK: every Ask-the-admin lead-in has one blank line and a Case 2 table', () => {
-  const text = readFile(RECIPE);
-  if (!text) return bad([RECIPE + ' missing']);
-  const r = checkDecisionBlocks(text);
-  const problems = r.problems.map((p) => DOC_ID + ': ' + p);
-  if (r.count < MIN_DECISION_BLOCKS) problems.push(DOC_ID + ': ' + r.count + ' block(s), minimum ' + MIN_DECISION_BLOCKS);
-  return problems.length ? bad(problems) : ok(DOC_ID + ' ' + r.count + ' block(s), minimum ' + MIN_DECISION_BLOCKS);
+check('V-161.12-DECISIONBLOCK: every Ask-the-admin lead-in has one blank line and a Case 2 table, in recipe 23 and in recipe 21 (floor 23)', () => {
+  const problems = [];
+  const parts = [];
+  for (const [file, id, floor] of [[RECIPE, DOC_ID, MIN_DECISION_BLOCKS], [RECIPE21, 'RE-257', RECIPE21_DECISION_FLOOR]]) {
+    const text = readFile(file);
+    if (!text) { problems.push(file + ' missing'); continue; }
+    const r = checkDecisionBlocks(text);
+    for (const p of r.problems) problems.push(id + ': ' + p);
+    if (r.count < floor) problems.push(id + ': ' + r.count + ' block(s), minimum ' + floor);
+    parts.push(id + ' ' + r.count + ' block(s), minimum ' + floor);
+  }
+  return problems.length ? bad(problems) : ok(parts.join('; '));
 });
 
 // ── V-161.12-LEDGER ───────────────────────────────────────────────────────────────────────────
