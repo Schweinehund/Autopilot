@@ -1159,7 +1159,7 @@ Plans:
 
 ### Phase 999.57: timeServer for Macs on recipe 22's script route (BACKLOG)
 
-**Goal:** [Captured for future planning] Phase 161.12 D-17: ledger row 94 reads fail unless the baseline value is tailored, and recipe 22 says Macs on its script route take no Time Server payload. Decide whether those Macs get a `timeServer` route, and which value, and update the row.
+**Goal:** [Captured for future planning] Phase 161.12 D-17: ledger row 94 reads fail on recipe 22's script-route Macs and, on its Time Server route Macs, pass where `timeServer` is `time.apple.com` and fail for an organization time server unless the baseline value is tailored (projection Referee, quick 261204-06r), and recipe 22 says Macs on its script route take no Time Server payload. Decide whether those Macs get a `timeServer` route, and which value, and update the row.
 **Requirements:** TBD
 **Plans:** 0 plans
 
