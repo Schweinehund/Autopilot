@@ -278,11 +278,12 @@ Nothing in this recipe changes a setting on a Mac. The check reads settings, and
 
 ### Step 2: Generate the compliance script
 
-Generate the script on any host with Python 3.12 or later. mSCP's install guide says `Python >= 3.12.1`, and its project file says `requires-python = ">=3.12"`. Clone mSCP, check out the pinned commit and run the guidance command with the script option on the macOS 27.0 baseline file, `cis_lvl1_macos_27.0.yaml`. The environment commands follow mSCP's install guide. The clone, the checkout and the last line don't come from it:
+Generate the script on any host with Python 3.12 or later. mSCP's install guide says `Python >= 3.12.1`, and its project file says `requires-python = ">=3.12"`. Clone mSCP, check out the pinned commit and run the guidance command with the script option on the macOS 27.0 baseline file, `cis_lvl1_macos_27.0.yaml`. The environment commands follow mSCP's install guide. The clone, the checkout, the `set -e` line and the last line don't come from it, and the `set -e` line stops the commands at the first one that fails:
 
 ```sh
 #!/bin/sh
 # Runs on the admin workstation and changes no Mac.
+set -e
 git clone https://github.com/usnistgov/macos_security
 cd macos_security
 git checkout cc1cc8c857fab06877e7fc5cb52ae217efdea1fc
@@ -301,17 +302,18 @@ Don't pass `--audit_name`. mSCP's help says it sets "the name of audit plist and
 
 ### Step 3: Prepare the script for Intune
 
-The Intune settings in Step 4 have no field for script arguments (reasoning, not a Microsoft statement), and the generated script with no arguments ends in a `while true` loop that shows a menu and waits. Microsoft says "Shell scripts that run for longer than 60 minutes are stopped and reported as *failed*." So the script has to receive `--check` before it starts. Save this as the prepared copy, in the folder that holds the generated script. mSCP builds that folder from the output directory and the baseline name, so for the command in Step 2 it is `out/cis_lvl1_macos_27.0`, and it names the script `cis_lvl1_macos_27.0_compliance.sh`:
+The Intune settings in Step 4 have no field for script arguments (reasoning, not a Microsoft statement), and the generated script with no arguments ends in a `while true` loop that shows a menu and waits. Microsoft says "Shell scripts that run for longer than 60 minutes are stopped and reported as *failed*." So the script has to receive `--check` before it starts. Save this as the prepared copy, in the folder that holds the generated script, and run it from that folder. mSCP builds that folder from the output directory and the baseline name, so for the command in Step 2 it is `out/cis_lvl1_macos_27.0`, and it names the script `cis_lvl1_macos_27.0_compliance.sh`:
 
 ```sh
 #!/bin/sh
 # Runs on the admin workstation. Writes the Intune copy of the script beside the original.
+[ -s cis_lvl1_macos_27.0_compliance.sh ] || { echo "cis_lvl1_macos_27.0_compliance.sh is missing or empty here: run this from the folder that holds it" >&2; exit 1; }
 tr -d '\r' < cis_lvl1_macos_27.0_compliance.sh | sed '1a\
 set -- --check' > cis_lvl1_macos_27.0_compliance.intune.sh
 head -2 cis_lvl1_macos_27.0_compliance.intune.sh
 ```
 
-The first command strips the CR that a Windows generator writes, and the `sed` command inserts one line after the first line. The last command prints the first two lines of the prepared file, which read `#!/bin/zsh --no-rcs` (the shebang that mSCP's script opens with) and then `set -- --check`. The inserted line gives the script one argument, so the script takes its check branch and ends instead of waiting in the menu (reasoning from the script's argument handling, not an mSCP statement; `[PILOT]` on a Mac). The commands need a POSIX shell: macOS, Linux, or Git Bash or WSL on Windows.
+The first command stops with a message, and writes no file, when the generated script is missing or empty in the folder that you run the fence from. The `tr` command strips the CR that a Windows generator writes, and the `sed` command inserts one line after the first line. The last command prints the first two lines of the prepared file, which read `#!/bin/zsh --no-rcs` (the shebang that mSCP's script opens with) and then `set -- --check`. The inserted line gives the script one argument, so the script takes its check branch and ends instead of waiting in the menu (reasoning from the script's argument handling, not an mSCP statement; `[PILOT]` on a Mac). The commands need a POSIX shell: macOS, Linux, or Git Bash or WSL on Windows.
 
 ### Step 4: Add the script to Intune
 
@@ -334,21 +336,23 @@ Microsoft's path is "Select Devices > By platform > macOS > Organize devices > C
 
 ```sh
 #!/bin/sh
-# Prints one line: checked=<time> rules=<n> fail=<n> <failing rule IDs>
+# Prints one line: checked=<time> rules=<n> fail=<n> <failing rule IDs>, or one status word
 p=/Library/Preferences/org.cis_lvl1_macos_27.0.audit.plist
 [ -r "$p" ] || { echo "no-audit-plist"; exit 0; }
-/usr/libexec/PlistBuddy -c Print "$p" 2>/dev/null | awk '
+out=$(/usr/libexec/PlistBuddy -c Print "$p" 2>/dev/null) || { echo "unreadable-audit-plist"; exit 0; }
+printf '%s\n' "$out" | awk '
 /lastComplianceCheck =/ { t = $3 }
 / = Dict \{/ { r = $1; n++ }
 /finding = true/ { f++; ids = ids " " r }
-END { printf "checked=%s rules=%d fail=%d%s\n", t, n, f, ids }'
+END { if (n == 0) { print "no-rules-in-plist"; exit }
+printf "checked=%s rules=%d fail=%d%s\n", t, n, f, ids }'
 ```
 
-The script reads the plist that the Step 4 script writes. mSCP's script names that plist from the baseline name, so for the 27.0 baseline it is `org.cis_lvl1_macos_27.0.audit.plist` under `/Library/Preferences`. A rule that fails has `finding = true`: mSCP's script counts a rule as compliant when its finding is `false`. The script prints the check time, the number of rules in the plist, the number that fail and their IDs. It prints no host name, although the plist holds the Mac's name.
+The script reads the plist that the Step 4 script writes. mSCP's script names that plist from the baseline name, so for the 27.0 baseline it is `org.cis_lvl1_macos_27.0.audit.plist` under `/Library/Preferences`. A rule that fails has `finding = true`: mSCP's script counts a rule as compliant when its finding is `false`. The script prints the check time, the number of rules in the plist, the number that fail and their IDs. It prints `unreadable-audit-plist` when PlistBuddy exits with an error on the plist, and `no-rules-in-plist` when the plist holds no rule results, so an unread plist never shows as `fail=0`. It prints no host name, although the plist holds the Mac's name.
 
 Microsoft says "The result returned by the shell script must be 20 KB or less." The longest line this script prints, with all 96 rule IDs, is about 3.4 KB (measured). Microsoft says "Shell scripts provided in custom attribute profiles run every 8 hours on managed Macs and report their status." so a result can lag a check by up to 8 hours. The saved page doesn't say what account a custom attribute script runs as, so whether it can read the plist is `[PILOT]`, and so is how `PlistBuddy` prints the time (if it prints several words, `checked=` shows the first).
 
-For macOS 26 Macs, the 26.0 baseline writes `cis_lvl1_macos_26.0_compliance.sh` and the plist `org.cis_lvl1_macos_26.0.audit.plist`, because mSCP names both from the baseline file (measured, `[PILOT]` on a Mac). Change `27.0` to `26.0` in the file name in Step 3's fence and in the plist path in this fence, add that pair as a second script and a second custom attribute, and assign the pair to a group that holds only the macOS 26 Macs. The fences in this recipe stay on 27.0.
+For macOS 26 Macs, the 26.0 baseline writes `cis_lvl1_macos_26.0_compliance.sh` and the plist `org.cis_lvl1_macos_26.0.audit.plist`, because mSCP names both from the baseline file (measured, `[PILOT]` on a Mac). Change `27.0` to `26.0` in every file name in Step 3's fence and in the plist path in this fence, add that pair as a second script and a second custom attribute, and assign the pair to a group that holds only the macOS 26 Macs. The fences in this recipe stay on 27.0.
 
 ### Step 6: Read the report
 
@@ -359,7 +363,7 @@ Open the custom attribute in the admin center and read each Mac's result. The li
 - `fail=` is the number of rules with `finding = true`.
 - The IDs after `fail=` are the failing rules. Compare them with the ledger's Projected column: a rule projected to pass that fails needs a look at its route, and a rule projected to fail that passes tells you the projection was wrong.
 
-A result of `no-audit-plist` means the script hasn't run on that Mac, or the attribute can't read the file. A pass count is a projection until a pilot reads a report, so don't quote the ledger's 47 as a result.
+A result of `no-audit-plist` means the script hasn't run on that Mac, or the attribute can't read the file. A result of `unreadable-audit-plist` or `no-rules-in-plist` means the plist exists but the script read no rule from it, so neither is a passing reading. What a corrupt or half-written plist makes PlistBuddy print is `[PILOT]`. A pass count is a projection until a pilot reads a report, so don't quote the ledger's 47 as a result.
 
 ### Step 7: Record exceptions
 
@@ -374,7 +378,7 @@ Each item here is `[PILOT]`, because no pilot has run the recipe. Nothing visibl
 Check one pilot Mac before you widen the assignment. Read the Intune side first, then the Mac, and don't paste a host name or a serial number into a ticket.
 
 1. **The script's status.** Under **Devices** > **By platform** > **macOS** > **Manage devices** > **Scripts**, select the script and open its device status. Microsoft says a Success status indicates that the script returned zero as the exit code, and a Failed status indicates a non-zero exit code or a malformed script. Scripts that run for longer than 60 minutes are stopped and reported as failed, so a run that stops at 60 minutes may mean Step 3's line is missing, and no saved source rules out another cause (reasoning, not a Microsoft statement).
-2. **The custom attribute value.** Open the custom attribute and read the pilot Mac's result. It reads `checked=`, `rules=` and `fail=`, then the failing IDs, or `no-audit-plist`.
+2. **The custom attribute value.** Open the custom attribute and read the pilot Mac's result. It reads `checked=`, `rules=` and `fail=`, then the failing IDs, or one of `no-audit-plist`, `unreadable-audit-plist` and `no-rules-in-plist`.
 3. **The check time.** Confirm that `checked=` falls inside the last scheduled run, allowing for the 8-hour attribute cadence.
 4. **The failing IDs against the ledger.** Compare each failing ID with the ledger's Projected column and note every rule whose reading differs from its projection.
 
@@ -403,6 +407,8 @@ This reading hasn't run on a pilot Mac, so every Projected cell in the ledger is
 | The script fails on its first line | The generator's CR line ends are still in the file, so the shebang line carries a CR (reasoning, not an mSCP statement `[PILOT]`). Prepare the script again in Step 3, which strips them. | -- |
 | The attribute reads `no-audit-plist` after the script ran | `--audit_name` was passed in Step 2, so the plist has another name. mSCP's help says the option sets "the name of audit plist and log (defaults to baseline name)". Generate the script again without it. | -- |
 | The attribute reads `no-audit-plist` and the script never ran on that Mac | The script isn't assigned to the Mac's group, or the Mac hasn't checked in. Read the script's device status. | -- |
+| The attribute reads `unreadable-audit-plist` | PlistBuddy exited with an error on the audit plist, so the file may be corrupt or cut short, and which files do that is `[PILOT]`. Read the script's device status, then the plist on the Mac. | -- |
+| The attribute reads `no-rules-in-plist` | The plist holds no rule results, for example after a scan that stopped before it wrote one (reasoning, not an mSCP statement). Read the script's device status, and read the attribute again after the next scheduled run. | -- |
 | The attribute's `checked=` time is old | The script's frequency is longer than you set, or the script stopped. Read the script's device status, then the Mac's check-in. | -- |
 | Intune rejects the script upload | The shebang `#!/bin/zsh --no-rcs` carries an argument, which no saved Microsoft page covers `[PILOT]`. Change the first line to `#!/bin/zsh`. | -- |
 

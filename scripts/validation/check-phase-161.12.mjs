@@ -381,17 +381,22 @@ function fenceBehavior(fences, roles) {
       else syntax++;
     });
     if (problems.length) return { problems, syntax, cases };
-    // Prepare: a synthetic generated script with CRLF line ends goes through the prepare fence.
+    // Prepare, missing input (WR-06): with no generated script the fence must exit non-zero, name the script and write no copy.
     const prep = fences[roles.prepare].body;
-    writeFileSync(join(dir, GENERATED), '#!/bin/zsh --no-rcs\r\n# a comment\r\necho hi\r\n');
     writeFileSync(join(dir, 'prepare.sh'), prep);
+    const rm0 = sh(['prepare.sh']);
+    if (rm0.error) problems.push('the prepare fence could not run (' + rm0.error.code + ')');
+    else if (rm0.status === 0 || !String(rm0.stderr).includes(GENERATED) || existsSync(join(dir, PREPARED))) problems.push('the prepare fence with no generated script exited ' + rm0.status + ', did not name ' + GENERATED + ' on stderr, or wrote ' + PREPARED + ' (the missing-input case)');
+    else cases++;
+    // Prepare: a synthetic generated script with CRLF line ends and a mid-line CR (only tr removes it) goes through the prepare fence.
+    writeFileSync(join(dir, GENERATED), '#!/bin/zsh --no-rcs\r\n# a\rcomment\r\necho hi\r\n');
     const rp = sh(['prepare.sh']);
     if (rp.error) problems.push('the prepare fence could not run (' + rp.error.code + ')');
     else if (rp.status !== 0 || !existsSync(join(dir, PREPARED))) problems.push('the prepare fence exited ' + rp.status + ' or wrote no ' + PREPARED);
     else {
       const got = readFileSync(join(dir, PREPARED), 'utf8');
       if (got.includes('\r')) problems.push('the prepared copy still holds a CR');
-      if (got !== '#!/bin/zsh --no-rcs\n' + INSERTED_LINE + '\n# a comment\necho hi\n') problems.push('the prepared copy is not the shebang, the inserted line, the comment and the echo line');
+      if (got !== '#!/bin/zsh --no-rcs\n' + INSERTED_LINE + '\n# acomment\necho hi\n') problems.push('the prepared copy is not the shebang, the inserted line, the comment and the echo line');
       else cases++;
     }
     // Reader: the two absolute paths are rewritten (each counted), then the copy runs against a stub and a fixture.
@@ -416,6 +421,20 @@ function fenceBehavior(fences, roles) {
         if (b.error) problems.push('the reader fence could not run (' + b.error.code + ')');
         else if (b.status !== 0 || b.stdout !== READER_OUT + '\n') problems.push('the reader fence with a plist printed "' + String(b.stdout).trim() + '", expected the fixture line');
         else cases++;
+        // Status words (P-03, WR-07): an empty read, a plist with no rule and a PlistBuddy that fails each print one word, never counts.
+        const word = (label, expected) => {
+          const c = sh(['reader.sh']);
+          if (c.error) problems.push('the reader fence could not run (' + c.error.code + ')');
+          else if (c.status !== 0 || c.stdout !== expected + '\n') problems.push('the reader fence with ' + label + ' printed "' + String(c.stdout).trim() + '", expected ' + expected);
+          else cases++;
+        };
+        writeFileSync(join(dir, 'fixture.txt'), '');
+        word('an empty read', 'no-rules-in-plist');
+        writeFileSync(join(dir, 'fixture.txt'), ['Dict {', '    lastComplianceCheck = 2026-12-03T16:00:00Z', '}', ''].join('\n'));
+        word('a plist with no rule', 'no-rules-in-plist');
+        writeFileSync(join(dir, 'pb'), '#!/bin/sh\nexit 1\n');
+        chmodSync(join(dir, 'pb'), 0o755);
+        word('a failing PlistBuddy', 'unreadable-audit-plist');
       }
     }
   } finally {
@@ -924,7 +943,7 @@ check('V-161.12-FENCES: exactly three sh fences open #!/bin/sh and hold no fix f
   if (r.problems.length) return bad(r.problems);
   const b = fenceBehavior(r.fences, r.roles);
   if (b.problems.length) return bad(b.problems);
-  return ok('3 fences; sh -n ' + b.syntax + ' of 3; the prepare case and both reader cases hold (' + b.cases + ' of 3); no fence holds ' + FORBIDDEN_FLAGS.join(', ') + '; "' + INSERTED_LINE + '" once');
+  return ok('3 fences; sh -n ' + b.syntax + ' of 3; both prepare cases and the five reader cases hold (' + b.cases + ' of 7); no fence holds ' + FORBIDDEN_FLAGS.join(', ') + '; "' + INSERTED_LINE + '" once');
 });
 
 // ── V-161.12-WIRING ───────────────────────────────────────────────────────────────────────────
