@@ -2,20 +2,20 @@
 gsd_state_version: "1.0"
 milestone: v1.23
 milestone_name: phase summary (Phases 160-167) — IN PROGRESS
-current_phase: 161
-current_phase_name: Vendor De-Bloat into the Kiosk Baseline
+current_phase: "161.12"
+current_phase_name: macOS secure baseline gap closure against mSCP CIS Level 1 for macOS 27
 status: planning
 stopped_at: Phase 161.11 complete, ready to plan Phase 161
-last_updated: "2026-12-03T19:22:50.484Z"
+last_updated: "2026-12-04T00:00:34.716Z"
 last_activity: 2026-12-03
 last_activity_desc: Phase 161.11 complete, transitioned to Phase 161
-state_head: 10b916dd3543900f3ec1f5bc61cad6e9dd02eb6b
+state_head: d6d8ce2c27b8010dd53b8acf5f15f7010e8bbded
 progress:
   total_phases: 20
   completed_phases: 2
-  total_plans: 68
+  total_plans: 74
   completed_plans: 65
-  percent: 11
+  percent: 10
 ---
 
 # Project State
@@ -32,6 +32,9 @@ See: .planning/PROJECT.md (updated 2026-11-21 after Phase 161.1)
 Phase 161.9 (macOS secure baseline recipe through Intune, inserted 2026-11-27 under /goal, Jira RTS-1041) — PLANS 1-5 COMPLETE 2026-11-28, VERIFIED human_needed (4/4), SECURED 48/48 (0 open), code review (0 critical, 6 warnings, 5 info) and ponytail (PT-1..PT-12) dispositioned: WR-02..05 and PT-1..PT-7 fixed in quick 261128-cfx (leaf now 7 checks), the rest in backlog 999.39 (WR-06 is 999.34); owner pilot declined 2026-11-28 and owed as UAT test 1, recipe 21 Draft; owner ruled the DDM Passcode fallback stays pilot-only (D-09 unchanged). After PLANNED (5 sequential plans, checker 0 blockers, decision coverage 31/31) and DISCUSSED: grill tree Q1-Q28, Finder 42 / Adversary disproved 8 and downgraded 10 / Referee 36 real (0 Critical, 13 Medium, 23 Low) and 6 false positives plus Q29-Q34, CONTEXT D-01..D-31, SBL-01..03; next /gsd-plan-phase 161.9. Its D-06 plan corrects guide 03 (Firewall :259, :267, :269; Gatekeeper :277; Restrictions pointer), guide 06:61 and recipe 13 (:116, :118 and one Step 4 line), bracketed by the named validators and the content-pin diff.
 
 Phase 161.8 (macOS Microsoft 365 apps deployment and configuration documents through Intune, inserted 2026-11-27 under /goal, Jira RTS-1038) — PLANS 1-5 COMPLETE 2026-11-27, VERIFIED human_needed (5/5), SECURED 47/47 (0 open), ponytail PT-1..PT-7 fixed (quick 261127-hhm) and PT-8..PT-11 plus code review WR-01..WR-04 in backlog 999.32, owner pilot DECLINED 2026-11-27 and owed as a verify-work human test: recipe 20 (RE-255) and guide 14 (RE-256) stay Draft with their `[PILOT]` tags unread (leaf 7/7, apex 117/0/0, registry 250 rows, Approved 238, canaries 250 and 238, ledger found 234 missing 0 after ponytail row M235), OFC-01, OFC-02 and OFC-04 flipped in Draft-allowed form, the Phase 161.8 carry-forwards block below holds the hand-offs; next /gsd-verify-work 161.8 (pilot UAT) and /gsd-secure-phase 161.8 after any pilot write-back (161.8-05: post-wave comparison, identifier and tenant counts 0, D-31 scope notes on Phase 167 success criterion 3 and HARN-04 and the needle list landed before the checkpoint, decline recorded after it; 161.8-04: one fresh claude -p judge over recipe 20, guide 14 and 25 changed ranges read TOTALS entries=384 supported=362 not_supported=22 with 15 fixes accepted and 7 Document C entries declined by word-diff proof, one read-only adversarial review confirmed 38 findings and every one is dispositioned (32 accepted, 2 declined, 2 blocked on owner rulings M-4 the D-06 Mac-with-Office reading and M-5 pilot-first on the shared profile, 1 deferred by the four-file cap to /gsd-quick, 1 Medium not itemized by the report), the Critical Folder Backup rollback fixed, ledger now 233 rows found 233 missing 0, leaf 7 PASS, check-phase-161.5 8 PASS and the 161.5 quote checker found 250 at baseline; four decision problems (D-08 with D-27, D-20, D-05 with D-04, D-06) go to the owner before the 161.8-05 pilot; 161.8-03: recipe 17 and guide 13 now describe one Microsoft AutoUpdate profile shared with recipe 20, dated pilot lines byte-identical by content hash, check-phase-161.5 8 PASS and the 161.5 quote checker found 250 missing 0 equal before and after, the leaf at 7 PASS with 29 wiring pairs, OFC-03 flipped, owner sentence below at the 2026-11-26 note; 161.8-02: recipe 20 RE-255 and guide 14 RE-256 landed as Draft with the filename-map canary at 250, check-phase-161.8 at 7 PASS, the four plan-02 surfaces wired with exact numstat, apex 117/0/0 in 105 s, ledger found 222 missing 0, no requirement flipped; 161.8-01: GATE-BASELINE at c9e96425 with apex 117/0/0 in 103 s, ledger found 220 missing 0, GUID/serial/tenant counts 0, preference surface re-measured at 138 summed entries, ROADMAP line 31 now 48/48 across 16 phases, 161.4 scope note and backlog 999.24-999.31 landed, check-phase-54 32/0/0 both sides, no requirement flipped; execution closed at 161.8-05) after PLANNED (5 sequential plans, checker 0 blockers and 2 budget warnings dispositioned, decision coverage 34/34) after DISCUSSED: grill tree Q1-Q24, Finder 49 / Adversary disproved 1 and downgraded 6 / Referee 48 real incl. 3 Critical plus Q25-Q41, CONTEXT D-01..D-34, OFC-01..04. Its D-18 plan edits recipe 17 and guide 13 (the Microsoft AutoUpdate profile lines, dated [PILOT] lines untouched); the owner is told before the 161.5-05 pilot resumes at Step 7. Owner tenant action (not docs): the tenant's Defender Microsoft AutoUpdate profile is renamed and extended only by the owner, after the D-06 reading.
+Phase: 161.12 (macOS secure baseline gap closure against mSCP CIS Level 1 for macOS 27, inserted 2026-12-03 under /goal from backlog 999.52, Jira RTS-1051) — PLANNED 2026-12-03: 6 sequential plans, checker 0 blockers after one revision, decision coverage 24/24; owner decision checkpoints converted to recorded R-Q2/R-N3 rulings under the /goal; only the D-20 owner pilot remains an owner checkpoint
+Plan: 0 of 6
+Status: Ready to execute
 Phase: 161.11 (macOS Outlook and OneDrive first-run configuration through Intune, inserted 2026-12-02 under /goal, Jira RTS-1049) — COMPLETE 2026-12-03: PLANS 1-5 done, VERIFIED passed on the owner's pilot waiver (4/4 automated must-haves; owner chose "Waive the pilot" and "Keep Complete" for ODF-01/03, 7aec1a71), SECURED 46/46 (0 open; T-161.11-28 closed by the owner's own answer), code review (0 critical, 4 warnings, 7 info) and ponytail (0 must-fix, 2 should-fix, 7 nice-to-have) dispositioned in 161.11-REVIEW-DISPOSITION.md: 15 fixed by quick 261203-3ny, 5 deferred to backlog 999.49; /gsd-secure-phase 161.8 re-audit 47/47 (1a552a93); ODF-01..03 Complete; recipe 20, guide 14 and the end-user guide stay Draft
 Plan: 5 of 5 complete (161.11-01 to 161.11-05 done 2026-12-03; owner answer 2026-12-03, verbatim: 'I no longer have a mac running 26.4 so this is not possible.'; then the owner waived the pilot: UAT test 1 skipped, plain [PILOT] tags unread, documents Draft)
 Status: Phase 161.11 complete (ROADMAP [x]); verified passed on the owner waiver, secured 46/46; RTS-1049 Done; nothing pushed
