@@ -593,7 +593,7 @@ Plans:
 
   1. `MILESTONE_CLOSE_SHAS.V122 = 0399e715` is inserted strictly before the `V14` entry in `scripts/validation/_lib/frozen-at-close.mjs`, re-recovered at plan time via the subject-line pair discriminator at count=1 and regression-checked against V117-V121; `readAtV122Close` and `lsTreeAtV122Close` are exported following the unbroken V18→V121 pattern (seventh link in the V117→V122 chain).
   2. `v1.22-milestone-audit.mjs`'s C1-C16 reads and its C17 spawn convert from live HEAD to the V122 snapshot via `withDocsAtClose`, including the four `existsSync` doc-path gates (the CR-01 class), while the contract-presence guard stays live per the standing v1.21 Phase 153 D-11 ruling.
-  3. The 21st Path-A audit-harness lineage ships: `v1.23-milestone-audit.mjs` forked from the frozen v1.22 blob with its sidecar and a fresh baseline, `check-phase-160..167` content leaves, the apex `check-phase-{last}` generated as `[48..last-1]+[30,31]`, and the 20th CI coexistence workflow (`workflow_dispatch` + `fetch-depth: 0`). **[SCOPE NOTE, D-53]** Phase 161.1 (inserted 2026-11-18) authored its own standalone leaf `scripts/validation/check-phase-161.1.mjs`; the integer span [48..last-1] cannot include a decimal phase, so the apex adds `'161.1'` to `CHAIN_EXTRA` beside 30 and 31, and Phase 167 does not regenerate that leaf. The needle list and the count derivation are in 161.1-EVIDENCE.md. **[SCOPE NOTE, 161.2 D-38]** Phase 161.2 (inserted 2026-11-21) authors the standalone leaf `scripts/validation/check-phase-161.2.mjs` the same way, so the apex adds `'161.2'` to `CHAIN_EXTRA` as well; its needle list and the updated expected counts are in 161.2-EVIDENCE.md. **[SCOPE NOTE, 161.3 D-19]** Phase 161.3 (inserted 2026-11-24) authors the standalone leaf `scripts/validation/check-phase-161.3.mjs` the same way, so the apex adds `'161.3'` to `CHAIN_EXTRA` as well; its needle list and the updated expected counts are in 161.3-EVIDENCE.md. **[SCOPE NOTE, 161.5 D-22]** Phase 161.5 (inserted 2026-11-25) authors the standalone leaf `scripts/validation/check-phase-161.5.mjs` the same way, so the apex adds `'161.5'` to `CHAIN_EXTRA` as well; this leaf also walks the 161.5 phase directory, resolved from `.planning/phases/` or, after archival, `.planning/milestones/v1.23-phases/`; its needle list and the updated expected counts are in 161.5-EVIDENCE.md. **[SCOPE NOTE, 161.6 D-27]** Phase 161.6 (inserted 2026-11-25) authors the standalone leaf `scripts/validation/check-phase-161.6.mjs` the same way, so the apex adds `'161.6'` to `CHAIN_EXTRA` as well; this leaf also walks the 161.6 phase directory, resolved from `.planning/phases/` or, after archival, `.planning/milestones/v1.23-phases/`; its needle list (RE-253, `docs/recipes/18-mac-ddm-software-updates.md`, UPD-01, UPD-02, UPD-03, the `CHAIN_EXTRA` member `'161.6'` and the leaf's six check IDs) and the updated expected counts are in 161.6-EVIDENCE.md. **[SCOPE NOTE, 161.7 D-18]** Phase 161.7 (inserted 2026-11-26) authors the standalone leaf `scripts/validation/check-phase-161.7.mjs` the same way, so the apex adds `'161.7'` to `CHAIN_EXTRA` as well; this leaf also walks the 161.7 phase directory, resolved from `.planning/phases/` or, after archival, `.planning/milestones/v1.23-phases/`; its needle list (RE-254, `docs/recipes/19-mac-filevault.md`, FVE-01, FVE-02, the `CHAIN_EXTRA` member `'161.7'` and the leaf's six check IDs) and the updated expected counts are in 161.7-EVIDENCE.md. **[SCOPE NOTE, 161.8 D-31]** Phase 161.8 (inserted 2026-11-27) authors the standalone leaf `scripts/validation/check-phase-161.8.mjs` the same way, so the apex adds `'161.8'` to `CHAIN_EXTRA` as well; this leaf also walks the 161.8 phase directory, resolved from `.planning/phases/` or, after archival, `.planning/milestones/v1.23-phases/`, and derives its tenant-name needle at run time from the phase's source todo, so the todo must stay under `.planning/todos/pending/` or `.planning/todos/completed/`; its needle list (RE-255, RE-256, `docs/recipes/20-mac-microsoft-365-apps.md`, `docs/admin-setup-macos/14-microsoft-365-apps-configuration.md`, OFC-01, OFC-02, OFC-03, OFC-04, the `CHAIN_EXTRA` member `'161.8'` and the leaf's seven check IDs) and the updated expected counts are in 161.8-EVIDENCE.md. **[SCOPE NOTE, 161.9 D-28]** Phase 161.9 (inserted 2026-11-27) authors the standalone leaf `scripts/validation/check-phase-161.9.mjs` the same way, so the apex adds `'161.9'` to `CHAIN_EXTRA` as well; this leaf walks the 161.9 phase directory, resolved from `.planning/phases/` or, after archival, `.planning/milestones/v1.23-phases/`, so `sources/` must stay beside it, and it has no source-todo dependency; its needle list (RE-257, `docs/recipes/21-mac-secure-baseline.md`, SBL-01, SBL-02, SBL-03, the `CHAIN_EXTRA` member `'161.9'` and the leaf's seven check IDs) and the updated expected counts are in 161.9-EVIDENCE.md. **[SCOPE NOTE, 161.10 D-23]** Phase 161.10 (inserted 2026-12-02) authors the standalone leaf `scripts/validation/check-phase-161.10.mjs` the same way, so the apex adds `'161.10'` to `CHAIN_EXTRA` as well, as the string and never the number literal: in JavaScript `161.10 === 161.1`, and the chain builds `check-phase-${m}.mjs`, so a number would run `check-phase-161.1.mjs` twice and never run 161.10's; Phase 167 should also add the module-load guard `new Set([...CHAIN_PHASES, ...CHAIN_EXTRA].map(String)).size === CHAIN_PHASES.length + CHAIN_EXTRA.length`; this leaf walks the 161.10 phase directory, resolved by its full name from `.planning/phases/` or, after archival, `.planning/milestones/v1.23-phases/`, so `sources/` must stay beside it, it spawns `sh` and `bash` for its script check, and it has no source-todo dependency; its needle list (RE-259, `docs/recipes/22-mac-location-services.md`, LOC-01, LOC-02, LOC-03, the `CHAIN_EXTRA` member `'161.10'` and the leaf's eight check IDs) and the updated expected counts are in 161.10-EVIDENCE.md. **[SCOPE NOTE, 161.11 D-21]** Phase 161.11 (inserted 2026-12-02) authors the standalone leaf `scripts/validation/check-phase-161.11.mjs` the same way, so the apex adds `'161.11'` to `CHAIN_EXTRA` as well, as the string like `'161.10'`: the number literal 161.11 does not collide with 161.1, but every decimal member stays a string because `String(161.10)` is `'161.1'`, and the module-load guard named in the 161.10 note covers it; this leaf walks the 161.11 phase directory, resolved by its full name from `.planning/phases/` or, after archival, `.planning/milestones/v1.23-phases/`, so `sources/` and `discuss/` must stay beside it (V-161.11-ASBUILT reads `discuss/161.11-as-built-onedrive-start.sh`), it spawns `sh` and `bash` for its script check, and it derives its tenant-string needles at run time from the 161.8 source todo, as the 161.8 leaf does, so that todo must stay under `.planning/todos/pending/` or `.planning/todos/completed/`; its needle list (RE-255, RE-256, RE-258, the three document paths, ODF-01, ODF-02, ODF-03, the `CHAIN_EXTRA` member `'161.11'` and the leaf's nine check IDs) and the updated expected counts are in 161.11-EVIDENCE.md.
+  3. The 21st Path-A audit-harness lineage ships: `v1.23-milestone-audit.mjs` forked from the frozen v1.22 blob with its sidecar and a fresh baseline, `check-phase-160..167` content leaves, the apex `check-phase-{last}` generated as `[48..last-1]+[30,31]`, and the 20th CI coexistence workflow (`workflow_dispatch` + `fetch-depth: 0`). **[SCOPE NOTE, D-53]** Phase 161.1 (inserted 2026-11-18) authored its own standalone leaf `scripts/validation/check-phase-161.1.mjs`; the integer span [48..last-1] cannot include a decimal phase, so the apex adds `'161.1'` to `CHAIN_EXTRA` beside 30 and 31, and Phase 167 does not regenerate that leaf. The needle list and the count derivation are in 161.1-EVIDENCE.md. **[SCOPE NOTE, 161.2 D-38]** Phase 161.2 (inserted 2026-11-21) authors the standalone leaf `scripts/validation/check-phase-161.2.mjs` the same way, so the apex adds `'161.2'` to `CHAIN_EXTRA` as well; its needle list and the updated expected counts are in 161.2-EVIDENCE.md. **[SCOPE NOTE, 161.3 D-19]** Phase 161.3 (inserted 2026-11-24) authors the standalone leaf `scripts/validation/check-phase-161.3.mjs` the same way, so the apex adds `'161.3'` to `CHAIN_EXTRA` as well; its needle list and the updated expected counts are in 161.3-EVIDENCE.md. **[SCOPE NOTE, 161.5 D-22]** Phase 161.5 (inserted 2026-11-25) authors the standalone leaf `scripts/validation/check-phase-161.5.mjs` the same way, so the apex adds `'161.5'` to `CHAIN_EXTRA` as well; this leaf also walks the 161.5 phase directory, resolved from `.planning/phases/` or, after archival, `.planning/milestones/v1.23-phases/`; its needle list and the updated expected counts are in 161.5-EVIDENCE.md. **[SCOPE NOTE, 161.6 D-27]** Phase 161.6 (inserted 2026-11-25) authors the standalone leaf `scripts/validation/check-phase-161.6.mjs` the same way, so the apex adds `'161.6'` to `CHAIN_EXTRA` as well; this leaf also walks the 161.6 phase directory, resolved from `.planning/phases/` or, after archival, `.planning/milestones/v1.23-phases/`; its needle list (RE-253, `docs/recipes/18-mac-ddm-software-updates.md`, UPD-01, UPD-02, UPD-03, the `CHAIN_EXTRA` member `'161.6'` and the leaf's six check IDs) and the updated expected counts are in 161.6-EVIDENCE.md. **[SCOPE NOTE, 161.7 D-18]** Phase 161.7 (inserted 2026-11-26) authors the standalone leaf `scripts/validation/check-phase-161.7.mjs` the same way, so the apex adds `'161.7'` to `CHAIN_EXTRA` as well; this leaf also walks the 161.7 phase directory, resolved from `.planning/phases/` or, after archival, `.planning/milestones/v1.23-phases/`; its needle list (RE-254, `docs/recipes/19-mac-filevault.md`, FVE-01, FVE-02, the `CHAIN_EXTRA` member `'161.7'` and the leaf's six check IDs) and the updated expected counts are in 161.7-EVIDENCE.md. **[SCOPE NOTE, 161.8 D-31]** Phase 161.8 (inserted 2026-11-27) authors the standalone leaf `scripts/validation/check-phase-161.8.mjs` the same way, so the apex adds `'161.8'` to `CHAIN_EXTRA` as well; this leaf also walks the 161.8 phase directory, resolved from `.planning/phases/` or, after archival, `.planning/milestones/v1.23-phases/`, and derives its tenant-name needle at run time from the phase's source todo, so the todo must stay under `.planning/todos/pending/` or `.planning/todos/completed/`; its needle list (RE-255, RE-256, `docs/recipes/20-mac-microsoft-365-apps.md`, `docs/admin-setup-macos/14-microsoft-365-apps-configuration.md`, OFC-01, OFC-02, OFC-03, OFC-04, the `CHAIN_EXTRA` member `'161.8'` and the leaf's seven check IDs) and the updated expected counts are in 161.8-EVIDENCE.md. **[SCOPE NOTE, 161.9 D-28]** Phase 161.9 (inserted 2026-11-27) authors the standalone leaf `scripts/validation/check-phase-161.9.mjs` the same way, so the apex adds `'161.9'` to `CHAIN_EXTRA` as well; this leaf walks the 161.9 phase directory, resolved from `.planning/phases/` or, after archival, `.planning/milestones/v1.23-phases/`, so `sources/` must stay beside it, and it has no source-todo dependency; its needle list (RE-257, `docs/recipes/21-mac-secure-baseline.md`, SBL-01, SBL-02, SBL-03, the `CHAIN_EXTRA` member `'161.9'` and the leaf's seven check IDs) and the updated expected counts are in 161.9-EVIDENCE.md. **[SCOPE NOTE, 161.10 D-23]** Phase 161.10 (inserted 2026-12-02) authors the standalone leaf `scripts/validation/check-phase-161.10.mjs` the same way, so the apex adds `'161.10'` to `CHAIN_EXTRA` as well, as the string and never the number literal: in JavaScript `161.10 === 161.1`, and the chain builds `check-phase-${m}.mjs`, so a number would run `check-phase-161.1.mjs` twice and never run 161.10's; Phase 167 should also add the module-load guard `new Set([...CHAIN_PHASES, ...CHAIN_EXTRA].map(String)).size === CHAIN_PHASES.length + CHAIN_EXTRA.length`; this leaf walks the 161.10 phase directory, resolved by its full name from `.planning/phases/` or, after archival, `.planning/milestones/v1.23-phases/`, so `sources/` must stay beside it, it spawns `sh` and `bash` for its script check, and it has no source-todo dependency; its needle list (RE-259, `docs/recipes/22-mac-location-services.md`, LOC-01, LOC-02, LOC-03, the `CHAIN_EXTRA` member `'161.10'` and the leaf's eight check IDs) and the updated expected counts are in 161.10-EVIDENCE.md. **[SCOPE NOTE, 161.11 D-21]** Phase 161.11 (inserted 2026-12-02) authors the standalone leaf `scripts/validation/check-phase-161.11.mjs` the same way, so the apex adds `'161.11'` to `CHAIN_EXTRA` as well, as the string like `'161.10'`: the number literal 161.11 does not collide with 161.1, but every decimal member stays a string because `String(161.10)` is `'161.1'`, and the module-load guard named in the 161.10 note covers it; this leaf walks the 161.11 phase directory, resolved by its full name from `.planning/phases/` or, after archival, `.planning/milestones/v1.23-phases/`, so `sources/` and `discuss/` must stay beside it (V-161.11-ASBUILT reads `discuss/161.11-as-built-onedrive-start.sh`), it spawns `sh` and `bash` for its script check, and it derives its tenant-string needles at run time from the 161.8 source todo, as the 161.8 leaf does, so that todo must stay under `.planning/todos/pending/` or `.planning/todos/completed/`; its needle list (RE-255, RE-256, RE-258, the three document paths, ODF-01, ODF-02, ODF-03, the `CHAIN_EXTRA` member `'161.11'` and the leaf's nine check IDs) and the updated expected counts are in 161.11-EVIDENCE.md. **[SCOPE NOTE, 161.12 D-19]** Phase 161.12 (inserted 2026-12-03) authors the standalone leaf `scripts/validation/check-phase-161.12.mjs` the same way, so the apex adds `'161.12'` to `CHAIN_EXTRA` as well, as a string like '161.10' and '161.11'; this leaf resolves its phase directory by its full name from `.planning/phases/` or, after archival, `.planning/milestones/v1.23-phases/`, so `sources/` must stay beside it (V-161.12-LEDGER reads the saved baseline and V-161.12-PINS hashes every saved source, including 11 copies it resolves in the 161.6, 161.7, 161.8, 161.9, 161.10 and 161.11 directories, which must move with it), it spawns `sh` for its fence check, and its needle list (RE-260, recipe 23's path, CIS-01, CIS-02, CIS-03, the CHAIN_EXTRA member '161.12' and the leaf's eleven check IDs) and the updated expected counts are in 161.12-EVIDENCE.md.
   4. A three-axis terminal re-audit (fresh clone, cross-OS Linux CI dispatch, fresh sub-agent) at one shared commit reports the apex green with predecessor frozen surfaces byte-unchanged, re-measured after archival so archival drift is proven zero (fifth consecutive close if it holds).
   5. The milestone closes through a single close-gate commit, is tagged `v1.23` on the archival commit, and `origin/master` carries both the tag and the commit after `git push origin master v1.23`.
 
@@ -654,7 +654,7 @@ Per-phase completion tables for shipped milestones are archived alongside their 
 | 3. Document re-verification and fixes | One inserted phase or a quick batch | 999.51 E7 (after the CISO ruling; E1-E6 done by quick 261203-h3o), 999.50 G3 and G4 document parts, 999.1, 999.2, 999.3, 999.4, 999.7, 999.12, 999.15, 999.17, 999.18, 999.20, 999.21, 999.22, 999.30, 999.33, 999.34, 999.37, 999.38, 999.40; document parts of 999.5 (recipe 14 `mv -fh` guard and token guard), 999.13 (PT-7, PT-10), 999.14 (rename example), 999.23 PT-8, 999.32 (PT-9, PT-10), 999.39 (IN-04, IN-05, PT-8..10), 999.48 (R-N3 wording, end-user Version History row), 999.5 IN-05 |
 | 4. Owner decisions on tenant changes | One owner session | 999.44 (with 999.49 IN-03 and IN-04), 999.45 with 999.50 G2, 999.46, 999.50 G3, 999.49 W3 (history rewrite, declined on 2026-12-02), 999.47 settings catalog read |
 | 5. Blocked on a Mac | Parked until a Mac on macOS 26.4 or later, or a wiped pilot Mac, is available | 999.6, 999.42, 999.43, 999.47 (`CriticalAlertEnabled`), 999.48 (pilot alignment, restart read) |
-| 6. New scope | v1.24 candidates at milestone close | 999.52 (G4 measurement is blocked on a Mac, group 5), 999.51 E8, 999.24, 999.25, 999.26, 999.27, 999.28, 999.29, 999.31, 999.35, 999.36 |
+| 6. New scope | v1.24 candidates at milestone close | 999.52 (SUPERSEDED 2026-12-03 by Phase 161.12; its G4 measurement became the owner pilot of 161.12-UAT, blocked on a Mac, group 5), 999.51 E8, 999.24, 999.25, 999.26, 999.27, 999.28, 999.29, 999.31, 999.35, 999.36 |
 
 ### Phase 999.1: L1 runbook 13 Sync advice does not trigger unmanaged PKG installs (BACKLOG)
 
@@ -910,7 +910,7 @@ Plans:
 
 ### Phase 999.33: Source for a macOS guest account key (BACKLOG)
 
-**Goal:** [Captured for future planning] Phase 161.9 D-11 and D-28: no saved Apple or Microsoft source names a macOS guest-account key (the only guest hits in the 161.9 sources are Shared iPad lines), so recipe 21 leaves the guest account out; save a source first, then decide whether recipe 21 gains a row.
+**Goal:** [Captured for future planning] **[CLOSED 2026-12-03 by Phase 161.12: Apple's MCX(Accounts) declaration (repository commit 9e7fdbe2) is saved in the 161.12 sources; recipe 21 Step 3 and Step 8 carry the guest keys.]** Phase 161.9 D-11 and D-28: no saved Apple or Microsoft source names a macOS guest-account key (the only guest hits in the 161.9 sources are Shared iPad lines), so recipe 21 leaves the guest account out; save a source first, then decide whether recipe 21 gains a row.
 **Requirements:** TBD
 **Plans:** 0 plans
 
@@ -919,7 +919,7 @@ Plans:
 
 ### Phase 999.34: Stealth Mode caution in the compliance guide (BACKLOG)
 
-**Goal:** [Captured for future planning] Phase 161.9 D-18 and D-28: guide 05's Stealth Mode row carries no macOS 15 caution; recipe 13 Step 4 gains one in Phase 161.9 from the Intune Customer Success known-issue post; decide whether guide 05 repeats it.
+**Goal:** [Captured for future planning] **[DONE 2026-12-03 by Phase 161.12: guide 05 carries the stealth mode caution.]** Phase 161.9 D-18 and D-28: guide 05's Stealth Mode row carries no macOS 15 caution; recipe 13 Step 4 gains one in Phase 161.9 from the Intune Customer Success known-issue post; decide whether guide 05 repeats it.
 **Requirements:** TBD
 **Plans:** 0 plans
 
@@ -1085,7 +1085,7 @@ Plans:
 
 ### Phase 999.51: macOS document errors found by the 2026-12-03 CISO question research (BACKLOG)
 
-**Goal:** [Captured for future planning] **[E1-E6 DONE 2026-12-03 by quick 261203-h3o (ee46fcc5, 2c264879, d9dc05f9, 10b916dd), verified passed 8/8. E5 left guide 05 and L2 runbook 13 unchanged: no statement there became false. E7 NOTE ADDED in recipe 13; E7 stays open until the CISO rules on stealth mode. E8 stays in group 6.]** Research for seven CISO questions on 2026-12-03 checked first-party sources against the corpus. Re-verify each item at fix time:
+**Goal:** [Captured for future planning] **[E1-E6 DONE 2026-12-03 by quick 261203-h3o (ee46fcc5, 2c264879, d9dc05f9, 10b916dd), verified passed 8/8. E5 left guide 05 and L2 runbook 13 unchanged: no statement there became false. E7 NOTE ADDED in recipe 13; E7 is superseded in substance by Phase 161.12 (the ledger's stealth row and guide 05's caution) and stays open for the CISO ruling on stealth mode. E8 stays in group 6.]** Research for seven CISO questions on 2026-12-03 checked first-party sources against the corpus. Re-verify each item at fix time:
 
 - E1: guide 07 (`docs/admin-setup-macos/07-platform-sso-setup.md`, the optional settings table) recommends `User Authorization Mode` = `Groups` "for just-in-time admin via live Entra group membership" and offers `Groups` for New User Authorization Mode. Microsoft's Platform SSO settings page says of both modes: "Currently, **Standard** and **Admin** values are supported." Guide 07 is Approved.
 - E2: guide 08 (`08-auth-methods-deep-dive.md`, the authorization-mode table) lists `Groups` for both modes without that limit.
@@ -1104,7 +1104,7 @@ Plans:
 
 ### Phase 999.52: Recipe 21 secure baseline gaps against CIS Level 1 for macOS 27 (BACKLOG)
 
-**Goal:** [Captured for future planning] **[PROMOTED 2026-12-03 to Phase 161.12 under the owner /goal; the estimate below is superseded by the measured rule table in `161.12-RULE-TABLE.md`.]** An estimate on 2026-12-03 (a desk mapping, not a scan) compared NIST mSCP `cis_lvl1_macos_27.0.yaml` (97 rules plus `supplemental_cis_manual_27`) with recipes 21, 19, 18, 13, 14 and 17. About 17 rules are enforced or checked today (about 18%):
+**Goal:** [Captured for future planning] **[SUPERSEDED 2026-12-03 by Phase 161.12: recipe 23's ledger gives each of the 97 rules one disposition.]** **[PROMOTED 2026-12-03 to Phase 161.12 under the owner /goal; the estimate below is superseded by the measured rule table in `161.12-RULE-TABLE.md`.]** An estimate on 2026-12-03 (a desk mapping, not a scan) compared NIST mSCP `cis_lvl1_macos_27.0.yaml` (97 rules plus `supplemental_cis_manual_27`) with recipes 21, 19, 18, 13, 14 and 17. About 17 rules are enforced or checked today (about 18%):
 
 - Covered: FileVault; firewall and stealth mode; screen saver password, delay and timeout; login-window text; four automatic update settings; minimum OS; AirDrop; Gatekeeper; internal disk encryption; SIP (checked only); antivirus.
 - Likely passing on macOS defaults but not pinned by any profile: authenticated root, AMFI, root disabled, guest account, most sharing services.
@@ -1115,6 +1115,78 @@ Plans:
 
 Also reconcile with 999.51 E7 (stealth mode compliance setting versus CIS). Any profile change is a tenant change and needs the owner's go-ahead.
 
+**Requirements:** TBD
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (promote with /gsd-review-backlog when ready)
+
+### Phase 999.53: A compliance policy that gates on the CIS report (BACKLOG)
+
+**Goal:** [Captured for future planning] Phase 161.12 D-12: recipe 23 only reports. A compliance policy that gates on the report would need the custom attribute as its input, and the trade-off first: the script runs with `--check` only, so each run adds to the log and CSV and keeps plist keys from an earlier rule set, while `--reset` removes the plist each run and so turns a failed run into `no-audit-plist`; the projected report fails every rule nothing in the baseline sets, so a policy on it would mark each baseline Mac noncompliant while recipe 13 blocks noncompliant Macs (reasoning, not a Microsoft statement). Pilot it on one Mac first.
+**Requirements:** TBD
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (promote with /gsd-review-backlog when ready)
+
+### Phase 999.54: A fix script using the generator's fix mode (BACKLOG)
+
+**Goal:** [Captured for future planning] Phase 161.12 D-12: recipe 23 passes no `--fix` or `--cfc`. A later phase could add a script that uses the generator's fix mode for the check-only rules, piloted on one Mac before any group, with a rollback written first.
+**Requirements:** TBD
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (promote with /gsd-review-backlog when ready)
+
+### Phase 999.55: DDM intelligence, external intelligence and Siri declarations as the forward route for the legacy restriction keys (BACKLOG)
+
+**Goal:** [Captured for future planning] Phase 161.12 D-07: Step 6 of recipe 21 sets ten legacy restriction keys that Apple deprecated in favor of the declarative management intelligence, external-intelligence and Siri settings configurations. Check first whether a saved Microsoft source covers delivering those declarations through Intune, then replace the legacy keys in recipe 21 and the ledger.
+**Requirements:** TBD
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (promote with /gsd-review-backlog when ready)
+
+### Phase 999.56: Post-build pilot reading of the CIS report (BACKLOG)
+
+**Goal:** [Captured for future planning] Phase 161.12 D-20 and R-Q18: the owner pilot of 161.12-06 reads the Mac as it stood before recipe 21's five objects were assigned. After the objects are assigned to a pilot Mac, read the report again and set each ledger row's Pilot cell against its Projected cell.
+**Requirements:** TBD
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (promote with /gsd-review-backlog when ready)
+
+### Phase 999.57: timeServer for Macs on recipe 22's script route (BACKLOG)
+
+**Goal:** [Captured for future planning] Phase 161.12 D-17: ledger row 94 reads fail unless the baseline value is tailored, and recipe 22 says Macs on its script route take no Time Server payload. Decide whether those Macs get a `timeServer` route, and which value, and update the row.
+**Requirements:** TBD
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (promote with /gsd-review-backlog when ready)
+
+### Phase 999.58: DisableAutoLoginClient placement (BACKLOG)
+
+**Goal:** [Captured for future planning] Phase 161.12 D-09 and U1: if the Intune settings catalog does not list `com.apple.login.mcx.DisableAutoLoginClient`, row 58 of recipe 23 moves from `documented-route` to `check-only` in one commit with the leaf's ledger pin change from 46 and 43 to 45 and 44. It owns that flip.
+**Requirements:** TBD
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (promote with /gsd-review-backlog when ready)
+
+### Phase 999.59: Phase 161.12 ponytail and code-review findings (BACKLOG)
+
+**Goal:** [Captured for future planning] Phase 161.12 D-23: the non-blocking findings of the post-execute ponytail audit and the code review of the leaf, filled by the disposition of those findings. The 32 pre-phase fact-check entries that point at text of recipes 21, 13, 18, 22 and guide 03 written before this phase are listed under Carry-forwards for 161.12-06 in `161.12-FACTCHECK.md` and are carried here as one entry.
+**Requirements:** TBD
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (promote with /gsd-review-backlog when ready)
+
+### Phase 999.60: screenUnlockMode fix route (BACKLOG)
+
+**Goal:** [Captured for future planning] Phase 161.12 D-05: after a Platform SSO pilot reads the authorization-database change that `screenUnlockMode` makes, decide whether recipe 23 gains a fix route for the `os_unlock_active_user_session_disable` rule on Platform SSO Macs, pending the CISO.
 **Requirements:** TBD
 **Plans:** 0 plans
 
