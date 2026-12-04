@@ -1,0 +1,563 @@
+#!/usr/bin/env node
+// check-phase-161.12.mjs -- Phase 161.12 structural leaf (recipe 23 RE-260, Draft: the macOS CIS Level 1 rule ledger and
+// the report-only check through Intune)
+//
+// Standalone and hand-written, forked from check-phase-161.11.mjs. STRUCTURAL ONLY: it says nothing about whether the
+// prose is true. Node built-ins only. It pins no line number and no file length. Every check is a static read, except
+// V-161.12-FENCES (added by 161.12-02 Task 3), which spawns sh with argument arrays, never a shell option, inside a
+// temporary directory removed in a finally block. A missing shell is a FAIL naming the cause, never a skip.
+//
+// The v1.23 apex is wired by Phase 167, which adds the STRING '161.12' to CHAIN_EXTRA, never the number: decimal
+// members are strings because 161.10 === 161.1 in JavaScript, and the chain builds the file name from the member.
+//
+// Secrets and placeholder checks report counts and relative paths, never the matched text.
+//
+// Checks, in run order:
+//   V-161.12-FIXTURES            inline fixtures: ledger, pins, identifier, placeholder and decision-block cases fire or stay silent
+//   V-161.12-REGISTRY            the RE-260 row verbatim and Draft, the map row, and both pipeline canaries
+//   V-161.12-FRONTMATTER-SUMMARY nine keys, fixed fields, 1 to 90 day window, visible block, one H1, Summary first
+//   V-161.12-DECISIONBLOCK       every Ask-the-admin lead-in: one blank line and a Case 2 table
+//   V-161.12-LEDGER              every baseline rule ID once at its position, a closed disposition list, totals equal the rows
+//   V-161.12-PINS                the SHA-256 pins of the sources index match the saved bytes after CRLF to LF
+//   V-161.12-NOSECRETS           GUID and serial rules over recipe 23 and the phase directory, the placeholder set, no at sign
+//
+// Usage: node scripts/validation/check-phase-161.12.mjs [--verbose]
+// Exit code: 0 if every check passes; 1 if any FAIL.
+
+import { readFileSync, existsSync, readdirSync, statSync, mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { tmpdir } from 'node:os';
+import { join, dirname, resolve, relative, extname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import process from 'node:process';
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
+const VERBOSE = process.argv.slice(2).includes('--verbose');
+
+// A file is UTF-16LE when it starts with the FF FE byte order mark, else UTF-8 (PT-7).
+function decode(buf) {
+  return buf.length >= 2 && buf[0] === 0xff && buf[1] === 0xfe ? buf.toString('utf16le') : buf.toString('utf8');
+}
+
+function readFile(rel) {
+  const abs = join(ROOT, rel);
+  return existsSync(abs) ? decode(readFileSync(abs)).replace(/\r\n/g, '\n') : null;
+}
+
+// ── Config ────────────────────────────────────────────────────────────────────────────────────
+const RECIPE = 'docs/recipes/23-mac-cis-level-1-compliance.md';
+const DOC_ID = 'RE-260';
+const TITLE = 'Mac CIS Level 1 Compliance: Rule Ledger and Report-Only Check through Intune';
+const MAP_NAME = 'mac-cis-level-1-compliance-rule-ledger-and-report-only-check-through-intune.docx';
+const REG_ROW = '| ' + DOC_ID + ' | ' + RECIPE + ' | ' + TITLE + ' | Guide | Draft |';
+const MAP_ROW = '| ' + DOC_ID + ' | ' + RECIPE + ' | ' + MAP_NAME + ' |';
+const SUMMARY_OPENING = 'Following this recipe yields ';
+const NOT_PILOTED = "> This recipe hasn't been pilot-tested on a device.";
+const RE_INDEX = 'docs/_registry/RE-index.md';
+const FILENAME_MAP = 'scripts/pipeline/filename-map.md';
+const MAP_SCRIPT = 'scripts/pipeline/build-filename-map.mjs';
+const BUNDLE_SCRIPT = 'scripts/pipeline/build-publish-bundle.mjs';
+const CASE2_HEADER = '| Option | When to choose | Recorded as |';
+const FM_KEYS = ['doc_id', 'status', 'owner', 'doc_type', 'platform', 'last_verified', 'review_by', 'applies_to', 'audience'];
+const DISPOSITIONS = ['documented-route', 'check-only', 'default-state', 'decision-pending-CISO', 'exception', 'manual-audit'];
+const LEDGER_HEADER = '| # | CIS | Rule | Disposition | Route | Scope | Pilot | Projected | OS notes |';
+const LEDGER_MIN = 5;
+const LEDGER_EXACT = false;
+const BASELINE_FILE = 'sources/cis_lvl1_macos_27.0.yaml';
+const INDEX_FILE = 'sources/161.12-SOURCES-INDEX.md';
+const MIN_DECISION_BLOCKS = 0;
+const PLACEHOLDERS = ['BASELINE_PILOT_GROUP', 'BASELINE_GROUP'];
+
+// Phase 167 archives phase directories, so the phase directory is resolved at run time from two places, by the
+// FULL name: a '161.1' prefix would also match this phase's sibling directories (161.10 === 161.1 in JavaScript).
+const PHASE_NAME = '161.12-macos-secure-baseline-gap-closure-against-mscp-cis-level-1-f';
+const PHASE_ROOTS = ['.planning/phases', '.planning/milestones/v1.23-phases'];
+const PHASE_DIR_CANDIDATES = PHASE_ROOTS.map((r) => r + '/' + PHASE_NAME);
+const PHASE_DIR = PHASE_DIR_CANDIDATES.find((d) => existsSync(join(ROOT, d))) ?? null;
+const PHASE_DIR_MISSING = 'phase directory not found at either ' + PHASE_DIR_CANDIDATES.join(' or ');
+
+// ── Markdown helpers ──────────────────────────────────────────────────────────────────────────
+function fenceMask(lines) {
+  const mask = new Array(lines.length).fill(false);
+  let fence = null;
+  for (let i = 0; i < lines.length; i++) {
+    const m = lines[i].match(/^ {0,3}(`{3,}|~{3,})/);
+    if (!fence) { if (m) fence = m[1]; }
+    else if (m && m[1][0] === fence[0] && m[1].length >= fence.length) fence = null;
+    else mask[i] = true;
+  }
+  return mask;
+}
+
+function frontmatter(content) {
+  const m = content.match(/^---\n([\s\S]*?)\n---\n/);
+  if (!m) return null;
+  const fm = {};
+  for (const line of m[1].split('\n')) {
+    const kv = line.match(/^([A-Za-z_]+):\s*(.*)$/);
+    if (kv) fm[kv[1]] = kv[2].trim();
+  }
+  return fm;
+}
+
+const splitRow = (line) => line.trim().replace(/^\|/, '').replace(/\|$/, '').split(/(?<!\\)\|/).map((c) => c.trim());
+
+// ── Decision-block parser ─────────────────────────────────────────────────────────────────────
+// Returns { problems, count }. A block is an Ask-the-admin lead-in outside a fence. The document uses Case 2 blocks only.
+function checkDecisionBlocks(content) {
+  const lines = content.split('\n');
+  const mask = fenceMask(lines);
+  const problems = [];
+  let count = 0;
+  for (let i = 0; i < lines.length; i++) {
+    if (mask[i] || !/^> \*\*Ask the admin:\*\*/.test(lines[i])) continue;
+    count++;
+    const tag = 'block at lead-in #' + count;
+    if (lines[i + 1] !== '') { problems.push(tag + ': the line after the lead-in is not blank'); continue; }
+    if ((lines[i + 2] ?? '').trim() !== CASE2_HEADER) {
+      problems.push(tag + ': this document uses Case 2 blocks only, and no Case 2 table follows the single blank line');
+      continue;
+    }
+    const rows = [];
+    for (let j = i + 4; j < lines.length && lines[j].startsWith('|'); j++) rows.push(lines[j]);
+    if (!/^\|[\s:|-]+\|$/.test((lines[i + 3] ?? '').trim())) problems.push(tag + ': the header row has no separator row');
+    if (rows.length < 2) problems.push(tag + ': fewer than two data rows');
+  }
+  return { problems, count };
+}
+
+// ── Ledger parser ─────────────────────────────────────────────────────────────────────────────
+// Reads every row of every table under "## Rule Ledger" whose header equals LEDGER_HEADER and checks it against the baseline
+// rule IDs (an array in baseline order). Returns { problems, rows, counts, passCount }. Pure: it reads only its arguments.
+function ledgerAnalyze(text, baselineIds, { exact, min }) {
+  const problems = [];
+  const lines = text.split('\n');
+  const mask = fenceMask(lines);
+  const start = lines.findIndex((l, i) => !mask[i] && l === '## Rule Ledger');
+  if (start < 0) return { problems: ['the "## Rule Ledger" heading is missing'], rows: [], counts: {}, passCount: 0 };
+  let end = lines.length;
+  for (let i = start + 1; i < lines.length; i++) if (!mask[i] && /^## /.test(lines[i])) { end = i; break; }
+  const sec = lines.slice(start, end);
+  const rows = [];
+  for (let i = 0; i < sec.length; i++) {
+    if (sec[i] !== LEDGER_HEADER) continue;
+    for (let j = i + 2; j < sec.length && sec[j].startsWith('|'); j++) rows.push({ cells: splitRow(sec[j]), line: sec[j] });
+  }
+  const seen = new Set();
+  const counts = Object.fromEntries(DISPOSITIONS.map((d) => [d, 0]));
+  let passCount = 0;
+  const wordOk = /^(pass|fail|unknown|n\/a)\b/;
+  for (const { cells } of rows) {
+    if (cells.length !== 9) { problems.push('a row has ' + cells.length + ' cells, expected 9'); continue; }
+    const rm = cells[2].match(/^`([a-z0-9_-]+)`$/);
+    const dm = cells[3].match(/^`([^`]+)`$/);
+    if (!rm) { problems.push('row ' + cells[0] + ': the Rule cell is not one backticked token'); continue; }
+    const id = rm[1];
+    const idx = baselineIds.indexOf(id);
+    if (idx < 0) problems.push(id + ': not a rule ID of the baseline file');
+    else if (cells[0] !== String(idx + 1)) problems.push(id + ': # reads ' + cells[0] + ', its baseline position is ' + (idx + 1));
+    if (seen.has(id)) problems.push(id + ': appears more than once');
+    seen.add(id);
+    if (!dm || !DISPOSITIONS.includes(dm[1])) problems.push(id + ': the Disposition cell is not one backticked token of the closed list');
+    else counts[dm[1]]++;
+    if (!cells[6].startsWith('not read')) problems.push(id + ': the Pilot cell does not start "not read"');
+    if (!wordOk.test(cells[7])) problems.push(id + ': the Projected cell does not start with pass, fail, unknown or n/a');
+    else if (cells[7].startsWith('pass')) passCount++;
+  }
+  if (rows.length < min) problems.push(rows.length + ' ledger row(s), minimum ' + min);
+  const totals = sec.filter((l) => l.startsWith('**Totals:** '));
+  if (totals.length !== 1) problems.push('expected one "**Totals:** " line, found ' + totals.length);
+  else {
+    const re = new RegExp('^\\*\\*Totals:\\*\\* ' + DISPOSITIONS.map((d) => '`' + d + '` (\\d+)').join(', ') + ', (\\d+) rules?\\.$');
+    const m = totals[0].match(re);
+    if (!m) problems.push('the Totals line does not hold the six backticked dispositions in order, then the rule total');
+    else {
+      DISPOSITIONS.forEach((d, k) => { if (+m[k + 1] !== counts[d]) problems.push('Totals says ' + d + ' ' + m[k + 1] + ', the rows hold ' + counts[d]); });
+      if (+m[7] !== rows.length) problems.push('Totals says ' + m[7] + ' rules, the rows hold ' + rows.length);
+    }
+  }
+  const proj = sec.filter((l) => l.startsWith('**Projected pass count:** '));
+  if (proj.length !== 1) problems.push('expected one "**Projected pass count:** " line, found ' + proj.length);
+  else {
+    const m = proj[0].match(/^\*\*Projected pass count:\*\* (\d+) of the (\d+) rules the script checks\./);
+    if (!m) problems.push('the Projected pass count line does not read "N of the M rules the script checks."');
+    else {
+      if (+m[1] !== passCount) problems.push('Projected pass count says ' + m[1] + ', the rows whose Projected starts pass number ' + passCount);
+      if (!proj[0].includes('projection')) problems.push('the Projected pass count line does not say it is a projection');
+      if (exact && +m[2] !== baselineIds.length - counts['manual-audit']) problems.push('the stated denominator ' + m[2] + ' differs from ' + baselineIds.length + ' minus the manual-audit rows');
+    }
+  }
+  if (exact) {
+    const ids = rows.map((r) => (r.cells[2] ?? '').replace(/`/g, ''));
+    if (ids.length !== baselineIds.length || baselineIds.some((id) => !ids.includes(id))) problems.push('the row set is not the ' + baselineIds.length + ' baseline rule IDs (' + ids.length + ' rows)');
+    for (const r of rows) {
+      if ((r.cells[3] ?? '') === '`manual-audit`' && (r.cells[2] ?? '') !== '`supplemental_cis_manual_27`') problems.push('a manual-audit row other than supplemental_cis_manual_27');
+    }
+    const attr = sec.filter((l) => l.startsWith('Attribution: '));
+    const need = ['CC BY 4.0', 'cc1cc8c8', 'NIST', 'modified: extracted and classified'];
+    if (attr.length !== 1) problems.push('expected one paragraph that opens "Attribution: ", found ' + attr.length);
+    else for (const n of need) if (!attr[0].includes(n)) problems.push('the Attribution paragraph lacks "' + n + '"');
+  }
+  return { problems, rows, counts, passCount };
+}
+
+// The baseline rule IDs, in order: an indented "- " then an ID of lower-case letters, digits, underscore or hyphen.
+const baselineIdsOf = (text) => text.split('\n').map((l) => l.match(/^\s+- ([a-z0-9_-]+)\s*$/)).filter(Boolean).map((m) => m[1]);
+
+// ── Pins ──────────────────────────────────────────────────────────────────────────────────────
+// Hashes bytes after replacing CRLF with LF, so a CRLF working tree on another machine still matches (binary safe).
+const sha256Lf = (buf) => createHash('sha256').update(Buffer.from(buf.toString('latin1').replace(/\r\n/g, '\n'), 'latin1')).digest('hex');
+// Rows that start with a backticked file name and hold a backticked 64-hex cell.
+function parsePinRows(indexText) {
+  const out = [];
+  for (const line of indexText.split('\n')) {
+    if (!line.startsWith('| `')) continue;
+    const cells = splitRow(line);
+    const name = (cells[0].match(/^`([^`]+)`/) ?? [])[1]; // a note may follow the backticked name in the same cell
+    const hash = cells.map((c) => (c.match(/^`([0-9a-f]{64})`$/) ?? [])[1]).find(Boolean);
+    if (name && hash) out.push({ name, hash });
+  }
+  return out;
+}
+// A name starting 161.N-src- with N other than 12 lives in the one directory whose name starts "161.N-" (prefix plus hyphen,
+// so 161.1- never matches 161.10-). Returns the directory name, or null when none or more than one matches.
+function reusedPrefix(name) {
+  const m = name.match(/^(161\.\d+)-src-/);
+  return m && m[1] !== '161.12' ? m[1] : null;
+}
+function pickDir(prefix, dirNames) {
+  const hits = dirNames.filter((d) => d.startsWith(prefix + '-'));
+  return hits.length === 1 ? hits[0] : null;
+}
+// localDir: this phase's sources/ directory (absolute). resolveReused(prefix): the absolute directory holding the reused file, or null.
+function pinProblems(indexText, localDir, resolveReused) {
+  const problems = [];
+  const rows = parsePinRows(indexText);
+  let reused = 0;
+  let local = 0;
+  let matching = 0;
+  const pinnedLocal = new Set();
+  for (const { name, hash } of rows) {
+    const prefix = reusedPrefix(name);
+    let abs;
+    if (prefix) {
+      reused++;
+      const dir = resolveReused(prefix);
+      if (!dir) { problems.push(name + ': no single directory starts "' + prefix + '-" under either phase root'); continue; }
+      abs = join(dir, name);
+    } else {
+      local++;
+      pinnedLocal.add(name);
+      abs = join(localDir, name);
+    }
+    if (!existsSync(abs)) { problems.push(name + ': the pinned file is missing'); continue; }
+    if (sha256Lf(readFileSync(abs)) !== hash) problems.push(name + ': the SHA-256 differs from its pin');
+    else matching++;
+  }
+  const files = [];
+  const walkRel = (d, base) => {
+    for (const n of readdirSync(d)) {
+      const abs = join(d, n);
+      if (statSync(abs).isDirectory()) walkRel(abs, base + n + '/');
+      else files.push(base + n);
+    }
+  };
+  if (existsSync(localDir)) walkRel(localDir, '');
+  for (const f of files) if (f !== '161.12-SOURCES-INDEX.md' && !pinnedLocal.has(f)) problems.push(f + ': a file under sources/ with no pin');
+  return { problems, total: rows.length, reused, local, matching, files: files.length };
+}
+
+// ── NOSECRETS rules (counts and paths only, never the matched text) ───────────────────────────
+// Every pattern is assembled from pieces, so this file holds no GUID-shaped literal.
+const HEX = '[0-9a-fA-F]';
+const AN = '[A-Za-z0-9]';
+const GUID_RE = new RegExp('(?<![0-9A-Za-z])' + HEX + '{8}-(?:' + HEX + '{4}-){3}' + HEX + '{12}(?![0-9A-Za-z])', 'g');
+// A serial field name, S/N or a Mac- device name, up to 40 characters on the same line, then a 10 to 12 character token that
+// holds a letter and a digit (the 161.11 rule).
+const TOKEN = '(?=' + AN + '*[A-Za-z])(?=' + AN + '*[0-9])' + AN + '{10,12}';
+// shortcut: serial values under a table header and images are not scanned; widen if a pilot record ever uses a table
+const SERIAL_RE = new RegExp('(?:serial|(?<![A-Za-z0-9/])s\\/n\\b|(?<![A-Za-z0-9/-])Mac-)[^\\n]{0,40}?(?<![A-Za-z0-9])(' + TOKEN + ')(?![A-Za-z0-9])', 'gi');
+const SKIP_EXT = new Set(['.png', '.jpg', '.jpeg', '.gif', '.bmp', '.webp', '.ico', '.zip', '.gz', '.7z', '.tar', '.docx', '.pdf']);
+const SKIP_DIRS = new Set(['sources']);
+
+function walk(absDir, out) {
+  for (const name of readdirSync(absDir)) {
+    const abs = join(absDir, name);
+    const st = statSync(abs);
+    if (st.isDirectory()) walk(abs, out);
+    else if (st.isFile()) out.push(abs);
+  }
+  return out;
+}
+const rel = (abs) => relative(ROOT, abs).split('\\').join('/');
+const scanGuid = (text) => [...text.matchAll(GUID_RE)].length;
+const scanSerial = (text) => [...text.matchAll(SERIAL_RE)].length;
+const textOf = (abs) => decode(readFileSync(abs));
+const readable = (files) => files.filter((f) => !SKIP_EXT.has(extname(f).toLowerCase()));
+
+// Placeholder rule: returns the problem kinds only. Every angle-bracket token of uppercase letters, digits and underscores is
+// in PLACEHOLDERS, and the recipe holds no at sign.
+function placeholderProblems(text) {
+  const kinds = new Set();
+  for (const m of text.matchAll(/<([A-Z][A-Z0-9_]*)>/g)) if (!PLACEHOLDERS.includes(m[1])) kinds.add('an angle-bracket token outside the placeholder set');
+  if (text.includes('@')) kinds.add('an at sign');
+  return [...kinds];
+}
+
+// ── Runner ────────────────────────────────────────────────────────────────────────────────────
+const CHECKS = [];
+const check = (name, fn) => CHECKS.push({ name, fn });
+const ok = (detail) => ({ pass: true, detail });
+const bad = (problems) => ({ pass: false, detail: problems.join('; ') });
+
+// ── V-161.12-FIXTURES ─────────────────────────────────────────────────────────────────────────
+const EXPECT_LEDGER = 8;
+const EXPECT_PINS = 6;
+const EXPECT_IDENT = 13;
+const EXPECT_PLACEHOLDER = 3;
+const EXPECT_PARSER = 7;
+check('V-161.12-FIXTURES: 8 ledger, 6 pins, 13 identifier, 3 placeholder and 7 parser cases fire or stay silent as required', () => {
+  const problems = [];
+
+  // Ledger cases: a synthetic three-rule baseline and documents built from row cells.
+  const ids = ['alpha_rule', 'beta_rule', 'gamma_rule'];
+  const rowOf = (n, id, disp, proj) => '| ' + n + ' | 1.1 | `' + id + '` | `' + disp + '` | a route | All baseline Macs | not read | ' + proj + ' | |';
+  const ledgerDoc = (rows, totals, projLine) => ['# T', '', '## Rule Ledger', '', 'Intro.', '', totals, '', projLine, '', LEDGER_HEADER, '|---|---|---|---|---|---|---|---|---|', ...rows, '', '## Next', ''].join('\n');
+  const goodRows = [rowOf(1, 'alpha_rule', 'documented-route', 'pass [PILOT]'), rowOf(2, 'beta_rule', 'check-only', 'fail'), rowOf(3, 'gamma_rule', 'manual-audit', 'n/a')];
+  const goodTotals = '**Totals:** `documented-route` 1, `check-only` 1, `default-state` 0, `decision-pending-CISO` 0, `exception` 0, `manual-audit` 1, 3 rules.';
+  const goodProj = '**Projected pass count:** 1 of the 2 rules the script checks. This is a projection until a pilot reads it.';
+  const lp = (rows, totals = goodTotals, projLine = goodProj) => ledgerAnalyze(ledgerDoc(rows, totals, projLine), ids, { exact: false, min: 3 }).problems;
+  const ledgerCases = [
+    ['a clean ledger passes', lp(goodRows).length === 0],
+    ['a duplicate rule ID fires', lp([goodRows[0], goodRows[0].replace(/^\| 1 /, '| 2 '), goodRows[2]]).length > 0],
+    ['an unknown rule ID fires', lp([goodRows[0], rowOf(2, 'zeta_rule', 'check-only', 'fail'), goodRows[2]]).length > 0],
+    ['a wrong position fires', lp([goodRows[0], goodRows[1].replace(/^\| 2 /, '| 3 '), goodRows[2]]).length > 0],
+    ['a disposition outside the list fires', lp([goodRows[0], rowOf(2, 'beta_rule', 'enforced', 'fail'), goodRows[2]]).length > 0],
+    ['a Projected word outside the four fires', lp([goodRows[0], rowOf(2, 'beta_rule', 'check-only', 'enforced'), goodRows[2]]).length > 0],
+    ['a totals mismatch fires', lp(goodRows, goodTotals.replace('`check-only` 1', '`check-only` 2')).length > 0],
+    ['a projected-pass mismatch fires', lp(goodRows, goodTotals, goodProj.replace('1 of', '2 of')).length > 0],
+  ];
+  for (const [label, passed] of ledgerCases) if (!passed) problems.push('ledger: ' + label + ' failed');
+
+  // Pin cases: a synthetic index and files in a temporary directory, removed in a finally block.
+  const tmp = mkdtempSync(join(tmpdir(), 'pins1612-'));
+  const pinCases = [];
+  try {
+    const local = join(tmp, 'sources');
+    mkdirSync(local);
+    const reusedDir = join(tmp, 'other');
+    mkdirSync(reusedDir);
+    writeFileSync(join(local, 'a.txt'), 'alpha\n');
+    writeFileSync(join(reusedDir, '161.9-src-b.txt'), 'beta\n');
+    const h = (s) => sha256Lf(Buffer.from(s));
+    const index = (a, b) => ['| File | Upstream | SHA-256 |', '|---|---|---|', '| `a.txt` | x | `' + a + '` |', '| `161.9-src-b.txt` | y | `' + b + '` |'].join('\n');
+    const resolver = (p) => (p === '161.9' ? reusedDir : null);
+    const run = (idx) => pinProblems(idx, local, resolver).problems;
+    pinCases.push(['a matching hash passes', run(index(h('alpha\n'), h('beta\n'))).length === 0]);
+    pinCases.push(['a changed byte fires', run(index(h('alpha!\n'), h('beta\n'))).length > 0]);
+    pinCases.push(['a missing file fires', run(index(h('alpha\n'), h('beta\n')).replace('`a.txt`', '`gone.txt`')).length > 0]);
+    writeFileSync(join(local, 'extra.txt'), 'extra\n');
+    pinCases.push(['an unpinned file fires', run(index(h('alpha\n'), h('beta\n'))).length > 0]);
+  } finally {
+    try { rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); } catch { /* a cleanup error never replaces the result */ }
+  }
+  pinCases.push(['CRLF and LF forms of one text hash equal', sha256Lf(Buffer.from('a\r\nb\r\n')) === sha256Lf(Buffer.from('a\nb\n'))]);
+  pinCases.push(['161.1- does not resolve a 161.10- directory', pickDir('161.1', ['161.10-x', '161.9-y']) === null && pickDir('161.10', ['161.10-x', '161.9-y']) === '161.10-x']);
+  for (const [label, passed] of pinCases) if (!passed) problems.push('pins: ' + label + ' failed');
+
+  // Identifier cases (the 161.11 GUID and serial cases).
+  const fresh = ['1a2b3c4d', '1a2b', '1a2b', '1a2b', '1a2b3c4d5e6f'].join('-');
+  const mixedToken = 'AB12'.repeat(2) + 'CD';
+  const utf16 = Buffer.concat([Buffer.from([0xff, 0xfe]), Buffer.from('Use ' + fresh + ' here.', 'utf16le')]);
+  const name = RECIPE.split('/').pop();
+  const label12 = 'baseline' + '27';
+  const identCases = [
+    ['a GUID fires', scanGuid('Use ' + fresh + ' here.') >= 1],
+    ['serial field plus a 10 to 12 character token fires', scanSerial('Serial number: ' + mixedToken) >= 1],
+    ['SerialNumber field plus a token fires', scanSerial('SerialNumber = ' + 'Z9'.repeat(5)) >= 1],
+    ['a Mac- device name plus a token fires', scanSerial('Mac-' + 'C0'.repeat(5) + ' shows 26.1') >= 1],
+    ['the words serial number is plus a token fires', scanSerial('The serial number is ' + 'K7'.repeat(6)) >= 1],
+    ['the words serial number plus ordinary words stay silent', scanSerial('The serial number comes from the device record and nowhere else.') === 0],
+    ['a long letters-only word after the field stays silent', scanSerial('serial number: ' + 'environment') === 0],
+    ['a plain 10 to 12 letter word, then a real token, fires', scanSerial('serial number: ' + 'environment ' + mixedToken) >= 1],
+    ['a path such as docs/notes plus a mixed token stays silent', scanSerial('See docs/notes ' + mixedToken + ' for it.') === 0],
+    ['a UTF-16LE buffer with a GUID fires after decode', scanGuid(decode(utf16)) >= 1],
+    ['the recipe 23 file name, then a 10 to 12 character letters-and-digits token built at run time, stays silent', scanSerial(name + ' sets the ' + label12 + ' label') === 0],
+    ['S/N plus a 10 to 12 character token fires', scanSerial('S/N ' + mixedToken) >= 1],
+    ['a pinned commit prefix with no serial word before it stays silent', scanGuid('commit ' + 'cc1cc8c8') === 0 && scanSerial('commit ' + 'cc1cc8c857fa') === 0],
+  ];
+  for (const [label, passed] of identCases) if (!passed) problems.push('identifier: ' + label + ' failed');
+
+  // Placeholder cases.
+  const placeholderCases = [
+    ['an allowlisted token stays silent', placeholderProblems('Assign to <' + PLACEHOLDERS[0] + '>.').length === 0],
+    ['a new angle-bracket token fires', placeholderProblems('Assign to <' + 'NEW_GROUP' + '>.').length > 0],
+    ['an at sign fires', placeholderProblems('mail ' + 'a' + '@' + 'b').length > 0],
+  ];
+  for (const [label, passed] of placeholderCases) if (!passed) problems.push('placeholder: ' + label + ' failed');
+
+  // Decision-block parser cases (the 161.11 cases).
+  const lead = '> **Ask the admin:** Which one?';
+  const doc = (...rest) => ['# T', '', '## Branch', '', ...rest].join('\n');
+  const c2 = [lead, '', CASE2_HEADER, '|---|---|---|', '| a | b | c |', '| d | e | f |'];
+  const case1Header = '| Option | When to choose | Consequence if wrong | Branch |';
+  const parserCases = [
+    ['good Case 2 block', doc(...c2), false],
+    ['missing blank line', doc(lead, CASE2_HEADER, '|---|---|---|', '| a | b | c |', '| d | e | f |'), true],
+    ['lead-in with no table', doc(lead, '', 'Some prose.'), true],
+    ['one data row', doc(lead, '', CASE2_HEADER, '|---|---|---|', '| a | b | c |'), true],
+    ['table with no separator row', doc(lead, '', CASE2_HEADER, '| a | b | c |', '| d | e | f |', '| g | h | i |'), true],
+    ['Case 1 header', doc(lead, '', case1Header, '|---|---|---|---|', '| a | b | c | d |', '| e | f | g | h |'), true],
+  ];
+  for (const [label, text, want] of parserCases) {
+    if ((checkDecisionBlocks(text).problems.length > 0) !== want) problems.push('parser: ' + label + (want ? ' passed but should fail' : ' failed but should pass'));
+  }
+  const fenced = checkDecisionBlocks(doc('```', ...c2, '```')).count === 0;
+  if (!fenced) problems.push('parser: a lead-in inside a fence was counted');
+  const parserN = parserCases.length + 1;
+
+  if (ledgerCases.length !== EXPECT_LEDGER || pinCases.length !== EXPECT_PINS || identCases.length !== EXPECT_IDENT || placeholderCases.length !== EXPECT_PLACEHOLDER || parserN !== EXPECT_PARSER) {
+    problems.push('the label counts differ from the cases run (' + ledgerCases.length + ' ledger, ' + pinCases.length + ' pins, ' + identCases.length + ' identifier, ' + placeholderCases.length + ' placeholder, ' + parserN + ' parser)');
+  }
+  return problems.length ? bad(problems) : ok(ledgerCases.length + ' ledger, ' + pinCases.length + ' pins, ' + identCases.length + ' identifier, ' + placeholderCases.length + ' placeholder and ' + parserN + ' parser cases');
+});
+
+// ── V-161.12-REGISTRY ─────────────────────────────────────────────────────────────────────────
+check('V-161.12-REGISTRY: the RE-260 row verbatim and Draft, the map row, matching row counts, and both canaries equal the registry', () => {
+  const reg = readFile(RE_INDEX);
+  const map = readFile(FILENAME_MAP);
+  const mapSrc = readFile(MAP_SCRIPT);
+  const bundleSrc = readFile(BUNDLE_SCRIPT);
+  if (!reg || !map || !mapSrc || !bundleSrc) return bad(['registry, filename map or pipeline script missing']);
+  const problems = [];
+  const regLines = reg.split('\n');
+  const mapLines = map.split('\n');
+  const n = regLines.filter((l) => l.trim() === REG_ROW).length;
+  if (n !== 1) problems.push(DOC_ID + ': the pinned registry row occurs ' + n + ' times, expected 1');
+  const mn = mapLines.filter((l) => l.trim() === MAP_ROW).length;
+  if (mn !== 1) problems.push(DOC_ID + ': the pinned filename-map row occurs ' + mn + ' times, expected 1');
+  const regCount = regLines.filter((l) => l.startsWith('| RE-')).length;
+  const mapCount = mapLines.filter((l) => l.startsWith('| RE-')).length;
+  const approved = regLines.filter((l) => /\| Approved \|\s*$/.test(l)).length;
+  if (mapCount !== regCount) problems.push('filename-map rows ' + mapCount + ' differ from registry rows ' + regCount);
+  const mapLits = [...mapSrc.matchAll(/rows\.length === (\d{3})\b/g)].map((m) => +m[1]);
+  const bundleLits = [...bundleSrc.matchAll(/rows\.length === (\d{3}),\s*'rows\.length='/g)].map((m) => +m[1]);
+  if (mapLits.length !== 1 || mapLits[0] !== regCount) problems.push('filename-map canary ' + JSON.stringify(mapLits) + ' differs from the registry row count ' + regCount);
+  if (bundleLits.length !== 1 || bundleLits[0] !== approved) problems.push('publish-bundle canary ' + JSON.stringify(bundleLits) + ' differs from the registry Approved count ' + approved);
+  return problems.length ? bad(problems) : ok(DOC_ID + ' verbatim and Draft; ' + regCount + ' registry rows = ' + mapCount + ' map rows; filename-map canary ' + mapLits[0] + '; publish-bundle canary ' + bundleLits[0] + ' = ' + approved + ' Approved');
+});
+
+// ── V-161.12-FRONTMATTER-SUMMARY ──────────────────────────────────────────────────────────────
+check('V-161.12-FRONTMATTER-SUMMARY: nine keys, fixed fields, 1 to 90 day window, visible block, one H1, Summary first', () => {
+  const problems = [];
+  const text = readFile(RECIPE);
+  const fm = text && frontmatter(text);
+  if (!fm) return bad([RECIPE + ': missing or has no frontmatter']);
+  if (Object.keys(fm).length !== FM_KEYS.length || FM_KEYS.some((k) => !(k in fm))) problems.push('frontmatter keys are not exactly the nine required keys');
+  if (fm.doc_id !== DOC_ID) problems.push('doc_id differs');
+  if (fm.status !== 'Draft') problems.push('status is not Draft');
+  if (fm.owner !== 'Intune Admin Lead') problems.push('owner differs');
+  if (fm.doc_type !== 'Guide') problems.push('doc_type is not Guide');
+  if (fm.platform !== 'macOS') problems.push('platform is not macOS');
+  if (fm.audience !== 'admin') problems.push('audience is not admin');
+  const days = (Date.parse(fm.review_by) - Date.parse(fm.last_verified)) / 86400000;
+  if (!(days >= 1 && days <= 90)) problems.push('review_by minus last_verified is ' + days + ' days, expected 1 to 90');
+  const body = text.replace(/^---\n[\s\S]*?\n---\n/, '').replace(/^\n+/, '');
+  const block = '**Platform:** ' + fm.platform + ' · **Doc Type:** ' + fm.doc_type + ' · **Doc ID:** ' + fm.doc_id + ' · **Status:** ' + fm.status;
+  if (body.split('\n')[0] !== block) problems.push('the visible block is not the line built from the frontmatter');
+  const lines = text.split('\n');
+  const mask = fenceMask(lines);
+  const h1 = lines.filter((l, i) => !mask[i] && /^# /.test(l));
+  if (h1.length !== 1 || h1[0] !== '# ' + TITLE) problems.push('expected exactly one H1 equal to the title, found ' + h1.length);
+  const h2 = lines.findIndex((l, i) => !mask[i] && /^## /.test(l));
+  if (h2 < 0 || lines[h2] !== '## Summary') problems.push('the first H2 outside fences is not "## Summary"');
+  else {
+    const first = lines.slice(h2 + 1).find((l) => l.trim() !== '');
+    if (!first || !first.startsWith(SUMMARY_OPENING)) problems.push('the first Summary line does not open "' + SUMMARY_OPENING + '"');
+  }
+  if (!lines.includes(NOT_PILOTED)) problems.push('the not-pilot-tested blockquote is missing');
+  return problems.length ? bad(problems) : ok(DOC_ID + ' window ' + days + ' days; visible block, H1, Summary and blockquote hold');
+});
+
+// ── V-161.12-DECISIONBLOCK ────────────────────────────────────────────────────────────────────
+check('V-161.12-DECISIONBLOCK: every Ask-the-admin lead-in has one blank line and a Case 2 table', () => {
+  const text = readFile(RECIPE);
+  if (!text) return bad([RECIPE + ' missing']);
+  const r = checkDecisionBlocks(text);
+  const problems = r.problems.map((p) => DOC_ID + ': ' + p);
+  if (r.count < MIN_DECISION_BLOCKS) problems.push(DOC_ID + ': ' + r.count + ' block(s), minimum ' + MIN_DECISION_BLOCKS);
+  return problems.length ? bad(problems) : ok(DOC_ID + ' ' + r.count + ' block(s), minimum ' + MIN_DECISION_BLOCKS);
+});
+
+// ── V-161.12-LEDGER ───────────────────────────────────────────────────────────────────────────
+check('V-161.12-LEDGER: every ledger row names a baseline rule once at its position with a closed disposition; totals and the projected pass count equal the rows', () => {
+  if (!PHASE_DIR) return bad([PHASE_DIR_MISSING]);
+  const base = readFile(PHASE_DIR + '/' + BASELINE_FILE);
+  if (base === null) return bad([PHASE_DIR + '/' + BASELINE_FILE + ' missing']);
+  const baselineIds = baselineIdsOf(base);
+  if (baselineIds.length !== 97) return bad(['the baseline file holds ' + baselineIds.length + ' rule IDs, expected 97']);
+  const text = readFile(RECIPE);
+  if (!text) return bad([RECIPE + ' missing']);
+  const r = ledgerAnalyze(text, baselineIds, { exact: LEDGER_EXACT, min: LEDGER_MIN });
+  if (r.problems.length) return bad(r.problems);
+  const t = DISPOSITIONS.map((d) => d + ' ' + r.counts[d]).join(', ');
+  return ok(r.rows.length + ' rows' + (LEDGER_EXACT ? ' in exact mode' : '') + ' of ' + baselineIds.length + ' baseline IDs; ' + t + '; ' + r.passCount + ' project to pass');
+});
+
+// ── V-161.12-PINS ─────────────────────────────────────────────────────────────────────────────
+check('V-161.12-PINS: every SHA-256 pin of the sources index matches the saved bytes after CRLF to LF, and every saved file is pinned', () => {
+  if (!PHASE_DIR) return bad([PHASE_DIR_MISSING]);
+  const indexText = readFile(PHASE_DIR + '/' + INDEX_FILE);
+  if (indexText === null) return bad([PHASE_DIR + '/' + INDEX_FILE + ' missing']);
+  const resolveReused = (prefix) => {
+    const hits = [];
+    for (const root of PHASE_ROOTS) {
+      const abs = join(ROOT, root);
+      if (!existsSync(abs)) continue;
+      const d = pickDir(prefix, readdirSync(abs));
+      if (d) hits.push(join(abs, d, 'sources'));
+    }
+    return hits.length === 1 ? hits[0] : null;
+  };
+  const r = pinProblems(indexText, join(ROOT, PHASE_DIR, 'sources'), resolveReused);
+  if (r.problems.length) return bad(r.problems);
+  return ok(r.total + ' rows, ' + r.reused + ' reused, ' + r.local + ' local files pinned, ' + r.matching + ' matching');
+});
+
+// ── V-161.12-NOSECRETS ────────────────────────────────────────────────────────────────────────
+check('V-161.12-NOSECRETS: no GUID or serial value in recipe 23 or the phase directory, only the placeholder set, and no at sign', () => {
+  if (!PHASE_DIR) return bad([PHASE_DIR_MISSING]);
+  const phaseAbs = join(ROOT, PHASE_DIR);
+  const files = walk(phaseAbs, []).filter((f) => !SKIP_DIRS.has(relative(phaseAbs, f).split(/[\\/]/)[0]));
+  if (existsSync(join(ROOT, RECIPE))) files.push(join(ROOT, RECIPE));
+  const count = { GUID: 0, SERIAL: 0 };
+  const paths = new Set();
+  for (const f of readable(files)) {
+    const text = textOf(f);
+    const g = scanGuid(text);
+    const s = scanSerial(text);
+    count.GUID += g;
+    count.SERIAL += s;
+    if (g + s > 0) paths.add(rel(f));
+  }
+  const hits = Object.entries(count).filter(([, v]) => v > 0).map(([k, v]) => k + '=' + v);
+  const problems = [];
+  if (hits.length) problems.push('hits (counts only): ' + hits.join(', ') + '; files: ' + [...paths].join(', '));
+  const kinds = placeholderProblems(readFile(RECIPE) ?? '');
+  if (kinds.length) problems.push(RECIPE + ': ' + kinds.join(', '));
+  if (problems.length) return bad(problems);
+  return ok('GUID 0, SERIAL 0 across ' + files.length + ' files; placeholder set and no at sign hold in recipe 23; phase directory ' + PHASE_DIR);
+});
+
+// ── Run ───────────────────────────────────────────────────────────────────────────────────────
+let pass = 0, fail = 0;
+for (const { name, fn } of CHECKS) {
+  let r;
+  try { r = fn(); } catch (e) { r = { pass: false, detail: 'threw: ' + e.message }; }
+  if (r.pass) pass++; else fail++;
+  console.log((r.pass ? 'PASS' : 'FAIL') + '  ' + name);
+  if (VERBOSE || !r.pass) console.log('      ' + r.detail);
+}
+// No check has a skip path, so the third figure is always 0 (backlog 999.13 PT-8).
+console.log('Result: ' + pass + ' PASS, ' + fail + ' FAIL, 0 SKIPPED');
+process.exit(fail > 0 ? 1 : 0);

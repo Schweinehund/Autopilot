@@ -271,7 +271,7 @@ if (isMainModule && SELF_TEST) {
     );
   }
 
-  // (c) Parsing the REAL docs/_registry/RE-index.md yields exactly 253 rows
+  // (c) Parsing the REAL docs/_registry/RE-index.md yields exactly 254 rows
   //     (bumped 221 -> 223 at v1.18 close: RE-222/RE-223 recipes added in Phase 132;
   //      bumped 223 -> 225 in Phase 137: RE-224/RE-225 recipes added;
   //      bumped 225 -> 236 in Phase 152: RE-226..RE-236 registered (the firmware OEM matrix,
@@ -293,13 +293,14 @@ if (isMainModule && SELF_TEST) {
   //      bumped 250 -> 251 in Phase 161.9: RE-257 macOS secure baseline recipe registered (Draft);
   //      bumped 251 -> 252 in quick 261202-cua: RE-258 macOS end-user setup guide registered (Draft);
   //      bumped 252 -> 253 in Phase 161.10: RE-259 macOS Location Services recipe registered (Draft);
+  //      bumped 253 -> 254 in Phase 161.12: RE-260 macOS CIS Level 1 compliance recipe registered (Draft);
   //      deliberate drift-canary, bump on each registry-row addition)
   {
     const content = readFile(REGISTRY_REL_PATH);
     const rows = content ? parseRegistry(content) : [];
     stAssert(
-      '(c) parseRegistry(docs/_registry/RE-index.md) yields exactly 253 rows',
-      rows.length === 253,
+      '(c) parseRegistry(docs/_registry/RE-index.md) yields exactly 254 rows',
+      rows.length === 254,
       'rows.length=' + rows.length
     );
   }
