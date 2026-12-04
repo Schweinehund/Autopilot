@@ -1,0 +1,66 @@
+I've started two Finder agents in parallel. One checks every Rule Ledger row in recipe 23 against its saved mSCP rule and the CIS Level 1 baseline. The other covers the rest of recipe 23 and the changed parts of recipe 21. Both are read-only and were told never to quote tenant identifiers. When they're done, I'll merge their reports and pass the result to the Adversary and then the Referee.
+
+Finder B is done: 1 Critical, 6 Medium and 16 Low candidate issues, none confirmed yet. Finder A is still checking the Rule Ledger. Once it reports, I'll merge the two lists and pass them to the Adversary.
+
+One gap in Finder B's coverage: it had no shell tool, so it couldn't run `git diff` itself. It worked out recipe 21's changed lines from the fact-check packet's range list, plan 03's summary and the fact-check dispositions table. I'll make sure the Adversary and Referee check the live diff.
+
+I reviewed recipe 23 and the changed parts of recipe 21 with two Finders, an Adversary and a Referee. Six real problems came out at medium severity and 22 at low. Nothing reached critical, and nothing was edited.
+
+The four agents raised 48 distinct issues. The Adversary and Referee threw out 20 of them, mostly because a locked D-NN or referee ruling already covered the point or the document already disclosed it.
+
+The Referee found no fence that could change a Mac. None of recipe 23's commands use `--fix`, `--cfc` or `--reset`, and the Step 5 attribute script only reads a plist. In recipe 21's changed text, the only commands are `uuidgen` and `plutil -lint`, both run on the workstation. It also found no tenant leak: both files use only `<...>` placeholders, and the one long hex string is the public mSCP commit.
+
+**Check the recipe 21 results first.** None of the agents could run `git diff`. They worked out which recipe 21 lines changed from the style-verify and fact-check packets. That mapping is at least as old as commit e9efc4df, and the fact-check packet's ranges date from a2795923, before the fix commit 7d01a6c5. Edits from that last commit may be missing from the hunk list. Running `git diff -U0 54c499f5 HEAD -- docs/recipes/21-mac-secure-baseline.md` would settle that.
+
+## Medium
+
+1. **Lockout has no timed reset** (recipe 23:227, :239). The doc recommends `MaximumFailedAttempts` 5 and quotes Apple's "sixth attempt" sentence. It leaves out the sentence just before it: "On macOS, set `FailedAttemptsResetInMinutes` to define the time delay." It never names that key, so users, or the LAPS admin, could be locked out with no timed recovery. The Finder rated this critical; the Referee lowered it because the setting is still a CISO decision and the doc says to pilot first.
+2. **The Touch ID unlock block gets the rule wrong** (recipe 23:256-265, row 50). It leaves out the rule's next sentence, which says the profile key "restores the expected behavior". Referee ruling R-Q4 required that quote. Option 2 has the CISO accept losing Touch ID, then points to `screenUnlockMode`, which is the key that brings Touch ID back. The check actually reads `system.login.screensaver` in the authorization database.
+3. **The Siri route doesn't carry the CIS value** (row 86). On macOS 26 and 27 the check reads `com.apple.ironwood.support` "Assistant Allowed". Only the macOS 15 version reads `allowAssistant`. R-Q6 asked for this gap to be stated, and the row doesn't state it.
+4. **The auto-login key is misspelled** (row 58). The check reads `com.apple.login.mcx.DisableAutoLoginClient`, which is how recipe 21 spells it. An admin who copies the ledger's shorter key gets a fail.
+5. **macOS 15 Macs have no report route** (recipe 23:9, :325, :349). The front matter covers macOS 15, but the doc only builds 27.0 and 26.0 scripts. The 27 script goes to the whole pilot group, which includes 15 and 26 Macs, and nothing says to exclude them.
+6. **A recommended default is missing its user impact** (recipe 23:212-245). The 15-character minimum can force existing users to change their password. Recipe 21 quotes exactly this consequence, but recipe 23 doesn't mention it.
+
+## Low
+
+**Ledger rows that misstate what a rule checks**
+- **Row 25:** the check also flags Update, iSCPreboot, xART and Hardware volumes. FileVault alone may not pass it; the Referee rated this plausible, not proven.
+- **Row 43:** the check reads only `enforcedSoftwareUpdateDelay`. It passes whatever DDM deferral is set, so "vacuous while no deferral is set" misleads.
+- **Rows 43, 45, 82 and 90:** they say "the check can differ" on other macOS versions, but only the fix or the profile differs.
+- **Row 56:** "the output is empty" is false; the awk END block always prints a result.
+- **Row 22:** the rule's own discussion says the macOS default fails, so the projection should be fail, not unknown.
+- **Row 94:** the CIS value is `time.apple.com`, which recipe 22 tells admins to set. So "fail unless the ODV is tailored" is wrong.
+- **Ten rows (28, 29, 34, 59, 79-82, 87, 91):** they say "unknown [PILOT]" where D-14 and R-Q12 say "pass [PILOT]". No deviation is recorded. The error lowers the projected count, so it errs on the cautious side.
+
+**Scope and route accuracy**
+- **Row 95:** the scope for `TMAutomaticTimeOnlyEnabled` is narrower than the profile's real assignment, which is every baseline Mac (recipe 21:444).
+- **Seven supervision-only rows (26, 27, 30, 31, 38, 52, 62):** their scope says "All baseline Macs".
+- **Row 61:** the `com.apple.SubmitDiagInfo` domain is missing.
+- **Row 66:** it says "pending the CISO" using D-10's wording, which is about something else.
+- **Recipe 21:415:** `AutoSubmit` is set even when the admin picks Not configured.
+- **Recipe 21:66:** the inventory leaves out `com.apple.timed`.
+- **Recipe 21:90:** it says a Step 8 domain never also sits in a settings catalog object, but recipe 19 sets the `com.apple.MCX` key `dontAllowFDEDisable` through the settings catalog.
+- **Recipe 21:173:** it says "Recipe 19 owns `DisableFDEAutoLogin`", but recipe 19 never mentions that key. The same claim at recipe 21:25 is older than this phase.
+
+**Claims stronger than the source**
+- **Line 264:** mSCP's warning is about orgs that use smartcards and Platform SSO; the doc applies it to every Platform SSO Mac.
+- **Line 368:** "the scripts run as root" contradicts line 347, which tags the run account [PILOT].
+- **Lines 374 and 399:** a run stopped at 60 minutes doesn't prove the Step 3 line is missing; research left other causes unmeasured.
+- **Line 19:** it says "every" ADE-enrolled Mac, but only the assigned groups are read.
+- **Line 56:** "97 CIS numbers" is wrong; row 97 has none.
+- **Line 327:** dropping `--no-rcs` loads root's and the system's rc files, not "the user's".
+
+**Procedure gap**
+- **Line 296:** the macOS 26 command doesn't say where the baseline file is written.
+
+## Thrown out (main ones)
+
+- **Row 42 (SIP):** its route is locked by R-Q12 and DEV-5.
+- **Row 18 (config data install):** locked by D-15.
+- **Rows 1, 2, 8, 10-13 and 46 (audit and sudo):** D-14 and R-Q12 lock these as expected to fail.
+- **"Changes no setting" despite `mcxrefresh`:** the call is disclosed at lines 275 and 368.
+- **Stale plist keys:** disclosed at line 34.
+- **Empty `.intune.sh`:** the fence's expected output would show it.
+- **Recipe 21's `last_verified` date not updated:** that line is unchanged since BASE, so it's out of scope.
+
+Want me to fix the six medium issues, all of them, or a subset you pick? I'd run the recipe 21 diff first to confirm which lines are in scope.
