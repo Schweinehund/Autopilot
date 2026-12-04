@@ -13,3 +13,9 @@
 1. Recipe 21 line 25 says recipe 19 owns `DisableFDEAutoLogin`, and recipe 19 never mentions that key. The sentence predates this phase. Recipe 21 line 173, which this phase added, was corrected.
 2. Thirty-two fact-check entries point at recipe 21, 13, 18, 22 and guide 03 text that predates this phase; they are listed under `## Carry-forwards for 161.12-06` in `161.12-FACTCHECK.md`.
 3. Orchestrator questions Q1 to Q5 in `161.12-ADVERSARIAL.md` (projections for rows 22, 94, the ten unknown rows, row 86 and the disposition of row 42).
+
+## Resolved in plan 06
+
+1. Carried item 1 (recipe 21 line 25 said recipe 19 owns `DisableFDEAutoLogin`): the sentence now says recipe 19 doesn't mention the key, so no recipe in the suite sets it.
+2. Carried item 3 (orchestrator questions Q1 to Q5): ruled by the orchestrator under the goal and applied; see `## Task 1 (161.12-06): Orchestrator rulings applied` in `161.12-EVIDENCE.md`.
+3. Carried item 2 (32 pre-phase fact-check entries) is filed as one new backlog entry in ROADMAP, not fixed here.
