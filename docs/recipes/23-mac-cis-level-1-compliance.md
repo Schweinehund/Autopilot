@@ -137,10 +137,10 @@ The 38 Operating System rules split as 19 `documented-route`, 16 `check-only`, 3
 
 | # | CIS | Rule | Disposition | Route | Scope | Pilot | Projected | OS notes |
 |---|---|---|---|---|---|---|---|---|
-| 53 | 5.2.1 | `pwpolicy_account_lockout_enforce` | `decision-pending-CISO` | The password-policy decision, pending the CISO. A later part of this recipe holds it. | Secure Enclave Macs; password-sync Macs take no local policy | not read | fail (until the CISO decides and a policy lands; with no policy the check output is empty) [PILOT] |  |
-| 54 | 5.2.8 | `pwpolicy_history_enforce` | `decision-pending-CISO` | The password-policy decision, pending the CISO. A later part of this recipe holds it. | Secure Enclave Macs; password-sync Macs take no local policy | not read | fail (until the CISO decides and a policy lands; with no policy the check output is empty) [PILOT] |  |
-| 55 | 5.2.7 | `pwpolicy_max_lifetime_enforce` | `decision-pending-CISO` | The password-policy decision, pending the CISO. A later part of this recipe holds it. | Secure Enclave Macs; password-sync Macs take no local policy | not read | fail (until the CISO decides and a policy lands; with no policy the check output is empty) [PILOT] |  |
-| 56 | 5.2.2 | `pwpolicy_minimum_length_enforce` | `decision-pending-CISO` | The password-policy decision, pending the CISO. A later part of this recipe holds it. | Secure Enclave Macs; password-sync Macs take no local policy | not read | fail (until the CISO decides and a policy lands; with no policy the check output is empty) [PILOT] |  |
+| 53 | 5.2.1 | `pwpolicy_account_lockout_enforce` | `decision-pending-CISO` | [The password-policy decision](#password-policy), pending the CISO. | Secure Enclave Macs; password-sync Macs take no local policy | not read | fail (until the CISO decides and a policy lands; with no policy the check output is empty) [PILOT] |  |
+| 54 | 5.2.8 | `pwpolicy_history_enforce` | `decision-pending-CISO` | [The password-policy decision](#password-policy), pending the CISO. | Secure Enclave Macs; password-sync Macs take no local policy | not read | fail (until the CISO decides and a policy lands; with no policy the check output is empty) [PILOT] |  |
+| 55 | 5.2.7 | `pwpolicy_max_lifetime_enforce` | `decision-pending-CISO` | [The password-policy decision](#password-policy), pending the CISO. | Secure Enclave Macs; password-sync Macs take no local policy | not read | fail (until the CISO decides and a policy lands; with no policy the check output is empty) [PILOT] |  |
+| 56 | 5.2.2 | `pwpolicy_minimum_length_enforce` | `decision-pending-CISO` | [The password-policy decision](#password-policy), pending the CISO. | Secure Enclave Macs; password-sync Macs take no local policy | not read | fail (until the CISO decides and a policy lands; with no policy the check output is empty) [PILOT] |  |
 
 All 4 Password Policy rules are `decision-pending-CISO`.
 
@@ -205,15 +205,63 @@ The supplemental rule lists CIS items that CIS checks by hand. Its "Ensure" item
 2. 2.3.5.1 Ensure 'allowUIConfigurationProfileInstallation' Is Set to Disabled: an admin audit. Whether the settings catalog exposes `allowUIConfigurationProfileInstallation` is unmeasured `[PILOT]`.
 3. 2.5.2.2 Ensure Listen for (Siri) Is Disabled: an admin audit.
 4. 2.6.3.5 Ensure Share iCloud Analytics Is Disabled: an admin audit.
-5. 5.2.3 Ensure Complex Password Must Contain Alphabetic Characters Is Configured: the password-policy decision, pending the CISO.
-6. 5.2.4 Ensure Complex Password Must Contain Numeric Character Is Configured: the password-policy decision, pending the CISO.
-7. 5.2.5 Ensure Complex Password Must Contain Special Character Is Configured: the password-policy decision, pending the CISO.
-8. 5.2.6 Ensure Complex Password Must Contain Uppercase and Lowercase Characters Is Configured: the password-policy decision, pending the CISO.
+5. 5.2.3 Ensure Complex Password Must Contain Alphabetic Characters Is Configured: [the password-policy decision](#password-policy), pending the CISO.
+6. 5.2.4 Ensure Complex Password Must Contain Numeric Character Is Configured: [the password-policy decision](#password-policy), pending the CISO.
+7. 5.2.5 Ensure Complex Password Must Contain Special Character Is Configured: [the password-policy decision](#password-policy), pending the CISO.
+8. 5.2.6 Ensure Complex Password Must Contain Uppercase and Lowercase Characters Is Configured: [the password-policy decision](#password-policy), pending the CISO.
 9. 6.2.1 Ensure Protect Mail Activity in Mail Is Enabled: an admin audit.
 
 The rule's other items are Audit or Configure lines, and each of those is an admin audit too.
 
 Attribution: The rule IDs, the baseline and the rule text that this ledger classifies come from the macOS Security Compliance Project (mSCP), NIST, [usnistgov/macos_security](https://github.com/usnistgov/macos_security), commit `cc1cc8c8`, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) except as the project's licence file notes; modified: extracted and classified. This recipe quotes Apple schema text and cites it, and doesn't relicense it.
+
+## Decisions Pending the CISO
+
+Each decision here is a recommended default, pending the CISO. Nothing in this section changes a Mac until the CISO decides and an admin builds the setting, and until then the report keeps reading the rules in question the way the ledger's Projected column says.
+
+### Password policy
+
+Secure Enclave Macs ([recipe 11](11-mac-platform-sso-secure-enclave-key.md)) take a local password policy, because with that method the local account password is independent of Entra. Password-sync Macs ([recipe 12](12-mac-platform-sso-password-sync.md)) take none. The [Local Password Policy (Passcode)](../admin-setup-macos/03-configuration-profiles.md#local-password-policy-passcode) section of the configuration-profiles guide says that with the Password method the local password is synced from Entra, so you manage expiration in Entra and not in a local policy, to avoid conflicts. This recipe applies the same carve-out to every local password setting (reasoning, not a Microsoft statement). The four password rules (rows 53 to 56) read `decision-pending-CISO` in the ledger, and each Scope cell records the carve-out.
+
+The recommended route is the Passcode configuration in the settings catalog. Microsoft says "This configuration is located in the Declarative Device Management (DDM) category of the settings catalog." Apple lists the Passcode declaration for macOS 13.0 and later with the enrollment types supervised and local, and whether an ADE-enrolled Mac takes it under either type is `[PILOT]`. The setting names that the catalog shows for each Apple key in the table are `[PILOT]` too.
+
+> **Ask the admin:** Which local password policy do the Secure Enclave Macs take?
+
+| Option | When to choose | Recorded as |
+|---|---|---|
+| The Passcode declaration with the CIS values in the table and Change at next authentication off (this recipe's recommended default, pending the CISO) | The CISO accepts CIS Level 1 for the four password rules on the Secure Enclave Macs. | A settings catalog Passcode policy with the table's values, assigned to a group that holds only the Secure Enclave Macs. Whether it moves the four rules to pass is `[PILOT]`. |
+| Not configured | The CISO hasn't decided, or the Macs take another password control. | No policy. The four password rules keep failing in the report. |
+
+The table holds the values for the first option. Each value is mSCP's CIS Level 1 value for the rule, and each range is Apple's.
+
+| Setting | CIS value | Apple key | Note |
+|---|---|---|---|
+| Account lockout (5.2.1) | 5 | `MaximumFailedAttempts` | Apple's range is 2 to 11. The lockout paragraph after the table explains what 5 does. |
+| Minimum length (5.2.2) | 15 | `MinimumLength` | Apple's range is 0 to 16. |
+| Alphabetic and numeric characters (5.2.3, 5.2.4) | on | `RequireAlphanumericPasscode` | Apple says "the passcode needs to consist of at least one alphabetic character and at least one number." |
+| Special characters (5.2.5) | at least 1 (this recipe's count, for the CISO to confirm) | `MinimumComplexCharacters` | Apple's range is 0 to 4. The CIS item gives no count in the saved baseline (reasoning, not a CIS statement). |
+| Upper and lower case (5.2.6) | both cases | `CustomRegex` | No Apple key sets both cases directly, because `RequireAlphanumericPasscode` asks for one letter and one number, not both cases (reasoning from Apple's sentence). Apple introduced `CustomRegex` in macOS 14.0 and says "Use the simpler passcode settings whenever possible, and rely on regular expression matching only when necessary." Whether a regular expression meets the item is `[PILOT]`, and this recipe gives none. |
+| Repeated and sequential characters | none (no CIS item asks for it) | `RequireComplexPasscode` | Leave it out unless the CISO wants it. Apple says a complex passcode "doesn't contain repeated characters or increasing or decreasing characters". |
+| Password history (5.2.8) | 24 | `PasscodeReuseLimit` | Apple's range is 1 to 50. |
+| Maximum age (5.2.7) | 365 days | `MaximumPasscodeAgeInDays` | Apple's range is 0 to 730. The second block below offers the NIST alternative. |
+| Change at next authentication | off | `ChangeAtNextAuth` | Leave it off. Apple says a system-scope setting "takes effect for all users, and admin authentication may fail until the admin user password is also reset." Apple combines the key with boolean-or, so one other profile that sets it to true wins. |
+
+mSCP's CIS Level 1 baseline carries these values in its four password rules: 5 for lockout, 24 for history, 365 for maximum lifetime and 15 for minimum length. Each rule's own metadata names the same Passcode key as the table does for those four rows (`MaximumFailedAttempts`, `PasscodeReuseLimit`, `MaximumPasscodeAgeInDays` and `MinimumLength`).
+
+**What a lockout of 5 does.** Apple's declaration says "The time delay begins after the sixth attempt, so if `MaximumFailedAttempts` is six or lower, the system has no time delay and triggers the erase or lock as soon as the user exceeds the limit." So with CIS's 5 there is no time delay, and the Mac locks as soon as the user exceeds the limit (reasoning from Apple's sentence). How a user gets back in after that lock is `[PILOT]`, so test the policy on a pilot Mac that you can reach before you assign it to a group.
+
+**Leave the grace period and the inactivity lock out.** The Passcode declaration also has `MaximumGracePeriodInMinutes` and `MaximumInactivityInMinutes`, and Apple says of each "In macOS, the system translates this to screensaver settings." [Recipe 21 Step 5](21-mac-secure-baseline.md#step-5-build-macos-baseline---gatekeeper-screen-lock-and-login-window) already sets the screen lock through `idleTime` and `askForPasswordDelay`, which count seconds, and these two keys count minutes. A second profile that writes the same screen saver values could conflict with it (reasoning, not an Apple statement).
+
+**The Intune local admin account (LAPS).** Microsoft says "The Intune generated password for the admin account is 15 characters with a mixture of lowercase and uppercase letters, numbers, and special symbols." That meets a minimum length of 15 at equality, and it covers the character-class items (reasoning, not a Microsoft statement). Microsoft also gives a known issue: "There is a known issue that affects devices running macOS versions earlier than macOS 26.4. When a macOS device enrolls via ADE with a configured local admin account and a targeted passcode profile, it prompts for an admin password reset—even if **Change at next auth** is not enabled or if a value is set for Max Age (days). This does not affect the standard account." Microsoft's workaround is to rotate the admin password by hand after the reset and to upgrade the Mac to macOS 26.4, so expect that prompt on a Mac before macOS 26.4 that enrolls with a local admin account and takes this policy (reasoning from Microsoft's sentence). Whether a lockout or history policy binds the LAPS account is `[PILOT]`.
+
+**What the report reads.** mSCP's four password checks each read the output of `pwpolicy -getaccountpolicies`. Whether the Passcode declaration writes what that command reads is `[PILOT]`, so the four rules may still read as failing after the policy lands. Rules 5.2.3 to 5.2.6 are manual-audit items in the supplemental rule, so the report doesn't check them.
+
+> **Ask the admin:** Should password expiry and history follow CIS or NIST guidance?
+
+| Option | When to choose | Recorded as |
+|---|---|---|
+| CIS: maximum age 365 days and history 24 (this recipe's recommended default, pending the CISO) | The CISO wants the report's maximum lifetime and history rules to read as passing. This conflicts with the NIST and Microsoft advice in the configuration-profiles guide's best-practice paragraph. | `MaximumPasscodeAgeInDays` 365 and `PasscodeReuseLimit` 24 in the Passcode policy. |
+| NIST: no periodic expiry, and the history the CISO sets | The CISO follows the guide's best-practice paragraph, which says to leave password expiration not configured. | `MaximumPasscodeAgeInDays` left out and `PasscodeReuseLimit` at the CISO's value. The report reads the maximum lifetime rule as failing, and the history rule as failing unless the value is 24 or more. |
 
 ## Steps
 

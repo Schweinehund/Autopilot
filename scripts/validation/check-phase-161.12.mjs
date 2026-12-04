@@ -21,7 +21,7 @@
 //   V-161.12-PINS                the SHA-256 pins of the sources index match the saved bytes after CRLF to LF
 //   V-161.12-NOSECRETS           GUID and serial rules over recipe 23 and the phase directory, the placeholder set, no at sign
 //   V-161.12-FENCES              three sh fences, no fix flag, one inserted line, sh -n, the prepare and reader fences run on synthetic input
-//   V-161.12-WIRING              every relative link of recipe 23 resolves with its fragment, the seven recipe pairs hold, the hubs and recipe 21 link to it, no barred hub names it
+//   V-161.12-WIRING              every relative link of recipe 23 resolves with its fragment, the nine recipe pairs and guide 03 hold, the hubs, recipe 21 and the sibling notes link to it, no barred hub names it
 //   V-161.12-COUNTS              recipe 21 counts five objects and has ten Steps, each old count string is gone and its new form present, the Step 8 keys are named
 //
 // Usage: node scripts/validation/check-phase-161.12.mjs [--verbose]
@@ -69,7 +69,7 @@ const LEDGER_MIN = 5;
 const LEDGER_EXACT = true;
 const BASELINE_FILE = 'sources/cis_lvl1_macos_27.0.yaml';
 const INDEX_FILE = 'sources/161.12-SOURCES-INDEX.md';
-const MIN_DECISION_BLOCKS = 0;
+const MIN_DECISION_BLOCKS = 2;
 const RECIPE21_DECISION_FLOOR = 23;
 const PLACEHOLDERS = ['BASELINE_PILOT_GROUP', 'BASELINE_GROUP'];
 
@@ -473,8 +473,16 @@ function resolveRef(surface, target) {
 const linkHolds = (surface, text, target) => linkRefs(text).some((t) => resolveRef(surface, t) === target);
 
 // Recipe 23 links to each of these (the recipes its routes and See Also name).
-const WIRING = ['13-macos-zero-trust-compliant-device-access', '14-mac-sentinelone-agent', '17-mac-defender-for-endpoint', '18-mac-ddm-software-updates', '19-mac-filevault', '21-mac-secure-baseline', '22-mac-location-services'].map((n) => 'docs/recipes/' + n + '.md');
+const WIRING = ['11-mac-platform-sso-secure-enclave-key', '12-mac-platform-sso-password-sync', '13-macos-zero-trust-compliant-device-access', '14-mac-sentinelone-agent', '17-mac-defender-for-endpoint', '18-mac-ddm-software-updates', '19-mac-filevault', '21-mac-secure-baseline', '22-mac-location-services'].map((n) => 'docs/recipes/' + n + '.md');
 const BARRED_HUBS = ['docs/common-issues.md', 'docs/quick-ref-l1.md', 'docs/quick-ref-l2.md'];
+// Recipe 23 also links the configuration-profiles guide (the password-sync carve-out), and these siblings link back to the
+// decision they point to. Each pair is [surface, fragment of recipe 23]; the link must resolve with its fragment.
+const GUIDE03 = 'docs/admin-setup-macos/03-configuration-profiles.md';
+const SIBLING_LINKS = [
+  ['docs/recipes/13-macos-zero-trust-compliant-device-access.md', 'password-policy'],
+  [GUIDE03, 'password-policy'],
+];
+const linksToFragment = (surface, text, target, frag) => linkRefs(text).some((t) => t.endsWith('#' + frag) && resolveRef(surface, t) === target);
 
 
 // ── Counts analyzer ───────────────────────────────────────────────────────────────────────────
@@ -866,7 +874,7 @@ check('V-161.12-FENCES: exactly three sh fences open #!/bin/sh and hold no fix f
 });
 
 // ── V-161.12-WIRING ───────────────────────────────────────────────────────────────────────────
-check('V-161.12-WIRING: every relative link in recipe 23 resolves with its fragment, it links to each of the seven recipes, the hubs and recipe 21 link to it, and no barred hub names it', () => {
+check('V-161.12-WIRING: every relative link in recipe 23 resolves with its fragment, it links to each of the nine recipes and to guide 03, the hubs, recipe 21 and the sibling notes link to it, and no barred hub names it', () => {
   const problems = [];
   const text = readFile(RECIPE);
   let nRel = 0, nAnchored = 0;
@@ -877,7 +885,12 @@ check('V-161.12-WIRING: every relative link in recipe 23 resolves with its fragm
     if (t.includes('#')) nAnchored++;
     if (resolveRef(RECIPE, t) === null) problems.push(RECIPE + ': link ' + t + ' does not resolve');
   }
-  for (const target of WIRING) if (!linkHolds(RECIPE, text, target)) problems.push(RECIPE + ' holds no resolving link to ' + target);
+  for (const target of [...WIRING, GUIDE03]) if (!linkHolds(RECIPE, text, target)) problems.push(RECIPE + ' holds no resolving link to ' + target);
+  for (const [surface, frag] of SIBLING_LINKS) {
+    const body = readFile(surface);
+    if (body === null) problems.push(surface + ' missing');
+    else if (!linksToFragment(surface, body, RECIPE, frag)) problems.push(surface + ' holds no resolving link to ' + RECIPE + '#' + frag);
+  }
   const customRoutes = linkRefs(text).filter((l) => l === STEP8_FRAGMENT && resolveRef(RECIPE, l) !== null).length;
   if (customRoutes < CUSTOM_ROUTE_FLOOR) problems.push(RECIPE + ': ' + customRoutes + ' Custom-profile route link(s) resolve to recipe 21 Step 8, floor ' + CUSTOM_ROUTE_FLOOR);
   for (const surface of [...HUB_FILES, RECIPE21]) {
@@ -891,7 +904,7 @@ check('V-161.12-WIRING: every relative link in recipe 23 resolves with its fragm
     if (h === null) problems.push(hub + ' missing');
     else if (h.includes(name)) problems.push(hub + ' names ' + name);
   }
-  return problems.length ? bad(problems) : ok(nRel + ' relative links resolve, ' + nAnchored + ' of them anchored (' + customRoutes + ' to recipe 21 Step 8); ' + WIRING.length + ' recipe pairs hold; ' + (HUB_FILES.length + 1) + ' surfaces link to it; ' + BARRED_HUBS.length + ' barred hubs name nothing');
+  return problems.length ? bad(problems) : ok(nRel + ' relative links resolve, ' + nAnchored + ' of them anchored (' + customRoutes + ' to recipe 21 Step 8); ' + WIRING.length + ' recipe pairs and guide 03 hold; ' + (HUB_FILES.length + 1) + ' surfaces and ' + SIBLING_LINKS.length + ' sibling notes link to it; ' + BARRED_HUBS.length + ' barred hubs name nothing');
 });
 
 // ── V-161.12-COUNTS ───────────────────────────────────────────────────────────────────────────
