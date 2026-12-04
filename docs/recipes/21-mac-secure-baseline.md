@@ -158,6 +158,7 @@ Apple's Login Window declaration says of `SHOWFULLNAME` "If `true`, the system s
 | Option | When to choose | Recorded as |
 |---|---|---|
 | `true` (this recipe's recommended default; the basis is that mSCP's rule for CIS 2.11.4 reads `true`) | You want the name and password dialog on every baseline Mac. | `SHOWFULLNAME`: `true`. |
+| `false` | You want the user list on every baseline Mac, which differs from the value that mSCP's rule reads. | `SHOWFULLNAME`: `false`. |
 | Not configured | You don't want to change the login window's layout, or the pilot shows that the dialog breaks the Platform SSO sign-in `[PILOT]`. | `SHOWFULLNAME`: Not configured. |
 
 Apple's [MCX Accounts declaration](https://github.com/apple/device-management/blob/9e7fdbe23990b2551c4b29b39bc8b0de956805eb/mdm/profiles/com.apple.MCX%28Accounts%29.yaml) (repository commit 9e7fdbe2) says of `EnableGuestAccount` "If `true`, the system enables the guest account." and of `DisableGuestAccount` "If `true`, the system disables the guest account. This property has no effect if `EnableGuestAccount` is `true`." mSCP's rule `system_settings_guest_account_disable` lists `DisableGuestAccount` `true` with `EnableGuestAccount` `false`, so the default sets both. Step 8 sets them in its `com.apple.MCX` payload.
