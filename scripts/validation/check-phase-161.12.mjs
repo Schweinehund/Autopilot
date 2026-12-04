@@ -512,11 +512,15 @@ const COUNT_PAIRS = [
   ...HUB_FILES.map((f) => [f, 'with four independently assignable Intune objects', 'with five independently assignable Intune objects']),
 ];
 const STEP6_KEYS = ['allowAssistant', 'forceOnDeviceOnlyDictation', 'allowWritingTools', 'allowMailSummary', 'allowExternalIntelligenceIntegrations', 'allowExternalIntelligenceIntegrationsSignIn', 'allowNotesTranscriptionSummary', 'allowMailSmartReplies', 'allowNotesTranscription', 'allowSafariSummary', 'allowAirPlayIncomingRequests', 'allowApplePersonalizedAdvertising', 'allowDiagnosticSubmission'];
+const STEP8_KEYS = ['forceInternetSharingOff', 'AutoSubmit', 'Search Queries Data Sharing Status', 'Siri Data Sharing Opt-In Status', 'AXSAudioDonationSiriImprovementEnabled', 'SecureKeyboardEntry', 'WebKitPreferences.privateClickMeasurementEnabled', 'AutoOpenSafeDownloads', 'WebKitPreferences.storageBlockingPolicy', 'WebKitStorageBlockingPolicy', 'BlockStoragePolicy', 'ShowFullURLInSmartSearchField', 'ShowOverlayStatusBar', 'WarnAboutFraudulentWebsites', 'TMAutomaticTimeOnlyEnabled'];
 const NEEDLES = [
   ...STEP6_KEYS.map((k) => [RECIPE21, '`' + k + '`']),
   ...['RetriesUntilHint', 'DisableGuestAccount', 'EnableGuestAccount'].map((k) => [RECIPE21, '`' + k + '`']),
   [RECIPE21, 'mcx.DisableAutoLoginClient`'],
   [RECIPE21, 'use the declarative management'],
+  ...STEP8_KEYS.map((k) => [RECIPE21, '`' + k + '`']),
+  [RECIPE21, "Safari's behavior is `[PILOT]`"],
+  [RECIPE21, 'The Time Server key `timeServer` stays in'],
 ];
 const GONE = [
   [RECIPE21, 'No saved source names a macOS key for the guest account'],
