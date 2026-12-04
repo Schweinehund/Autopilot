@@ -16,13 +16,13 @@ audience: admin
 
 ## Summary
 
-Following this recipe yields a ledger of all 97 rules in the macOS Security Compliance Project's CIS Level 1 baseline for macOS 27, each with one disposition that says where the rule's setting comes from or why it doesn't, and a report-only check that reads every ADE-enrolled, Intune-managed Mac against that baseline and changes nothing on it. This is the design's aim, not an observed result, because no pilot has run the recipe.
+Following this recipe yields a ledger of all 97 rules in the macOS Security Compliance Project's CIS Level 1 baseline for macOS 27, each with one disposition that says where the rule's setting comes from or why it doesn't, and a report-only check that reads every ADE-enrolled, Intune-managed Mac against that baseline and changes no setting on it. This is the design's aim, not an observed result, because no pilot has run the recipe.
 
 > This recipe hasn't been pilot-tested on a device.
 
 ## Prerequisites
 
-- **This recipe is NOT:** a fix script, a compliance policy, CIS Level 2, a recipe for iOS and iPadOS, or a tenant change. It reads and reports. It never changes a Mac.
+- **This recipe is NOT:** a fix script, a compliance policy, CIS Level 2, a recipe for iOS and iPadOS, or a tenant change. It reads and reports, and it changes no setting on a Mac.
 - **Recipe 21's baseline is assigned first.** The ledger's routes point at the profiles in [recipe 21](21-mac-secure-baseline.md), so assign them to `<BASELINE_PILOT_GROUP>` before you read a report.
 
 ## Unsupported and Anti-Feature Callouts
@@ -71,20 +71,20 @@ Of the 97 CIS numbers in this baseline, 96 are the same on macOS 26 and macOS 27
 
 | # | CIS | Rule | Disposition | Route | Scope | Pilot | Projected | OS notes |
 |---|---|---|---|---|---|---|---|---|
-| 1 | 3.5 | `audit_acls_files_configure` | `check-only` | The report (Step 6): audit log file access control lists. | All baseline Macs | not read | fail (nothing in this recipe sets it) [PILOT] |  |
-| 2 | 3.5 | `audit_acls_folders_configure` | `check-only` | The report (Step 6): audit log folder access control lists. | All baseline Macs | not read | fail (nothing in this recipe sets it) [PILOT] |  |
-| 3 | 3.1 | `audit_auditd_enabled` | `check-only` | The report (Step 6): auditd. mSCP says `NOTE: Security auditing is NOT enabled by default on macOS 14 and later.` | All baseline Macs | not read | fail (nothing in this recipe sets it) [PILOT] | The rule file carries a `15.0` override, so the check on a macOS 15 Mac can differ from the check on macOS 27. |
-| 4 | 3.5 | `audit_control_acls_configure` | `check-only` | The report (Step 6): audit control file access control lists. | All baseline Macs | not read | fail (nothing in this recipe sets it) [PILOT] |  |
-| 5 | 3.5 | `audit_control_group_configure` | `check-only` | The report (Step 6): audit control file group. | All baseline Macs | not read | fail (nothing in this recipe sets it) [PILOT] |  |
-| 6 | 3.5 | `audit_control_mode_configure` | `check-only` | The report (Step 6): audit control file mode. | All baseline Macs | not read | fail (nothing in this recipe sets it) [PILOT] |  |
-| 7 | 3.5 | `audit_control_owner_configure` | `check-only` | The report (Step 6): audit control file owner. | All baseline Macs | not read | fail (nothing in this recipe sets it) [PILOT] |  |
-| 8 | 3.5 | `audit_files_group_configure` | `check-only` | The report (Step 6): audit log file group. | All baseline Macs | not read | fail (nothing in this recipe sets it) [PILOT] |  |
-| 9 | 3.5 | `audit_files_mode_configure` | `check-only` | The report (Step 6): audit log file mode. | All baseline Macs | not read | fail (nothing in this recipe sets it) [PILOT] |  |
-| 10 | 3.5 | `audit_files_owner_configure` | `check-only` | The report (Step 6): audit log file owner. | All baseline Macs | not read | fail (nothing in this recipe sets it) [PILOT] |  |
-| 11 | 3.5 | `audit_folder_group_configure` | `check-only` | The report (Step 6): audit log folder group. | All baseline Macs | not read | fail (nothing in this recipe sets it) [PILOT] |  |
-| 12 | 3.5 | `audit_folder_owner_configure` | `check-only` | The report (Step 6): audit log folder owner. | All baseline Macs | not read | fail (nothing in this recipe sets it) [PILOT] |  |
-| 13 | 3.5 | `audit_folders_mode_configure` | `check-only` | The report (Step 6): audit log folder mode. | All baseline Macs | not read | fail (nothing in this recipe sets it) [PILOT] |  |
-| 14 | 3.4 | `audit_retention_configure` | `check-only` | The report (Step 6): audit log retention. | All baseline Macs | not read | fail (nothing in this recipe sets it) [PILOT] |  |
+| 1 | 3.5 | `audit_acls_files_configure` | `check-only` | [The report (Step 6)](#step-6-read-the-report): audit log file access control lists. | All baseline Macs | not read | fail (nothing in this recipe sets it) [PILOT] |  |
+| 2 | 3.5 | `audit_acls_folders_configure` | `check-only` | [The report (Step 6)](#step-6-read-the-report): audit log folder access control lists. | All baseline Macs | not read | fail (nothing in this recipe sets it) [PILOT] |  |
+| 3 | 3.1 | `audit_auditd_enabled` | `check-only` | [The report (Step 6)](#step-6-read-the-report): auditd. mSCP says `NOTE: Security auditing is NOT enabled by default on macOS 14 and later.` | All baseline Macs | not read | fail (nothing in this recipe sets it) [PILOT] | The rule file carries a `15.0` override, so the check on a macOS 15 Mac can differ from the check on macOS 27. |
+| 4 | 3.5 | `audit_control_acls_configure` | `check-only` | [The report (Step 6)](#step-6-read-the-report): audit control file access control lists. | All baseline Macs | not read | fail (nothing in this recipe sets it) [PILOT] |  |
+| 5 | 3.5 | `audit_control_group_configure` | `check-only` | [The report (Step 6)](#step-6-read-the-report): audit control file group. | All baseline Macs | not read | fail (nothing in this recipe sets it) [PILOT] |  |
+| 6 | 3.5 | `audit_control_mode_configure` | `check-only` | [The report (Step 6)](#step-6-read-the-report): audit control file mode. | All baseline Macs | not read | fail (nothing in this recipe sets it) [PILOT] |  |
+| 7 | 3.5 | `audit_control_owner_configure` | `check-only` | [The report (Step 6)](#step-6-read-the-report): audit control file owner. | All baseline Macs | not read | fail (nothing in this recipe sets it) [PILOT] |  |
+| 8 | 3.5 | `audit_files_group_configure` | `check-only` | [The report (Step 6)](#step-6-read-the-report): audit log file group. | All baseline Macs | not read | fail (nothing in this recipe sets it) [PILOT] |  |
+| 9 | 3.5 | `audit_files_mode_configure` | `check-only` | [The report (Step 6)](#step-6-read-the-report): audit log file mode. | All baseline Macs | not read | fail (nothing in this recipe sets it) [PILOT] |  |
+| 10 | 3.5 | `audit_files_owner_configure` | `check-only` | [The report (Step 6)](#step-6-read-the-report): audit log file owner. | All baseline Macs | not read | fail (nothing in this recipe sets it) [PILOT] |  |
+| 11 | 3.5 | `audit_folder_group_configure` | `check-only` | [The report (Step 6)](#step-6-read-the-report): audit log folder group. | All baseline Macs | not read | fail (nothing in this recipe sets it) [PILOT] |  |
+| 12 | 3.5 | `audit_folder_owner_configure` | `check-only` | [The report (Step 6)](#step-6-read-the-report): audit log folder owner. | All baseline Macs | not read | fail (nothing in this recipe sets it) [PILOT] |  |
+| 13 | 3.5 | `audit_folders_mode_configure` | `check-only` | [The report (Step 6)](#step-6-read-the-report): audit log folder mode. | All baseline Macs | not read | fail (nothing in this recipe sets it) [PILOT] |  |
+| 14 | 3.4 | `audit_retention_configure` | `check-only` | [The report (Step 6)](#step-6-read-the-report): audit log retention. | All baseline Macs | not read | fail (nothing in this recipe sets it) [PILOT] |  |
 
 All 14 Auditing rules are `check-only`.
 
@@ -93,25 +93,25 @@ All 14 Auditing rules are `check-only`.
 | # | CIS | Rule | Disposition | Route | Scope | Pilot | Projected | OS notes |
 |---|---|---|---|---|---|---|---|---|
 | 15 | 2.3.1.1 | `os_airdrop_disable` | `documented-route` | [recipe 21 Step 6](21-mac-secure-baseline.md#step-6-build-macos-baseline---restrictions): `allowAirDrop`. | All baseline Macs | not read | pass [PILOT] |  |
-| 16 | 5.10 | `os_anti_virus_installed` | `check-only` | The report (Step 6): the check reads XProtect's scan status; recipes 14 and 17 are additional to it, not the CIS evidence. | All baseline Macs | not read | pass [PILOT] |  |
+| 16 | 5.10 | `os_anti_virus_installed` | `check-only` | [The report (Step 6)](#step-6-read-the-report): the check reads XProtect's scan status; recipes 14 and 17 are additional to it, not the CIS evidence. | All baseline Macs | not read | pass [PILOT] |  |
 | 17 | 5.1.4 | `os_authenticated_root_enable` | `default-state` | No profile or script is needed. mSCP says `NOTE: Authenticated Root is enabled by default on macOS systems.` | All baseline Macs | not read | pass [PILOT] | The rule file carries a `15.0` override, so the check on a macOS 15 Mac can differ from the check on macOS 27. |
-| 18 | 1.5 | `os_config_data_install_enforce` | `check-only` | The report (Step 6): the payload it reads is removed in macOS 27.0, so no profile lands the value. | All baseline Macs | not read | unknown [PILOT] | Apple deprecated the `com.apple.SoftwareUpdate` payload in macOS 26.0 and removed it in 27.0. |
-| 19 | 5.3.2 | `os_external_apfs_hfs_volumes_encrypted` | `check-only` | The report (Step 6): external volume encryption; mSCP gives it no fix and no profile. | All baseline Macs | not read | unknown [PILOT] |  |
+| 18 | 1.5 | `os_config_data_install_enforce` | `check-only` | [The report (Step 6)](#step-6-read-the-report): the payload it reads is removed in macOS 27.0, so no profile lands the value. | All baseline Macs | not read | unknown [PILOT] | Apple deprecated the `com.apple.SoftwareUpdate` payload in macOS 26.0 and removed it in 27.0. |
+| 19 | 5.3.2 | `os_external_apfs_hfs_volumes_encrypted` | `check-only` | [The report (Step 6)](#step-6-read-the-report): external volume encryption; mSCP gives it no fix and no profile. | All baseline Macs | not read | unknown [PILOT] |  |
 | 20 | 2.6.5 | `os_gatekeeper_enable` | `documented-route` | [recipe 21 Step 5](21-mac-secure-baseline.md#step-5-build-macos-baseline---gatekeeper-screen-lock-and-login-window): `Enable Assessment`. | All baseline Macs | not read | pass [PILOT] |  |
-| 21 | 5.9 | `os_guest_folder_removed` | `check-only` | The report (Step 6): the guest home folder. | All baseline Macs | not read | unknown [PILOT] |  |
-| 22 | 5.1.1 | `os_home_folders_secure` | `check-only` | The report (Step 6): home folder permissions. | All baseline Macs | not read | unknown [PILOT] |  |
+| 21 | 5.9 | `os_guest_folder_removed` | `check-only` | [The report (Step 6)](#step-6-read-the-report): the guest home folder. | All baseline Macs | not read | unknown [PILOT] |  |
+| 22 | 5.1.1 | `os_home_folders_secure` | `check-only` | [The report (Step 6)](#step-6-read-the-report): home folder permissions. | All baseline Macs | not read | unknown [PILOT] |  |
 | 23 | 4.2 | `os_httpd_disable` | `default-state` | No profile or script is needed. mSCP says `NOTE: The built in web server service is disabled at startup by default macOS.` | All baseline Macs | not read | pass [PILOT] |  |
-| 24 | 3.3 | `os_install_log_retention_configure` | `check-only` | The report (Step 6): install log retention. | All baseline Macs | not read | fail (nothing in this recipe sets it) [PILOT] |  |
+| 24 | 3.3 | `os_install_log_retention_configure` | `check-only` | [The report (Step 6)](#step-6-read-the-report): install log retention. | All baseline Macs | not read | fail (nothing in this recipe sets it) [PILOT] |  |
 | 25 | 5.3.1 | `os_internal_apfs_volumes_encrypted` | `documented-route` | [recipe 19 Step 4](19-mac-filevault.md#step-4-build-or-extend-the-settings-catalog-policy): the FileVault policy that encrypts the internal volume. | All baseline Macs | not read | pass [PILOT] |  |
 | 26 | 2.5.1.7 | `os_mail_smart_reply_disable` | `documented-route` | [recipe 21 Step 6](21-mac-secure-baseline.md#step-6-build-macos-baseline---restrictions): `allowMailSmartReplies`. | All baseline Macs | not read | pass [PILOT] | Apple introduced `allowMailSmartReplies` in macOS 15.4 and deprecated it in 26.4. |
 | 27 | 2.5.1.4 | `os_mail_summary_disable` | `documented-route` | [recipe 21 Step 6](21-mac-secure-baseline.md#step-6-build-macos-baseline---restrictions): `allowMailSummary`. | All baseline Macs | not read | pass [PILOT] | Apple introduced `allowMailSummary` in macOS 15.1 and deprecated it in 26.4. |
-| 28 | 5.1.3 | `os_mobile_file_integrity_enable` | `check-only` | The report (Step 6): AMFI (mobile file integrity). | All baseline Macs | not read | unknown [PILOT] |  |
-| 29 | 4.3 | `os_nfsd_disable` | `check-only` | The report (Step 6): the NFS daemon. | All baseline Macs | not read | unknown [PILOT] |  |
+| 28 | 5.1.3 | `os_mobile_file_integrity_enable` | `check-only` | [The report (Step 6)](#step-6-read-the-report): AMFI (mobile file integrity). | All baseline Macs | not read | unknown [PILOT] |  |
+| 29 | 4.3 | `os_nfsd_disable` | `check-only` | [The report (Step 6)](#step-6-read-the-report): the NFS daemon. | All baseline Macs | not read | unknown [PILOT] |  |
 | 30 | 2.5.1.5 | `os_notes_transcription_disable` | `documented-route` | [recipe 21 Step 6](21-mac-secure-baseline.md#step-6-build-macos-baseline---restrictions): `allowNotesTranscription`. | All baseline Macs | not read | pass [PILOT] | Apple introduced `allowNotesTranscription` in macOS 15.4 and deprecated it in 26.4. |
 | 31 | 2.5.1.5 | `os_notes_transcription_summary_disable` | `documented-route` | [recipe 21 Step 6](21-mac-secure-baseline.md#step-6-build-macos-baseline---restrictions): `allowNotesTranscriptionSummary`. | All baseline Macs | not read | pass [PILOT] | Apple introduced `allowNotesTranscriptionSummary` in macOS 15.3 and deprecated it in 26.4. |
 | 32 | 2.18.1 | `os_on_device_dictation_enforce` | `documented-route` | [recipe 21 Step 6](21-mac-secure-baseline.md#step-6-build-macos-baseline---restrictions): `forceOnDeviceOnlyDictation`. | All baseline Macs | not read | pass [PILOT] | Apple introduced `forceOnDeviceOnlyDictation` in macOS 14.0 and deprecated it in 26.4. |
-| 33 | 2.12.1 | `os_password_hint_remove` | `check-only` | The report (Step 6): the password hint. | All baseline Macs | not read | unknown [PILOT] |  |
-| 34 | 5.6 | `os_root_disable` | `check-only` | The report (Step 6): the root account. | All baseline Macs | not read | unknown [PILOT] |  |
+| 33 | 2.12.1 | `os_password_hint_remove` | `check-only` | [The report (Step 6)](#step-6-read-the-report): the password hint. | All baseline Macs | not read | unknown [PILOT] |  |
+| 34 | 5.6 | `os_root_disable` | `check-only` | [The report (Step 6)](#step-6-read-the-report): the root account. | All baseline Macs | not read | unknown [PILOT] |  |
 | 35 | 6.3.6 | `os_safari_advertising_privacy_protection_enable` | `documented-route` | the macOS Baseline - CIS Preferences Custom profile ([recipe 21 Step 8](21-mac-secure-baseline.md)): `WebKitPreferences.privateClickMeasurementEnabled` in `com.apple.Safari`. | All baseline Macs | not read | pass [PILOT] |  |
 | 36 | 6.3.1 | `os_safari_open_safe_downloads_disable` | `documented-route` | the macOS Baseline - CIS Preferences Custom profile ([recipe 21 Step 8](21-mac-secure-baseline.md)): `AutoOpenSafeDownloads` in `com.apple.Safari`. | All baseline Macs | not read | pass [PILOT] |  |
 | 37 | 6.3.4 | `os_safari_prevent_cross-site_tracking_enable` | `documented-route` | the macOS Baseline - CIS Preferences Custom profile ([recipe 21 Step 8](21-mac-secure-baseline.md)): `WebKitPreferences.storageBlockingPolicy`, `WebKitStorageBlockingPolicy`, `BlockStoragePolicy` in `com.apple.Safari`. | All baseline Macs | not read | pass [PILOT] |  |
@@ -121,14 +121,14 @@ All 14 Auditing rules are `check-only`.
 | 41 | 6.3.3 | `os_safari_warn_fraudulent_website_enable` | `documented-route` | the macOS Baseline - CIS Preferences Custom profile ([recipe 21 Step 8](21-mac-secure-baseline.md)): `WarnAboutFraudulentWebsites` in `com.apple.Safari`. | All baseline Macs | not read | pass [PILOT] |  |
 | 42 | 5.1.2 | `os_sip_enable` | `documented-route` | [recipe 13 Step 4](13-macos-zero-trust-compliant-device-access.md#step-4-create-the-macos-compliance-policy): the compliance setting Require a system integrity protection, which checks the state and does not set it (reasoning, not a Microsoft statement). | All baseline Macs | not read | pass [PILOT] |  |
 | 43 | 1.6 | `os_software_update_deferral` | `documented-route` | [recipe 18 Step 4](18-mac-ddm-software-updates.md#step-4-create-each-groups-software-update-settings-policy): `Deferrals.MinorPeriodInDays`, `Deferrals.MajorPeriodInDays`, `Deferrals.SystemPeriodInDays`; keep any deferral at 30 days or fewer. | All baseline Macs | not read | pass [PILOT] (vacuous while no deferral is set) | The rule file carries a `15.0` override, so the check on a macOS 15 Mac can differ from the check on macOS 27. Apple introduced `enforcedSoftwareUpdateDelay` in macOS 10.13.4, deprecated it in 26.0 and removed it in 27.0. |
-| 44 | 5.11 | `os_sudo_log_enforce` | `check-only` | The report (Step 6): sudo logging. | All baseline Macs | not read | fail (nothing in this recipe sets it) [PILOT] |  |
-| 45 | 5.4 | `os_sudo_timeout_configure` | `check-only` | The report (Step 6): the sudo timeout. | All baseline Macs | not read | fail (nothing in this recipe sets it) [PILOT] | The rule file carries a `26.0` override, so the check on a macOS 26 Mac can differ from the check on macOS 27. |
-| 46 | 5.5 | `os_sudoers_timestamp_type_configure` | `check-only` | The report (Step 6): the sudoers timestamp type. | All baseline Macs | not read | fail (nothing in this recipe sets it) [PILOT] |  |
-| 47 | 5.1.5 | `os_system_wide_applications_configure` | `check-only` | The report (Step 6): permissions on system-wide applications. | All baseline Macs | not read | unknown [PILOT] |  |
+| 44 | 5.11 | `os_sudo_log_enforce` | `check-only` | [The report (Step 6)](#step-6-read-the-report): sudo logging. | All baseline Macs | not read | fail (nothing in this recipe sets it) [PILOT] |  |
+| 45 | 5.4 | `os_sudo_timeout_configure` | `check-only` | [The report (Step 6)](#step-6-read-the-report): the sudo timeout. | All baseline Macs | not read | fail (nothing in this recipe sets it) [PILOT] | The rule file carries a `26.0` override, so the check on a macOS 26 Mac can differ from the check on macOS 27. |
+| 46 | 5.5 | `os_sudoers_timestamp_type_configure` | `check-only` | [The report (Step 6)](#step-6-read-the-report): the sudoers timestamp type. | All baseline Macs | not read | fail (nothing in this recipe sets it) [PILOT] |  |
+| 47 | 5.1.5 | `os_system_wide_applications_configure` | `check-only` | [The report (Step 6)](#step-6-read-the-report): permissions on system-wide applications. | All baseline Macs | not read | unknown [PILOT] |  |
 | 48 | 6.4.1 | `os_terminal_secure_keyboard_enable` | `documented-route` | the macOS Baseline - CIS Preferences Custom profile ([recipe 21 Step 8](21-mac-secure-baseline.md)): `SecureKeyboardEntry` in `com.apple.Terminal`. | All baseline Macs | not read | pass [PILOT] |  |
 | 49 | 2.3.2.2 | `os_time_server_enabled` | `default-state` | No profile or script is needed. mSCP says `NOTE: The time synchronization daemon is enabled by default on macOS.` | All baseline Macs | not read | pass [PILOT] | The rule file carries a `15.0` override, so the check on a macOS 15 Mac can differ from the check on macOS 27. |
-| 50 | 5.7 | `os_unlock_active_user_session_disable` | `check-only` | The report (Step 6): see the `screenUnlockMode` decision, which is pending. | All baseline Macs except the Platform SSO Macs of recipes 11 and 12 | not read | unknown [PILOT] |  |
-| 51 | 5.1.6 | `os_world_writable_system_folder_configure` | `check-only` | The report (Step 6): world-writable system folders. | All baseline Macs | not read | unknown [PILOT] |  |
+| 50 | 5.7 | `os_unlock_active_user_session_disable` | `check-only` | [The report (Step 6)](#step-6-read-the-report): see the `screenUnlockMode` decision, which is pending. | All baseline Macs except the Platform SSO Macs of recipes 11 and 12 | not read | unknown [PILOT] |  |
+| 51 | 5.1.6 | `os_world_writable_system_folder_configure` | `check-only` | [The report (Step 6)](#step-6-read-the-report): world-writable system folders. | All baseline Macs | not read | unknown [PILOT] |  |
 | 52 | 2.5.1.3 | `os_writing_tools_disable` | `documented-route` | [recipe 21 Step 6](21-mac-secure-baseline.md#step-6-build-macos-baseline---restrictions): `allowWritingTools`. | All baseline Macs | not read | pass [PILOT] | Apple introduced `allowWritingTools` in macOS 15.0 and deprecated it in 26.4. |
 
 The 38 Operating System rules split as 19 `documented-route`, 16 `check-only`, 3 `default-state`.
@@ -150,7 +150,7 @@ All 4 Password Policy rules are `decision-pending-CISO`.
 |---|---|---|---|---|---|---|---|---|
 | 57 | 2.3.1.2 | `system_settings_airplay_receiver_disable` | `documented-route` | [recipe 21 Step 6](21-mac-secure-baseline.md#step-6-build-macos-baseline---restrictions): `allowAirPlayIncomingRequests`. | All baseline Macs | not read | pass [PILOT] |  |
 | 58 | 2.13.3 | `system_settings_automatic_login_disable` | `documented-route` | [recipe 21 Step 5](21-mac-secure-baseline.md#step-5-build-macos-baseline---gatekeeper-screen-lock-and-login-window): `DisableAutoLoginClient` (mSCP's statement, not Apple's). [PILOT] The settings catalog's listing of this key is unmeasured. | All baseline Macs | not read | pass [PILOT] |  |
-| 59 | 2.3.3.10 | `system_settings_bluetooth_sharing_disable` | `check-only` | The report (Step 6): Bluetooth sharing. | All baseline Macs | not read | unknown [PILOT] |  |
+| 59 | 2.3.3.10 | `system_settings_bluetooth_sharing_disable` | `check-only` | [The report (Step 6)](#step-6-read-the-report): Bluetooth sharing. | All baseline Macs | not read | unknown [PILOT] |  |
 | 60 | 1.5 | `system_settings_critical_update_install_enforce` | `documented-route` | [recipe 18 Step 4](18-mac-ddm-software-updates.md#step-4-create-each-groups-software-update-settings-policy): `AutomaticActions.InstallSecurityUpdate`. | All baseline Macs | not read | pass [PILOT] | The rule file carries `26.0` and `15.0` overrides, so the check on a macOS 26 or 15 Mac can differ from the check on macOS 27. The 26.0 script reads the profile or the DDM state, and the 27.0 script reads only the DDM state (measured on the generated scripts, not an mSCP statement). |
 | 61 | 2.6.3.1, 2.6.3.4 | `system_settings_diagnostics_reports_disable` | `documented-route` | [recipe 21 Step 6](21-mac-secure-baseline.md#step-6-build-macos-baseline---restrictions): `allowDiagnosticSubmission`, and `AutoSubmit` in the macOS Baseline - CIS Preferences Custom profile ([recipe 21 Step 8](21-mac-secure-baseline.md)). | All baseline Macs | not read | pass [PILOT] |  |
 | 62 | 2.5.1.2 | `system_settings_external_intelligence_disable` | `documented-route` | [recipe 21 Step 6](21-mac-secure-baseline.md#step-6-build-macos-baseline---restrictions): `allowExternalIntelligenceIntegrations`. | All baseline Macs | not read | pass [PILOT] | Apple introduced `allowExternalIntelligenceIntegrations` in macOS 15.2 and deprecated it in 26.4. |
@@ -158,9 +158,9 @@ All 4 Password Policy rules are `decision-pending-CISO`.
 | 64 | 2.6.6 | `system_settings_filevault_enforce` | `documented-route` | [recipe 19 Step 4](19-mac-filevault.md#step-4-build-or-extend-the-settings-catalog-policy): `dontAllowFDEDisable`. | All baseline Macs | not read | pass [PILOT] |  |
 | 65 | 2.2.1 | `system_settings_firewall_enable` | `documented-route` | [recipe 21 Step 4](21-mac-secure-baseline.md#step-4-build-macos-baseline---firewall): the Enable Firewall setting. | All baseline Macs | not read | pass [PILOT] |  |
 | 66 | 2.2.2 | `system_settings_firewall_stealth_mode_enable` | `documented-route` | [recipe 21 Step 4](21-mac-secure-baseline.md#step-4-build-macos-baseline---firewall): the Enable stealth mode setting, as the recommended default pending the CISO. | All baseline Macs | not read | pass [PILOT] |  |
-| 67 | 2.13.2 | `system_settings_guest_access_smb_disable` | `check-only` | The report (Step 6): guest access to SMB. | All baseline Macs | not read | unknown [PILOT] | The rule file carries a `15.0` override, so the check on a macOS 15 Mac can differ from the check on macOS 27. |
+| 67 | 2.13.2 | `system_settings_guest_access_smb_disable` | `check-only` | [The report (Step 6)](#step-6-read-the-report): guest access to SMB. | All baseline Macs | not read | unknown [PILOT] | The rule file carries a `15.0` override, so the check on a macOS 15 Mac can differ from the check on macOS 27. |
 | 68 | 2.13.1 | `system_settings_guest_account_disable` | `documented-route` | the macOS Baseline - CIS Preferences Custom profile ([recipe 21 Step 8](21-mac-secure-baseline.md)): `DisableGuestAccount`, `EnableGuestAccount` in `com.apple.MCX`. | All baseline Macs | not read | pass [PILOT] |  |
-| 69 | 2.7.1 | `system_settings_hot_corners_secure` | `check-only` | The report (Step 6): hot corners. | All baseline Macs | not read | unknown [PILOT] |  |
+| 69 | 2.7.1 | `system_settings_hot_corners_secure` | `check-only` | [The report (Step 6)](#step-6-read-the-report): hot corners. | All baseline Macs | not read | unknown [PILOT] |  |
 | 70 | 2.6.3.3 | `system_settings_improve_assistive_voice_disable` | `documented-route` | the macOS Baseline - CIS Preferences Custom profile ([recipe 21 Step 8](21-mac-secure-baseline.md)): `AXSAudioDonationSiriImprovementEnabled` in `com.apple.Accessibility`. | All baseline Macs | not read | pass [PILOT] |  |
 | 71 | 2.9.1 | `system_settings_improve_search_disable` | `documented-route` | the macOS Baseline - CIS Preferences Custom profile ([recipe 21 Step 8](21-mac-secure-baseline.md)): `Search Queries Data Sharing Status` in `com.apple.assistant.support`. | All baseline Macs | not read | pass [PILOT] |  |
 | 72 | 2.6.3.2 | `system_settings_improve_siri_dictation_disable` | `documented-route` | the macOS Baseline - CIS Preferences Custom profile ([recipe 21 Step 8](21-mac-secure-baseline.md)): `Siri Data Sharing Opt-In Status` in `com.apple.assistant.support`. | All baseline Macs | not read | pass [PILOT] |  |
@@ -170,24 +170,24 @@ All 4 Password Policy rules are `decision-pending-CISO`.
 | 76 | 2.11.4 | `system_settings_loginwindow_prompt_username_password_enforce` | `documented-route` | [recipe 21 Step 5](21-mac-secure-baseline.md#step-5-build-macos-baseline---gatekeeper-screen-lock-and-login-window): `SHOWFULLNAME`. | All baseline Macs | not read | pass [PILOT] |  |
 | 77 | 2.11.5 | `system_settings_password_hints_disable` | `documented-route` | [recipe 21 Step 5](21-mac-secure-baseline.md#step-5-build-macos-baseline---gatekeeper-screen-lock-and-login-window): `RetriesUntilHint`. | All baseline Macs | not read | pass [PILOT] |  |
 | 78 | 2.6.4 | `system_settings_personalized_advertising_disable` | `documented-route` | [recipe 21 Step 6](21-mac-secure-baseline.md#step-6-build-macos-baseline---restrictions): `allowApplePersonalizedAdvertising`. | All baseline Macs | not read | pass [PILOT] |  |
-| 79 | 2.3.3.3 | `system_settings_printer_sharing_disable` | `check-only` | The report (Step 6): printer sharing. | All baseline Macs | not read | unknown [PILOT] |  |
-| 80 | 2.3.3.6 | `system_settings_rae_disable` | `check-only` | The report (Step 6): Remote Apple Events. | All baseline Macs | not read | unknown [PILOT] |  |
-| 81 | 2.3.3.5 | `system_settings_remote_management_disable` | `check-only` | The report (Step 6): remote management. | All baseline Macs | not read | unknown [PILOT] |  |
-| 82 | 2.3.3.1 | `system_settings_screen_sharing_disable` | `check-only` | The report (Step 6): screen sharing. | All baseline Macs | not read | unknown [PILOT] | The rule file carries `26.0` and `15.0` overrides, so the check on a macOS 26 or 15 Mac can differ from the check on macOS 27. |
+| 79 | 2.3.3.3 | `system_settings_printer_sharing_disable` | `check-only` | [The report (Step 6)](#step-6-read-the-report): printer sharing. | All baseline Macs | not read | unknown [PILOT] |  |
+| 80 | 2.3.3.6 | `system_settings_rae_disable` | `check-only` | [The report (Step 6)](#step-6-read-the-report): Remote Apple Events. | All baseline Macs | not read | unknown [PILOT] |  |
+| 81 | 2.3.3.5 | `system_settings_remote_management_disable` | `check-only` | [The report (Step 6)](#step-6-read-the-report): remote management. | All baseline Macs | not read | unknown [PILOT] |  |
+| 82 | 2.3.3.1 | `system_settings_screen_sharing_disable` | `check-only` | [The report (Step 6)](#step-6-read-the-report): screen sharing. | All baseline Macs | not read | unknown [PILOT] | The rule file carries `26.0` and `15.0` overrides, so the check on a macOS 26 or 15 Mac can differ from the check on macOS 27. |
 | 83 | 2.11.2 | `system_settings_screensaver_ask_for_password_delay_enforce` | `documented-route` | [recipe 21 Step 5](21-mac-secure-baseline.md#step-5-build-macos-baseline---gatekeeper-screen-lock-and-login-window): `askForPasswordDelay`. | All baseline Macs | not read | pass [PILOT] |  |
 | 84 | 2.11.2 | `system_settings_screensaver_password_enforce` | `documented-route` | [recipe 21 Step 5](21-mac-secure-baseline.md#step-5-build-macos-baseline---gatekeeper-screen-lock-and-login-window): `askForPassword`. | All baseline Macs | not read | pass [PILOT] |  |
 | 85 | 2.11.1 | `system_settings_screensaver_timeout_enforce` | `documented-route` | [recipe 21 Step 5](21-mac-secure-baseline.md#step-5-build-macos-baseline---gatekeeper-screen-lock-and-login-window): `idleTime`. | All baseline Macs | not read | pass [PILOT] |  |
 | 86 | 2.5.2.1 | `system_settings_siri_disable` | `documented-route` | [recipe 21 Step 6](21-mac-secure-baseline.md#step-6-build-macos-baseline---restrictions): `allowAssistant`. | All baseline Macs | not read | pass [PILOT] | The rule file carries a `15.0` override, so the check on a macOS 15 Mac can differ from the check on macOS 27. Apple introduced `allowAssistant` in macOS 14.0 and deprecated it in 26.4. |
-| 87 | 2.3.3.2 | `system_settings_smbd_disable` | `check-only` | The report (Step 6): the SMB daemon. | All baseline Macs | not read | unknown [PILOT] |  |
-| 88 | 1.4 | `system_settings_software_update_app_update_enforce` | `check-only` | The report (Step 6): the payload it reads is removed in macOS 27.0, so no profile lands the value. | All baseline Macs | not read | unknown [PILOT] | Apple deprecated the `com.apple.SoftwareUpdate` payload in macOS 26.0 and removed it in 27.0. |
+| 87 | 2.3.3.2 | `system_settings_smbd_disable` | `check-only` | [The report (Step 6)](#step-6-read-the-report): the SMB daemon. | All baseline Macs | not read | unknown [PILOT] |  |
+| 88 | 1.4 | `system_settings_software_update_app_update_enforce` | `check-only` | [The report (Step 6)](#step-6-read-the-report): the payload it reads is removed in macOS 27.0, so no profile lands the value. | All baseline Macs | not read | unknown [PILOT] | Apple deprecated the `com.apple.SoftwareUpdate` payload in macOS 26.0 and removed it in 27.0. |
 | 89 | 1.2 | `system_settings_software_update_download_enforce` | `documented-route` | [recipe 18 Step 4](18-mac-ddm-software-updates.md#step-4-create-each-groups-software-update-settings-policy): `AutomaticActions.Download`. | All baseline Macs | not read | pass [PILOT] | The rule file carries `26.0` and `15.0` overrides, so the check on a macOS 26 or 15 Mac can differ from the check on macOS 27. The 26.0 script reads the profile or the DDM state, and the 27.0 script reads only the DDM state (measured on the generated scripts, not an mSCP statement). |
 | 90 | 1.1 | `system_settings_softwareupdate_current` | `documented-route` | [recipe 18 Step 5](18-mac-ddm-software-updates.md#step-5-create-each-groups-enforce-latest-policy): the Enforce Latest policy. | All baseline Macs | not read | pass [PILOT] | The rule file carries `26.0` and `15.0` overrides, so the check on a macOS 26 or 15 Mac can differ from the check on macOS 27. |
-| 91 | 2.3.3.4 | `system_settings_ssh_disable` | `check-only` | The report (Step 6): SSH. | All baseline Macs | not read | unknown [PILOT] | The rule file carries a `15.0` override, so the check on a macOS 15 Mac can differ from the check on macOS 27. |
-| 92 | 2.6.8 | `system_settings_system_wide_preferences_configure` | `check-only` | The report (Step 6): system-wide preferences. | All baseline Macs | not read | unknown [PILOT] |  |
-| 93 | 2.3.4.2 | `system_settings_time_machine_encrypted_configure` | `check-only` | The report (Step 6): Time Machine backup encryption; mSCP gives it no fix and no profile. | All baseline Macs | not read | unknown [PILOT] |  |
+| 91 | 2.3.3.4 | `system_settings_ssh_disable` | `check-only` | [The report (Step 6)](#step-6-read-the-report): SSH. | All baseline Macs | not read | unknown [PILOT] | The rule file carries a `15.0` override, so the check on a macOS 15 Mac can differ from the check on macOS 27. |
+| 92 | 2.6.8 | `system_settings_system_wide_preferences_configure` | `check-only` | [The report (Step 6)](#step-6-read-the-report): system-wide preferences. | All baseline Macs | not read | unknown [PILOT] |  |
+| 93 | 2.3.4.2 | `system_settings_time_machine_encrypted_configure` | `check-only` | [The report (Step 6)](#step-6-read-the-report): Time Machine backup encryption; mSCP gives it no fix and no profile. | All baseline Macs | not read | unknown [PILOT] |  |
 | 94 | 2.3.2.1 | `system_settings_time_server_configure` | `documented-route` | [recipe 22 Step 10](22-mac-location-services.md#step-10-use-the-time-server-route-for-one-fixed-zone): `timeServer`. | Macs on recipe 22's Time Server route; Macs on recipe 22's script route are a carve-out for a later phase | not read | fail unless the baseline ODV is tailored |  |
 | 95 | 2.3.2.1 | `system_settings_time_server_enforce` | `documented-route` | the macOS Baseline - CIS Preferences Custom profile ([recipe 21 Step 8](21-mac-secure-baseline.md)): `TMAutomaticTimeOnlyEnabled` in `com.apple.timed`. | Macs on recipe 22's Time Server route; Macs on recipe 22's script route are a carve-out for a later phase | not read | pass [PILOT] |  |
-| 96 | 2.10.2 | `system_settings_wake_network_access_disable` | `check-only` | The report (Step 6): wake for network access. | All baseline Macs | not read | unknown [PILOT] | mSCP numbers this rule 2.10.2 for macOS 27 and 2.10.3 for macOS 26. |
+| 96 | 2.10.2 | `system_settings_wake_network_access_disable` | `check-only` | [The report (Step 6)](#step-6-read-the-report): wake for network access. | All baseline Macs | not read | unknown [PILOT] | mSCP numbers this rule 2.10.2 for macOS 27 and 2.10.3 for macOS 26. |
 
 The 40 System Settings rules split as 27 `documented-route`, 13 `check-only`.
 
@@ -214,3 +214,153 @@ The supplemental rule lists CIS items that CIS checks by hand. Its "Ensure" item
 The rule's other items are Audit or Configure lines, and each of those is an admin audit too.
 
 Attribution: The rule IDs, the baseline and the rule text that this ledger classifies come from the macOS Security Compliance Project (mSCP), NIST, [usnistgov/macos_security](https://github.com/usnistgov/macos_security), commit `cc1cc8c8`, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) except as the project's licence file notes; modified: extracted and classified. This recipe quotes Apple schema text and cites it, and doesn't relicense it.
+
+## Steps
+
+Step 1 decides the scope and who reads the report. Steps 2 and 3 generate and prepare the script on your workstation, Step 4 adds it to Intune, Step 5 adds the custom attribute, Step 6 reads the report and Step 7 records exceptions. A statement that this recipe infers says "(reasoning, not a Microsoft statement)" or "(reasoning, not an mSCP statement)". A claim that no saved source states carries `[ASSUMED]`. A plain `[PILOT]` tag marks a behavior that no saved source states and that the owner pilot is to read, so it isn't an observation.
+
+### Step 1: Decide the scope and who reads the report
+
+The report covers the Macs that take the baseline in [recipe 21](21-mac-secure-baseline.md). Assign everything in this recipe to `<BASELINE_PILOT_GROUP>` first, and to `<BASELINE_GROUP>` only after a pilot Mac has produced a reading you understand. Name the person who reads the custom attribute (Step 6) and the person who owns exceptions (Step 7).
+
+Nothing in this recipe changes a setting on a Mac. The check reads settings, and the custom attribute reads one file. The scan does write: mSCP's script runs `/usr/bin/mcxrefresh -u $CURR_USER_UID` as part of each scan, and it writes the audit plist, the plist's last check time and the Mac's name, plus a log and a CSV file in `/Library/Logs`. What the refresh does on a Mac is `[PILOT]`.
+
+### Step 2: Generate the compliance script
+
+Generate the script on any host with Python 3.12 or later. mSCP's install guide says `Python >= 3.12.1`, and its project file says `requires-python = ">=3.12"`. Clone mSCP, check out the pinned commit and run the guidance command with the script option on the macOS 27.0 baseline file, `cis_lvl1_macos_27.0.yaml`. The environment commands follow mSCP's install guide. The clone, the checkout and the last line don't come from it:
+
+```sh
+#!/bin/sh
+# Runs on the admin workstation and changes no Mac.
+git clone https://github.com/usnistgov/macos_security
+cd macos_security
+git checkout cc1cc8c857fab06877e7fc5cb52ae217efdea1fc
+python3 -m venv .venv
+. .venv/bin/activate
+python3 -m pip install --upgrade pip
+python3 -m pip install --upgrade -r requirements.txt
+python3 mscp.py -o out guidance -s --no-docs src/mscp/data/baselines/macos/cis_lvl1_macos_27.0.yaml
+```
+
+On Windows, run the commands in Git Bash, start Python with `python -X utf8` (the progress spinner raised an encoding error on its final tick in the research run, and the script was still written), and read `.venv/Scripts/activate` where the fence says `.venv/bin/activate`. The generator writes CR line ends on Windows, and Step 3 strips them (measured, not an mSCP statement).
+
+The baseline file selects the operating system. For a macOS 26 Mac, run `python3 mscp.py --os_version 26.0 baseline -k cis_lvl1` first, then run the guidance command on the `cis_lvl1_macos_26.0.yaml` file that it writes. The global `--os_version` alone changes nothing, as the callouts say (measured, `[PILOT]` on a Mac).
+
+Don't pass `--audit_name`. mSCP's help says it sets "the name of audit plist and log (defaults to baseline name)", and the custom attribute in Step 5 reads the plist under the default name.
+
+### Step 3: Prepare the script for Intune
+
+The Intune settings in Step 4 have no field for script arguments (reasoning, not a Microsoft statement), and the generated script with no arguments ends in a `while true` loop that shows a menu and waits. Microsoft says "Shell scripts that run for longer than 60 minutes are stopped and reported as *failed*." So the script has to receive `--check` before it starts. Save this as the prepared copy, in the folder that holds the generated script. mSCP builds that folder from the output directory and the baseline name, so for the command in Step 2 it is `out/cis_lvl1_macos_27.0`, and it names the script `cis_lvl1_macos_27.0_compliance.sh`:
+
+```sh
+#!/bin/sh
+# Runs on the admin workstation. Writes the Intune copy of the script beside the original.
+tr -d '\r' < cis_lvl1_macos_27.0_compliance.sh | sed '1a\
+set -- --check' > cis_lvl1_macos_27.0_compliance.intune.sh
+head -2 cis_lvl1_macos_27.0_compliance.intune.sh
+```
+
+The first command strips the CR that a Windows generator writes, and the `sed` command inserts one line after the first line. The last command prints the first two lines of the prepared file, which read `#!/bin/zsh --no-rcs` (the shebang that mSCP's script opens with) and then `set -- --check`. The inserted line gives the script one argument, so the script takes its check branch and ends instead of waiting in the menu (reasoning from the script's argument handling, not an mSCP statement; `[PILOT]` on a Mac). The commands need a POSIX shell: macOS, Linux, or Git Bash or WSL on Windows.
+
+### Step 4: Add the script to Intune
+
+Microsoft's path is "Select Devices > By platform > macOS > Manage devices > Scripts > Add." Set these values:
+
+| Setting | Value | Why |
+|---|---|---|
+| Script file | `cis_lvl1_macos_27.0_compliance.intune.sh` | "The script file must be less than 1 MB in size." The macOS 27.0 script is about 250 KB (measured, 250,610 bytes). |
+| Run script as signed-in user | No | "Choose No (default) to run the script as the root user." mSCP's script exits unless it runs as root: it holds `if [[ $EUID -ne 0 ]]; then echo "This script must be run as root"`. |
+| Hide script notifications on devices | Yes | No one needs to see a read-only check (this recipe's choice, reasoning, not a Microsoft statement). |
+| Script frequency | Every 1 day | A daily check keeps the report current (this recipe's choice; the exact value list is read in the admin center `[PILOT]`). |
+| Max number of times to retry if script fails | Not configured | A failed run only repeats a read-only check, and the next scheduled run repeats it anyway (reasoning, not a Microsoft statement). |
+| Assignments | `<BASELINE_PILOT_GROUP>` only | Assign a device group. Widen to `<BASELINE_GROUP>` after Step 6 reads well on the pilot Mac. |
+
+Microsoft says "Shell scripts begin with `#!` and are in a valid location such as `#!/bin/sh` or `#!/usr/bin/env zsh`." Whether Intune accepts a shebang with an argument, as in `#!/bin/zsh --no-rcs`, is `[PILOT]`. If Intune rejects the upload, change the first line to `#!/bin/zsh`, which drops `--no-rcs` and so stops skipping the user's rc files (reasoning, not an mSCP statement). For a macOS 26 Mac, repeat this step with the 26.0 script, as Step 5 describes.
+
+### Step 5: Add the custom attribute
+
+Microsoft's path is "Select Devices > By platform > macOS > Organize devices > Custom attributes for macOS > Add." Microsoft says "Available values are **String**, **Integer**, and **Date**." Choose String. Upload this script as `cis-report.sh` and assign it to `<BASELINE_PILOT_GROUP>`:
+
+```sh
+#!/bin/sh
+# Prints one line: checked=<time> rules=<n> fail=<n> <failing rule IDs>
+p=/Library/Preferences/org.cis_lvl1_macos_27.0.audit.plist
+[ -r "$p" ] || { echo "no-audit-plist"; exit 0; }
+/usr/libexec/PlistBuddy -c Print "$p" 2>/dev/null | awk '
+/lastComplianceCheck =/ { t = $3 }
+/ = Dict \{/ { r = $1; n++ }
+/finding = true/ { f++; ids = ids " " r }
+END { printf "checked=%s rules=%d fail=%d%s\n", t, n, f, ids }'
+```
+
+The script reads the plist that the Step 4 script writes. mSCP's script names that plist from the baseline name, so for the 27.0 baseline it is `org.cis_lvl1_macos_27.0.audit.plist` under `/Library/Preferences`. A rule that fails has `finding = true`: mSCP's script counts a rule as compliant when its finding is `false`. The script prints the check time, the number of rules in the plist, the number that fail and their IDs. It prints no host name, although the plist holds the Mac's name.
+
+Microsoft says "The result returned by the shell script must be 20 KB or less." The longest line this script prints, with all 96 rule IDs, is about 3.4 KB (measured). Microsoft says "Shell scripts provided in custom attribute profiles run every 8 hours on managed Macs and report their status." so a result can lag a check by up to 8 hours. The saved page doesn't say what account a custom attribute script runs as, so whether it can read the plist is `[PILOT]`, and so is how `PlistBuddy` prints the time (if it prints several words, `checked=` shows the first).
+
+For macOS 26 Macs, the 26.0 baseline writes `cis_lvl1_macos_26.0_compliance.sh` and the plist `org.cis_lvl1_macos_26.0.audit.plist`, because mSCP names both from the baseline file (measured, `[PILOT]` on a Mac). Change `27.0` to `26.0` in the file name in Step 3's fence and in the plist path in this fence, add that pair as a second script and a second custom attribute, and assign the pair to a group that holds only the macOS 26 Macs. The fences in this recipe stay on 27.0.
+
+### Step 6: Read the report
+
+Open the custom attribute in the admin center and read each Mac's result. The line holds four things:
+
+- `checked=` is the time of the last scan. A time older than a day plus 8 hours means the script or the attribute isn't running as set.
+- `rules=` is the number of rules in the plist. The macOS 27 script checks 96, and a macOS 26 Mac checks one more (`os_power_nap_disable`).
+- `fail=` is the number of rules with `finding = true`.
+- The IDs after `fail=` are the failing rules. Compare them with the ledger's Projected column: a rule projected to pass that fails needs a look at its route, and a rule projected to fail that passes tells you the projection was wrong.
+
+A result of `no-audit-plist` means the script hasn't run on that Mac, or the attribute can't read the file. A pass count is a projection until a pilot reads a report, so don't quote the ledger's 48 as a result.
+
+### Step 7: Record exceptions
+
+An exception is a row in your own copy of the ledger. Change its disposition to `exception` and write the reason and the owner in the Route cell. The report still shows the rule as failing. mSCP's check marks a failing rule `finding="YES"` even when an exemption is set, and the exemption only adds the text `exemption_output="- Exemption Allowed (Reason: \"$exempt_reason\")"` to the output. Compare the failing IDs in Step 6 against your exception rows before you act on them.
+
+## What the User Sees
+
+Each item here is `[PILOT]`, because no pilot has run the recipe. Nothing visible is expected. The scripts run as root in the background, and Step 4 hides the script notification. The scan refreshes managed preferences for the current user, and what a user notices of that is `[PILOT]`.
+
+## Verification
+
+Check one pilot Mac before you widen the assignment. Read the Intune side first, then the Mac, and don't paste a host name or a serial number into a ticket.
+
+1. **The script's status.** Under **Devices** > **By platform** > **macOS** > **Manage devices** > **Scripts**, select the script and open its device status. A status of Success means the script returned zero, and Failed means it returned non-zero or didn't finish. A run that stops at 60 minutes means Step 3's line is missing.
+2. **The custom attribute value.** Open the custom attribute and read the pilot Mac's result. It reads `checked=`, `rules=` and `fail=`, then the failing IDs, or `no-audit-plist`.
+3. **The check time.** Confirm that `checked=` falls inside the last scheduled run, allowing for the 8-hour attribute cadence.
+4. **The failing IDs against the ledger.** Compare each failing ID with the ledger's Projected column and note every rule whose reading differs from its projection.
+
+This reading hasn't run on a pilot Mac, so every Projected cell in the ledger is a projection.
+
+## Rollback/Recovery
+
+**Rung 1: Unassign the custom attribute.** Remove the device group from the custom attribute's assignments.
+
+- **What you lose:** The fleet-wide report of the failing rules.
+
+**Rung 2: Unassign the script.** Remove the device group from the script's assignments. The audit plist and the logs in `/Library/Logs` stay on the Mac (reasoning, not a Microsoft statement: no saved source says Intune removes what a script wrote).
+
+- **What you lose:** The scheduled check. The plist keeps the last reading.
+
+**Rung 3: Delete both.** Delete the script and the custom attribute in the admin center. mSCP's `--reset` would delete the plist, the log and the CSV, and this recipe doesn't use it, so remove them by hand on a Mac if you need them gone `[PILOT]`.
+
+- **What you lose:** The prepared script's upload. Generate it again from Step 2 if you need it.
+
+## Configuration-Caused Failures
+
+| Symptom | Cause and fix | Runbook |
+|---|---|---|
+| The script never finishes, and Intune reports Failed after 60 minutes | The inserted line is missing, so the script waits in its menu. Microsoft says "Shell scripts that run for longer than 60 minutes are stopped and reported as *failed*." Prepare the script again in Step 3. | -- |
+| The script fails at once and prints that it must be run as root | **Run script as signed-in user** is set to Yes. Set it to No in Step 4. | -- |
+| The script fails on its first line | The generator's CR line ends are still in the file, so the shebang line carries a CR (reasoning, not an mSCP statement `[PILOT]`). Prepare the script again in Step 3, which strips them. | -- |
+| The attribute reads `no-audit-plist` after the script ran | `--audit_name` was passed in Step 2, so the plist has another name. mSCP's help says the option sets "the name of audit plist and log (defaults to baseline name)". Generate the script again without it. | -- |
+| The attribute reads `no-audit-plist` and the script never ran on that Mac | The script isn't assigned to the Mac's group, or the Mac hasn't checked in. Read the script's device status. | -- |
+| The attribute's `checked=` time is old | The script's frequency is longer than you set, or the script stopped. Read the script's device status, then the Mac's check-in. | -- |
+| Intune rejects the script upload | The shebang `#!/bin/zsh --no-rcs` carries an argument, which no saved Microsoft page covers `[PILOT]`. Change the first line to `#!/bin/zsh`. | -- |
+
+## See Also
+
+- [Mac Secure Baseline: Firewall, Gatekeeper, Screen Lock and Restrictions through Intune](21-mac-secure-baseline.md)—the recipe whose profiles most of the ledger's routes point at
+- [Mac with Declarative Software Updates: Intune Enforcement and Settings](18-mac-ddm-software-updates.md)—the software update rules
+- [Mac with FileVault: Intune Enforcement and Recovery Key Escrow](19-mac-filevault.md)—the volume encryption rules
+- [Mac Location Services and Automatic Time Zone through Intune](22-mac-location-services.md)—the time server route and another root shell script with a custom attribute
+- [macOS Zero-Trust Access: Compliant Device and Phishing-Resistant Sign-In](13-macos-zero-trust-compliant-device-access.md)—the compliance policy that this report doesn't gate
+- [Mac with SentinelOne Agent: Silent Intune Deployment](14-mac-sentinelone-agent.md)—an antivirus recipe, additional to the CIS evidence, not part of it
+- [Mac with Microsoft Defender for Endpoint: Intune Onboarding](17-mac-defender-for-endpoint.md)—an antivirus recipe, additional to the CIS evidence, not part of it

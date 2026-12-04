@@ -4,8 +4,8 @@
 //
 // Standalone and hand-written, forked from check-phase-161.11.mjs. STRUCTURAL ONLY: it says nothing about whether the
 // prose is true. Node built-ins only. It pins no line number and no file length. Every check is a static read, except
-// V-161.12-FENCES (added by 161.12-02 Task 3), which spawns sh with argument arrays, never a shell option, inside a
-// temporary directory removed in a finally block. A missing shell is a FAIL naming the cause, never a skip.
+// V-161.12-FENCES, which spawns sh with argument arrays, never a shell option, inside a temporary directory removed in a
+// finally block, with a 30 s timeout on each spawn. A missing shell is a FAIL naming the cause, never a skip.
 //
 // The v1.23 apex is wired by Phase 167, which adds the STRING '161.12' to CHAIN_EXTRA, never the number: decimal
 // members are strings because 161.10 === 161.1 in JavaScript, and the chain builds the file name from the member.
@@ -20,11 +20,14 @@
 //   V-161.12-LEDGER              every baseline rule ID once at its position, a closed disposition list, totals equal the rows
 //   V-161.12-PINS                the SHA-256 pins of the sources index match the saved bytes after CRLF to LF
 //   V-161.12-NOSECRETS           GUID and serial rules over recipe 23 and the phase directory, the placeholder set, no at sign
+//   V-161.12-FENCES              three sh fences, no fix flag, one inserted line, sh -n, the prepare and reader fences run on synthetic input
+//   V-161.12-WIRING              every relative link of recipe 23 resolves with its fragment, the seven recipe pairs hold, no barred hub names it
 //
 // Usage: node scripts/validation/check-phase-161.12.mjs [--verbose]
 // Exit code: 0 if every check passes; 1 if any FAIL.
 
-import { readFileSync, existsSync, readdirSync, statSync, mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { readFileSync, existsSync, readdirSync, statSync, mkdtempSync, mkdirSync, writeFileSync, chmodSync, rmSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { join, dirname, resolve, relative, extname } from 'node:path';
@@ -304,6 +307,173 @@ function placeholderProblems(text) {
   return [...kinds];
 }
 
+// ── Fence rules (D-12, D-13, D-19) ────────────────────────────────────────────────────────────
+// Recipe 23 holds exactly three fenced blocks, each opened by exactly "```sh" and starting "#!/bin/sh": the generate, prepare
+// and reader fences. No body holds a flag that changes a Mac, and the one inserted "set -- --check" line sits in one body.
+const FORBIDDEN_FLAGS = ['--fix', '--cfc', '--reset'];
+const INSERTED_LINE = 'set -- --check';
+const PIN_COMMIT = 'cc1cc8c857fab06877e7fc5cb52ae217efdea1fc';
+const BASELINE_YAML = 'cis_lvl1_macos_27.0.yaml';
+const PLISTBUDDY = '/usr/libexec/PlistBuddy';
+const AUDIT_PLIST = '/Library/Preferences/org.cis_lvl1_macos_27.0.audit.plist';
+const GENERATED = 'cis_lvl1_macos_27.0_compliance.sh';
+const PREPARED = 'cis_lvl1_macos_27.0_compliance.intune.sh';
+const READER_OUT = 'checked=2026-12-03T16:00:00Z rules=3 fail=2 audit_auditd_enabled os_sip_enable';
+
+// Every fenced block as { open, body }, found with the same state machine as fenceMask.
+function fencesOf(text) {
+  const lines = text.split('\n');
+  const out = [];
+  let cur = null;
+  for (const l of lines) {
+    const m = l.match(/^ {0,3}(`{3,}|~{3,})/);
+    if (!cur) { if (m) cur = { open: l, mark: m[1], body: [] }; }
+    else if (m && m[1][0] === cur.mark[0] && m[1].length >= cur.mark.length) { out.push({ open: cur.open, body: cur.body.join('\n') + '\n' }); cur = null; }
+    else cur.body.push(l);
+  }
+  return out;
+}
+
+// Pure structure rules; returns the problems and the three roles (indexes into the fence list, or -1).
+function fenceProblems(text) {
+  const f = fencesOf(text);
+  const problems = [];
+  if (f.length !== 3) problems.push('expected exactly 3 fenced blocks, found ' + f.length);
+  f.forEach((x, i) => {
+    if (x.open !== '```sh') problems.push('fence ' + (i + 1) + ' opens "' + x.open + '", expected "```sh"');
+    if (x.body.split('\n')[0] !== '#!/bin/sh') problems.push('fence ' + (i + 1) + ' does not start #!/bin/sh');
+    for (const flag of FORBIDDEN_FLAGS) if (x.body.includes(flag)) problems.push('fence ' + (i + 1) + ' holds ' + flag);
+  });
+  const all = f.map((x) => x.body).join('\n');
+  const inserted = all.split(INSERTED_LINE).length - 1;
+  if (inserted !== 1) problems.push('"' + INSERTED_LINE + '" occurs ' + inserted + ' times in the fences, expected 1');
+  const role = (pred, name) => {
+    const hits = f.map((x, i) => (pred(x.body) ? i : -1)).filter((i) => i >= 0);
+    if (hits.length !== 1) { problems.push('the ' + name + ' fence is found ' + hits.length + ' times, expected 1'); return -1; }
+    return hits[0];
+  };
+  const roles = {
+    generate: role((b) => b.includes(PIN_COMMIT) && b.includes(BASELINE_YAML), 'generate'),
+    prepare: role((b) => b.includes(INSERTED_LINE), 'prepare'),
+    reader: role((b) => b.includes('PlistBuddy'), 'reader'),
+  };
+  if (new Set(Object.values(roles)).size !== 3 && Object.values(roles).every((i) => i >= 0)) problems.push('two roles share one fence');
+  return { problems, fences: f, roles };
+}
+
+// Behavior: runs the delivered fences against synthetic input in a temporary directory removed in a finally block. Spawns sh with
+// argument arrays only, a 30 s timeout each. Returns { problems, syntax, cases }.
+function fenceBehavior(fences, roles) {
+  const problems = [];
+  let syntax = 0;
+  let cases = 0;
+  const dir = mkdtempSync(join(tmpdir(), 'cis1612-'));
+  const sh = (args, opts = {}) => spawnSync('sh', args, { cwd: dir, encoding: 'utf8', timeout: 30000, ...opts });
+  try {
+    fences.forEach((x, i) => {
+      writeFileSync(join(dir, 'syn' + i + '.sh'), x.body);
+      const r = sh(['-n', 'syn' + i + '.sh']);
+      if (r.error) problems.push('sh could not start or timed out on fence ' + (i + 1) + ' (' + r.error.code + ')');
+      else if (r.status !== 0) problems.push('sh -n failed on fence ' + (i + 1));
+      else syntax++;
+    });
+    if (problems.length) return { problems, syntax, cases };
+    // Prepare: a synthetic generated script with CRLF line ends goes through the prepare fence.
+    const prep = fences[roles.prepare].body;
+    writeFileSync(join(dir, GENERATED), '#!/bin/zsh --no-rcs\r\n# a comment\r\necho hi\r\n');
+    writeFileSync(join(dir, 'prepare.sh'), prep);
+    const rp = sh(['prepare.sh']);
+    if (rp.error) problems.push('the prepare fence could not run (' + rp.error.code + ')');
+    else if (rp.status !== 0 || !existsSync(join(dir, PREPARED))) problems.push('the prepare fence exited ' + rp.status + ' or wrote no ' + PREPARED);
+    else {
+      const got = readFileSync(join(dir, PREPARED), 'utf8');
+      if (got.includes('\r')) problems.push('the prepared copy still holds a CR');
+      if (got !== '#!/bin/zsh --no-rcs\n' + INSERTED_LINE + '\n# a comment\necho hi\n') problems.push('the prepared copy is not the shebang, the inserted line, the comment and the echo line');
+      else cases++;
+    }
+    // Reader: the two absolute paths are rewritten (each counted), then the copy runs against a stub and a fixture.
+    const body = fences[roles.reader].body;
+    const nPb = body.split(PLISTBUDDY).length - 1;
+    const nPl = body.split(AUDIT_PLIST).length - 1;
+    if (nPb !== 1 || nPl !== 1) problems.push('the reader fence holds ' + nPb + ' PlistBuddy path(s) and ' + nPl + ' plist path(s), expected 1 and 1');
+    else {
+      const copy = body.split(PLISTBUDDY).join('./pb').split(AUDIT_PLIST).join('./audit.plist');
+      if (copy.includes('/usr/libexec/') || copy.includes('/Library/Preferences/')) problems.push('the reader copy still holds a system path after the rewrite');
+      else {
+        writeFileSync(join(dir, 'reader.sh'), copy);
+        writeFileSync(join(dir, 'pb'), '#!/bin/sh\ncat fixture.txt\n');
+        chmodSync(join(dir, 'pb'), 0o755);
+        writeFileSync(join(dir, 'fixture.txt'), ['Dict {', '    lastComplianceCheck = 2026-12-03T16:00:00Z', '    audit_auditd_enabled = Dict {', '        finding = true', '    }', '    os_gatekeeper_enable = Dict {', '        finding = false', '    }', '    os_sip_enable = Dict {', '        finding = true', '    }', '}', ''].join('\n'));
+        const a = sh(['reader.sh']);
+        if (a.error) problems.push('the reader fence could not run (' + a.error.code + ')');
+        else if (a.status !== 0 || a.stdout !== 'no-audit-plist\n') problems.push('the reader fence without a plist printed something other than no-audit-plist, or exited non-zero');
+        else cases++;
+        writeFileSync(join(dir, 'audit.plist'), 'x');
+        const b = sh(['reader.sh']);
+        if (b.error) problems.push('the reader fence could not run (' + b.error.code + ')');
+        else if (b.status !== 0 || b.stdout !== READER_OUT + '\n') problems.push('the reader fence with a plist printed "' + String(b.stdout).trim() + '", expected the fixture line');
+        else cases++;
+      }
+    }
+  } finally {
+    try { rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); } catch { /* a cleanup error never replaces the run result */ }
+  }
+  return { problems, syntax, cases };
+}
+
+// ── GitHub anchor model and link resolution (copied from check-phase-161.9.mjs) ──────────────
+function githubSlug(text) {
+  return text.toLowerCase().replace(/[^a-z0-9 _-]/g, '').replace(/ /g, '-');
+}
+const stripHeadingText = (raw) => raw.replace(/\*\*/g, '').replace(/`/g, '').trim();
+function computeAnchorSetFromContent(content) {
+  const set = new Set();
+  const lines = content.split('\n');
+  const mask = fenceMask(lines);
+  for (let i = 0; i < lines.length; i++) {
+    if (mask[i]) continue;
+    for (const m of lines[i].matchAll(/<a\s+id\s*=\s*"([a-zA-Z0-9_-]+)"\s*>\s*<\/a>/g)) set.add(m[1]);
+  }
+  const seen = new Map();
+  for (let i = 0; i < lines.length; i++) {
+    if (mask[i]) continue;
+    const m = lines[i].match(/^#{1,6}\s+(.*)$/);
+    if (!m) continue;
+    const base = githubSlug(stripHeadingText(m[1]));
+    const count = seen.get(base) ?? 0;
+    seen.set(base, count + 1);
+    set.add(count === 0 ? base : base + '-' + count);
+  }
+  return set;
+}
+const hasScheme = (t) => /^[a-z][a-z0-9+.-]*:/i.test(t);
+// Raw link targets, fragment kept. Fenced lines, single-line inline code spans and HTML comments never count.
+// shortcut: reference-style links and code spans that cross a line break are not parsed, widen if the recipe ever uses them
+function linkRefs(text) {
+  const lines = text.split('\n');
+  const mask = fenceMask(lines);
+  const kept = lines.map((l, i) => (mask[i] ? '' : l.replace(/`[^`\n]*`/g, (s) => ' '.repeat(s.length))));
+  const clean = kept.join('\n').replace(/<!--[\s\S]*?-->/g, (s) => s.replace(/[^\n]/g, ' '));
+  return [...clean.matchAll(/\]\(([^)\s]+)\)/g)].map((m) => m[1]);
+}
+// Repo-relative path the target resolves to from the surface's own directory, or null when it has a URL scheme, is not an
+// existing regular file, or carries a fragment that is not an anchor of the target file.
+function resolveRef(surface, target) {
+  if (hasScheme(target)) return null;
+  const i = target.indexOf('#');
+  const file = i < 0 ? target : target.slice(0, i);
+  const frag = i < 0 ? '' : target.slice(i + 1);
+  const abs = file === '' ? resolve(ROOT, surface) : resolve(ROOT, dirname(surface), file);
+  if (!existsSync(abs) || !statSync(abs).isFile()) return null;
+  if (frag !== '' && !computeAnchorSetFromContent(readFile(rel(abs)) ?? '').has(frag)) return null;
+  return rel(abs);
+}
+const linkHolds = (surface, text, target) => linkRefs(text).some((t) => resolveRef(surface, t) === target);
+
+// Recipe 23 links to each of these (the recipes its routes and See Also name).
+const WIRING = ['13-macos-zero-trust-compliant-device-access', '14-mac-sentinelone-agent', '17-mac-defender-for-endpoint', '18-mac-ddm-software-updates', '19-mac-filevault', '21-mac-secure-baseline', '22-mac-location-services'].map((n) => 'docs/recipes/' + n + '.md');
+const BARRED_HUBS = ['docs/common-issues.md', 'docs/quick-ref-l1.md', 'docs/quick-ref-l2.md'];
+
 // ── Runner ────────────────────────────────────────────────────────────────────────────────────
 const CHECKS = [];
 const check = (name, fn) => CHECKS.push({ name, fn });
@@ -316,7 +486,8 @@ const EXPECT_PINS = 6;
 const EXPECT_IDENT = 13;
 const EXPECT_PLACEHOLDER = 3;
 const EXPECT_PARSER = 7;
-check('V-161.12-FIXTURES: 12 ledger, 6 pins, 13 identifier, 3 placeholder and 7 parser cases fire or stay silent as required', () => {
+const EXPECT_FENCE = 7;
+check('V-161.12-FIXTURES: 12 ledger, 6 pins, 13 identifier, 3 placeholder, 7 parser and 7 fence cases fire or stay silent as required', () => {
   const problems = [];
 
   // Ledger cases: a synthetic three-rule baseline and documents built from row cells.
@@ -427,10 +598,28 @@ check('V-161.12-FIXTURES: 12 ledger, 6 pins, 13 identifier, 3 placeholder and 7 
   if (!fenced) problems.push('parser: a lead-in inside a fence was counted');
   const parserN = parserCases.length + 1;
 
-  if (ledgerCases.length !== EXPECT_LEDGER || pinCases.length !== EXPECT_PINS || identCases.length !== EXPECT_IDENT || placeholderCases.length !== EXPECT_PLACEHOLDER || parserN !== EXPECT_PARSER) {
-    problems.push('the label counts differ from the cases run (' + ledgerCases.length + ' ledger, ' + pinCases.length + ' pins, ' + identCases.length + ' identifier, ' + placeholderCases.length + ' placeholder, ' + parserN + ' parser)');
+  // Fence cases: synthetic documents built from three minimal bodies (a clean control first).
+  const gen = '#!/bin/sh\n# ' + PIN_COMMIT + ' ' + BASELINE_YAML + '\n';
+  const prep = '#!/bin/sh\n' + INSERTED_LINE + '\n';
+  const rdr = '#!/bin/sh\necho PlistBuddy\n';
+  const fdoc = (bodies, open = '```sh', prose = '') => ['# T', '', prose, ...bodies.flatMap((b) => [open, b.replace(/\n$/, ''), '```', ''])].join('\n');
+  const fp = (...a) => fenceProblems(fdoc(...a)).problems;
+  if (fp([gen, prep, rdr]).length !== 0) problems.push('fence: the clean control fired');
+  const fenceCases = [
+    ['a fence holding ' + FORBIDDEN_FLAGS[0] + ' fires', fp([gen + FORBIDDEN_FLAGS[0] + '\n', prep, rdr]).length > 0],
+    ['a fence holding ' + FORBIDDEN_FLAGS[1] + ' fires', fp([gen, prep + FORBIDDEN_FLAGS[1] + '\n', rdr]).length > 0],
+    ['prose naming ' + FORBIDDEN_FLAGS[0] + ' outside any fence stays silent', fp([gen, prep, rdr], '```sh', 'Never pass ' + FORBIDDEN_FLAGS[0] + '.').length === 0],
+    ['a fence without the #!/bin/sh first line fires', fp([gen.replace('#!/bin/sh', '#!/bin/bash'), prep, rdr]).length > 0],
+    ['a second ' + INSERTED_LINE + ' fires', fp([gen, prep, rdr + INSERTED_LINE + '\n']).length > 0],
+    ['a fourth fence fires', fp([gen, prep, rdr, '#!/bin/sh\necho x\n']).length > 0],
+    ['a non-sh fence fires', fp([gen, prep, rdr], '```bash').length > 0],
+  ];
+  for (const [label, passed] of fenceCases) if (!passed) problems.push('fence: ' + label + ' failed');
+
+  if (ledgerCases.length !== EXPECT_LEDGER || pinCases.length !== EXPECT_PINS || identCases.length !== EXPECT_IDENT || placeholderCases.length !== EXPECT_PLACEHOLDER || parserN !== EXPECT_PARSER || fenceCases.length !== EXPECT_FENCE) {
+    problems.push('the label counts differ from the cases run (' + ledgerCases.length + ' ledger, ' + pinCases.length + ' pins, ' + identCases.length + ' identifier, ' + placeholderCases.length + ' placeholder, ' + parserN + ' parser, ' + fenceCases.length + ' fence)');
   }
-  return problems.length ? bad(problems) : ok(ledgerCases.length + ' ledger, ' + pinCases.length + ' pins, ' + identCases.length + ' identifier, ' + placeholderCases.length + ' placeholder and ' + parserN + ' parser cases');
+  return problems.length ? bad(problems) : ok(ledgerCases.length + ' ledger, ' + pinCases.length + ' pins, ' + identCases.length + ' identifier, ' + placeholderCases.length + ' placeholder, ' + parserN + ' parser and ' + fenceCases.length + ' fence cases');
 });
 
 // ── V-161.12-REGISTRY ─────────────────────────────────────────────────────────────────────────
@@ -558,6 +747,39 @@ check('V-161.12-NOSECRETS: no GUID or serial value in recipe 23 or the phase dir
   if (kinds.length) problems.push(RECIPE + ': ' + kinds.join(', '));
   if (problems.length) return bad(problems);
   return ok('GUID 0, SERIAL 0 across ' + files.length + ' files; placeholder set and no at sign hold in recipe 23; phase directory ' + PHASE_DIR);
+});
+
+// ── V-161.12-FENCES ───────────────────────────────────────────────────────────────────────────
+check('V-161.12-FENCES: exactly three sh fences open #!/bin/sh and hold no fix flag, the inserted line sits in one, each passes sh -n, and the prepare and reader fences behave on synthetic input', () => {
+  const text = readFile(RECIPE);
+  if (!text) return bad([RECIPE + ' missing']);
+  const r = fenceProblems(text);
+  if (r.problems.length) return bad(r.problems);
+  const b = fenceBehavior(r.fences, r.roles);
+  if (b.problems.length) return bad(b.problems);
+  return ok('3 fences; sh -n ' + b.syntax + ' of 3; the prepare case and both reader cases hold (' + b.cases + ' of 3); no fence holds ' + FORBIDDEN_FLAGS.join(', ') + '; "' + INSERTED_LINE + '" once');
+});
+
+// ── V-161.12-WIRING ───────────────────────────────────────────────────────────────────────────
+check('V-161.12-WIRING: every relative link in recipe 23 resolves with its fragment, it links to each of the seven recipes, and no barred hub names it', () => {
+  const problems = [];
+  const text = readFile(RECIPE);
+  let nRel = 0, nAnchored = 0;
+  if (text === null) return bad([RECIPE + ' missing']);
+  for (const t of linkRefs(text)) {
+    if (hasScheme(t)) continue;
+    nRel++;
+    if (t.includes('#')) nAnchored++;
+    if (resolveRef(RECIPE, t) === null) problems.push(RECIPE + ': link ' + t + ' does not resolve');
+  }
+  for (const target of WIRING) if (!linkHolds(RECIPE, text, target)) problems.push(RECIPE + ' holds no resolving link to ' + target);
+  const name = RECIPE.split('/').pop();
+  for (const hub of BARRED_HUBS) {
+    const h = readFile(hub);
+    if (h === null) problems.push(hub + ' missing');
+    else if (h.includes(name)) problems.push(hub + ' names ' + name);
+  }
+  return problems.length ? bad(problems) : ok(nRel + ' relative links resolve, ' + nAnchored + ' of them anchored; ' + WIRING.length + ' recipe pairs hold; ' + BARRED_HUBS.length + ' barred hubs name nothing');
 });
 
 // ── Run ───────────────────────────────────────────────────────────────────────────────────────
