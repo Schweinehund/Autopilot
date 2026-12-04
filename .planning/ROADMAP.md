@@ -1196,6 +1196,11 @@ Quick 261203-vbe fixed P-01..P-06 and WR-01..WR-08. These items remain:
 - IN-06 (review, info): one fixture label trips the leaf's own serial rule. Fix: build the commit-prefix literal from two pieces.
 - IN-07 (review, info): the FIXTURES check name can drift from the EXPECT constants. Fix: build the check name from the constants.
 
+Quick 261204-06r fixed vbe WR-01 to WR-06 and vbe IN-01 to IN-04 of the review of quick 261203-vbe, and these items remain:
+
+- vbe-IN-05 (review of quick 261203-vbe, info): the prepare fence can still leave an empty `.intune.sh` with exit status 0 when `tr` fails after the guard. Fix: write to a temporary name and rename it only on success, with a leaf case that makes the input unreadable. That adds `mv` to the Spawned-shell needle row, which is why it wasn't a one-liner.
+- 06r-LF (quick 261204-06r, low): Steps 2 and 3 now tell the admin to save each fence as a file, and on Windows each file needs LF line ends. P-11 covers only `cis-report.sh`. Fix: widen P-11's sentence to `generate-cis-script.sh` and `prepare-intune.sh`.
+
 **Requirements:** TBD
 **Plans:** 0 plans
 
