@@ -1178,6 +1178,24 @@ Plans:
 ### Phase 999.59: Phase 161.12 ponytail and code-review findings (BACKLOG)
 
 **Goal:** [Captured for future planning] Phase 161.12 D-23: the non-blocking findings of the post-execute ponytail audit and the code review of the leaf, filled by the disposition of those findings. The 32 pre-phase fact-check entries that point at text of recipes 21, 13, 18, 22 and guide 03 written before this phase are listed under Carry-forwards for 161.12-06 in `161.12-FACTCHECK.md` and are carried here as one entry.
+
+Quick 261203-vbe fixed P-01..P-06 and WR-01..WR-08. These items remain:
+
+- P-07 (ponytail, medium): `checked=` is when the scan started, so a killed scan shows a fresh time over the previous run's findings. Fix: one Step 6 sentence saying a Failed script status with a fresh `checked=` means some findings may be from an earlier run.
+- P-08 (ponytail, low): the leaf has no totals pin, so 999.58's "leaf pin" wording names a pin that does not exist. Fix: an `EXPECT_TOTALS` compare in LEDGER, or reword 999.58 to say "Totals line".
+- P-09 (ponytail, low): quick 261203-vbe added failing fence cases (missing input, mid-line CR, empty output, ruleless and corrupt plist). Still owed: a prepare body that inserts at the wrong line, a reader that drops `fail=`, and failing fixtures for REGISTRY, WIRING and FRONTMATTER.
+- P-10 (ponytail, low): NOSECRETS scans recipe 23 and the phase directory only, not recipes 13, 18, 21 and 22 or guides 03 and 05, which the phase also edited. Fix: push the six paths onto the scanned files.
+- P-11 (ponytail, low): recipe 23 Step 5 never tells a Windows admin to save `cis-report.sh` with LF line ends. Fix: one Step 5 sentence.
+- P-12 (ponytail, low): about 120 leaf lines can go without losing a guard (the STEP6_KEYS and STEP8_KEYS needles that ROUTES repeats, the EXPECT_* label-count meta-check, LEDGER_MIN and the non-exact branch). Quick 261203-vbe already deleted the self-compare ROUTES line.
+- WR-03 residue (review, warning): ROUTES searches the whole linked file, not the Step the link's fragment names, and it does not report how many documented-route rows are link-only (rows 20, 71 and 72 hold space or hyphen tokens; rows 25, 42, 65, 66 and 90 name no backticked key).
+- IN-01 (review, info): NOSECRETS skips the whole `sources/` subtree. Fix: scan it with an allowlist of pinned upstream files, or run the at-sign and GUID rules over the files that are not upstream copies.
+- IN-02 (review, info): recipe 23 gives no integrity check for the generated root script, and `pip install --upgrade` resolves outside upstream's cooldown. Fix: record a SHA-256 of the script with the date line removed, or document `uv sync` as the dependency route.
+- IN-03 (review, info): the leaf header lists ROUTES before COUNTS, the reverse of the run order. Fix: swap the two header lines.
+- IN-04 (review, info): a fence line with an info string closes an open fence in both state machines. Fix: close a fence only on a bare run of backticks or tildes.
+- IN-05 (review, info): `linkRefs` misses titled, angle-bracket and parenthesized targets, and `hasScheme` treats a drive letter as a scheme. Fix: widen the shortcut comment, or count unparsed `](` occurrences and FAIL when the count is not 0.
+- IN-06 (review, info): one fixture label trips the leaf's own serial rule. Fix: build the commit-prefix literal from two pieces.
+- IN-07 (review, info): the FIXTURES check name can drift from the EXPECT constants. Fix: build the check name from the constants.
+
 **Requirements:** TBD
 **Plans:** 0 plans
 
