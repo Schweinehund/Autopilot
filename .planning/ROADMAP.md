@@ -496,14 +496,14 @@ Plans:
   4. `scripts/validation/check-phase-161.12.mjs` passes and is in `CHAIN_EXTRA` as `'161.12'`; the 161.9 to 161.11 leaves, check-phase-54 and the apex stay green; the filename-map canary reads 254; the count-only tenant needle scan reads zero. **[SUCCESS-CRITERION AMENDMENT, 161.12 research]** The clause "and is in `CHAIN_EXTRA` as `'161.12'`" is superseded, not deleted: `CHAIN_EXTRA` lives only in the frozen v1.22 apex `scripts/validation/check-phase-159.mjs`, which no content phase edits, so the clause is rescoped to **a Phase 167 scope note that hands `'161.12'` (the string) to the new apex's `CHAIN_EXTRA`, with the leaf's needle list and expected counts in 161.12-EVIDENCE.md**, the precedent every decimal phase from 161.1 to 161.11 followed.
   5. The D-21 backlog discharges and new backlog items are recorded, the ponytail audit's findings are routed per D-23, and the owner pilot (D-20) is either recorded as counts or recorded as owed.
 **Depends on:** Phase 161.9, Phase 161.11
-**Plans:** 1/6 plans executed
+**Plans:** 2/6 plans executed
 
 Plans:
 **Wave 1**
 - [x] 161.12-01-PLAN.md -- pre-edit gate baseline, recipe 23 RE ID, path and title recorded under R-Q2, claim ledger with the 45/44 split annotated as superseded, rule-table tool and columns, CIS-01..03 verified
 
 **Wave 2** *(blocked on Wave 1 completion)*
-- [ ] 161.12-02-PLAN.md -- **Tracer**: recipe 23 registered RE-260 Draft with the filename-map canary bump 253 to 254 and the check-phase-161.12 leaf; the 97-row rule ledger; Steps 1 to 7 with the report-only script and custom attribute
+- [x] 161.12-02-PLAN.md -- **Tracer**: recipe 23 registered RE-260 Draft with the filename-map canary bump 253 to 254 and the check-phase-161.12 leaf; the 97-row rule ledger; Steps 1 to 7 with the report-only script and custom attribute
 
 **Wave 3** *(blocked on Wave 2 completion)*
 - [ ] 161.12-03-PLAN.md -- recipe 21 gains the fifth object (CIS Preferences Custom profile) and the CIS keys in Steps 3 to 6, with hub and count updates
