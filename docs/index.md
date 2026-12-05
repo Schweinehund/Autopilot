@@ -296,6 +296,7 @@ Step-by-step, admin-decision-point-driven provisioning recipes -- each yields a 
 | [Mac Secure Baseline: Firewall, Gatekeeper, Screen Lock and Restrictions through Intune](recipes/21-mac-secure-baseline.md) | Set a firewall with stealth mode, Gatekeeper, screen lock, a login-window message, restrictions and external storage on ADE-enrolled, Intune-managed Macs with five independently assignable Intune objects and a Screensaver Custom profile, after an inventory of existing settings, assigned to a baseline pilot group and then a baseline group and paired with the macOS compliance policy, with verification, rollback and a failure table |
 | [Mac Location Services and Automatic Time Zone through Intune](recipes/22-mac-location-services.md) | Keep the time zone right on ADE-enrolled, Intune-managed Macs with a root shell script that aims to turn on Location Services and automatic time zone and a custom attribute that reports the state, or with the Time Server payload for one fixed zone, assigned to a location pilot group and then a location group, with verification, rollback and a failure table |
 | [Mac CIS Level 1 Compliance: Rule Ledger and Report-Only Check through Intune](recipes/23-mac-cis-level-1-compliance.md) | Give every one of the 97 rules of mSCP's CIS Level 1 baseline for macOS 27 one disposition in a ledger, and read the failing rules with a report-only root shell script and a custom attribute, without changing any setting on the Mac, on ADE-enrolled, Intune-managed Macs that take the baseline of recipe 21, assigned to a baseline pilot group and then a baseline group, with verification, rollback and a failure table |
+| [Mac CIS Level 1 Remediation: Fix Script for the Check-Only Rules through Intune](recipes/24-mac-cis-level-1-remediation.md) | Run a fix script that mSCP generates from a pruned copy of its CIS Level 1 baseline for macOS 27 once through Intune on a pilot Mac, for the `check-only` rules that a fix can move, and read the result through the report in recipe 23, on ADE-enrolled, Intune-managed Macs on macOS 27, assigned to a baseline pilot group and then a baseline group |
 
 ---
 
@@ -402,6 +403,7 @@ This table cross-links glossaries, capability matrices, lifecycle overviews, and
 
 | Date | Change | Author |
 |------|--------|--------|
+| 2026-12-05 | Phase 161.13: registered RE-261 (the macOS CIS Level 1 remediation recipe) in the Device Configuration Recipes table | -- |
 | 2026-12-05 | Quick 261204-w0j: the RE-257 row names the Screensaver Custom profile that recipe 21 Step 5 adds | -- |
 | 2026-12-04 | Phase 161.12: registered RE-260 (the macOS CIS Level 1 compliance recipe) in the Device Configuration Recipes table; the RE-257 row counts five Intune objects | -- |
 | 2026-12-03 | Phase 161.11: the recipe 20 row counts seven Custom profiles | -- |

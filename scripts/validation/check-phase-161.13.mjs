@@ -20,7 +20,7 @@
 //   V-161.13-FRONTMATTER-SUMMARY nine keys, fixed fields, 1 to 90 day window, visible block, one H1 equal to the title, Summary first, the blockquote
 //   V-161.13-SCOPE               the in-scope table: 21 rows at their baseline positions in ascending order, closed routes equal to the wave membership, Pilot cells unread, no CISO rule, no never-fixed rule on a wave
 //   V-161.13-NOSECRETS           GUID and serial rules over recipe 24 and the phase directory, the placeholder set (each present), no at sign, no past participle of enforce
-//   V-161.13-WIRING              every relative link of recipe 24 resolves with its fragment
+//   V-161.13-WIRING              every relative link of recipe 24 resolves with its fragment; recipe 23's callout row and See Also and both hubs each link it once
 //
 // Usage: node scripts/validation/check-phase-161.13.mjs [--verbose]
 // Exit code: 0 if every check passes; 1 if any FAIL.
@@ -351,6 +351,28 @@ function wiringAnalyze(surface, text) {
   return { problems, nRel, nAnchored };
 }
 
+// Inbound links to recipe 24 (D-24). Each entry is [label, surface, text of the region]; each must hold exactly one
+// resolving link to RECIPE.
+const RECIPE23 = 'docs/recipes/23-mac-cis-level-1-compliance.md';
+const CALLOUT_ROW = "| **The generated script's fix modes";
+const HUB_FILES = ['docs/index.md', 'docs/admin-setup-macos/00-overview.md'];
+// The region of recipe 23 that each inbound pair reads: the fix-mode callout row, or the See Also section.
+function recipe23Regions(text) {
+  const lines = text.split('\n');
+  const callout = lines.filter((l) => l.startsWith(CALLOUT_ROW)).join('\n');
+  const i = lines.indexOf('## See Also');
+  const seeAlso = i < 0 ? '' : lines.slice(i).join('\n');
+  return { callout, seeAlso };
+}
+function inboundAnalyze(entries) {
+  const problems = [];
+  for (const [label, surface, text] of entries) {
+    const n = linkRefs(text).filter((t) => resolveRef(surface, t) === RECIPE).length;
+    if (n !== 1) problems.push(label + ' holds ' + n + ' resolving link(s) to ' + RECIPE + ', expected 1');
+  }
+  return problems;
+}
+
 // ── Runner ────────────────────────────────────────────────────────────────────────────────────
 const CHECKS = [];
 const check = (id, fn) => CHECKS.push({ id, fn });
@@ -363,7 +385,7 @@ const EXPECT_FRONTMATTER = 15;
 const EXPECT_SCOPE = 16;
 const EXPECT_IDENT = 4;
 const EXPECT_TEXT = 6;
-const EXPECT_WIRING = 3;
+const EXPECT_WIRING = 6;
 check('V-161.13-FIXTURES', () => {
   const failed = [];
   // A case passes only when its target rule's own message appears, so a rule that goes silent cannot hide behind another.
@@ -459,6 +481,9 @@ check('V-161.13-FIXTURES', () => {
     ['a resolving fragment passes', wiringAnalyze(RECIPE, '[r](23-mac-cis-level-1-compliance.md#summary)').problems.length === 0],
     ['a dead fragment fires', has(wiringAnalyze(RECIPE, '[r](23-mac-cis-level-1-compliance.md#no-such-heading)').problems, 'does not resolve')],
     ['a missing file fires', has(wiringAnalyze(RECIPE, '[r](99-no-such-recipe.md)').problems, 'does not resolve')],
+    ['one inbound link from recipe 23 passes', inboundAnalyze([['callout', RECIPE23, '[r](24-mac-cis-level-1-remediation.md)']]).length === 0],
+    ['a missing inbound link fires', has(inboundAnalyze([['callout', RECIPE23, 'No link here.']]), 'holds 0 resolving link(s)')],
+    ['a doubled inbound link fires', has(inboundAnalyze([['hub', HUB_FILES[0], '[a](recipes/24-mac-cis-level-1-remediation.md) [b](recipes/24-mac-cis-level-1-remediation.md)']]), 'holds 2 resolving link(s)')],
   ]);
 
   const counts = nReg + ' registry, ' + nFm + ' frontmatter, ' + nScope + ' scope, ' + nIdent + ' identifier, ' + nText + ' recipe-text and ' + nWiring + ' wiring cases';
@@ -524,7 +549,13 @@ check('V-161.13-WIRING', () => {
   const r = wiringAnalyze(RECIPE, text);
   if (r.problems.length) return bad(r.problems);
   if (r.nRel === 0) return bad([RECIPE + ' holds no relative link']);
-  return ok(r.nRel + ' relative links resolve, ' + r.nAnchored + ' of them anchored');
+  const r23 = readFile(RECIPE23);
+  const hubs = HUB_FILES.map((h) => [h, readFile(h)]);
+  if (r23 === null || hubs.some(([, b]) => b === null)) return bad(['recipe 23 or a hub file missing']);
+  const reg = recipe23Regions(r23);
+  const inbound = inboundAnalyze([[RECIPE23 + ' callout row', RECIPE23, reg.callout], [RECIPE23 + ' See Also', RECIPE23, reg.seeAlso], ...hubs.map(([h, b]) => [h, h, b])]);
+  if (inbound.length) return bad(inbound);
+  return ok(r.nRel + ' relative links resolve, ' + r.nAnchored + ' of them anchored; 4 inbound links (recipe 23 callout row and See Also, ' + HUB_FILES.length + ' hubs) each hold once');
 });
 
 // ── Run ───────────────────────────────────────────────────────────────────────────────────────
