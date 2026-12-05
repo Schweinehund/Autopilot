@@ -1166,7 +1166,7 @@
         },
         "161.12": {
           "issueKey": "RTS-1051",
-          "status": "in_progress",
+          "status": "done",
           "name": "macOS secure baseline gap closure against mSCP CIS Level 1 for macOS 27"
         }
       },
