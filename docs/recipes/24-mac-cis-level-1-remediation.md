@@ -71,7 +71,7 @@ The routes mean the following:
 - **Wave 2:** a second fix script with its own baseline, which runs only on the owner's answers.
 - **Profile route:** the route is a profile setting from recipe 21 Step 5 or recipe 22 Step 10, chosen after the owner's answers, and no fix script holds the rule. The login banner uses `<LOGIN_BANNER_TEXT>`, never the CIS test text.
 - **Stays failing:** the rule reads as failing on macOS 27, and no fix script holds it.
-- **Manual:** an admin checks the rule by hand, and no fix script holds it.
+- **Manual:** the rule's fix is a manual step that mSCP describes in Disk Utility, and no fix script holds the rule.
 
 ## See Also
 
