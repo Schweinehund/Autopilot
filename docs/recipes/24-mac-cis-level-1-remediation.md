@@ -103,6 +103,97 @@ echo
 
 ### Step 2: Record the Owner's Answers
 
+Ask the owner each question in this step, and record each answer before you build a baseline in Step 3. Each answer decides a baseline row or a fence value, and the sudo timeout question applies only when the owner takes row 45. Row numbers are the rows of the in-scope table.
+
+The audit file read in Step 1 shows whether `/etc/security/audit_control.example` exists. Row 3's fix copies that file to `/etc/security/audit_control` only when the example exists, and the other five audit rules in wave 1 read or edit `/etc/security/audit_control` or the audit trail that the audit service writes, so all six depend on the example file (reasoning from the rendered fixes, not an mSCP statement).
+
+> **Ask the admin:** After the audit file read, which audit rules join wave 1?
+
+| Option | When to choose | Recorded as |
+|---|---|---|
+| All 12 wave 1 rules | The audit file read printed a line for `/etc/security/audit_control.example`, so the example file is present. | The wave 1 fix baseline as Step 3 shows it. |
+| Wave 1 without the six audit rules, rows 3, 5, 6, 7, 9 and 14 | The read printed `absent: /etc/security/audit_control.example`. | A wave 1 baseline with no `Auditing` section, which keeps 6 rules. The six audit rules keep failing in recipe 23's report. |
+| All 12 rules, kept knowing that the six audit rules can't pass | The example file is absent, and the owner wants the audit rules in the script anyway. | The wave 1 fix baseline as Step 3 shows it, with a note that the six audit rules keep failing. |
+
+Row 96's fix runs `/usr/bin/pmset -a womp 0`, which turns off Wake for network access on every Mac that takes it. A desktop Mac that your team wakes over the network then stops waking that way (reasoning from the fix, not an mSCP statement).
+
+> **Ask the admin:** Does row 96, Wake for network access, join wave 1 on desktop Macs that rely on Wake on LAN?
+
+| Option | When to choose | Recorded as |
+|---|---|---|
+| Row 96 joins wave 1 for every Mac | No Mac relies on Wake on LAN, or the team accepts losing it. | `system_settings_wake_network_access_disable` added to the wave 1 baseline, and its table route reads `Wave 1`. |
+| Row 96 joins, and the desktops that rely on Wake on LAN opt out | Some desktops rely on Wake on LAN, and the other Macs don't. | Row 96 in the wave 1 baseline, plus an opt-out baseline without row 96 for those desktops, as Step 3 describes. |
+| Row 96 stays out of wave 1 | The owner doesn't want the setting on any Mac yet. | No change to the wave 1 baseline. Row 96 keeps failing in recipe 23's report. |
+
+mSCP's `--cfc` mode runs a scan, a fix and a scan, and a rule's fix runs only when the first scan found the rule failing. The mode rule, row 6, can pass in the first scan while `/etc/security/audit_control` is absent, so in a single run row 3's fix creates the file and row 6's fix doesn't run. The wave 1 tail in Step 5 runs mSCP's own fix and scan functions once more, so the mode fix runs after the file exists (reasoning from the template, not an mSCP statement).
+
+> **Ask the admin:** When does the wave 1 tail run mSCP's fix and scan a second time?
+
+| Option | When to choose | Recorded as |
+|---|---|---|
+| Every run (recommended) | You want the mode rule fixed in the pilot's single run, whatever the Mac held before. | `extra_pass=every_run` in the wave 1 tail. |
+| Only when the capture recorded `/etc/security/audit_control` as absent | You want the second pass only on a Mac where the first run creates the file. | `extra_pass=if_absent` in the wave 1 tail. |
+
+Wave 2 is a second fix script with its own baseline, and it runs only the rows that the owner takes in the next two questions. Rows 44 and 45 change sudo's settings: their fixes edit every `/etc/sudoers*` file and append to `/etc/sudoers.d/mscp`. If sudo then stops parsing its files, every check that runs `sudo` fails, in recipe 23's report script as well as in the fix script, and row 59's Bluetooth fix doesn't run, because it runs through `sudo -u` (reasoning from the rendered fixes and checks, not an mSCP statement). So either sudo row brings the wave 2 guard of Step 5, which checks the sudoers files with `visudo -c` and puts the captured copies back when the check fails.
+
+> **Ask the admin:** Which wave 2 rows do you take? Choose any of rows 44, 45 and 22, or none.
+
+| Option | When to choose | Recorded as |
+|---|---|---|
+| Take row 45, the sudo timeout | The owner accepts one of the sudo timeout options that follow. | `os_sudo_timeout_configure` in the wave 2 baseline, and the wave 2 guard. |
+| Take row 44, sudo logging | The owner wants sudo to log the commands that it allows. | `os_sudo_log_enforce` in the wave 2 baseline, and the wave 2 guard. |
+| Take row 22, secure home folders | The owner wants home folders closed to other users, and answers the shared Mac question that follows. | `os_home_folders_secure` in the wave 2 baseline. |
+| Take none | The owner wants wave 1 only. | None of the three rows in a baseline. Wave 2 exists only if the owner takes row 92 in the next question, and the three rows keep failing in recipe 23's report. |
+
+Row 92's fix rewrites eight authorization rights so that each one asks for an admin user: `system.preferences` and the rights for Energy Saver, Network, Printing, Sharing, Software Update, Startup Disk and Time Machine. A standard user then needs an admin's name and password to unlock those eight System Settings panes (reasoning from the rendered fix, not an mSCP statement). The pilot runs the standard-user test of the panes. If the pilot shows an effect on Platform SSO, row 92 goes to the CISO beside the screen unlock rule, and this answer no longer decides it.
+
+> **Ask the admin:** Does row 92 lock the System Settings panes for standard users?
+
+| Option | When to choose | Recorded as |
+|---|---|---|
+| Take row 92 | The owner accepts that a standard user needs an admin to unlock the eight panes. | `system_settings_system_wide_preferences_configure` in the wave 2 baseline. |
+| Leave row 92 out | Standard users must keep changing those settings themselves. | Row 92 in no baseline. It keeps failing in recipe 23's report. |
+
+Ask the next question only when the owner takes row 45. CIS's value for row 45 is `0`, so sudo asks for a password on every command. A `custom/rules/` override reaches every script that you generate from the same `macos_security` clone, so it changes recipe 23's report script too, and you regenerate and upload that script again (reasoning from the generator, not an mSCP statement). Step 5's prepare fence refuses a wave 2 script whose `timestamp_timeout=` value differs from the report script's, so the fix and the report always carry the same value.
+
+> **Ask the admin:** If you take row 45, which sudo timeout does wave 2 set?
+
+| Option | When to choose | Recorded as |
+|---|---|---|
+| CIS's `0` | The owner accepts a password prompt for every `sudo` command. | No override. Row 45 passes without tailoring. |
+| Another value through a `custom/rules/` override | The owner wants a longer timeout and accepts that you generate recipe 23's report script again with the same override. | An override for `os_sudo_timeout_configure` with the owner's value, and the regenerated report script. |
+| Another value plus an `exception` row | The owner wants a longer timeout and accepts that row 45 reads as failing. | Row 45 left out of the wave 2 baseline, because the prepare fence refuses a timeout that differs from the report's, and an `exception` row for row 45 in your copy of recipe 23's ledger that records the owner's value. |
+
+Row 22's fix removes group and other access from each home folder under `/System/Volumes/Data/Users` whose mode isn't 700 or 711, except the Shared and Guest folders. On a Mac that more than one user shares, a user who reads another user's home folder loses that access (reasoning from the rendered fix, not an mSCP statement).
+
+> **Ask the admin:** How does row 22, secure home folders, apply to Macs that more than one user shares?
+
+| Option | When to choose | Recorded as |
+|---|---|---|
+| Single-user Macs only, so no opt-out | Every wave 2 Mac has one user. | Row 22 in the wave 2 baseline for every wave 2 Mac. |
+| Shared Macs opt out through an opt-out baseline | Some Macs are shared. A shared Mac that isn't in the opt-out group still takes the fix, so a missed Mac ends up with the closed folders (fail-closed). | Row 22 in the wave 2 baseline, plus an opt-out baseline without row 22 for the shared Macs, as Step 3 describes. |
+| Shared Macs take an exemption | The pilot confirms how the script reads an exemption, and the exemption reaches each shared Mac before the wave 2 script does. | An exemption for `os_home_folders_secure` in the wave 2 script's own audit domain, assigned to the shared Macs before the script. How the script reads it is `[PILOT]`. |
+
+Row 94's check reads `timeServer` in `com.apple.MCX` and expects CIS's value, `time.apple.com`, unless you tailor the report baseline. In the research run, a `custom/rules/` override changed only the expected value in the generated script, and it kept recipe 23's file name, plist name and fences (measured, not an mSCP statement). Macs on recipe 22's script route take no Time Server payload, so they stay recipe 22's carve-out, whatever the answer.
+
+> **Ask the admin:** Which time server do the Macs use for row 94?
+
+| Option | When to choose | Recorded as |
+|---|---|---|
+| (a) `time.apple.com`, CIS's value | The organization uses Apple's time server. | `time.apple.com` in recipe 22 Step 10's payload. Row 94 passes without tailoring. |
+| (b) `<TIME_SERVER>` plus a tailored value (recommended) | The organization runs its own time server. The override keeps recipe 23's stem, plist and fences. | `<TIME_SERVER>` in recipe 22 Step 10's payload, Step 3's override file with `<TIME_SERVER>`, and the regenerated report script. |
+| (c) `<TIME_SERVER>` plus an `exception` row | The organization runs its own time server and doesn't tailor the report. | `<TIME_SERVER>` in recipe 22 Step 10's payload, and an `exception` row for row 94 in your copy of recipe 23's ledger. Row 94 reads as failing. |
+
+The banner read in Step 1 prints the login window text that the Mac reads, through the banner rule's own check command. The check compares the base64 of that text with its expected value, so a tailored value must equal `<LOGIN_BANNER_TEXT>` byte for byte, line breaks included (reasoning from the check, not an mSCP statement). Never set CIS's own value for the rule, which is a test message.
+
+> **Ask the admin:** After the banner read, which route does row 75, the login banner, take?
+
+| Option | When to choose | Recorded as |
+|---|---|---|
+| Assign recipe 21 Step 5's login window profile | The banner read printed nothing, so the Mac shows no banner. | An assignment of recipe 21 Step 5's profile, which the owner approves as a tenant change. |
+| Tailor the report baseline to `<LOGIN_BANNER_TEXT>` | The read printed your organization's text. | A banner override with `<LOGIN_BANNER_TEXT>` in `custom/rules/`, and the regenerated report script. |
+| Record an `exception` row | The read printed any other text. | An `exception` row for row 75 in your copy of recipe 23's ledger. Row 75 reads as failing. |
+
 ### Step 3: Build the Fix Baselines
 
 Copy the stock `cis_lvl1_macos_27.0.yaml` file to `cis_lvl1_fix_macos_27.0.yaml`, and delete every rule that isn't routed `Wave 1` in the table, so that the copy keeps the stock header and order and reads as this fence shows:
@@ -154,6 +245,18 @@ profile:
 ```
 
 Delete every section that the deletion leaves with no rules, because the generator stops with a `TypeError` and writes no script when a section has an empty rule list: that means `Password Policy` and `Supplemental` in wave 1, `Auditing` as well in wave 2, and the same rule for each opt-out baseline and for the `Excluded` fallback.
+
+Apply the Step 2 answers to these two fences before you generate anything:
+
+- **Rows not taken.** Delete each rule that the owner didn't take, then delete each section that the deletion leaves with no rules.
+- **Row 96.** When the owner takes it, add `system_settings_wake_network_access_disable` as the last rule under `System Settings` in the wave 1 baseline, which is its place in the stock order.
+- **The second pass.** That answer changes no baseline. It's the `extra_pass` value in Step 5's wave 1 tail.
+
+An opt-out baseline, for the desktops of the Wake on LAN answer or the shared Macs of the home folder answer, is its wave's baseline without that one rule. Save it under its own name that starts `cis_lvl1_fix`, for example `cis_lvl1_fix_shared_wave2_macos_27.0.yaml`, delete every section that it leaves with no rules, and then generate and prepare it like its wave's baseline. Assign it only to the opt-out Macs, and exclude those Macs from the wave's own assignment, as Step 8 describes.
+
+If the generator ever rejects a pruned file, fall back in this order. First, keep the stock rule list under the renamed stem and move each rule outside the wave into a `- section: Excluded` entry, because mSCP's scan and fix loops leave out a rule whose section name contains `Excluded`. In the research run, that fallback produced the same script as the pruned file, apart from its date line (measured, not an mSCP statement). Second, use exemptions, with a guard that checks before the run that each exemption reached the Mac.
+
+The only rule in these baselines from outside the 20 failing rules of recipe 23's latest pilot reading is `audit_control_mode_configure`, row 6, which joins because row 3's fix creates the file that it reads. Other rules whose checks read a file that a fix writes stay out of every baseline, and the pilot reads them after the fix, as Step 7 lists. This route builds no configuration profile. The app update rule, row 88, gets no `defaults` fix, because its only payload is removed in macOS 27.0 and the rule stays failing. External volume encryption, row 19, stays a manual step in Disk Utility.
 
 When the owner chooses a time server other than CIS's value, save this fence in the `custom/rules/` folder of the `macos_security` clone as `system_settings_time_server_configure.yaml`:
 

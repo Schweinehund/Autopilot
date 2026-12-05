@@ -24,6 +24,7 @@
 //   V-161.13-NOSECRETS           GUID and serial rules over recipe 24 and the phase directory, the placeholder set (each present), no at sign, no past participle of enforce
 //   V-161.13-WIRING              every relative link of recipe 24 resolves with its fragment; recipe 23's callout row and See Also and both hubs each link it once
 //   V-161.13-FENCES              every fence has one role in its language, the sh fences open #!/bin/sh and pass sh -n, the inserted line and the tail pair once, the capture's root test first, and the Prepare fence's behavior cases
+//   V-161.13-DECISIONBLOCK       nine Ask-the-admin blocks in the Case 2 grammar, each matching one BLOCKS lead-in with its option count, and no other block
 //   V-161.13-ZSH                 zsh -n on every zsh fence and a non-root synthetic run of a prepared script that stops at the capture's root test; a named SKIP where zsh is absent or the process runs as root (D-37)
 //
 // Usage: node scripts/validation/check-phase-161.13.mjs [--verbose]
@@ -639,6 +640,47 @@ function inboundAnalyze(entries) {
   return problems;
 }
 
+// Ask-the-admin blocks (161.12 grammar, Case 2 only): the lead-in, one blank line, the Case 2 header, a separator row and the
+// option rows. BLOCKS pins the nine questions of Step 2, each a lead-in substring and its option count, in recipe order.
+const CASE2_HEADER = '| Option | When to choose | Recorded as |';
+const LEAD_RE = /^> \*\*Ask the admin:\*\*/;
+const BLOCKS = [
+  ['which audit rules join wave 1', 3],
+  ['rely on Wake on LAN', 3],
+  ['fix and scan a second time', 2],
+  ['Which wave 2 rows do you take', 4],
+  ['lock the System Settings panes', 2],
+  ['which sudo timeout does wave 2 set', 3],
+  ['more than one user shares', 3],
+  ['Which time server', 3],
+  ['the login banner, take', 3],
+];
+function decisionAnalyze(text, blocks = BLOCKS) {
+  const lines = text.split('\n');
+  const mask = fenceMask(lines);
+  const problems = [];
+  const found = [];
+  for (let i = 0; i < lines.length; i++) {
+    if (mask[i] || !LEAD_RE.test(lines[i])) continue;
+    const tag = 'block "' + lines[i].replace(LEAD_RE, '').trim() + '"';
+    const b = { lead: lines[i], tag, rows: null };
+    found.push(b);
+    if (lines[i + 1] !== '') { problems.push(tag + ': the line after the lead-in is not blank'); continue; }
+    if ((lines[i + 2] ?? '').trim() !== CASE2_HEADER) { problems.push(tag + ': no Case 2 table follows the single blank line'); continue; }
+    if (!/^\|[\s:|-]+\|$/.test((lines[i + 3] ?? '').trim())) { problems.push(tag + ': the header row has no separator row'); continue; }
+    let n = 0;
+    for (let j = i + 4; j < lines.length && lines[j].startsWith('|'); j++) n++;
+    b.rows = n;
+  }
+  for (const [sub, want] of blocks) {
+    const hits = found.filter((b) => b.lead.includes(sub));
+    if (hits.length !== 1) { problems.push('the lead-in "' + sub + '" matches ' + hits.length + ' block(s), expected 1'); continue; }
+    if (hits[0].rows !== null && hits[0].rows !== want) problems.push(hits[0].tag + ': ' + hits[0].rows + ' option rows, expected ' + want);
+  }
+  for (const b of found) if (!blocks.some(([sub]) => b.lead.includes(sub))) problems.push(b.tag + ': matches no entry of BLOCKS');
+  return { problems, count: found.length };
+}
+
 // ── Runner ────────────────────────────────────────────────────────────────────────────────────
 const CHECKS = [];
 const check = (id, fn) => CHECKS.push({ id, fn });
@@ -656,6 +698,7 @@ const EXPECT_FENCE = 21;
 const EXPECT_BASE = 9;
 const EXPECT_BEHAVIOR = 3;
 const EXPECT_ZSH = 5;
+const EXPECT_DECISION = 8;
 check('V-161.13-FIXTURES', () => {
   const failed = [];
   // A case passes only when its target rule's own message appears, so a rule that goes silent cannot hide behind another.
@@ -843,8 +886,25 @@ check('V-161.13-FIXTURES', () => {
     ['good observations pass', zv(zGood).state === 'pass'],
   ]);
 
-  const counts = nReg + ' registry, ' + nFm + ' frontmatter, ' + nScope + ' scope, ' + nIdent + ' identifier, ' + nText + ' recipe-text, ' + nWiring + ' wiring, ' + nFence + ' fence, ' + nBase + ' baseline-fence, ' + nBehavior + ' behavior and ' + nZsh + ' zsh cases';
-  if (nReg !== EXPECT_REGISTRY || nFm !== EXPECT_FRONTMATTER || nScope !== EXPECT_SCOPE || nIdent !== EXPECT_IDENT || nText !== EXPECT_TEXT || nWiring !== EXPECT_WIRING || nFence !== EXPECT_FENCE || nBase !== EXPECT_BASE || nBehavior !== EXPECT_BEHAVIOR || nZsh !== EXPECT_ZSH) failed.push('the case counts differ from the expected counts (' + counts + ')');
+  // Decision block cases: nine synthetic Case 2 blocks built from BLOCKS, then one edit each.
+  const dBlock = ([sub, n], header = CASE2_HEADER, blank = true, sep = true) => ['> **Ask the admin:** Q ' + sub + '?', ...(blank ? [''] : []), header, ...(sep ? ['|---|---|---|'] : []), ...Array.from({ length: n }, (_, k) => '| o' + k + ' | w | r |'), ''];
+  const dDoc = (list) => ['# T', '', ...list.flat()].join('\n');
+  const goodD = BLOCKS.map((b) => dBlock(b));
+  const dp = (list) => decisionAnalyze(dDoc(list)).problems;
+  const dSwap = (i, blk) => goodD.map((b, k) => (k === i ? blk : b));
+  const nDecision = run('decision blocks', [
+    ['nine clean blocks pass', dp(goodD).length === 0],
+    ['a lead-in without the blank line fires', has(dp(dSwap(0, dBlock(BLOCKS[0], CASE2_HEADER, false))), 'the line after the lead-in is not blank')],
+    ['a Case 1 block fires', has(dp(dSwap(1, dBlock(BLOCKS[1], '| Option | When to choose | Consequence if wrong | Branch |'))), 'no Case 2 table follows')],
+    ['a table without its separator row fires', has(dp(dSwap(2, dBlock(BLOCKS[2], CASE2_HEADER, true, false))), 'the header row has no separator row')],
+    ['a missing block fires', has(dp(goodD.slice(1)), 'matches 0 block(s), expected 1')],
+    ['a tenth block fires', has(dp([...goodD, dBlock(['an extra question', 2])]), 'matches no entry of BLOCKS')],
+    ['a wrong option count fires', has(dp(dSwap(7, dBlock([BLOCKS[7][0], BLOCKS[7][1] - 1]))), 'option rows, expected ' + BLOCKS[7][1])],
+    ['a lead-in inside a fence is not counted', decisionAnalyze(['```', ...goodD.flat(), '```'].join('\n')).count === 0],
+  ]);
+
+  const counts = nReg + ' registry, ' + nFm + ' frontmatter, ' + nScope + ' scope, ' + nIdent + ' identifier, ' + nText + ' recipe-text, ' + nWiring + ' wiring, ' + nFence + ' fence, ' + nBase + ' baseline-fence, ' + nBehavior + ' behavior, ' + nZsh + ' zsh and ' + nDecision + ' decision-block cases';
+  if (nReg !== EXPECT_REGISTRY || nFm !== EXPECT_FRONTMATTER || nScope !== EXPECT_SCOPE || nIdent !== EXPECT_IDENT || nText !== EXPECT_TEXT || nWiring !== EXPECT_WIRING || nFence !== EXPECT_FENCE || nBase !== EXPECT_BASE || nBehavior !== EXPECT_BEHAVIOR || nZsh !== EXPECT_ZSH || nDecision !== EXPECT_DECISION) failed.push('the case counts differ from the expected counts (' + counts + ')');
   return failed.length ? bad(failed) : ok(counts + ' fire or stay silent as required');
 });
 
@@ -937,6 +997,14 @@ check('V-161.13-ZSH', () => {
   const v = zshVerdict(zshObserve(r.byRole));
   if (v.state === 'skip') return { skip: true, detail: v.detail };
   return v.state === 'pass' ? ok(v.detail) : bad(v.problems);
+});
+
+// ── V-161.13-DECISIONBLOCK ────────────────────────────────────────────────────────────────────
+check('V-161.13-DECISIONBLOCK', () => {
+  const text = recipeText();
+  if (text === null) return bad([RECIPE + ' missing']);
+  const r = decisionAnalyze(text);
+  return r.problems.length ? bad(r.problems) : ok(r.count + ' Case 2 blocks, each matching one BLOCKS entry with its option count (' + BLOCKS.map(([, n]) => n).join(', ') + ')');
 });
 
 // ── Run ───────────────────────────────────────────────────────────────────────────────────────
