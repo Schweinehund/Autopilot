@@ -1228,6 +1228,7 @@ Plans:
 
 - Row 84 cause found (2026-12-05, read-only tenant check): the POC tenant's Step 5 settings catalog policy holds the Gatekeeper and login-window-text settings but none of recipe 21 Step 5's Screensaver settings (`askForPassword`, `askForPasswordDelay`). So row 84 fails from a build gap, not a recipe gap. A pilot-only fix adds a `com.apple.screensaver` payload to the first pilot custom profile. Owed: add the two Screensaver settings to the shared Step 5 policy, which needs the owner's go-ahead because it reaches both build groups.
 - Row 84 follow-up (quick 261204-vht): after the pilot-only Screensaver payload (`askForPassword` `true`, `askForPasswordDelay` `0`) was added to the first pilot custom profile, the same pilot Mac read 71 pass and 25 fail, and row 84's pass was the only change from the post-build reading. Row 84 is resolved on the pilot as a tenant build gap, not a recipe gap. Still owed: add the two Screensaver settings to the shared Step 5 policy, which needs the owner's go-ahead, and the re-projection above.
+- Shared fix applied (quick 261204-w0j): the shared Step 5 settings catalog policy rejected the Screensaver group, because Intune requires Module Name with Ask For Password, so the two Screensaver settings reached both build groups through a separate custom profile instead, and recipe 21 Step 5 now gives that Custom profile route. The re-projection above is still owed.
 
 Plans:
 - [ ] TBD (promote with /gsd-review-backlog when ready)
