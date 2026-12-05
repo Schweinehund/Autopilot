@@ -41,7 +41,7 @@ plan_head_after: d64f82af8cd9e81f61a23f571ca433558e078875
 
 # Quick 261204-vht: row 84 follow-up reading for recipe 23 and the 161.12 records
 
-Recipe 23 row 84's Pilot cell now ends with `pass (follow-up pilot)`. The Verification paragraph on rows 76, 86 and 84 gains two sentences. The owner added recipe 21 Step 5's Screensaver settings (`askForPassword` `true`, `askForPasswordDelay` `0`) to the first pilot custom profile, and the same pilot Mac then read 71 pass and 25 fail. The paragraph says the cause was a tenant build gap, not a recipe gap. The leaf pins the latest tally at 71/25, and 26 of 26 mutants are killed.
+Recipe 23 row 84's Pilot cell now ends with `pass (follow-up pilot)`. The Verification paragraph on rows 76, 86 and 84 gains two sentences. The pilot added recipe 21 Step 5's Screensaver settings (`askForPassword` `true`, `askForPasswordDelay` `0`) to the first pilot custom profile, and the same pilot Mac then read 71 pass and 25 fail. The paragraph says the cause was a tenant build gap, not a recipe gap. The leaf pins the latest tally at 71/25, and 26 of 26 mutants are killed.
 
 ## Commits
 
@@ -60,12 +60,12 @@ Measured: `git rev-list --count 89d1b9bf..HEAD` = 2 before this SUMMARY's commit
 | leaf FIXTURES | 17 ledger, 6 pins, 13 identifier, 3 placeholder, 7 parser, 7 fence, 6 counts and 8 routes cases | 18 ledger, ... (the follow-up pilot fixture) |
 | leaf LEDGER | ... post-build pilot 70 pass, 26 fail, 29 moved | same, plus `; follow-up pilot 1 row, latest 71 pass, 25 fail` |
 | mutants | MUTANTS-OK killed=25 survived=0 broken=0 control=pass | MUTANTS-OK killed=26 survived=0 broken=0 control=pass |
-| check-phase-54 | Summary: 32 passed, 0 failed, 0 skipped | same (run before each commit) |
+| check-phase-54 | Summary: 32 passed, 0 failed, 0 skipped | same (run before commits 1 and 2, and again at the final state before the fix commit) |
 | C17 | C17 summary: 260 files checked, 0 with violations, 0 total violations | same |
 | nav-hub | check-nav-hub-links summary: 0 hub-presence failure(s), 0 corpus-link failure(s), 0 total | same |
 | verify-meaning vs BASE | n/a | self-test 10/10; 1 changed .md, 0 findings; PASS: no undispositioned findings. |
 | judge-packets | n/a | 0 hunks, 0 packets |
-| apex check-phase-159 | not run before | Result: 117 PASS, 0 FAIL, 0 SKIPPED (total checks: 117) |
+| apex check-phase-159 | not run before | Result: 117 PASS, 0 FAIL, 0 SKIPPED (total checks: 117), before commit 2 and again before the fix commit |
 | `[PILOT]` counts | 140 / 40 / 3 | 140 / 40 / 3 |
 
 No gate failed.
@@ -76,6 +76,7 @@ Needle scans (count-only, needles derived in-process from the private ledger) an
 
 - Task 1: `needle-scan: needles=33 excluded=5 corpusFiles=661 files=4321 hits=0 hitFiles=0`; `host-shape scan: local=0 macmodel=0 at=0 total=0`
 - Task 2: `needle-scan: needles=33 excluded=5 corpusFiles=661 files=4321 hits=0 hitFiles=0`; `host-shape scan: local=0 macmodel=0 at=0 total=0`
+- Fix commit (recipe 23, SUMMARY): `needle-scan: needles=33 excluded=5 corpusFiles=661 files=4324 hits=0 hitFiles=0`; `host-shape scan: local=0 macmodel=0 at=0 total=0`.
 - SUMMARY commit (PLAN, READING, SUMMARY): `needle-scan: needles=33 excluded=5 corpusFiles=661 files=4324 hits=0 hitFiles=0`; `host-shape scan: local=0 macmodel=0 at=0 total=0`. The PLAN is excluded from the host-shape scan, as tb2's scan excluded its PLAN. Without that exclusion the scan reads at=1, and the one hit is the commit attribution address in the PLAN's Commits rule, not a host name.
 
 ## Deviations from Plan
@@ -86,6 +87,7 @@ None in scope. Choices the plan left open:
 2. **Leaf pin.** `follow: 1, latestPass: 71, latestFail: 25` was appended to PILOT_PIN. It has its own mutant (M26, killed by the real ledger) and one fixture (`a follow-up pilot reading passes and sets the latest result`). No new `check(` was added.
 3. **No BRACKET file.** This plan names none, so the before and after lines are in this SUMMARY.
 4. **Records date.** The STATE quick row is dated 2026-12-05, the way tb2's row is dated. EVIDENCE carries UTC stamps only, and its heading has no date.
+5. **Fix commit: unsupported actor.** Commit 1 wrote "after the owner added" the Screensaver settings. READING doesn't name who changed the profile, and tb2 credits the deployment to "the pilot". A fourth commit changes the clause to "after the pilot added" here and in recipe 23. Every gate was then re-run at that state: leaf, mutants, C17, nav-hub, verify-meaning, judge-packets, the recompute, check-phase-54 and the apex, all equal to the lines in the gate table.
 
 ## Hand-back
 
