@@ -1225,3 +1225,4 @@ Plans:
 
 Plans:
 - [ ] TBD (promote with /gsd-review-backlog when ready)
+- Row 76 lead (re-verification 2026-12-04, advisory): before this phase, recipe 21 recommended `SHOWFULLNAME` Not configured, and it now recommends `true`. A pre-build Mac on the old default fails row 76 whether or not the Step 5 profile was assigned, so the owner's check for row 76 must read the deployed `SHOWFULLNAME` value, not only whether the profile is assigned. Row 84 (`askForPassword`, already `true` before this phase) stays open either way.
