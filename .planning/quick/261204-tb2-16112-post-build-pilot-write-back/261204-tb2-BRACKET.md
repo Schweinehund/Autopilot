@@ -15,10 +15,12 @@ claude auth: loggedIn=true authMethod=claude.ai
 ## Needle scans
 
 - docs(quick-261204-tb2): recipe 23 records the 2026-12-04 post-build pilot reading (70 of 96) beside the pre-build one, with the leaf's post-build grammar, the 70/26/29 pin and mutants M24, M25: needle-scan: needles=33 excluded=5 corpusFiles=661 files=4317 hits=0 hitFiles=0
+- docs(quick-261204-tb2): 161.12 EVIDENCE post-build pilot outcome, backlog 999.56 done, the 999.61 settled rows and the STATE status: needle-scan: needles=33 excluded=5 corpusFiles=661 files=4319 hits=0 hitFiles=0
 
 ## Host-shape scans
 
 - docs(quick-261204-tb2): recipe 23 records the 2026-12-04 post-build pilot reading (70 of 96) beside the pre-build one, with the leaf's post-build grammar, the 70/26/29 pin and mutants M24, M25: host-shape scan: local=0 macmodel=0 at=0 total=0
+- docs(quick-261204-tb2): 161.12 EVIDENCE post-build pilot outcome, backlog 999.56 done, the 999.61 settled rows and the STATE status: host-shape scan: local=0 macmodel=0 at=0 total=0
 
 ## Mutants
 

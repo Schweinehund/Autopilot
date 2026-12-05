@@ -1150,7 +1150,7 @@ Plans:
 
 ### Phase 999.56: Post-build pilot reading of the CIS report (BACKLOG)
 
-**Goal:** [Captured for future planning] Phase 161.12 D-20 and R-Q18: the owner pilot of 161.12-06 reads the Mac as it stood before recipe 21's five objects were assigned. After the objects are assigned to a pilot Mac, read the report again and set each ledger row's Pilot cell against its Projected cell.
+**Goal:** [Captured for future planning] **[DONE 2026-12-04 by quick 261204-tb2 (e14cdd66): the post-build pilot reading, 70 of 96 pass and 26 fail with 29 rows moved from fail to pass, is in recipe 23's Pilot cells and Verification. It came from a pilot-only deployment of recipe 21's additions as two pilot custom profiles to a one-Mac pilot group, not from recipe 21's own objects.]** Phase 161.12 D-20 and R-Q18: the owner pilot of 161.12-06 reads the Mac as it stood before recipe 21's five objects were assigned. After the objects are assigned to a pilot Mac, read the report again and set each ledger row's Pilot cell against its Projected cell.
 **Requirements:** TBD
 **Plans:** 0 plans
 
@@ -1224,6 +1224,7 @@ Plans:
 **Plans:** 0 plans
 
 - Row 76 lead (re-verification 2026-12-04, advisory): before this phase, recipe 21 recommended `SHOWFULLNAME` Not configured, and it now recommends `true`. A pre-build Mac on the old default fails row 76 whether or not the Step 5 profile was assigned, so the owner's check for row 76 must read the deployed `SHOWFULLNAME` value, not only whether the profile is assigned. Row 84 (`askForPassword`, already `true` before this phase) stays open either way.
+- Post-build reading (quick 261204-tb2, 2026-12-04): the post-build pilot reading settles the 14 rows that the pre-build reading contradicted, because each reads the same after the pilot deployment (rows 29, 59, 80 and 87 fail; rows 1, 2, 4, 6, 8, 10, 11, 12, 13 and 46 pass), and the 13 rows projected unknown read the same 7 pass and 6 fail. Row 76 now passes, which fits the row 76 lead. Row 84 still fails and stays undetermined until the owner's Device Management check, because the pilot profiles don't carry its `askForPassword` key. The re-projection is still owed here: the Projected cells, the projected pass count of 58, the Step 6 sentence and the leaf's ledger pins.
 
 Plans:
 - [ ] TBD (promote with /gsd-review-backlog when ready)
