@@ -71,6 +71,7 @@ Full per-phase goals, dependencies, requirements and success criteria are in `##
 - [ ] **Phase 161.10: macOS Location Services enforcement recipe through Intune (scheduled shell script, time zone, Setup Assistant pane)** (INSERTED) — Location Services and automatic time zone on Intune-managed Macs: a scheduled shell script recipe plus the Setup Assistant pane guidance
 - [x] **Phase 161.11: macOS Outlook and OneDrive first-run configuration through Intune** (INSERTED) — Formalize the 2026-12-02 POC Outlook and OneDrive tenant configs (allowed email domains, OneDrive first-run keys, File Provider auto-enable, notifications, first-login start) into the documents (completed 2026-12-03)
 - [x] **Phase 161.12: macOS secure baseline gap closure against mSCP CIS Level 1 for macOS 27** (INSERTED) — Close the measured gap between the macOS secure baseline (recipe 21 and its sibling recipes) and the 97 rules of mSCP `cis_lvl1_macos_27.0` (promoted from backlog 999.52) (completed 2026-12-04)
+- [ ] **Phase 161.13: macOS CIS Level 1 remediation route through Intune for the fixable check-only rules** (INSERTED) — Pilot an mSCP `--fix` shell-script route for the fixable check-only rules on the one-Mac pilot group, then roll out with the owner's go-ahead
 - [ ] **Phase 162: Riders — Glossary & DEFER-121-07-A Cleanup** — Add kiosk-class glossary terms and close the recurring `DEFER-121-07-A` open-item resurfacing
 - [ ] **Phase 163: STORIS ClickOnce Investigation** — Investigate the per-user ClickOnce install on the pilot device and record the outcome (positive or documented negative) in RE-237
 - [ ] **Phase 164: L2 Kiosk Block-Dialog Triage Runbook** — Ship and wire the numbered L2 runbook that triages the kiosk block-dialog symptom
@@ -495,6 +496,7 @@ Plans:
   3. The password-policy and `screenUnlockMode` blocks (D-05, D-11) read as pending the CISO, and recipes 13, 18 and 22 and guides 03 and 05 carry the D-10, D-11, D-15 and D-17 notes, after a google-style pass proven by google-style-verify.
   4. `scripts/validation/check-phase-161.12.mjs` passes and is in `CHAIN_EXTRA` as `'161.12'`; the 161.9 to 161.11 leaves, check-phase-54 and the apex stay green; the filename-map canary reads 254; the count-only tenant needle scan reads zero. **[SUCCESS-CRITERION AMENDMENT, 161.12 research]** The clause "and is in `CHAIN_EXTRA` as `'161.12'`" is superseded, not deleted: `CHAIN_EXTRA` lives only in the frozen v1.22 apex `scripts/validation/check-phase-159.mjs`, which no content phase edits, so the clause is rescoped to **a Phase 167 scope note that hands `'161.12'` (the string) to the new apex's `CHAIN_EXTRA`, with the leaf's needle list and expected counts in 161.12-EVIDENCE.md**, the precedent every decimal phase from 161.1 to 161.11 followed.
   5. The D-21 backlog discharges and new backlog items are recorded, the ponytail audit's findings are routed per D-23, and the owner pilot (D-20) is either recorded as counts or recorded as owed.
+
 **Depends on:** Phase 161.9, Phase 161.11
 **Plans:** 6/6 plans complete
 
@@ -516,6 +518,16 @@ Plans:
 
 **Wave 6** *(blocked on Wave 5 completion)*
 - [x] 161.12-06-PLAN.md -- post-wave comparison, Phase 167 scope notes and needle list, D-21 backlog, owner pilot of the report-only script (decline supported), UAT and STATE (CIS-01)
+
+### Phase 161.13: macOS CIS Level 1 remediation route through Intune for the fixable check-only rules (INSERTED)
+
+**Goal:** Close the fixable `check-only` rows that the 161.12 post-build reading still fails (audit, sudo, sharing services, password hints, home folder permissions, wake for network access, install-log retention, the System Settings lock, plus the login banner and time server rows). Build an Intune shell-script route that runs mSCP's generated script with `--fix` for selected rules only, pilot it on the one-Mac pilot group, re-read the same Mac, and roll out to the build groups only with the owner's go-ahead. External-volume encryption stays manual, and the four password rules plus screen unlock stay pending the CISO (decision memo sent 2026-12-05). Inserted 2026-12-05 under the owner /goal, owner answer "Yes, new phase (Recommended)".
+**Requirements**: TBD
+**Depends on:** Phase 161.12
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (run /gsd-plan-phase 161.13 to break down)
 
 ### Phase 162: Riders — Glossary & DEFER-121-07-A Cleanup
 
@@ -1075,6 +1087,7 @@ Plans:
 - G3: the tenant's OneDrive profile runs Silent Folder Backup (`KFMSilentOptIn` and `KFMSilentOptInWithNotification`), while recipe 20's design default is Off. Silent is a documented option, so either record the POC's choice as a deviation in the as-built record or make Off the tenant's state (a tenant change). OWNER RULING 2026-12-03: keep Silent and lock it on (see G4); the document side remains: record Silent plus the lock as the POC build in recipe 20 and guide 14.
 
 - G4: TENANT CHANGED 2026-12-03 with the owner's go-ahead (CISO question 4). Microsoft says the standalone OneDrive app "requires Full Disk Access" for Folder Backup, and no profile granted it, which is the likely reason Folder Backup did not run on the pilot Mac. Two changes, both on the two POC build groups and verified by read-back: (1) a new PPPC custom profile granting `com.microsoft.OneDrive` `SystemPolicyAllFiles` (Developer ID code requirement, team `UBF8T346G9`); (2) `KFMBlockOptOut` = true added to the OneDrive profile, with no other key changed. Owed: a pilot-Mac check (OneDrive listed under Full Disk Access, Desktop and Documents backed up, Stop Backup unavailable), then recipe 20 Step 7, its Verification and failure rows, and guide 14 document the Full Disk Access profile and `KFMBlockOptOut` with Microsoft's quotes.
+
 Also noted: the second script version reports success on the 26.7.3 Mac (run after the 2026-12-02 upload). Whether that Mac was wiped first is unread, so recipe 20's "hasn't run on a wiped Mac" sentence stays until it is read. Any change to a tenant object needs the owner's go-ahead.
 
 **Requirements:** TBD

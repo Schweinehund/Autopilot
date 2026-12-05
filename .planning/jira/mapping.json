@@ -1168,6 +1168,11 @@
           "issueKey": "RTS-1051",
           "status": "done",
           "name": "macOS secure baseline gap closure against mSCP CIS Level 1 for macOS 27"
+        },
+        "161.13": {
+          "issueKey": "RTS-1054",
+          "status": "todo",
+          "name": "macOS CIS Level 1 remediation route through Intune for the fixable check-only rules"
         }
       },
       "note": "2026-11-18: auth restored; Epic and 9 phase Stories created and synced (160 Done, 161 In Progress, rest To Do). Superseded note: 2026-09-10: Epic NOT created. Atlassian MCP returns the generic 'trouble completing this action' error on every call and the REST fallback's refresh_token was rotated/invalidated by the earlier session. Re-run `/mcp` to re-auth, then `jira-milestone create v1.23` (fills epicKey, status=created) and `sync v1.23` after ROADMAP approval."
