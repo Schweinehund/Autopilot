@@ -77,9 +77,94 @@ The routes mean the following:
 
 ### Step 1: Read the Pilot Mac
 
+Save this fence as `read-audit-files.sh` on the pilot Mac, run `sh read-audit-files.sh` as a standard user before anyone chooses a value, and record only the modes, owners, flags, ACLs and `absent` lines that it prints:
+
+```sh
+#!/bin/sh
+# Audit file read: read-only, and run as a standard user on the pilot Mac.
+# Read-only. Prints mode, owner, group, flags and ACLs; prints "absent" for a missing file.
+for f in /etc/security/audit_control.example /etc/security/audit_control /System/Library/LaunchDaemons/com.apple.auditd.plist; do
+  if [ -e "$f" ]; then /bin/ls -lOe "$f"; else echo "absent: $f"; fi
+done
+```
+
+Save this fence as `read-banner.sh` on the pilot Mac, run `sh read-banner.sh` as a standard user, and record only whether it printed nothing, your organization's text or other text, never the text itself:
+
+```sh
+#!/bin/sh
+# Banner read: read-only; prints the login window text that this Mac reads, from the banner rule's own check command.
+/usr/bin/printf %s "$(/usr/bin/osascript -l JavaScript << EOS
+$.NSUserDefaults.alloc.initWithSuiteName('com.apple.loginwindow')\
+.objectForKey('LoginwindowText').js
+EOS
+)"
+echo
+```
+
 ### Step 2: Record the Owner's Answers
 
 ### Step 3: Build the Fix Baselines
+
+Copy the stock `cis_lvl1_macos_27.0.yaml` file to `cis_lvl1_fix_macos_27.0.yaml`, and delete every rule that isn't routed `Wave 1` in the table, so that the copy keeps the stock header and order and reads as this fence shows:
+
+```yaml
+# Wave 1 fix baseline: cis_lvl1_fix_macos_27.0.yaml, whose title, description and authors lines stay as the stock file has them.
+parent_values: cis_lvl1
+platform:
+  os: macOS
+  version: 27.0
+profile:
+  - section: Auditing
+    rules:
+      - audit_auditd_enabled
+      - audit_control_group_configure
+      - audit_control_mode_configure
+      - audit_control_owner_configure
+      - audit_files_mode_configure
+      - audit_retention_configure
+  - section: Operating System
+    rules:
+      - os_install_log_retention_configure
+      - os_nfsd_disable
+      - os_password_hint_remove
+  - section: System Settings
+    rules:
+      - system_settings_bluetooth_sharing_disable
+      - system_settings_rae_disable
+      - system_settings_smbd_disable
+```
+
+If the owner takes wave 2, make a second copy named `cis_lvl1_fix_wave2_macos_27.0.yaml` that keeps only the rules routed `Wave 2`, and delete each of its rules that the owner didn't take:
+
+```yaml
+# Wave 2 fix baseline: cis_lvl1_fix_wave2_macos_27.0.yaml, whose title, description and authors lines stay as the stock file has them.
+parent_values: cis_lvl1
+platform:
+  os: macOS
+  version: 27.0
+profile:
+  - section: Operating System
+    rules:
+      - os_home_folders_secure
+      - os_sudo_log_enforce
+      - os_sudo_timeout_configure
+  - section: System Settings
+    rules:
+      - system_settings_system_wide_preferences_configure
+```
+
+Delete every section that the deletion leaves with no rules, because the generator stops with a `TypeError` and writes no script when a section has an empty rule list: that means `Password Policy` and `Supplemental` in wave 1, `Auditing` as well in wave 2, and the same rule for each opt-out baseline and for the `Excluded` fallback.
+
+When the owner chooses a time server other than CIS's value, save this fence in the `custom/rules/` folder of the `macos_security` clone as `system_settings_time_server_configure.yaml`:
+
+```yaml
+# Override: save as custom/rules/system_settings_time_server_configure.yaml in the macos_security clone.
+id: system_settings_time_server_configure
+odv:
+  custom: <TIME_SERVER>
+```
+
+A banner override takes the same shape with the ID `system_settings_loginwindow_loginwindowtext_enable` and `<LOGIN_BANNER_TEXT>`, which must match the banner text byte for byte, line breaks included, and a sudo timeout override uses the ID `os_sudo_timeout_configure` with the owner's value.
 
 ### Step 4: Generate the Fix Script
 
@@ -216,11 +301,76 @@ fi
 exit 0
 ```
 
+For wave 2, save this fence as `wave2-guard.zsh` in the same folder and run the prepare fence with `2`, which appends it in place of the wave 1 tail:
+
+```zsh
+# Wave 2 guard: checks the sudoers files, puts the captured copies back when visudo rejects them, scans once, and exits.
+if [[ -e /etc/sudoers.d/mscp ]]; then /bin/chmod 440 /etc/sudoers.d/mscp; fi
+guard_status=0
+if ! /usr/sbin/visudo -c; then
+  guard_status=1
+  guard_files=("$cap_snap"/files/etc/sudoers*(N.) "$cap_snap"/files/etc/sudoers.d/*(N))
+  for guard_path in $guard_files; do /bin/cp -p "$guard_path" "${guard_path#$cap_snap/files}"; done
+  /usr/bin/grep -qx "absent: /etc/sudoers.d/mscp" "$cap_snap/absent.txt" && /bin/rm -f /etc/sudoers.d/mscp
+  /usr/sbin/visudo -c
+fi
+run_scan
+exit $guard_status
+```
+
 ### Step 6: Add the Fix Script to Intune
 
 ### Step 7: Read the Fix
 
 ### Step 8: Widen to the Baseline Group
+
+## Rollback/Recovery
+
+This restore is untested `[PILOT]`, so never assign it ahead of need or rehearse it on the pilot Mac, and run it only as its own Intune script assignment, made on the owner's go-ahead at rollback time:
+
+```zsh
+#!/bin/zsh --no-rcs
+# Restore: puts back what the capture recorded for this macOS version, and runs as its own Intune script.
+if [[ $EUID -ne 0 ]]; then print -u2 "restore: this script must run as root"; exit 1; fi
+capture_dir="/Library/Application Support/cis-lvl1-fix-capture"
+cap_snap="$capture_dir/$(/usr/bin/sw_vers -productVersion)"
+[[ -e "$cap_snap/complete" ]] || { print -u2 "restore: no complete capture exists for this macOS version"; exit 1; }
+restore_status=0
+for p in /etc/security/audit_control /etc/security/audit_control.bak /etc/exports /etc/asl/com.apple.install /etc/sudoers.d/mscp; do
+  /usr/bin/grep -qx "absent: $p" "$cap_snap/absent.txt" && /bin/rm -f "$p"
+done
+for p in "$cap_snap"/files/**/*(N.); do /bin/cp -p "$p" "${p#$cap_snap/files}" || restore_status=1; done
+/usr/sbin/visudo -c || restore_status=1
+for label in com.apple.auditd com.apple.smbd com.apple.nfsd com.apple.AEServer; do
+  case $(/usr/bin/grep "\"$label\"" "$cap_snap/launchctl.txt") in
+    *disabled*|*true*) /bin/launchctl disable "system/$label" ;;
+    *enabled*|*false*) /bin/launchctl enable "system/$label" ;;
+    *) print "not restored: $label had no entry in the disabled list" ;;
+  esac
+done
+for right in system.preferences system.preferences.energysaver system.preferences.network system.preferences.printing system.preferences.sharing system.preferences.softwareupdate system.preferences.startupdisk system.preferences.timemachine; do
+  [[ -s "$cap_snap/right-$right.plist" ]] && /usr/bin/security -q authorizationdb write "$right" < "$cap_snap/right-$right.plist"
+done
+bt_user=$( /usr/bin/defaults read /Library/Preferences/com.apple.loginwindow lastUserName )
+if [[ -s "$cap_snap/console-uid.txt" && "$(/usr/bin/id -u "$bt_user" 2>/dev/null)" == "$(<"$cap_snap/console-uid.txt")" ]]; then
+  case $(<"$cap_snap/bluetooth.txt") in
+    1) /usr/bin/sudo -u "$bt_user" /usr/bin/defaults -currentHost write com.apple.Bluetooth PrefKeyServicesEnabled -bool true ;;
+    0) /usr/bin/sudo -u "$bt_user" /usr/bin/defaults -currentHost write com.apple.Bluetooth PrefKeyServicesEnabled -bool false ;;
+    *) /usr/bin/sudo -u "$bt_user" /usr/bin/defaults -currentHost delete com.apple.Bluetooth PrefKeyServicesEnabled ;;
+  esac
+else
+  print "not restored: Bluetooth Sharing, because the console account differs from the captured one"
+fi
+for d in /System/Volumes/Data/Users/*(N/); do
+  mode=$(/usr/bin/awk -v i="$(/usr/bin/stat -f %i "$d")" '$1 == i {print $2}' "$cap_snap/home-modes.txt")
+  [[ -n $mode ]] && /bin/chmod "$mode" "$d"
+done
+womp=$(/usr/bin/awk '{print $2}' "$cap_snap/womp.txt")
+[[ -n $womp ]] && /usr/bin/pmset -a womp "$womp"
+/usr/bin/grep -q ': On' "$cap_snap/remote-apple-events.txt" && /usr/sbin/systemsetup -setremoteappleevents on
+print "Password hints aren't restorable, so each user sets a new hint."
+exit $restore_status
+```
 
 ## See Also
 

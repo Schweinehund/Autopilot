@@ -201,7 +201,7 @@ function scopeAnalyze(text, baselineIds) {
   const start = lines.findIndex((l, i) => !mask[i] && l === SCOPE_HEADING);
   if (start < 0) {
     problems.push('the "' + SCOPE_HEADING + '" heading is missing');
-    return { problems, rows: 0, routes: {} };
+    return { problems, rows: 0, routes: {}, byRoute: {} };
   }
   let end = lines.length;
   for (let i = start + 1; i < lines.length; i++) if (!mask[i] && /^## /.test(lines[i])) { end = i; break; }
@@ -212,6 +212,7 @@ function scopeAnalyze(text, baselineIds) {
   if (heads.length) for (let j = heads[0] + 2; j < sec.length && sec[j].startsWith('|'); j++) rows.push(splitRow(sec[j]));
   const seen = new Set();
   const routes = Object.fromEntries(ROUTES.map((r) => [r, 0]));
+  const byRoute = {};
   let last = 0;
   for (const cells of rows) {
     if (cells.length !== 5) { problems.push('a row has ' + cells.length + ' cells, expected 5'); continue; }
@@ -229,7 +230,7 @@ function scopeAnalyze(text, baselineIds) {
     if (CISO_IDS.includes(id)) problems.push(id + ': a rule pending the CISO is in the table');
     else if (!SCOPE_IDS.includes(id)) problems.push(id + ': not a rule ID of the in-scope list');
     if (!ROUTES.includes(route)) problems.push(id + ': the Route cell is not one of the closed route list');
-    else routes[route]++;
+    else { routes[route]++; (byRoute[route] ??= []).push(id); }
     if (NEVER_FIX.includes(id) && route.startsWith('Wave')) problems.push(id + ': a rule that is never fixed is routed to a wave');
     const want = expectedRoute(id);
     if (want && ROUTES.includes(route) && route !== want) problems.push(id + ': the Route cell reads ' + route + ', the wave membership implies ' + want);
@@ -237,7 +238,7 @@ function scopeAnalyze(text, baselineIds) {
     if (pilot !== PILOT_CELL) problems.push(id + ': the Pilot cell is not "' + PILOT_CELL + '"');
   }
   if (rows.length !== SCOPE_ROWS) problems.push(rows.length + ' in-scope row(s), expected ' + SCOPE_ROWS);
-  return { problems, rows: rows.length, routes };
+  return { problems, rows: rows.length, routes, byRoute };
 }
 
 // ── NOSECRETS rules (counts and paths only, never the matched text) ───────────────────────────
@@ -292,10 +293,18 @@ function recipeTextAnalyze(text) {
 
 // ── Fence rules (D-02 to D-05, D-22, D-25, D-30, D-32, D-33, D-38) ─────────────────────────────
 // Every fence names its role on its first comment line ("# <Role>: ..."), and the role fixes its language.
-const ROLES = { Generate: 'sh', Prepare: 'sh', Capture: 'zsh', 'Wave 1 tail': 'zsh' };
+const ROLES = {
+  'Audit file read': 'sh', 'Banner read': 'sh', 'Wave 1 fix baseline': 'yaml', 'Wave 2 fix baseline': 'yaml', Override: 'yaml',
+  Generate: 'sh', Prepare: 'sh', Capture: 'zsh', 'Wave 1 tail': 'zsh', 'Wave 2 guard': 'zsh', Restore: 'zsh',
+};
 const ZSH_ROLES = Object.keys(ROLES).filter((r) => ROLES[r] === 'zsh');
-const ROOT_FIRST = ['Capture'];
-const EXIT_LAST = ['Wave 1 tail'];
+const ROOT_FIRST = ['Capture', 'Restore'];
+const EXIT_LAST = ['Wave 1 tail', 'Wave 2 guard', 'Restore'];
+const READ_ROLES = ['Audit file read', 'Banner read'];
+// A write in a read fence: a file command, defaults write, a launchctl verb other than print, or a redirection into a file.
+const WRITE_RE = /\b(rm|cp|mv|chmod|chown)\b|\bdefaults\s+write\b|\blaunchctl\s+(?!print)\S|>{1,2}\s*(?!&|\/dev\/null)/;
+const GUARD_CHMOD = 'chmod 440 /etc/sudoers.d/mscp';
+const RESTORE_SHEBANG = '#!/bin/zsh --no-rcs';
 // The 161.12 leaf's FORBIDDEN_FLAGS list without its cfc entry (D-25): recipe 24's one Prepare fence holds that flag.
 const FORBIDDEN_FLAGS = ['--fix', '--reset'];
 const INSERTED_LINE = 'set -- --cfc';
@@ -357,7 +366,71 @@ function fenceRules(text) {
   const cap = codeLines(byRole.Capture).join('\n');
   if (!cap.includes('(N)') || !cap.includes('cp -p')) problems.push('the Capture fence lacks the (N) glob form or cp -p');
   if (/\b(setopt|unsetopt|emulate)\b/.test(cap)) problems.push('the Capture fence sets a shell option');
+  const guard = codeLines(byRole['Wave 2 guard']);
+  const gText = guard.join('\n');
+  if (/\brun_fix\b/.test(gText)) problems.push('the Wave 2 guard holds run_fix (the extra pass is wave 1 only, D-33)');
+  if (countOf(gText, 'visudo -c') < 2) problems.push('the Wave 2 guard holds visudo -c ' + countOf(gText, 'visudo -c') + ' time(s), expected at least 2');
+  if ((gText.match(/\brun_scan\b/g) ?? []).length !== 1) problems.push('the Wave 2 guard holds run_scan ' + (gText.match(/\brun_scan\b/g) ?? []).length + ' time(s), expected 1');
+  const chm = guard.filter((l) => l.includes(GUARD_CHMOD));
+  if (chm.length === 0 || chm.some((l) => !/\[\[ -e \/etc\/sudoers\.d\/mscp \]\].*chmod 440/.test(l))) problems.push('the Wave 2 guard runs ' + GUARD_CHMOD + ' outside an existence test, or not at all');
+  if (byRole.Restore.split('\n')[0] !== RESTORE_SHEBANG) problems.push('the Restore fence does not open ' + RESTORE_SHEBANG);
+  const dirLine = (b) => b.split('\n').filter((l) => /^capture_dir=/.test(l));
+  const cd = [dirLine(byRole.Capture), dirLine(byRole.Restore)];
+  if (cd[0].length !== 1 || cd[1].length !== 1 || cd[0][0] !== cd[1][0]) problems.push('the Capture and Restore fences do not share one identical capture_dir= line');
+  for (const r of READ_ROLES) if (codeLines(byRole[r]).some((l) => WRITE_RE.test(l))) problems.push('the ' + r + ' fence holds a write command');
   return { problems, fences: f, byRole };
+}
+
+// ── Baseline fence rules (D-01, D-04, D-10, D-11, D-35, D-40) ─────────────────────────────────
+const OVERRIDE_IDS = ['system_settings_time_server_configure', 'system_settings_loginwindow_loginwindowtext_enable', 'os_sudo_timeout_configure'];
+const BASELINE_ROLES = [['Wave 1 fix baseline', 'Wave 1'], ['Wave 2 fix baseline', 'Wave 2']];
+const PLATFORM_BLOCK = 'platform:\n  os: macOS\n  version: 27.0\n';
+// Rule ID to section name, from a baseline file's "- section:" headers.
+function sectionsOf(text) {
+  const out = {};
+  let sec = null;
+  for (const l of text.split('\n')) {
+    const s = l.match(/^\s*- section: (.+)$/);
+    if (s) { sec = s[1].trim(); continue; }
+    const id = l.match(/^\s+- ([a-z0-9_-]+)\s*$/);
+    if (id) out[id[1]] = sec;
+  }
+  return out;
+}
+// Pure: the baseline fences against the table's routed rows (byRoute, in table order = baseline order) and the saved
+// baseline's sections; the override fence's ID and value.
+function baselineFenceAnalyze(fences, byRoute, sectionOf) {
+  const problems = [];
+  for (const [role, route] of BASELINE_ROLES) {
+    const x = fences.find((f) => f.role === role);
+    if (!x) continue; // FENCES reports a missing role
+    const ids = baselineIdsOf(x.body);
+    if (ids.join(',') !== (byRoute[route] ?? []).join(',')) problems.push(role + ': its rules differ from the table rows routed ' + route + ' in baseline order');
+    if (!x.body.split('\n').includes('parent_values: cis_lvl1') || !x.body.includes(PLATFORM_BLOCK)) problems.push(role + ': parent_values: cis_lvl1 or the platform block is missing');
+    let sec = null;
+    const sizes = [];
+    for (const l of x.body.split('\n')) {
+      const s = l.match(/^\s*- section: (.+)$/);
+      if (s) { sec = s[1].trim(); sizes.push(0); continue; }
+      const id = l.match(/^\s+- ([a-z0-9_-]+)\s*$/);
+      if (!id) continue;
+      if (sizes.length) sizes[sizes.length - 1]++;
+      if (sectionOf[id[1]] !== sec) problems.push(role + ': ' + id[1] + ' sits under section ' + sec + ', and the saved baseline puts it under ' + sectionOf[id[1]]);
+    }
+    if (sizes.includes(0)) problems.push(role + ': a section is left with no rules (the generator stops with a TypeError)');
+  }
+  for (const x of fences.filter((f) => f.lang === 'yaml')) {
+    const n = baselineIdsOf(x.body).filter((id) => NEVER_FIX.includes(id) || CISO_IDS.includes(id)).length;
+    if (n) problems.push('the ' + x.role + ' fence lists ' + n + ' rule(s) that are never fixed or pending the CISO');
+  }
+  const ov = fences.find((f) => f.role === 'Override');
+  if (ov) {
+    const id = [...ov.body.matchAll(/^id: (\S+)$/gm)].map((m) => m[1]);
+    if (id.length !== 1 || !OVERRIDE_IDS.includes(id[0])) problems.push('the Override fence ID is not the time server, banner or sudo timeout rule');
+    const c = [...ov.body.matchAll(/^\s+custom: (.*)$/gm)].map((m) => m[1].trim());
+    if (c.length !== 1 || !/^<(TIME_SERVER|LOGIN_BANNER_TEXT)>$/.test(c[0])) problems.push('the Override fence value is not one placeholder');
+  }
+  return problems;
 }
 
 // A synthetic generated script: CRLF line ends and no final newline, as the generator writes on Windows (Pitfall 1).
@@ -579,7 +652,8 @@ const EXPECT_SCOPE = 16;
 const EXPECT_IDENT = 4;
 const EXPECT_TEXT = 6;
 const EXPECT_WIRING = 6;
-const EXPECT_FENCE = 13;
+const EXPECT_FENCE = 21;
+const EXPECT_BASE = 9;
 const EXPECT_BEHAVIOR = 3;
 const EXPECT_ZSH = 5;
 check('V-161.13-FIXTURES', () => {
@@ -683,12 +757,22 @@ check('V-161.13-FIXTURES', () => {
   ]);
 
   // Fence cases: one synthetic fence per role, then one edit each.
+  const DIR_LINE = 'capture_dir="/x"\n';
+  const GUARD_IF = 'if [[ -e /etc/sudoers.d/mscp ]]; then /bin/' + GUARD_CHMOD + '; fi\n';
   const SYN = {
+    'Audit file read': '#!/bin/sh\n# Audit file read: a\n/bin/ls -lOe /etc/x\n',
+    'Banner read': '#!/bin/sh\n# Banner read: b\necho b\n',
+    'Wave 1 fix baseline': '# Wave 1 fix baseline: w\n',
+    'Wave 2 fix baseline': '# Wave 2 fix baseline: w\n',
+    Override: '# Override: o\n',
     Generate: '#!/bin/sh\n# Generate: g\necho g\n',
     Prepare: '#!/bin/sh\n# Prepare: p\nprintf "%s\\n" "' + INSERTED_LINE + '"\n',
-    Capture: '# Capture: c\nif [[ $EUID -ne 0 ]]; then exit 1; fi\nf=(/etc/x/*(N))\n/bin/cp -p $f /tmp/\n',
+    Capture: '# Capture: c\nif [[ $EUID -ne 0 ]]; then exit 1; fi\n' + DIR_LINE + 'f=(/etc/x/*(N))\n/bin/cp -p $f /tmp/\n',
     'Wave 1 tail': '# Wave 1 tail: t\n' + TAIL_PAIR + '\nexit 0\n',
+    'Wave 2 guard': '# Wave 2 guard: g\n' + GUARD_IF + 'if ! /usr/sbin/visudo -c; then /usr/sbin/visudo -c; fi\nrun_scan\nexit 0\n',
+    Restore: RESTORE_SHEBANG + '\n# Restore: r\nif [[ $EUID -ne 0 ]]; then exit 1; fi\n' + DIR_LINE + 'exit 0\n',
   };
+  const guardOf = (body) => ({ 'Wave 2 guard': '# Wave 2 guard: g\n' + body });
   const synDoc = (fences, lang = {}) => Object.entries(fences).map(([r, b]) => '```' + (lang[r] ?? ROLES[r]) + '\n' + b + '```').join('\n\n') + '\n';
   const fr = (patch, lang) => fenceRules(synDoc({ ...SYN, ...patch }, lang)).problems;
   const without = (role) => Object.fromEntries(Object.entries(SYN).filter(([k]) => k !== role));
@@ -704,9 +788,40 @@ check('V-161.13-FIXTURES', () => {
     ['the inserted line outside Prepare fires', has(fr({ Prepare: '#!/bin/sh\n# Prepare: p\n', Generate: SYN.Generate + INSERTED_LINE + '\n' }), 'and 0 in Prepare')],
     ['a tail without the pair, with it twice or the pair in Capture fires', has(fr(tail('exit 0\n')), 'in the Wave 1 tail') && has(fr(tail(TAIL_PAIR + '\n' + TAIL_PAIR + '\nexit 0\n')), 'in the Wave 1 tail') && has(fr({ Capture: SYN.Capture + TAIL_PAIR + '\n' }), 'in the Wave 1 tail')],
     ['a tail without a final exit fires', has(fr(tail(TAIL_PAIR + '\n')), 'does not end with an explicit exit')],
-    ['a capture that tests root second fires', has(fr({ Capture: '# Capture: c\nf=(/etc/x/*(N))\nif [[ $EUID -ne 0 ]]; then exit 1; fi\n/bin/cp -p $f /tmp/\n' }), 'does not test EUID')],
+    ['a capture that tests root second fires', has(fr({ Capture: '# Capture: c\nf=(/etc/x/*(N))\nif [[ $EUID -ne 0 ]]; then exit 1; fi\n' + DIR_LINE + '/bin/cp -p $f /tmp/\n' }), 'does not test EUID')],
     ['a capture without the (N) form fires', has(fr({ Capture: SYN.Capture.replace('(N)', '') }), 'lacks the (N) glob form')],
     ['a capture that sets a shell option fires', has(fr({ Capture: SYN.Capture + 'setopt NULL_GLOB\n' }), 'sets a shell option')],
+    ['a guard that holds run_fix fires', has(fr(guardOf(GUARD_IF + 'run_fix\n/usr/sbin/visudo -c\n/usr/sbin/visudo -c\nrun_scan\nexit 0\n')), 'holds run_fix')],
+    ['a guard with one visudo -c fires', has(fr(guardOf(GUARD_IF + '/usr/sbin/visudo -c\nrun_scan\nexit 0\n')), 'expected at least 2')],
+    ['a guard that scans twice fires', has(fr(guardOf(GUARD_IF + '/usr/sbin/visudo -c\n/usr/sbin/visudo -c\nrun_scan\nrun_scan\nexit 0\n')), 'run_scan 2 time(s)')],
+    ['a guard chmod outside its existence test fires', has(fr(guardOf('/bin/' + GUARD_CHMOD + '\n/usr/sbin/visudo -c\n/usr/sbin/visudo -c\nrun_scan\nexit 0\n')), 'outside an existence test')],
+    ['a guard without a final exit fires', has(fr(guardOf(GUARD_IF + '/usr/sbin/visudo -c\n/usr/sbin/visudo -c\nrun_scan\n')), 'the Wave 2 guard fence does not end with an explicit exit')],
+    ['a restore without its shebang fires', has(fr({ Restore: SYN.Restore.replace(RESTORE_SHEBANG + '\n', '') }), 'does not open ' + RESTORE_SHEBANG)],
+    ['a restore with another capture_dir line fires', has(fr({ Restore: SYN.Restore.replace(DIR_LINE, 'capture_dir="/y"\n') }), 'identical capture_dir= line')],
+    ['a write command in a read fence fires', has(fr({ 'Audit file read': SYN['Audit file read'] + 'echo x > /tmp/y\n' }), 'the Audit file read fence holds a write command') && has(fr({ 'Banner read': SYN['Banner read'] + '/bin/launchctl disable system/x\n' }), 'the Banner read fence holds a write command')],
+  ]);
+
+  // Baseline fence cases: a synthetic saved baseline (rule to section) and routed rows.
+  const bSec = { a_one: 'Auditing', a_two: 'Auditing', o_one: 'Operating System', s_one: 'System Settings', [NEVER_FIX[0]]: 'System Settings' };
+  const bRouted = { 'Wave 1': ['a_one', 'a_two', 'o_one'], 'Wave 2': ['s_one'] };
+  const bHead = '# R: r\nparent_values: cis_lvl1\n' + PLATFORM_BLOCK + 'profile:\n';
+  const bSecText = (name, ids) => '  - section: ' + name + '\n    rules:\n' + ids.map((i) => '      - ' + i + '\n').join('');
+  const goodB = [
+    { lang: 'yaml', role: 'Wave 1 fix baseline', body: bHead + bSecText('Auditing', ['a_one', 'a_two']) + bSecText('Operating System', ['o_one']) },
+    { lang: 'yaml', role: 'Wave 2 fix baseline', body: bHead + bSecText('System Settings', ['s_one']) },
+    { lang: 'yaml', role: 'Override', body: '# Override: o\nid: system_settings_time_server_configure\nodv:\n  custom: <TIME_SERVER>\n' },
+  ];
+  const bp = (i, body) => baselineFenceAnalyze(goodB.map((x, k) => (k === i ? { ...x, body } : x)), bRouted, bSec);
+  const nBase = run('baseline fences', [
+    ['clean baseline fences pass', baselineFenceAnalyze(goodB, bRouted, bSec).length === 0],
+    ['a missing rule fires', has(bp(0, bHead + bSecText('Auditing', ['a_one']) + bSecText('Operating System', ['o_one'])), 'differ from the table rows routed Wave 1')],
+    ['rules out of baseline order fire', has(bp(0, bHead + bSecText('Auditing', ['a_two', 'a_one']) + bSecText('Operating System', ['o_one'])), 'differ from the table rows routed Wave 1')],
+    ['a rule under another section fires', has(bp(0, bHead + bSecText('Operating System', ['a_one', 'a_two', 'o_one'])), 'sits under section')],
+    ['an empty section fires', has(bp(1, bHead + bSecText('Supplemental', []) + bSecText('System Settings', ['s_one'])), 'left with no rules')],
+    ['a missing parent_values fires', has(bp(1, bHead.replace('parent_values: cis_lvl1\n', '') + bSecText('System Settings', ['s_one'])), 'parent_values: cis_lvl1 or the platform block')],
+    ['a never-fixed rule in a baseline fires', has(bp(1, bHead + bSecText('System Settings', ['s_one', NEVER_FIX[0]])), 'never fixed or pending the CISO')],
+    ['an override with another ID fires', has(bp(2, goodB[2].body.replace('system_settings_time_server_configure', 'os_sip_enable')), 'ID is not the time server')],
+    ['an override value that is not a placeholder fires', has(bp(2, goodB[2].body.replace('<TIME_SERVER>', 'time.example')), 'not one placeholder')],
   ]);
 
   // Behavior judge cases: synthetic observations, so FIXTURES spawns nothing.
@@ -728,8 +843,8 @@ check('V-161.13-FIXTURES', () => {
     ['good observations pass', zv(zGood).state === 'pass'],
   ]);
 
-  const counts = nReg + ' registry, ' + nFm + ' frontmatter, ' + nScope + ' scope, ' + nIdent + ' identifier, ' + nText + ' recipe-text, ' + nWiring + ' wiring, ' + nFence + ' fence, ' + nBehavior + ' behavior and ' + nZsh + ' zsh cases';
-  if (nReg !== EXPECT_REGISTRY || nFm !== EXPECT_FRONTMATTER || nScope !== EXPECT_SCOPE || nIdent !== EXPECT_IDENT || nText !== EXPECT_TEXT || nWiring !== EXPECT_WIRING || nFence !== EXPECT_FENCE || nBehavior !== EXPECT_BEHAVIOR || nZsh !== EXPECT_ZSH) failed.push('the case counts differ from the expected counts (' + counts + ')');
+  const counts = nReg + ' registry, ' + nFm + ' frontmatter, ' + nScope + ' scope, ' + nIdent + ' identifier, ' + nText + ' recipe-text, ' + nWiring + ' wiring, ' + nFence + ' fence, ' + nBase + ' baseline-fence, ' + nBehavior + ' behavior and ' + nZsh + ' zsh cases';
+  if (nReg !== EXPECT_REGISTRY || nFm !== EXPECT_FRONTMATTER || nScope !== EXPECT_SCOPE || nIdent !== EXPECT_IDENT || nText !== EXPECT_TEXT || nWiring !== EXPECT_WIRING || nFence !== EXPECT_FENCE || nBase !== EXPECT_BASE || nBehavior !== EXPECT_BEHAVIOR || nZsh !== EXPECT_ZSH) failed.push('the case counts differ from the expected counts (' + counts + ')');
   return failed.length ? bad(failed) : ok(counts + ' fire or stay silent as required');
 });
 
@@ -760,8 +875,9 @@ check('V-161.13-SCOPE', () => {
   const text = recipeText();
   if (text === null) return bad([RECIPE + ' missing']);
   const r = scopeAnalyze(text, baselineIds);
-  if (r.problems.length) return bad(r.problems);
-  return ok(r.rows + ' rows of ' + baselineIds.length + ' baseline IDs at their positions; routes ' + ROUTES.map((k) => k + ' ' + r.routes[k]).join(', ') + '; every Pilot cell ' + PILOT_CELL + '; no CISO rule; no never-fixed rule on a wave');
+  const b = baselineFenceAnalyze(fenceRules(text).fences, r.byRoute, sectionsOf(base));
+  if (r.problems.length || b.length) return bad([...r.problems, ...b]);
+  return ok(r.rows + ' rows of ' + baselineIds.length + ' baseline IDs at their positions; routes ' + ROUTES.map((k) => k + ' ' + r.routes[k]).join(', ') + '; every Pilot cell ' + PILOT_CELL + '; no CISO rule; no never-fixed rule on a wave; the two baseline fences equal the Wave 1 and Wave 2 rows under the saved sections with parent_values and platform kept and no empty section; the override ID and placeholder hold');
 });
 
 // ── V-161.13-NOSECRETS ────────────────────────────────────────────────────────────────────────
@@ -809,7 +925,7 @@ check('V-161.13-FENCES', () => {
   const obs = fenceObserve(r.fences, r.byRole);
   const p = behaviorJudge(obs);
   if (p.length) return bad(p);
-  return ok(r.fences.length + ' fences, each with one role in its language; sh -n ' + obs.syntax.length + ' of ' + obs.syntax.length + '; no fence holds ' + FORBIDDEN_FLAGS.join(' or ') + '; "' + INSERTED_LINE + '" once, in Prepare; "' + TAIL_PAIR + '" once, in the Wave 1 tail; the capture tests root first; ' + obs.cases.length + ' Prepare behavior cases hold');
+  return ok(r.fences.length + ' fences, each with one role in its language; sh -n ' + obs.syntax.length + ' of ' + obs.syntax.length + '; no fence holds ' + FORBIDDEN_FLAGS.join(' or ') + '; "' + INSERTED_LINE + '" once, in Prepare; "' + TAIL_PAIR + '" once, in the Wave 1 tail; the capture and restore test root first and share one capture_dir line; the guard holds no run_fix, two visudo -c, one run_scan and a guarded chmod; the read fences write nothing; ' + obs.cases.length + ' Prepare behavior cases hold');
 });
 
 // ── V-161.13-ZSH ──────────────────────────────────────────────────────────────────────────────
