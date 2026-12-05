@@ -1,0 +1,540 @@
+#!/usr/bin/env node
+// check-phase-161.13.mjs -- Phase 161.13 structural leaf (recipe 24 RE-261, Draft: the macOS CIS Level 1 remediation route,
+// a fix script for the check-only rules through Intune)
+//
+// Standalone and hand-written, forked from check-phase-161.12.mjs. STRUCTURAL ONLY: it says nothing about whether the
+// prose is true. Node built-ins only, and no check spawns a process. It pins no line number and no file length.
+//
+// The v1.23 apex is wired by Phase 167, which adds the STRING '161.13' to CHAIN_EXTRA, never the number: decimal
+// members are strings because 161.10 === 161.1 in JavaScript, and the chain builds the file name from the member.
+//
+// zsh checks (added by a later plan of this phase) print a named SKIP, never PASS, where zsh is absent (D-37).
+//
+// Every rule lives in a pure function over text, so V-161.13-FIXTURES can feed it synthetic input and the phase's mutant
+// script can prove that each problem it reports is reachable. Secrets and placeholder checks report counts and relative
+// paths, never the matched text.
+//
+// Checks, in run order:
+//   V-161.13-FIXTURES            inline fixtures: registry, frontmatter, scope, identifier, recipe-text and wiring cases fire or stay silent
+//   V-161.13-REGISTRY            the RE-261 row verbatim and Draft, the map row, registry rows = map rows = the filename-map canary, Approved = the publish-bundle canary
+//   V-161.13-FRONTMATTER-SUMMARY nine keys, fixed fields, 1 to 90 day window, visible block, one H1 equal to the title, Summary first, the blockquote
+//   V-161.13-SCOPE               the in-scope table: 21 rows at their baseline positions in ascending order, closed routes equal to the wave membership, Pilot cells unread, no CISO rule, no never-fixed rule on a wave
+//   V-161.13-NOSECRETS           GUID and serial rules over recipe 24 and the phase directory, the placeholder set (each present), no at sign, no past participle of enforce
+//   V-161.13-WIRING              every relative link of recipe 24 resolves with its fragment
+//
+// Usage: node scripts/validation/check-phase-161.13.mjs [--verbose]
+// Exit code: 0 if every check passes; 1 if any FAIL.
+
+import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
+import { join, dirname, resolve, relative, extname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import process from 'node:process';
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
+
+// A file is UTF-16LE when it starts with the FF FE byte order mark, else UTF-8 (PT-7).
+function decode(buf) {
+  return buf.length >= 2 && buf[0] === 0xff && buf[1] === 0xfe ? buf.toString('utf16le') : buf.toString('utf8');
+}
+
+function readFile(rel) {
+  const abs = join(ROOT, rel);
+  return existsSync(abs) ? decode(readFileSync(abs)).replace(/\r\n/g, '\n') : null;
+}
+
+// ── Config ────────────────────────────────────────────────────────────────────────────────────
+const RECIPE = 'docs/recipes/24-mac-cis-level-1-remediation.md';
+const DOC_ID = 'RE-261';
+const TITLE = 'Mac CIS Level 1 Remediation: Fix Script for the Check-Only Rules through Intune';
+const MAP_NAME = 'mac-cis-level-1-remediation-fix-script-for-the-check-only-rules-through-intune.docx';
+const REG_ROW = '| ' + DOC_ID + ' | ' + RECIPE + ' | ' + TITLE + ' | Guide | Draft |';
+const MAP_ROW = '| ' + DOC_ID + ' | ' + RECIPE + ' | ' + MAP_NAME + ' |';
+const SUMMARY_OPENING = 'Following this recipe yields ';
+const NOT_PILOTED = "> This recipe hasn't been pilot-tested on a device.";
+const RE_INDEX = 'docs/_registry/RE-index.md';
+const FILENAME_MAP = 'scripts/pipeline/filename-map.md';
+const MAP_SCRIPT = 'scripts/pipeline/build-filename-map.mjs';
+const BUNDLE_SCRIPT = 'scripts/pipeline/build-publish-bundle.mjs';
+const FM_KEYS = ['doc_id', 'status', 'owner', 'doc_type', 'platform', 'last_verified', 'review_by', 'applies_to', 'audience'];
+const SCOPE_HEADING = '## In-Scope Rules';
+const SCOPE_HEADER = '| # | Rule | Route | Read before | Pilot |';
+const SCOPE_ROWS = 21;
+const BASELINE_COUNT = 97;
+const PILOT_CELL = '[PILOT] not read';
+const ROUTES = ['Wave 1', 'Wave 1 on the desktop answer', 'Wave 2', 'Profile route', 'Stays failing', 'Manual'];
+// The proposed wave membership (D-01, D-29). 161.13-07 replaces it with the checkpoint 1 answer.
+const WAVE = {
+  wave1: ['audit_auditd_enabled', 'audit_control_owner_configure', 'audit_control_group_configure', 'audit_files_mode_configure', 'audit_retention_configure', 'system_settings_smbd_disable', 'os_nfsd_disable', 'system_settings_rae_disable', 'system_settings_bluetooth_sharing_disable', 'os_password_hint_remove', 'os_install_log_retention_configure', 'audit_control_mode_configure'],
+  wave1Desktop: ['system_settings_wake_network_access_disable'],
+  wave2: ['system_settings_system_wide_preferences_configure', 'os_sudo_timeout_configure', 'os_sudo_log_enforce', 'os_home_folders_secure'],
+};
+// Rules 17 to 20 of the grill tree: never in a fix baseline (D-01, D-09, D-12, D-13), each with its one fixed route.
+const FIXED_ROUTE = {
+  system_settings_loginwindow_loginwindowtext_enable: 'Profile route',
+  system_settings_time_server_configure: 'Profile route',
+  system_settings_software_update_app_update_enforce: 'Stays failing',
+  os_external_apfs_hfs_volumes_encrypted: 'Manual',
+};
+const NEVER_FIX = Object.keys(FIXED_ROUTE);
+const SCOPE_IDS = [...WAVE.wave1, ...WAVE.wave1Desktop, ...WAVE.wave2, ...NEVER_FIX];
+const CISO_IDS = ['pwpolicy_account_lockout_enforce', 'pwpolicy_history_enforce', 'pwpolicy_max_lifetime_enforce', 'pwpolicy_minimum_length_enforce', 'os_unlock_active_user_session_disable'];
+const PLACEHOLDERS = ['BASELINE_PILOT_GROUP', 'BASELINE_GROUP', 'TIME_SERVER', 'LOGIN_BANNER_TEXT'];
+const BASELINE_FILE = 'sources/cis_lvl1_macos_27.0.yaml';
+
+function expectedRoute(id) {
+  if (WAVE.wave1.includes(id)) return 'Wave 1';
+  if (WAVE.wave1Desktop.includes(id)) return 'Wave 1 on the desktop answer';
+  if (WAVE.wave2.includes(id)) return 'Wave 2';
+  return FIXED_ROUTE[id];
+}
+
+// Phase 167 archives phase directories, so each directory is resolved at run time from two places, by the FULL name:
+// a '161.1' prefix would also match sibling directories (161.10 === 161.1 in JavaScript). The two move together.
+const PHASE_NAME = '161.13-macos-cis-level-1-remediation-route-through-intune-for-the-f';
+const BASELINE_PHASE = '161.12-macos-secure-baseline-gap-closure-against-mscp-cis-level-1-f';
+const PHASE_ROOTS = ['.planning/phases', '.planning/milestones/v1.23-phases'];
+function phaseDir(name) {
+  const candidates = PHASE_ROOTS.map((r) => r + '/' + name);
+  const dir = candidates.find((d) => existsSync(join(ROOT, d))) ?? null;
+  return { dir, missing: 'phase directory not found at either ' + candidates.join(' or ') };
+}
+
+// The one seam through which every check reads recipe 24 (the mutant script rewrites its text here).
+function recipeText() {
+  return readFile(RECIPE);
+}
+
+// ── Markdown helpers ──────────────────────────────────────────────────────────────────────────
+function fenceMask(lines) {
+  const mask = new Array(lines.length).fill(false);
+  let fence = null;
+  for (let i = 0; i < lines.length; i++) {
+    const m = lines[i].match(/^ {0,3}(`{3,}|~{3,})/);
+    if (!fence) { if (m) fence = m[1]; }
+    else if (m && m[1][0] === fence[0] && m[1].length >= fence.length) fence = null;
+    else mask[i] = true;
+  }
+  return mask;
+}
+
+function frontmatter(content) {
+  const m = content.match(/^---\n([\s\S]*?)\n---\n/);
+  if (!m) return null;
+  const fm = {};
+  for (const line of m[1].split('\n')) {
+    const kv = line.match(/^([A-Za-z_]+):\s*(.*)$/);
+    if (kv) fm[kv[1]] = kv[2].trim();
+  }
+  return fm;
+}
+
+const splitRow = (line) => line.trim().replace(/^\|/, '').replace(/\|$/, '').split(/(?<!\\)\|/).map((c) => c.trim());
+
+// The baseline rule IDs, in order: an indented "- " then an ID of lower-case letters, digits, underscore or hyphen.
+const baselineIdsOf = (text) => text.split('\n').map((l) => l.match(/^\s+- ([a-z0-9_-]+)\s*$/)).filter(Boolean).map((m) => m[1]);
+
+// ── Registry rule ─────────────────────────────────────────────────────────────────────────────
+function registryAnalyze({ reg, map, mapSrc, bundleSrc }) {
+  const problems = [];
+  const regLines = reg.split('\n');
+  const mapLines = map.split('\n');
+  const n = regLines.filter((l) => l.trim() === REG_ROW).length;
+  if (n !== 1) problems.push(DOC_ID + ': the pinned registry row occurs ' + n + ' times, expected 1');
+  const mn = mapLines.filter((l) => l.trim() === MAP_ROW).length;
+  if (mn !== 1) problems.push(DOC_ID + ': the pinned filename-map row occurs ' + mn + ' times, expected 1');
+  const regCount = regLines.filter((l) => l.startsWith('| RE-')).length;
+  const mapCount = mapLines.filter((l) => l.startsWith('| RE-')).length;
+  const approved = regLines.filter((l) => /\| Approved \|\s*$/.test(l)).length;
+  if (mapCount !== regCount) problems.push('filename-map rows ' + mapCount + ' differ from registry rows ' + regCount);
+  const mapLits = [...mapSrc.matchAll(/rows\.length === (\d{3})\b/g)].map((m) => +m[1]);
+  const bundleLits = [...bundleSrc.matchAll(/rows\.length === (\d{3}),\s*'rows\.length='/g)].map((m) => +m[1]);
+  if (mapLits.length !== 1 || mapLits[0] !== regCount) problems.push('filename-map canary ' + JSON.stringify(mapLits) + ' differs from the registry row count ' + regCount);
+  if (bundleLits.length !== 1 || bundleLits[0] !== approved) problems.push('publish-bundle canary ' + JSON.stringify(bundleLits) + ' differs from the registry Approved count ' + approved);
+  return { problems, detail: DOC_ID + ' verbatim and Draft; ' + regCount + ' registry rows = ' + mapCount + ' map rows; filename-map canary ' + mapLits[0] + '; publish-bundle canary ' + bundleLits[0] + ' = ' + approved + ' Approved' };
+}
+
+// ── Frontmatter and Summary rule ──────────────────────────────────────────────────────────────
+function frontmatterAnalyze(text) {
+  const problems = [];
+  const fm = frontmatter(text);
+  if (!fm) {
+    problems.push('the recipe has no frontmatter');
+    return { problems, days: null };
+  }
+  if (Object.keys(fm).length !== FM_KEYS.length || FM_KEYS.some((k) => !(k in fm))) problems.push('frontmatter keys are not exactly the nine required keys');
+  if (fm.doc_id !== DOC_ID) problems.push('doc_id differs');
+  if (fm.status !== 'Draft') problems.push('status is not Draft');
+  if (fm.owner !== 'Intune Admin Lead') problems.push('owner differs');
+  if (fm.doc_type !== 'Guide') problems.push('doc_type is not Guide');
+  if (fm.platform !== 'macOS') problems.push('platform is not macOS');
+  if (fm.audience !== 'admin') problems.push('audience is not admin');
+  const days = (Date.parse(fm.review_by) - Date.parse(fm.last_verified)) / 86400000;
+  if (!(days >= 1 && days <= 90)) problems.push('review_by minus last_verified is ' + days + ' days, expected 1 to 90');
+  const body = text.replace(/^---\n[\s\S]*?\n---\n/, '').replace(/^\n+/, '');
+  const block = '**Platform:** ' + fm.platform + ' · **Doc Type:** ' + fm.doc_type + ' · **Doc ID:** ' + fm.doc_id + ' · **Status:** ' + fm.status;
+  if (body.split('\n')[0] !== block) problems.push('the visible block is not the line built from the frontmatter');
+  const lines = text.split('\n');
+  const mask = fenceMask(lines);
+  const h1 = lines.filter((l, i) => !mask[i] && /^# /.test(l));
+  if (h1.length !== 1 || h1[0] !== '# ' + TITLE) problems.push('expected exactly one H1 equal to the title, found ' + h1.length + ' H1 line(s)');
+  const h2 = lines.findIndex((l, i) => !mask[i] && /^## /.test(l));
+  if (h2 < 0 || lines[h2] !== '## Summary') problems.push('the first H2 outside fences is not "## Summary"');
+  const first = h2 < 0 ? undefined : lines.slice(h2 + 1).find((l) => l.trim() !== '');
+  if (h2 >= 0 && !(first ?? '').startsWith(SUMMARY_OPENING)) problems.push('the first line after the first H2 does not open "' + SUMMARY_OPENING + '"');
+  if (!lines.includes(NOT_PILOTED)) problems.push('the not-pilot-tested blockquote is missing');
+  return { problems, days };
+}
+
+// ── Scope rule (D-01, D-09, D-12, D-13, D-25, D-29) ────────────────────────────────────────────
+// Reads the one table under SCOPE_HEADING whose header equals SCOPE_HEADER and checks it against the baseline rule IDs (an
+// array in baseline order). Pure: it reads only its arguments.
+function scopeAnalyze(text, baselineIds) {
+  const problems = [];
+  const lines = text.split('\n');
+  const mask = fenceMask(lines);
+  const start = lines.findIndex((l, i) => !mask[i] && l === SCOPE_HEADING);
+  if (start < 0) {
+    problems.push('the "' + SCOPE_HEADING + '" heading is missing');
+    return { problems, rows: 0, routes: {} };
+  }
+  let end = lines.length;
+  for (let i = start + 1; i < lines.length; i++) if (!mask[i] && /^## /.test(lines[i])) { end = i; break; }
+  const sec = lines.slice(start, end);
+  const heads = sec.map((l, i) => (l === SCOPE_HEADER ? i : -1)).filter((i) => i >= 0);
+  if (heads.length !== 1) problems.push('expected one table whose header is the scope header, found ' + heads.length);
+  const rows = [];
+  if (heads.length) for (let j = heads[0] + 2; j < sec.length && sec[j].startsWith('|'); j++) rows.push(splitRow(sec[j]));
+  const seen = new Set();
+  const routes = Object.fromEntries(ROUTES.map((r) => [r, 0]));
+  let last = 0;
+  for (const cells of rows) {
+    if (cells.length !== 5) { problems.push('a row has ' + cells.length + ' cells, expected 5'); continue; }
+    const [num, rule, route, readBefore, pilot] = cells;
+    const rm = rule.match(/^`([a-z0-9_-]+)`$/);
+    if (!rm) { problems.push('row ' + num + ': the Rule cell is not one backticked rule ID'); continue; }
+    const id = rm[1];
+    const idx = baselineIds.indexOf(id);
+    if (idx < 0) problems.push(id + ': not a rule ID of the baseline file');
+    else if (num !== String(idx + 1)) problems.push(id + ': # reads ' + num + ', its baseline position is ' + (idx + 1));
+    if (+num <= last) problems.push(id + ': the rows are not in ascending # order');
+    last = +num;
+    if (seen.has(id)) problems.push(id + ': appears more than once');
+    seen.add(id);
+    if (CISO_IDS.includes(id)) problems.push(id + ': a rule pending the CISO is in the table');
+    else if (!SCOPE_IDS.includes(id)) problems.push(id + ': not a rule ID of the in-scope list');
+    if (!ROUTES.includes(route)) problems.push(id + ': the Route cell is not one of the closed route list');
+    else routes[route]++;
+    if (NEVER_FIX.includes(id) && route.startsWith('Wave')) problems.push(id + ': a rule that is never fixed is routed to a wave');
+    const want = expectedRoute(id);
+    if (want && ROUTES.includes(route) && route !== want) problems.push(id + ': the Route cell reads ' + route + ', the wave membership implies ' + want);
+    if (readBefore === '') problems.push(id + ': the Read before cell is empty');
+    if (pilot !== PILOT_CELL) problems.push(id + ': the Pilot cell is not "' + PILOT_CELL + '"');
+  }
+  if (rows.length !== SCOPE_ROWS) problems.push(rows.length + ' in-scope row(s), expected ' + SCOPE_ROWS);
+  return { problems, rows: rows.length, routes };
+}
+
+// ── NOSECRETS rules (counts and paths only, never the matched text) ───────────────────────────
+// Every pattern is assembled from pieces, so this file holds no GUID-shaped literal and no banned word.
+const HEX = '[0-9a-fA-F]';
+const AN = '[A-Za-z0-9]';
+const GUID_RE = new RegExp('(?<![0-9A-Za-z])' + HEX + '{8}-(?:' + HEX + '{4}-){3}' + HEX + '{12}(?![0-9A-Za-z])', 'g');
+// A serial field name, S/N or a Mac- device name, up to 40 characters on the same line, then a 10 to 12 character token that
+// holds a letter and a digit (the 161.11 rule).
+const TOKEN = '(?=' + AN + '*[A-Za-z])(?=' + AN + '*[0-9])' + AN + '{10,12}';
+// shortcut: serial values under a table header and images are not scanned; widen if a pilot record ever uses a table
+const SERIAL_RE = new RegExp('(?:serial|(?<![A-Za-z0-9/])s\\/n\\b|(?<![A-Za-z0-9/-])Mac-)[^\\n]{0,40}?(?<![A-Za-z0-9])(' + TOKEN + ')(?![A-Za-z0-9])', 'gi');
+// The past participle of "enforce", word-bounded and case-insensitive (D-25): a route that hasn't run is never in force.
+const PARTICIPLE_RE = new RegExp('\\b' + 'enforc' + 'ed\\b', 'gi');
+const SKIP_EXT = new Set(['.png', '.jpg', '.jpeg', '.gif', '.bmp', '.webp', '.ico', '.zip', '.gz', '.7z', '.tar', '.docx', '.pdf']);
+const SKIP_DIRS = new Set(['sources']);
+
+function walk(absDir, out) {
+  for (const name of readdirSync(absDir)) {
+    const abs = join(absDir, name);
+    const st = statSync(abs);
+    if (st.isDirectory()) walk(abs, out);
+    else if (st.isFile()) out.push(abs);
+  }
+  return out;
+}
+const rel = (abs) => relative(ROOT, abs).split('\\').join('/');
+
+// Identifier rule over one file's text: GUID-shaped and serial-shaped values, reported as counts.
+function identAnalyze(text) {
+  const problems = [];
+  const g = [...text.matchAll(GUID_RE)].length;
+  const s = [...text.matchAll(SERIAL_RE)].length;
+  if (g > 0) problems.push('GUID=' + g);
+  if (s > 0) problems.push('SERIAL=' + s);
+  return problems;
+}
+
+// Recipe-text rule: every angle-bracket token of uppercase letters, digits and underscores is a placeholder of the set, each
+// placeholder occurs, no at sign, and no past participle of "enforce". Returns the problem kinds with counts, never the text.
+function recipeTextAnalyze(text) {
+  const problems = [];
+  const foreign = [...text.matchAll(/<([A-Z][A-Z0-9_]*)>/g)].filter((m) => !PLACEHOLDERS.includes(m[1])).length;
+  if (foreign > 0) problems.push(foreign + ' angle-bracket token(s) outside the placeholder set');
+  const absent = PLACEHOLDERS.filter((p) => !text.includes('<' + p + '>')).length;
+  if (absent > 0) problems.push(absent + ' placeholder(s) of the set never occur');
+  if (text.includes('@')) problems.push('an at sign');
+  const part = [...text.matchAll(PARTICIPLE_RE)].length;
+  if (part > 0) problems.push(part + ' occurrence(s) of the past participle of enforce');
+  return problems;
+}
+
+// ── GitHub anchor model and link resolution (copied from check-phase-161.12.mjs) ─────────────
+function githubSlug(text) {
+  return text.toLowerCase().replace(/[^a-z0-9 _-]/g, '').replace(/ /g, '-');
+}
+const stripHeadingText = (raw) => raw.replace(/\*\*/g, '').replace(/`/g, '').trim();
+function computeAnchorSetFromContent(content) {
+  const set = new Set();
+  const lines = content.split('\n');
+  const mask = fenceMask(lines);
+  for (let i = 0; i < lines.length; i++) {
+    if (mask[i]) continue;
+    for (const m of lines[i].matchAll(/<a\s+id\s*=\s*"([a-zA-Z0-9_-]+)"\s*>\s*<\/a>/g)) set.add(m[1]);
+  }
+  const seen = new Map();
+  for (let i = 0; i < lines.length; i++) {
+    if (mask[i]) continue;
+    const m = lines[i].match(/^#{1,6}\s+(.*)$/);
+    if (!m) continue;
+    const base = githubSlug(stripHeadingText(m[1]));
+    const count = seen.get(base) ?? 0;
+    seen.set(base, count + 1);
+    set.add(count === 0 ? base : base + '-' + count);
+  }
+  return set;
+}
+const hasScheme = (t) => /^[a-z][a-z0-9+.-]*:/i.test(t);
+// Raw link targets, fragment kept. Fenced lines, single-line inline code spans and HTML comments never count.
+// shortcut: reference-style links and code spans that cross a line break are not parsed, widen if the recipe ever uses them
+function linkRefs(text) {
+  const lines = text.split('\n');
+  const mask = fenceMask(lines);
+  const kept = lines.map((l, i) => (mask[i] ? '' : l.replace(/`[^`\n]*`/g, (s) => ' '.repeat(s.length))));
+  const clean = kept.join('\n').replace(/<!--[\s\S]*?-->/g, (s) => s.replace(/[^\n]/g, ' '));
+  return [...clean.matchAll(/\]\(([^)\s]+)\)/g)].map((m) => m[1]);
+}
+// True only when every segment of the "/"-joined repo-relative path is listed, with its exact case, by list(parent path).
+function caseExact(relPath, list) {
+  const segs = relPath.split('/');
+  return segs.every((s, i) => list(segs.slice(0, i).join('/')).includes(s));
+}
+// Repo-relative path the target resolves to from the surface's own directory, or null when it has a URL scheme, is not an
+// existing regular file with the exact case, or carries a fragment that is not an anchor of the target file.
+function resolveRef(surface, target) {
+  if (hasScheme(target)) return null;
+  const i = target.indexOf('#');
+  const file = i < 0 ? target : target.slice(0, i);
+  const frag = i < 0 ? '' : target.slice(i + 1);
+  const abs = file === '' ? resolve(ROOT, surface) : resolve(ROOT, dirname(surface), file);
+  if (!existsSync(abs) || !statSync(abs).isFile()) return null;
+  if (!caseExact(rel(abs), (d) => readdirSync(join(ROOT, d)))) return null;
+  if (frag !== '' && !computeAnchorSetFromContent(readFile(rel(abs)) ?? '').has(frag)) return null;
+  return rel(abs);
+}
+
+// Wiring rule over one surface's text: every relative link resolves with its fragment.
+function wiringAnalyze(surface, text) {
+  const problems = [];
+  let nRel = 0, nAnchored = 0;
+  for (const t of linkRefs(text)) {
+    if (hasScheme(t)) continue;
+    nRel++;
+    if (t.includes('#')) nAnchored++;
+    if (resolveRef(surface, t) === null) problems.push(surface + ': link ' + t + ' does not resolve');
+  }
+  return { problems, nRel, nAnchored };
+}
+
+// ── Runner ────────────────────────────────────────────────────────────────────────────────────
+const CHECKS = [];
+const check = (id, fn) => CHECKS.push({ id, fn });
+const ok = (detail) => ({ pass: true, detail });
+const bad = (problems) => ({ pass: false, detail: problems.join('; ') });
+
+// ── V-161.13-FIXTURES ─────────────────────────────────────────────────────────────────────────
+const EXPECT_REGISTRY = 6;
+const EXPECT_FRONTMATTER = 15;
+const EXPECT_SCOPE = 16;
+const EXPECT_IDENT = 4;
+const EXPECT_TEXT = 6;
+const EXPECT_WIRING = 3;
+check('V-161.13-FIXTURES', () => {
+  const failed = [];
+  // A case passes only when its target rule's own message appears, so a rule that goes silent cannot hide behind another.
+  const has = (ps, s) => ps.some((p) => p.includes(s));
+  const run = (group, cases) => { for (const [name, pass] of cases) if (!pass) failed.push(group + ': ' + name); return cases.length; };
+
+  // Registry cases: a synthetic registry with the pinned row and one Approved row.
+  const goodReg = { reg: ['| Doc | Path |', REG_ROW, '| RE-001 | docs/a.md | A | Guide | Approved |'].join('\n'), map: [MAP_ROW, '| RE-001 | docs/a.md | a.docx |'].join('\n'), mapSrc: 'rows.length === 002,', bundleSrc: "rows.length === 001, 'rows.length='" };
+  const rp = (patch) => registryAnalyze({ ...goodReg, ...patch }).problems;
+  const nReg = run('registry', [
+    ['a clean registry passes', rp({}).length === 0],
+    ['a missing registry row fires', has(rp({ reg: goodReg.reg.replace(' | Draft |', ' | Approved |') }), 'the pinned registry row occurs')],
+    ['a missing map row fires', has(rp({ map: goodReg.map.replace(MAP_NAME, 'other.docx') }), 'the pinned filename-map row occurs')],
+    ['a map row count mismatch fires', has(rp({ map: goodReg.map + '\n| RE-002 | docs/b.md | b.docx |' }), 'differ from registry rows')],
+    ['a stale filename-map canary fires', has(rp({ mapSrc: 'rows.length === 003,' }), 'filename-map canary')],
+    ['a stale publish-bundle canary fires', has(rp({ bundleSrc: "rows.length === 002, 'rows.length='" }), 'publish-bundle canary')],
+  ]);
+
+  // Frontmatter cases: a clean synthetic head, then one edit each.
+  const fmHead = ['---', 'doc_id: ' + DOC_ID, 'status: Draft', 'owner: Intune Admin Lead', 'doc_type: Guide', 'platform: macOS', 'last_verified: 2026-12-05', 'review_by: 2027-03-05', 'applies_to: Macs', 'audience: admin', '---', ''];
+  const fmBody = ['**Platform:** macOS · **Doc Type:** Guide · **Doc ID:** ' + DOC_ID + ' · **Status:** Draft', '', '# ' + TITLE, '', '## Summary', '', SUMMARY_OPENING + 'a route.', '', NOT_PILOTED, ''];
+  const fmDoc = [...fmHead, ...fmBody].join('\n');
+  const fp = (a, b) => frontmatterAnalyze(fmDoc.replace(a, b)).problems;
+  const nFm = run('frontmatter', [
+    ['a clean head passes', frontmatterAnalyze(fmDoc).problems.length === 0],
+    ['no frontmatter fires', has(frontmatterAnalyze(fmBody.join('\n')).problems, 'the recipe has no frontmatter')],
+    ['a tenth key fires', has(fp('audience: admin', 'audience: admin\nextra: x'), 'not exactly the nine required keys')],
+    ['a wrong doc_id fires', has(fp('doc_id: ' + DOC_ID, 'doc_id: RE-000'), 'doc_id differs')],
+    ['a wrong status fires', has(fp('status: Draft', 'status: Approved'), 'status is not Draft')],
+    ['a wrong owner fires', has(fp('owner: Intune Admin Lead', 'owner: Someone'), 'owner differs')],
+    ['a wrong doc_type fires', has(fp('doc_type: Guide', 'doc_type: Runbook'), 'doc_type is not Guide')],
+    ['a wrong platform fires', has(fp('platform: macOS', 'platform: iOS'), 'platform is not macOS')],
+    ['a wrong audience fires', has(fp('audience: admin', 'audience: user'), 'audience is not admin')],
+    ['a 91 day window fires', has(fp('review_by: 2027-03-05', 'review_by: 2027-03-06'), 'review_by minus last_verified')],
+    ['a wrong visible block fires', has(fp('**Status:** Draft', '**Status:** Final'), 'the visible block')],
+    ['a wrong H1 fires', has(fp('# ' + TITLE, '# Another Title'), 'expected exactly one H1')],
+    ['a first H2 other than Summary fires', has(fp('## Summary', '## Overview'), 'the first H2 outside fences')],
+    ['a wrong Summary opening fires', has(fp(SUMMARY_OPENING, 'This recipe yields '), 'the first line after the first H2')],
+    ['a missing blockquote fires', has(fp(NOT_PILOTED, 'Plain text.'), 'the not-pilot-tested blockquote')],
+  ]);
+
+  // Scope cases: a synthetic baseline holds the in-scope IDs at positions 1 to 21, the CISO IDs next, then fillers.
+  const fakeBase = [...SCOPE_IDS, ...CISO_IDS, 'filler_rule'];
+  const rowOf = (id, route = expectedRoute(id), pilot = PILOT_CELL, n = fakeBase.indexOf(id) + 1, readBefore = 'A read') => '| ' + n + ' | `' + id + '` | ' + route + ' | ' + readBefore + ' | ' + pilot + ' |';
+  const goodRows = SCOPE_IDS.map((id) => rowOf(id));
+  const scopeDoc = (rows, header = SCOPE_HEADER, heading = SCOPE_HEADING) => ['# T', '', heading, '', 'Intro.', '', header, '|---|---|---|---|---|', ...rows, '', 'After.', '', '## See Also', ''].join('\n');
+  const sp = (rows, header, heading) => scopeAnalyze(scopeDoc(rows, header, heading), fakeBase).problems;
+  const swap = (i, row) => goodRows.map((r, k) => (k === i ? row : r));
+  const wave1Id = WAVE.wave1[0];
+  const nScope = run('scope', [
+    ['a clean 21-row table passes', sp(goodRows).length === 0],
+    ['a missing heading fires', has(sp(goodRows, SCOPE_HEADER, '## Rules'), 'heading is missing')],
+    ['a wrong table header fires', has(sp(goodRows, '| # | Rule | Route | Pilot |'), 'expected one table whose header is the scope header')],
+    ['a missing row fires', has(sp(goodRows.slice(1)), 'in-scope row(s), expected ' + SCOPE_ROWS)],
+    ['a row with four cells fires', has(sp(swap(0, '| 1 | `' + wave1Id + '` | Wave 1 | ' + PILOT_CELL + ' |')), 'cells, expected 5')],
+    ['a Rule cell without backticks fires', has(sp(swap(0, '| 1 | ' + wave1Id + ' | Wave 1 | A read | ' + PILOT_CELL + ' |')), 'the Rule cell is not one backticked rule ID')],
+    ['an unknown rule ID fires', has(sp(swap(0, rowOf('zeta_rule', 'Wave 1', PILOT_CELL, 1))), 'not a rule ID of the baseline file')],
+    ['a wrong # fires', has(sp(swap(1, rowOf(SCOPE_IDS[1], undefined, PILOT_CELL, 3))), 'its baseline position is')],
+    ['rows out of order fire', has(sp([goodRows[1], goodRows[0], ...goodRows.slice(2)]), 'not in ascending # order')],
+    ['a repeated ID fires', has(sp([...goodRows, goodRows[20]]), 'appears more than once')],
+    ['a CISO row fires', has(sp([...goodRows, rowOf(CISO_IDS[0], 'Wave 2')]), 'a rule pending the CISO is in the table')],
+    ['a baseline rule outside the scope list fires', has(sp(swap(20, rowOf('filler_rule', 'Manual'))), 'not a rule ID of the in-scope list')],
+    ['a route outside the list fires', has(sp(swap(0, rowOf(wave1Id, 'Wave 3'))), 'not one of the closed route list')],
+    ['a wave route on a never-fixed row fires', has(sp(goodRows.map((r) => (r.includes('`' + NEVER_FIX[3] + '`') ? rowOf(NEVER_FIX[3], 'Wave 1') : r))), 'a rule that is never fixed is routed to a wave')],
+    ['a route the wave membership does not imply fires', has(sp(swap(0, rowOf(wave1Id, 'Wave 2'))), 'the wave membership implies')],
+    ['an empty Read before cell or a read Pilot cell fires', has(sp(swap(0, rowOf(wave1Id, 'Wave 1', PILOT_CELL, 1, ''))), 'the Read before cell is empty') && has(sp(swap(0, rowOf(wave1Id, 'Wave 1', '[PILOT] read pass'))), 'the Pilot cell is not')],
+  ]);
+
+  // Identifier cases: values built from pieces, so this file holds no GUID-shaped or serial-shaped literal.
+  const guid = ['a1b2c3d4', 'e5f6', 'a7b8', 'c9d0', 'e1f2a3b4c5d6'].join('-');
+  const serialLine = 'Serial number: ' + 'C02X' + 'K1ABCD';
+  const nIdent = run('identifier', [
+    ['clean text passes', identAnalyze('A plain line with 12345678 and abcdefghij.').length === 0],
+    ['a GUID-shaped value fires', has(identAnalyze('id ' + guid), 'GUID=1')],
+    ['a serial-shaped value fires', has(identAnalyze(serialLine), 'SERIAL=1')],
+    ['a GUID inside a longer token stays silent', identAnalyze('x' + guid + 'x').length === 0],
+  ]);
+
+  // Recipe-text cases.
+  const allPh = PLACEHOLDERS.map((p) => '`<' + p + '>`').join(' ');
+  const word = 'enforc' + 'ed';
+  const nText = run('recipe text', [
+    ['clean text with every placeholder passes', recipeTextAnalyze('Use ' + allPh + '. The rule is documented, not in force.').length === 0],
+    ['a foreign placeholder fires', has(recipeTextAnalyze(allPh + ' <TENANT_NAME>'), 'outside the placeholder set')],
+    ['a missing placeholder fires', has(recipeTextAnalyze(PLACEHOLDERS.slice(1).map((p) => '<' + p + '>').join(' ')), 'never occur')],
+    ['an at sign fires', has(recipeTextAnalyze(allPh + ' user' + '@' + 'example'), 'an at sign')],
+    ['the past participle fires in any case', has(recipeTextAnalyze(allPh + ' The rule is ' + word.toUpperCase() + '.'), 'past participle of enforce')],
+    ['a rule ID ending _enforce stays silent', recipeTextAnalyze(allPh + ' `os_sudo_log_' + 'enforce`').length === 0],
+  ]);
+
+  // Wiring cases resolve against the real recipe 23 headings.
+  const nWiring = run('wiring', [
+    ['a resolving fragment passes', wiringAnalyze(RECIPE, '[r](23-mac-cis-level-1-compliance.md#summary)').problems.length === 0],
+    ['a dead fragment fires', has(wiringAnalyze(RECIPE, '[r](23-mac-cis-level-1-compliance.md#no-such-heading)').problems, 'does not resolve')],
+    ['a missing file fires', has(wiringAnalyze(RECIPE, '[r](99-no-such-recipe.md)').problems, 'does not resolve')],
+  ]);
+
+  const counts = nReg + ' registry, ' + nFm + ' frontmatter, ' + nScope + ' scope, ' + nIdent + ' identifier, ' + nText + ' recipe-text and ' + nWiring + ' wiring cases';
+  if (nReg !== EXPECT_REGISTRY || nFm !== EXPECT_FRONTMATTER || nScope !== EXPECT_SCOPE || nIdent !== EXPECT_IDENT || nText !== EXPECT_TEXT || nWiring !== EXPECT_WIRING) failed.push('the case counts differ from the expected counts (' + counts + ')');
+  return failed.length ? bad(failed) : ok(counts + ' fire or stay silent as required');
+});
+
+// ── V-161.13-REGISTRY ─────────────────────────────────────────────────────────────────────────
+check('V-161.13-REGISTRY', () => {
+  const src = { reg: readFile(RE_INDEX), map: readFile(FILENAME_MAP), mapSrc: readFile(MAP_SCRIPT), bundleSrc: readFile(BUNDLE_SCRIPT) };
+  if (Object.values(src).some((v) => v === null)) return bad(['registry, filename map or pipeline script missing']);
+  const r = registryAnalyze(src);
+  return r.problems.length ? bad(r.problems) : ok(r.detail);
+});
+
+// ── V-161.13-FRONTMATTER-SUMMARY ──────────────────────────────────────────────────────────────
+check('V-161.13-FRONTMATTER-SUMMARY', () => {
+  const text = recipeText();
+  if (text === null) return bad([RECIPE + ' missing']);
+  const r = frontmatterAnalyze(text);
+  return r.problems.length ? bad(r.problems) : ok(DOC_ID + ' nine keys, window ' + r.days + ' days; visible block, H1, Summary and blockquote hold');
+});
+
+// ── V-161.13-SCOPE ────────────────────────────────────────────────────────────────────────────
+check('V-161.13-SCOPE', () => {
+  const p12 = phaseDir(BASELINE_PHASE);
+  if (!p12.dir) return bad([p12.missing]);
+  const base = readFile(p12.dir + '/' + BASELINE_FILE);
+  if (base === null) return bad([p12.dir + '/' + BASELINE_FILE + ' missing']);
+  const baselineIds = baselineIdsOf(base);
+  if (baselineIds.length !== BASELINE_COUNT) return bad(['the baseline file holds ' + baselineIds.length + ' rule IDs, expected ' + BASELINE_COUNT]);
+  const text = recipeText();
+  if (text === null) return bad([RECIPE + ' missing']);
+  const r = scopeAnalyze(text, baselineIds);
+  if (r.problems.length) return bad(r.problems);
+  return ok(r.rows + ' rows of ' + baselineIds.length + ' baseline IDs at their positions; routes ' + ROUTES.map((k) => k + ' ' + r.routes[k]).join(', ') + '; every Pilot cell ' + PILOT_CELL + '; no CISO rule; no never-fixed rule on a wave');
+});
+
+// ── V-161.13-NOSECRETS ────────────────────────────────────────────────────────────────────────
+check('V-161.13-NOSECRETS', () => {
+  const p = phaseDir(PHASE_NAME);
+  if (!p.dir) return bad([p.missing]);
+  const phaseAbs = join(ROOT, p.dir);
+  const files = walk(phaseAbs, []).filter((f) => !SKIP_DIRS.has(relative(phaseAbs, f).split(/[\\/]/)[0]) && !SKIP_EXT.has(extname(f).toLowerCase()));
+  const text = recipeText();
+  if (text === null) return bad([RECIPE + ' missing']);
+  const failures = [];
+  const hit = identAnalyze(text);
+  if (hit.length) failures.push(RECIPE + ' ' + hit.join(', '));
+  for (const f of files) {
+    const h = identAnalyze(decode(readFileSync(f)));
+    if (h.length) failures.push(rel(f) + ' ' + h.join(', '));
+  }
+  for (const k of recipeTextAnalyze(text)) failures.push(RECIPE + ': ' + k);
+  if (failures.length) return bad(failures);
+  return ok('GUID 0, SERIAL 0 across recipe 24 and ' + files.length + ' phase files; the four placeholders only, each present; no at sign; no past participle of enforce');
+});
+
+// ── V-161.13-WIRING ───────────────────────────────────────────────────────────────────────────
+check('V-161.13-WIRING', () => {
+  const text = recipeText();
+  if (text === null) return bad([RECIPE + ' missing']);
+  const r = wiringAnalyze(RECIPE, text);
+  if (r.problems.length) return bad(r.problems);
+  if (r.nRel === 0) return bad([RECIPE + ' holds no relative link']);
+  return ok(r.nRel + ' relative links resolve, ' + r.nAnchored + ' of them anchored');
+});
+
+// ── Run ───────────────────────────────────────────────────────────────────────────────────────
+let pass = 0, fail = 0;
+const skip = 0;
+for (const { id, fn } of CHECKS) {
+  let r;
+  try { r = fn(); } catch (e) { r = { pass: false, detail: 'threw: ' + e.message }; }
+  if (r.pass) pass++; else fail++;
+  console.log((r.pass ? 'PASS' : 'FAIL') + '  ' + id + ': ' + r.detail);
+}
+console.log('Result: ' + pass + ' PASS, ' + fail + ' FAIL, ' + skip + ' SKIPPED');
+process.exit(fail > 0 ? 1 : 0);

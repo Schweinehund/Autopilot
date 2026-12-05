@@ -294,13 +294,14 @@ if (isMainModule && SELF_TEST) {
   //      bumped 251 -> 252 in quick 261202-cua: RE-258 macOS end-user setup guide registered (Draft);
   //      bumped 252 -> 253 in Phase 161.10: RE-259 macOS Location Services recipe registered (Draft);
   //      bumped 253 -> 254 in Phase 161.12: RE-260 macOS CIS Level 1 compliance recipe registered (Draft);
+  //      bumped 254 -> 255 in Phase 161.13: RE-261 macOS CIS Level 1 remediation recipe registered (Draft);
   //      deliberate drift-canary, bump on each registry-row addition)
   {
     const content = readFile(REGISTRY_REL_PATH);
     const rows = content ? parseRegistry(content) : [];
     stAssert(
-      '(c) parseRegistry(docs/_registry/RE-index.md) yields exactly 254 rows',
-      rows.length === 254,
+      '(c) parseRegistry(docs/_registry/RE-index.md) yields exactly 255 rows',
+      rows.length === 255,
       'rows.length=' + rows.length
     );
   }

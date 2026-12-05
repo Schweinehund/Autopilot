@@ -263,3 +263,4 @@
 | RE-258 | docs/end-user-guides/macos-setup-assistant-and-first-sign-in.md | set-up-your-new-work-mac-setup-assistant-and-first-sign-in.docx |
 | RE-259 | docs/recipes/22-mac-location-services.md | mac-location-services-and-automatic-time-zone-through-intune.docx |
 | RE-260 | docs/recipes/23-mac-cis-level-1-compliance.md | mac-cis-level-1-compliance-rule-ledger-and-report-only-check-through-intune.docx |
+| RE-261 | docs/recipes/24-mac-cis-level-1-remediation.md | mac-cis-level-1-remediation-fix-script-for-the-check-only-rules-through-intune.docx |
