@@ -70,7 +70,7 @@ Full per-phase goals, dependencies, requirements and success criteria are in `##
 - [ ] **Phase 161.9: macOS secure baseline recipe through Intune (firewall, Gatekeeper, screen lock and login window, restrictions)** (INSERTED) — Firewall, Gatekeeper, screen lock, login-window banner, restrictions and external storage for Intune-managed Macs: device recipe plus the guide 03, guide 06 and recipe 13 corrections
 - [ ] **Phase 161.10: macOS Location Services enforcement recipe through Intune (scheduled shell script, time zone, Setup Assistant pane)** (INSERTED) — Location Services and automatic time zone on Intune-managed Macs: a scheduled shell script recipe plus the Setup Assistant pane guidance
 - [x] **Phase 161.11: macOS Outlook and OneDrive first-run configuration through Intune** (INSERTED) — Formalize the 2026-12-02 POC Outlook and OneDrive tenant configs (allowed email domains, OneDrive first-run keys, File Provider auto-enable, notifications, first-login start) into the documents (completed 2026-12-03)
-- [ ] **Phase 161.12: macOS secure baseline gap closure against mSCP CIS Level 1 for macOS 27** (INSERTED) — Close the measured gap between the macOS secure baseline (recipe 21 and its sibling recipes) and the 97 rules of mSCP `cis_lvl1_macos_27.0` (promoted from backlog 999.52)
+- [x] **Phase 161.12: macOS secure baseline gap closure against mSCP CIS Level 1 for macOS 27** (INSERTED) — Close the measured gap between the macOS secure baseline (recipe 21 and its sibling recipes) and the 97 rules of mSCP `cis_lvl1_macos_27.0` (promoted from backlog 999.52) (completed 2026-12-04)
 - [ ] **Phase 162: Riders — Glossary & DEFER-121-07-A Cleanup** — Add kiosk-class glossary terms and close the recurring `DEFER-121-07-A` open-item resurfacing
 - [ ] **Phase 163: STORIS ClickOnce Investigation** — Investigate the per-user ClickOnce install on the pilot device and record the outcome (positive or documented negative) in RE-237
 - [ ] **Phase 164: L2 Kiosk Block-Dialog Triage Runbook** — Ship and wire the numbered L2 runbook that triages the kiosk block-dialog symptom
@@ -496,7 +496,7 @@ Plans:
   4. `scripts/validation/check-phase-161.12.mjs` passes and is in `CHAIN_EXTRA` as `'161.12'`; the 161.9 to 161.11 leaves, check-phase-54 and the apex stay green; the filename-map canary reads 254; the count-only tenant needle scan reads zero. **[SUCCESS-CRITERION AMENDMENT, 161.12 research]** The clause "and is in `CHAIN_EXTRA` as `'161.12'`" is superseded, not deleted: `CHAIN_EXTRA` lives only in the frozen v1.22 apex `scripts/validation/check-phase-159.mjs`, which no content phase edits, so the clause is rescoped to **a Phase 167 scope note that hands `'161.12'` (the string) to the new apex's `CHAIN_EXTRA`, with the leaf's needle list and expected counts in 161.12-EVIDENCE.md**, the precedent every decimal phase from 161.1 to 161.11 followed.
   5. The D-21 backlog discharges and new backlog items are recorded, the ponytail audit's findings are routed per D-23, and the owner pilot (D-20) is either recorded as counts or recorded as owed.
 **Depends on:** Phase 161.9, Phase 161.11
-**Plans:** 6/6 plans executed
+**Plans:** 6/6 plans complete
 
 Plans:
 **Wave 1**
