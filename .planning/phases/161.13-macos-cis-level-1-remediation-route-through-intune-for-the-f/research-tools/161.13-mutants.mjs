@@ -22,8 +22,8 @@ const read = (p) => readFileSync(p, 'utf8').replace(/\r\n/g, '\n');
 const leaf = read(LEAF);
 const recipe = read(RECIPE);
 const count = (hay, needle) => (needle === '' ? 0 : hay.split(needle).length - 1);
-// The control reads 7/0/1 where zsh is absent (V-161.13-ZSH is a named SKIP, D-37) and 8/0/0 where zsh is on PATH.
-const CONTROL_LINES = ['Result: 7 PASS, 0 FAIL, 1 SKIPPED', 'Result: 8 PASS, 0 FAIL, 0 SKIPPED'];
+// The control reads 8/0/1 where zsh is absent (V-161.13-ZSH is a named SKIP, D-37) and 9/0/0 where zsh is on PATH.
+const CONTROL_LINES = ['Result: 8 PASS, 0 FAIL, 1 SKIPPED', 'Result: 9 PASS, 0 FAIL, 0 SKIPPED'];
 
 // Code mutants: [id, check, anchor, replacement].
 const CODE = [
@@ -43,6 +43,16 @@ const CODE = [
   ['C12', 'V-161.13-FIXTURES', "if (!o.hasZsh) return { state: 'skip',", "if (!o.hasZsh) return { state: 'pass',"],
   ['C13', 'V-161.13-FIXTURES', "if (o.euid === '0') return { state: 'skip',", "if (o.euid === '0') return { state: 'pass',"],
   ['C14', 'V-161.13-FENCES', "const FORBIDDEN_FLAGS = ['--fix', '--reset'];", "const FORBIDDEN_FLAGS = ['--fix', '--reset', 'set --'];"],
+  // DECISIONBLOCK: each BLOCKS option count off by one must fail on the real recipe.
+  ['C15', 'V-161.13-DECISIONBLOCK', "  ['which audit rules join wave 1', 3],", "  ['which audit rules join wave 1', 2],"],
+  ['C16', 'V-161.13-DECISIONBLOCK', "  ['rely on Wake on LAN', 3],", "  ['rely on Wake on LAN', 2],"],
+  ['C17', 'V-161.13-DECISIONBLOCK', "  ['fix and scan a second time', 2],", "  ['fix and scan a second time', 3],"],
+  ['C18', 'V-161.13-DECISIONBLOCK', "  ['Which wave 2 rows do you take', 4],", "  ['Which wave 2 rows do you take', 3],"],
+  ['C19', 'V-161.13-DECISIONBLOCK', "  ['lock the System Settings panes', 2],", "  ['lock the System Settings panes', 3],"],
+  ['C20', 'V-161.13-DECISIONBLOCK', "  ['which sudo timeout does wave 2 set', 3],", "  ['which sudo timeout does wave 2 set', 2],"],
+  ['C21', 'V-161.13-DECISIONBLOCK', "  ['more than one user shares', 3],", "  ['more than one user shares', 2],"],
+  ['C22', 'V-161.13-DECISIONBLOCK', "  ['Which time server', 3],", "  ['Which time server', 4],"],
+  ['C23', 'V-161.13-DECISIONBLOCK', "  ['the login banner, take', 3],", "  ['the login banner, take', 2],"],
 ];
 
 // Input mutants: A must occur exactly once in recipe 24, and the text recipeText() returns is rewritten A to B.
@@ -59,6 +69,11 @@ const HEREDOC = "inserted=$(cat <<'EOF'\nset -- --cfc\nEOF";
 const COPY_LOOP = '  done\n  /bin/ls -lOe $cap_files';
 const RESTORE_DIR = 'exit 1; fi\ncapture_dir="/Library/Application Support/cis-lvl1-fix-capture"\ncap_snap="$capture_dir/$(/usr/bin/sw_vers -productVersion)"\n[[ -e';
 const GUARD_CHMOD = 'if [[ -e /etc/sudoers.d/mscp ]]; then /bin/chmod 440 /etc/sudoers.d/mscp; fi';
+// Recipe 24 Step 2 anchors for the DECISIONBLOCK input mutants.
+const CASE2 = '| Option | When to choose | Recorded as |';
+const SECOND_PASS_LEAD = "> **Ask the admin:** When does the wave 1 tail run mSCP's fix and scan a second time?";
+const TIME_ROW_A = "| (a) `time.apple.com`, CIS's value | The organization uses Apple's time server. | `time.apple.com` in recipe 22 Step 10's payload. Row 94 passes without tailoring. |\n";
+const BANNER_LEAD_END = 'the login banner, take?\n\n';
 const INPUT = [
   ['I01', 'drop a table row', 'V-161.13-SCOPE', ROW14 + '\n', ''],
   ['I02', 'swap a route', 'V-161.13-SCOPE', '| 92 | `system_settings_system_wide_preferences_configure` | Wave 2 |', '| 92 | `system_settings_system_wide_preferences_configure` | Wave 1 |'],
@@ -90,6 +105,10 @@ const INPUT = [
   ['I28', "drop Prepare's ttl comparison", 'V-161.13-FENCES', "  same_value 'ttl=[0-9][0-9]*' 'ttl='\n", ''],
   ['I29', 'give the override a literal value', 'V-161.13-SCOPE', '  custom: <TIME_SERVER>', '  custom: time.apple.com'],
   ['I30', 'drop the restore shebang', 'V-161.13-FENCES', '#!/bin/zsh --no-rcs\n# Restore:', '# Restore:'],
+  ['I31', 'remove the second pass block', 'V-161.13-DECISIONBLOCK', SECOND_PASS_LEAD + '\n', ''],
+  ['I32', 'add a tenth block', 'V-161.13-DECISIONBLOCK', SEE, SEE + '\n> **Ask the admin:** Is this a tenth question?\n\n' + CASE2 + '\n|---|---|---|\n| a | b | c |\n| d | e | f |\n'],
+  ['I33', 'remove one time server option row', 'V-161.13-DECISIONBLOCK', TIME_ROW_A, ''],
+  ['I34', 'give the banner block a Case 1 table', 'V-161.13-DECISIONBLOCK', BANNER_LEAD_END + CASE2, BANNER_LEAD_END + '| Option | When to choose | Consequence if wrong | Branch |'],
 ];
 
 function run(source) {
