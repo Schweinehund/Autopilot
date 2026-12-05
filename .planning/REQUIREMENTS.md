@@ -152,6 +152,15 @@ This section was added 2026-12-03 for Phase 161.12, inserted after Phase 161.11 
 - [x] **CIS-02**: Recipe 21 (RE-257, stays Draft) carries the profile-route keys the ledger maps to it: the four flipped login-window and guest defaults with opt-outs, the ten legacy Apple Intelligence and Siri restriction keys, the other Apple-documented restriction keys, and the new "macOS Baseline - CIS Preferences" Custom profile, each with its source and supervision columns, its object count recounted to five and its Step 1 inventory extended
 - [x] **CIS-03**: Recipe 23's password-policy and `screenUnlockMode` decision blocks are written as recommended defaults pending the CISO, and the sibling notes land: recipe 18 (deferral of 30 days or fewer), recipe 22 Step 10 (`timeServer`), recipe 13 (one link sentence), guide 03 (CIS as a compliance regime) and guide 05 (the stealth mode known-issue caution)
 
+### macOS -- CIS Level 1 remediation route (REM)
+
+This section was added 2026-12-05 for Phase 161.13, inserted after Phase 161.12 under the owner /goal of 2026-12-05; decisions in `161.13-CONTEXT.md` D-01 to D-40 and rulings in `discuss/161.13-referee.md` and `discuss/161.13-research-referee.md`. The referee assigned no requirement IDs, so the planner proposed these four.
+
+- [ ] **REM-01**: A new recipe 24 (`docs/recipes/24-mac-cis-level-1-remediation.md`, RE-261, Draft) documents the remediation route for the fixable `check-only` rules that the 2026-12-04 pilot reading still fails: its own in-scope table, the wave 1 pruned baseline under the renamed stem `cis_lvl1_fix_macos_27.0` with its rule list and the exact `guidance -s` command, the generated-script checks (the stem and the per-wave value diff), the prepare step that inserts `set -- --cfc` once with the capture and the appended tail, the wave 2 baseline with its `sudoers` guard, the Ask-the-admin blocks, the rollback ladder with a capture-based restore marked untested, and the placeholders `<BASELINE_PILOT_GROUP>`, `<BASELINE_GROUP>`, `<TIME_SERVER>` and `<LOGIN_BANNER_TEXT>`; no unpiloted route is called enforced; the registry and the filename-map canary (254 to 255) are updated, and recipe 23 gains only a See Also link and the callout pointer
+- [ ] **REM-02**: A new leaf, `scripts/validation/check-phase-161.13.mjs`, checks recipe 24's in-scope list against the chosen wave and the saved baseline, keeps every rule pending the CISO and rules 17 to 20 out of every fix baseline, checks the fences (`sh -n`, plus `zsh -n` and a synthetic run that print a named SKIP where zsh is absent), `set -- --cfc` exactly once, the wave 1 tail's extra `run_fix; run_scan` exactly once, no reset flag in any fence, the placeholders, the identifier scan and the frontmatter; a mutant script kills every mutant; Phase 167 adds the string `'161.13'` to CHAIN_EXTRA
+- [ ] **REM-03**: The wave 1 pilot runs only on the owner's word: the read-only pre-reads and the checkpoint 1 values are recorded, the fix script is assigned once to `<BASELINE_PILOT_GROUP>` only after a checkpoint 2 go-ahead that names every tenant object, and recipe 24 records the pilot reading (counts, rule IDs, macOS version, commit and account class) on the owner's checkpoint 3 word, or says that the route hasn't run, with every row still `[PILOT]`
+- [ ] **REM-04**: Wave 2, if checkpoint 1 chooses it, repeats checkpoints 2 and 3 for its own baseline; the rollout to `<BASELINE_GROUP>`, with the frequency read from the admin center list, happens only on the owner's checkpoint 4 go-ahead; recipe 24 records each outcome or that it hasn't run, and the phase close hands off the backlog entries, the UAT record and the STATE carry-forwards
+
 ### ClickOnce — STORIS SCiX kiosk investigation (CLK)
 
 `[MEASURED]` `Trace-StorisEula.ps1` ships in `assets/recipes/06-walk-up-avd-kiosk/diagnostics/` and RE-237 states it is untested. STORIS SCiX has no public documentation — every claim is `[PILOT]`.
@@ -266,6 +275,10 @@ Which phases cover which requirements.
 | CIS-01 | Phase 161.12 | Complete |
 | CIS-02 | Phase 161.12 | Complete |
 | CIS-03 | Phase 161.12 | Complete |
+| REM-01 | Phase 161.13 | Pending |
+| REM-02 | Phase 161.13 | Pending |
+| REM-03 | Phase 161.13 | Pending |
+| REM-04 | Phase 161.13 | Pending |
 | CLK-01 | Phase 163 | Pending |
 | CLK-02 | Phase 163 | Pending |
 | HYG-01 | Phase 162 | Pending |
@@ -279,10 +292,10 @@ Which phases cover which requirements.
 
 **Coverage:**
 
-- v1.23 requirements: 60 total
-- Mapped to phases: 60
+- v1.23 requirements: 64 total
+- Mapped to phases: 64
 - Unmapped: 0
 
 ---
 *Requirements defined: 2026-09-10*
-*Last updated: 2026-12-03 (Phase 161.12 discuss): 60/60 requirements mapped across 20 phases (160-167 plus the inserted 161.1 to 161.12), zero orphans*
+*Last updated: 2026-12-05 (Phase 161.13 plan): 64/64 requirements mapped across 21 phases (160-167 plus the inserted 161.1 to 161.13), zero orphans*

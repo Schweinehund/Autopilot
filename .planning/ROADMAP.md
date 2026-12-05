@@ -28,7 +28,7 @@
 - ✅ **v1.1 APv2 Documentation & Admin Setup Guides** — Phases 11-19 (shipped 2026-04-13)
 - ✅ **v1.0 Autopilot Documentation & Troubleshooting Guides** — Phases 1-10 (shipped 2026-04-10)
 
-**Active milestone: v1.23.** Roadmap created 2026-09-10 — 60/60 requirements mapped across 20 phases (160-167 plus the inserted 161.1, 161.2, 161.3, 161.4, 161.5, 161.6, 161.7, 161.8, 161.9, 161.10, 161.11 and 161.12; Phase 161.4 has no requirement ID yet), zero orphans. Phase numbering continues from the v1.22 close at Phase 159. Next: `/gsd-discuss-phase 160`.
+**Active milestone: v1.23.** Roadmap created 2026-09-10 — 64/64 requirements mapped across 21 phases (160-167 plus the inserted 161.1, 161.2, 161.3, 161.4, 161.5, 161.6, 161.7, 161.8, 161.9, 161.10, 161.11, 161.12 and 161.13; Phase 161.4 has no requirement ID yet), zero orphans. Phase numbering continues from the v1.22 close at Phase 159. Next: `/gsd-discuss-phase 160`.
 
 ## Phases
 
@@ -522,12 +522,21 @@ Plans:
 ### Phase 161.13: macOS CIS Level 1 remediation route through Intune for the fixable check-only rules (INSERTED)
 
 **Goal:** Close the fixable `check-only` rows that the 161.12 post-build reading still fails (audit, sudo, sharing services, password hints, home folder permissions, wake for network access, install-log retention, the System Settings lock, plus the login banner and time server rows). Build an Intune shell-script route that runs mSCP's generated script with `--fix` for selected rules only, pilot it on the one-Mac pilot group, re-read the same Mac, and roll out to the build groups only with the owner's go-ahead. External-volume encryption stays manual, and the four password rules plus screen unlock stay pending the CISO (decision memo sent 2026-12-05). Inserted 2026-12-05 under the owner /goal, owner answer "Yes, new phase (Recommended)".
-**Requirements**: TBD
+**Requirements**: REM-01, REM-02, REM-03, REM-04
 **Depends on:** Phase 161.12
-**Plans:** 0 plans
+**Plans:** 10 plans
 
 Plans:
-- [ ] TBD (run /gsd-plan-phase 161.13 to break down)
+- [ ] 161.13-01-PLAN.md — pre-edit gate baseline, recipe 24's published contract (RE-261) and the claim ledger
+- [ ] 161.13-02-PLAN.md — tracer: RE-261 registry row, canary 255, recipe 24 skeleton with the in-scope table, the leaf at six checks, recipe 23 and hub links, the mutant script
+- [ ] 161.13-03-PLAN.md — the route's fences (reads, baselines, generate, prepare, capture, wave 1 tail, wave 2 guard, restore) with FENCES and ZSH
+- [ ] 161.13-04-PLAN.md — the nine Ask-the-admin blocks, Intune, reading, schedule and rollback sections, DECISIONBLOCK
+- [ ] 161.13-05-PLAN.md — fresh-process fact-check judge and adversarial review of recipe 24
+- [ ] 161.13-06-PLAN.md — Phase 167 scope note and backlog, the owner pre-read, checkpoint 1
+- [ ] 161.13-07-PLAN.md — checkpoint 1 choices applied, the wave 1 script built and checked off-repo, the D-37 zsh measurement, checkpoint 2
+- [ ] 161.13-08-PLAN.md — checkpoint 3 for wave 1 and the pilot write-back
+- [ ] 161.13-09-PLAN.md — wave 2's own build and checkpoints 2 and 3, if chosen
+- [ ] 161.13-10-PLAN.md — wave 2 write-back, rollout scripts, checkpoint 4, post-wave comparison and STATE hand-off
 
 ### Phase 162: Riders — Glossary & DEFER-121-07-A Cleanup
 
