@@ -6,7 +6,7 @@ doc_type: Guide
 platform: macOS
 last_verified: 2026-11-27
 review_by: 2027-02-25
-applies_to: ADE-enrolled, Intune-managed Macs on macOS 15, 26 or 27 that get a firewall, Gatekeeper, screen lock, login window, restrictions and external storage baseline from five Intune policy objects assigned to a baseline pilot group, then a baseline group
+applies_to: ADE-enrolled, Intune-managed Macs on macOS 15, 26 or 27 that get a firewall, Gatekeeper, screen lock, login window, restrictions and external storage baseline from five Intune policy objects and a Screensaver Custom profile assigned to a baseline pilot group, then a baseline group
 audience: admin
 ---
 
@@ -16,7 +16,7 @@ audience: admin
 
 ## Summary
 
-Following this recipe yields ADE-enrolled, Intune-managed Macs on macOS 15, 26 or 27 whose existing settings you inventoried first, then five independently assignable Intune objects (an endpoint security macOS firewall profile with stealth mode, a settings catalog profile for Gatekeeper, screen lock and the login-window banner, a settings catalog Restrictions profile, a settings catalog DDM Disk Management profile for external storage, and a Custom profile for the CIS preference keys) assigned to `<BASELINE_PILOT_GROUP>` and then `<BASELINE_GROUP>`, and paired with the compliance policy that [recipe 13](13-macos-zero-trust-compliant-device-access.md) builds (this is the design's aim, not an observed result, because no pilot has run the recipe).
+Following this recipe yields ADE-enrolled, Intune-managed Macs on macOS 15, 26 or 27 whose existing settings you inventoried first, then five independently assignable Intune objects (an endpoint security macOS firewall profile with stealth mode, a settings catalog profile for Gatekeeper and the login-window banner, a settings catalog Restrictions profile, a settings catalog DDM Disk Management profile for external storage, and a Custom profile for the CIS preference keys), plus a Custom profile for the screen lock settings that the settings catalog can't hold, all assigned to `<BASELINE_PILOT_GROUP>` and then `<BASELINE_GROUP>`, and paired with the compliance policy that [recipe 13](13-macos-zero-trust-compliant-device-access.md) builds (this is the design's aim, not an observed result, because no pilot has run the recipe).
 
 > This recipe hasn't been pilot-tested on a device.
 
@@ -48,7 +48,7 @@ Each row is a Microsoft or Apple statement with its source, or this recipe's own
 
 ## Steps
 
-Steps 1 and 2 inventory the existing settings and create the groups. Step 3 chooses the values, Steps 4 to 8 build the five objects, Step 9 assigns them and Step 10 pairs them with compliance. A statement that this recipe infers says "(reasoning, not a Microsoft or Apple statement)". A claim that no saved source states carries `[ASSUMED]`. A plain `[PILOT]` tag marks a behavior that no saved source states and that the owner pilot is to read, so it isn't an observation.
+Steps 1 and 2 inventory the existing settings and create the groups. Step 3 chooses the values, Steps 4 to 8 build the five objects and the Screensaver profile that Step 5 adds, Step 9 assigns them and Step 10 pairs them with compliance. A statement that this recipe infers says "(reasoning, not a Microsoft or Apple statement)". A claim that no saved source states carries `[ASSUMED]`. A plain `[PILOT]` tag marks a behavior that no saved source states and that the owner pilot is to read, so it isn't an observation.
 
 ### Step 1: Inventory existing settings
 
@@ -93,7 +93,7 @@ This recipe puts each preference domain in one object. A domain that Step 8 carr
 
 | Option | When to choose | Recorded as |
 |---|---|---|
-| Leave the existing objects and add the five new ones (this recipe's recommended default; the basis is Apple's union rule) | No existing payload is stricter than the values in Steps 4 to 8. Apple's Firewall declaration says "the system uses the most restrictive union of settings", so an existing Firewall payload with Block all incoming connections on, or with `AllowSignedApp` false, still wins over this recipe's firewall profile. | Existing objects: left unchanged. |
+| Leave the existing objects and add the five new ones and the Screensaver profile (this recipe's recommended default; the basis is Apple's union rule) | No existing payload is stricter than the values in Steps 4 to 8. Apple's Firewall declaration says "the system uses the most restrictive union of settings", so an existing Firewall payload with Block all incoming connections on, or with `AllowSignedApp` false, still wins over this recipe's firewall profile. | Existing objects: left unchanged. |
 | Extend an existing object | One existing object already carries most of a Step 4 to 8 object's settings, and you want one object per area. A changed value reaches every Mac that the object already targets (reasoning, not a Microsoft or Apple statement). | Existing objects: extended through a piloted copy, in the three steps after this table. |
 | Replace an existing object | An existing object is stricter than this recipe or conflicts with it, and you retire it. Retire the old object only after Step 9 has assigned the new object to every Mac that the old object reached. A Mac that loses an old Firewall object before then can fail recipe 13's Firewall compliance check, as Rung 1 says (reasoning, not a Microsoft or Apple statement). | Existing objects: replaced by the Step 4 to 8 objects, each old object retired after Step 9 assigns its replacement to every Mac that it reached. |
 
@@ -222,7 +222,7 @@ Apple's Firewall declaration lists "introduced: '10.12' multiple: true devicecha
 
 ### Step 5: Build macOS Baseline - Gatekeeper, Screen Lock and Login Window
 
-Create one settings catalog profile and name it `macOS Baseline - Gatekeeper, Screen Lock and Login Window`. This recipe names the catalog categories that a saved Microsoft source gives, which are System Policy Control (Microsoft's settings catalog reference page says "This configuration is located in the System Policy Control category of the settings catalog.") here, and Declarative Device Management for the fallback at the end of this step. The catalog display names for the other payloads are `[PILOT]`, and the table gives Apple's keys in code.
+Create one settings catalog profile and name it `macOS Baseline - Gatekeeper, Screen Lock and Login Window`. This recipe names the catalog categories that a saved Microsoft source gives, which are System Policy Control (Microsoft's settings catalog reference page says "This configuration is located in the System Policy Control category of the settings catalog.") here, and Declarative Device Management for the fallback at the end of this step. The catalog display names for the other payloads are `[PILOT]`, and the table gives Apple's keys in code. The Screensaver settings go in a separate Custom profile, which the screen lock paragraph after the table builds, because the catalog doesn't save them without a module name.
 
 | Payload | Setting | Value | Needs supervision | Source |
 |---|---|---|---|---|
@@ -230,10 +230,6 @@ Create one settings catalog profile and name it `macOS Baseline - Gatekeeper, Sc
 | System Policy Control | **Allow Identified Developers** | `true`, or `false` as Step 3 chose | Not stated in Apple's declaration `[PILOT]` | Apple's declaration says "If `false`, enables Gatekeeper's "Mac App Store" option. If the value of `EnableAssessment` isn't set to `true`, this key has no effect." Microsoft's reference maps "Allow apps downloaded from these locations" to Allow Identified Developers. |
 | System Policy Control | `EnableXProtectMalwareUpload` | Not configured | Not stated in Apple's declaration `[PILOT]` | Apple's declaration lists the key with "introduced: '15.0'" for macOS. |
 | System Policy Managed | `DisableOverride` | `true` | No (the declaration lists "supervised: false") | Apple's declaration says "If `true`, disables the Finder's contextual menu item." |
-| Screensaver `com.apple.screensaver` | `askForPassword` | `true` | Not stated in Apple's declaration `[PILOT]` | Apple's Screensaver declaration says "If `true`, the device prompts the user for a password when the screen saver is unlocked or stopped. When you use this prompt, you must also provide `askForPasswordDelay`." |
-| Screensaver | `askForPasswordDelay` | The Step 3 value, `0` by default | Not stated in Apple's declaration `[PILOT]` | Apple's declaration says "To use this option, you must set `askForPassword` to `true`." |
-| Screensaver | `idleTime` | The Step 3 value, `900` by default | Not stated in Apple's declaration `[PILOT]` | Apple's declaration says "The number of seconds of inactivity before the screen saver activates (0 = Never activate)." |
-| Screensaver | `moduleName` | Required, and this recipe gives no value. Keep the value that the settings catalog fills in or lists `[PILOT]`. | Not stated in Apple's declaration `[PILOT]` | Apple's declaration lists `moduleName` with "presence: required" and says "The name of the screen saver module." |
 | Login Window `com.apple.loginwindow` | `LoginwindowText` | `<LOGIN_BANNER_TEXT>`, from Step 3 | Not stated in Apple's declaration `[PILOT]` | Apple's declaration says "The text to display in the Login Window." |
 | Login Window | `SHOWFULLNAME` | The Step 3 value, `true` by default | Not stated in Apple's declaration `[PILOT]` | Apple's declaration says "If `true`, the system shows the name and password dialog. If `false`, the system displays a list of users." |
 | Login Window | `RetriesUntilHint` | The Step 3 value, `0` by default | Not stated in Apple's declaration `[PILOT]` | Apple's declaration says "If specified, allows a certain number of retries until the device shows a password hint. The device shows no hints if set to a value of 0." |
@@ -241,7 +237,57 @@ Create one settings catalog profile and name it `macOS Baseline - Gatekeeper, Sc
 
 **Gatekeeper.** Apple's System Policy Managed declaration describes the key as "If `true`, disables the Finder's contextual menu item." Beside it, Apple's developer news item [Updates to runtime protection in macOS Sequoia](https://developer.apple.com/news/?id=saqachfa) (August 6, 2024) says "In macOS Sequoia, users will no longer be able to Control-click to override Gatekeeper when opening software that isn't signed correctly or notarized. They'll need to visit System Settings > Privacy & Security to review security information for software before allowing it to run." Apple's Gatekeeper page says "users can override Gatekeeper policies to open any software unless restricted by a device management service." This recipe resolves none of these statements. `DisableOverride` is `true`, which matches [Configuration Profiles](../admin-setup-macos/03-configuration-profiles.md#gatekeeper), and whether it affects the System Settings route on macOS 15, 26 or 27 is `[PILOT]`. The payload's catalog display name is `[PILOT]`. Apple's Gatekeeper page also says "by default, all software in macOS is checked for known malicious content the first time it's opened, regardless of how it arrived on the Mac." This recipe states nothing further about how Gatekeeper treats a package that Intune delivers, and that treatment is `[PILOT]`. `EnableXProtectMalwareUpload` stays Not configured.
 
-**Screen lock.** The Screensaver payload is the device-channel payload, and Apple's declaration lists `multiple: false` for it. The declaration also holds a `loginWindowModulePath` key, which it describes as "The full path to the screen-saver module to use.", and Apple's user screen saver declaration, which is user channel only, says "(Settings for Login Window screen saver use a different payload)". The saved declarations don't say whether `idleTime` in the device-channel payload governs a signed-in session, so its effect on a signed-in session is `[PILOT]`, and Verification reads it. No saved source gives a `moduleName` value, so this recipe names none. When you build the object, read whether the settings catalog requires `moduleName` and whether it fills in or lists a value, and record both readings `[PILOT]`. Keep a value that the catalog fills in or lists. If the catalog requires a value that it neither fills in nor lists, leave the Screensaver payload out of the object, record that reading, and don't enter a module name of your own (this recipe's rule). The Gatekeeper and login window settings stay in the same object and go forward. On a supervised Mac, the screen lock then comes from the DDM Passcode fallback that this step names, with the passcode-prompt caution that the fallback carries (this route is `[PILOT]`). That fallback is pilot-only, as its paragraph says, so a supervised Mac in `<BASELINE_GROUP>` gets no screen lock from this recipe in this case (reasoning, not a Microsoft or Apple statement). On an unsupervised Mac, record the screen lock as not enforced by this recipe `[PILOT]`. What a module name that the Mac doesn't have does to the screen lock is `[PILOT]`. While the object carries the Screensaver payload, Step 9 keeps it on `<BASELINE_PILOT_GROUP>` until the screen-lock check in Verification passes.
+**Screen lock.** Put the Screensaver settings in a second object, a Templates > Custom profile on the device channel named `macOS Baseline - Screensaver`, and not in the settings catalog profile. The catalog can't hold them without a screen saver module. On 2026-12-05, Intune refused to save the catalog's `com.apple.screensaver` group with Ask For Password unless Module Name was also set, with the error "Setting group collection doesnt contain required dependent settings. Required dependent settings are com.apple.screensaver_modulename.", and the catalog filled in no Module Name value (measured in a pilot tenant). No saved source gives a `moduleName` value, and this recipe doesn't force a screen saver on every Mac, so the Custom profile leaves `moduleName` out (this recipe's rule). Build the profile as Step 8 builds its Custom profile: the same click path, a reverse-DNS `PayloadIdentifier` and a fresh `PayloadUUID` from `uuidgen` for the file and for the payload, and `plutil -lint` before you upload the file. The whole `com.apple.screensaver` domain, `idleTime` included, goes in this one profile, because this recipe puts each preference domain in one object, as Step 1 says, and Apple's declaration lists `multiple: false` for the payload.
+
+| Payload | Key | Value | Needs supervision | Source |
+|---|---|---|---|---|
+| Screensaver `com.apple.screensaver` | `askForPassword` | `true` (boolean) | Not stated in Apple's declaration `[PILOT]` | Apple's Screensaver declaration says "If `true`, the device prompts the user for a password when the screen saver is unlocked or stopped. When you use this prompt, you must also provide `askForPasswordDelay`." |
+| Screensaver | `askForPasswordDelay` | The Step 3 value, `0` by default (integer) | Not stated in Apple's declaration `[PILOT]` | Apple's declaration says "To use this option, you must set `askForPassword` to `true`." |
+| Screensaver | `idleTime` | The Step 3 value, `900` by default (integer) | Not stated in Apple's declaration `[PILOT]` | Apple's declaration says "The number of seconds of inactivity before the screen saver activates (0 = Never activate)." |
+| Screensaver | `moduleName` | Left out, as the paragraph before this table says | Not stated in Apple's declaration `[PILOT]` | Apple's declaration lists `moduleName` with "presence: required" and says "The name of the screen saver module." What a payload without it does beyond the pilot reading after this table is `[PILOT]`. |
+
+This minimal file carries the Step 3 defaults. The `com.example` identifiers and the two `REPLACE-WITH-UUIDGEN-OUTPUT` values are examples, so replace each one with your own value.
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0">
+<dict>
+    <key>PayloadContent</key>
+    <array>
+        <dict>
+            <key>PayloadType</key>
+            <string>com.apple.screensaver</string>
+            <key>PayloadIdentifier</key>
+            <string>com.example.baseline.screensaver.payload</string>
+            <key>PayloadUUID</key>
+            <string>REPLACE-WITH-UUIDGEN-OUTPUT-1</string>
+            <key>PayloadVersion</key>
+            <integer>1</integer>
+            <key>askForPassword</key>
+            <true/>
+            <key>askForPasswordDelay</key>
+            <integer>0</integer>
+            <key>idleTime</key>
+            <integer>900</integer>
+        </dict>
+    </array>
+    <key>PayloadDisplayName</key>
+    <string>macOS Baseline - Screensaver</string>
+    <key>PayloadIdentifier</key>
+    <string>com.example.baseline.screensaver</string>
+    <key>PayloadType</key>
+    <string>Configuration</string>
+    <key>PayloadUUID</key>
+    <string>REPLACE-WITH-UUIDGEN-OUTPUT-2</string>
+    <key>PayloadVersion</key>
+    <integer>1</integer>
+</dict>
+</plist>
+```
+
+**[PILOT]** One pilot Mac on macOS 27.2.1 got a `com.apple.screensaver` payload with `askForPassword` `true`, `askForPasswordDelay` `0` and no `moduleName`, added to an existing Custom profile. The payload installed, and [recipe 23's](23-mac-cis-level-1-compliance.md) rule `system_settings_screensaver_password_enforce` (ledger row 84) then passed. That reading covers those two keys only. The payload carried no `idleTime`, so `idleTime` in this profile is `[PILOT]`, and so is a profile that holds only this payload.
+
+Apple's Screensaver declaration also holds a `loginWindowModulePath` key, which it describes as "The full path to the screen-saver module to use.", and Apple's user screen saver declaration, which is user channel only, says "(Settings for Login Window screen saver use a different payload)". The saved declarations don't say whether `idleTime` in the device-channel payload governs a signed-in session, so its effect on a signed-in session is `[PILOT]`, and Verification reads it. Step 9 keeps `macOS Baseline - Screensaver` on `<BASELINE_PILOT_GROUP>` until the screen-lock check in Verification passes.
 
 This object carries no passcode key. Microsoft's device restrictions page (page date 2026-05-14) says "Any time the password policy is updated, all users running these macOS versions must change the password, even if the current password is compliant with the new requirements." Microsoft's compliance page says "Requiring a password in a compliance policy will automatically expire the existing password for all accounts on the device, including those created by LAPS and Platform SSO." [Recipe 13's Step 4](13-macos-zero-trust-compliant-device-access.md#step-4-create-the-macos-compliance-policy) leaves every password setting out for the same reason, and [Configuration Profiles](../admin-setup-macos/03-configuration-profiles.md#local-password-policy-passcode) holds the Local Password Policy section.
 
@@ -405,7 +451,7 @@ Apple's Storage management page says "Minimum supported operating system version
 
 ### Step 8: Build macOS Baseline - CIS Preferences
 
-Create one Templates > Custom profile on the device channel and name it `macOS Baseline - CIS Preferences`. [Recipe 17's Step 6](17-mac-defender-for-endpoint.md#step-6-create-the-profiles-and-assign-the-profiles-only-group) gives the click path: the same text goes in **Name** and **Configuration profile name**. The `.mobileconfig` file you upload holds one payload per preference domain in the table below. Give the file and each payload its own reverse-DNS `PayloadIdentifier` and a fresh `PayloadUUID` from `uuidgen`, and check the file with `plutil -lint` before you upload it, as [recipe 20's Step 8](20-mac-microsoft-365-apps.md#step-8-create-and-assign-the-seven-profiles) says. This recipe prints no identifier value, so each one is yours. A Custom profile doesn't depend on which keys the settings catalog lists, and whether the catalog lists these domains is `[PILOT]` (reasoning, not a Microsoft or Apple statement).
+Create one Templates > Custom profile on the device channel and name it `macOS Baseline - CIS Preferences`. [Recipe 17's Step 6](17-mac-defender-for-endpoint.md#step-6-create-the-profiles-and-assign-the-profiles-only-group) gives the click path: the same text goes in **Name** and **Configuration profile name**. The `.mobileconfig` file you upload holds one payload per preference domain in the table below. Give the file and each payload its own reverse-DNS `PayloadIdentifier` and a fresh `PayloadUUID` from `uuidgen`, and check the file with `plutil -lint` before you upload it, as [recipe 20's Step 8](20-mac-microsoft-365-apps.md#step-8-create-and-assign-the-seven-profiles) says. This step prints no identifier value, so each one is yours. A Custom profile doesn't depend on which keys the settings catalog lists, and whether the catalog lists these domains is `[PILOT]` (reasoning, not a Microsoft or Apple statement).
 
 | Payload type | Key | Value | Needs supervision | Source |
 |---|---|---|---|---|
@@ -431,7 +477,7 @@ Each key sits in the payload for its own domain, and the file carries one payloa
 
 ### Step 9: Assign the objects
 
-Assign each object to `<BASELINE_PILOT_GROUP>` first. Assign an object to `<BASELINE_GROUP>` only after each of its Verification checks that names an expected result reads that result on a pilot Mac, and record what its other checks read. For `macOS Baseline - Gatekeeper, Screen Lock and Login Window`, that includes the screen-lock check while the object carries the Screensaver payload, for `macOS Baseline - Restrictions`, the check that users can still open the files and items they kept in iCloud, and for `macOS Baseline - CIS Preferences`, the check that `sudo profiles show` lists its keys. Assigning one object at a time is an option, not a rule, and each object can be unassigned on its own.
+Assign each object to `<BASELINE_PILOT_GROUP>` first. Assign an object to `<BASELINE_GROUP>` only after each of its Verification checks that names an expected result reads that result on a pilot Mac, and record what its other checks read. For `macOS Baseline - Screensaver`, that includes the screen-lock check, for `macOS Baseline - Restrictions`, the check that users can still open the files and items they kept in iCloud, and for `macOS Baseline - CIS Preferences`, the check that `sudo profiles show` lists its keys. Assigning one object at a time is an option, not a rule, and each object can be unassigned on its own.
 
 Recipe 13 sets the compliance value Firewall to Enable. While `macOS Baseline - Firewall` reaches only `<BASELINE_PILOT_GROUP>`, a Mac outside that group keeps the firewall payloads that reached it before this recipe, because Step 1 retires no object before Step 9 assigns its replacement to that Mac (reasoning, not a Microsoft or Apple statement). The pilot stage therefore changes no compliance result outside the pilot group: a Mac outside it that recipe 13's policy marks non-compliant for the Firewall setting was non-compliant before this recipe too (reasoning, not a Microsoft or Apple statement). When you assign `<BASELINE_GROUP>`, make sure that it covers every Mac that recipe 13's compliance policy reaches. Recipe 13's Verification names a Mac outside the firewall configuration profile's assignment as one example of its test Mac, so run that check before you assign `<BASELINE_GROUP>`, or test with another setting from recipe 13's Step 4 that no profile enforces on the test Mac (reasoning, not a Microsoft or Apple statement).
 
@@ -442,6 +488,7 @@ Recipe 13 sets the compliance value Firewall to Enable. While `macOS Baseline - 
 | `macOS Baseline - Restrictions` | Settings catalog profile | `<BASELINE_PILOT_GROUP>`, then `<BASELINE_GROUP>` |
 | `macOS Baseline - External Storage` | Settings catalog profile with Disk Management in the DDM category | `<BASELINE_PILOT_GROUP>`, then `<BASELINE_GROUP>` |
 | `macOS Baseline - CIS Preferences` | Custom profile | `<BASELINE_PILOT_GROUP>`, then `<BASELINE_GROUP>` |
+| `macOS Baseline - Screensaver` | Custom profile, which Step 5 adds | `<BASELINE_PILOT_GROUP>`, then `<BASELINE_GROUP>` |
 
 ### Step 10: Pair the objects with compliance
 
@@ -461,13 +508,13 @@ Check these on a pilot Mac in `<BASELINE_PILOT_GROUP>` before you assign `<BASEL
 
 **On the Intune side:**
 
-- **The Custom profile's deployment status.** Open `macOS Baseline - CIS Preferences` and read its deployment status for the pilot Mac. How Intune shows that status for a Custom profile is `[PILOT]`.
-- **The per-setting status of each object.** Open each of the five objects and read the status of its settings for the pilot Mac. How Intune shows a per-setting status for each of the five object types is `[PILOT]`.
+- **The Custom profiles' deployment status.** Open `macOS Baseline - CIS Preferences` and `macOS Baseline - Screensaver` and read the deployment status of each for the pilot Mac. How Intune shows that status for a Custom profile is `[PILOT]`.
+- **The per-setting status of each object.** Open each of the five objects and the Screensaver profile and read the status of its settings for the pilot Mac. How Intune shows a per-setting status for each of the five object types is `[PILOT]`.
 
 **On the Mac:**
 
-- **The installed profiles.** Run `sudo profiles show`, which [macOS Terminal Commands Reference](../reference/macos-commands.md) lists, and read whether a profile for each of the four profile objects is present. The Disk Management object is a declaration, and whether `sudo profiles show` lists it is `[PILOT]`.
-- **The restriction and login window keys.** In the same `sudo profiles show` output, read whether the Restrictions profile lists each key that Step 6 set, with its recorded value, and whether the login window payload lists `LoginwindowText`. The expected result is that each one is listed, and what the command prints for these payloads is `[PILOT]`.
+- **The installed profiles.** Run `sudo profiles show`, which [macOS Terminal Commands Reference](../reference/macos-commands.md) lists, and read whether a profile for each of the four profile objects and for the Screensaver profile is present. The Disk Management object is a declaration, and whether `sudo profiles show` lists it is `[PILOT]`.
+- **The restriction, login window and Screensaver keys.** In the same `sudo profiles show` output, read whether the Restrictions profile lists each key that Step 6 set, with its recorded value, whether the login window payload lists `LoginwindowText`, and whether the Screensaver payload lists `askForPassword`, `askForPasswordDelay` and `idleTime`. The expected result is that each one is listed, and what the command prints for these payloads is `[PILOT]`.
 - **The CIS Preferences keys.** In the same `sudo profiles show` output, read whether `macOS Baseline - CIS Preferences` lists each key in the Step 8 table with its recorded value. The expected result is that each one is listed, and what the command prints for these payloads is `[PILOT]`.
 - **The rules these keys answer.** Read [recipe 23's](23-mac-cis-level-1-compliance.md) custom attribute for the Mac. A reading taken right after the profile arrives can predate it (reasoning, not a Microsoft or Apple statement).
 - **The firewall state.** Run `/usr/libexec/ApplicationFirewall/socketfilterfw --getglobalstate`. [macOS Compliance Evaluation Investigation](../l2-runbooks/13-macos-compliance.md) gives this command with the expected output `Firewall is enabled.`
@@ -477,7 +524,7 @@ Check these on a pilot Mac in `<BASELINE_PILOT_GROUP>` before you assign `<BASEL
 **Three checks only the pilot reads, each `[PILOT]`:**
 
 - **External storage.** Insert a test USB stick into a supervised pilot Mac and read whether it mounts. The expected result for `Disallowed` is that it doesn't.
-- **The screen lock.** Leave a signed-in session idle for `idleTime` seconds and read whether the screen locks and asks for a password. If it doesn't, Step 5 names the fallback. While `macOS Baseline - Gatekeeper, Screen Lock and Login Window` carries the Screensaver payload, Step 9 keeps it on `<BASELINE_PILOT_GROUP>` until the screen locks and asks for a password in this check.
+- **The screen lock.** Leave a signed-in session idle for `idleTime` seconds and read whether the screen locks and asks for a password. If it doesn't, Step 5 names the fallback. `macOS Baseline - Screensaver` carries these keys, and Step 9 keeps it on `<BASELINE_PILOT_GROUP>` until the screen locks and asks for a password in this check.
 - **The Gatekeeper override route.** On macOS 15 or later, open software that isn't signed correctly or notarized, and read which override route System Settings > Privacy & Security still offers.
 
 **Checks for the restrictions, the login window text, and data already in iCloud, each `[PILOT]`:**
@@ -488,15 +535,15 @@ Check these on a pilot Mac in `<BASELINE_PILOT_GROUP>` before you assign `<BASEL
 
 ## Rollback/Recovery
 
-Each of the five objects comes off on its own, and no rung touches `<PROFILES_GROUP>`. A baseline rollback never changes `<PROFILES_GROUP>` membership. What macOS restores when a payload is removed is `[PILOT]`, because no saved source states it.
+Each of the five objects comes off on its own, and so does the Screensaver profile, and no rung touches `<PROFILES_GROUP>`. A baseline rollback never changes `<PROFILES_GROUP>` membership. What macOS restores when a payload is removed is `[PILOT]`, because no saved source states it.
 
 **Rung 1: Unassign or delete `macOS Baseline - Firewall`.** Remove the assignment from `<BASELINE_GROUP>` and then from `<BASELINE_PILOT_GROUP>`, or delete the profile. `AllowSigned` and `AllowSignedApp` need no rollback, because this recipe never set them and Apple's declaration says the system sets each to `true` when it is missing from the payload.
 
 - **What you lose:** the firewall and stealth mode settings that the profile set, and a Mac that recipe 13's compliance policy checks for the Firewall setting can then fail that check and lose the access that depends on compliance (reasoning, not a Microsoft or Apple statement).
 
-**Rung 2: Unassign or delete `macOS Baseline - Gatekeeper, Screen Lock and Login Window`.** Remove the assignments or delete the profile.
+**Rung 2: Unassign or delete `macOS Baseline - Gatekeeper, Screen Lock and Login Window` or `macOS Baseline - Screensaver`.** Remove the assignments or delete the profile. Each of the two comes off on its own.
 
-- **What you lose:** the Gatekeeper, screen lock and login window settings that the profile set (reasoning, not a Microsoft or Apple statement).
+- **What you lose:** the Gatekeeper and login window settings that the settings catalog profile set, or the screen lock settings that the Screensaver profile set (reasoning, not a Microsoft or Apple statement).
 
 **Rung 3: Unassign or delete `macOS Baseline - Restrictions`.** Remove the assignments or delete the profile.
 
