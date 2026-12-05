@@ -341,7 +341,9 @@ case "$stem" in
 esac
 [ "$(tr -d '\r' < "$fix" | sed -n 's/^#[[:space:]]*BASELINE:[[:space:]]*//p')" = "$stem" ] || refuse "the BASELINE line of $fix differs from $stem"
 [ "$(tr -d '\r' < "$fix" | sed -n 's/^baseline_name="\(.*\)"$/\1/p')" = "$stem" ] || refuse "the baseline_name value of $fix differs from $stem"
-if [ "$wave" = 1 ] && tr -d '\r' < "$fix" | grep -q '/etc/sudoers\.d/mscp'; then refuse "$fix holds a sudo fix, which needs the wave 2 guard, so prepare it with 2"; fi
+if [ "$wave" = 1 ] && tr -d '\r' < "$fix" | grep -q '/etc/sudoers'; then refuse "$fix holds a sudo fix, which only the wave 2 guard checks, so prepare it with 2, or split the baseline if it also holds wave 1 rules"; fi
+if [ "$wave" = 2 ] && tr -d '\r' < "$fix" | grep -q -e 'expire-after:' -e 'ttl='; then refuse "$fix holds a wave 1 value, expire-after: or ttl=, so prepare it with 1, or split the baseline if it also holds wave 2 rules"; fi
+if [ "$wave" = 2 ] && ! tr -d '\r' < "$fix" | grep -q '/etc/sudoers'; then tail_file=; fi
 same_value() {
   fix_value=$(tr -d '\r' < "$fix" | grep -o "$1" | sort -u)
   if [ -z "$fix_value" ]; then echo "not present in the fix script: $2"; return 0; fi
@@ -354,17 +356,17 @@ if [ "$wave" = 1 ]; then
 else
   same_value 'timestamp_timeout=-*[0-9.][0-9.]*' 'timestamp_timeout='
 fi
-for f in capture.zsh "$tail_file"; do
+for f in capture.zsh $tail_file; do
   [ -f "$dir/$f" ] && [ -s "$dir/$f" ] || refuse "$dir/$f is missing, so save it from recipe 24 Step 5"
 done
-{ awk 'NR == 1' "$fix"; printf '%s\n' "$inserted"; awk 1 "$dir/capture.zsh"; awk 'NR > 1' "$fix"; awk 1 "$dir/$tail_file"; } | tr -d '\r' > "$out.tmp" || refuse "the copy couldn't be written"
+{ awk 'NR == 1' "$fix"; printf '%s\n' "$inserted"; awk 1 "$dir/capture.zsh"; awk 'NR > 1' "$fix"; if [ -n "$tail_file" ]; then awk 1 "$dir/$tail_file"; else echo 'exit 0'; fi; } | tr -d '\r' > "$out.tmp" || refuse "the copy couldn't be written"
 [ "$(grep -cx -- "$inserted" "$out.tmp")" -eq 1 ] || refuse "the inserted line doesn't occur exactly once"
 mv "$out.tmp" "$out" || refuse "the copy couldn't be renamed"
 head -n 2 "$out"
 echo "lines: $(wc -l < "$out")"
 ```
 
-The prepare fence refuses a wave 1 run of a fix script that holds a sudo fix, because only the wave 2 guard checks the sudoers files. Run it with `1` for the wave 1 baseline and its opt-out, and with `2` only for a baseline whose name holds `wave2`, because a wave 1 script prepared with `2` loses the wave 1 value checks and the second pass. The template's fix pass also runs `/usr/bin/chflags nouchg /etc/security/audit_control`, which clears that file's immutable flag on every fix pass and isn't part of any rule's rendered fix (reasoning from the template, not an mSCP statement).
+The prepare fence refuses a wave 1 run of a fix script that holds a sudo fix, because only the wave 2 guard checks the sudoers files, and a wave 2 run of a fix script that holds a wave 1 value, `expire-after:` or `ttl=`. If a baseline holds rules of both waves, split it. Run the fence with `1` for the wave 1 baseline and its opt-out, and with `2` only for a baseline whose name holds `wave2`, because a wave 1 script prepared with `2` gets no second pass. With `2`, the fence appends the wave 2 guard only when the script holds a sudo fix. A wave 2 script without one, which takes only rows 92 or 22, ends with the line `exit 0` in place of the guard. The template's fix pass also runs `/usr/bin/chflags nouchg /etc/security/audit_control`, which clears that file's immutable flag on every fix pass and isn't part of any rule's rendered fix (reasoning from the template, not an mSCP statement).
 
 Save this fence as `capture.zsh` in the same folder, and the prepare fence inserts it after the second line, so it runs as root before any fix. If `sw_vers` prints no macOS version, the capture stops every fix, so its cleanup never removes an earlier capture:
 
@@ -376,19 +378,19 @@ cap_ver=$(/usr/bin/sw_vers -productVersion)
 [[ -n $cap_ver ]] || { print -u2 "capture: sw_vers printed no macOS version, so no fix runs"; exit 1; }
 cap_snap="$capture_dir/$cap_ver"
 /bin/mkdir -p -m 700 "$capture_dir" && /bin/chmod 700 "$capture_dir" || { print -u2 "capture: $capture_dir can't be created, so no fix runs"; exit 1; }
-# One fix script at a time checks and writes the capture, because Intune runs scripts in parallel.
-cap_lock="$capture_dir/lock"
-/bin/mkdir "$cap_lock" 2>/dev/null || { print -u2 "capture: another fix script holds $cap_lock, so no fix runs"; exit 1; }
+# One fix script at a time checks and writes the capture, because Intune runs scripts in parallel. The kernel frees this lock when the script exits for any reason.
+# While the lock is held, never use print -u on its descriptor or redirect to the lock file, because either frees it.
+: >> "$capture_dir/lock" && zmodload zsh/system && zsystem flock -t 300 -f cap_lock_fd "$capture_dir/lock" || { print -u2 "capture: the capture lock wasn't free within 300 seconds or can't be taken, so no fix runs"; exit 1; }
 if [[ ! -e "$cap_snap/complete" ]]; then
   /bin/rm -rf "$cap_snap"
-  /bin/mkdir -p -m 700 "$cap_snap/files" || { /bin/rmdir "$cap_lock"; print -u2 "capture: $cap_snap can't be created, so no fix runs"; exit 1; }
+  /bin/mkdir -p -m 700 "$cap_snap/files" || { print -u2 "capture: $cap_snap can't be created, so no fix runs"; exit 1; }
   for cap_path in /etc/security/audit_control /etc/security/audit_control.bak /etc/exports /etc/asl/com.apple.install /etc/sudoers.d/mscp /var/audit; do
     [[ -e $cap_path ]] || print "absent: $cap_path" >> "$cap_snap/absent.txt"
   done
   # A folder inside /etc/sudoers.d makes cp fail, and the capture then stops every fix.
   cap_files=(/etc/security/audit_control(N) /etc/security/audit_control.bak(N) /etc/exports(N) /etc/asl/com.apple.install(N) /etc/sudoers*(N.) /etc/sudoers.d/*(N))
   for cap_path in $cap_files; do
-    /bin/mkdir -p "$cap_snap/files${cap_path:h}" && /bin/cp -p "$cap_path" "$cap_snap/files$cap_path" || { /bin/rmdir "$cap_lock"; print -u2 "capture: $cap_path can't be copied, so no fix runs"; exit 1; }
+    /bin/mkdir -p "$cap_snap/files${cap_path:h}" && /bin/cp -p "$cap_path" "$cap_snap/files$cap_path" || { print -u2 "capture: $cap_path can't be copied, so no fix runs"; exit 1; }
   done
   /bin/ls -lOe $cap_files > "$cap_snap/modes.txt"
   /bin/ls -lOe /var/audit > "$cap_snap/var-audit.txt" 2>/dev/null
@@ -412,10 +414,12 @@ if [[ ! -e "$cap_snap/complete" ]]; then
   done
   for cap_home in /System/Volumes/Data/Users/*(N/); do /usr/bin/stat -f '%i %Mp%Lp' "$cap_home"; done > "$cap_snap/home-modes.txt"
   /usr/bin/pmset -g | /usr/bin/grep -w womp > "$cap_snap/womp.txt"
-  print -r -- "$cap_ver" > "$cap_snap/complete" || { /bin/rmdir "$cap_lock"; print -u2 "capture: $cap_snap/complete can't be written, so no fix runs"; exit 1; }
+  print -r -- "$cap_ver" > "$cap_snap/complete" || { print -u2 "capture: $cap_snap/complete can't be written, so no fix runs"; exit 1; }
 fi
-/bin/rmdir "$cap_lock"
+zsystem flock -u $cap_lock_fd
 ```
+
+Before the pilot, sign in to the pilot Mac as a standard user and run `/bin/zsh -fc 'zmodload zsh/system && f=$(/usr/bin/mktemp) && zsystem flock -t 5 -f fd "$f" && zsystem flock -u $fd && /bin/rm -f "$f" && print flock-ok'` once. It changes nothing outside one temporary file. If it prints anything other than `flock-ok`, don't add the fix script to Intune, because the capture's lock would stop every run before any fix.
 
 Save this fence as `wave1-tail.zsh` in the same folder, set `extra_pass` to the owner's answer from Step 2, and the prepare fence appends it after the generated script's last line:
 
@@ -428,7 +432,7 @@ fi
 exit 0
 ```
 
-For wave 2, save this fence as `wave2-guard.zsh` in the same folder and run the prepare fence with `2`, which appends it in place of the wave 1 tail:
+For wave 2, save this fence as `wave2-guard.zsh` in the same folder. When the wave 2 fix script holds a sudo fix, the prepare fence run with `2` appends it in place of the wave 1 tail:
 
 ```zsh
 # Wave 2 guard: checks the sudoers files, puts the captured copies back when visudo rejects them, scans once, and exits.
@@ -468,7 +472,7 @@ Read the pilot Mac in this order, and record counts and rule IDs only:
 
 1. Read recipe 23's custom attribute for the pilot Mac before the fix script runs, and record `rules=`, `fail=` and the failing IDs. The latest pilot reading is `fail=25`.
 2. Let the fix script run once.
-3. On the pilot Mac, read the fix log in `/Library/Logs`, whose name ends `_cis_lvl1_fix_macos_27.0_baseline.log`, until it shows the run complete. With the wave 1 tail's second pass, a complete run adds three lines that start a scan, `Beginning new compliance scan` or `Remediation complete, starting new scan`, and two `Beginning remediation of non-compliant settings` lines, with the last scan's start after the second of those. Without the second pass, it adds two scan lines and one remediation line. For wave 2, the log's name ends `_cis_lvl1_fix_wave2_macos_27.0_baseline.log`, and because the wave 2 guard runs one more scan and no second fix pass, a complete run adds three scan lines and one remediation line (reasoning from the template, not an mSCP statement).
+3. On the pilot Mac, read the fix log in `/Library/Logs`, whose name ends `_cis_lvl1_fix_macos_27.0_baseline.log`, until it shows the run complete. With the wave 1 tail's second pass, a complete run adds three lines that start a scan, `Beginning new compliance scan` or `Remediation complete, starting new scan`, and two `Beginning remediation of non-compliant settings` lines, with the last scan's start after the second of those. Without the second pass, it adds two scan lines and one remediation line. For wave 2, the log's name ends `_cis_lvl1_fix_wave2_macos_27.0_baseline.log`. When the script holds a sudo fix, the wave 2 guard runs one more scan and no second fix pass, so a complete run adds three scan lines and one remediation line. Without a sudo fix there's no guard, so it adds two scan lines and one remediation line (reasoning from the template, not an mSCP statement).
 4. Restart the pilot Mac once, and record the time of the restart in UTC.
 5. Read recipe 23's custom attribute again, and use only a reading whose `checked=` time is later than the restart, because the attribute reads the plist that the report script's last scan wrote. The scan stamps that time with `date -u`, so `checked=` is in UTC (reasoning from the template, not an mSCP statement). Microsoft says "Shell scripts provided in custom attribute profiles run every 8 hours on managed Macs and report their status."
 
@@ -530,7 +534,7 @@ Read the pilot Mac in the order that Step 7 gives, and compare each reading with
 | What to read | Where | Expected |
 |---|---|---|
 | The report before the fix | Recipe 23's custom attribute | `rules=96` and `fail=25`, the latest pilot reading |
-| The run | The fix log on the pilot Mac | Three scan lines and two remediation lines with the second pass, two and one without it, or three and one for wave 2 |
+| The run | The fix log on the pilot Mac | Three scan lines and two remediation lines with the second pass, two and one without it, or for wave 2 three and one with the guard and two and one without it |
 | The report after the restart | Recipe 23's custom attribute, with a `checked=` time later than the restart, both in UTC | 25 failing rules minus at most 11 moved rules, 12 with row 96, plus any newly failing rule |
 | The mode rule | The fix log and the report | Its fix line in the second pass when the copied file failed the mode check, and `audit_control_mode_configure` absent from the failing IDs |
 | The post-pilot read list | The failing IDs in the report | Each of the eight rules that Step 7 lists, read by name, and recorded as passing or failing |
@@ -612,7 +616,7 @@ exit $restore_status
 | `audit_control_mode_configure`, row 6, fails after the fix | The fix copied the example file in after the first scan had read row 6 as passing, so its fix didn't run in that pass. The wave 1 tail's second pass runs its fix after the file exists, so check the `extra_pass` value in the prepared copy and the second remediation line in the fix log. | -- |
 | Commands that run `sudo` fail, and the report fails every check that runs `sudo` | A sudo fix left a sudoers file that `sudo` can't parse. The wave 2 guard puts the captured copies back when `visudo -c` fails. The guard then exits 1, so Intune reports the wave 2 script as Failed. The copies it puts back are the capture's, so a sudoers edit made after the capture is lost. Exclude the Mac from the wave 2 assignment until you find the cause, because each scheduled run fixes the rule again and breaks the file again. If `sudo` still fails, `visudo -c` can't run from an admin account, so use the restore of Rung 2, which runs as root through Intune. | -- |
 | Intune reports the fix script as Failed, and the fix log holds no new remediation line | The capture couldn't create its folder, copy a file or write its `complete` file, or `sw_vers` printed no macOS version, so it exited 1 before any fix. A folder inside `/etc/sudoers.d` is one cause, because `cp` can't copy it. Fix the cause before the next run. | -- |
-| Intune reports the fix script as Failed, and its output says another fix script holds the capture lock | Two fix scripts started together, and the second one stopped before any fix, so it fixes at its next scheduled run, if it has one. If no fix script is running, a run that was stopped in the middle of its capture left the `lock` folder behind, so remove `/Library/Application Support/cis-lvl1-fix-capture/lock` from an admin account. | -- |
+| Intune reports the fix script as Failed, and its output says the capture lock wasn't free or can't be taken | Two fix scripts started together, and the second one waited 300 seconds without the lock, so it stopped before any fix and fixes at its next scheduled run, if it has one. The lock ends when a fix script ends, for any reason, so no lock is left behind to remove. If the output appears on every run, the Mac's zsh can't take the lock, so unassign the script and repeat the read after Step 5's capture fence. | -- |
 | Rows 3, 5, 6, 7, 9 and 14 stop working on a later macOS version | They depend on the audit subsystem. A third-party copy of Apple's deprecation notice says "The audit(4) subsystem has been deprecated since macOS 11.0, disabled since macOS 14.0, and WILL BE REMOVED in a future version of macOS." Read these rules again after each major macOS update. | -- |
 
 Attribution: The rule IDs, the baseline, the rule text and the generated script's functions that this recipe uses come from the macOS Security Compliance Project (mSCP), NIST, [usnistgov/macos_security](https://github.com/usnistgov/macos_security), commit `cc1cc8c8`, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) except as the project's licence file notes; modified: pruned and wrapped. This recipe quotes Microsoft's Intune documentation and cites it, and doesn't relicense it.

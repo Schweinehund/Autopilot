@@ -57,6 +57,10 @@ const CODE = [
   ['C24', 'V-161.13-FENCES', "one('a wave 1 script that holds a sudo fix is refused', false,", "one('a wave 1 script that holds a sudo fix is refused', true,"],
   ['C26', 'V-161.13-FENCES', "one('a negative timestamp_timeout value is compared and refused', false,", "one('a negative timestamp_timeout value is compared and refused', true,"],
   ['C25', 'V-161.13-FIXTURES', 'const VERSION_TEST_RE = /^\\[\\[ -n "?\\$cap_ver"? \\]\\] \\|\\| \\{.*\\bexit [1-9]/;', 'const VERSION_TEST_RE = /./;'],
+  // Quick 261205-lsu: the Q1 to Q3 referee rulings (D-41, D-42, D-43).
+  ['C27', 'V-161.13-FENCES', "one('a wave 2 script that holds a wave 1 value is refused', false,", "one('a wave 2 script that holds a wave 1 value is refused', true,"],
+  ['C28', 'V-161.13-FIXTURES', String.raw`const LOCK_TAKE_RE = /^: >> "\$capture_dir\/lock" && zmodload zsh\/system && zsystem flock -t [0-9]+ -f cap_lock_fd "\$capture_dir\/lock" \|\| \{.*\bexit [1-9]/;`, 'const LOCK_TAKE_RE = /./;'],
+  ['C29', 'V-161.13-FENCES', "one('a wave 1 script that edits /etc/sudoers without sudoers.d/mscp is refused', false,", "one('a wave 1 script that edits /etc/sudoers without sudoers.d/mscp is refused', true,"],
 ];
 
 // Input mutants: A must occur exactly once in recipe 24, and the text recipeText() returns is rewritten A to B.
@@ -74,7 +78,10 @@ const COPY_LOOP = '  done\n  /bin/ls -lOe $cap_files';
 const RESTORE_DIR = 'exit 1; fi\ncapture_dir="/Library/Application Support/cis-lvl1-fix-capture"\ncap_snap="$capture_dir/$(/usr/bin/sw_vers -productVersion)"\n[[ -e';
 const GUARD_CHMOD = 'if [[ -e /etc/sudoers.d/mscp ]]; then /bin/chmod 440 /etc/sudoers.d/mscp; fi';
 const VER_TEST = '[[ -n $cap_ver ]] || { print -u2 "capture: sw_vers printed no macOS version, so no fix runs"; exit 1; }\n';
-const SUDO_REFUSAL = "if [ \"$wave\" = 1 ] && tr -d '\\r' < \"$fix\" | grep -q '/etc/sudoers\\.d/mscp'; then refuse \"$fix holds a sudo fix, which needs the wave 2 guard, so prepare it with 2\"; fi\n";
+const LOCK_TAKE = ': >> "$capture_dir/lock" && zmodload zsh/system && zsystem flock -t 300 -f cap_lock_fd "$capture_dir/lock" || { print -u2 "capture: the capture lock wasn\'t free within 300 seconds or can\'t be taken, so no fix runs"; exit 1; }\n';
+const SUDO_REFUSAL = "if [ \"$wave\" = 1 ] && tr -d '\\r' < \"$fix\" | grep -q '/etc/sudoers'; then refuse \"$fix holds a sudo fix, which only the wave 2 guard checks, so prepare it with 2, or split the baseline if it also holds wave 1 rules\"; fi\n";
+const W1_VALUE_REFUSAL = "if [ \"$wave\" = 2 ] && tr -d '\\r' < \"$fix\" | grep -q -e 'expire-after:' -e 'ttl='; then refuse \"$fix holds a wave 1 value, expire-after: or ttl=, so prepare it with 1, or split the baseline if it also holds wave 2 rules\"; fi\n";
+const NO_GUARD = "if [ \"$wave\" = 2 ] && ! tr -d '\\r' < \"$fix\" | grep -q '/etc/sudoers'; then tail_file=; fi\n";
 // Recipe 24 Step 2 anchors for the DECISIONBLOCK input mutants.
 const CASE2 = '| Option | When to choose | Recorded as |';
 const SECOND_PASS_LEAD = "> **Ask the admin:** When does the wave 1 tail run mSCP's fix and scan a second time?";
@@ -118,6 +125,11 @@ const INPUT = [
   ['I35', "drop the capture's version test", 'V-161.13-FENCES', VER_TEST, ''],
   ['I36', "drop Prepare's wave 1 sudo refusal", 'V-161.13-FENCES', SUDO_REFUSAL, ''],
   ['I37', "narrow Prepare's timestamp_timeout pattern to digits", 'V-161.13-FENCES', "same_value 'timestamp_timeout=-*[0-9.][0-9.]*'", "same_value 'timestamp_timeout=[0-9][0-9]*'"],
+  ['I38', "drop Prepare's wave 2 refusal of the wave 1 values", 'V-161.13-FENCES', W1_VALUE_REFUSAL, ''],
+  ['I39', "drop Prepare's no-guard choice for a wave 2 script without a sudo fix", 'V-161.13-FENCES', NO_GUARD, ''],
+  ['I40', "drop the capture's lock", 'V-161.13-FENCES', LOCK_TAKE, ''],
+  ['I41', "drop the lock file's creation", 'V-161.13-FENCES', ': >> "$capture_dir/lock" && zmodload', 'zmodload'],
+  ['I42', 'narrow the wave 1 sudo needle back to sudoers.d/mscp', 'V-161.13-FENCES', "grep -q '/etc/sudoers'; then refuse", "grep -q '/etc/sudoers\\.d/mscp'; then refuse"],
 ];
 
 function run(source) {

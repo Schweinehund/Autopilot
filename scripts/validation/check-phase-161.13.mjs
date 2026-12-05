@@ -23,7 +23,7 @@
 //   V-161.13-SCOPE               the in-scope table: 21 rows at their baseline positions in ascending order, closed routes equal to the wave membership, Pilot cells unread, no CISO rule, no never-fixed rule on a wave
 //   V-161.13-NOSECRETS           GUID and serial rules over recipe 24 and the phase directory, the placeholder set (each present), no at sign, no past participle of enforce
 //   V-161.13-WIRING              every relative link of recipe 24 resolves with its fragment; recipe 23's callout row and See Also and both hubs each link it once
-//   V-161.13-FENCES              every fence has one role in its language, the sh fences open #!/bin/sh and pass sh -n, the inserted line and the tail pair once, the capture's root test first and its version test before its rm -rf, and the Prepare fence's behavior cases
+//   V-161.13-FENCES              every fence has one role in its language, the sh fences open #!/bin/sh and pass sh -n, the inserted line and the tail pair once, the capture's root test first and its version test before its rm -rf, its lock before its capture test, and the Prepare fence's behavior cases
 //   V-161.13-DECISIONBLOCK       nine Ask-the-admin blocks in the Case 2 grammar, each matching one BLOCKS lead-in with its option count, and no other block
 //   V-161.13-ZSH                 zsh -n on every zsh fence and a non-root synthetic run of a prepared script that stops at the capture's root test; a named SKIP where zsh is absent or the process runs as root (D-37)
 //
@@ -318,6 +318,8 @@ const REPORT_SCRIPT = REPORT_STEM + '_compliance.sh';
 const REPORT_PREPARED = REPORT_STEM + '_compliance.intune.sh';
 const ROOT_MESSAGE = 'must run as root';
 const VERSION_TEST_RE = /^\[\[ -n "?\$cap_ver"? \]\] \|\| \{.*\bexit [1-9]/;
+const LOCK_TAKE_RE = /^: >> "\$capture_dir\/lock" && zmodload zsh\/system && zsystem flock -t [0-9]+ -f cap_lock_fd "\$capture_dir\/lock" \|\| \{.*\bexit [1-9]/;
+const LOCK_FREE = 'zsystem flock -u $cap_lock_fd';
 const MARKER = 'MARKER-161-13-RUN-FIX';
 
 // Every fenced block as { open, body }, found with the same state machine as fenceMask (copied from check-phase-161.12.mjs).
@@ -372,6 +374,10 @@ function fenceRules(text) {
   const verAt = capL.findIndex((l) => VERSION_TEST_RE.test(l.trim()));
   const rmAt = capL.findIndex((l) => /\brm -rf\b/.test(l));
   if (verAt < 0 || (rmAt >= 0 && rmAt < verAt)) problems.push('the Capture fence does not stop on an empty macOS version before its rm -rf');
+  // The capture creates its lock file, takes a kernel lock that fails closed before it tests or removes the capture, and frees it last.
+  const lockAt = capL.findIndex((l) => LOCK_TAKE_RE.test(l.trim()));
+  const gateAt = capL.findIndex((l) => l.includes('/complete'));
+  if (lockAt < 0 || [rmAt, gateAt].some((i) => i >= 0 && i < lockAt) || (capL.at(-1) ?? '').trim() !== LOCK_FREE) problems.push('the Capture fence does not create and take its lock before its capture test and rm -rf, or does not free it on its last line');
   if (/\b(setopt|unsetopt|emulate)\b/.test(cap)) problems.push('the Capture fence sets a shell option');
   const guard = codeLines(byRole['Wave 2 guard']);
   const gText = guard.join('\n');
@@ -444,7 +450,7 @@ function baselineFenceAnalyze(fences, byRoute, sectionOf) {
 function synScript({ stem = FIX_STEM, expire = '60d OR 5G', ttl = '365', timeout = null, body = ['echo BODY-END'] } = {}) {
   const lines = ['#!/bin/zsh --no-rcs', '#    BASELINE: ' + stem, 'baseline_name="' + stem + '"'];
   if (expire !== null) lines.push("  fix_code=\"/usr/bin/sed -i.bak 's/^expire-after.*/expire-after:" + expire + "/' /etc/security/audit_control\"");
-  lines.push('  fix_code="/usr/bin/sed -i x size_only ttl=' + ttl + '/g /etc/asl/com.apple.install"');
+  if (ttl !== null) lines.push('  fix_code="/usr/bin/sed -i x size_only ttl=' + ttl + '/g /etc/asl/com.apple.install"');
   if (timeout !== null) lines.push('/bin/echo \\"Defaults timestamp_timeout=' + timeout + '\\" >> /etc/sudoers.d/mscp"');
   lines.push(...body);
   return lines.join('\r\n');
@@ -482,6 +488,7 @@ function fenceObserve(fences, byRole) {
     const zsh = { capture: byRole.Capture, tail1: byRole['Wave 1 tail'], guard: byRole['Wave 2 guard'] ?? '# wave 2 guard stub\n' };
     const crlf = (s) => s.replace(/\n/g, '\r\n');
     const cases = [];
+    const W2 = { expire: null, ttl: null };
     const one = (name, wantOk, args, { fix = synScript(), drop = null, outName = PREPARED, want = null } = {}) => {
       writeFileSync(join(dir, FIX_SCRIPT), fix);
       writeFileSync(join(dir, 'capture.zsh'), crlf(zsh.capture));
@@ -496,13 +503,16 @@ function fenceObserve(fences, byRole) {
     const w1 = ['1', FIX_SCRIPT, report];
     const w2 = ['2', FIX_SCRIPT, report];
     one('a clean wave 1 script with CRLF and no final newline', true, w1, { want: expectPrepared(synScript(), zsh.capture, zsh.tail1) });
-    one('a clean wave 2 script gets the guard appended', true, w2, { fix: synScript({ timeout: '0' }), want: expectPrepared(synScript({ timeout: '0' }), zsh.capture, zsh.guard) });
+    one('a clean wave 2 script gets the guard appended', true, w2, { fix: synScript({ ...W2, timeout: '0' }), want: expectPrepared(synScript({ ...W2, timeout: '0' }), zsh.capture, zsh.guard) });
+    one('a wave 2 script without a sudo fix ends with exit 0 and no guard', true, w2, { fix: synScript(W2), drop: 'wave2-guard.zsh', want: expectPrepared(synScript(W2), zsh.capture, 'exit 0\n') });
+    one('a wave 2 script that holds a wave 1 value is refused', false, w2, { fix: synScript({ timeout: '0' }) });
     one('a wave 1 script without the expire-after value passes', true, w1, { fix: synScript({ expire: null }) });
     one('a stem mismatch is refused', false, w1, { fix: synScript({ stem: 'cis_lvl1_fix_other_macos_27.0' }) });
     one('a wave 1 script that holds a sudo fix is refused', false, w1, { fix: synScript({ timeout: '0' }) });
+    one('a wave 1 script that edits /etc/sudoers without sudoers.d/mscp is refused', false, w1, { fix: synScript({ body: ['  fix_code="/usr/bin/find /etc/sudoers* -type f -exec sed -i x {} +"', 'echo BODY-END'] }) });
     one('a changed ttl value is refused', false, w1, { fix: synScript({ ttl: '30' }) });
-    one('a changed timestamp_timeout value is refused', false, w2, { fix: synScript({ timeout: '5' }) });
-    one('a negative timestamp_timeout value is compared and refused', false, w2, { fix: synScript({ timeout: '-1' }) });
+    one('a changed timestamp_timeout value is refused', false, w2, { fix: synScript({ ...W2, timeout: '5' }) });
+    one('a negative timestamp_timeout value is compared and refused', false, w2, { fix: synScript({ ...W2, timeout: '-1' }) });
     one('a missing capture file is refused', false, w1, { drop: 'capture.zsh' });
     one('a wrong argument count is refused', false, ['1', FIX_SCRIPT]);
     one('a wave other than 1 or 2 is refused', false, ['3', FIX_SCRIPT, report]);
@@ -702,7 +712,7 @@ const EXPECT_SCOPE = 16;
 const EXPECT_IDENT = 4;
 const EXPECT_TEXT = 6;
 const EXPECT_WIRING = 6;
-const EXPECT_FENCE = 23;
+const EXPECT_FENCE = 27;
 const EXPECT_BASE = 9;
 const EXPECT_BEHAVIOR = 3;
 const EXPECT_ZSH = 5;
@@ -810,6 +820,7 @@ check('V-161.13-FIXTURES', () => {
   // Fence cases: one synthetic fence per role, then one edit each.
   const DIR_LINE = 'capture_dir="/x"\n';
   const VER_TEST = '[[ -n $cap_ver ]] || { exit 1; }\n';
+  const LOCK_LINE = ': >> "$capture_dir/lock" && zmodload zsh/system && zsystem flock -t 300 -f cap_lock_fd "$capture_dir/lock" || { exit 1; }\n';
   const GUARD_IF = 'if [[ -e /etc/sudoers.d/mscp ]]; then /bin/' + GUARD_CHMOD + '; fi\n';
   const SYN = {
     'Audit file read': '#!/bin/sh\n# Audit file read: a\n/bin/ls -lOe /etc/x\n',
@@ -819,7 +830,7 @@ check('V-161.13-FIXTURES', () => {
     Override: '# Override: o\n',
     Generate: '#!/bin/sh\n# Generate: g\necho g\n',
     Prepare: '#!/bin/sh\n# Prepare: p\nprintf "%s\\n" "' + INSERTED_LINE + '"\n',
-    Capture: '# Capture: c\nif [[ $EUID -ne 0 ]]; then exit 1; fi\n' + DIR_LINE + VER_TEST + '/bin/rm -rf /x/v\nf=(/etc/x/*(N))\n/bin/cp -p $f /tmp/\n',
+    Capture: '# Capture: c\nif [[ $EUID -ne 0 ]]; then exit 1; fi\n' + DIR_LINE + LOCK_LINE + VER_TEST + '/bin/rm -rf /x/v\nf=(/etc/x/*(N))\n/bin/cp -p $f /tmp/\n' + LOCK_FREE + '\n',
     'Wave 1 tail': '# Wave 1 tail: t\n' + TAIL_PAIR + '\nexit 0\n',
     'Wave 2 guard': '# Wave 2 guard: g\n' + GUARD_IF + 'if ! /usr/sbin/visudo -c; then /usr/sbin/visudo -c; fi\nrun_scan\nexit 0\n',
     Restore: RESTORE_SHEBANG + '\n# Restore: r\nif [[ $EUID -ne 0 ]]; then exit 1; fi\n' + DIR_LINE + 'exit 0\n',
@@ -845,6 +856,10 @@ check('V-161.13-FIXTURES', () => {
     ['a capture that sets a shell option fires', has(fr({ Capture: SYN.Capture + 'setopt NULL_GLOB\n' }), 'sets a shell option')],
     ['a capture without the version test fires', has(fr({ Capture: SYN.Capture.replace(VER_TEST, '') }), 'does not stop on an empty macOS version')],
     ['a capture that removes before the version test fires', has(fr({ Capture: SYN.Capture.replace(VER_TEST + '/bin/rm -rf /x/v\n', '/bin/rm -rf /x/v\n' + VER_TEST) }), 'does not stop on an empty macOS version')],
+    ['a capture without its lock fires', has(fr({ Capture: SYN.Capture.replace(LOCK_LINE, '') }), 'does not create and take its lock')],
+    ['a capture that locks a file it never creates fires', has(fr({ Capture: SYN.Capture.replace(LOCK_LINE, LOCK_LINE.replace(': >> "$capture_dir/lock" && ', '')) }), 'does not create and take its lock')],
+    ['a capture that locks after its rm -rf fires', has(fr({ Capture: SYN.Capture.replace(LOCK_LINE, '').replace('/bin/rm -rf /x/v\n', '/bin/rm -rf /x/v\n' + LOCK_LINE) }), 'does not create and take its lock')],
+    ['a capture that never frees its lock fires', has(fr({ Capture: SYN.Capture.replace(LOCK_FREE + '\n', '') }), 'does not create and take its lock')],
     ['a guard that holds run_fix fires', has(fr(guardOf(GUARD_IF + 'run_fix\n/usr/sbin/visudo -c\n/usr/sbin/visudo -c\nrun_scan\nexit 0\n')), 'holds run_fix')],
     ['a guard with one visudo -c fires', has(fr(guardOf(GUARD_IF + '/usr/sbin/visudo -c\nrun_scan\nexit 0\n')), 'expected at least 2')],
     ['a guard that scans twice fires', has(fr(guardOf(GUARD_IF + '/usr/sbin/visudo -c\n/usr/sbin/visudo -c\nrun_scan\nrun_scan\nexit 0\n')), 'run_scan 2 time(s)')],
