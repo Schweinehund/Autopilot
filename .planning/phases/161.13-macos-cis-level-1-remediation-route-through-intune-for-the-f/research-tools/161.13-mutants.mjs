@@ -53,6 +53,9 @@ const CODE = [
   ['C21', 'V-161.13-DECISIONBLOCK', "  ['more than one user shares', 3],", "  ['more than one user shares', 2],"],
   ['C22', 'V-161.13-DECISIONBLOCK', "  ['Which time server', 3],", "  ['Which time server', 4],"],
   ['C23', 'V-161.13-DECISIONBLOCK', "  ['the login banner, take', 3],", "  ['the login banner, take', 2],"],
+  // 161.13-05: the wave 1 sudo refusal (review item 1) and the capture's version test (review item 2).
+  ['C24', 'V-161.13-FENCES', "one('a wave 1 script that holds a sudo fix is refused', false,", "one('a wave 1 script that holds a sudo fix is refused', true,"],
+  ['C25', 'V-161.13-FIXTURES', 'const VERSION_TEST_RE = /^\\[\\[ -n "?\\$cap_ver"? \\]\\] \\|\\| \\{.*\\bexit [1-9]/;', 'const VERSION_TEST_RE = /./;'],
 ];
 
 // Input mutants: A must occur exactly once in recipe 24, and the text recipeText() returns is rewritten A to B.
@@ -69,6 +72,8 @@ const HEREDOC = "inserted=$(cat <<'EOF'\nset -- --cfc\nEOF";
 const COPY_LOOP = '  done\n  /bin/ls -lOe $cap_files';
 const RESTORE_DIR = 'exit 1; fi\ncapture_dir="/Library/Application Support/cis-lvl1-fix-capture"\ncap_snap="$capture_dir/$(/usr/bin/sw_vers -productVersion)"\n[[ -e';
 const GUARD_CHMOD = 'if [[ -e /etc/sudoers.d/mscp ]]; then /bin/chmod 440 /etc/sudoers.d/mscp; fi';
+const VER_TEST = '[[ -n $cap_ver ]] || { print -u2 "capture: sw_vers printed no macOS version, so no fix runs"; exit 1; }\n';
+const SUDO_REFUSAL = "if [ \"$wave\" = 1 ] && tr -d '\\r' < \"$fix\" | grep -q '/etc/sudoers\\.d/mscp'; then refuse \"$fix holds a sudo fix, which needs the wave 2 guard, so prepare it with 2\"; fi\n";
 // Recipe 24 Step 2 anchors for the DECISIONBLOCK input mutants.
 const CASE2 = '| Option | When to choose | Recorded as |';
 const SECOND_PASS_LEAD = "> **Ask the admin:** When does the wave 1 tail run mSCP's fix and scan a second time?";
@@ -109,6 +114,8 @@ const INPUT = [
   ['I32', 'add a tenth block', 'V-161.13-DECISIONBLOCK', SEE, SEE + '\n> **Ask the admin:** Is this a tenth question?\n\n' + CASE2 + '\n|---|---|---|\n| a | b | c |\n| d | e | f |\n'],
   ['I33', 'remove one time server option row', 'V-161.13-DECISIONBLOCK', TIME_ROW_A, ''],
   ['I34', 'give the banner block a Case 1 table', 'V-161.13-DECISIONBLOCK', BANNER_LEAD_END + CASE2, BANNER_LEAD_END + '| Option | When to choose | Consequence if wrong | Branch |'],
+  ['I35', "drop the capture's version test", 'V-161.13-FENCES', VER_TEST, ''],
+  ['I36', "drop Prepare's wave 1 sudo refusal", 'V-161.13-FENCES', SUDO_REFUSAL, ''],
 ];
 
 function run(source) {

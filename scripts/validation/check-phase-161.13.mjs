@@ -23,7 +23,7 @@
 //   V-161.13-SCOPE               the in-scope table: 21 rows at their baseline positions in ascending order, closed routes equal to the wave membership, Pilot cells unread, no CISO rule, no never-fixed rule on a wave
 //   V-161.13-NOSECRETS           GUID and serial rules over recipe 24 and the phase directory, the placeholder set (each present), no at sign, no past participle of enforce
 //   V-161.13-WIRING              every relative link of recipe 24 resolves with its fragment; recipe 23's callout row and See Also and both hubs each link it once
-//   V-161.13-FENCES              every fence has one role in its language, the sh fences open #!/bin/sh and pass sh -n, the inserted line and the tail pair once, the capture's root test first, and the Prepare fence's behavior cases
+//   V-161.13-FENCES              every fence has one role in its language, the sh fences open #!/bin/sh and pass sh -n, the inserted line and the tail pair once, the capture's root test first and its version test before its rm -rf, and the Prepare fence's behavior cases
 //   V-161.13-DECISIONBLOCK       nine Ask-the-admin blocks in the Case 2 grammar, each matching one BLOCKS lead-in with its option count, and no other block
 //   V-161.13-ZSH                 zsh -n on every zsh fence and a non-root synthetic run of a prepared script that stops at the capture's root test; a named SKIP where zsh is absent or the process runs as root (D-37)
 //
@@ -317,6 +317,7 @@ const REPORT_STEM = 'cis_lvl1_macos_27.0';
 const REPORT_SCRIPT = REPORT_STEM + '_compliance.sh';
 const REPORT_PREPARED = REPORT_STEM + '_compliance.intune.sh';
 const ROOT_MESSAGE = 'must run as root';
+const VERSION_TEST_RE = /^\[\[ -n "?\$cap_ver"? \]\] \|\| \{.*\bexit [1-9]/;
 const MARKER = 'MARKER-161-13-RUN-FIX';
 
 // Every fenced block as { open, body }, found with the same state machine as fenceMask (copied from check-phase-161.12.mjs).
@@ -366,6 +367,11 @@ function fenceRules(text) {
   }
   const cap = codeLines(byRole.Capture).join('\n');
   if (!cap.includes('(N)') || !cap.includes('cp -p')) problems.push('the Capture fence lacks the (N) glob form or cp -p');
+  // An empty sw_vers version makes cap_snap the capture folder itself, so the rm -rf must follow a test that stops the run.
+  const capL = codeLines(byRole.Capture);
+  const verAt = capL.findIndex((l) => VERSION_TEST_RE.test(l.trim()));
+  const rmAt = capL.findIndex((l) => /\brm -rf\b/.test(l));
+  if (verAt < 0 || (rmAt >= 0 && rmAt < verAt)) problems.push('the Capture fence does not stop on an empty macOS version before its rm -rf');
   if (/\b(setopt|unsetopt|emulate)\b/.test(cap)) problems.push('the Capture fence sets a shell option');
   const guard = codeLines(byRole['Wave 2 guard']);
   const gText = guard.join('\n');
@@ -493,6 +499,7 @@ function fenceObserve(fences, byRole) {
     one('a clean wave 2 script gets the guard appended', true, w2, { fix: synScript({ timeout: '0' }), want: expectPrepared(synScript({ timeout: '0' }), zsh.capture, zsh.guard) });
     one('a wave 1 script without the expire-after value passes', true, w1, { fix: synScript({ expire: null }) });
     one('a stem mismatch is refused', false, w1, { fix: synScript({ stem: 'cis_lvl1_fix_other_macos_27.0' }) });
+    one('a wave 1 script that holds a sudo fix is refused', false, w1, { fix: synScript({ timeout: '0' }) });
     one('a changed ttl value is refused', false, w1, { fix: synScript({ ttl: '30' }) });
     one('a changed timestamp_timeout value is refused', false, w2, { fix: synScript({ timeout: '5' }) });
     one('a missing capture file is refused', false, w1, { drop: 'capture.zsh' });
@@ -694,7 +701,7 @@ const EXPECT_SCOPE = 16;
 const EXPECT_IDENT = 4;
 const EXPECT_TEXT = 6;
 const EXPECT_WIRING = 6;
-const EXPECT_FENCE = 21;
+const EXPECT_FENCE = 23;
 const EXPECT_BASE = 9;
 const EXPECT_BEHAVIOR = 3;
 const EXPECT_ZSH = 5;
@@ -801,6 +808,7 @@ check('V-161.13-FIXTURES', () => {
 
   // Fence cases: one synthetic fence per role, then one edit each.
   const DIR_LINE = 'capture_dir="/x"\n';
+  const VER_TEST = '[[ -n $cap_ver ]] || { exit 1; }\n';
   const GUARD_IF = 'if [[ -e /etc/sudoers.d/mscp ]]; then /bin/' + GUARD_CHMOD + '; fi\n';
   const SYN = {
     'Audit file read': '#!/bin/sh\n# Audit file read: a\n/bin/ls -lOe /etc/x\n',
@@ -810,7 +818,7 @@ check('V-161.13-FIXTURES', () => {
     Override: '# Override: o\n',
     Generate: '#!/bin/sh\n# Generate: g\necho g\n',
     Prepare: '#!/bin/sh\n# Prepare: p\nprintf "%s\\n" "' + INSERTED_LINE + '"\n',
-    Capture: '# Capture: c\nif [[ $EUID -ne 0 ]]; then exit 1; fi\n' + DIR_LINE + 'f=(/etc/x/*(N))\n/bin/cp -p $f /tmp/\n',
+    Capture: '# Capture: c\nif [[ $EUID -ne 0 ]]; then exit 1; fi\n' + DIR_LINE + VER_TEST + '/bin/rm -rf /x/v\nf=(/etc/x/*(N))\n/bin/cp -p $f /tmp/\n',
     'Wave 1 tail': '# Wave 1 tail: t\n' + TAIL_PAIR + '\nexit 0\n',
     'Wave 2 guard': '# Wave 2 guard: g\n' + GUARD_IF + 'if ! /usr/sbin/visudo -c; then /usr/sbin/visudo -c; fi\nrun_scan\nexit 0\n',
     Restore: RESTORE_SHEBANG + '\n# Restore: r\nif [[ $EUID -ne 0 ]]; then exit 1; fi\n' + DIR_LINE + 'exit 0\n',
@@ -834,6 +842,8 @@ check('V-161.13-FIXTURES', () => {
     ['a capture that tests root second fires', has(fr({ Capture: '# Capture: c\nf=(/etc/x/*(N))\nif [[ $EUID -ne 0 ]]; then exit 1; fi\n' + DIR_LINE + '/bin/cp -p $f /tmp/\n' }), 'does not test EUID')],
     ['a capture without the (N) form fires', has(fr({ Capture: SYN.Capture.replace('(N)', '') }), 'lacks the (N) glob form')],
     ['a capture that sets a shell option fires', has(fr({ Capture: SYN.Capture + 'setopt NULL_GLOB\n' }), 'sets a shell option')],
+    ['a capture without the version test fires', has(fr({ Capture: SYN.Capture.replace(VER_TEST, '') }), 'does not stop on an empty macOS version')],
+    ['a capture that removes before the version test fires', has(fr({ Capture: SYN.Capture.replace(VER_TEST + '/bin/rm -rf /x/v\n', '/bin/rm -rf /x/v\n' + VER_TEST) }), 'does not stop on an empty macOS version')],
     ['a guard that holds run_fix fires', has(fr(guardOf(GUARD_IF + 'run_fix\n/usr/sbin/visudo -c\n/usr/sbin/visudo -c\nrun_scan\nexit 0\n')), 'holds run_fix')],
     ['a guard with one visudo -c fires', has(fr(guardOf(GUARD_IF + '/usr/sbin/visudo -c\nrun_scan\nexit 0\n')), 'expected at least 2')],
     ['a guard that scans twice fires', has(fr(guardOf(GUARD_IF + '/usr/sbin/visudo -c\n/usr/sbin/visudo -c\nrun_scan\nrun_scan\nexit 0\n')), 'run_scan 2 time(s)')],
@@ -985,7 +995,7 @@ check('V-161.13-FENCES', () => {
   const obs = fenceObserve(r.fences, r.byRole);
   const p = behaviorJudge(obs);
   if (p.length) return bad(p);
-  return ok(r.fences.length + ' fences, each with one role in its language; sh -n ' + obs.syntax.length + ' of ' + obs.syntax.length + '; no fence holds ' + FORBIDDEN_FLAGS.join(' or ') + '; "' + INSERTED_LINE + '" once, in Prepare; "' + TAIL_PAIR + '" once, in the Wave 1 tail; the capture and restore test root first and share one capture_dir line; the guard holds no run_fix, two visudo -c, one run_scan and a guarded chmod; the read fences write nothing; ' + obs.cases.length + ' Prepare behavior cases hold');
+  return ok(r.fences.length + ' fences, each with one role in its language; sh -n ' + obs.syntax.length + ' of ' + obs.syntax.length + '; no fence holds ' + FORBIDDEN_FLAGS.join(' or ') + '; "' + INSERTED_LINE + '" once, in Prepare; "' + TAIL_PAIR + '" once, in the Wave 1 tail; the capture and restore test root first and share one capture_dir line; the capture stops on an empty version before its rm -rf; the guard holds no run_fix, two visudo -c, one run_scan and a guarded chmod; the read fences write nothing; ' + obs.cases.length + ' Prepare behavior cases hold');
 });
 
 // ── V-161.13-ZSH ──────────────────────────────────────────────────────────────────────────────
