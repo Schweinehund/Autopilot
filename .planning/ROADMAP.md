@@ -1216,3 +1216,12 @@ Plans:
 
 Plans:
 - [ ] TBD (promote with /gsd-review-backlog when ready)
+
+### Phase 999.61: Re-project the CIS ledger rows that the pre-build pilot reading contradicts (BACKLOG)
+
+**Goal:** [Captured for future planning] Phase 161.12 D-14 and D-20: the owner's pre-build reading of 2026-12-04 (quick 261204-p95, 41 of 96 pass) contradicts 14 check-only projections in recipe 23's ledger: rows 29, 59, 80 and 87 project pass and read fail, and rows 1, 2, 4, 6, 8, 10, 11, 12, 13 and 46 project fail and read pass. Rows 76 and 84 project pass and read fail on recipe 21 Step 5 keys that predate Phase 161.12, and the reading doesn't record whether that profile was on the Mac; they stay undetermined until the owner's Device Management check confirms whether Step 5 was assigned to the pilot Mac, and are neither contradicted nor counted as undeployed. With the post-build reading of 999.56, re-project these 16 rows and the 13 rows projected unknown (read 7 pass, 6 fail), and move the projected pass count, the Step 6 sentence and the leaf's ledger pins in one commit.
+**Requirements:** TBD
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (promote with /gsd-review-backlog when ready)
