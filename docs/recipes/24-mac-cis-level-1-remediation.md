@@ -56,7 +56,7 @@ Each row names one rule in this recipe's scope, which is the 20 rules outside th
 | 7 | `audit_control_owner_configure` | Wave 1 | The audit file read | [PILOT] not read |
 | 9 | `audit_files_mode_configure` | Wave 1 | The audit file read; read this rule again after the audit service starts | [PILOT] not read |
 | 14 | `audit_retention_configure` | Wave 1 | The audit file read and the size of `/var/audit` | [PILOT] not read |
-| 19 | `os_external_apfs_hfs_volumes_encrypted` | Manual | Its check never passes on its own | [PILOT] not read |
+| 19 | `os_external_apfs_hfs_volumes_encrypted` | Manual | Its check never passes | [PILOT] not read |
 | 22 | `os_home_folders_secure` | Wave 2 | Whether the Mac is shared by more than one user | [PILOT] not read |
 | 24 | `os_install_log_retention_configure` | Wave 1 | A copy of `/etc/asl/com.apple.install` | [PILOT] not read |
 | 29 | `os_nfsd_disable` | Wave 1 | A copy of `/etc/exports`; read after one restart | [PILOT] not read |
@@ -126,8 +126,8 @@ The audit file read in Step 1 shows whether `/etc/security/audit_control.example
 | Option | When to choose | Recorded as |
 |---|---|---|
 | All 12 wave 1 rules | The audit file read printed a line for `/etc/security/audit_control.example`, so the example file is present. | The wave 1 fix baseline as Step 3 shows it. |
-| Wave 1 without the six audit rules, rows 3, 5, 6, 7, 9 and 14 | The read printed `absent: /etc/security/audit_control.example`. | A wave 1 baseline with no `Auditing` section, which keeps 6 rules. The six audit rules keep failing in recipe 23's report. |
-| All 12 rules, kept knowing that the six audit rules can't pass | The example file is absent, and the owner wants the audit rules in the script anyway. | The wave 1 fix baseline as Step 3 shows it, with a note that the six audit rules keep failing. |
+| Wave 1 without the six audit rules, rows 3, 5, 6, 7, 9 and 14 | The read printed `absent: /etc/security/audit_control.example`. | A wave 1 baseline with no `Auditing` section, which keeps 6 rules. Rows 3, 5, 7, 9 and 14 keep failing in recipe 23's report, and row 6 keeps its current reading. |
+| All 12 rules, kept knowing that the six audit rules can't pass | The example file is absent, and the owner wants the audit rules in the script anyway. | The wave 1 fix baseline as Step 3 shows it, with a note that rows 3, 5, 7, 9 and 14 keep failing. |
 
 Row 96's fix runs `/usr/bin/pmset -a womp 0`, which turns off Wake for network access on every Mac that takes it. A desktop Mac that your team wakes over the network then stops waking that way (reasoning from the fix, not an mSCP statement).
 
@@ -154,18 +154,18 @@ Wave 2 is a second fix script with its own baseline, and it runs only the rows t
 
 | Option | When to choose | Recorded as |
 |---|---|---|
-| Take row 45, the sudo timeout | The owner accepts one of the sudo timeout options that follow. | `os_sudo_timeout_configure` in the wave 2 baseline, and the wave 2 guard. |
+| Take row 45, the sudo timeout | The owner accepts one of the sudo timeout options that follow. | `os_sudo_timeout_configure` in the wave 2 baseline, and the wave 2 guard, unless the sudo timeout answer is the `exception` row, which leaves row 45 out of every baseline. |
 | Take row 44, sudo logging | The owner wants sudo to log the commands that it allows. | `os_sudo_log_enforce` in the wave 2 baseline, and the wave 2 guard. |
 | Take row 22, secure home folders | The owner wants home folders closed to other users, and answers the shared Mac question that follows. | `os_home_folders_secure` in the wave 2 baseline. |
 | Take none | The owner wants wave 1 only. | None of the three rows in a baseline. Wave 2 exists only if the owner takes row 92 in the next question, and the three rows keep failing in recipe 23's report. |
 
-Row 92's fix rewrites eight authorization rights so that each one asks for an admin user: `system.preferences` and the rights for Energy Saver, Network, Printing, Sharing, Software Update, Startup Disk and Time Machine. A standard user then needs an admin's name and password to unlock those eight System Settings panes (reasoning from the rendered fix, not an mSCP statement). The pilot runs the standard-user test of the panes. If the pilot shows an effect on Platform SSO, row 92 goes to the CISO beside the screen unlock rule, and this answer no longer decides it.
+Row 92's fix rewrites eight authorization rights so that each one asks for an admin user: `system.preferences` and the rights for Energy Saver, Network, Printing, Sharing, Software Update, Startup Disk and Time Machine. A standard user then needs an admin's name and password for each of those eight rights in System Settings, where `system.preferences` is a general right and not a single pane (reasoning from the rendered fix, not an mSCP statement). The pilot runs the standard-user test of those rights. If the pilot shows an effect on Platform SSO, row 92 goes to the CISO beside the screen unlock rule, and this answer no longer decides it.
 
 > **Ask the admin:** Does row 92 lock the System Settings panes for standard users?
 
 | Option | When to choose | Recorded as |
 |---|---|---|
-| Take row 92 | The owner accepts that a standard user needs an admin to unlock the eight panes. | `system_settings_system_wide_preferences_configure` in the wave 2 baseline. |
+| Take row 92 | The owner accepts that a standard user needs an admin for the eight rights. | `system_settings_system_wide_preferences_configure` in the wave 2 baseline. |
 | Leave row 92 out | Standard users must keep changing those settings themselves. | Row 92 in no baseline. It keeps failing in recipe 23's report. |
 
 Ask the next question only when the owner takes row 45. CIS's value for row 45 is `0`, so sudo asks for a password on every command (reasoning from the value, not an mSCP statement). A `custom/rules/` override reaches every script that you generate from the same `macos_security` clone, so it changes recipe 23's report script too, and you regenerate that script and upload it again, a tenant change that the owner approves first (reasoning from the generator, not an mSCP statement). Step 5's prepare fence refuses a wave 2 script whose `timestamp_timeout=` value differs from the report script's, so the fix and the report always carry the same value.
@@ -176,9 +176,9 @@ Ask the next question only when the owner takes row 45. CIS's value for row 45 i
 |---|---|---|
 | CIS's `0` | The owner accepts a password prompt for every `sudo` command. | No override. Row 45 passes without tailoring. |
 | Another value through a `custom/rules/` override | The owner wants a longer timeout and accepts that you generate recipe 23's report script again with the same override. | An override for `os_sudo_timeout_configure` with the owner's value, and the regenerated report script. |
-| Another value plus an `exception` row | The owner wants a longer timeout and accepts that row 45 reads as failing. | Row 45 left out of the wave 2 baseline, because the prepare fence refuses a timeout that differs from the report's, and an `exception` row for row 45 in your copy of recipe 23's ledger that records the owner's value. |
+| Another value plus an `exception` row | The owner wants a longer timeout without a regenerated report script, and accepts that this recipe applies no value: the Mac keeps its current timeout, and row 45 reads as failing. | Row 45 left out of the wave 2 baseline, because the prepare fence refuses a timeout that differs from the report's, and an `exception` row for row 45 in your copy of recipe 23's ledger that records the owner's value. No fix script sets that value. |
 
-Row 22's fix removes group and other access from each home folder under `/System/Volumes/Data/Users` whose mode isn't 700 or 711, except the Shared and Guest folders. On a Mac that more than one user shares, a user who reads another user's home folder loses that access (reasoning from the rendered fix, not an mSCP statement).
+Row 22's fix removes group and other access from each home folder under `/System/Volumes/Data/Users` whose mode isn't 700 or 711, except folders whose path holds `Shared` or `Guest`. On a Mac that more than one user shares, a user who reads another user's home folder loses that access (reasoning from the rendered fix, not an mSCP statement).
 
 > **Ask the admin:** How does row 22, secure home folders, apply to Macs that more than one user shares?
 
@@ -188,23 +188,23 @@ Row 22's fix removes group and other access from each home folder under `/System
 | Shared Macs opt out through an opt-out baseline | Some Macs are shared. A shared Mac that isn't in the opt-out group still takes the fix, so a missed Mac ends up with the closed folders (fail-closed). | Row 22 in the wave 2 baseline, plus an opt-out baseline without row 22 for the shared Macs, as Step 3 describes. |
 | Shared Macs take an exemption | The pilot confirms how the script reads an exemption, and the exemption reaches each shared Mac before the wave 2 script does. | An exemption for `os_home_folders_secure` in the wave 2 script's own audit domain, assigned to the shared Macs before the script, a tenant change that the owner approves first. How the script reads it is `[PILOT]`. |
 
-Row 94's check reads `timeServer` in `com.apple.MCX` and expects CIS's value, `time.apple.com`, unless you tailor the report baseline. In the research run, a `custom/rules/` override changed only the expected value in the generated script, and it kept recipe 23's file name, plist name and fences (measured, not an mSCP statement). Macs on recipe 22's script route take no Time Server payload, so they stay recipe 22's carve-out, whatever the answer.
+Row 94's check reads `timeServer` in `com.apple.MCX` and expects CIS's value, `time.apple.com`, unless you tailor the report baseline. In the research run, a `custom/rules/` override changed only the expected value in the generated script, and it kept recipe 23's file name and plist name (measured, not an mSCP statement), so recipe 23's fences still apply (reasoning, not an mSCP statement). Macs on recipe 22's script route take no Time Server payload, so they stay recipe 22's carve-out, whatever the answer. The payload change and any regenerated report script are tenant changes that the owner approves first.
 
 > **Ask the admin:** Which time server do the Macs use for row 94?
 
 | Option | When to choose | Recorded as |
 |---|---|---|
-| (a) `time.apple.com`, CIS's value | The organization uses Apple's time server. | `time.apple.com` in recipe 22 Step 10's payload. Row 94 passes without tailoring. |
+| (a) `time.apple.com`, CIS's value | The organization uses Apple's time server. | `time.apple.com` in recipe 22 Step 10's payload. Row 94 passes without tailoring on a Mac that takes the payload. |
 | (b) `<TIME_SERVER>` plus a tailored value (recommended) | The organization runs its own time server. The override keeps recipe 23's stem, plist and fences. | `<TIME_SERVER>` in recipe 22 Step 10's payload, Step 3's override file with `<TIME_SERVER>`, and the regenerated report script. |
 | (c) `<TIME_SERVER>` plus an `exception` row | The organization runs its own time server and doesn't tailor the report. | `<TIME_SERVER>` in recipe 22 Step 10's payload, and an `exception` row for row 94 in your copy of recipe 23's ledger. Row 94 reads as failing. |
 
-The banner read in Step 1 prints the login window text that the Mac reads, through the banner rule's own check command. The check compares the base64 of that text with its expected value, so a tailored value must equal `<LOGIN_BANNER_TEXT>` byte for byte, line breaks included (reasoning from the check, not an mSCP statement). Never set CIS's own value for the rule, which is a test message.
+The banner read in Step 1 prints the login window text that the Mac reads, through the banner rule's own check command. The check compares the base64 of that text with its expected value, so a tailored value must equal `<LOGIN_BANNER_TEXT>` byte for byte, line breaks included (reasoning from the check, not an mSCP statement). Never set CIS's own value for the rule, which is a test message. The read runs as a standard user and the check runs as root, so a value that no profile manages can read differently for the two `[PILOT]`. A profile assignment and any regenerated report script are tenant changes that the owner approves first.
 
 > **Ask the admin:** After the banner read, which route does row 75, the login banner, take?
 
 | Option | When to choose | Recorded as |
 |---|---|---|
-| Assign recipe 21 Step 5's login window profile | The banner read printed nothing, so the Mac shows no banner. | An assignment of recipe 21 Step 5's profile, which the owner approves as a tenant change. |
+| Assign recipe 21 Step 5's login window profile | The banner read printed nothing, so the Mac shows no banner. | An assignment of recipe 21 Step 5's profile with `LoginwindowText` set to `<LOGIN_BANNER_TEXT>`, which the owner approves as a tenant change. Row 75 keeps failing after the assignment alone, because the check expects CIS's value, so read the banner again after the profile lands and take the tailoring option, a second tenant change (reasoning from the check, not an mSCP statement). |
 | Tailor the report baseline to `<LOGIN_BANNER_TEXT>` | The read printed your organization's text. | A banner override with `<LOGIN_BANNER_TEXT>` in `custom/rules/`, and the regenerated report script. |
 | Record an `exception` row | The read printed any other text. | An `exception` row for row 75 in your copy of recipe 23's ledger. Row 75 reads as failing. |
 
@@ -265,6 +265,7 @@ Apply the Step 2 answers to these two fences before you generate anything:
 - **Rows not taken.** Delete each rule that the owner didn't take, then delete each section that the deletion leaves with no rules.
 - **Row 96.** When the owner takes it, add `system_settings_wake_network_access_disable` as the last rule under `System Settings` in the wave 1 baseline, which is its place in the stock order.
 - **The second pass.** That answer changes no baseline. It's the `extra_pass` value in Step 5's wave 1 tail.
+- **An empty wave 2.** If the answers leave no rule in the wave 2 baseline, for example row 45 alone with the `exception` answer, there's no wave 2 script.
 
 An opt-out baseline, for the desktops of the Wake on LAN answer or the shared Macs of the home folder answer, is its wave's baseline without that one rule. Save it under its own name that starts `cis_lvl1_fix`, for example `cis_lvl1_fix_shared_wave2_macos_27.0.yaml`, delete every section that it leaves with no rules, and then generate and prepare it like its wave's baseline. Assign it only to the opt-out Macs, and exclude those Macs from the wave's own assignment, as Step 8 describes.
 
@@ -351,7 +352,7 @@ if [ "$wave" = 1 ]; then
   same_value 'expire-after:[^/]*' 'expire-after:'
   same_value 'ttl=[0-9][0-9]*' 'ttl='
 else
-  same_value 'timestamp_timeout=[0-9][0-9]*' 'timestamp_timeout='
+  same_value 'timestamp_timeout=-*[0-9.][0-9.]*' 'timestamp_timeout='
 fi
 for f in capture.zsh "$tail_file"; do
   [ -f "$dir/$f" ] && [ -s "$dir/$f" ] || refuse "$dir/$f is missing, so save it from recipe 24 Step 5"
@@ -363,28 +364,31 @@ head -n 2 "$out"
 echo "lines: $(wc -l < "$out")"
 ```
 
-The prepare fence refuses a wave 1 run of a fix script that holds a sudo fix, because only the wave 2 guard checks the sudoers files.
+The prepare fence refuses a wave 1 run of a fix script that holds a sudo fix, because only the wave 2 guard checks the sudoers files. Run it with `1` for the wave 1 baseline and its opt-out, and with `2` only for a baseline whose name holds `wave2`, because a wave 1 script prepared with `2` loses the wave 1 value checks and the second pass. The template's fix pass also runs `/usr/bin/chflags nouchg /etc/security/audit_control`, which clears that file's immutable flag on every fix pass and isn't part of any rule's rendered fix (reasoning from the template, not an mSCP statement).
 
 Save this fence as `capture.zsh` in the same folder, and the prepare fence inserts it after the second line, so it runs as root before any fix. If `sw_vers` prints no macOS version, the capture stops every fix, so its cleanup never removes an earlier capture:
 
 ```zsh
-# Capture: runs as root before any fix, records the state the fixes change, and writes no host name and no user name.
+# Capture: runs as root before any fix and records the state the fixes change; its own records hold no host or user name, but its sudoers and exports copies can.
 if [[ $EUID -ne 0 ]]; then print -u2 "capture: this script must run as root"; exit 1; fi
 capture_dir="/Library/Application Support/cis-lvl1-fix-capture"
 cap_ver=$(/usr/bin/sw_vers -productVersion)
 [[ -n $cap_ver ]] || { print -u2 "capture: sw_vers printed no macOS version, so no fix runs"; exit 1; }
 cap_snap="$capture_dir/$cap_ver"
 /bin/mkdir -p -m 700 "$capture_dir" && /bin/chmod 700 "$capture_dir" || { print -u2 "capture: $capture_dir can't be created, so no fix runs"; exit 1; }
+# One fix script at a time checks and writes the capture, because Intune runs scripts in parallel.
+cap_lock="$capture_dir/lock"
+/bin/mkdir "$cap_lock" 2>/dev/null || { print -u2 "capture: another fix script holds $cap_lock, so no fix runs"; exit 1; }
 if [[ ! -e "$cap_snap/complete" ]]; then
   /bin/rm -rf "$cap_snap"
-  /bin/mkdir -p -m 700 "$cap_snap/files" || { print -u2 "capture: $cap_snap can't be created, so no fix runs"; exit 1; }
+  /bin/mkdir -p -m 700 "$cap_snap/files" || { /bin/rmdir "$cap_lock"; print -u2 "capture: $cap_snap can't be created, so no fix runs"; exit 1; }
   for cap_path in /etc/security/audit_control /etc/security/audit_control.bak /etc/exports /etc/asl/com.apple.install /etc/sudoers.d/mscp /var/audit; do
     [[ -e $cap_path ]] || print "absent: $cap_path" >> "$cap_snap/absent.txt"
   done
   # A folder inside /etc/sudoers.d makes cp fail, and the capture then stops every fix.
   cap_files=(/etc/security/audit_control(N) /etc/security/audit_control.bak(N) /etc/exports(N) /etc/asl/com.apple.install(N) /etc/sudoers*(N.) /etc/sudoers.d/*(N))
   for cap_path in $cap_files; do
-    /bin/mkdir -p "$cap_snap/files${cap_path:h}" && /bin/cp -p "$cap_path" "$cap_snap/files$cap_path" || { print -u2 "capture: $cap_path can't be copied, so no fix runs"; exit 1; }
+    /bin/mkdir -p "$cap_snap/files${cap_path:h}" && /bin/cp -p "$cap_path" "$cap_snap/files$cap_path" || { /bin/rmdir "$cap_lock"; print -u2 "capture: $cap_path can't be copied, so no fix runs"; exit 1; }
   done
   /bin/ls -lOe $cap_files > "$cap_snap/modes.txt"
   /bin/ls -lOe /var/audit > "$cap_snap/var-audit.txt" 2>/dev/null
@@ -396,7 +400,7 @@ if [[ ! -e "$cap_snap/complete" ]]; then
   print "users with a hint: $cap_hints" > "$cap_snap/hints.txt"
   cap_user=$( /usr/bin/defaults read /Library/Preferences/com.apple.loginwindow lastUserName )
   if [[ -n $cap_user ]]; then
-    /usr/bin/id -u "$cap_user" > "$cap_snap/console-uid.txt"
+    /usr/bin/id -u "$cap_user" > "$cap_snap/console-uid.txt" 2>/dev/null
     /usr/bin/sudo -u "$cap_user" /usr/bin/defaults -currentHost read com.apple.Bluetooth PrefKeyServicesEnabled > "$cap_snap/bluetooth.txt" 2>/dev/null || print absent > "$cap_snap/bluetooth.txt"
     /usr/sbin/dseditgroup -o checkmember -m "$cap_user" admin >/dev/null 2>&1 && print admin > "$cap_snap/console-class.txt" || print standard > "$cap_snap/console-class.txt"
   else
@@ -406,18 +410,19 @@ if [[ ! -e "$cap_snap/complete" ]]; then
   for cap_right in system.preferences system.preferences.energysaver system.preferences.network system.preferences.printing system.preferences.sharing system.preferences.softwareupdate system.preferences.startupdisk system.preferences.timemachine; do
     /usr/bin/security -q authorizationdb read "$cap_right" > "$cap_snap/right-$cap_right.plist" 2>/dev/null || print "absent: $cap_right" >> "$cap_snap/absent.txt"
   done
-  for cap_home in /System/Volumes/Data/Users/*(N/); do /usr/bin/stat -f '%i %Lp' "$cap_home"; done > "$cap_snap/home-modes.txt"
+  for cap_home in /System/Volumes/Data/Users/*(N/); do /usr/bin/stat -f '%i %Mp%Lp' "$cap_home"; done > "$cap_snap/home-modes.txt"
   /usr/bin/pmset -g | /usr/bin/grep -w womp > "$cap_snap/womp.txt"
-  /usr/bin/sw_vers -productVersion > "$cap_snap/complete"
+  print -r -- "$cap_ver" > "$cap_snap/complete" || { /bin/rmdir "$cap_lock"; print -u2 "capture: $cap_snap/complete can't be written, so no fix runs"; exit 1; }
 fi
+/bin/rmdir "$cap_lock"
 ```
 
 Save this fence as `wave1-tail.zsh` in the same folder, set `extra_pass` to the owner's answer from Step 2, and the prepare fence appends it after the generated script's last line:
 
 ```zsh
 # Wave 1 tail: runs mSCP's own fix and scan functions once more, so the mode rule's fix runs after the audit file exists.
-extra_pass=every_run  # every_run is option (a), recommended; if_absent is option (b), only when the capture found no audit_control
-if [[ $extra_pass == every_run ]] || /usr/bin/grep -qx "absent: /etc/security/audit_control" "$cap_snap/absent.txt" 2>/dev/null; then
+extra_pass=every_run  # every_run is option (a), recommended; if_absent is option (b), only when the capture found no audit_control; any other value runs every time
+if [[ $extra_pass != if_absent ]] || /usr/bin/grep -qx "absent: /etc/security/audit_control" "$cap_snap/absent.txt" 2>/dev/null; then
   run_fix; run_scan
 fi
 exit 0
@@ -446,7 +451,7 @@ Microsoft's path is "Select Devices > By platform > macOS > Manage devices > Scr
 
 | Setting | Value | Why |
 |---|---|---|
-| Script file | `cis_lvl1_fix_macos_27.0_compliance.intune.sh`, the copy that Step 5 writes | Microsoft says "The script file must be less than 1 MB in size." The research run's wave 1 fix script was about 46 KB before the prepare step added the capture and the tail (measured). |
+| Upload script | `cis_lvl1_fix_macos_27.0_compliance.intune.sh`, the copy that Step 5 writes | Microsoft says "The script file must be less than 1 MB in size." The research run's wave 1 fix script was about 46 KB before the prepare step added the capture and the tail (measured). |
 | Run script as signed-in user | No | "Choose No (default) to run the script as the root user." The capture stops unless it runs as root, and the fixes change system files. |
 | Hide script notifications on devices | Yes | Microsoft says "By default, script notifications are shown for each script that runs." No user needs to see the fix run (this recipe's choice, not a Microsoft statement). |
 | Script frequency | Not configured, for the pilot | "Choose Not configured (default) to run a script only once." Step 8 sets the rollout frequency. |
@@ -455,7 +460,7 @@ Microsoft's path is "Select Devices > By platform > macOS > Manage devices > Scr
 
 Keep recipe 23's report script and its custom attribute assigned to the pilot Mac. The report stays the measurement, and the fix script writes its own plist and log under its own stem, so the two scripts don't share a file. Microsoft says "Shell scripts run in parallel on devices as separate processes." So a report run can overlap a fix run, and Step 7 reads the report only after the fix log shows the run complete.
 
-Microsoft says "Shell scripts begin with `#!` and are in a valid location such as `#!/bin/sh` or `#!/usr/bin/env zsh`." Whether Intune accepts a shebang with an argument, as in `#!/bin/zsh --no-rcs`, is `[PILOT]`, as recipe 23 Step 4 says. If Intune rejects the upload, change the first line of the prepared copy to `#!/bin/zsh`, which drops `--no-rcs` and so stops skipping the root user's and the system's rc files (reasoning, not an mSCP statement).
+Microsoft says "Shell scripts begin with `#!` and are in a valid location such as `#!/bin/sh` or `#!/usr/bin/env zsh`." Whether Intune accepts a shebang with an argument, as in `#!/bin/zsh --no-rcs`, is `[PILOT]`, as recipe 23 Step 4 says. If Intune rejects the upload, change the first line of the prepared copy to `#!/bin/zsh`, which drops `--no-rcs` and so lets zsh read the root user's and the system's rc files after `/etc/zshenv`, which it reads either way (reasoning, not an mSCP statement).
 
 ### Step 7: Read the Fix
 
@@ -464,15 +469,15 @@ Read the pilot Mac in this order, and record counts and rule IDs only:
 1. Read recipe 23's custom attribute for the pilot Mac before the fix script runs, and record `rules=`, `fail=` and the failing IDs. The latest pilot reading is `fail=25`.
 2. Let the fix script run once.
 3. On the pilot Mac, read the fix log in `/Library/Logs`, whose name ends `_cis_lvl1_fix_macos_27.0_baseline.log`, until it shows the run complete. With the wave 1 tail's second pass, a complete run adds three lines that start a scan, `Beginning new compliance scan` or `Remediation complete, starting new scan`, and two `Beginning remediation of non-compliant settings` lines, with the last scan's start after the second of those. Without the second pass, it adds two scan lines and one remediation line. For wave 2, the log's name ends `_cis_lvl1_fix_wave2_macos_27.0_baseline.log`, and because the wave 2 guard runs one more scan and no second fix pass, a complete run adds three scan lines and one remediation line (reasoning from the template, not an mSCP statement).
-4. Restart the pilot Mac once, and record the time of the restart.
-5. Read recipe 23's custom attribute again, and use only a reading whose `checked=` time is later than the restart, because the attribute reads the plist that the report script's last scan wrote. Microsoft says "Shell scripts provided in custom attribute profiles run every 8 hours on managed Macs and report their status."
+4. Restart the pilot Mac once, and record the time of the restart in UTC.
+5. Read recipe 23's custom attribute again, and use only a reading whose `checked=` time is later than the restart, because the attribute reads the plist that the report script's last scan wrote. The scan stamps that time with `date -u`, so `checked=` is in UTC (reasoning from the template, not an mSCP statement). Microsoft says "Shell scripts provided in custom attribute profiles run every 8 hours on managed Macs and report their status."
 
 Read these points from the log and the second report reading:
 
 - **The mode rule.** In the first remediation pass, the log shows `Settings for: audit_control_mode_configure already configured, continuing...` when `/etc/security/audit_control` was absent. If the copied file then fails the mode check, its fix runs in the second pass, which logs `Running the command to configure the settings for: audit_control_mode_configure ...`, and if the copied file passes, the second pass logs no fix line for it (reasoning from the template, not an mSCP statement). If row 6 fails after the run, it's newly failing, and the next point counts it.
 - **The sharing services.** A pass for rows 80 and 87 means that the fixes set Remote Apple Events and file sharing to off, not that the services have stopped (reasoning from the checks, not an mSCP statement). Row 29's own reading, and the effect of rows 80 and 87, come from the first scan after the restart.
-- **Bluetooth Sharing.** Row 59's fix writes the setting for the account that the Mac's `lastUserName` held, so a pass covers only that account (reasoning from the template and the fix, not an mSCP statement). Read the account class, `admin` or `standard`, from `console-class.txt` in the capture folder for the Mac's macOS version, and record the class, never the name.
-- **The expected count.** Expect the second reading to show 25 failing rules minus at most 11 moved rules, or 12 when row 96 joins wave 1, plus any newly failing rule. The 11 are the wave 1 rules other than row 6, which passed before the fix.
+- **Bluetooth Sharing.** Row 59's fix writes the setting for the account that the Mac's `lastUserName` held, so a pass covers only that account (reasoning from the template and the fix, not an mSCP statement). Read the account class, `admin` or `standard`, from `console-class.txt` in the capture folder for the Mac's macOS version with `sudo cat` from an admin account, because the folder is root-only, and record the class, never the name.
+- **The expected count.** Expect the second reading to show 25 failing rules minus at most 11 moved rules, or 12 when row 96 joins wave 1, plus any newly failing rule. The 11 are the wave 1 rules other than row 6, which passed before the fix. If the banner answer assigns recipe 21 Step 5's profile before this reading, rules that the profile's other settings move change the count too.
 - **The post-pilot read list.** The fix writes files that these eight rules read, and no baseline in this recipe holds them: `audit_control_acls_configure`, `audit_acls_files_configure`, `audit_acls_folders_configure`, `audit_files_group_configure`, `audit_files_owner_configure`, `audit_folder_group_configure`, `audit_folder_owner_configure` and `audit_folders_mode_configure`. Read each of them by name in the second reading, with `audit_control_mode_configure`. A rule from the list joins a later baseline only after it gets a row in the in-scope table.
 - **The audit trail size.** Run `sudo du -sh /var/audit` again from an admin account, and record the size beside the Step 1 size.
 
@@ -483,6 +488,7 @@ Intune's status for the script isn't the reading. Microsoft says "Regardless of 
 - The fix log, because its name holds the Mac's host name.
 - The `computerName` value in the fix script's plist, which holds the host name.
 - The CSV path in `/Library/Logs`, because its name holds the host name too.
+- The files in the capture folder, because its copies of the sudoers and exports files can hold user and host names.
 
 These items stay `[PILOT]` until the pilot reads them:
 
@@ -494,7 +500,7 @@ These items stay `[PILOT]` until the pilot reads them:
 
 ### Step 8: Widen to the Baseline Group
 
-Widen the route only after the owner gives their word on the pilot reading. A rule enters the script for `<BASELINE_GROUP>` only after its post-fix read passed on the pilot Mac. Delete each rule that still fails from the wave's baseline, and generate and prepare the script again before you assign it.
+Widen the route only after the owner gives their word on the pilot reading. A rule enters the script for `<BASELINE_GROUP>` only after its post-fix read passed on the pilot Mac. Rows 5, 6, 7 and 14 read the file that row 3's fix creates, so they enter only together with row 3 (reasoning from the rendered fixes, not an mSCP statement). Delete each rule that still fails from the wave's baseline, and generate and prepare the script again before you assign it.
 
 For the rollout, choose a script frequency from the admin center's list. Microsoft says "Scripts with a frequency set also run after a device restart." So the rollout runs at the chosen frequency plus after every restart. The list's values aren't on Microsoft's page, so the frequency stays `[PILOT]` until you read the list.
 
@@ -514,8 +520,8 @@ To keep one Mac out of the rollout, exclude it from the script's assignment with
 
 Each item here is `[PILOT]`, because no pilot has run the recipe. The fix script runs as root and hides its notification, so the run itself shows nothing (Step 6). The fixes change these things for users:
 
-- **Wave 1.** Bluetooth Sharing turns off for the signed-in account, and the fix removes every password hint, so each user sets a new hint. When row 96 joins, the Mac no longer wakes for network access.
-- **Wave 2, for each row the owner takes.** Row 92 makes a standard user ask an admin to unlock the eight System Settings panes. Row 45 changes how long `sudo` waits before it asks for a password again, and with CIS's `0` it asks for every command. Row 22 closes each home folder to other users.
+- **Wave 1.** Bluetooth Sharing turns off for the signed-in account, and the fix removes the password hint of each account with a user ID above 500, so each of those users who wants a hint sets a new one. When row 96 joins, the Mac no longer wakes for network access.
+- **Wave 2, for each row the owner takes.** Row 92 makes a standard user ask an admin for the eight System Settings rights. With CIS's `0` or an override, row 45 changes how long `sudo` waits before it asks for a password again, and with `0` it asks for every command. With the `exception` answer, row 45 changes nothing. Row 22 closes each home folder to other users.
 
 ## Verification
 
@@ -525,7 +531,7 @@ Read the pilot Mac in the order that Step 7 gives, and compare each reading with
 |---|---|---|
 | The report before the fix | Recipe 23's custom attribute | `rules=96` and `fail=25`, the latest pilot reading |
 | The run | The fix log on the pilot Mac | Three scan lines and two remediation lines with the second pass, two and one without it, or three and one for wave 2 |
-| The report after the restart | Recipe 23's custom attribute, with a `checked=` time later than the restart | 25 failing rules minus at most 11 moved rules, 12 with row 96, plus any newly failing rule |
+| The report after the restart | Recipe 23's custom attribute, with a `checked=` time later than the restart, both in UTC | 25 failing rules minus at most 11 moved rules, 12 with row 96, plus any newly failing rule |
 | The mode rule | The fix log and the report | Its fix line in the second pass when the copied file failed the mode check, and `audit_control_mode_configure` absent from the failing IDs |
 | The post-pilot read list | The failing IDs in the report | Each of the eight rules that Step 7 lists, read by name, and recorded as passing or failing |
 | The audit trail size | `sudo du -sh /var/audit` from an admin account | A size beside the Step 1 size, or `unreadable` |
@@ -541,7 +547,7 @@ Roll back one rung at a time, and stop at the first rung that gives the owner wh
 
 **Rung 2: Run the capture-based restore.** The restore puts back what the capture recorded for the Mac's macOS version. mSCP renders no restore script for these rules at the pinned commit (measured on the research run, not an mSCP statement), so this recipe builds it from the capture.
 
-- **What you lose:** The fixes that the capture covers. The restore can't bring back password hints, because the capture records only how many users had one, so each user sets a new hint.
+- **What you lose:** The fixes that the capture covers. The restore can't bring back password hints, because the capture records only how many users had one, so each user sets a new hint. It sets Wake for network access to the value that the capture read for the power source in use, on every power source, and it doesn't bring back the audit trail in `/var/audit`. Restart the Mac after the restore, because the services it turns on or off follow the new setting at the next start (reasoning, not an Apple statement).
 
 This restore is untested `[PILOT]`, so never assign it ahead of need or rehearse it on the pilot Mac, and run it only as its own Intune script assignment, made on the owner's go-ahead at rollback time:
 
@@ -556,17 +562,18 @@ restore_status=0
 for p in /etc/security/audit_control /etc/security/audit_control.bak /etc/exports /etc/asl/com.apple.install /etc/sudoers.d/mscp; do
   /usr/bin/grep -qx "absent: $p" "$cap_snap/absent.txt" && /bin/rm -f "$p"
 done
-for p in "$cap_snap"/files/**/*(N.); do /bin/cp -p "$p" "${p#$cap_snap/files}" || restore_status=1; done
+for p in "$cap_snap"/files/**/*(N.); do /bin/cp -p "$p" "${p#$cap_snap/files}" || { print "not restored: ${p#$cap_snap/files}"; restore_status=1; }; done
 /usr/sbin/visudo -c || restore_status=1
+print "not restored: the audit trail in /var/audit; var-audit.txt in the capture lists what it held"
 for label in com.apple.auditd com.apple.smbd com.apple.nfsd com.apple.AEServer; do
   case $(/usr/bin/grep "\"$label\"" "$cap_snap/launchctl.txt") in
-    *disabled*|*true*) /bin/launchctl disable "system/$label" ;;
-    *enabled*|*false*) /bin/launchctl enable "system/$label" ;;
+    *disabled*|*true*) /bin/launchctl disable "system/$label" || restore_status=1 ;;
+    *enabled*|*false*) /bin/launchctl enable "system/$label" || restore_status=1 ;;
     *) print "not restored: $label had no entry in the disabled list" ;;
   esac
 done
 for right in system.preferences system.preferences.energysaver system.preferences.network system.preferences.printing system.preferences.sharing system.preferences.softwareupdate system.preferences.startupdisk system.preferences.timemachine; do
-  [[ -s "$cap_snap/right-$right.plist" ]] && /usr/bin/security -q authorizationdb write "$right" < "$cap_snap/right-$right.plist"
+  if [[ -s "$cap_snap/right-$right.plist" ]]; then /usr/bin/security -q authorizationdb write "$right" < "$cap_snap/right-$right.plist" || restore_status=1; fi
 done
 bt_user=$( /usr/bin/defaults read /Library/Preferences/com.apple.loginwindow lastUserName )
 if [[ -s "$cap_snap/console-uid.txt" && "$(/usr/bin/id -u "$bt_user" 2>/dev/null)" == "$(<"$cap_snap/console-uid.txt")" ]]; then
@@ -578,13 +585,15 @@ if [[ -s "$cap_snap/console-uid.txt" && "$(/usr/bin/id -u "$bt_user" 2>/dev/null
 else
   print "not restored: Bluetooth Sharing, because the console account differs from the captured one"
 fi
+# Only the folders that row 22's fix can change: not Shared or Guest, and not already 700 or 711.
 for d in /System/Volumes/Data/Users/*(N/); do
+  [[ $d == *Shared* || $d == *Guest* ]] && continue
   mode=$(/usr/bin/awk -v i="$(/usr/bin/stat -f %i "$d")" '$1 == i {print $2}' "$cap_snap/home-modes.txt")
-  [[ -n $mode ]] && /bin/chmod "$mode" "$d"
+  if [[ -n $mode && $mode != 0700 && $mode != 0711 ]]; then /bin/chmod "$mode" "$d" || restore_status=1; fi
 done
 womp=$(/usr/bin/awk '{print $2}' "$cap_snap/womp.txt")
-[[ -n $womp ]] && /usr/bin/pmset -a womp "$womp"
-/usr/bin/grep -q ': On' "$cap_snap/remote-apple-events.txt" && /usr/sbin/systemsetup -setremoteappleevents on
+if [[ -n $womp ]]; then /usr/bin/pmset -a womp "$womp" || restore_status=1; fi
+if /usr/bin/grep -q ': On' "$cap_snap/remote-apple-events.txt"; then /usr/sbin/systemsetup -setremoteappleevents on || restore_status=1; fi
 print "Password hints aren't restorable, so each user sets a new hint."
 exit $restore_status
 ```
@@ -601,8 +610,9 @@ exit $restore_status
 | The script fails on its first line | The generator's CR line ends are still in the file, so the shebang line carries a CR (reasoning, not an mSCP statement `[PILOT]`). Run Step 5 again, which strips them. | -- |
 | A value in the fix script differs from the report, or a rule that no one tailored reads an unexpected value | The `macos_security` clone holds an override file in `custom/rules/`, and git ignores those files (measured on the research run), so `git status` alone doesn't show it. Step 4's fence lists the folder before each generation. Remove the file or regenerate the report script with it. | -- |
 | `audit_control_mode_configure`, row 6, fails after the fix | The fix copied the example file in after the first scan had read row 6 as passing, so its fix didn't run in that pass. The wave 1 tail's second pass runs its fix after the file exists, so check the `extra_pass` value in the prepared copy and the second remediation line in the fix log. | -- |
-| Commands that run `sudo` fail, and the report fails every check that runs `sudo` | A sudo fix left a sudoers file that `sudo` can't parse. The wave 2 guard puts the captured copies back when `visudo -c` fails. The guard then exits 1, so Intune reports the wave 2 script as Failed. Run `visudo -c` from an admin account on the Mac before the next run. | -- |
-| Intune reports the fix script as Failed, and the fix log holds no new remediation line | The capture couldn't create its folder or copy a file, so it exited 1 before any fix. A folder inside `/etc/sudoers.d` is one cause, because `cp` can't copy it. Fix the cause before the next run. | -- |
+| Commands that run `sudo` fail, and the report fails every check that runs `sudo` | A sudo fix left a sudoers file that `sudo` can't parse. The wave 2 guard puts the captured copies back when `visudo -c` fails. The guard then exits 1, so Intune reports the wave 2 script as Failed. The copies it puts back are the capture's, so a sudoers edit made after the capture is lost. Exclude the Mac from the wave 2 assignment until you find the cause, because each scheduled run fixes the rule again and breaks the file again. If `sudo` still fails, `visudo -c` can't run from an admin account, so use the restore of Rung 2, which runs as root through Intune. | -- |
+| Intune reports the fix script as Failed, and the fix log holds no new remediation line | The capture couldn't create its folder, copy a file or write its `complete` file, or `sw_vers` printed no macOS version, so it exited 1 before any fix. A folder inside `/etc/sudoers.d` is one cause, because `cp` can't copy it. Fix the cause before the next run. | -- |
+| Intune reports the fix script as Failed, and its output says another fix script holds the capture lock | Two fix scripts started together, and the second one stopped before any fix, so it fixes at its next scheduled run, if it has one. If no fix script is running, a run that was stopped in the middle of its capture left the `lock` folder behind, so remove `/Library/Application Support/cis-lvl1-fix-capture/lock` from an admin account. | -- |
 | Rows 3, 5, 6, 7, 9 and 14 stop working on a later macOS version | They depend on the audit subsystem. A third-party copy of Apple's deprecation notice says "The audit(4) subsystem has been deprecated since macOS 11.0, disabled since macOS 14.0, and WILL BE REMOVED in a future version of macOS." Read these rules again after each major macOS update. | -- |
 
 Attribution: The rule IDs, the baseline, the rule text and the generated script's functions that this recipe uses come from the macOS Security Compliance Project (mSCP), NIST, [usnistgov/macos_security](https://github.com/usnistgov/macos_security), commit `cc1cc8c8`, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) except as the project's licence file notes; modified: pruned and wrapped. This recipe quotes Microsoft's Intune documentation and cites it, and doesn't relicense it.

@@ -105,6 +105,7 @@ Guides 12 to 14 build on guides 02 to 04 and sit outside the 11-node sequence lo
 
 | Date | Change | Author |
 |------|--------|--------|
+| 2026-12-05 | Phase 161.13: added recipe 24 (the macOS CIS Level 1 remediation recipe) to See Also | -- |
 | 2026-12-05 | Quick 261204-w0j: the recipe 21 entry names the Screensaver Custom profile that recipe 21 Step 5 adds | -- |
 | 2026-12-04 | Phase 161.12: added recipe 23 (the macOS CIS Level 1 compliance recipe) to See Also; the recipe 21 entry counts five Intune objects | -- |
 | 2026-12-03 | Phase 161.11: the recipe 20 entry counts seven Custom profiles | -- |

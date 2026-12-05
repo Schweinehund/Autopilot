@@ -502,6 +502,7 @@ function fenceObserve(fences, byRole) {
     one('a wave 1 script that holds a sudo fix is refused', false, w1, { fix: synScript({ timeout: '0' }) });
     one('a changed ttl value is refused', false, w1, { fix: synScript({ ttl: '30' }) });
     one('a changed timestamp_timeout value is refused', false, w2, { fix: synScript({ timeout: '5' }) });
+    one('a negative timestamp_timeout value is compared and refused', false, w2, { fix: synScript({ timeout: '-1' }) });
     one('a missing capture file is refused', false, w1, { drop: 'capture.zsh' });
     one('a wrong argument count is refused', false, ['1', FIX_SCRIPT]);
     one('a wave other than 1 or 2 is refused', false, ['3', FIX_SCRIPT, report]);

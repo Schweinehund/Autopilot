@@ -55,6 +55,7 @@ const CODE = [
   ['C23', 'V-161.13-DECISIONBLOCK', "  ['the login banner, take', 3],", "  ['the login banner, take', 2],"],
   // 161.13-05: the wave 1 sudo refusal (review item 1) and the capture's version test (review item 2).
   ['C24', 'V-161.13-FENCES', "one('a wave 1 script that holds a sudo fix is refused', false,", "one('a wave 1 script that holds a sudo fix is refused', true,"],
+  ['C26', 'V-161.13-FENCES', "one('a negative timestamp_timeout value is compared and refused', false,", "one('a negative timestamp_timeout value is compared and refused', true,"],
   ['C25', 'V-161.13-FIXTURES', 'const VERSION_TEST_RE = /^\\[\\[ -n "?\\$cap_ver"? \\]\\] \\|\\| \\{.*\\bexit [1-9]/;', 'const VERSION_TEST_RE = /./;'],
 ];
 
@@ -77,7 +78,7 @@ const SUDO_REFUSAL = "if [ \"$wave\" = 1 ] && tr -d '\\r' < \"$fix\" | grep -q '
 // Recipe 24 Step 2 anchors for the DECISIONBLOCK input mutants.
 const CASE2 = '| Option | When to choose | Recorded as |';
 const SECOND_PASS_LEAD = "> **Ask the admin:** When does the wave 1 tail run mSCP's fix and scan a second time?";
-const TIME_ROW_A = "| (a) `time.apple.com`, CIS's value | The organization uses Apple's time server. | `time.apple.com` in recipe 22 Step 10's payload. Row 94 passes without tailoring. |\n";
+const TIME_ROW_A = "| (a) `time.apple.com`, CIS's value | The organization uses Apple's time server. | `time.apple.com` in recipe 22 Step 10's payload. Row 94 passes without tailoring on a Mac that takes the payload. |\n";
 const BANNER_LEAD_END = 'the login banner, take?\n\n';
 const INPUT = [
   ['I01', 'drop a table row', 'V-161.13-SCOPE', ROW14 + '\n', ''],
@@ -116,6 +117,7 @@ const INPUT = [
   ['I34', 'give the banner block a Case 1 table', 'V-161.13-DECISIONBLOCK', BANNER_LEAD_END + CASE2, BANNER_LEAD_END + '| Option | When to choose | Consequence if wrong | Branch |'],
   ['I35', "drop the capture's version test", 'V-161.13-FENCES', VER_TEST, ''],
   ['I36', "drop Prepare's wave 1 sudo refusal", 'V-161.13-FENCES', SUDO_REFUSAL, ''],
+  ['I37', "narrow Prepare's timestamp_timeout pattern to digits", 'V-161.13-FENCES', "same_value 'timestamp_timeout=-*[0-9.][0-9.]*'", "same_value 'timestamp_timeout=[0-9][0-9]*'"],
 ];
 
 function run(source) {

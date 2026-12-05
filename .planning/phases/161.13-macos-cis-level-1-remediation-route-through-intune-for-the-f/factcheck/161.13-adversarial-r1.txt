@@ -1,0 +1,133 @@
+Four Finders are running in parallel: script safety, claims against sources, the seven review items, and the Document B diff. When they finish, I'll merge their reports and pass them to the Adversary, then to the Referee.
+
+Finder 4, which covered the Document B diff, has reported 17 issues. Three Finders are still running.
+
+Finder 3, which covered the seven review items, has reported 21 issues. Finders 1 (script safety) and 2 (claims against sources) are still running.
+
+Finder 1, which covered script safety, has reported 25 issues, two of them Critical. Only Finder 2, on claims against sources, is still running.
+
+# Adversarial Review: recipe 24 (RE-261) and the Document B diff
+
+The Referee confirmed two High findings in recipe 24's scripts, three Medium, 27 Low and 8 Info. Neither High was caught by the fact-check. Of the seven review items, RI-1, RI-2, RI-3 and RI-7 are closed, and RI-4, RI-5 and RI-6 are open. I changed no files.
+
+## Summary
+
+| | Count |
+|---|---|
+| Raised by the four Finders | 89 raw, **79 distinct** after merging duplicates |
+| Fully disproved by the Adversary | **30** distinct; the Referee agreed with all 30 |
+| Confirmed by the Referee | **40**: 0 Critical, 2 High, 3 Medium, 27 Low, 8 Info |
+| Confidence | 40 of 79 survived the challenge |
+
+The Referee also ruled 9 more items false positives that the Adversary had only partly conceded.
+
+## Confirmed findings
+
+### High
+
+**H1. Two fix scripts can corrupt each other's capture, and the guard can then put a broken sudoers file back** (F1-C1). `24-mac-cis-level-1-remediation.md:378-379`
+> `if [[ ! -e "$cap_snap/complete" ]]; then` / `/bin/rm -rf "$cap_snap"`
+
+- Wave 1, wave 2 and any opt-out script all use the same per-version folder, and nothing locks it. Line 456 quotes Microsoft: "Shell scripts run in parallel on devices as separate processes."
+- This is certain to happen during rollout. Line 499 says scheduled scripts "also run after a device restart", and line 509 says a macOS update starts a new capture. So after an update restart, both waves start without a `complete` file. Each can delete the other's capture, or copy files the other has already fixed.
+- The wave 2 guard (line 435) restores from that folder. It can put back a sudoers file that a sudo fix just broke, so sudo stays unparsable. The restore can likewise put back the fixed state.
+- Fix direction: take an atomic `mkdir` lock around the check, the capture and the `complete` write. The guard should restore only copies taken before its own run's fixes.
+
+**H2. The restore removes the sticky bit from `/Users/Shared` and touches folders that no fix changed** (F1-C2, an R-1 breach in the restore direction). `:409` and `:581-583`
+> `/usr/bin/stat -f '%i %Lp' "$cap_home"` … `[[ -n $mode ]] && /bin/chmod "$mode" "$d"`
+
+- `%Lp` records only the rwx digits, so a folder at 1777 is captured as 777.
+- The restore runs `chmod` on every home folder, including Shared and Guest, which row 22's fix skips. It does this even when row 22 was never taken.
+- Fix direction: capture the special bits too (`%Mp%Lp`), and restore only the folders that row 22's fix would change.
+
+### Medium
+
+**M1. Banner option 1 can never make row 75 pass** (F2-M2 + F3-19). `:207`
+> "An assignment of recipe 21 Step 5's profile, which the owner approves as a tenant change."
+
+The check expects the base64 of CIS's test text, and line 201 forbids setting that text. So row 75 keeps failing after the assignment, and the recipe doesn't say so. Option 1 also never requires the profile to carry `<LOGIN_BANNER_TEXT>`, and recipe 21 allows "Not configured". See RI-6.
+
+**M2. Sudo option (c) promises a timeout that nothing sets** (F2-M10 + F3-14 + F3-17). Three places:
+- `:179`: "The owner wants a longer timeout and accepts that row 45 reads as failing."
+- `:157`: "`os_sudo_timeout_configure` in the wave 2 baseline, and the wave 2 guard."
+- `:518`: "Row 45 changes how long `sudo` waits before it asks for a password again"
+
+See RI-4.
+
+**M3. The restart time isn't recorded in UTC** (F3-6). `:467`
+> "Restart the pilot Mac once, and record the time of the restart."
+
+`checked=` comes from `date -u` (template line 324). An admin in a time zone behind UTC who compares against local time accepts a reading taken before the restart. Verification row 528 needs the same fix.
+
+### Low
+
+| ID | Location | Quoted text | Defect |
+|---|---|---|---|
+| F1-M1 | :390 | `/bin/ls -lOe /var/audit > "$cap_snap/var-audit.txt"` | Captured, but the restore never reads it and never reports it as not restored. |
+| F1-M2 | :410 / :586 | `pmset -g \| … grep -w womp` / `pmset -a womp "$womp"` | Captures the active power source only, then restores to every source. |
+| F1-M4 | :435 | `/bin/cp -p "$guard_path" "${guard_path#$cap_snap/files}"` | On scheduled runs, an old capture overwrites sudoers edits made since. |
+| F1-M5 | :559-560 | `\|\| restore_status=1` | Only `cp` and `visudo` failures count; `launchctl`, `authorizationdb`, `chmod` and `pmset` failures still exit 0. |
+| F1-M6 | :432 / :499 | `if ! /usr/sbin/visudo -c; then` | A sudo fix that breaks sudoers on a non-pilot Mac breaks it again on every scheduled run. |
+| F1-M7 | template line 398 | `chflags nouchg /etc/security/audit_control` | Runs in every `run_fix`, outside every rendered fix, and the recipe never mentions it. |
+| F1-M8 | :371 | "writes no host name and no user name" | False: it copies sudoers files and `/etc/exports`, which can hold user and host names. |
+| F1-M9 | :497 | "A rule enters the script … only after its post-fix read passed" | Doesn't say that rows 5, 6, 7 and 14 depend on the file row 3 creates. |
+| F1-M10 | :592 | "a file that the restore reports as not restored" | The restore never prints a not-restored line for a file. |
+| F1-L1 (+F2-M9) | :322 vs :151 | `2) tail_file=wave2-guard.zsh ;;` / "either sudo row brings the wave 2 guard" | The guard is appended to every wave 2 script, against D-14 and D-38. |
+| F1-L3 (+F3-1) | :350-355 | `same_value 'timestamp_timeout=…'` | A wave 1 script prepared with `2` loses both the expire-after/ttl check and the second pass. |
+| F1-L6 | :561-567 | `/bin/launchctl disable "system/$label"` | No restart step, and launchctl changes wait for the next boot. |
+| F1-L7 | :604 | "Run `visudo -c` from an admin account on the Mac" | Needs a working sudo. The guard's `cp` and its second `visudo -c` are unchecked. |
+| F1-L8 | :399 | `/usr/bin/id -u "$cap_user" > …` | Without `2>/dev/null`, a deleted user's name can reach the agent output. |
+| F1-L9 | :474 | "Read the account class … from `console-class.txt` in the capture folder" | The folder is mode 700, and the recipe doesn't say the read needs root. |
+| F2-M1 | :129 | "The six audit rules keep failing in recipe 23's report." | Row 6 passes while `audit_control` is absent (:142). |
+| F2-M3 | :59 | "never passes on its own" | The check never passes at all, so "on its own" is too weak. |
+| F2-M8 | :197-199, :208 | "`<TIME_SERVER>` in recipe 22 Step 10's payload …" / "the regenerated report script" | Missing the owner-approval wording for the tenant write that D-11 requires. |
+| F2-L1 | :162 | "unlock those eight System Settings panes" | `system.preferences` is an umbrella right, not a pane. |
+| F3-3 | :605 | "The capture couldn't create its folder or copy a file" | Omits the new empty-version stop, which gives the same symptom. |
+| F3-5 | :197 | "Row 94 passes without tailoring." | Recipe 22 Step 10's payload is assigned to recipe 22's groups, not the pilot group. |
+| F3-15 | :354 / :171 | `timestamp_timeout=[0-9][0-9]*` / "always carry the same value" | `-1` is missed and skips the compare, and fractions are cut to whole numbers. |
+| F3-20 | :207 | "Assign recipe 21 Step 5's login window profile" | That profile also sets Gatekeeper and screen lock, which moves rows outside the expected count at :475. |
+| F4-L4 | `00-overview.md` Version History | (missing row) | Has a 161.12 row and no 161.13 row. |
+
+### Info
+These are claims that slightly overstate or misname something:
+- **F1-L5 (:420):** a mistyped `extra_pass` silently falls back to the absent-only behaviour.
+- **F1-L10 (:411):** the write of the `complete` marker is unchecked.
+- **F2-L3 (:181):** "except the Shared and Guest folders". The fix matches those words anywhere in the path.
+- **F2-L4 (:191):** "(measured, not an mSCP statement)". The fences part is reasoning, not measurement.
+- **F2-L8 (:201):** the banner read runs as a standard user, while the check runs as root.
+- **F2-L9 (:458):** "stops skipping the root user's and the system's rc files". zsh always reads `/etc/zshenv` anyway.
+- **F2-L11 (:517):** "removes every password hint" applies only to UIDs above 500, and setting a new hint is optional.
+- **F2-L14 (:449):** "Script file". Microsoft's label is "Upload script".
+
+## Notable disproofs
+- **The hubs' missing "(not yet pilot-tested)" tag (F4-M1)** is not a defect. The rows for recipes 21, 22 and 23 carry no tag either, and plan 02 asks for recipe 23's shape.
+- **Recipe 23's `check-only` definition and the custom-rules disclosure (F4-M2, F4-M3)** are not defects. D-24 limits recipe 23 to the callout and the See Also link.
+- **Restoring after a macOS update (F1-M3)** is not a defect. D-32 locks re-capture after an update.
+- **`fail=25` (F2-M4)** is not a defect. Recipe 23:421 records that pilot reading.
+- **The wave 2 log hiding a guard restore (F3-8)** is not a defect. The guard's final scan logs each sudo rule's result.
+
+## RI-4 and RI-6: the open choices
+- **RI-4, the sudo timeout option (c).** The options are:
+  - (i) keep option (c) and say plainly that it applies no value;
+  - (ii) apply the value with a separate sudoers script outside mSCP;
+  - (iii) drop option (c).
+
+  The ruling is (i). It stays inside D-35, whose text reads "another value plus an `exception` row, accepting that row 2 reads as failing", and recording a value doesn't require applying it. Option (ii) would leave D-35 and D-02. Option (iii) would amend D-35, which mandates three options.
+- **RI-6, banner option 1.** The options are:
+  - (A) assign a profile that carries `<LOGIN_BANNER_TEXT>` byte for byte, read the banner again, then tailor the report as a second owner-approved tenant write;
+  - (B) record an exception row after the assignment;
+  - (C) only state that row 75 keeps failing.
+
+  The ruling is (A), with (C)'s sentence as the minimum, because only (A) can make row 75 pass. It stays inside D-10: the second read just reaches D-10's own branch, "If it prints the organization text, tailor the ODV in the report baseline only".
+
+## Review item rulings
+
+- **RI-1, closed.** The wave 1 refusal at line 343 closes the stated case without a new defect. The reverse case, a wave 1 script prepared with `2`, is a separate Low finding (F1-L3).
+- **RI-2, closed.** The non-empty version guard at line 375 stops the script before the wipe. The restore also refuses safely with an empty version. Only the failures-table row is missing (F3-3, Low).
+- **RI-3, closed.** Line 275 now limits the override to time server option (b), and nothing new is wrong.
+- **RI-4, open.** Rewrite option (c) to say that no value is applied and the Mac keeps its current timeout. Fix lines 157 and 518 and the empty-wave-2 case in the same edit. This stays inside D-35; applying the value outside mSCP would leave it.
+- **RI-5, open.** The rule that `checked=` must be later than the restart landed, but the restart time must be recorded and compared in UTC (M3).
+- **RI-6, open.** Require the profile to carry `<LOGIN_BANNER_TEXT>`, state that row 75 keeps failing after the assignment alone, then read again and tailor (route A). This stays inside D-10.
+- **RI-7, closed.** The wave 2 pattern of three scan lines and one remediation line matches the template plus the guard's scan, and the wave 1 counts are correct.
+
+Want me to apply fixes for the confirmed findings? The two Highs and the RI-4, RI-5 and RI-6 edits would come first.
