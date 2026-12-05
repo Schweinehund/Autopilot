@@ -3,12 +3,14 @@
 // a fix script for the check-only rules through Intune)
 //
 // Standalone and hand-written, forked from check-phase-161.12.mjs. STRUCTURAL ONLY: it says nothing about whether the
-// prose is true. Node built-ins only, and no check spawns a process. It pins no line number and no file length.
+// prose is true. Node built-ins only. Only FENCES and ZSH spawn a process: sh (and zsh where it is on PATH) on synthetic
+// input in a temporary folder removed in a finally block, with argument arrays and a 30 s timeout each. It pins no line
+// number and no file length.
 //
 // The v1.23 apex is wired by Phase 167, which adds the STRING '161.13' to CHAIN_EXTRA, never the number: decimal
 // members are strings because 161.10 === 161.1 in JavaScript, and the chain builds the file name from the member.
 //
-// zsh checks (added by a later plan of this phase) print a named SKIP, never PASS, where zsh is absent (D-37).
+// V-161.13-ZSH prints a named SKIP, never PASS, where zsh is absent or the process runs as root (D-37).
 //
 // Every rule lives in a pure function over text, so V-161.13-FIXTURES can feed it synthetic input and the phase's mutant
 // script can prove that each problem it reports is reachable. Secrets and placeholder checks report counts and relative
@@ -21,11 +23,15 @@
 //   V-161.13-SCOPE               the in-scope table: 21 rows at their baseline positions in ascending order, closed routes equal to the wave membership, Pilot cells unread, no CISO rule, no never-fixed rule on a wave
 //   V-161.13-NOSECRETS           GUID and serial rules over recipe 24 and the phase directory, the placeholder set (each present), no at sign, no past participle of enforce
 //   V-161.13-WIRING              every relative link of recipe 24 resolves with its fragment; recipe 23's callout row and See Also and both hubs each link it once
+//   V-161.13-FENCES              every fence has one role in its language, the sh fences open #!/bin/sh and pass sh -n, the inserted line and the tail pair once, the capture's root test first, and the Prepare fence's behavior cases
+//   V-161.13-ZSH                 zsh -n on every zsh fence and a non-root synthetic run of a prepared script that stops at the capture's root test; a named SKIP where zsh is absent or the process runs as root (D-37)
 //
 // Usage: node scripts/validation/check-phase-161.13.mjs [--verbose]
-// Exit code: 0 if every check passes; 1 if any FAIL.
+// Exit code: 0 if no check FAILs (a SKIP is not a failure); 1 if any FAIL.
 
-import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
+import { readFileSync, existsSync, readdirSync, statSync, mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
 import { join, dirname, resolve, relative, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import process from 'node:process';
@@ -284,6 +290,193 @@ function recipeTextAnalyze(text) {
   return problems;
 }
 
+// ── Fence rules (D-02 to D-05, D-22, D-25, D-30, D-32, D-33, D-38) ─────────────────────────────
+// Every fence names its role on its first comment line ("# <Role>: ..."), and the role fixes its language.
+const ROLES = { Generate: 'sh', Prepare: 'sh', Capture: 'zsh', 'Wave 1 tail': 'zsh' };
+const ZSH_ROLES = Object.keys(ROLES).filter((r) => ROLES[r] === 'zsh');
+const ROOT_FIRST = ['Capture'];
+const EXIT_LAST = ['Wave 1 tail'];
+// The 161.12 leaf's FORBIDDEN_FLAGS list without its cfc entry (D-25): recipe 24's one Prepare fence holds that flag.
+const FORBIDDEN_FLAGS = ['--fix', '--reset'];
+const INSERTED_LINE = 'set -- --cfc';
+const TAIL_PAIR = 'run_fix; run_scan';
+const FIX_STEM = 'cis_lvl1_fix_macos_27.0';
+const FIX_SCRIPT = FIX_STEM + '_compliance.sh';
+const PREPARED = FIX_STEM + '_compliance.intune.sh';
+const REPORT_STEM = 'cis_lvl1_macos_27.0';
+const REPORT_SCRIPT = REPORT_STEM + '_compliance.sh';
+const REPORT_PREPARED = REPORT_STEM + '_compliance.intune.sh';
+const ROOT_MESSAGE = 'must run as root';
+const MARKER = 'MARKER-161-13-RUN-FIX';
+
+// Every fenced block as { open, body }, found with the same state machine as fenceMask (copied from check-phase-161.12.mjs).
+function fencesOf(text) {
+  const lines = text.split('\n');
+  const out = [];
+  let cur = null;
+  for (const l of lines) {
+    const m = l.match(/^ {0,3}(`{3,}|~{3,})/);
+    if (!cur) { if (m) cur = { open: l, mark: m[1], body: [] }; }
+    else if (m && m[1][0] === cur.mark[0] && m[1].length >= cur.mark.length) { out.push({ open: cur.open, body: cur.body.join('\n') + '\n' }); cur = null; }
+    else cur.body.push(l);
+  }
+  return out;
+}
+const codeLines = (body) => body.split('\n').filter((l) => l.trim() !== '' && !/^\s*#/.test(l));
+const countOf = (hay, s) => hay.split(s).length - 1;
+function roleOf(body) {
+  const l = body.split('\n').find((x) => /^#(?!!)/.test(x));
+  const m = l ? l.match(/^# ([^:]+):/) : null;
+  return m ? m[1] : null;
+}
+
+// Pure structure rules over recipe text; returns the problems, the fences with their roles, and each role's body.
+function fenceRules(text) {
+  const f = fencesOf(text).map((x) => ({ lang: x.open.trim().replace(/^(`{3,}|~{3,})/, ''), role: roleOf(x.body), body: x.body }));
+  const problems = [];
+  const at = {};
+  f.forEach((x, i) => {
+    if (!Object.hasOwn(ROLES, x.role ?? '')) problems.push('fence ' + (i + 1) + ' names no role from ROLES on its first comment line');
+    else if (x.lang !== ROLES[x.role]) problems.push('the ' + x.role + ' fence opens ```' + x.lang + ', expected ```' + ROLES[x.role]);
+    if (x.lang === 'sh' && x.body.split('\n')[0] !== '#!/bin/sh') problems.push('fence ' + (i + 1) + ' is an sh fence that does not start #!/bin/sh');
+    for (const flag of FORBIDDEN_FLAGS) if (x.body.includes(flag)) problems.push('fence ' + (i + 1) + ' holds ' + flag);
+    if (x.role) (at[x.role] ??= []).push(x);
+  });
+  for (const r of Object.keys(ROLES)) if ((at[r] ?? []).length !== 1) problems.push('the ' + r + ' fence is found ' + (at[r] ?? []).length + ' times, expected 1');
+  const byRole = Object.fromEntries(Object.keys(ROLES).map((r) => [r, at[r]?.length === 1 ? at[r][0].body : '']));
+  const all = f.map((x) => x.body).join('\n');
+  const ins = [countOf(all, INSERTED_LINE), countOf(byRole.Prepare, INSERTED_LINE)];
+  if (ins[0] !== 1 || ins[1] !== 1) problems.push('"' + INSERTED_LINE + '" occurs ' + ins[0] + ' times across the fences and ' + ins[1] + ' in Prepare, expected 1 and 1');
+  const pair = [countOf(all, TAIL_PAIR), countOf(byRole['Wave 1 tail'], TAIL_PAIR)];
+  if (pair[0] !== 1 || pair[1] !== 1) problems.push('"' + TAIL_PAIR + '" occurs ' + pair[0] + ' times across the fences and ' + pair[1] + ' in the Wave 1 tail, expected 1 and 1');
+  for (const r of EXIT_LAST) if (!/^exit\b/.test((codeLines(byRole[r]).at(-1) ?? '').trim())) problems.push('the ' + r + ' fence does not end with an explicit exit');
+  for (const r of ROOT_FIRST) {
+    const first = codeLines(byRole[r])[0] ?? '';
+    if (!/\bEUID\b/.test(first) || !/\bexit [1-9]/.test(first)) problems.push('the first statement of the ' + r + ' fence does not test EUID and exit non-zero');
+  }
+  const cap = codeLines(byRole.Capture).join('\n');
+  if (!cap.includes('(N)') || !cap.includes('cp -p')) problems.push('the Capture fence lacks the (N) glob form or cp -p');
+  if (/\b(setopt|unsetopt|emulate)\b/.test(cap)) problems.push('the Capture fence sets a shell option');
+  return { problems, fences: f, byRole };
+}
+
+// A synthetic generated script: CRLF line ends and no final newline, as the generator writes on Windows (Pitfall 1).
+function synScript({ stem = FIX_STEM, expire = '60d OR 5G', ttl = '365', timeout = null, body = ['echo BODY-END'] } = {}) {
+  const lines = ['#!/bin/zsh --no-rcs', '#    BASELINE: ' + stem, 'baseline_name="' + stem + '"'];
+  if (expire !== null) lines.push("  fix_code=\"/usr/bin/sed -i.bak 's/^expire-after.*/expire-after:" + expire + "/' /etc/security/audit_control\"");
+  lines.push('  fix_code="/usr/bin/sed -i x size_only ttl=' + ttl + '/g /etc/asl/com.apple.install"');
+  if (timeout !== null) lines.push('/bin/echo \\"Defaults timestamp_timeout=' + timeout + '\\" >> /etc/sudoers.d/mscp"');
+  lines.push(...body);
+  return lines.join('\r\n');
+}
+const lfText = (s) => { const t = s.replace(/\r/g, ''); return t.endsWith('\n') ? t : t + '\n'; };
+// The prepared copy the Prepare fence must write: first line, inserted line, capture, lines 2 onward, the wave's tail.
+function expectPrepared(gen, capture, tail) {
+  const g = gen.replace(/\r/g, '').split('\n');
+  return g[0] + '\n' + INSERTED_LINE + '\n' + lfText(capture) + lfText(g.slice(1).join('\n')) + lfText(tail);
+}
+
+function spawnIn(cmd, dir, args) {
+  const r = spawnSync(cmd, args, { cwd: dir, encoding: 'utf8', timeout: 30000 });
+  if (r.error) throw new Error(cmd + ' could not start or timed out (' + (r.error.code ?? String(r.error)) + ')');
+  return r;
+}
+function withTempDir(fn) {
+  const dir = mkdtempSync(join(tmpdir(), 'cis1613-'));
+  try { return fn(dir); } finally {
+    try { rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); } catch { /* a cleanup error never replaces the run result */ }
+  }
+}
+
+// Observation only (the judge below decides): sh -n on every sh fence, then the Prepare fence's behavior cases.
+function fenceObserve(fences, byRole) {
+  return withTempDir((dir) => {
+    const syntax = fences.filter((x) => x.lang === 'sh').map((x) => {
+      writeFileSync(join(dir, 'syn.sh'), x.body);
+      return { role: x.role, status: spawnIn('sh', dir, ['-n', 'syn.sh']).status };
+    });
+    writeFileSync(join(dir, 'prepare.sh'), byRole.Prepare);
+    mkdirSync(join(dir, 'report'));
+    const report = 'report/' + REPORT_SCRIPT;
+    writeFileSync(join(dir, report), synScript({ stem: REPORT_STEM, timeout: '0' }));
+    const zsh = { capture: byRole.Capture, tail1: byRole['Wave 1 tail'], guard: byRole['Wave 2 guard'] ?? '# wave 2 guard stub\n' };
+    const crlf = (s) => s.replace(/\n/g, '\r\n');
+    const cases = [];
+    const one = (name, wantOk, args, { fix = synScript(), drop = null, outName = PREPARED, want = null } = {}) => {
+      writeFileSync(join(dir, FIX_SCRIPT), fix);
+      writeFileSync(join(dir, 'capture.zsh'), crlf(zsh.capture));
+      writeFileSync(join(dir, 'wave1-tail.zsh'), crlf(zsh.tail1));
+      writeFileSync(join(dir, 'wave2-guard.zsh'), crlf(zsh.guard));
+      for (const n of [PREPARED, report.replace(REPORT_SCRIPT, REPORT_PREPARED)]) rmSync(join(dir, n), { force: true });
+      if (drop) rmSync(join(dir, drop), { force: true });
+      const r = spawnIn('sh', dir, ['prepare.sh', ...args]);
+      const p = join(dir, outName);
+      cases.push({ name, wantOk, want, status: r.status, got: existsSync(p) ? readFileSync(p, 'utf8') : null });
+    };
+    const w1 = ['1', FIX_SCRIPT, report];
+    const w2 = ['2', FIX_SCRIPT, report];
+    one('a clean wave 1 script with CRLF and no final newline', true, w1, { want: expectPrepared(synScript(), zsh.capture, zsh.tail1) });
+    one('a clean wave 2 script gets the guard appended', true, w2, { fix: synScript({ timeout: '0' }), want: expectPrepared(synScript({ timeout: '0' }), zsh.capture, zsh.guard) });
+    one('a wave 1 script without the expire-after value passes', true, w1, { fix: synScript({ expire: null }) });
+    one('a stem mismatch is refused', false, w1, { fix: synScript({ stem: 'cis_lvl1_fix_other_macos_27.0' }) });
+    one('a changed ttl value is refused', false, w1, { fix: synScript({ ttl: '30' }) });
+    one('a changed timestamp_timeout value is refused', false, w2, { fix: synScript({ timeout: '5' }) });
+    one('a missing capture file is refused', false, w1, { drop: 'capture.zsh' });
+    one('a wrong argument count is refused', false, ['1', FIX_SCRIPT]);
+    one('a wave other than 1 or 2 is refused', false, ['3', FIX_SCRIPT, report]);
+    one('the report script given as the fix script is refused', false, ['1', report, report], { outName: report.replace(REPORT_SCRIPT, REPORT_PREPARED) });
+    return { syntax, cases };
+  });
+}
+
+// Pure judge over fenceObserve's result: a wanted run exits 0 and writes the copy (the exact copy when one is given); a refused
+// run exits non-zero and writes nothing.
+function behaviorJudge({ syntax, cases }) {
+  const problems = [];
+  for (const s of syntax) if (s.status !== 0) problems.push('sh -n failed on the ' + s.role + ' fence');
+  for (const c of cases) {
+    const held = c.wantOk ? c.status === 0 && c.got !== null && (c.want === null || c.got === c.want) : c.status !== 0 && c.got === null;
+    if (!held) problems.push('Prepare case "' + c.name + '" did not hold (exit ' + c.status + ', ' + (c.got === null ? 'no copy' : 'a copy written') + ')');
+  }
+  return problems;
+}
+
+// Observation only: probes zsh, then (non-root only) runs zsh -n on every zsh fence and a prepared script built by the Prepare
+// fence from a stub whose run_fix prints MARKER. The synthetic run must stop at the capture's root test (D-25, D-37).
+function zshObserve(byRole) {
+  const probe = spawnSync('zsh', ['-c', 'print -r -- $EUID'], { encoding: 'utf8', timeout: 30000 });
+  if (probe.error && probe.error.code === 'ENOENT') return { hasZsh: false };
+  if (probe.error) throw new Error('zsh could not start or timed out (' + probe.error.code + ')');
+  const euid = String(probe.stdout).trim();
+  if (euid === '0') return { hasZsh: true, euid };
+  return withTempDir((dir) => {
+    const syntax = ZSH_ROLES.map((role) => {
+      writeFileSync(join(dir, 'syn.zsh'), byRole[role]);
+      return { role, status: spawnIn('zsh', dir, ['-n', 'syn.zsh']).status };
+    });
+    writeFileSync(join(dir, 'prepare.sh'), byRole.Prepare);
+    writeFileSync(join(dir, FIX_SCRIPT), synScript({ body: ['run_fix() { print ' + MARKER + '; }', 'run_scan() { print ' + MARKER + '; }'] }));
+    writeFileSync(join(dir, REPORT_SCRIPT), synScript({ stem: REPORT_STEM }));
+    writeFileSync(join(dir, 'capture.zsh'), byRole.Capture);
+    writeFileSync(join(dir, 'wave1-tail.zsh'), byRole['Wave 1 tail']);
+    const prepared = spawnIn('sh', dir, ['prepare.sh', '1', FIX_SCRIPT, REPORT_SCRIPT]).status;
+    const r = prepared === 0 ? spawnIn('zsh', dir, [PREPARED]) : { status: null, stdout: '', stderr: '' };
+    return { hasZsh: true, euid, syntax, prepared, run: { status: r.status, stdout: String(r.stdout), stderr: String(r.stderr) } };
+  });
+}
+
+// Pure verdict over zshObserve's result: 'skip' (never 'pass') without zsh or as root, else 'pass' or 'fail'.
+function zshVerdict(o) {
+  if (!o.hasZsh) return { state: 'skip', detail: 'zsh not on PATH (D-37); would run zsh -n on the ' + ZSH_ROLES.join(', ') + ' fences and a non-root synthetic run of a prepared script that must stop at the capture\'s root test' };
+  if (o.euid === '0') return { state: 'skip', detail: 'the process runs as root (D-37); the synthetic run never runs the capture against a real system' };
+  const problems = [];
+  for (const s of o.syntax) if (s.status !== 0) problems.push('zsh -n failed on the ' + s.role + ' fence');
+  const r = o.run;
+  if (o.prepared !== 0 || r.status === 0 || !r.stderr.includes(ROOT_MESSAGE) || (r.stdout + r.stderr).includes(MARKER)) problems.push('the synthetic non-root run did not stop at the capture\'s root test (prepare exit ' + o.prepared + ', run exit ' + r.status + ')');
+  if (problems.length) return { state: 'fail', problems };
+  return { state: 'pass', detail: 'zsh -n passes on the ' + ZSH_ROLES.join(', ') + ' fences; the non-root synthetic run exits ' + r.status + ' at the capture\'s root test and never reaches run_fix' };
+}
+
 // ── GitHub anchor model and link resolution (copied from check-phase-161.12.mjs) ─────────────
 function githubSlug(text) {
   return text.toLowerCase().replace(/[^a-z0-9 _-]/g, '').replace(/ /g, '-');
@@ -386,6 +579,9 @@ const EXPECT_SCOPE = 16;
 const EXPECT_IDENT = 4;
 const EXPECT_TEXT = 6;
 const EXPECT_WIRING = 6;
+const EXPECT_FENCE = 13;
+const EXPECT_BEHAVIOR = 3;
+const EXPECT_ZSH = 5;
 check('V-161.13-FIXTURES', () => {
   const failed = [];
   // A case passes only when its target rule's own message appears, so a rule that goes silent cannot hide behind another.
@@ -486,8 +682,54 @@ check('V-161.13-FIXTURES', () => {
     ['a doubled inbound link fires', has(inboundAnalyze([['hub', HUB_FILES[0], '[a](recipes/24-mac-cis-level-1-remediation.md) [b](recipes/24-mac-cis-level-1-remediation.md)']]), 'holds 2 resolving link(s)')],
   ]);
 
-  const counts = nReg + ' registry, ' + nFm + ' frontmatter, ' + nScope + ' scope, ' + nIdent + ' identifier, ' + nText + ' recipe-text and ' + nWiring + ' wiring cases';
-  if (nReg !== EXPECT_REGISTRY || nFm !== EXPECT_FRONTMATTER || nScope !== EXPECT_SCOPE || nIdent !== EXPECT_IDENT || nText !== EXPECT_TEXT || nWiring !== EXPECT_WIRING) failed.push('the case counts differ from the expected counts (' + counts + ')');
+  // Fence cases: one synthetic fence per role, then one edit each.
+  const SYN = {
+    Generate: '#!/bin/sh\n# Generate: g\necho g\n',
+    Prepare: '#!/bin/sh\n# Prepare: p\nprintf "%s\\n" "' + INSERTED_LINE + '"\n',
+    Capture: '# Capture: c\nif [[ $EUID -ne 0 ]]; then exit 1; fi\nf=(/etc/x/*(N))\n/bin/cp -p $f /tmp/\n',
+    'Wave 1 tail': '# Wave 1 tail: t\n' + TAIL_PAIR + '\nexit 0\n',
+  };
+  const synDoc = (fences, lang = {}) => Object.entries(fences).map(([r, b]) => '```' + (lang[r] ?? ROLES[r]) + '\n' + b + '```').join('\n\n') + '\n';
+  const fr = (patch, lang) => fenceRules(synDoc({ ...SYN, ...patch }, lang)).problems;
+  const without = (role) => Object.fromEntries(Object.entries(SYN).filter(([k]) => k !== role));
+  const tail = (body) => ({ 'Wave 1 tail': '# Wave 1 tail: t\n' + body });
+  const nFence = run('fences', [
+    ['clean synthetic fences pass', fr({}).length === 0],
+    ['a fence without a role fires', has(fr({ Generate: '#!/bin/sh\necho g\n' }), 'names no role from ROLES')],
+    ['a role in the wrong language fires', has(fr({}, { Capture: 'sh' }), 'opens ```sh, expected ```zsh')],
+    ['a missing role fires', has(fenceRules(synDoc(without('Generate'))).problems, 'the Generate fence is found 0 times')],
+    ['an sh fence without the shebang fires', has(fr({ Generate: '# Generate: g\necho g\n' }), 'does not start #!/bin/sh')],
+    ['a forbidden flag fires', has(fr({ Generate: SYN.Generate + 'x ' + FORBIDDEN_FLAGS[1] + '\n' }), 'holds ' + FORBIDDEN_FLAGS[1])],
+    ['a second inserted line fires', has(fr({ Capture: SYN.Capture + INSERTED_LINE + '\n' }), 'times across the fences and 1 in Prepare')],
+    ['the inserted line outside Prepare fires', has(fr({ Prepare: '#!/bin/sh\n# Prepare: p\n', Generate: SYN.Generate + INSERTED_LINE + '\n' }), 'and 0 in Prepare')],
+    ['a tail without the pair, with it twice or the pair in Capture fires', has(fr(tail('exit 0\n')), 'in the Wave 1 tail') && has(fr(tail(TAIL_PAIR + '\n' + TAIL_PAIR + '\nexit 0\n')), 'in the Wave 1 tail') && has(fr({ Capture: SYN.Capture + TAIL_PAIR + '\n' }), 'in the Wave 1 tail')],
+    ['a tail without a final exit fires', has(fr(tail(TAIL_PAIR + '\n')), 'does not end with an explicit exit')],
+    ['a capture that tests root second fires', has(fr({ Capture: '# Capture: c\nf=(/etc/x/*(N))\nif [[ $EUID -ne 0 ]]; then exit 1; fi\n/bin/cp -p $f /tmp/\n' }), 'does not test EUID')],
+    ['a capture without the (N) form fires', has(fr({ Capture: SYN.Capture.replace('(N)', '') }), 'lacks the (N) glob form')],
+    ['a capture that sets a shell option fires', has(fr({ Capture: SYN.Capture + 'setopt NULL_GLOB\n' }), 'sets a shell option')],
+  ]);
+
+  // Behavior judge cases: synthetic observations, so FIXTURES spawns nothing.
+  const goodObs = { syntax: [{ role: 'Generate', status: 0 }], cases: [{ name: 'w', wantOk: true, want: 'x', status: 0, got: 'x' }, { name: 'r', wantOk: false, want: null, status: 1, got: null }] };
+  const nBehavior = run('behavior', [
+    ['good observations stay silent', behaviorJudge(goodObs).length === 0],
+    ['a failing sh -n fires', has(behaviorJudge({ ...goodObs, syntax: [{ role: 'Generate', status: 2 }] }), 'sh -n failed')],
+    ['a refused case that wrote a copy fires', has(behaviorJudge({ ...goodObs, cases: [goodObs.cases[0], { ...goodObs.cases[1], got: 'x' }] }), 'did not hold')],
+  ]);
+
+  // ZSH verdict cases (D-37): absent zsh and root are named skips, never a pass.
+  const zGood = { hasZsh: true, euid: '501', syntax: ZSH_ROLES.map((role) => ({ role, status: 0 })), prepared: 0, run: { status: 1, stdout: '', stderr: 'capture: this script ' + ROOT_MESSAGE } };
+  const zv = (o) => zshVerdict(o);
+  const nZsh = run('zsh', [
+    ['absent zsh is a SKIP naming D-37', zv({ hasZsh: false }).state === 'skip' && zv({ hasZsh: false }).detail.includes('D-37')],
+    ['a root process is a SKIP naming D-37', zv({ hasZsh: true, euid: '0' }).state === 'skip' && zv({ hasZsh: true, euid: '0' }).detail.includes('D-37')],
+    ['a zsh -n failure fires', zv({ ...zGood, syntax: [{ role: 'Capture', status: 1 }] }).state === 'fail' && has(zv({ ...zGood, syntax: [{ role: 'Capture', status: 1 }] }).problems, 'zsh -n failed')],
+    ['a synthetic run that reaches run_fix fires', has(zv({ ...zGood, run: { ...zGood.run, stdout: MARKER } }).problems ?? [], 'did not stop at the capture')],
+    ['good observations pass', zv(zGood).state === 'pass'],
+  ]);
+
+  const counts = nReg + ' registry, ' + nFm + ' frontmatter, ' + nScope + ' scope, ' + nIdent + ' identifier, ' + nText + ' recipe-text, ' + nWiring + ' wiring, ' + nFence + ' fence, ' + nBehavior + ' behavior and ' + nZsh + ' zsh cases';
+  if (nReg !== EXPECT_REGISTRY || nFm !== EXPECT_FRONTMATTER || nScope !== EXPECT_SCOPE || nIdent !== EXPECT_IDENT || nText !== EXPECT_TEXT || nWiring !== EXPECT_WIRING || nFence !== EXPECT_FENCE || nBehavior !== EXPECT_BEHAVIOR || nZsh !== EXPECT_ZSH) failed.push('the case counts differ from the expected counts (' + counts + ')');
   return failed.length ? bad(failed) : ok(counts + ' fire or stay silent as required');
 });
 
@@ -558,14 +800,36 @@ check('V-161.13-WIRING', () => {
   return ok(r.nRel + ' relative links resolve, ' + r.nAnchored + ' of them anchored; 4 inbound links (recipe 23 callout row and See Also, ' + HUB_FILES.length + ' hubs) each hold once');
 });
 
+// ── V-161.13-FENCES ───────────────────────────────────────────────────────────────────────────
+check('V-161.13-FENCES', () => {
+  const text = recipeText();
+  if (text === null) return bad([RECIPE + ' missing']);
+  const r = fenceRules(text);
+  if (r.problems.length) return bad(r.problems);
+  const obs = fenceObserve(r.fences, r.byRole);
+  const p = behaviorJudge(obs);
+  if (p.length) return bad(p);
+  return ok(r.fences.length + ' fences, each with one role in its language; sh -n ' + obs.syntax.length + ' of ' + obs.syntax.length + '; no fence holds ' + FORBIDDEN_FLAGS.join(' or ') + '; "' + INSERTED_LINE + '" once, in Prepare; "' + TAIL_PAIR + '" once, in the Wave 1 tail; the capture tests root first; ' + obs.cases.length + ' Prepare behavior cases hold');
+});
+
+// ── V-161.13-ZSH ──────────────────────────────────────────────────────────────────────────────
+check('V-161.13-ZSH', () => {
+  const text = recipeText();
+  if (text === null) return bad([RECIPE + ' missing']);
+  const r = fenceRules(text);
+  if (r.problems.length) return bad(['the fence rules fail, see V-161.13-FENCES']);
+  const v = zshVerdict(zshObserve(r.byRole));
+  if (v.state === 'skip') return { skip: true, detail: v.detail };
+  return v.state === 'pass' ? ok(v.detail) : bad(v.problems);
+});
+
 // ── Run ───────────────────────────────────────────────────────────────────────────────────────
-let pass = 0, fail = 0;
-const skip = 0;
+let pass = 0, fail = 0, skip = 0;
 for (const { id, fn } of CHECKS) {
   let r;
   try { r = fn(); } catch (e) { r = { pass: false, detail: 'threw: ' + e.message }; }
-  if (r.pass) pass++; else fail++;
-  console.log((r.pass ? 'PASS' : 'FAIL') + '  ' + id + ': ' + r.detail);
+  if (r.skip) skip++; else if (r.pass) pass++; else fail++;
+  console.log((r.skip ? 'SKIP' : r.pass ? 'PASS' : 'FAIL') + '  ' + id + ': ' + r.detail);
 }
 console.log('Result: ' + pass + ' PASS, ' + fail + ' FAIL, ' + skip + ' SKIPPED');
 process.exit(fail > 0 ? 1 : 0);
