@@ -17,7 +17,7 @@
 //   V-161.12-REGISTRY            the RE-260 row verbatim and Draft, the map row, and both pipeline canaries
 //   V-161.12-FRONTMATTER-SUMMARY nine keys, fixed fields, 1 to 90 day window, visible block, one H1, Summary first
 //   V-161.12-DECISIONBLOCK       every Ask-the-admin lead-in in recipes 23 and 21: one blank line and a Case 2 table, recipe 21 at least 23
-//   V-161.12-LEDGER              every baseline rule ID once at its position, a closed disposition list, totals equal the rows, Pilot cells in the dated pre-build grammar, pinned at 41/55/1
+//   V-161.12-LEDGER              every baseline rule ID once at its position, a closed disposition list, totals equal the rows, Pilot cells in the dated pre-build and post-build pilot grammar, pinned at 41/55/1 and 70/26 with 29 moved
 //   V-161.12-PINS               the SHA-256 pins of the sources index match the saved bytes after CRLF to LF
 //   V-161.12-NOSECRETS           GUID and serial rules over recipe 23 and the phase directory, the placeholder set, no at sign
 //   V-161.12-FENCES              three sh fences, no fix flag, one inserted line, sh -n, the prepare and reader fences run on synthetic input
@@ -68,7 +68,7 @@ const DISPOSITIONS = ['documented-route', 'check-only', 'default-state', 'decisi
 const LEDGER_HEADER = '| # | CIS | Rule | Disposition | Route | Scope | Pilot | Projected | OS notes |';
 const LEDGER_MIN = 5;
 const LEDGER_EXACT = true;
-const PILOT_PIN = { pass: 41, fail: 55, notRead: 1, date: '2026-12-04' };
+const PILOT_PIN = { pass: 41, fail: 55, notRead: 1, date: '2026-12-04', postPass: 70, postFail: 26, moved: 29 };
 const BASELINE_FILE = 'sources/cis_lvl1_macos_27.0.yaml';
 const INDEX_FILE = 'sources/161.12-SOURCES-INDEX.md';
 const MIN_DECISION_BLOCKS = 3;
@@ -141,7 +141,7 @@ function ledgerAnalyze(text, baselineIds, { exact, min }) {
   const lines = text.split('\n');
   const mask = fenceMask(lines);
   const start = lines.findIndex((l, i) => !mask[i] && l === '## Rule Ledger');
-  if (start < 0) return { problems: ['the "## Rule Ledger" heading is missing'], rows: [], counts: {}, passCount: 0, pilot: { pass: 0, fail: 0, notRead: 0, dates: [] } };
+  if (start < 0) return { problems: ['the "## Rule Ledger" heading is missing'], rows: [], counts: {}, passCount: 0, pilot: { pass: 0, fail: 0, notRead: 0, dates: [], postPass: 0, postFail: 0, moved: 0 } };
   let end = lines.length;
   for (let i = start + 1; i < lines.length; i++) if (!mask[i] && /^## /.test(lines[i])) { end = i; break; }
   const sec = lines.slice(start, end);
@@ -154,8 +154,8 @@ function ledgerAnalyze(text, baselineIds, { exact, min }) {
   const counts = Object.fromEntries(DISPOSITIONS.map((d) => [d, 0]));
   let passCount = 0;
   const wordOk = /^(pass|fail|unknown|n\/a)\b/;
-  const datedRead = /^read (\d{4}-\d{2}-\d{2}): (pass|fail) \(pre-build\)$/;
-  const pilot = { pass: 0, fail: 0, notRead: 0, dates: new Set() };
+  const datedRead = /^read (\d{4}-\d{2}-\d{2}): (pass|fail) \(pre-build\)(?:; (pass|fail) \(post-build pilot\)(, moved)?)?$/;
+  const pilot = { pass: 0, fail: 0, notRead: 0, dates: new Set(), postPass: 0, postFail: 0, moved: 0 };
   for (const { cells } of rows) {
     if (cells.length !== 9) { problems.push('a row has ' + cells.length + ' cells, expected 9'); continue; }
     const rm = cells[2].match(/^`([a-z0-9_-]+)`$/);
@@ -172,8 +172,13 @@ function ledgerAnalyze(text, baselineIds, { exact, min }) {
     // A manual-audit row is never read by the script, so only it may say "(manual audit)" and it never carries a dated reading.
     const dated = dm && dm[1] === 'manual-audit' ? null : cells[6].match(datedRead);
     const undated = dm && dm[1] === 'manual-audit' ? ['not read', 'not read (manual audit)'].includes(cells[6]) : cells[6] === 'not read';
-    if (!dated && !undated) problems.push(id + ': the Pilot cell is neither "not read" nor a dated pre-build pass or fail reading');
-    else if (dated) { pilot[dated[2]]++; pilot.dates.add(dated[1]); }
+    if (!dated && !undated) problems.push(id + ': the Pilot cell is neither "not read" nor a dated pre-build reading with an optional post-build pilot reading');
+    else if (dated) {
+      pilot[dated[2]]++; pilot.dates.add(dated[1]);
+      if (dated[3] === 'pass') pilot.postPass++; else if (dated[3] === 'fail') pilot.postFail++;
+      if (dated[4]) pilot.moved++;
+      if (Boolean(dated[4]) !== (dated[2] === 'fail' && dated[3] === 'pass')) problems.push(id + ': the moved mark must appear exactly when the pre-build reading is fail and the post-build pilot reading is pass');
+    }
     else pilot.notRead++;
     if (!wordOk.test(cells[7])) problems.push(id + ': the Projected cell does not start with pass, fail, unknown or n/a');
     else if (cells[7].startsWith('pass')) passCount++;
@@ -658,7 +663,7 @@ const ok = (detail) => ({ pass: true, detail });
 const bad = (problems) => ({ pass: false, detail: problems.join('; ') });
 
 // ── V-161.12-FIXTURES ─────────────────────────────────────────────────────────────────────────
-const EXPECT_LEDGER = 15;
+const EXPECT_LEDGER = 17;
 const EXPECT_PINS = 6;
 const EXPECT_IDENT = 13;
 const EXPECT_PLACEHOLDER = 3;
@@ -666,7 +671,7 @@ const EXPECT_PARSER = 7;
 const EXPECT_FENCE = 7;
 const EXPECT_COUNTS = 6;
 const EXPECT_ROUTES = 8;
-check('V-161.12-FIXTURES: 15 ledger, 6 pins, 13 identifier, 3 placeholder, 7 parser, 7 fence, 6 counts and 8 routes cases fire or stay silent as required', () => {
+check('V-161.12-FIXTURES: 17 ledger, 6 pins, 13 identifier, 3 placeholder, 7 parser, 7 fence, 6 counts and 8 routes cases fire or stay silent as required', () => {
   const problems = [];
   // A case passes only when its target rule's own message appears, so a rule that goes silent cannot hide behind another.
   const has = (ps, s) => ps.some((p) => p.includes(s));
@@ -696,6 +701,13 @@ check('V-161.12-FIXTURES: 15 ledger, 6 pins, 13 identifier, 3 placeholder, 7 par
   ledgerCases.push(['a Pilot cell outside the grammar fires, and so does a dated cell on the manual-audit row',
     has(lp([goodRows[0], rowOf(2, 'beta_rule', 'check-only', 'fail', 'read 2026-12-04: maybe (pre-build)'), goodRows[2]]), 'the Pilot cell is neither') &&
     has(lp([goodRows[0], goodRows[1], rowOf(3, 'gamma_rule', 'manual-audit', 'n/a', 'read 2026-12-04: pass (pre-build)')]), 'the Pilot cell is neither')]);
+  // Post-build pilot cases: the second reading and the moved mark are tallied, and a wrong mark fires either way.
+  const postRows = [rowOf(1, 'alpha_rule', 'documented-route', 'pass [PILOT]', 'read 2026-12-04: fail (pre-build); pass (post-build pilot), moved'), rowOf(2, 'beta_rule', 'check-only', 'fail', 'read 2026-12-04: pass (pre-build); fail (post-build pilot)'), rowOf(3, 'gamma_rule', 'manual-audit', 'n/a', 'not read (manual audit)')];
+  const pp = ledgerAnalyze(ledgerDoc(postRows, goodTotals, goodProj), ids, { exact: false, min: 3 });
+  ledgerCases.push(['a post-build pilot reading with the moved mark passes and is tallied', pp.problems.length === 0 && pp.pilot.pass === 1 && pp.pilot.fail === 1 && pp.pilot.notRead === 1 && pp.pilot.postPass === 1 && pp.pilot.postFail === 1 && pp.pilot.moved === 1 && pp.pilot.dates.join() === '2026-12-04']);
+  ledgerCases.push(['a moved mark on a row that did not move fires, and so does a fail-to-pass row without it',
+    has(lp([rowOf(1, 'alpha_rule', 'documented-route', 'pass [PILOT]', 'read 2026-12-04: pass (pre-build); pass (post-build pilot), moved'), goodRows[1], goodRows[2]]), 'the moved mark') &&
+    has(lp([rowOf(1, 'alpha_rule', 'documented-route', 'pass [PILOT]', 'read 2026-12-04: fail (pre-build); pass (post-build pilot)'), goodRows[1], goodRows[2]]), 'the moved mark')]);
   // Exact-mode cases: a synthetic baseline that ends with the supplemental rule, and the attribution paragraph.
   const xids = ['alpha_rule', 'beta_rule', 'supplemental_cis_manual_27'];
   const attrib = 'Attribution: mSCP, NIST, commit `cc1cc8c8`, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); modified: extracted and classified.';
@@ -931,11 +943,11 @@ check('V-161.12-LEDGER: every ledger row names a baseline rule once at its posit
   const r = ledgerAnalyze(text, baselineIds, { exact: LEDGER_EXACT, min: LEDGER_MIN });
   if (r.problems.length) return bad(r.problems);
   const p = r.pilot;
-  if (p.pass !== PILOT_PIN.pass || p.fail !== PILOT_PIN.fail || p.notRead !== PILOT_PIN.notRead || p.dates.length !== 1 || p.dates[0] !== PILOT_PIN.date) {
-    return bad(['Pilot tally reads ' + p.pass + ' pass, ' + p.fail + ' fail, ' + p.notRead + ' not read, dates ' + (p.dates.join(',') || 'none') + '; pinned ' + PILOT_PIN.pass + ', ' + PILOT_PIN.fail + ', ' + PILOT_PIN.notRead + ', date ' + PILOT_PIN.date]);
+  if (p.pass !== PILOT_PIN.pass || p.fail !== PILOT_PIN.fail || p.notRead !== PILOT_PIN.notRead || p.dates.length !== 1 || p.dates[0] !== PILOT_PIN.date || p.postPass !== PILOT_PIN.postPass || p.postFail !== PILOT_PIN.postFail || p.moved !== PILOT_PIN.moved) {
+    return bad(['Pilot tally reads ' + p.pass + ' pass, ' + p.fail + ' fail, ' + p.notRead + ' not read, dates ' + (p.dates.join(',') || 'none') + ', post-build pilot ' + p.postPass + ' pass, ' + p.postFail + ' fail, ' + p.moved + ' moved; pinned ' + PILOT_PIN.pass + ', ' + PILOT_PIN.fail + ', ' + PILOT_PIN.notRead + ', date ' + PILOT_PIN.date + ', post-build pilot ' + PILOT_PIN.postPass + ', ' + PILOT_PIN.postFail + ', ' + PILOT_PIN.moved + ' moved']);
   }
   const t = DISPOSITIONS.map((d) => d + ' ' + r.counts[d]).join(', ');
-  return ok(r.rows.length + ' rows' + (LEDGER_EXACT ? ' in exact mode' : '') + ' of ' + baselineIds.length + ' baseline IDs; ' + t + '; ' + r.passCount + ' project to pass; Pilot ' + p.pass + ' pass, ' + p.fail + ' fail, ' + p.notRead + ' not read (read ' + p.dates[0] + ', pre-build)');
+  return ok(r.rows.length + ' rows' + (LEDGER_EXACT ? ' in exact mode' : '') + ' of ' + baselineIds.length + ' baseline IDs; ' + t + '; ' + r.passCount + ' project to pass; Pilot ' + p.pass + ' pass, ' + p.fail + ' fail, ' + p.notRead + ' not read (read ' + p.dates[0] + ', pre-build); post-build pilot ' + p.postPass + ' pass, ' + p.postFail + ' fail, ' + p.moved + ' moved');
 });
 
 // ── V-161.12-PINS ─────────────────────────────────────────────────────────────────────────────

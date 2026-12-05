@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// 261203-vbe-mutants.mjs -- mutation proof for the Phase 161.12 leaf self-tests (quick 261203-vbe), extended by quick 261204-06r to 21 mutants (M18 to M21) and by quick 261204-p95 to 23 mutants (M22, M23).
+// 261203-vbe-mutants.mjs -- mutation proof for the Phase 161.12 leaf self-tests (quick 261203-vbe), extended by quick 261204-06r to 21 mutants (M18 to M21), by quick 261204-p95 to 23 mutants (M22, M23), and by quick 261204-tb2 to 25 mutants (M24, M25).
 // Run from the checkout root: node .planning/quick/261203-vbe-phase-16112-review-fixes/261203-vbe-mutants.mjs
 // Node built-ins only. Each mutant is a copy of the leaf with one edit, written to scripts/validation/.mut-161.12.mjs (the leaf
 // derives ROOT from its own location) and run once. A mutant is killed when the check it targets turns FAIL. An anchor that
@@ -34,6 +34,7 @@ const LINE = [
   ['M09', 'WR-01', ' times in the fences, expected 1'],
   ['M10', 'WR-01', 'the line after the lead-in is not blank'],
   ['M22', 'p95-GRAMMAR', 'the Pilot cell is neither'],
+  ['M24', 'tb2-MOVED', 'the moved mark'],
 ];
 // Code mutants: [id, finding, check, anchor, replacement, win32 only].
 const CODE = [
@@ -42,6 +43,7 @@ const CODE = [
   ['M13', 'WR-05', 'V-161.12-WIRING', '  if (!caseExact(rel(abs), (d) => readdirSync(join(ROOT, d)))) return null;\n', '', true],
   ['M21', 'vbe-WR-05', 'V-161.12-FIXTURES', "'(?<![A-Za-z0-9_.])' + ", '', false],
   ['M23', 'p95-PIN', 'V-161.12-LEDGER', 'pass: 41, fail: 55, notRead: 1', 'pass: 40, fail: 56, notRead: 1', false],
+  ['M25', 'tb2-PIN', 'V-161.12-LEDGER', 'postPass: 70, postFail: 26, moved: 29', 'postPass: 69, postFail: 27, moved: 29', false],
 ];
 // Fence-input mutants: A must occur exactly once in recipe 23, and every fence body is rewritten A to B before fenceBehavior runs.
 const FENCE = [
