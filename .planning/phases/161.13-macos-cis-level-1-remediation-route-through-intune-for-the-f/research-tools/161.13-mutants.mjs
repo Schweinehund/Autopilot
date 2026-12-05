@@ -22,7 +22,8 @@ const read = (p) => readFileSync(p, 'utf8').replace(/\r\n/g, '\n');
 const leaf = read(LEAF);
 const recipe = read(RECIPE);
 const count = (hay, needle) => (needle === '' ? 0 : hay.split(needle).length - 1);
-const CONTROL_LINE = 'Result: 6 PASS, 0 FAIL, 0 SKIPPED';
+// The control reads 7/0/1 where zsh is absent (V-161.13-ZSH is a named SKIP, D-37) and 8/0/0 where zsh is on PATH.
+const CONTROL_LINES = ['Result: 7 PASS, 0 FAIL, 1 SKIPPED', 'Result: 8 PASS, 0 FAIL, 0 SKIPPED'];
 
 // Code mutants: [id, check, anchor, replacement].
 const CODE = [
@@ -34,6 +35,14 @@ const CODE = [
   ['C06', 'V-161.13-SCOPE', "  os_external_apfs_hfs_volumes_encrypted: 'Manual',", "  os_external_apfs_hfs_volumes_encrypted: 'Stays failing',"],
   ['C07', 'V-161.13-FIXTURES', "'ed\\\\b', 'gi');", "'ed\\\\b', 'g');"],
   ['C08', 'V-161.13-SCOPE', "const BASELINE_PHASE = '161.12-", "const BASELINE_PHASE = '161.1-"],
+  // Prepare behavior run: a judge that accepts a stem mismatch or a changed value (the expected exit inverted).
+  ['C09', 'V-161.13-FENCES', "one('a stem mismatch is refused', false,", "one('a stem mismatch is refused', true,"],
+  ['C10', 'V-161.13-FENCES', "one('a changed ttl value is refused', false,", "one('a changed ttl value is refused', true,"],
+  ['C11', 'V-161.13-FENCES', "one('a changed timestamp_timeout value is refused', false,", "one('a changed timestamp_timeout value is refused', true,"],
+  // ZSH: a SKIP turned into PASS must be caught by the FIXTURES case that asserts SKIP (D-37).
+  ['C12', 'V-161.13-FIXTURES', "if (!o.hasZsh) return { state: 'skip',", "if (!o.hasZsh) return { state: 'pass',"],
+  ['C13', 'V-161.13-FIXTURES', "if (o.euid === '0') return { state: 'skip',", "if (o.euid === '0') return { state: 'pass',"],
+  ['C14', 'V-161.13-FENCES', "const FORBIDDEN_FLAGS = ['--fix', '--reset'];", "const FORBIDDEN_FLAGS = ['--fix', '--reset', 'set --'];"],
 ];
 
 // Input mutants: A must occur exactly once in recipe 24, and the text recipeText() returns is rewritten A to B.
@@ -42,6 +51,14 @@ const ROW14 = row(14, 'audit_retention_configure', 'Wave 1', 'The audit file rea
 const ROW45 = row(45, 'os_sudo_timeout_configure', 'Wave 2', 'The sudo timeout answer and a copy of every `/etc/sudoers*` file');
 const ROW3 = row(3, 'audit_auditd_enabled', 'Wave 1', 'The audit file read; this rule starts the audit service');
 const SEE = '## See Also\n';
+// Recipe 24 fence anchors for the FENCES and SCOPE input mutants.
+const ROOT_TEST = 'if [[ $EUID -ne 0 ]]; then print -u2 "capture: this script must run as root"; exit 1; fi\n';
+const PAIR_LINE = '  run_fix; run_scan\n';
+const GUARD_END = 'run_scan\nexit $guard_status';
+const HEREDOC = "inserted=$(cat <<'EOF'\nset -- --cfc\nEOF";
+const COPY_LOOP = '  done\n  /bin/ls -lOe $cap_files';
+const RESTORE_DIR = 'exit 1; fi\ncapture_dir="/Library/Application Support/cis-lvl1-fix-capture"\ncap_snap="$capture_dir/$(/usr/bin/sw_vers -productVersion)"\n[[ -e';
+const GUARD_CHMOD = 'if [[ -e /etc/sudoers.d/mscp ]]; then /bin/chmod 440 /etc/sudoers.d/mscp; fi';
 const INPUT = [
   ['I01', 'drop a table row', 'V-161.13-SCOPE', ROW14 + '\n', ''],
   ['I02', 'swap a route', 'V-161.13-SCOPE', '| 92 | `system_settings_system_wide_preferences_configure` | Wave 2 |', '| 92 | `system_settings_system_wide_preferences_configure` | Wave 1 |'],
@@ -53,6 +70,26 @@ const INPUT = [
   ['I08', 'add the past participle of enforce', 'V-161.13-NOSECRETS', SEE, SEE + '\nThe route is ' + 'enforc' + 'ed.\n'],
   ['I09', 'break a link fragment', 'V-161.13-WIRING', '#step-10-use-the-time-server-route-for-one-fixed-zone', '#step-10-gone'],
   ['I10', 'change the Summary opening', 'V-161.13-FRONTMATTER-SUMMARY', 'Following this recipe yields ', 'This recipe yields '],
+  ['I11', 'add a second inserted line', 'V-161.13-FENCES', ROOT_TEST, ROOT_TEST + 'set -- --cfc\n'],
+  ['I12', 'move the inserted line out of Prepare', 'V-161.13-FENCES', [[HEREDOC, "inserted=$(cat <<'EOF'\nEOF"], [ROOT_TEST, ROOT_TEST + 'set -- --cfc\n']]],
+  ['I13', 'remove the tail pair', 'V-161.13-FENCES', PAIR_LINE, '  :\n'],
+  ['I14', 'double the tail pair', 'V-161.13-FENCES', PAIR_LINE, PAIR_LINE + PAIR_LINE],
+  ['I15', 'add the tail pair to the guard', 'V-161.13-FENCES', GUARD_END, 'run_fix; run_scan\nexit $guard_status'],
+  ['I16', "move the capture's root test below its first copy", 'V-161.13-FENCES', [[ROOT_TEST, ''], [COPY_LOOP, '  done\n' + ROOT_TEST + '  /bin/ls -lOe $cap_files']]],
+  ['I17', 'add setopt to the capture', 'V-161.13-FENCES', '  cap_hints=0\n', '  setopt NULL_GLOB\n  cap_hints=0\n'],
+  ['I18', 'add a forbidden flag to a fence', 'V-161.13-FENCES', 'guidance -s --no-docs "$1"', 'guidance -s --no-docs --fix "$1"'],
+  ['I19', 'drop the shebang of an sh fence', 'V-161.13-FENCES', '#!/bin/sh\n# Generate:', '# Generate:'],
+  ['I20', 'drop one rule from the wave 1 baseline', 'V-161.13-SCOPE', '      - audit_files_mode_configure\n', ''],
+  ['I21', 'add rule 18 to the wave 2 baseline', 'V-161.13-SCOPE', '      - system_settings_system_wide_preferences_configure\n', '      - system_settings_system_wide_preferences_configure\n      - system_settings_time_server_configure\n'],
+  ['I22', 'add a CISO rule to the wave 1 baseline', 'V-161.13-SCOPE', '      - os_password_hint_remove\n', '      - os_password_hint_remove\n      - pwpolicy_history_enforce\n'],
+  ['I23', 'put two baseline rules out of stock order', 'V-161.13-SCOPE', '      - os_nfsd_disable\n      - os_password_hint_remove\n', '      - os_password_hint_remove\n      - os_nfsd_disable\n'],
+  ['I24', 'leave an empty section', 'V-161.13-SCOPE', '  - section: System Settings\n    rules:\n      - system_settings_bluetooth_sharing_disable', '  - section: Supplemental\n    rules:\n  - section: System Settings\n    rules:\n      - system_settings_bluetooth_sharing_disable'],
+  ['I25', "change the restore's capture_dir line", 'V-161.13-FENCES', RESTORE_DIR, RESTORE_DIR.replace('-capture"', '-captures"')],
+  ['I26', 'add a write command to a read fence', 'V-161.13-FENCES', 'else echo "absent: $f"; fi', 'else echo "absent: $f" > /tmp/absent.txt; fi'],
+  ['I27', "move the guard's chmod outside its existence test", 'V-161.13-FENCES', GUARD_CHMOD, '/bin/chmod 440 /etc/sudoers.d/mscp'],
+  ['I28', "drop Prepare's ttl comparison", 'V-161.13-FENCES', "  same_value 'ttl=[0-9][0-9]*' 'ttl='\n", ''],
+  ['I29', 'give the override a literal value', 'V-161.13-SCOPE', '  custom: <TIME_SERVER>', '  custom: time.apple.com'],
+  ['I30', 'drop the restore shebang', 'V-161.13-FENCES', '#!/bin/zsh --no-rcs\n# Restore:', '# Restore:'],
 ];
 
 function run(source) {
@@ -66,7 +103,7 @@ const results = [];
 let control = 'fail';
 try {
   const c = run(leaf);
-  if (!c.error && c.status === 0 && c.out.includes(CONTROL_LINE)) control = 'pass';
+  if (!c.error && c.status === 0 && CONTROL_LINES.some((l) => c.out.includes(l))) control = 'pass';
   if (control === 'pass') {
     const kill = (id, check, source) => {
       const r = run(source);
@@ -85,9 +122,12 @@ try {
       kill(id, check, leaf.replace(anchor, () => repl));
     }
     const head = 'function recipeText() {';
+    // An input mutant is one [A, B] pair or a list of pairs; each A must occur exactly once in recipe 24.
     for (const [id, what, check, a, b] of INPUT) {
-      if (count(leaf, head) !== 1 || count(recipe, a) !== 1) { results.push([id + ' ' + what, check, 'broken (anchor counts ' + count(leaf, head) + ' and ' + count(recipe, a) + ')']); continue; }
-      const wrapped = head + ' const mutText = readFile(RECIPE); if (mutText !== null) return mutText.split(' + JSON.stringify(a) + ').join(' + JSON.stringify(b) + ');';
+      const pairs = Array.isArray(a) ? a : [[a, b]];
+      const counts = pairs.map(([x]) => count(recipe, x));
+      if (count(leaf, head) !== 1 || counts.some((n) => n !== 1)) { results.push([id + ' ' + what, check, 'broken (anchor counts ' + count(leaf, head) + ' and ' + counts.join(',') + ')']); continue; }
+      const wrapped = head + ' let mutText = readFile(RECIPE); if (mutText !== null) { for (const [x, y] of ' + JSON.stringify(pairs) + ') mutText = mutText.split(x).join(y); return mutText; }';
       kill(id + ' ' + what, check, leaf.replace(head, () => wrapped));
     }
   }
