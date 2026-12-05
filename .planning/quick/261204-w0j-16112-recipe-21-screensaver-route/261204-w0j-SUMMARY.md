@@ -69,7 +69,7 @@ Measured: `git rev-list --count 8721ea0c..HEAD` = 2 before this SUMMARY's commit
 | verify-meaning | self-test 10/10 | vs BASE: 3 changed .md, 4 findings (1 frontmatter, 3 label-drift), all dispositioned; PASS | vs f32dfa38: 2 changed .md, 0 findings; PASS |
 | judge worklist | n/a | 2 hunks | 0 hunks |
 | apex check-phase-159 | Result: 117 PASS, 0 FAIL, 0 SKIPPED (total checks: 117) | same | same |
-| needle scan | n/a | needles=33 excluded=5 corpusFiles=661 files=4324 hits=0 hitFiles=0 | same |
+| needle scan | n/a | needles=33 excluded=5 corpusFiles=661 files=4324 hits=0 hitFiles=0 | same; the SUMMARY commit's scan (PLAN and SUMMARY staged) reads files=4326 hits=0 hitFiles=0 |
 
 No gate failed.
 
@@ -90,6 +90,12 @@ No gate failed.
 - **(a) Object name.** The catalog profile keeps its name `macOS Baseline - Gatekeeper, Screen Lock and Login Window`, and Step 5 keeps its heading, although the screen lock keys now live in `macOS Baseline - Screensaver`. A rename would change the anchor that recipe 23 links to and every Step 9, Verification and Rollback reference. The owner can decide whether to rename it.
 - **(b) Alternative not taken.** Folding the payload into Step 8's `macOS Baseline - CIS Preferences` profile would have kept the five objects without a companion. The owner chose a separate profile, so this alternative wasn't used.
 - **(c) Still owed.** The 999.61 re-projection.
+- **(e) Proof scope is a choice.** Recipe 21 tags a profile that holds only the Screensaver payload `[PILOT]`, because the vht reading added the payload to an existing pilot custom profile. The plan says the tenant now has a separate profile. If that profile has been read as installed, the orchestrator can widen the sentence.
+- **(f) Disposition breadth.** The three label-drift ids hash only the label strings (`[PILOT]`, `The declaration`, `Login Window`), so they can silence a later drift of those labels in recipe 21.
+- **(g) Dates.** The two hub Version History rows are dated 2026-12-05, one day after the row above them, which is the same class as vht hand-back (b).
+- **(h) Not run.** The host-shape scan, a fresh-context judge on the 2 worklist hunks, and `plutil -lint`. The example omits the DOCTYPE line.
+- **(i) Public-repo checks.** The committed PLAN spells out the private ledger path with the account name. 13 tracked `.planning` files held a literal `C:/Users/` path at BASE, the vht PLAN among them, so this follows precedent. The private ledger holds 1 screensaver entry, and the needle scan read 0 hits with `macOS Baseline - Screensaver` in the tree. The orchestrator can still compare the tenant profile's literal name against the recipe.
+- **(j) Sibling docs.** A search of `docs/` for `screensaver`, `askForPassword` and `screen lock` found no other page that states the catalog route.
 - **(d) Unchanged on purpose.** The recipe 21 Step 1 inventory sentence "On 2026-11-29 no settings catalog policy or Custom profile carried a Screensaver payload" is a dated observation and stays.
 
 ## Known Stubs
