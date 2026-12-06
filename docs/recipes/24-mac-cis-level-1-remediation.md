@@ -282,7 +282,7 @@ odv:
   custom: <TIME_SERVER>
 ```
 
-A banner override takes the same shape with the ID `system_settings_loginwindow_loginwindowtext_enable` and `<LOGIN_BANNER_TEXT>`, which must match the banner text byte for byte, line breaks included (reasoning from the check, as Step 2 says), and a sudo timeout override uses the ID `os_sudo_timeout_configure` with the owner's value.
+A banner override takes the same shape with the ID `system_settings_loginwindow_loginwindowtext_enable` and `<LOGIN_BANNER_TEXT>`, which must match the banner text byte for byte, line breaks included (reasoning from the check, as Step 2 says). Write the banner value as a quoted scalar, or as a `|-` block scalar for a banner of more than one line, and never as a `|` block scalar. A `|` block scalar ends the value with a line break, and the check reads the banner through a command substitution that strips trailing line breaks, so the two never match (reasoning from the generator and the check, not an mSCP statement). A sudo timeout override uses the ID `os_sudo_timeout_configure` with the owner's value as a whole number of minutes with no decimal point, for example `5` and not `5.0` or `2.5`, because the check appends `.0` to the value (reasoning from the check, not an mSCP statement).
 
 ### Step 4: Generate the Fix Script
 
@@ -339,6 +339,7 @@ case "$stem" in
   cis_lvl1_fix*) ;;
   *) refuse "$fix isn't a fix script, because its name doesn't start cis_lvl1_fix" ;;
 esac
+case $(basename "$report") in cis_lvl1_fix*) refuse "$report is a fix script, not the report script" ;; esac
 [ "$(tr -d '\r' < "$fix" | sed -n 's/^#[[:space:]]*BASELINE:[[:space:]]*//p')" = "$stem" ] || refuse "the BASELINE line of $fix differs from $stem"
 [ "$(tr -d '\r' < "$fix" | sed -n 's/^baseline_name="\(.*\)"$/\1/p')" = "$stem" ] || refuse "the baseline_name value of $fix differs from $stem"
 if [ "$wave" = 1 ] && tr -d '\r' < "$fix" | grep -q '/etc/sudoers'; then refuse "$fix holds a sudo fix, which only the wave 2 guard checks, so prepare it with 2, or split the baseline if it also holds wave 1 rules"; fi
@@ -470,7 +471,7 @@ Microsoft says "Shell scripts begin with `#!` and are in a valid location such a
 
 Read the pilot Mac in this order, and record counts and rule IDs only:
 
-1. Read recipe 23's custom attribute for the pilot Mac before the fix script runs, and record `rules=`, `fail=` and the failing IDs. The latest pilot reading is `fail=25`.
+1. Read recipe 23's custom attribute for the pilot Mac before the fix script runs, and record `rules=`, `fail=` and the failing IDs. The latest pilot reading, on 2026-12-05, was `fail=25`.
 2. Let the fix script run once.
 3. On the pilot Mac, read the fix log in `/Library/Logs`, whose name ends `_cis_lvl1_fix_macos_27.0_baseline.log`, until it shows the run complete. With the wave 1 tail's second pass, a complete run adds three lines that start a scan, `Beginning new compliance scan` or `Remediation complete, starting new scan`, and two `Beginning remediation of non-compliant settings` lines, with the last scan's start after the second of those. Without the second pass, it adds two scan lines and one remediation line. For wave 2, the log's name ends `_cis_lvl1_fix_wave2_macos_27.0_baseline.log`. When the script holds a sudo fix, the wave 2 guard runs one more scan and no second fix pass, so a complete run adds three scan lines and one remediation line. Without a sudo fix there's no guard, so it adds two scan lines and one remediation line (reasoning from the template, not an mSCP statement).
 4. Restart the pilot Mac once, and record the time of the restart in UTC.
@@ -481,7 +482,7 @@ Read these points from the log and the second report reading:
 - **The mode rule.** In the first remediation pass, the log shows `Settings for: audit_control_mode_configure already configured, continuing...` when `/etc/security/audit_control` was absent. If the copied file then fails the mode check, its fix runs in the second pass, which logs `Running the command to configure the settings for: audit_control_mode_configure ...`, and if the copied file passes, the second pass logs no fix line for it (reasoning from the template, not an mSCP statement). If row 6 fails after the run, it's newly failing, and the next point counts it.
 - **The sharing services.** A pass for rows 80 and 87 means that the fixes set Remote Apple Events and file sharing to off, not that the services have stopped (reasoning from the checks, not an mSCP statement). Row 29's own reading, and the effect of rows 80 and 87, come from the first scan after the restart.
 - **Bluetooth Sharing.** Row 59's fix writes the setting for the account that the Mac's `lastUserName` held, so a pass covers only that account (reasoning from the template and the fix, not an mSCP statement). Read the account class, `admin` or `standard`, from `console-class.txt` in the capture folder for the Mac's macOS version with `sudo cat` from an admin account, because the folder is root-only, and record the class, never the name.
-- **The expected count.** Expect the second reading to show 25 failing rules minus at most 11 moved rules, or 12 when row 96 joins wave 1, plus any newly failing rule. The 11 are the wave 1 rules other than row 6, which passed before the fix. If the banner answer assigns recipe 21 Step 5's profile before this reading, rules that the profile's other settings move change the count too.
+- **The expected count.** Expect the second reading's `fail=` count to equal the Step 7 item 1 reading minus at most 11 moved rules, or 12 when row 96 joins wave 1, plus any newly failing rule. The 11 are the wave 1 rules other than row 6, which passed before the fix. If the banner answer assigns recipe 21 Step 5's profile, rules that the profile's other settings move change the count too when the profile lands after the item 1 reading, and they're already in that reading when it lands before.
 - **The post-pilot read list.** The fix writes files that these eight rules read, and no baseline in this recipe holds them: `audit_control_acls_configure`, `audit_acls_files_configure`, `audit_acls_folders_configure`, `audit_files_group_configure`, `audit_files_owner_configure`, `audit_folder_group_configure`, `audit_folder_owner_configure` and `audit_folders_mode_configure`. Read each of them by name in the second reading, with `audit_control_mode_configure`. A rule from the list joins a later baseline only after it gets a row in the in-scope table.
 - **The audit trail size.** Run `sudo du -sh /var/audit` again from an admin account, and record the size beside the Step 1 size.
 
@@ -533,9 +534,9 @@ Read the pilot Mac in the order that Step 7 gives, and compare each reading with
 
 | What to read | Where | Expected |
 |---|---|---|
-| The report before the fix | Recipe 23's custom attribute | `rules=96` and `fail=25`, the latest pilot reading |
+| The report before the fix | Recipe 23's custom attribute | `rules=96`, with the `fail=` count and failing IDs that you record in Step 7 item 1 |
 | The run | The fix log on the pilot Mac | Three scan lines and two remediation lines with the second pass, two and one without it, or for wave 2 three and one with the guard and two and one without it |
-| The report after the restart | Recipe 23's custom attribute, with a `checked=` time later than the restart, both in UTC | 25 failing rules minus at most 11 moved rules, 12 with row 96, plus any newly failing rule |
+| The report after the restart | Recipe 23's custom attribute, with a `checked=` time later than the restart, both in UTC | The Step 7 item 1 reading minus at most 11 moved rules, or 12 when row 96 joins wave 1, plus any newly failing rule |
 | The mode rule | The fix log and the report | Its fix line in the second pass when the copied file failed the mode check, and `audit_control_mode_configure` absent from the failing IDs |
 | The post-pilot read list | The failing IDs in the report | Each of the eight rules that Step 7 lists, read by name, and recorded as passing or failing |
 | The audit trail size | `sudo du -sh /var/audit` from an admin account | A size beside the Step 1 size, or `unreadable` |
@@ -549,7 +550,7 @@ Roll back one rung at a time, and stop at the first rung that gives the owner wh
 
 - **What you lose:** The scheduled fix. Rules drift back to failing over time, as Step 8 describes.
 
-**Rung 2: Run the capture-based restore.** The restore puts back what the capture recorded for the Mac's macOS version. mSCP renders no restore script for these rules at the pinned commit (measured on the research run, not an mSCP statement), so this recipe builds it from the capture.
+**Rung 2: Run the capture-based restore.** The restore puts back what the capture recorded for the Mac's macOS version. mSCP renders no restore script for these rules at the pinned commit (measured on the research run, not an mSCP statement), so this recipe builds it from the capture. When the capture's launchctl list has no entry for one of the four services, the restore leaves that service as the fix set it, prints a `not restored:` line that names the service, and exits 1, so Intune reports the restore as Failed.
 
 - **What you lose:** The fixes that the capture covers. The restore can't bring back password hints, because the capture records only how many users had one, so each user sets a new hint. It sets Wake for network access to the value that the capture read for the power source in use, on every power source, and it doesn't bring back the audit trail in `/var/audit`. Restart the Mac after the restore, because the services it turns on or off follow the new setting at the next start (reasoning, not an Apple statement).
 
@@ -571,9 +572,9 @@ for p in "$cap_snap"/files/**/*(N.); do /bin/cp -p "$p" "${p#$cap_snap/files}" |
 print "not restored: the audit trail in /var/audit; var-audit.txt in the capture lists what it held"
 for label in com.apple.auditd com.apple.smbd com.apple.nfsd com.apple.AEServer; do
   case $(/usr/bin/grep "\"$label\"" "$cap_snap/launchctl.txt") in
-    *disabled*|*true*) /bin/launchctl disable "system/$label" || restore_status=1 ;;
-    *enabled*|*false*) /bin/launchctl enable "system/$label" || restore_status=1 ;;
-    *) print "not restored: $label had no entry in the disabled list" ;;
+    *'=> disabled'*|*'=> true'*) /bin/launchctl disable "system/$label" || restore_status=1 ;;
+    *'=> enabled'*|*'=> false'*) /bin/launchctl enable "system/$label" || restore_status=1 ;;
+    *) print "not restored: $label had no entry in the disabled list"; restore_status=1 ;;
   esac
 done
 for right in system.preferences system.preferences.energysaver system.preferences.network system.preferences.printing system.preferences.sharing system.preferences.softwareupdate system.preferences.startupdisk system.preferences.timemachine; do

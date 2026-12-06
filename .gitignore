@@ -88,3 +88,6 @@ skills-lock.json
 # Phase 161.5 (D-17): Defender for Endpoint onboarding/offboarding packages carry tenant license data, never committed.
 *WindowsDefenderATPOnboarding*
 *DefenderATPOffboarding*
+
+# Mutant runners write a mutated leaf copy here and remove it in a finally block; a killed run leaves it behind (161.13 ponytail review item 4).
+scripts/validation/.mut-*.mjs

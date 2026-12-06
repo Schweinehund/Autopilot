@@ -61,6 +61,8 @@ const CODE = [
   ['C27', 'V-161.13-FENCES', "one('a wave 2 script that holds a wave 1 value is refused', false,", "one('a wave 2 script that holds a wave 1 value is refused', true,"],
   ['C28', 'V-161.13-FIXTURES', String.raw`const LOCK_TAKE_RE = /^: >> "\$capture_dir\/lock" && zmodload zsh\/system && zsystem flock -t [0-9]+ -f cap_lock_fd "\$capture_dir\/lock" \|\| \{.*\bexit [1-9]/;`, 'const LOCK_TAKE_RE = /./;'],
   ['C29', 'V-161.13-FENCES', "one('a wave 1 script that edits /etc/sudoers without sudoers.d/mscp is refused', false,", "one('a wave 1 script that edits /etc/sudoers without sudoers.d/mscp is refused', true,"],
+  // Quick 261206-aur: ponytail review item 3, Prepare refuses a fix script given as the report.
+  ['C30', 'V-161.13-FENCES', "one('a fix script given as the report is refused', false,", "one('a fix script given as the report is refused', true,"],
 ];
 
 // Input mutants: A must occur exactly once in recipe 24, and the text recipeText() returns is rewritten A to B.
@@ -82,6 +84,7 @@ const LOCK_TAKE = ': >> "$capture_dir/lock" && zmodload zsh/system && zsystem fl
 const SUDO_REFUSAL = "if [ \"$wave\" = 1 ] && tr -d '\\r' < \"$fix\" | grep -q '/etc/sudoers'; then refuse \"$fix holds a sudo fix, which only the wave 2 guard checks, so prepare it with 2, or split the baseline if it also holds wave 1 rules\"; fi\n";
 const W1_VALUE_REFUSAL = "if [ \"$wave\" = 2 ] && tr -d '\\r' < \"$fix\" | grep -q -e 'expire-after:' -e 'ttl='; then refuse \"$fix holds a wave 1 value, expire-after: or ttl=, so prepare it with 1, or split the baseline if it also holds wave 2 rules\"; fi\n";
 const NO_GUARD = "if [ \"$wave\" = 2 ] && ! tr -d '\\r' < \"$fix\" | grep -q '/etc/sudoers'; then tail_file=; fi\n";
+const REPORT_REFUSAL = 'case $(basename "$report") in cis_lvl1_fix*) refuse "$report is a fix script, not the report script" ;; esac\n';
 // Recipe 24 Step 2 anchors for the DECISIONBLOCK input mutants.
 const CASE2 = '| Option | When to choose | Recorded as |';
 const SECOND_PASS_LEAD = "> **Ask the admin:** When does the wave 1 tail run mSCP's fix and scan a second time?";
@@ -130,6 +133,7 @@ const INPUT = [
   ['I40', "drop the capture's lock", 'V-161.13-FENCES', LOCK_TAKE, ''],
   ['I41', "drop the lock file's creation", 'V-161.13-FENCES', ': >> "$capture_dir/lock" && zmodload', 'zmodload'],
   ['I42', 'narrow the wave 1 sudo needle back to sudoers.d/mscp', 'V-161.13-FENCES', "grep -q '/etc/sudoers'; then refuse", "grep -q '/etc/sudoers\\.d/mscp'; then refuse"],
+  ['I43', "drop Prepare's refusal of a fix script given as the report", 'V-161.13-FENCES', REPORT_REFUSAL, ''],
 ];
 
 function run(source) {

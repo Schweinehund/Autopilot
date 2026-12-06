@@ -517,6 +517,7 @@ function fenceObserve(fences, byRole) {
     one('a wrong argument count is refused', false, ['1', FIX_SCRIPT]);
     one('a wave other than 1 or 2 is refused', false, ['3', FIX_SCRIPT, report]);
     one('the report script given as the fix script is refused', false, ['1', report, report], { outName: report.replace(REPORT_SCRIPT, REPORT_PREPARED) });
+    one('a fix script given as the report is refused', false, ['1', FIX_SCRIPT, FIX_SCRIPT]);
     return { syntax, cases };
   });
 }
