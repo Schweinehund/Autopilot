@@ -208,6 +208,26 @@ The banner read in Step 1 prints the login window text that the Mac reads, throu
 | Tailor the report baseline to `<LOGIN_BANNER_TEXT>` | The read printed your organization's text. | A banner override with `<LOGIN_BANNER_TEXT>` in `custom/rules/`, and the regenerated report script. |
 | Record an `exception` row | The read printed any other text. | An `exception` row for row 75 in your copy of recipe 23's ledger. Row 75 reads as failing. |
 
+### Pilot Choices
+
+This table records the answers chosen for this organization's pilot, on the date shown in each row.
+
+| Question | Choice | Date |
+|---|---|---|
+| After the audit file read, which audit rules join wave 1? | All 12 wave 1 rules | 2026-12-06 |
+| Does row 96, Wake for network access, join wave 1 on desktop Macs that rely on Wake on LAN? | Row 96 joins wave 1 for every Mac | 2026-12-06 |
+| When does the wave 1 tail run mSCP's fix and scan a second time? | Every run (recommended) | 2026-12-06 |
+| Which wave 2 rows do you take? Choose any of rows 44, 45 and 22, or none. | Take row 45, the sudo timeout; Take row 44, sudo logging; Take row 22, secure home folders | 2026-12-06 |
+| Does row 92 lock the System Settings panes for standard users? | Take row 92 | 2026-12-06 |
+| If you take row 45, which sudo timeout does wave 2 set? | CIS's `0` | 2026-12-06 |
+| How does row 22, secure home folders, apply to Macs that more than one user shares? | Single-user Macs only, so no opt-out | 2026-12-06 |
+| Which time server do the Macs use for row 94? | (a) `time.apple.com`, CIS's value | 2026-12-06 |
+| After the banner read, which route does row 75, the login banner, take? | Tailor the report baseline to `<LOGIN_BANNER_TEXT>` | 2026-12-06 |
+
+**Pilot wave 1 rules:** 3, 5, 6, 7, 9, 14, 24, 29, 33, 59, 80, 87, 96
+
+**Pilot wave 2 rules:** 22, 44, 45, 92
+
 ### Step 3: Build the Fix Baselines
 
 Copy the stock `cis_lvl1_macos_27.0.yaml` file to `cis_lvl1_fix_macos_27.0.yaml`, and delete every rule that isn't routed `Wave 1` in the table, so that the copy keeps the stock header and order and reads as this fence shows:

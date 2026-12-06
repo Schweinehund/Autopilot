@@ -90,6 +90,8 @@ const CASE2 = '| Option | When to choose | Recorded as |';
 const SECOND_PASS_LEAD = "> **Ask the admin:** When does the wave 1 tail run mSCP's fix and scan a second time?";
 const TIME_ROW_A = "| (a) `time.apple.com`, CIS's value | The organization uses Apple's time server. | `time.apple.com` in recipe 22 Step 10's payload. Row 94 passes without tailoring on a Mac that takes the payload. |\n";
 const BANNER_LEAD_END = 'the login banner, take?\n\n';
+// Recipe 24 Pilot Choices anchor for the SCOPE input mutant.
+const PILOT_ROW_7 = '| How does row 22, secure home folders, apply to Macs that more than one user shares? | Single-user Macs only, so no opt-out | 2026-12-06 |\n';
 const INPUT = [
   ['I01', 'drop a table row', 'V-161.13-SCOPE', ROW14 + '\n', ''],
   ['I02', 'swap a route', 'V-161.13-SCOPE', '| 92 | `system_settings_system_wide_preferences_configure` | Wave 2 |', '| 92 | `system_settings_system_wide_preferences_configure` | Wave 1 |'],
@@ -134,6 +136,9 @@ const INPUT = [
   ['I41', "drop the lock file's creation", 'V-161.13-FENCES', ': >> "$capture_dir/lock" && zmodload', 'zmodload'],
   ['I42', 'narrow the wave 1 sudo needle back to sudoers.d/mscp', 'V-161.13-FENCES', "grep -q '/etc/sudoers'; then refuse", "grep -q '/etc/sudoers\\.d/mscp'; then refuse"],
   ['I43', "drop Prepare's refusal of a fix script given as the report", 'V-161.13-FENCES', REPORT_REFUSAL, ''],
+  // 161.13-07: the Pilot Choices table and the pilot's rule lists (row 53 is a rule pending the CISO).
+  ['I44', 'add a CISO row to the pilot wave 2 list', 'V-161.13-SCOPE', '**Pilot wave 2 rules:** 22, 44, 45, 92\n', '**Pilot wave 2 rules:** 22, 44, 45, 53, 92\n'],
+  ['I45', 'drop a Pilot Choices row', 'V-161.13-SCOPE', PILOT_ROW_7, ''],
 ];
 
 function run(source) {

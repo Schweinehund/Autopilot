@@ -20,7 +20,7 @@
 //   V-161.13-FIXTURES            inline fixtures: registry, frontmatter, scope, identifier, recipe-text and wiring cases fire or stay silent
 //   V-161.13-REGISTRY            the RE-261 row verbatim and Draft, the map row, registry rows = map rows = the filename-map canary, Approved = the publish-bundle canary
 //   V-161.13-FRONTMATTER-SUMMARY nine keys, fixed fields, 1 to 90 day window, visible block, one H1 equal to the title, Summary first, the blockquote
-//   V-161.13-SCOPE               the in-scope table: 21 rows at their baseline positions in ascending order, closed routes equal to the wave membership, Pilot cells unread, no CISO rule, no never-fixed rule on a wave
+//   V-161.13-SCOPE               the in-scope table: 21 rows at their baseline positions in ascending order, closed routes equal to the wave membership, Pilot cells unread, no CISO rule, no never-fixed rule on a wave, and the Pilot Choices table with the pilot's two lists inside the documented waves and equal to the waves its choices imply (or the declined sentence)
 //   V-161.13-NOSECRETS           GUID and serial rules over recipe 24 and the phase directory, the placeholder set (each present), no at sign, no past participle of enforce
 //   V-161.13-WIRING              every relative link of recipe 24 resolves with its fragment; recipe 23's callout row and See Also and both hubs each link it once
 //   V-161.13-FENCES              every fence has one role in its language, the sh fences open #!/bin/sh and pass sh -n, the inserted line and the tail pair once, the capture's root test first and its version test before its rm -rf, its lock before its capture test, and the Prepare fence's behavior cases
@@ -69,11 +69,15 @@ const SCOPE_ROWS = 21;
 const BASELINE_COUNT = 97;
 const PILOT_CELL = '[PILOT] not read';
 const ROUTES = ['Wave 1', 'Wave 1 on the desktop answer', 'Wave 2', 'Profile route', 'Stays failing', 'Manual'];
-// The proposed wave membership (D-01, D-29). 161.13-07 replaces it with the checkpoint 1 answer.
+// The documented wave membership (D-01, D-29). The recipe documents every option, so these stay as written; the pilot's own
+// lists, from the checkpoint 1 answers, are WAVE.pilot (161.13-07).
 const WAVE = {
   wave1: ['audit_auditd_enabled', 'audit_control_owner_configure', 'audit_control_group_configure', 'audit_files_mode_configure', 'audit_retention_configure', 'system_settings_smbd_disable', 'os_nfsd_disable', 'system_settings_rae_disable', 'system_settings_bluetooth_sharing_disable', 'os_password_hint_remove', 'os_install_log_retention_configure', 'audit_control_mode_configure'],
   wave1Desktop: ['system_settings_wake_network_access_disable'],
   wave2: ['system_settings_system_wide_preferences_configure', 'os_sudo_timeout_configure', 'os_sudo_log_enforce', 'os_home_folders_secure'],
+  // The pilot's two lists as rule IDs, filled by V-161.13-SCOPE from recipe 24's Pilot Choices lines (161.13-07); null when
+  // checkpoint 1 was declined.
+  pilot: null,
 };
 // Rules 17 to 20 of the grill tree: never in a fix baseline (D-01, D-09, D-12, D-13), each with its one fixed route.
 const FIXED_ROUTE = {
@@ -687,9 +691,9 @@ function decisionAnalyze(text, blocks = BLOCKS) {
     if (lines[i + 1] !== '') { problems.push(tag + ': the line after the lead-in is not blank'); continue; }
     if ((lines[i + 2] ?? '').trim() !== CASE2_HEADER) { problems.push(tag + ': no Case 2 table follows the single blank line'); continue; }
     if (!/^\|[\s:|-]+\|$/.test((lines[i + 3] ?? '').trim())) { problems.push(tag + ': the header row has no separator row'); continue; }
-    let n = 0;
-    for (let j = i + 4; j < lines.length && lines[j].startsWith('|'); j++) n++;
-    b.rows = n;
+    b.options = [];
+    for (let j = i + 4; j < lines.length && lines[j].startsWith('|'); j++) b.options.push(splitRow(lines[j])[0]);
+    b.rows = b.options.length;
   }
   for (const [sub, want] of blocks) {
     const hits = found.filter((b) => b.lead.includes(sub));
@@ -697,7 +701,70 @@ function decisionAnalyze(text, blocks = BLOCKS) {
     if (hits[0].rows !== null && hits[0].rows !== want) problems.push(hits[0].tag + ': ' + hits[0].rows + ' option rows, expected ' + want);
   }
   for (const b of found) if (!blocks.some(([sub]) => b.lead.includes(sub))) problems.push(b.tag + ': matches no entry of BLOCKS');
-  return { problems, count: found.length };
+  // Each block's option names, in blocks order, for the Pilot Choices check.
+  const options = blocks.map(([sub]) => found.find((b) => b.lead.includes(sub))?.options ?? []);
+  return { problems, count: found.length, options };
+}
+
+// The Pilot Choices section at the end of Step 2 (161.13-07): a nine-row table of checkpoint 1's answers in BLOCKS order plus
+// the pilot's two rule lists as in-scope # numbers, or the one declined sentence. Each list must stay inside its documented
+// wave (row 96 allowed in wave 1), hold no never-fixed or CISO rule, and equal the wave that the choices imply (D-25). Pure: it
+// reads only its arguments (options is each block's option names, in BLOCKS order).
+const PILOT_HEADING = '### Pilot Choices';
+const PILOT_HEADER = '| Question | Choice | Date |';
+const DECLINED_RE = /^Checkpoint 1 was declined on \d{4}-\d{2}-\d{2}, so the route hasn't run and every row stays `\[PILOT\]`\.$/;
+const PILOT_LIST_RE = /^\*\*Pilot wave ([12]) rules:\*\* (none|\d+(?:, \d+)*)$/;
+function pilotAnalyze(text, baselineIds, options) {
+  const problems = [];
+  const lines = text.split('\n');
+  const mask = fenceMask(lines);
+  const at = lines.flatMap((l, i) => (!mask[i] && l === PILOT_HEADING ? [i] : []));
+  if (at.length !== 1) { problems.push('the "' + PILOT_HEADING + '" heading occurs ' + at.length + ' time(s), expected 1'); return { problems, pilot: null }; }
+  let end = lines.length;
+  for (let i = at[0] + 1; i < lines.length; i++) if (!mask[i] && /^#/.test(lines[i])) { end = i; break; }
+  const sec = lines.slice(at[0] + 1, end);
+  const head = sec.indexOf(PILOT_HEADER);
+  if (head < 0) {
+    if (!sec.some((l) => DECLINED_RE.test(l))) problems.push('the Pilot Choices section holds neither the choices table nor the declined sentence');
+    return { problems, pilot: null };
+  }
+  const rows = [];
+  for (let j = head + 2; j < sec.length && sec[j].startsWith('|'); j++) rows.push(splitRow(sec[j]));
+  if (rows.length !== BLOCKS.length) problems.push('the Pilot Choices table has ' + rows.length + ' row(s), expected ' + BLOCKS.length);
+  const chosen = BLOCKS.map(() => []);
+  rows.slice(0, BLOCKS.length).forEach(([q = '', c = '', d = ''], k) => {
+    const tag = 'Pilot Choices row ' + (k + 1);
+    if (!q.includes(BLOCKS[k][0])) problems.push(tag + ': the Question cell does not hold "' + BLOCKS[k][0] + '"');
+    chosen[k] = c.split('; ');
+    // Only the wave 2 rows question takes several options, joined by "; ".
+    if ((k !== 3 && chosen[k].length > 1) || chosen[k].some((p) => !(options[k] ?? []).includes(p) && p !== 'not answered' && p !== 'not asked')) problems.push(tag + ': the Choice cell is not an option name of its block, "not answered" or "not asked"');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) problems.push(tag + ': the Date cell is not a YYYY-MM-DD date');
+  });
+  const takenRows = (parts) => parts.flatMap((p) => { const m = p.match(/^Take row (\d+)\b/); return m ? [baselineIds[+m[1] - 1]] : []; });
+  const sudoTaken = takenRows(chosen[3]).includes('os_sudo_timeout_configure');
+  if (chosen.some((p, k) => p.includes('not asked') && (k !== 5 || sudoTaken)) || (chosen[5].length && !sudoTaken && !chosen[5].includes('not asked'))) problems.push('"not asked" fits the sudo timeout row only, and only when row 45 is not taken');
+  const lists = {};
+  for (const w of ['1', '2']) {
+    const hits = sec.map((l) => l.match(PILOT_LIST_RE)).filter((m) => m && m[1] === w);
+    if (hits.length !== 1) { problems.push('a well-formed **Pilot wave ' + w + ' rules:** line occurs ' + hits.length + ' time(s), expected 1'); continue; }
+    lists[w] = hits[0][2] === 'none' ? [] : hits[0][2].split(', ').map((n) => baselineIds[+n - 1] ?? 'row ' + n);
+  }
+  const documented = { 1: [...WAVE.wave1, ...WAVE.wave1Desktop], 2: WAVE.wave2 };
+  const dropAudit = chosen[0].some((p) => p.includes('without the six audit rules'));
+  const exception45 = chosen[5].some((p) => p.includes('`exception` row'));
+  const implied = {
+    1: [...WAVE.wave1.filter((id) => !(dropAudit && id.startsWith('audit_'))), ...(chosen[1].some((p) => /^Row \d+ joins/.test(p)) ? WAVE.wave1Desktop : [])],
+    2: [...takenRows(chosen[3]).filter((id) => !(exception45 && id === 'os_sudo_timeout_configure')), ...takenRows(chosen[4])],
+  };
+  for (const w of Object.keys(lists)) {
+    for (const id of lists[w]) {
+      if (NEVER_FIX.includes(id) || CISO_IDS.includes(id)) problems.push('pilot wave ' + w + ': ' + id + ' is never fixed or pending the CISO');
+      else if (!documented[w].includes(id)) problems.push('pilot wave ' + w + ': ' + id + ' is not a rule of the documented wave ' + w);
+    }
+    const norm = (ids) => [...new Set(ids)].sort().join(', ');
+    if (norm(lists[w]) !== norm(implied[w])) problems.push('pilot wave ' + w + ': the list differs from the wave the checkpoint 1 choices imply (' + norm(implied[w]) + ')');
+  }
+  return { problems, pilot: lists['1'] && lists['2'] ? { wave1: lists['1'], wave2: lists['2'] } : null };
 }
 
 // ── Runner ────────────────────────────────────────────────────────────────────────────────────
@@ -718,6 +785,7 @@ const EXPECT_BASE = 9;
 const EXPECT_BEHAVIOR = 3;
 const EXPECT_ZSH = 5;
 const EXPECT_DECISION = 8;
+const EXPECT_PILOT = 16;
 check('V-161.13-FIXTURES', () => {
   const failed = [];
   // A case passes only when its target rule's own message appears, so a rule that goes silent cannot hide behind another.
@@ -930,8 +998,50 @@ check('V-161.13-FIXTURES', () => {
     ['a lead-in inside a fence is not counted', decisionAnalyze(['```', ...goodD.flat(), '```'].join('\n')).count === 0],
   ]);
 
-  const counts = nReg + ' registry, ' + nFm + ' frontmatter, ' + nScope + ' scope, ' + nIdent + ' identifier, ' + nText + ' recipe-text, ' + nWiring + ' wiring, ' + nFence + ' fence, ' + nBase + ' baseline-fence, ' + nBehavior + ' behavior, ' + nZsh + ' zsh and ' + nDecision + ' decision-block cases';
-  if (nReg !== EXPECT_REGISTRY || nFm !== EXPECT_FRONTMATTER || nScope !== EXPECT_SCOPE || nIdent !== EXPECT_IDENT || nText !== EXPECT_TEXT || nWiring !== EXPECT_WIRING || nFence !== EXPECT_FENCE || nBase !== EXPECT_BASE || nBehavior !== EXPECT_BEHAVIOR || nZsh !== EXPECT_ZSH || nDecision !== EXPECT_DECISION) failed.push('the case counts differ from the expected counts (' + counts + ')');
+  // Pilot Choices cases: synthetic blocks whose option names carry fakeBase row numbers, then one edit each.
+  const nOf = (id) => fakeBase.indexOf(id) + 1;
+  const pOpts = [
+    ['All 12 wave 1 rules', 'Wave 1 without the six audit rules, a', 'All 12 rules, kept'],
+    ['Row ' + nOf(WAVE.wave1Desktop[0]) + ' joins wave 1 for every Mac', 'Row ' + nOf(WAVE.wave1Desktop[0]) + ' joins, and some opt out', 'It stays out'],
+    ['Every run', 'Only when absent'],
+    ['Take row ' + nOf('os_sudo_timeout_configure') + ', the sudo timeout', 'Take row ' + nOf('os_sudo_log_enforce') + ', sudo logging', 'Take row ' + nOf('os_home_folders_secure') + ', secure home folders', 'Take none'],
+    ['Take row ' + nOf('system_settings_system_wide_preferences_configure'), 'Leave it out'],
+    ["CIS's `0`", 'Another value through an override', 'Another value plus an `exception` row'],
+    ['Single-user Macs only', 'Shared Macs opt out', 'Shared Macs take an exemption'],
+    ['(a)', '(b)', '(c)'],
+    ['Assign', 'Tailor', 'Record an `exception` row'],
+  ];
+  const pChoice = [pOpts[0][0], pOpts[1][0], pOpts[2][0], pOpts[3].slice(0, 3).join('; '), pOpts[4][0], pOpts[5][0], pOpts[6][0], pOpts[7][0], pOpts[8][1]];
+  const nums = (ids) => ids.map(nOf).join(', ');
+  const pW1 = nums([...WAVE.wave1, ...WAVE.wave1Desktop]);
+  const pW2 = nums(WAVE.wave2);
+  const pRow = (k, choice = pChoice[k], date = '2026-12-06') => '| Q ' + BLOCKS[k][0] + '? | ' + choice + ' | ' + date + ' |';
+  const pRows = BLOCKS.map((_, k) => pRow(k));
+  const pDoc = (rows = pRows, w1 = pW1, w2 = pW2, heading = PILOT_HEADING, header = PILOT_HEADER) => ['# T', '', heading, '', 'Intro.', '', header, '|---|---|---|', ...rows, '', '**Pilot wave 1 rules:** ' + w1, '', '**Pilot wave 2 rules:** ' + w2, '', '### Step 3: Next', ''].join('\n');
+  const pp = (doc) => pilotAnalyze(doc, fakeBase, pOpts).problems;
+  const pSwap = (k, row) => pRows.map((r, i) => (i === k ? row : r));
+  const declined = ['# T', '', PILOT_HEADING, '', "Checkpoint 1 was declined on 2026-12-06, so the route hasn't run and every row stays `[PILOT]`.", '', '### Step 3: Next', ''].join('\n');
+  const nPilot = run('pilot choices', [
+    ['a clean answered section passes', pp(pDoc()).length === 0 && pilotAnalyze(pDoc(), fakeBase, pOpts).pilot.wave1.length === 13],
+    ['the declined sentence passes with no lists', pp(declined).length === 0 && pilotAnalyze(declined, fakeBase, pOpts).pilot === null],
+    ['a missing heading fires', has(pp(pDoc(pRows, pW1, pW2, '### Choices')), 'heading occurs 0 time(s)')],
+    ['neither form fires', has(pp(pDoc(pRows, pW1, pW2, PILOT_HEADING, '| Question | Choice |')), 'neither the choices table nor the declined sentence')],
+    ['a missing table row fires', has(pp(pDoc(pRows.slice(0, 8))), 'table has 8 row(s), expected 9')],
+    ['a wrong Question cell fires', has(pp(pDoc(pSwap(2, '| Q other? | ' + pChoice[2] + ' | 2026-12-06 |'))), 'the Question cell does not hold')],
+    ['a Choice that is no option name fires', has(pp(pDoc(pSwap(6, pRow(6, 'Every Mac')))), 'the Choice cell is not an option name')],
+    ['a bad Date cell fires', has(pp(pDoc(pSwap(0, pRow(0, pChoice[0], 'today')))), 'the Date cell is not a YYYY-MM-DD date')],
+    ['"not asked" while row 45 is taken fires', has(pp(pDoc(pSwap(5, pRow(5, 'not asked')))), '"not asked" fits the sudo timeout row only')],
+    ['a missing wave 2 line fires', has(pp(pDoc(pRows, pW1, '22 and 44')), 'Pilot wave 2 rules:** line occurs 0 time(s)')],
+    ['a pilot list holding row 17 of the grill tree (the banner rule) fires', has(pp(pDoc(pRows, pW1 + ', ' + nOf(NEVER_FIX[0]))), NEVER_FIX[0] + ' is never fixed or pending the CISO')],
+    ['a pilot list holding a CISO row fires', has(pp(pDoc(pRows, pW1, pW2 + ', ' + nOf(CISO_IDS[0]))), CISO_IDS[0] + ' is never fixed or pending the CISO')],
+    ['a wave 2 row in the wave 1 list fires', has(pp(pDoc(pRows, pW1 + ', ' + nOf(WAVE.wave2[0]))), WAVE.wave2[0] + ' is not a rule of the documented wave 1')],
+    ['a wave 1 list that disagrees with item 2 fires', has(pp(pDoc(pSwap(1, pRow(1, pOpts[1][2])))), 'pilot wave 1: the list differs')],
+    ['a wave 2 list that disagrees with the sudo exception fires', has(pp(pDoc(pSwap(5, pRow(5, pOpts[5][2])))), 'pilot wave 2: the list differs')],
+    ['dropped audit rules and a declined row 92 pass with the shorter lists', pp(pDoc(pSwap(0, pRow(0, pOpts[0][1])).map((r, i) => (i === 4 ? pRow(4, pOpts[4][1]) : r)), nums([...WAVE.wave1.filter((id) => !id.startsWith('audit_')), ...WAVE.wave1Desktop]), nums(WAVE.wave2.filter((id) => id !== 'system_settings_system_wide_preferences_configure')))).length === 0],
+  ]);
+
+  const counts = nReg + ' registry, ' + nFm + ' frontmatter, ' + nScope + ' scope, ' + nIdent + ' identifier, ' + nText + ' recipe-text, ' + nWiring + ' wiring, ' + nFence + ' fence, ' + nBase + ' baseline-fence, ' + nBehavior + ' behavior, ' + nZsh + ' zsh, ' + nDecision + ' decision-block and ' + nPilot + ' pilot-choices cases';
+  if (nReg !== EXPECT_REGISTRY || nFm !== EXPECT_FRONTMATTER || nScope !== EXPECT_SCOPE || nIdent !== EXPECT_IDENT || nText !== EXPECT_TEXT || nWiring !== EXPECT_WIRING || nFence !== EXPECT_FENCE || nBase !== EXPECT_BASE || nBehavior !== EXPECT_BEHAVIOR || nZsh !== EXPECT_ZSH || nDecision !== EXPECT_DECISION || nPilot !== EXPECT_PILOT) failed.push('the case counts differ from the expected counts (' + counts + ')');
   return failed.length ? bad(failed) : ok(counts + ' fire or stay silent as required');
 });
 
@@ -963,8 +1073,11 @@ check('V-161.13-SCOPE', () => {
   if (text === null) return bad([RECIPE + ' missing']);
   const r = scopeAnalyze(text, baselineIds);
   const b = baselineFenceAnalyze(fenceRules(text).fences, r.byRoute, sectionsOf(base));
-  if (r.problems.length || b.length) return bad([...r.problems, ...b]);
-  return ok(r.rows + ' rows of ' + baselineIds.length + ' baseline IDs at their positions; routes ' + ROUTES.map((k) => k + ' ' + r.routes[k]).join(', ') + '; every Pilot cell ' + PILOT_CELL + '; no CISO rule; no never-fixed rule on a wave; the two baseline fences equal the Wave 1 and Wave 2 rows under the saved sections with parent_values and platform kept and no empty section; the override ID and placeholder hold');
+  const pc = pilotAnalyze(text, baselineIds, decisionAnalyze(text).options);
+  WAVE.pilot = pc.pilot;
+  if (r.problems.length || b.length || pc.problems.length) return bad([...r.problems, ...b, ...pc.problems]);
+  const pilotNote = WAVE.pilot ? 'the Pilot Choices table holds nine rows, and the pilot lists (wave 1 ' + WAVE.pilot.wave1.length + ', wave 2 ' + WAVE.pilot.wave2.length + ' rules) equal the waves the choices imply' : 'Pilot Choices reads checkpoint 1 as declined';
+  return ok(r.rows + ' rows of ' + baselineIds.length + ' baseline IDs at their positions; routes ' + ROUTES.map((k) => k + ' ' + r.routes[k]).join(', ') + '; every Pilot cell ' + PILOT_CELL + '; no CISO rule; no never-fixed rule on a wave; the two baseline fences equal the Wave 1 and Wave 2 rows under the saved sections with parent_values and platform kept and no empty section; the override ID and placeholder hold; ' + pilotNote);
 });
 
 // ── V-161.13-NOSECRETS ────────────────────────────────────────────────────────────────────────
