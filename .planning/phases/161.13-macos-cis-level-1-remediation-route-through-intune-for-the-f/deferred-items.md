@@ -1,0 +1,3 @@
+# Phase 161.13 Deferred Items
+
+- **Generate fence names the clone's own `.gitignore` (found in 161.13-07 Task 2).** Recipe 24 Step 4's Generate fence lists every entry of `custom/rules`. A stock mSCP clone at `cc1cc8c8` tracks an empty `custom/rules/.gitignore`, so on a clone with no override the fence prints `custom/rules holds these override files, and each one reaches the generated script:` and then `.gitignore`. The file isn't an override, and the build is unaffected. A fix could leave `.gitignore` out of the listing. The fence is a leaf-checked fence, so the fix needs the leaf's FENCES cases and a mutant run. Out of scope for 161.13-07.
