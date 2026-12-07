@@ -1290,3 +1290,12 @@ Plans:
 
 Plans:
 - [ ] TBD (promote with /gsd-review-backlog when ready)
+
+### Phase 999.66: Tighten the 161.12 leaf's exception-row checks (BACKLOG)
+
+**Goal:** [Captured for future planning] Ponytail review of quick 261206-r4v (commit 61befeab). In `scripts/validation/check-phase-161.12.mjs`, an `exception` row whose Projected cell starts with `pass` still passes the leaf and counts toward the pass total, although recipe 23 says an exception reports as failing. The Pilot cell's removal note is accepted without a check that its date falls on or after the reading date. No mutant drops the `!dm ||` part of the exception-only guard. Add the three checks, each with one fixture and one mutant.
+**Requirements:** TBD
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (promote with /gsd-review-backlog when ready)
