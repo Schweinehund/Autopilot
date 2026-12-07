@@ -20,7 +20,7 @@
 //   V-161.13-FIXTURES            inline fixtures: registry, frontmatter, scope, identifier, recipe-text and wiring cases fire or stay silent
 //   V-161.13-REGISTRY            the RE-261 row verbatim and Draft, the map row, registry rows = map rows = the filename-map canary, Approved = the publish-bundle canary
 //   V-161.13-FRONTMATTER-SUMMARY nine keys, fixed fields, 1 to 90 day window, visible block, one H1 equal to the title, Summary first, the blockquote
-//   V-161.13-SCOPE               the in-scope table: 21 rows at their baseline positions in ascending order, closed routes equal to the wave membership, Pilot cells in the widened grammar, no CISO rule, no never-fixed rule on a wave, and the Pilot Choices table with the pilot's two lists inside the documented waves and equal to the waves its choices imply (or the declined sentence), and the Wave 1 and Wave 2 Pilot Readings whose counts agree with the Pilot cells (or wave 1's hasn't-run sentence with every cell unread, or wave 2's hasn't-run or wasn't-chosen sentence with none of its rows read)
+//   V-161.13-SCOPE               the in-scope table: 21 rows at their baseline positions in ascending order, closed routes equal to the wave membership, Pilot cells in the widened grammar, no CISO rule, no never-fixed rule on a wave, and the Pilot Choices table with the pilot's two lists inside the documented waves and equal to the waves its choices imply (or the declined sentence), and the Wave 1 and Wave 2 Pilot Readings whose counts agree with the Pilot cells (or wave 1's hasn't-run sentence with every cell unread, or wave 2's hasn't-run or wasn't-chosen sentence with none of its rows read), and the Rollout record after Step 8 (its hasn't-happened sentence, or wave script lines that list only passed pilot rows, the no-fleet-reading sentence and no in-force claim)
 //   V-161.13-NOSECRETS           GUID and serial rules over recipe 24 and the phase directory, the placeholder set (each present), no at sign, no past participle of enforce
 //   V-161.13-WIRING              every relative link of recipe 24 resolves with its fragment; recipe 23's callout row and See Also and both hubs each link it once
 //   V-161.13-FENCES              every fence has one role in its language, the sh fences open #!/bin/sh and pass sh -n, the inserted line and the tail pair once, the capture's root test first and its version test before its rm -rf, its lock before its capture test, and the Prepare fence's behavior cases
@@ -824,6 +824,37 @@ function readingAnalyze(text, cells, wave, { n = 1, other = [] } = {}) {
   return problems;
 }
 
+// The Rollout record after Step 8 (161.13-10, D-06, D-36): the one hasn't-happened sentence, or the GO record, whose wave
+// script lines list only pilot wave rows whose Pilot cell reads passed (DEV-8), which says that no fleet reading is recorded
+// yet, and which never calls the route in force. Pure: it reads only its arguments (pilot is WAVE.pilot or null).
+const ROLLOUT_HEADING = '### Rollout';
+const ROLLOUT_NOT_RE = /^The rollout hasn't happened, because .+ on \d{4}-\d{2}-\d{2}\.$/;
+const ROLLOUT_SCRIPT_RE = /^- \*\*Wave ([12]) script:\*\* (\d+) rules? \(rows (\d+(?:, \d+)*)\)/;
+const ROLLOUT_FLEET = 'No fleet reading is recorded yet.';
+function rolloutAnalyze(text, cells, baselineIds, pilot) {
+  const problems = [];
+  const lines = text.split('\n');
+  const mask = fenceMask(lines);
+  const at = lines.flatMap((l, i) => (!mask[i] && l === ROLLOUT_HEADING ? [i] : []));
+  if (at.length !== 1) { problems.push('the "' + ROLLOUT_HEADING + '" heading occurs ' + at.length + ' time(s), expected 1'); return problems; }
+  const prev = lines.slice(0, at[0]).filter((l, i) => !mask[i] && /^##/.test(l)).pop() ?? '';
+  if (!prev.startsWith('### Step 8:')) problems.push('the "' + ROLLOUT_HEADING + '" heading does not follow Step 8');
+  let end = lines.length;
+  for (let i = at[0] + 1; i < lines.length; i++) if (!mask[i] && /^#/.test(lines[i])) { end = i; break; }
+  const sec = lines.slice(at[0] + 1, end);
+  if (sec.some((l) => ROLLOUT_NOT_RE.test(l))) return problems;
+  const scripts = sec.map((l) => l.match(ROLLOUT_SCRIPT_RE)).filter(Boolean);
+  if (!scripts.length) problems.push('the Rollout record holds neither the hasn\'t-happened sentence nor a wave script line');
+  for (const [, w, n, nums] of scripts) {
+    const ids = nums.split(', ').map((x) => baselineIds[+x - 1] ?? 'row ' + x);
+    if (ids.length !== +n) problems.push('the wave ' + w + ' script line states ' + n + ' rules but lists ' + ids.length + ' row(s)');
+    for (const id of ids) if (!(pilot?.['wave' + w] ?? []).includes(id) || !/^passed /.test(cells[id] ?? '')) problems.push('wave ' + w + ' rollout: ' + id + ' is not a pilot wave ' + w + ' row whose Pilot cell reads passed');
+  }
+  if (!sec.some((l) => l.includes(ROLLOUT_FLEET))) problems.push('the Rollout record lacks "' + ROLLOUT_FLEET + '"');
+  if (sec.some((l) => /\bin force\b/i.test(l))) problems.push('the Rollout record calls the route in force');
+  return problems;
+}
+
 // ── Runner ────────────────────────────────────────────────────────────────────────────────────
 const CHECKS = [];
 const check = (id, fn) => CHECKS.push({ id, fn });
@@ -844,6 +875,7 @@ const EXPECT_ZSH = 5;
 const EXPECT_DECISION = 8;
 const EXPECT_PILOT = 16;
 const EXPECT_READING = 16;
+const EXPECT_ROLLOUT = 9;
 check('V-161.13-FIXTURES', () => {
   const failed = [];
   // A case passes only when its target rule's own message appears, so a rule that goes silent cannot hide behind another.
@@ -1130,8 +1162,27 @@ check('V-161.13-FIXTURES', () => {
     ["wave 2's hasn't-run sentence with a passed wave 2 row fires", has(readingAnalyze(hasnt2.replace("wasn't chosen", "hasn't run"), r2Cells, ['v_a'], { n: 2, other: rW1 }), 'wave 2 pilot has not run, but 1 Pilot cell(s) read passed or failing')],
   ]);
 
-  const counts = nReg + ' registry, ' + nFm + ' frontmatter, ' + nScope + ' scope, ' + nIdent + ' identifier, ' + nText + ' recipe-text, ' + nWiring + ' wiring, ' + nFence + ' fence, ' + nBase + ' baseline-fence, ' + nBehavior + ' behavior, ' + nZsh + ' zsh, ' + nDecision + ' decision-block, ' + nPilot + ' pilot-choices and ' + nReading + ' pilot-reading cases';
-  if (nReg !== EXPECT_REGISTRY || nFm !== EXPECT_FRONTMATTER || nScope !== EXPECT_SCOPE || nIdent !== EXPECT_IDENT || nText !== EXPECT_TEXT || nWiring !== EXPECT_WIRING || nFence !== EXPECT_FENCE || nBase !== EXPECT_BASE || nBehavior !== EXPECT_BEHAVIOR || nZsh !== EXPECT_ZSH || nDecision !== EXPECT_DECISION || nPilot !== EXPECT_PILOT || nReading !== EXPECT_READING) failed.push('the case counts differ from the expected counts (' + counts + ')');
+  // Rollout cases (161.13-10): three synthetic baseline rows; row 2 failed its pilot, so no rollout line may list it.
+  const oBase = ['o_1', 'o_2', 'o_3'];
+  const oPilot = { wave1: ['o_1', 'o_2'], wave2: ['o_3'] };
+  const oCells = { o_1: 'passed 2026-12-07', o_2: 'failing 2026-12-07', o_3: 'passed 2026-12-07' };
+  const oLines = { w1: '- **Wave 1 script:** 1 rule (rows 1), assigned.', w2: '- **Wave 2 script:** 1 rule (rows 3), assigned.', fleet: ROLLOUT_FLEET };
+  const oDoc = (patch = {}, before = '### Step 8: Widen') => ['# T', '', before, '', 'Text.', '', ROLLOUT_HEADING, '', ...Object.values({ ...oLines, ...patch }).filter((l) => l !== null), '', '## Next', ''].join('\n');
+  const op = (patch, before) => rolloutAnalyze(oDoc(patch, before), oCells, oBase, oPilot);
+  const nRollout = run('rollout', [
+    ['a clean rollout record passes', op({}).length === 0],
+    ["the hasn't-happened sentence passes", op({ w1: null, w2: null, fleet: "The rollout hasn't happened, because checkpoint 4 was declined on 2026-12-07." }).length === 0],
+    ['a missing heading fires', has(rolloutAnalyze(oDoc().replace(ROLLOUT_HEADING, '### Other'), oCells, oBase, oPilot), 'heading occurs 0 time(s)')],
+    ['a heading after Step 7 fires', has(op({}, '### Step 7: Read'), 'does not follow Step 8')],
+    ['a record with no wave script line fires', has(op({ w1: null, w2: null }), 'neither the hasn\'t-happened sentence nor a wave script line')],
+    ['a stated rule count that differs from the rows fires', has(op({ w1: '- **Wave 1 script:** 2 rules (rows 1), assigned.' }), 'states 2 rules but lists 1')],
+    ['a failing pilot row in a rollout line fires', has(op({ w1: '- **Wave 1 script:** 2 rules (rows 1, 2), assigned.' }), 'o_2 is not a pilot wave 1 row')],
+    ['a missing fleet sentence fires', has(op({ fleet: null }), 'lacks "' + ROLLOUT_FLEET + '"')],
+    ['a route called in force fires', has(op({ extra: 'The route is in force.' }), 'calls the route in force')],
+  ]);
+
+  const counts = nReg + ' registry, ' + nFm + ' frontmatter, ' + nScope + ' scope, ' + nIdent + ' identifier, ' + nText + ' recipe-text, ' + nWiring + ' wiring, ' + nFence + ' fence, ' + nBase + ' baseline-fence, ' + nBehavior + ' behavior, ' + nZsh + ' zsh, ' + nDecision + ' decision-block, ' + nPilot + ' pilot-choices, ' + nReading + ' pilot-reading and ' + nRollout + ' rollout cases';
+  if (nReg !== EXPECT_REGISTRY || nFm !== EXPECT_FRONTMATTER || nScope !== EXPECT_SCOPE || nIdent !== EXPECT_IDENT || nText !== EXPECT_TEXT || nWiring !== EXPECT_WIRING || nFence !== EXPECT_FENCE || nBase !== EXPECT_BASE || nBehavior !== EXPECT_BEHAVIOR || nZsh !== EXPECT_ZSH || nDecision !== EXPECT_DECISION || nPilot !== EXPECT_PILOT || nReading !== EXPECT_READING || nRollout !== EXPECT_ROLLOUT) failed.push('the case counts differ from the expected counts (' + counts + ')');
   return failed.length ? bad(failed) : ok(counts + ' fire or stay silent as required');
 });
 
@@ -1166,10 +1217,10 @@ check('V-161.13-SCOPE', () => {
   const pc = pilotAnalyze(text, baselineIds, decisionAnalyze(text).options);
   WAVE.pilot = pc.pilot;
   const [w1, w2] = WAVE.pilot ? [WAVE.pilot.wave1, WAVE.pilot.wave2] : [[], []];
-  const rd = [...readingAnalyze(text, r.cells, w1, { other: w2 }), ...readingAnalyze(text, r.cells, w2, { n: 2, other: w1 })];
+  const rd = [...readingAnalyze(text, r.cells, w1, { other: w2 }), ...readingAnalyze(text, r.cells, w2, { n: 2, other: w1 }), ...rolloutAnalyze(text, r.cells, baselineIds, WAVE.pilot)];
   if (r.problems.length || b.length || pc.problems.length || rd.length) return bad([...r.problems, ...b, ...pc.problems, ...rd]);
   const pilotNote = WAVE.pilot ? 'the Pilot Choices table holds nine rows, and the pilot lists (wave 1 ' + WAVE.pilot.wave1.length + ', wave 2 ' + WAVE.pilot.wave2.length + ' rules) equal the waves the choices imply' : 'Pilot Choices reads checkpoint 1 as declined';
-  return ok(r.rows + ' rows of ' + baselineIds.length + ' baseline IDs at their positions; routes ' + ROUTES.map((k) => k + ' ' + r.routes[k]).join(', ') + '; Pilot cells passed ' + Object.values(r.cells).filter((c) => c.startsWith('passed ')).length + ', failing ' + Object.values(r.cells).filter((c) => c.startsWith('failing ')).length + ', not piloted ' + Object.values(r.cells).filter((c) => c === NOT_PILOTED_CELL).length + ', not read ' + Object.values(r.cells).filter((c) => c === PILOT_CELL).length + ', and the Wave 1 and Wave 2 Pilot Readings agree with them; no CISO rule; no never-fixed rule on a wave; the two baseline fences equal the Wave 1 and Wave 2 rows under the saved sections with parent_values and platform kept and no empty section; the override ID and placeholder hold; ' + pilotNote);
+  return ok(r.rows + ' rows of ' + baselineIds.length + ' baseline IDs at their positions; routes ' + ROUTES.map((k) => k + ' ' + r.routes[k]).join(', ') + '; Pilot cells passed ' + Object.values(r.cells).filter((c) => c.startsWith('passed ')).length + ', failing ' + Object.values(r.cells).filter((c) => c.startsWith('failing ')).length + ', not piloted ' + Object.values(r.cells).filter((c) => c === NOT_PILOTED_CELL).length + ', not read ' + Object.values(r.cells).filter((c) => c === PILOT_CELL).length + ', and the Wave 1 and Wave 2 Pilot Readings agree with them; the Rollout record after Step 8 lists only passed pilot rows; no CISO rule; no never-fixed rule on a wave; the two baseline fences equal the Wave 1 and Wave 2 rows under the saved sections with parent_values and platform kept and no empty section; the override ID and placeholder hold; ' + pilotNote);
 });
 
 // ── V-161.13-NOSECRETS ────────────────────────────────────────────────────────────────────────

@@ -155,6 +155,11 @@ const INPUT = [
   ['I49', 'make the wave 2 after count disagree', 'V-161.13-SCOPE', '- **After one restart:** `rules=96 fail=7`', '- **After one restart:** `rules=96 fail=8`'],
   ['I50', 'drop the Wave 2 Pilot Reading heading', 'V-161.13-SCOPE', '### Wave 2 Pilot Reading\n', ''],
   ['I51', 'read a passed wave 2 cell as failing', 'V-161.13-SCOPE', ROW92, ROW92.replace(PASSED, 'failing 2026-12-07')],
+  // 161.13-10: the Rollout record after Step 8.
+  ['I52', 'drop the Rollout heading', 'V-161.13-SCOPE', '### Rollout\n', ''],
+  ['I53', 'list an unpiloted row in the wave 2 rollout line', 'V-161.13-SCOPE', '3 rules (rows 22, 44, 92)', '4 rules (rows 22, 44, 88, 92)'],
+  ['I54', 'drop the no-fleet-reading sentence', 'V-161.13-SCOPE', 'No fleet reading is recorded yet. ', ''],
+  ['I55', 'call the rolled-out route in force', 'V-161.13-SCOPE', 'No fleet reading is recorded yet. ', 'No fleet reading is recorded yet. The route is in force. '],
 ];
 
 function run(source) {

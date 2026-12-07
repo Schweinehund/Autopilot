@@ -16,7 +16,7 @@ audience: admin
 
 ## Summary
 
-Following this recipe yields a fix script that the macOS Security Compliance Project (mSCP) builds from a pruned copy of its CIS Level 1 baseline for macOS 27, which keeps only the `check-only` rules that a fix can move. You run the script once through Intune on one pilot Mac, and then you read the result through the report in recipe 23. This is the design's aim, not an observed result. One pilot Mac has run the wave 1 script once and the wave 2 script once, as Step 7's [Wave 1 Pilot Reading](#wave-1-pilot-reading) and [Wave 2 Pilot Reading](#wave-2-pilot-reading) record, and the rollout hasn't run.
+Following this recipe yields a fix script that the macOS Security Compliance Project (mSCP) builds from a pruned copy of its CIS Level 1 baseline for macOS 27, which keeps only the `check-only` rules that a fix can move. You run the script once through Intune on one pilot Mac, and then you read the result through the report in recipe 23. This is the design's aim, not an observed result. One pilot Mac has run the wave 1 script once and the wave 2 script once, as Step 7's [Wave 1 Pilot Reading](#wave-1-pilot-reading) and [Wave 2 Pilot Reading](#wave-2-pilot-reading) record. On 2026-12-07, on the owner's go-ahead, both scripts were assigned to the macOS 27 Macs of `<BASELINE_GROUP>`, as Step 8's [Rollout](#rollout) records, and no fleet reading is recorded yet.
 
 > This recipe hasn't been pilot-tested on a device.
 
@@ -41,6 +41,7 @@ Following this recipe yields a fix script that the macOS Security Compliance Pro
 | **A rule selector, or edited rule bodies** | mSCP's generated script has no option that runs some of its rules, and adding one means editing rule bodies by hand, a larger edit than one inserted line (reasoning, not an mSCP statement). | Prune the baseline in Step 3, so the script holds only the rules that you fix. |
 | **A new configuration profile** | The profile routes in this recipe reuse recipe 21 Step 5's login window profile and recipe 22 Step 10's Time Server payload. | Answer the banner and time server questions in Step 2. |
 | **The five rules pending the CISO** | The four password rules and the screen unlock rule wait on the CISO's decision in [recipe 23](23-mac-cis-level-1-compliance.md#decisions-pending-the-ciso). | Leave them out of every baseline. |
+| **Row 45 in the rollout** | The owner's ruling of 2026-12-07 sends the sudo timeout rule to the CISO and Security Team as a decision, although it passed on the pilot Mac. Recipe 23's ledger doesn't list it yet. | Leave it out of the rollout script, as Step 8's [Rollout](#rollout) records. |
 | **macOS 26** | mSCP builds this recipe's fix script from the baseline for macOS 27. | Keep Macs on macOS 26 out of the fix group. A later phase may add a route for macOS 26. |
 | **Rows 75, 94, 88 and 19 in a fix baseline** | None of them renders a fix in the generated script, so adding them adds only their checks (measured on the research run, not an mSCP statement). | Use each row's own route from the in-scope table. |
 
@@ -72,7 +73,7 @@ Each row names one rule in this recipe's scope, which is the 20 rules outside th
 | 94 | `system_settings_time_server_configure` | Profile route | The time server answer for `<TIME_SERVER>` | [PILOT] not piloted |
 | 96 | `system_settings_wake_network_access_disable` | Wave 1 on the desktop answer | The Wake on LAN answer for desktop Macs | passed 2026-12-07 |
 
-A row's Pilot cell reads `passed` or `failing` with a date only after the owner gives their word on a pilot reading of that row's wave, as the [Wave 1 Pilot Reading](#wave-1-pilot-reading) records for wave 1 and the [Wave 2 Pilot Reading](#wave-2-pilot-reading) records for wave 2. Every other row reads `[PILOT] not piloted`, and this recipe describes a route that no pilot has read as documented, never as in force.
+A row's Pilot cell reads `passed` or `failing` with a date only after the owner gives their word on a pilot reading of that row's wave, as the [Wave 1 Pilot Reading](#wave-1-pilot-reading) records for wave 1 and the [Wave 2 Pilot Reading](#wave-2-pilot-reading) records for wave 2. Every other row reads `[PILOT] not piloted`, and this recipe describes a route that no pilot has read as documented, never as in force. Row 45 keeps its `passed` cell, because its pilot passed, but the owner's ruling of 2026-12-07 holds it out of the rollout for the CISO and Security Team, and the pilot Mac keeps the setting.
 
 The routes mean the following:
 
@@ -580,7 +581,7 @@ Each point covers this one Mac and this one run. Step 7's wave 2 item on `visudo
 
 Widen the route only after the owner gives their word on the pilot reading. A rule enters the script for `<BASELINE_GROUP>` only after its post-fix read passed on the pilot Mac. Rows 5, 6, 7 and 14 read the file that row 3's fix creates, so they enter only together with row 3 (reasoning from the rendered fixes, not an mSCP statement). Delete each rule that still fails from the wave's baseline, and generate and prepare the script again before you assign it.
 
-For the rollout, choose a script frequency from the admin center's list. Microsoft says "Scripts with a frequency set also run after a device restart." So the rollout runs at the chosen frequency plus after every restart. The list's values aren't on Microsoft's page, so the frequency stays `[PILOT]` until you read the list.
+For the rollout, choose a script frequency from the admin center's list. Microsoft says "Scripts with a frequency set also run after a device restart." So the rollout runs at the chosen frequency plus after every restart. The list's values aren't on Microsoft's page, and the [Rollout](#rollout) record lists the values that the admin center showed on 2026-12-07.
 
 A scheduled run fixes a rule again only after it drifts back to failing (reasoning from the template, not an mSCP statement). Expect these rules to drift:
 
@@ -594,12 +595,28 @@ After a macOS update, the capture runs again before any fix and records the new 
 
 To keep one Mac out of the rollout, exclude it from the script's assignment with a group exclusion. Assigning the script to `<BASELINE_GROUP>`, changing its frequency and adding an exclusion are tenant changes that the owner approves first.
 
+### Rollout
+
+On 2026-12-07, after the owner gave their word on both pilot readings and said go, both fix scripts were assigned to the baseline group:
+
+- **Date:** 2026-12-07.
+- **Assignment:** `<BASELINE_PILOT_GROUP>` plus a dynamic group that holds only the macOS 27 Macs of `<BASELINE_GROUP>`, built with the pattern of [recipe 23 Step 1](23-mac-cis-level-1-compliance.md#step-1-decide-the-scope-and-who-reads-the-report), so Macs on macOS 26 stay out.
+- **Wave 1 script:** 13 rules (rows 3, 5, 6, 7, 9, 14, 24, 29, 33, 59, 80, 87, 96), the piloted wave 1 script, unchanged.
+- **Wave 2 script:** 3 rules (rows 22, 44, 92), the piloted wave 2 baseline rebuilt without row 45 and prepared with Step 5. Its file replaced the piloted script's file.
+- **Frequency:** the admin center's list showed 10 values: Not configured, Every 15 minutes, Every 30 minutes, Every 1 hour, Every 2 hours, Every 3 hours, Every 6 hours, Every 12 hours, Every 1 day and Every 1 week. Both scripts use Every 1 day, and each also runs after every restart, as this step says.
+- **Opt-out groups:** none. No opt-out script, group exclusion or per-Mac exclusion was assigned, because the owner's shared Macs aren't part of this rollout.
+- **Report:** recipe 23's report script and custom attribute were assigned to the same macOS 27 group, so the report reads each Mac that the rollout reaches.
+
+Row 45, `os_sudo_timeout_configure`, passed on the pilot Mac, but the owner's ruling of 2026-12-07 holds it out of the rollout and sends it to the CISO and Security Team as a decision. The pilot Mac keeps the sudo timeout of `0` that the piloted wave 2 script set until that decision. On a Mac that the piloted script never ran on, row 45 keeps reading as failing.
+
+No fleet reading is recorded yet. The route is assigned to the baseline group and piloted on one Mac, and no reading shows what it did on any other Mac.
+
 ## What the User Sees
 
 Each item here is `[PILOT]`, because no pilot has read what users see, except row 92's effect on a standard user, which the [Wave 2 Pilot Reading](#wave-2-pilot-reading) records for one Mac. The fix script runs as root and hides its notification, so the run itself shows nothing (Step 6). The fixes change these things for users:
 
 - **Wave 1.** Bluetooth Sharing turns off for the signed-in account, and the fix removes the password hint of each account with a user ID above 500, so each of those users who wants a hint sets a new one. When row 96 joins, the Mac no longer wakes for network access.
-- **Wave 2, for each row the owner takes.** Row 92 makes a standard user ask an admin for the eight System Settings rights. With CIS's `0` or an override, row 45 changes how long `sudo` waits before it asks for a password again, and with `0` it asks for every command. With the `exception` answer, row 45 changes nothing. Row 22 closes each home folder to other users.
+- **Wave 2, for each row the owner takes.** Row 92 makes a standard user ask an admin for the eight System Settings rights. With CIS's `0` or an override, row 45 changes how long `sudo` waits before it asks for a password again, and with `0` it asks for every command. With the `exception` answer, row 45 changes nothing. The rollout holds no row 45, so of the Macs that this recipe reaches, only the pilot Mac asks for a password on every `sudo` command. Row 22 closes each home folder to other users.
 
 ## Verification
 
