@@ -29,7 +29,8 @@ const CONTROL_LINES = ['Result: 8 PASS, 0 FAIL, 1 SKIPPED', 'Result: 9 PASS, 0 F
 const CODE = [
   ['C01', 'V-161.13-FIXTURES', 'const SCOPE_ROWS = 21;', 'const SCOPE_ROWS = 20;'],
   ['C02', 'V-161.13-SCOPE', 'const BASELINE_COUNT = 97;', 'const BASELINE_COUNT = 96;'],
-  ['C03', 'V-161.13-SCOPE', "const PILOT_CELL = '[PILOT] not read';", "const PILOT_CELL = '[PILOT] not yet read';"],
+  // 161.13-08: the widened Pilot grammar; a grammar that accepts any cell, and a renamed not-piloted form.
+  ['C03', 'V-161.13-FIXTURES', String.raw`const PILOT_CELL_RE = /^(?:passed|failing) \d{4}-\d{2}-\d{2}$|^\[PILOT\] not (?:piloted|read)$/;`, 'const PILOT_CELL_RE = /./;'],
   ['C04', 'V-161.13-SCOPE', "  wave1Desktop: ['system_settings_wake_network_access_disable'],", '  wave1Desktop: [],'],
   ['C05', 'V-161.13-SCOPE', "  if (WAVE.wave2.includes(id)) return 'Wave 2';", "  if (WAVE.wave2.includes(id)) return 'Wave 1';"],
   ['C06', 'V-161.13-SCOPE', "  os_external_apfs_hfs_volumes_encrypted: 'Manual',", "  os_external_apfs_hfs_volumes_encrypted: 'Stays failing',"],
@@ -63,13 +64,18 @@ const CODE = [
   ['C29', 'V-161.13-FENCES', "one('a wave 1 script that edits /etc/sudoers without sudoers.d/mscp is refused', false,", "one('a wave 1 script that edits /etc/sudoers without sudoers.d/mscp is refused', true,"],
   // Quick 261206-aur: ponytail review item 3, Prepare refuses a fix script given as the report.
   ['C30', 'V-161.13-FENCES', "one('a fix script given as the report is refused', false,", "one('a fix script given as the report is refused', true,"],
+  ['C31', 'V-161.13-SCOPE', "const NOT_PILOTED_CELL = '[PILOT] not piloted';", "const NOT_PILOTED_CELL = '[PILOT] not yet piloted';"],
 ];
 
 // Input mutants: A must occur exactly once in recipe 24, and the text recipeText() returns is rewritten A to B.
-const row = (n, id, route, readBefore) => '| ' + n + ' | `' + id + '` | ' + route + ' | ' + readBefore + ' | [PILOT] not read |';
-const ROW14 = row(14, 'audit_retention_configure', 'Wave 1', 'The audit file read and the size of `/var/audit`');
+// 161.13-08: each Pilot cell is the wave 1 reading's: passed with its date on a pilot wave 1 row, [PILOT] not piloted elsewhere.
+const PASSED = 'passed 2026-12-07';
+const NOT_PILOTED = '[PILOT] not piloted';
+const row = (n, id, route, readBefore, pilot = NOT_PILOTED) => '| ' + n + ' | `' + id + '` | ' + route + ' | ' + readBefore + ' | ' + pilot + ' |';
+const ROW14 = row(14, 'audit_retention_configure', 'Wave 1', 'The audit file read and the size of `/var/audit`', PASSED);
 const ROW45 = row(45, 'os_sudo_timeout_configure', 'Wave 2', 'The sudo timeout answer and a copy of every `/etc/sudoers*` file');
-const ROW3 = row(3, 'audit_auditd_enabled', 'Wave 1', 'The audit file read; this rule starts the audit service');
+const ROW3 = row(3, 'audit_auditd_enabled', 'Wave 1', 'The audit file read; this rule starts the audit service', PASSED);
+const ROW92 = row(92, 'system_settings_system_wide_preferences_configure', 'Wave 2', 'What standard users lose when the setting is locked');
 const SEE = '## See Also\n';
 // Recipe 24 fence anchors for the FENCES and SCOPE input mutants.
 const ROOT_TEST = 'if [[ $EUID -ne 0 ]]; then print -u2 "capture: this script must run as root"; exit 1; fi\n';
@@ -97,7 +103,7 @@ const INPUT = [
   ['I02', 'swap a route', 'V-161.13-SCOPE', '| 92 | `system_settings_system_wide_preferences_configure` | Wave 2 |', '| 92 | `system_settings_system_wide_preferences_configure` | Wave 1 |'],
   ['I03', 'add a CISO row', 'V-161.13-SCOPE', ROW45 + '\n', ROW45 + '\n' + row(53, 'pwpolicy_account_lockout_enforce', 'Wave 2', 'A read') + '\n'],
   ['I04', 'change one #', 'V-161.13-SCOPE', '| 29 | `os_nfsd_disable`', '| 30 | `os_nfsd_disable`'],
-  ['I05', 'read a Pilot cell', 'V-161.13-SCOPE', ROW3, ROW3.replace('[PILOT] not read', '[PILOT] read pass')],
+  ['I05', 'read a Pilot cell', 'V-161.13-SCOPE', ROW3, ROW3.replace(PASSED, '[PILOT] read pass')],
   ['I06', 'add a foreign placeholder', 'V-161.13-NOSECRETS', SEE, SEE + '\nUse `<TENANT_NAME>`.\n'],
   ['I07', 'add an at sign', 'V-161.13-NOSECRETS', SEE, SEE + '\nWrite to admin' + '@' + 'example.\n'],
   ['I08', 'add the past participle of enforce', 'V-161.13-NOSECRETS', SEE, SEE + '\nThe route is ' + 'enforc' + 'ed.\n'],
@@ -139,6 +145,10 @@ const INPUT = [
   // 161.13-07: the Pilot Choices table and the pilot's rule lists (row 53 is a rule pending the CISO).
   ['I44', 'add a CISO row to the pilot wave 2 list', 'V-161.13-SCOPE', '**Pilot wave 2 rules:** 22, 44, 45, 92\n', '**Pilot wave 2 rules:** 22, 44, 45, 53, 92\n'],
   ['I45', 'drop a Pilot Choices row', 'V-161.13-SCOPE', PILOT_ROW_7, ''],
+  // 161.13-08: the Wave 1 Pilot Reading and the cells it must agree with.
+  ['I46', 'put a passed cell on an unpiloted row', 'V-161.13-SCOPE', ROW92, ROW92.replace(NOT_PILOTED, PASSED)],
+  ['I47', 'make the after count disagree', 'V-161.13-SCOPE', '- **After one restart:** `rules=96 fail=11`', '- **After one restart:** `rules=96 fail=12`'],
+  ['I48', 'drop the Wave 1 Pilot Reading heading', 'V-161.13-SCOPE', '### Wave 1 Pilot Reading\n', ''],
 ];
 
 function run(source) {

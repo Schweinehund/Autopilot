@@ -16,7 +16,7 @@ audience: admin
 
 ## Summary
 
-Following this recipe yields a fix script that the macOS Security Compliance Project (mSCP) builds from a pruned copy of its CIS Level 1 baseline for macOS 27, which keeps only the `check-only` rules that a fix can move. You run the script once through Intune on one pilot Mac, and then you read the result through the report in recipe 23. This is the design's aim, not an observed result, because no pilot has run the recipe.
+Following this recipe yields a fix script that the macOS Security Compliance Project (mSCP) builds from a pruned copy of its CIS Level 1 baseline for macOS 27, which keeps only the `check-only` rules that a fix can move. You run the script once through Intune on one pilot Mac, and then you read the result through the report in recipe 23. This is the design's aim, not an observed result. One pilot Mac has run the wave 1 script once, as Step 7's [Wave 1 Pilot Reading](#wave-1-pilot-reading) records, and no pilot has run wave 2 or the rollout.
 
 > This recipe hasn't been pilot-tested on a device.
 
@@ -50,29 +50,29 @@ Each row names one rule in this recipe's scope, which is the 20 rules outside th
 
 | # | Rule | Route | Read before | Pilot |
 |---|---|---|---|---|
-| 3 | `audit_auditd_enabled` | Wave 1 | The audit file read; this rule starts the audit service | [PILOT] not read |
-| 5 | `audit_control_group_configure` | Wave 1 | The audit file read | [PILOT] not read |
-| 6 | `audit_control_mode_configure` | Wave 1 | The audit file read; the rule passes today and can fail after the fix copies the audit file | [PILOT] not read |
-| 7 | `audit_control_owner_configure` | Wave 1 | The audit file read | [PILOT] not read |
-| 9 | `audit_files_mode_configure` | Wave 1 | The audit file read; read this rule again after the audit service starts | [PILOT] not read |
-| 14 | `audit_retention_configure` | Wave 1 | The audit file read and the size of `/var/audit` | [PILOT] not read |
-| 19 | `os_external_apfs_hfs_volumes_encrypted` | Manual | Its check never passes | [PILOT] not read |
-| 22 | `os_home_folders_secure` | Wave 2 | Whether the Mac is shared by more than one user | [PILOT] not read |
-| 24 | `os_install_log_retention_configure` | Wave 1 | A copy of `/etc/asl/com.apple.install` | [PILOT] not read |
-| 29 | `os_nfsd_disable` | Wave 1 | A copy of `/etc/exports`; read after one restart | [PILOT] not read |
-| 33 | `os_password_hint_remove` | Wave 1 | Hint text isn't restorable, so the user sets a new hint | [PILOT] not read |
-| 44 | `os_sudo_log_enforce` | Wave 2 | A copy of every `/etc/sudoers*` file | [PILOT] not read |
-| 45 | `os_sudo_timeout_configure` | Wave 2 | The sudo timeout answer and a copy of every `/etc/sudoers*` file | [PILOT] not read |
-| 59 | `system_settings_bluetooth_sharing_disable` | Wave 1 | The account class that `lastUserName` held | [PILOT] not read |
-| 75 | `system_settings_loginwindow_loginwindowtext_enable` | Profile route | The pilot read of the check's `osascript` command | [PILOT] not read |
-| 80 | `system_settings_rae_disable` | Wave 1 | Read after one restart | [PILOT] not read |
-| 87 | `system_settings_smbd_disable` | Wave 1 | Read after one restart | [PILOT] not read |
-| 88 | `system_settings_software_update_app_update_enforce` | Stays failing | Recipe 23 records that macOS 27.0 removes its only payload | [PILOT] not read |
-| 92 | `system_settings_system_wide_preferences_configure` | Wave 2 | What standard users lose when the setting is locked | [PILOT] not read |
-| 94 | `system_settings_time_server_configure` | Profile route | The time server answer for `<TIME_SERVER>` | [PILOT] not read |
-| 96 | `system_settings_wake_network_access_disable` | Wave 1 on the desktop answer | The Wake on LAN answer for desktop Macs | [PILOT] not read |
+| 3 | `audit_auditd_enabled` | Wave 1 | The audit file read; this rule starts the audit service | passed 2026-12-07 |
+| 5 | `audit_control_group_configure` | Wave 1 | The audit file read | passed 2026-12-07 |
+| 6 | `audit_control_mode_configure` | Wave 1 | The audit file read; the rule passes today and can fail after the fix copies the audit file | passed 2026-12-07 |
+| 7 | `audit_control_owner_configure` | Wave 1 | The audit file read | passed 2026-12-07 |
+| 9 | `audit_files_mode_configure` | Wave 1 | The audit file read; read this rule again after the audit service starts | passed 2026-12-07 |
+| 14 | `audit_retention_configure` | Wave 1 | The audit file read and the size of `/var/audit` | passed 2026-12-07 |
+| 19 | `os_external_apfs_hfs_volumes_encrypted` | Manual | Its check never passes | [PILOT] not piloted |
+| 22 | `os_home_folders_secure` | Wave 2 | Whether the Mac is shared by more than one user | [PILOT] not piloted |
+| 24 | `os_install_log_retention_configure` | Wave 1 | A copy of `/etc/asl/com.apple.install` | passed 2026-12-07 |
+| 29 | `os_nfsd_disable` | Wave 1 | A copy of `/etc/exports`; read after one restart | passed 2026-12-07 |
+| 33 | `os_password_hint_remove` | Wave 1 | Hint text isn't restorable, so the user sets a new hint | passed 2026-12-07 |
+| 44 | `os_sudo_log_enforce` | Wave 2 | A copy of every `/etc/sudoers*` file | [PILOT] not piloted |
+| 45 | `os_sudo_timeout_configure` | Wave 2 | The sudo timeout answer and a copy of every `/etc/sudoers*` file | [PILOT] not piloted |
+| 59 | `system_settings_bluetooth_sharing_disable` | Wave 1 | The account class that `lastUserName` held | passed 2026-12-07 |
+| 75 | `system_settings_loginwindow_loginwindowtext_enable` | Profile route | The pilot read of the check's `osascript` command | [PILOT] not piloted |
+| 80 | `system_settings_rae_disable` | Wave 1 | Read after one restart | passed 2026-12-07 |
+| 87 | `system_settings_smbd_disable` | Wave 1 | Read after one restart | passed 2026-12-07 |
+| 88 | `system_settings_software_update_app_update_enforce` | Stays failing | Recipe 23 records that macOS 27.0 removes its only payload | [PILOT] not piloted |
+| 92 | `system_settings_system_wide_preferences_configure` | Wave 2 | What standard users lose when the setting is locked | [PILOT] not piloted |
+| 94 | `system_settings_time_server_configure` | Profile route | The time server answer for `<TIME_SERVER>` | [PILOT] not piloted |
+| 96 | `system_settings_wake_network_access_disable` | Wave 1 on the desktop answer | The Wake on LAN answer for desktop Macs | passed 2026-12-07 |
 
-Every row stays `[PILOT]` until the owner gives their word on a pilot reading, and until then this recipe describes a route that hasn't run as documented, never as in force.
+A row's Pilot cell reads `passed` or `failing` with a date only after the owner gives their word on a pilot reading of that row's wave, as the [Wave 1 Pilot Reading](#wave-1-pilot-reading) records for wave 1. Every other row reads `[PILOT] not piloted`, and this recipe describes a route that no pilot has read as documented, never as in force.
 
 The routes mean the following:
 
@@ -525,6 +525,35 @@ These items stay `[PILOT]` until the pilot reads them:
 - Whether Intune accepts the `#!/bin/zsh --no-rcs` shebang (Step 6).
 - For wave 2, whether `visudo -c` reports a wrong mode on `/etc/sudoers.d/mscp`.
 
+### Wave 1 Pilot Reading
+
+The owner gave their word on this reading on 2026-12-07. It comes from one run of the wave 1 script on one pilot Mac, so the route is piloted on one Mac, and this reading says nothing about any other Mac. At the owner's direction, every item came through Intune and Microsoft Graph, so nobody read the fix log or the capture folder on the Mac. The script's run result in Intune and a read-only script run through Intune stood in for those reads.
+
+- **Date and Mac:** 2026-12-07, macOS 27.2.1, one Mac in `<BASELINE_PILOT_GROUP>`.
+- **Build:** the wave 1 script, generated at mSCP commit `cc1cc8c8` from the 13 rules of the pilot wave 1 list and prepared with Step 5. Its SHA-256 at upload matched the one recorded at its build.
+- **Account class:** `lastUserName` held a `standard` account. Row 59's pass covers only that standard account, and no other account on the Mac.
+- **Before the fix:** `rules=96 fail=22`, with `checked=2026-12-07T01:13:56Z`.
+- **After one restart:** `rules=96 fail=11`, with `checked=2026-12-07T03:24:12Z`, later than the restart, which the owner made between 02:10 and 02:20 UTC by their own estimate.
+- **Expected and measured:** Step 7 expects 22 minus at most 12 moved rules, plus any newly failing rule. The measured count is 22 minus 12 plus 1, which is 11.
+- **Moved to passing (12):** `audit_auditd_enabled`, `audit_control_group_configure`, `audit_control_owner_configure`, `audit_files_mode_configure`, `audit_retention_configure`, `os_install_log_retention_configure`, `os_nfsd_disable`, `os_password_hint_remove`, `system_settings_bluetooth_sharing_disable`, `system_settings_rae_disable`, `system_settings_smbd_disable`, `system_settings_wake_network_access_disable`
+- **Newly failing (1):** `system_settings_loginwindow_prompt_username_password_enforce`, recipe 23's row 76, which fails because the owner removed its setting as an exception after the first reading, not because of the fix.
+- **Still failing (11):** the 4 pilot wave 2 rules `os_home_folders_secure`, `os_sudo_log_enforce`, `os_sudo_timeout_configure` and `system_settings_system_wide_preferences_configure`; the 4 rules pending the CISO `pwpolicy_account_lockout_enforce`, `pwpolicy_history_enforce`, `pwpolicy_max_lifetime_enforce` and `os_unlock_active_user_session_disable`; and the 3 rules in recipe 23's exceptions register `system_settings_loginwindow_prompt_username_password_enforce`, `system_settings_software_update_app_update_enforce` and `os_external_apfs_hfs_volumes_encrypted`.
+
+Read these points with the counts:
+
+- **The run.** Intune reported the run state `success` with exit code 0 at 01:53:27 UTC. The first pass ran the fix of each of the 12 moved rules. The script's own three scans read 12 of the 13 rules failing, then all 13 passing, then all 13 passing again, with each fix reporting "already configured" on the extra pass.
+- **The mode rule.** `audit_control_mode_configure` passed at the first scan, so its fix didn't run in the second pass, and it passes after the restart.
+- **The post-pilot read list.** Each of the nine rules that Step 7 reads by name, `audit_control_mode_configure` and the eight on the post-pilot read list, passes in both readings.
+- **The audit trail.** After the restart, `/var/audit` holds 92K in 3 files, beside 0B at the Step 1 read on 2026-12-06. None of the 3 files has a mode other than `-r--r-----`, so in this reading the trail files that the audit service wrote after the fix have mode 440.
+- **The sharing services.** After the restart, `pgrep -x` finds no `smbd`, `nfsd` or `AEServer` process, so none of the three was running at that read. A pass for rows 80 and 87 still means that the fixes set the services to off, as Step 7 says.
+- **Full Disk Access.** The run's result in Intune showed no Full Disk Access error for `systemsetup`, and row 80 passes.
+- **A second run after the restart.** Intune didn't run the script again after the restart.
+- **The shebang.** Intune accepted the `#!/bin/zsh --no-rcs` upload, and the script's status reads Success.
+- **The profile routes.** Rows 75 and 94 pass in both readings, through the banner value tailored in recipe 23's report and a `timeServer` payload set to `time.apple.com`, both assigned before the first reading. No fix script holds them, so their Pilot cells read `[PILOT] not piloted`.
+- **A rule pending the CISO.** `pwpolicy_minimum_length_enforce` passes in both readings, after a separate password pilot policy was removed at about 01:10 UTC. This reading doesn't say why it passes.
+
+Each point covers this one Mac and this one run. The wave 2 item on `visudo -c` stays `[PILOT]`.
+
 ### Step 8: Widen to the Baseline Group
 
 Widen the route only after the owner gives their word on the pilot reading. A rule enters the script for `<BASELINE_GROUP>` only after its post-fix read passed on the pilot Mac. Rows 5, 6, 7 and 14 read the file that row 3's fix creates, so they enter only together with row 3 (reasoning from the rendered fixes, not an mSCP statement). Delete each rule that still fails from the wave's baseline, and generate and prepare the script again before you assign it.
@@ -545,7 +574,7 @@ To keep one Mac out of the rollout, exclude it from the script's assignment with
 
 ## What the User Sees
 
-Each item here is `[PILOT]`, because no pilot has run the recipe. The fix script runs as root and hides its notification, so the run itself shows nothing (Step 6). The fixes change these things for users:
+Each item here is `[PILOT]`, because no pilot has read what users see. The fix script runs as root and hides its notification, so the run itself shows nothing (Step 6). The fixes change these things for users:
 
 - **Wave 1.** Bluetooth Sharing turns off for the signed-in account, and the fix removes the password hint of each account with a user ID above 500, so each of those users who wants a hint sets a new one. When row 96 joins, the Mac no longer wakes for network access.
 - **Wave 2, for each row the owner takes.** Row 92 makes a standard user ask an admin for the eight System Settings rights. With CIS's `0` or an override, row 45 changes how long `sudo` waits before it asks for a password again, and with `0` it asks for every command. With the `exception` answer, row 45 changes nothing. Row 22 closes each home folder to other users.
