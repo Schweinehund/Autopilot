@@ -46,7 +46,7 @@ Following this recipe yields a fix script that the macOS Security Compliance Pro
 
 ## In-Scope Rules
 
-Each row names one rule in this recipe's scope, which is the 20 rules outside the CISO's decisions that the latest pilot reading of recipe 23 shows as failing plus `audit_control_mode_configure`, with its route and what you read or capture before that route runs, numbered by the rule's row in recipe 23's ledger.
+Each row names one rule in this recipe's scope, which is the 20 rules outside the CISO's decisions that recipe 23's pilot reading of 2026-12-05 shows as failing plus `audit_control_mode_configure`, with its route and what you read or capture before that route runs, numbered by the rule's row in recipe 23's ledger.
 
 | # | Rule | Route | Read before | Pilot |
 |---|---|---|---|---|
@@ -293,7 +293,7 @@ An opt-out baseline, for the desktops of the Wake on LAN answer or the shared Ma
 
 If the generator ever rejects a pruned file, fall back in this order. First, keep the stock rule list under the renamed stem and move each rule outside the wave into a `- section: Excluded` entry, because mSCP's scan and fix loops leave out a rule whose section name contains `Excluded`. In the research run, that fallback produced the same script as the pruned file, apart from its date line (measured, not an mSCP statement). Second, use exemptions, with a guard that checks before the run that each exemption reached the Mac.
 
-The only rule in these baselines from outside the 20 failing rules of recipe 23's latest pilot reading is `audit_control_mode_configure`, row 6, which joins because row 3's fix creates the file that it reads. Other rules whose checks read a file that a fix writes stay out of every baseline, and the pilot reads them after the fix, as Step 7 lists. This route builds no configuration profile. The app update rule, row 88, gets no `defaults` fix, because macOS 27.0 removes its only payload, as recipe 23 records, and the rule stays failing. External volume encryption, row 19, stays a manual step in Disk Utility.
+The only rule in these baselines from outside the 20 failing rules of recipe 23's pilot reading of 2026-12-05 is `audit_control_mode_configure`, row 6, which joins because row 3's fix creates the file that it reads. Other rules whose checks read a file that a fix writes stay out of every baseline, and the pilot reads them after the fix, as Step 7 lists. This route builds no configuration profile. The app update rule, row 88, gets no `defaults` fix, because macOS 27.0 removes its only payload, as recipe 23 records, and the rule stays failing. External volume encryption, row 19, stays a manual step in Disk Utility.
 
 When the owner chooses option (b) of the time server question, save this fence in the `custom/rules/` folder of the `macos_security` clone as `system_settings_time_server_configure.yaml`:
 
@@ -493,7 +493,7 @@ Microsoft says "Shell scripts begin with `#!` and are in a valid location such a
 
 Read the pilot Mac in this order, and record counts and rule IDs only:
 
-1. Read recipe 23's custom attribute for the pilot Mac before the fix script runs, and record `rules=`, `fail=` and the failing IDs. The latest pilot reading, on 2026-12-05, was `fail=25`.
+1. Read recipe 23's custom attribute for the pilot Mac before the fix script runs, and record `rules=`, `fail=` and the failing IDs. A pilot reading on 2026-12-05 was `fail=25`, and the reading before the wave 1 pilot, on 2026-12-07, was `fail=22`.
 2. Let the fix script run once.
 3. On the pilot Mac, read the fix log in `/Library/Logs`, whose name ends `_cis_lvl1_fix_macos_27.0_baseline.log`, until it shows the run complete. With the wave 1 tail's second pass, a complete run adds three lines that start a scan, `Beginning new compliance scan` or `Remediation complete, starting new scan`, and two `Beginning remediation of non-compliant settings` lines, with the last scan's start after the second of those. Without the second pass, it adds two scan lines and one remediation line. For wave 2, the log's name ends `_cis_lvl1_fix_wave2_macos_27.0_baseline.log`. When the script holds a sudo fix, the wave 2 guard runs one more scan and no second fix pass, so a complete run adds three scan lines and one remediation line. Without a sudo fix there's no guard, so it adds two scan lines and one remediation line (reasoning from the template, not an mSCP statement).
 4. Restart the pilot Mac once, and record the time of the restart in UTC.
@@ -533,7 +533,7 @@ The owner gave their word on this reading on 2026-12-07. It comes from one run o
 - **Build:** the wave 1 script, generated at mSCP commit `cc1cc8c8` from the 13 rules of the pilot wave 1 list and prepared with Step 5. Its SHA-256 at upload matched the one recorded at its build.
 - **Account class:** `lastUserName` held a `standard` account. Row 59's pass covers only that standard account, and no other account on the Mac.
 - **Before the fix:** `rules=96 fail=22`, with `checked=2026-12-07T01:13:56Z`.
-- **After one restart:** `rules=96 fail=11`, with `checked=2026-12-07T03:24:12Z`, later than the restart, which the owner made between 02:10 and 02:20 UTC by their own estimate.
+- **After one restart:** `rules=96 fail=11`, with `checked=2026-12-07T03:24:12Z`, later than the restart, which the owner made at about 02:10 to 02:20 UTC.
 - **Expected and measured:** Step 7 expects 22 minus at most 12 moved rules, plus any newly failing rule. The measured count is 22 minus 12 plus 1, which is 11.
 - **Moved to passing (12):** `audit_auditd_enabled`, `audit_control_group_configure`, `audit_control_owner_configure`, `audit_files_mode_configure`, `audit_retention_configure`, `os_install_log_retention_configure`, `os_nfsd_disable`, `os_password_hint_remove`, `system_settings_bluetooth_sharing_disable`, `system_settings_rae_disable`, `system_settings_smbd_disable`, `system_settings_wake_network_access_disable`
 - **Newly failing (1):** `system_settings_loginwindow_prompt_username_password_enforce`, recipe 23's row 76, which fails because the owner removed its setting as an exception after the first reading, not because of the fix.
