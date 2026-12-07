@@ -228,6 +228,8 @@ This table records the answers chosen for this organization's pilot, on the date
 
 **Pilot wave 2 rules:** 22, 44, 45, 92
 
+[Recipe 23's Exceptions and Deviations](23-mac-cis-level-1-compliance.md#exceptions-and-deviations) lists each rule that this organization's baseline deliberately doesn't meet or meets with a tailored value, such as the banner choice in this table.
+
 ### Step 3: Build the Fix Baselines
 
 Copy the stock `cis_lvl1_macos_27.0.yaml` file to `cis_lvl1_fix_macos_27.0.yaml`, and delete every rule that isn't routed `Wave 1` in the table, so that the copy keeps the stock header and order and reads as this fence shows:
