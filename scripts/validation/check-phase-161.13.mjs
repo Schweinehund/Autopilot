@@ -20,7 +20,7 @@
 //   V-161.13-FIXTURES            inline fixtures: registry, frontmatter, scope, identifier, recipe-text and wiring cases fire or stay silent
 //   V-161.13-REGISTRY            the RE-261 row verbatim and Draft, the map row, registry rows = map rows = the filename-map canary, Approved = the publish-bundle canary
 //   V-161.13-FRONTMATTER-SUMMARY nine keys, fixed fields, 1 to 90 day window, visible block, one H1 equal to the title, Summary first, the blockquote
-//   V-161.13-SCOPE               the in-scope table: 21 rows at their baseline positions in ascending order, closed routes equal to the wave membership, Pilot cells in the widened grammar, no CISO rule, no never-fixed rule on a wave, and the Pilot Choices table with the pilot's two lists inside the documented waves and equal to the waves its choices imply (or the declined sentence), and the Wave 1 Pilot Reading whose counts agree with the Pilot cells (or the hasn't-run sentence with every cell unread)
+//   V-161.13-SCOPE               the in-scope table: 21 rows at their baseline positions in ascending order, closed routes equal to the wave membership, Pilot cells in the widened grammar, no CISO rule, no never-fixed rule on a wave, and the Pilot Choices table with the pilot's two lists inside the documented waves and equal to the waves its choices imply (or the declined sentence), and the Wave 1 and Wave 2 Pilot Readings whose counts agree with the Pilot cells (or wave 1's hasn't-run sentence with every cell unread, or wave 2's hasn't-run or wasn't-chosen sentence with none of its rows read)
 //   V-161.13-NOSECRETS           GUID and serial rules over recipe 24 and the phase directory, the placeholder set (each present), no at sign, no past participle of enforce
 //   V-161.13-WIRING              every relative link of recipe 24 resolves with its fragment; recipe 23's callout row and See Also and both hubs each link it once
 //   V-161.13-FENCES              every fence has one role in its language, the sh fences open #!/bin/sh and pass sh -n, the inserted line and the tail pair once, the capture's root test first and its version test before its rm -rf, its lock before its capture test, and the Prepare fence's behavior cases
@@ -772,11 +772,13 @@ function pilotAnalyze(text, baselineIds, options) {
   return { problems, pilot: lists['1'] && lists['2'] ? { wave1: lists['1'], wave2: lists['2'] } : null };
 }
 
-// The Wave 1 Pilot Reading under Step 7 (161.13-08): the one hasn't-run sentence with every Pilot cell unread, or the owner's
-// reading whose counts agree with the cells. cells maps each in-scope rule ID to its Pilot cell, and wave1 is the pilot wave 1
-// list as rule IDs. Pure: it reads only its arguments.
+// The Wave N Pilot Reading under Step 7 (wave 1 in 161.13-08, wave 2 in 161.13-10): the one hasn't-run (or wasn't-chosen)
+// sentence, or the owner's reading whose counts agree with the cells. cells maps each in-scope rule ID to its Pilot cell, wave
+// is the pilot wave N list as rule IDs, and other is the other wave's list, whose rows that wave's own reading checks. Pure: it
+// reads only its arguments.
 const READING_HEADING = '### Wave 1 Pilot Reading';
-const HASNT_RE = /^The wave 1 pilot hasn't run, because .+ on \d{4}-\d{2}-\d{2}\.$/;
+const READING_HEADING_2 = '### Wave 2 Pilot Reading';
+const hasntRe = (n) => new RegExp('^The wave ' + n + " pilot (?:hasn't run|wasn't chosen), because .+ on \\d{4}-\\d{2}-\\d{2}\\.$");
 const READING_LINES = [
   ['before', /^- \*\*Before the fix:\*\* `rules=\d+ fail=(\d+)`/],
   ['after', /^- \*\*After one restart:\*\* `rules=\d+ fail=(\d+)`/],
@@ -785,19 +787,21 @@ const READING_LINES = [
   ['still', /^- \*\*Still failing \((\d+)\):\*\* (.*)$/],
 ];
 const idsIn = (s) => [...s.matchAll(/`([a-z0-9_]+)`/g)].map((m) => m[1]);
-function readingAnalyze(text, cells, wave1) {
+function readingAnalyze(text, cells, wave, { n = 1, other = [] } = {}) {
   const problems = [];
   const lines = text.split('\n');
   const mask = fenceMask(lines);
-  const at = lines.flatMap((l, i) => (!mask[i] && l === READING_HEADING ? [i] : []));
-  if (at.length !== 1) { problems.push('the "' + READING_HEADING + '" heading occurs ' + at.length + ' time(s), expected 1'); return problems; }
+  const heading = n === 1 ? READING_HEADING : READING_HEADING_2;
+  const at = lines.flatMap((l, i) => (!mask[i] && l === heading ? [i] : []));
+  if (at.length !== 1) { problems.push('the "' + heading + '" heading occurs ' + at.length + ' time(s), expected 1'); return problems; }
   let end = lines.length;
   for (let i = at[0] + 1; i < lines.length; i++) if (!mask[i] && /^#/.test(lines[i])) { end = i; break; }
   const sec = lines.slice(at[0] + 1, end);
   const ids = Object.keys(cells);
-  if (sec.some((l) => HASNT_RE.test(l))) {
-    const read = ids.filter((id) => cells[id] !== PILOT_CELL).length;
-    if (read > 0) problems.push('the reading says the wave 1 pilot has not run, but ' + read + ' Pilot cell(s) are not "' + PILOT_CELL + '"');
+  if (sec.some((l) => hasntRe(n).test(l))) {
+    // Wave 1 unread keeps every cell unread (161.13-08); wave 2 unread keeps only its own rows off passed and failing.
+    const read = n === 1 ? ids.filter((id) => cells[id] !== PILOT_CELL).length : wave.filter((id) => /^(?:passed|failing) /.test(cells[id] ?? '')).length;
+    if (read > 0) problems.push('the reading says the wave ' + n + ' pilot has not run, but ' + read + ' Pilot cell(s) ' + (n === 1 ? 'are not "' + PILOT_CELL + '"' : 'read passed or failing'));
     return problems;
   }
   const got = {};
@@ -810,11 +814,12 @@ function readingAnalyze(text, cells, wave1) {
   for (const name of ['moved', 'newly', 'still']) if (got[name].ids.length !== got[name].n) problems.push('the ' + name + ' line states ' + got[name].n + ' but lists ' + got[name].ids.length + ' rule ID(s)');
   if (got.after.n !== got.before.n - got.moved.n + got.newly.n) problems.push('after fail=' + got.after.n + ' differs from before fail=' + got.before.n + ' minus ' + got.moved.n + ' moved plus ' + got.newly.n + ' newly failing');
   if (got.still.ids.length !== got.after.n) problems.push('the still line lists ' + got.still.ids.length + ' rule ID(s), and after fail= reads ' + got.after.n);
-  for (const id of got.moved.ids) if (!wave1.includes(id) || !/^passed /.test(cells[id] ?? '')) problems.push('moved rule ' + id + ' is not a pilot wave 1 row whose Pilot cell reads passed');
+  for (const id of got.moved.ids) if (!wave.includes(id) || !/^passed /.test(cells[id] ?? '')) problems.push('moved rule ' + id + ' is not a pilot wave ' + n + ' row whose Pilot cell reads passed');
   for (const id of ids) {
-    const want = wave1.includes(id) ? (got.still.ids.includes(id) ? 'failing' : 'passed') : null;
-    if (want && !cells[id].startsWith(want + ' ')) problems.push(id + ': the Pilot cell of a pilot wave 1 row does not read ' + want + ', as the still line implies');
-    if (!want && cells[id] !== NOT_PILOTED_CELL) problems.push(id + ': outside the pilot wave 1 list, the Pilot cell is not "' + NOT_PILOTED_CELL + '"');
+    if (other.includes(id)) continue;
+    const want = wave.includes(id) ? (got.still.ids.includes(id) ? 'failing' : 'passed') : null;
+    if (want && !cells[id].startsWith(want + ' ')) problems.push(id + ': the Pilot cell of a pilot wave ' + n + ' row does not read ' + want + ', as the still line implies');
+    if (!want && cells[id] !== NOT_PILOTED_CELL) problems.push(id + ': outside the pilot wave lists, the Pilot cell is not "' + NOT_PILOTED_CELL + '"');
   }
   return problems;
 }
@@ -838,7 +843,7 @@ const EXPECT_BEHAVIOR = 3;
 const EXPECT_ZSH = 5;
 const EXPECT_DECISION = 8;
 const EXPECT_PILOT = 16;
-const EXPECT_READING = 11;
+const EXPECT_READING = 16;
 check('V-161.13-FIXTURES', () => {
   const failed = [];
   // A case passes only when its target rule's own message appears, so a rule that goes silent cannot hide behind another.
@@ -1102,6 +1107,9 @@ check('V-161.13-FIXTURES', () => {
   const rdp = (patch, cells = rCells, heading) => readingAnalyze(rDoc(patch, heading), cells, rW1);
   const unread = Object.fromEntries(Object.keys(rCells).map((id) => [id, PILOT_CELL]));
   const hasnt = ['# T', '', READING_HEADING, '', "The wave 1 pilot hasn't run, because checkpoint 3 (wave 1) was declined on 2026-12-07.", '', '### Step 8: Next', ''].join('\n');
+  const r2Cells = { ...rCells, v_a: 'passed 2026-12-07' };
+  const r2Lines = { before: '- **Before the fix:** `rules=9 fail=5`, read first.', after: '- **After one restart:** `rules=9 fail=4`, read last.', moved: '- **Moved to passing (1):** `v_a`', newly: '- **Newly failing (0):** none.', still: '- **Still failing (4):** `w_c`, `o_x`, `c_1` and `c_2`.' };
+  const hasnt2 = ['# T', '', READING_HEADING_2, '', "The wave 2 pilot wasn't chosen, because checkpoint 1 took no wave 2 row on 2026-12-06.", '', '### Step 8: Next', ''].join('\n');
   const nReading = run('pilot reading', [
     ['a clean reading passes', rdp({}).length === 0],
     ["the hasn't-run sentence with every cell unread passes", readingAnalyze(hasnt, unread, rW1).length === 0],
@@ -1113,7 +1121,13 @@ check('V-161.13-FIXTURES', () => {
     ['a still list shorter than the after count fires', has(rdp({ still: '- **Still failing (4):** `w_c`, `o_x`, `n_z` and `c_1`.' }), 'the still line lists 4 rule ID(s), and after fail= reads 5')],
     ['a moved rule whose cell reads failing fires', has(rdp({ moved: '- **Moved to passing (1):** `w_c`' }), 'moved rule w_c is not')],
     ['a pilot wave 1 cell that disagrees with the still line fires', has(rdp({}, { ...rCells, w_b: 'failing 2026-12-07' }), 'w_b: the Pilot cell of a pilot wave 1 row does not read passed')],
-    ['a passed cell on an unpiloted row fires', has(rdp({}, { ...rCells, o_x: 'passed 2026-12-07' }), 'o_x: outside the pilot wave 1 list')],
+    ['a passed cell on an unpiloted row fires', has(rdp({}, { ...rCells, o_x: 'passed 2026-12-07' }), 'o_x: outside the pilot wave lists')],
+    // 161.13-10: a Wave 2 Pilot Reading over one pilot wave 2 row, beside the wave 1 rows that its own reading leaves alone.
+    ['a clean wave 2 reading passes', readingAnalyze(rDoc(r2Lines, READING_HEADING_2), r2Cells, ['v_a'], { n: 2, other: rW1 }).length === 0],
+    ['a passed wave 2 row passes the wave 1 reading only when the wave 2 list holds it', readingAnalyze(rDoc(), r2Cells, rW1, { other: ['v_a'] }).length === 0 && has(rdp({}, r2Cells), 'v_a: outside the pilot wave lists')],
+    ['a missing wave 2 heading fires', has(readingAnalyze(rDoc(r2Lines), r2Cells, ['v_a'], { n: 2, other: rW1 }), 'the "' + READING_HEADING_2 + '" heading occurs 0 time(s)')],
+    ["wave 2's wasn't-chosen sentence with its rows not piloted passes", readingAnalyze(hasnt2, rCells, ['o_x'], { n: 2, other: rW1 }).length === 0],
+    ["wave 2's hasn't-run sentence with a passed wave 2 row fires", has(readingAnalyze(hasnt2.replace("wasn't chosen", "hasn't run"), r2Cells, ['v_a'], { n: 2, other: rW1 }), 'wave 2 pilot has not run, but 1 Pilot cell(s) read passed or failing')],
   ]);
 
   const counts = nReg + ' registry, ' + nFm + ' frontmatter, ' + nScope + ' scope, ' + nIdent + ' identifier, ' + nText + ' recipe-text, ' + nWiring + ' wiring, ' + nFence + ' fence, ' + nBase + ' baseline-fence, ' + nBehavior + ' behavior, ' + nZsh + ' zsh, ' + nDecision + ' decision-block, ' + nPilot + ' pilot-choices and ' + nReading + ' pilot-reading cases';
@@ -1151,10 +1165,11 @@ check('V-161.13-SCOPE', () => {
   const b = baselineFenceAnalyze(fenceRules(text).fences, r.byRoute, sectionsOf(base));
   const pc = pilotAnalyze(text, baselineIds, decisionAnalyze(text).options);
   WAVE.pilot = pc.pilot;
-  const rd = readingAnalyze(text, r.cells, WAVE.pilot ? WAVE.pilot.wave1 : []);
+  const [w1, w2] = WAVE.pilot ? [WAVE.pilot.wave1, WAVE.pilot.wave2] : [[], []];
+  const rd = [...readingAnalyze(text, r.cells, w1, { other: w2 }), ...readingAnalyze(text, r.cells, w2, { n: 2, other: w1 })];
   if (r.problems.length || b.length || pc.problems.length || rd.length) return bad([...r.problems, ...b, ...pc.problems, ...rd]);
   const pilotNote = WAVE.pilot ? 'the Pilot Choices table holds nine rows, and the pilot lists (wave 1 ' + WAVE.pilot.wave1.length + ', wave 2 ' + WAVE.pilot.wave2.length + ' rules) equal the waves the choices imply' : 'Pilot Choices reads checkpoint 1 as declined';
-  return ok(r.rows + ' rows of ' + baselineIds.length + ' baseline IDs at their positions; routes ' + ROUTES.map((k) => k + ' ' + r.routes[k]).join(', ') + '; Pilot cells passed ' + Object.values(r.cells).filter((c) => c.startsWith('passed ')).length + ', failing ' + Object.values(r.cells).filter((c) => c.startsWith('failing ')).length + ', not piloted ' + Object.values(r.cells).filter((c) => c === NOT_PILOTED_CELL).length + ', not read ' + Object.values(r.cells).filter((c) => c === PILOT_CELL).length + ', and the Wave 1 Pilot Reading agrees with them; no CISO rule; no never-fixed rule on a wave; the two baseline fences equal the Wave 1 and Wave 2 rows under the saved sections with parent_values and platform kept and no empty section; the override ID and placeholder hold; ' + pilotNote);
+  return ok(r.rows + ' rows of ' + baselineIds.length + ' baseline IDs at their positions; routes ' + ROUTES.map((k) => k + ' ' + r.routes[k]).join(', ') + '; Pilot cells passed ' + Object.values(r.cells).filter((c) => c.startsWith('passed ')).length + ', failing ' + Object.values(r.cells).filter((c) => c.startsWith('failing ')).length + ', not piloted ' + Object.values(r.cells).filter((c) => c === NOT_PILOTED_CELL).length + ', not read ' + Object.values(r.cells).filter((c) => c === PILOT_CELL).length + ', and the Wave 1 and Wave 2 Pilot Readings agree with them; no CISO rule; no never-fixed rule on a wave; the two baseline fences equal the Wave 1 and Wave 2 rows under the saved sections with parent_values and platform kept and no empty section; the override ID and placeholder hold; ' + pilotNote);
 });
 
 // ── V-161.13-NOSECRETS ────────────────────────────────────────────────────────────────────────

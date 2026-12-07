@@ -68,14 +68,16 @@ const CODE = [
 ];
 
 // Input mutants: A must occur exactly once in recipe 24, and the text recipeText() returns is rewritten A to B.
-// 161.13-08: each Pilot cell is the wave 1 reading's: passed with its date on a pilot wave 1 row, [PILOT] not piloted elsewhere.
+// 161.13-08 and 161.13-10: each Pilot cell is its wave's reading: passed with its date on a pilot wave 1 or wave 2 row,
+// [PILOT] not piloted elsewhere.
 const PASSED = 'passed 2026-12-07';
 const NOT_PILOTED = '[PILOT] not piloted';
 const row = (n, id, route, readBefore, pilot = NOT_PILOTED) => '| ' + n + ' | `' + id + '` | ' + route + ' | ' + readBefore + ' | ' + pilot + ' |';
 const ROW14 = row(14, 'audit_retention_configure', 'Wave 1', 'The audit file read and the size of `/var/audit`', PASSED);
-const ROW45 = row(45, 'os_sudo_timeout_configure', 'Wave 2', 'The sudo timeout answer and a copy of every `/etc/sudoers*` file');
+const ROW45 = row(45, 'os_sudo_timeout_configure', 'Wave 2', 'The sudo timeout answer and a copy of every `/etc/sudoers*` file', PASSED);
 const ROW3 = row(3, 'audit_auditd_enabled', 'Wave 1', 'The audit file read; this rule starts the audit service', PASSED);
-const ROW92 = row(92, 'system_settings_system_wide_preferences_configure', 'Wave 2', 'What standard users lose when the setting is locked');
+const ROW92 = row(92, 'system_settings_system_wide_preferences_configure', 'Wave 2', 'What standard users lose when the setting is locked', PASSED);
+const ROW88 = row(88, 'system_settings_software_update_app_update_enforce', 'Stays failing', 'Recipe 23 records that macOS 27.0 removes its only payload');
 const SEE = '## See Also\n';
 // Recipe 24 fence anchors for the FENCES and SCOPE input mutants.
 const ROOT_TEST = 'if [[ $EUID -ne 0 ]]; then print -u2 "capture: this script must run as root"; exit 1; fi\n';
@@ -146,9 +148,13 @@ const INPUT = [
   ['I44', 'add a CISO row to the pilot wave 2 list', 'V-161.13-SCOPE', '**Pilot wave 2 rules:** 22, 44, 45, 92\n', '**Pilot wave 2 rules:** 22, 44, 45, 53, 92\n'],
   ['I45', 'drop a Pilot Choices row', 'V-161.13-SCOPE', PILOT_ROW_7, ''],
   // 161.13-08: the Wave 1 Pilot Reading and the cells it must agree with.
-  ['I46', 'put a passed cell on an unpiloted row', 'V-161.13-SCOPE', ROW92, ROW92.replace(NOT_PILOTED, PASSED)],
+  ['I46', 'put a passed cell on an unpiloted row', 'V-161.13-SCOPE', ROW88, ROW88.replace(NOT_PILOTED, PASSED)],
   ['I47', 'make the after count disagree', 'V-161.13-SCOPE', '- **After one restart:** `rules=96 fail=11`', '- **After one restart:** `rules=96 fail=12`'],
   ['I48', 'drop the Wave 1 Pilot Reading heading', 'V-161.13-SCOPE', '### Wave 1 Pilot Reading\n', ''],
+  // 161.13-10: the Wave 2 Pilot Reading and the wave 2 cells it must agree with.
+  ['I49', 'make the wave 2 after count disagree', 'V-161.13-SCOPE', '- **After one restart:** `rules=96 fail=7`', '- **After one restart:** `rules=96 fail=8`'],
+  ['I50', 'drop the Wave 2 Pilot Reading heading', 'V-161.13-SCOPE', '### Wave 2 Pilot Reading\n', ''],
+  ['I51', 'read a passed wave 2 cell as failing', 'V-161.13-SCOPE', ROW92, ROW92.replace(PASSED, 'failing 2026-12-07')],
 ];
 
 function run(source) {

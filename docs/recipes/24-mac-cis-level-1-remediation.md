@@ -16,7 +16,7 @@ audience: admin
 
 ## Summary
 
-Following this recipe yields a fix script that the macOS Security Compliance Project (mSCP) builds from a pruned copy of its CIS Level 1 baseline for macOS 27, which keeps only the `check-only` rules that a fix can move. You run the script once through Intune on one pilot Mac, and then you read the result through the report in recipe 23. This is the design's aim, not an observed result. One pilot Mac has run the wave 1 script once, as Step 7's [Wave 1 Pilot Reading](#wave-1-pilot-reading) records, and no pilot has run wave 2 or the rollout.
+Following this recipe yields a fix script that the macOS Security Compliance Project (mSCP) builds from a pruned copy of its CIS Level 1 baseline for macOS 27, which keeps only the `check-only` rules that a fix can move. You run the script once through Intune on one pilot Mac, and then you read the result through the report in recipe 23. This is the design's aim, not an observed result. One pilot Mac has run the wave 1 script once and the wave 2 script once, as Step 7's [Wave 1 Pilot Reading](#wave-1-pilot-reading) and [Wave 2 Pilot Reading](#wave-2-pilot-reading) record, and the rollout hasn't run.
 
 > This recipe hasn't been pilot-tested on a device.
 
@@ -57,22 +57,22 @@ Each row names one rule in this recipe's scope, which is the 20 rules outside th
 | 9 | `audit_files_mode_configure` | Wave 1 | The audit file read; read this rule again after the audit service starts | passed 2026-12-07 |
 | 14 | `audit_retention_configure` | Wave 1 | The audit file read and the size of `/var/audit` | passed 2026-12-07 |
 | 19 | `os_external_apfs_hfs_volumes_encrypted` | Manual | Its check never passes | [PILOT] not piloted |
-| 22 | `os_home_folders_secure` | Wave 2 | Whether the Mac is shared by more than one user | [PILOT] not piloted |
+| 22 | `os_home_folders_secure` | Wave 2 | Whether the Mac is shared by more than one user | passed 2026-12-07 |
 | 24 | `os_install_log_retention_configure` | Wave 1 | A copy of `/etc/asl/com.apple.install` | passed 2026-12-07 |
 | 29 | `os_nfsd_disable` | Wave 1 | A copy of `/etc/exports`; read after one restart | passed 2026-12-07 |
 | 33 | `os_password_hint_remove` | Wave 1 | Hint text isn't restorable, so the user sets a new hint | passed 2026-12-07 |
-| 44 | `os_sudo_log_enforce` | Wave 2 | A copy of every `/etc/sudoers*` file | [PILOT] not piloted |
-| 45 | `os_sudo_timeout_configure` | Wave 2 | The sudo timeout answer and a copy of every `/etc/sudoers*` file | [PILOT] not piloted |
+| 44 | `os_sudo_log_enforce` | Wave 2 | A copy of every `/etc/sudoers*` file | passed 2026-12-07 |
+| 45 | `os_sudo_timeout_configure` | Wave 2 | The sudo timeout answer and a copy of every `/etc/sudoers*` file | passed 2026-12-07 |
 | 59 | `system_settings_bluetooth_sharing_disable` | Wave 1 | The account class that `lastUserName` held | passed 2026-12-07 |
 | 75 | `system_settings_loginwindow_loginwindowtext_enable` | Profile route | The pilot read of the check's `osascript` command | [PILOT] not piloted |
 | 80 | `system_settings_rae_disable` | Wave 1 | Read after one restart | passed 2026-12-07 |
 | 87 | `system_settings_smbd_disable` | Wave 1 | Read after one restart | passed 2026-12-07 |
 | 88 | `system_settings_software_update_app_update_enforce` | Stays failing | Recipe 23 records that macOS 27.0 removes its only payload | [PILOT] not piloted |
-| 92 | `system_settings_system_wide_preferences_configure` | Wave 2 | What standard users lose when the setting is locked | [PILOT] not piloted |
+| 92 | `system_settings_system_wide_preferences_configure` | Wave 2 | What standard users lose when the setting is locked | passed 2026-12-07 |
 | 94 | `system_settings_time_server_configure` | Profile route | The time server answer for `<TIME_SERVER>` | [PILOT] not piloted |
 | 96 | `system_settings_wake_network_access_disable` | Wave 1 on the desktop answer | The Wake on LAN answer for desktop Macs | passed 2026-12-07 |
 
-A row's Pilot cell reads `passed` or `failing` with a date only after the owner gives their word on a pilot reading of that row's wave, as the [Wave 1 Pilot Reading](#wave-1-pilot-reading) records for wave 1. Every other row reads `[PILOT] not piloted`, and this recipe describes a route that no pilot has read as documented, never as in force.
+A row's Pilot cell reads `passed` or `failing` with a date only after the owner gives their word on a pilot reading of that row's wave, as the [Wave 1 Pilot Reading](#wave-1-pilot-reading) records for wave 1 and the [Wave 2 Pilot Reading](#wave-2-pilot-reading) records for wave 2. Every other row reads `[PILOT] not piloted`, and this recipe describes a route that no pilot has read as documented, never as in force.
 
 The routes mean the following:
 
@@ -552,7 +552,29 @@ Read these points with the counts:
 - **The profile routes.** Rows 75 and 94 pass in both readings, through the banner value tailored in recipe 23's report and a `timeServer` payload set to `time.apple.com`, both assigned before the first reading. No fix script holds them, so their Pilot cells read `[PILOT] not piloted`.
 - **A rule pending the CISO.** `pwpolicy_minimum_length_enforce` passes in both readings, after a separate password pilot policy was removed at about 01:10 UTC. This reading doesn't say why it passes.
 
-Each point covers this one Mac and this one run. The wave 2 item on `visudo -c` stays `[PILOT]`.
+Each point covers this one Mac and this one run. The wave 2 item on `visudo -c` was still `[PILOT]` at this reading, and the [Wave 2 Pilot Reading](#wave-2-pilot-reading) records what the wave 2 run printed.
+
+### Wave 2 Pilot Reading
+
+The owner gave their word on this reading on 2026-12-07. It comes from one run of the wave 2 script on the same pilot Mac as wave 1, so the route is piloted on one Mac, and this reading says nothing about any other Mac. At the owner's direction, most items came through Intune and Microsoft Graph, so nobody read the fix log or the capture folder on the Mac. The script's run result in Intune and the report script's run results stood in for those reads. The owner answered the sudo and standard-user questions at the Mac, and read the Mac's boot time there.
+
+- **Date and Mac:** 2026-12-07, macOS 27.2.1, the same Mac in `<BASELINE_PILOT_GROUP>`.
+- **Build:** the wave 2 script, generated at mSCP commit `cc1cc8c8` from the 4 rules of the pilot wave 2 list and prepared with Step 5, which appended the wave 2 guard. Row 45 uses CIS's `0`, so no override was written, and the fix script and the report script both hold `timestamp_timeout=0`. The script's SHA-256 at upload matched the one recorded at its build.
+- **Before the fix:** `rules=96 fail=11`, with `checked=2026-12-07T03:52:39Z`, which is recipe 23's attribute read before the script was assigned.
+- **After one restart:** `rules=96 fail=7`, from the report script's scan that began at 15:15:31 UTC on 2026-12-07, after the Mac booted at 15:10:00 UTC. This departs from Step 7 item 5: recipe 23's attribute wasn't used for this line, because its latest `checked=` time, 15:09:03 UTC, came before the boot.
+- **Expected and measured:** expect 11 minus at most the 4 wave 2 rules, plus any newly failing rule. The measured count is 11 minus 4 plus 0, which is 7.
+- **Moved to passing (4):** `os_home_folders_secure`, `os_sudo_log_enforce`, `os_sudo_timeout_configure`, `system_settings_system_wide_preferences_configure`
+- **Newly failing (0):** none.
+- **Still failing (7):** the 4 rules pending the CISO `pwpolicy_account_lockout_enforce`, `pwpolicy_history_enforce`, `pwpolicy_max_lifetime_enforce` and `os_unlock_active_user_session_disable`; and the 3 rules in recipe 23's exceptions register `system_settings_loginwindow_prompt_username_password_enforce`, `system_settings_software_update_app_update_enforce` and `os_external_apfs_hfs_volumes_encrypted`.
+
+Read these points with the counts:
+
+- **The run.** Intune reported the run state `success` with exit code 0, last at 06:10:58 UTC. The script's first scan read the 4 wave 2 rules failing, and its last scan read all 4 passing.
+- **The sudoers files.** The guard's `visudo -c` printed `parsed OK` for `/private/etc/sudoers` and for `/private/etc/sudoers.d/mscp`, so the guard put no captured copy back. Afterwards, from an admin account, `sudo visudo -c` still reported the files parsed OK, and `sudo -v` still worked.
+- **The standard-user test.** Signed in as a standard user, System Settings asks for an admin to unlock its system-wide panes. No Platform SSO prompt, registration or unlock behavior changed, so row 92 stays with the owner's decision and doesn't go to the CISO.
+- **Home folders.** `os_home_folders_secure` passes, so the rule's own check finds no home folder under `/Users` with a wider mode. Nobody listed the folders separately. Row 22's pass covers this single-user Mac only.
+
+Each point covers this one Mac and this one run. Step 7's wave 2 item on `visudo -c` stays `[PILOT]`, because this reading records what `visudo -c` printed, not every message it can print.
 
 ### Step 8: Widen to the Baseline Group
 
@@ -574,7 +596,7 @@ To keep one Mac out of the rollout, exclude it from the script's assignment with
 
 ## What the User Sees
 
-Each item here is `[PILOT]`, because no pilot has read what users see. The fix script runs as root and hides its notification, so the run itself shows nothing (Step 6). The fixes change these things for users:
+Each item here is `[PILOT]`, because no pilot has read what users see, except row 92's effect on a standard user, which the [Wave 2 Pilot Reading](#wave-2-pilot-reading) records for one Mac. The fix script runs as root and hides its notification, so the run itself shows nothing (Step 6). The fixes change these things for users:
 
 - **Wave 1.** Bluetooth Sharing turns off for the signed-in account, and the fix removes the password hint of each account with a user ID above 500, so each of those users who wants a hint sets a new one. When row 96 joins, the Mac no longer wakes for network access.
 - **Wave 2, for each row the owner takes.** Row 92 makes a standard user ask an admin for the eight System Settings rights. With CIS's `0` or an override, row 45 changes how long `sudo` waits before it asks for a password again, and with `0` it asks for every command. With the `exception` answer, row 45 changes nothing. Row 22 closes each home folder to other users.
