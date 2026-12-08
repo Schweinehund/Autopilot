@@ -106,4 +106,27 @@ no user name.
 - **A new remote.** A push to a remote with no tracking refs scans all history, which takes a while and blocks
   on any historical needle. Bypass deliberately with `git push --no-verify`.
 
+### GPO needle scan
+
+After the tenant scan, `pre-push.sh` scans the same outgoing revisions for the private GPO needles (161.14
+D-23, T-161.14-18). It is local only and never runs in CI. Point the hook at your private needle file with
+either:
+
+```bash
+export AUTOPILOT_GPO_NEEDLES="<path to your private needle file>"
+git config --local autopilot.gpoNeedles "<path to your private needle file>"   # stored in the untracked .git/config
+```
+
+The environment variable wins, and `git config --type=path` expands a leading `~/`.
+
+- **What is scanned.** Every added line and every commit message of the outgoing revisions, by
+  `check-phase-161.14.mjs --range` with the tenant scan's revision arguments.
+- **Output.** The leaf's `RANGE` count line and the hit paths (`commit messages` for a message hit). Never a
+  needle, a record or the file's path.
+- **Nothing configured, or the file is unreadable.** The hook prints a `WARNING` to stderr that names the
+  variable and the config key, skips the scan and allows the push.
+- **File configured.** The hook fails closed: a hit, an empty or malformed needle file, a missing leaf or a
+  crash all block the push.
+- **A new remote.** The scan covers all history there, so bypass deliberately with `git push --no-verify`.
+
 After any change to `pre-push.sh`, re-run the install `cp` above: git runs only the installed copy.

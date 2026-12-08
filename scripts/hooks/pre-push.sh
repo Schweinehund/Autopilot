@@ -21,6 +21,15 @@
 # hit paths only, never a needle or the ledger path. With no ledger configured, or
 # the file missing, the scan is SKIPPED with a loud stderr WARNING and the push is
 # allowed. With a ledger configured, a missing scan tool or a tool failure blocks.
+#
+# Third job (161.14 D-23, T-161.14-18; local only, never CI): after the tenant scan, run
+# `check-phase-161.14.mjs --range` over the same revisions: every added line and every
+# commit message this push would publish, matched against the private GPO needle file. The
+# file comes from the env var AUTOPILOT_GPO_NEEDLES, else `git config --type=path
+# autopilot.gpoNeedles` in the untracked .git/config. Output is the leaf's count line and
+# the hit paths only, never a needle, a record or the file's path. With nothing configured,
+# or the file unreadable, the scan is SKIPPED with a stderr WARNING and the push is
+# allowed. With a file configured, a missing leaf, a hit or a leaf failure blocks.
 
 set -e
 
@@ -100,6 +109,33 @@ if [ "${#scan_revs[@]}" -gt 0 ]; then
     node "$scan_tool" "$ledger" --push "${scan_revs[@]}" --not --remotes="$remote_name" < /dev/null || rc=$?
     if [ "$rc" -ne 0 ]; then
       echo "pre-push: REJECTED - tenant needle scan exited $rc (1 = hits or an empty ledger, 2 = ledger unreadable; counts and paths above)" >&2
+      exit 1
+    fi
+  fi
+fi
+
+# 6. GPO needle scan (161.14 D-23). Same revisions as step 5, after the tenant scan.
+if [ "${#scan_revs[@]}" -gt 0 ]; then
+  gpo="${AUTOPILOT_GPO_NEEDLES:-}"
+  [ -n "$gpo" ] || gpo="$(git config --type=path --get autopilot.gpoNeedles || true)"
+  if [ -z "$gpo" ] || [ ! -f "$gpo" ] || [ ! -r "$gpo" ]; then
+    echo "pre-push: WARNING - GPO needle scan SKIPPED: no readable needle file configured." >&2
+    echo "pre-push: WARNING - set env var AUTOPILOT_GPO_NEEDLES or git config key autopilot.gpoNeedles." >&2
+  else
+    gpo_tool=""
+    # The second candidate is the archive convention's location; no leaf has ever been archived there, so it is untested.
+    for cand in scripts/validation/check-phase-161.14.mjs                 .planning/milestones/*-phases/161.14-*/check-phase-161.14.mjs; do
+      if [ -f "$cand" ]; then gpo_tool="$cand"; break; fi
+    done
+    if [ -z "$gpo_tool" ]; then
+      echo "pre-push: REJECTED - GPO needle file configured but check-phase-161.14.mjs not found" >&2
+      echo "pre-push: fix the needle file setting, or bypass with 'git push --no-verify'" >&2
+      exit 1
+    fi
+    rc=0
+    AUTOPILOT_GPO_NEEDLES="$gpo" node "$gpo_tool" --range "${scan_revs[@]}" --not --remotes="$remote_name" < /dev/null || rc=$?
+    if [ "$rc" -ne 0 ]; then
+      echo "pre-push: REJECTED - GPO needle scan exited $rc (1 = a hit, an unusable needle file or a refused range; counts and paths above)" >&2
       exit 1
     fi
   fi

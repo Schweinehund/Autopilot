@@ -51,8 +51,9 @@
 //   node scripts/validation/check-phase-161.14.mjs [--locate]   the checks; --locate adds path:line hash=<hex> per PRIVATE hit
 //   node scripts/validation/check-phase-161.14.mjs --staged [--locate]
 //       the matcher over the added lines of the staged diff, then the D-23 diff-guard review list (path:line only)
-//   node scripts/validation/check-phase-161.14.mjs --range <a..b> [--locate]
-//       the matcher over every added line of git log -p <a..b> (RA-13)
+//   node scripts/validation/check-phase-161.14.mjs --range <a..b | revisions with ^x or --not> [--locate]
+//       the matcher over every added line of git log -p over those revisions (RA-13) and over every commit message in them
+//       (T-161.14-18); revisions are non-dash arguments, --not and --remotes=<remote>, and one must exclude history
 // Exit code: checks, 0 if no check FAILs (a SKIP is not a failure), else 1. Modes: 0 clean (guard candidates are a review
 // list), 1 on a hit or an unusable needle file, 2 with AUTOPILOT_GPO_NEEDLES unset or empty.
 
@@ -689,6 +690,12 @@ function addedRuns(diff) {
   return { runs: runs.map((r) => ({ rel: r.rel, base: r.base, sha: r.sha, text: r.lines.join('\n') })), commits };
 }
 
+// Commit messages are published and git log -p's "+" lines never hold them, so they enter as one non-markdown file.
+function rangeFiles(logP, messages) {
+  const { runs, commits } = addedRuns(logP);
+  return { files: [...runs, { rel: 'commit messages', text: messages }], commits };
+}
+
 // D-23's diff guard: an added line that, after the same masks, holds a Windows setting name, a mapped Apple key or a setting
 // word together with a digit, a number word or a state word. The word lists are assembled from pieces.
 const GUARD_WORDS = ['lock' + 'out', 'thresh' + 'old', 'dura' + 'tion', 'hist' + 'ory', 'len' + 'gth', 'a' + 'ge', 'complex' + 'ity', 'expi' + 'ry', 'revers' + 'ible'];
@@ -736,13 +743,15 @@ function stagedMode(locate) {
   for (const x of c) console.log(x);
   return r.hits ? 1 : 0;
 }
-function rangeMode(range, locate) {
-  if (!range || range.startsWith('-') || !range.includes('..')) { console.log('RANGE needs an a..b revision range'); return 1; }
+function rangeMode(revs, locate) {
+  const okArg = (a) => !a.startsWith('-') || a === '--not' || a.startsWith('--remotes=');
+  const bounded = revs.some((a) => a.includes('..') || a.startsWith('^') || a === '--not');
+  if (!revs.length || !revs.every(okArg) || !bounded) { console.log('RANGE needs an a..b range or revisions with a ^ or --not exclusion'); return 1; }
   const { code, n } = modeNeedles('RANGE');
   if (!n) return code;
-  const { runs, commits } = addedRuns(gitText(['log', '-p', '--no-color', '--no-ext-diff', range, '--']));
-  const r = privateScan(n, runs, allowPhraseRe());
-  console.log('RANGE ' + range + ' commits=' + commits + ' needles=' + n.needles + ' units=' + r.units + ' hits=' + r.hits + ' hitFiles=' + r.hitFiles.length);
+  const { files, commits } = rangeFiles(gitText(['log', '-p', '--no-color', '--no-ext-diff', ...revs, '--']), gitText(['log', '--format=%H%n%B', ...revs, '--']));
+  const r = privateScan(n, files, allowPhraseRe());
+  console.log('RANGE ' + revs.join(' ') + ' commits=' + commits + ' needles=' + n.needles + ' units=' + r.units + ' hits=' + r.hits + ' hitFiles=' + r.hitFiles.length);
   for (const f of r.hitFiles) console.log('hit: ' + f);
   if (locate) for (const x of r.locate) console.log(x);
   return r.hits ? 1 : 0;
@@ -761,7 +770,7 @@ const EXPECT_DELAY = 5;
 const EXPECT_BLOCKS = 8;
 const EXPECT_REGISTER = 10;
 const EXPECT_SECRETS = 2;
-const EXPECT_PRIVATE = 17;
+const EXPECT_PRIVATE = 18;
 check('V-161.14-FIXTURES', () => {
   const failed = [];
   const has = (ps, s) => ps.some((p) => p.includes(s));
@@ -914,6 +923,7 @@ check('V-161.14-FIXTURES', () => {
       ['an unset or empty variable skips', loadNeedles('').state === 'unset' && loadNeedles(undefined).state === 'unset'],
       ['a git log -p "+" line fires', logScan('The frob limit is ' + n1 + '.') === 1],
       ['a "-" line and a "+++" header stay silent', logScan('Nothing here.') === 0],
+      ['a needle in a commit message body fires', scan(rangeFiles(log('Nothing here.'), sha + '\n\nThe frob limit reads ' + n1 + ' in a body.\n').files).hits === 1],
       ['a staged line pairing a setting name with a number is a guard candidate', guard(SETTINGS[1].name + ' ' + n1)],
       ['a staged line holding only CLAUSE_ON is not a candidate', !guard(CLAUSE_ON)],
     ]);
@@ -1009,7 +1019,7 @@ check('V-161.14-PRIVATE', () => {
 
 // ── Run ───────────────────────────────────────────────────────────────────────────────────────
 if (ARGV.includes('--staged')) process.exit(stagedMode(LOCATE));
-if (ARGV.includes('--range')) process.exit(rangeMode(ARGV[ARGV.indexOf('--range') + 1], LOCATE));
+if (ARGV.includes('--range')) process.exit(rangeMode(ARGV.slice(ARGV.indexOf('--range') + 1).filter((a) => a !== '--locate'), LOCATE));
 let pass = 0;
 let fail = 0;
 let skip = 0;
