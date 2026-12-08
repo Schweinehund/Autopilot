@@ -548,7 +548,7 @@ Plans:
 
 Plans:
 **Wave 1**
-- [ ] 161.14-01-PLAN.md — pre-edit gate baseline, PWD IDs, claim ledger, the 161.14 leaf and the orchestrator's private step
+- [x] 161.14-01-PLAN.md — pre-edit gate baseline, PWD IDs, claim ledger, the 161.14 leaf and the orchestrator's private step
 
 **Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 161.14-02-PLAN.md — recipe 23, recipe 24 and guide 03 edits, the 161.13 banner constant with its mutant run, and the gates
