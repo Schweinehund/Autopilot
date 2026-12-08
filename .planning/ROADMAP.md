@@ -1363,3 +1363,48 @@ Plans:
 
 Plans:
 - [ ] TBD (promote with /gsd-review-backlog when ready)
+
+### Phase 999.72: Recipe 24's capture can wedge on a `uchg` copy (BACKLOG)
+
+**Goal:** [Captured for future planning] Phase 161.13 REVIEW IN-04 (not filed by quick 261207-kg8, filed by the orchestrator on 2026-12-08). The capture in recipe 24 copies with `cp -p`, which keeps file flags on macOS. The template runs `chflags nouchg /etc/security/audit_control` on every fix pass, which implies the file can carry `uchg`. If an interrupted capture leaves a `uchg` copy before `complete`, the next run's `/bin/rm -rf "$cap_snap"` can't unlink it, and nothing checks its status. Fix: run `/usr/bin/chflags -R nouchg "$cap_snap" 2>/dev/null` before the `rm -rf`, and give the `rm -rf` an `|| { print -u2 ...; exit 1; }`. The capture fence is deployed, so the change rebuilds both fix scripts, re-uploads them through the owner's go-ahead and pins the new lines in `check-phase-161.13.mjs`.
+**Requirements:** TBD
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (promote with /gsd-review-backlog when ready)
+
+### Phase 999.73: Recipe 24's wave 1 tail comment uses option letters that Step 2 doesn't (BACKLOG)
+
+**Goal:** [Captured for future planning] Phase 161.13 REVIEW IN-03 (not filed by quick 261207-kg8). The wave 1 tail's comment says "every_run is option (a) ... if_absent is option (b)", but Step 2's second-pass table has no lettered options, and the time server table does use (a) to (c), so the reference is ambiguous. Fix: name the options by their Step 2 text. The wave 1 tail is a deployed fence, so do this with the next change that rebuilds the wave 1 script (999.72 is one), never alone.
+**Requirements:** TBD
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (promote with /gsd-review-backlog when ready)
+
+### Phase 999.74: A dead `??` fallback in the 161.13 leaf (BACKLOG)
+
+**Goal:** [Captured for future planning] Phase 161.13 REVIEW IN-02 (not filed by quick 261207-kg8). `fenceObserve` in `scripts/validation/check-phase-161.13.mjs` uses `byRole['Wave 2 guard'] ?? '# wave 2 guard stub\n'`, but `fenceRules` builds `byRole` with `''` for a missing role, never `undefined`, so the fallback can't fire. Fix: drop the `??` clause with the 999.67 leaf work, and rerun the mutant script after.
+**Requirements:** TBD
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (promote with /gsd-review-backlog when ready)
+
+### Phase 999.75: Recipe 24's restore from the earliest capture (the full CR-01 fix) (BACKLOG)
+
+**Goal:** [Captured for future planning] Phase 161.13 REVIEW CR-01. Quick 261207-kg8 shipped a stopgap: the restore refuses and exits 1 when a second complete capture exists. Under the daily rollout, every Mac that takes a macOS update after its first fix run gets a second capture, so Rung 2 can't run on it. Fix: have the restore read the earliest complete capture (the one taken before any fix), and keep the refusal only when no capture predates the first fix. This changes the Capture and Restore fences together, keeps D-32's per-version folders, needs a scratch-zsh probe of both branches, new leaf rules and mutants (with 999.67), and the owner's go-ahead to re-upload the fix scripts. The restore stays `[PILOT]` by the owner's 2026-12-08 answer.
+**Requirements:** TBD
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (promote with /gsd-review-backlog when ready)
+
+### Phase 999.76: Two stale Entra device objects in the macOS 27 rollout group (BACKLOG)
+
+**Goal:** [Captured for future planning] The 2026-12-08 membership read of the macOS 27 dynamic rollout group (161.13 VERIFICATION, Owner Answers) found 4 Entra device objects: 2 Intune-managed and 2 unmanaged, registered on 2026-11-30 and 2026-12-01, with no Intune device. They look like earlier registrations of re-enrolled Macs, but no reading confirms it. Intune scripts don't reach them, so the rollout is unaffected, but they inflate the group count that the fleet reading will compare against. Confirm what they are and, on the owner's go-ahead, disable or delete them through the Entra device cleanup process. Record counts only.
+**Requirements:** TBD
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (promote with /gsd-review-backlog when ready)
