@@ -1472,3 +1472,12 @@ Plans:
 
 Plans:
 - [ ] TBD (promote with /gsd-review-backlog when ready)
+
+### Phase 999.82: Post-rollout checklist, confirm the DDM update target and deadline reach the broad group (BACKLOG)
+
+**Goal:** [Captured for future planning] Owner note 2026-12-08. The broad DDM software update policy (recipe 18) has no Macs in its broad group yet, so nothing receives it today. The pilot already showed that the target version and enforcement deadline work. Once Macs join the broad group, confirm the broad policy reaches them and that its target and deadline still apply, and update the target and deadline if they have passed. This doesn't block any current work.
+**Requirements:** TBD
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (promote with /gsd-review-backlog when ready)
