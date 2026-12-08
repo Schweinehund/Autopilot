@@ -4,8 +4,8 @@ status: Draft
 owner: Intune Admin Lead
 doc_type: Guide
 platform: macOS
-last_verified: 2026-12-03
-review_by: 2027-03-03
+last_verified: 2026-12-08
+review_by: 2027-03-08
 applies_to: ADE-enrolled, Intune-managed Macs on macOS 15, 26 or 27 that already take the baseline in recipe 21 and that a report-only root Intune shell script reads against mSCP's CIS Level 1 baseline for macOS 27, assigned to a baseline pilot group, then a baseline group
 audience: admin
 ---
@@ -217,12 +217,13 @@ The recommended route is the Passcode configuration in the settings catalog. Mic
 
 | Option | When to choose | Recorded as |
 |---|---|---|
-| The Passcode declaration with the CIS values in the table and Change at next authentication off (this recipe's recommended default, pending the CISO) | The CISO accepts CIS Level 1 for the four password rules on the Secure Enclave Macs. | A settings catalog Passcode policy with the table's values, assigned to a group that holds only the Secure Enclave Macs. Whether it moves the four rules to pass is `[PILOT]`. |
+| Match the domain password GPO (this recipe's recommended default, pending the CISO) | The CISO wants the Secure Enclave Macs on the same password rules as Windows sign-in, and accepts the gaps from CIS that the deviation blocks in this section record. | A settings catalog Passcode policy that sets each Apple key the mapping table lists to your GPO's value, with Change at next authentication off, assigned to a group that holds only the Secure Enclave Macs. It leaves out the grace period, inactivity and `RequireComplexPasscode` keys, because a domain password GPO has no setting for them. Each gap from CIS has its own deviation block in this section. Whether the policy moves any password rule to pass is `[PILOT]`. |
+| The Passcode declaration with the CIS values in the table and Change at next authentication off | The CISO accepts CIS Level 1 for the four password rules on the Secure Enclave Macs. | A settings catalog Passcode policy with the table's values, assigned to a group that holds only the Secure Enclave Macs. Whether it moves the four rules to pass is `[PILOT]`. |
 | Not configured | The CISO hasn't decided, or the Macs take another password control. | No policy. The four password rules keep failing in the report. |
 
-Any change to the local password policy can force users to set a new password. Microsoft says of the Device restrictions password policy "Any time the password policy is updated, all users running these macOS versions must change the password, even if the current password is compliant with the new requirements." Applying that to the Passcode declaration is reasoning, not a Microsoft statement, so whether the 15-character minimum prompts existing users is `[PILOT]`, and so is whether Secure Enclave users can then set a password that meets it.
+Any change to the local password policy can force users to set a new password. Microsoft says of the Device restrictions password policy "Any time the password policy is updated, all users running these macOS versions must change the password, even if the current password is compliant with the new requirements." Applying that to the Passcode declaration is reasoning, not a Microsoft statement, so whether a new minimum length prompts existing users is `[PILOT]`, and so is whether Secure Enclave users can then set a password that meets it.
 
-The table holds the values for the first option. Each value is mSCP's CIS Level 1 value for the rule, and each range is Apple's.
+The table holds the values for the CIS option. Each value is mSCP's CIS Level 1 value for the rule, and each range is Apple's.
 
 | Setting | CIS value | Apple key | Note |
 |---|---|---|---|
@@ -238,6 +239,20 @@ The table holds the values for the first option. Each value is mSCP's CIS Level 
 
 mSCP's CIS Level 1 baseline carries these values in its four password rules: 5 for lockout, 24 for history, 365 for maximum lifetime and 15 for minimum length. Each rule's own metadata names the same Passcode key as the table does for those four rows (`MaximumFailedAttempts`, `PasscodeReuseLimit`, `MaximumPasscodeAgeInDays` and `MinimumLength`).
 
+**The domain GPO option.** The first option takes each value from your domain password GPO. The mapping table records only how each value relates to CIS and which Apple key carries it, never the value itself.
+
+| Windows setting | Domain GPO | Apple key | Note |
+|---|---|---|---|
+| Enforce password history | your GPO's value; falls short of the CIS value | `PasscodeReuseLimit` | The key takes your GPO's value. Apple's lowest value for this key still checks history, so a policy that keeps no history leaves the key out (reasoning from Apple's description of the key). |
+| Maximum password age | your GPO's value; meets the CIS value | `MaximumPasscodeAgeInDays` | The key takes your GPO's value. The expiry block in this section explains the choice. |
+| Minimum password age | no Apple key | none | No equivalent on macOS (reasoning, because no Passcode key sets a minimum age). |
+| Minimum password length | your GPO's value; falls short of the CIS value | `MinimumLength` | The key takes your GPO's value. |
+| Password must meet complexity requirements | your GPO's value; falls short of the CIS value | if your GPO turns Windows complexity on, `RequireAlphanumericPasscode` on plus `MinimumComplexCharacters` set to one; if your GPO turns Windows complexity off, neither key | If your GPO turns Windows complexity on, `RequireAlphanumericPasscode` on plus `MinimumComplexCharacters` set to one is an approximation: in ASCII it's never looser on character categories, a password that Windows accepts without a symbol fails on the Mac, and no Apple key covers the Windows rule against the username inside the password (reasoning). `CustomRegex` stays `[PILOT]`, and this recipe doesn't recommend it. |
+| Store passwords using reversible encryption | no Apple key | none | No equivalent on macOS, and none needed (reasoning). |
+| Account lockout duration | no CIS value | `FailedAttemptsResetInMinutes` takes your GPO's lockout duration, if it sets one (reasoning, `[PILOT]`) | The GPO-matched lockout paragraph in this section explains the key. |
+| Account lockout threshold | your GPO's value; falls short of the CIS value | `MaximumFailedAttempts` | The key takes your GPO's threshold. Whether the Mac locks at the configured count or one past it is `[PILOT]`. |
+| Reset account lockout counter after | no Apple key | No separate Apple key. How the Mac resets its count of failed attempts is `[PILOT]`. | Test it on a pilot Mac that you can reach. |
+
 **What a lockout of 5 does.** Apple's declaration says "The time delay begins after the sixth attempt, so if `MaximumFailedAttempts` is six or lower, the system has no time delay and triggers the erase or lock as soon as the user exceeds the limit." So with CIS's 5 there is no time delay, and the Mac locks as soon as the user exceeds the limit (reasoning from Apple's sentence). The sentence before it says "On macOS, set `FailedAttemptsResetInMinutes` to define the time delay." Apple describes that key as "The number of minutes before the login is reset after the maximum number of failed attempts." The four values from mSCP's rules include no reset time, so the number is for the CISO to decide with the lockout count (reasoning, not an mSCP statement). How a user gets back in after that lock, and whether a reset time lets them back in on their own, is `[PILOT]`, so test the policy on a pilot Mac that you can reach before you assign it to a group.
 
 **Leave the grace period and the inactivity lock out.** The Passcode declaration also has `MaximumGracePeriodInMinutes` and `MaximumInactivityInMinutes`, and Apple says of each "In macOS, the system translates this to screensaver settings." [Recipe 21 Step 5](21-mac-secure-baseline.md#step-5-build-macos-baseline---gatekeeper-screen-lock-and-login-window) already sets the screen lock through `idleTime` and `askForPasswordDelay`, which count seconds, and these two keys count minutes. A second profile that writes the same screen saver values could conflict with it (reasoning, not an Apple statement).
@@ -246,12 +261,13 @@ mSCP's CIS Level 1 baseline carries these values in its four password rules: 5 f
 
 **What the report reads.** mSCP's four password checks each read the output of `pwpolicy -getaccountpolicies`. Whether the Passcode declaration writes what that command reads is `[PILOT]`, so the four rules may still read as failing after the policy lands. Rules 5.2.3 to 5.2.6 are manual-audit items in the supplemental rule, so the report doesn't check them.
 
-> **Ask the admin:** Should password expiry and history follow CIS or NIST guidance?
+> **Ask the admin:** Which password expiry do the Secure Enclave Macs take?
 
 | Option | When to choose | Recorded as |
 |---|---|---|
-| CIS: maximum age 365 days and history 24 (this recipe's recommended default, pending the CISO) | The CISO wants the report's maximum lifetime and history rules to read as passing. This conflicts with the NIST and Microsoft advice in the configuration-profiles guide's best-practice paragraph. | `MaximumPasscodeAgeInDays` 365 and `PasscodeReuseLimit` 24 in the Passcode policy. |
-| NIST: no periodic expiry, and the history the CISO sets | The CISO follows the guide's best-practice paragraph, which says to leave password expiration not configured. | `MaximumPasscodeAgeInDays` left out and `PasscodeReuseLimit` at the CISO's value. The report reads the maximum lifetime rule as failing, and the history rule as failing unless the value is 24 or more. |
+| Your GPO's maximum age (this recipe's recommended default, pending the CISO) | The CISO wants the Mac's password expiry to match Windows sign-in. This conflicts with the configuration-profiles guide's best-practice paragraph and with NIST, which both advise against periodic expiry. | `MaximumPasscodeAgeInDays` set to your GPO's maximum age in the Passcode policy. On Secure Enclave Macs the local password keeps an expiry clock of its own, separate from the domain password's. Whether the report's maximum lifetime rule then reads passing is `[PILOT]`, and the earlier pilot left that rule failing. |
+| CIS: maximum age 365 days | The CISO wants the report's maximum lifetime rule to read as passing. This conflicts with the NIST and Microsoft advice in the configuration-profiles guide's best-practice paragraph. | `MaximumPasscodeAgeInDays` 365 in the Passcode policy. |
+| NIST: no periodic expiry | The CISO follows the guide's best-practice paragraph, which says to leave password expiration not configured. | `MaximumPasscodeAgeInDays` left out. The report reads the maximum lifetime rule as failing. |
 
 ### Screen unlock on Platform SSO Macs
 
