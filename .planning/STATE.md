@@ -524,6 +524,7 @@ No open blockers. v1.22 shipped clean: 39/39 Validated, 6/6 phases verified, mil
 - Phase 161.12 inserted after Phase 161: macOS secure baseline gap closure against mSCP CIS Level 1 for macOS 27, promoted from backlog 999.52, inserted 2026-12-03 under /goal
 - Phase 161.13 inserted after Phase 161: macOS CIS Level 1 remediation route through Intune for the fixable check-only rules, inserted 2026-12-05 under /goal (owner answer "Yes, new phase (Recommended)"); depends on 161.12
 - Phase 161.14 inserted after Phase 161: macOS local password policy aligned with the Windows domain GPO, with CISO deviation questions against CIS Level 1, inserted 2026-12-08 under /goal (owner ruling 2026-12-07: a new phase after 161.13, Jira RTS-1061); depends on 161.13
+- Phase 161.15 inserted after Phase 161: macOS secure baseline delivery to the build groups and CIS Level 1 ledger reconciliation, inserted 2026-12-08 under /goal (owner ruling 2026-12-08: a new phase, not a quick); depends on 161.14
 
 ## Deferred Items
 

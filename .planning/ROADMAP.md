@@ -73,6 +73,7 @@ Full per-phase goals, dependencies, requirements and success criteria are in `##
 - [x] **Phase 161.12: macOS secure baseline gap closure against mSCP CIS Level 1 for macOS 27** (INSERTED) — Close the measured gap between the macOS secure baseline (recipe 21 and its sibling recipes) and the 97 rules of mSCP `cis_lvl1_macos_27.0` (promoted from backlog 999.52) (completed 2026-12-04)
 - [ ] **Phase 161.13: macOS CIS Level 1 remediation route through Intune for the fixable check-only rules** (INSERTED) — Pilot an mSCP `--fix` shell-script route for the fixable check-only rules on the one-Mac pilot group, then roll out with the owner's go-ahead
 - [ ] **Phase 161.14: macOS local password policy aligned with the Windows domain GPO, with CISO deviation questions against CIS Level 1** (INSERTED) — Recipe 23's password-policy decision matches the organization's Windows domain password GPO for Secure Enclave Macs, with a CISO question for each deviation from CIS Level 1, and takes the 161.13 hand-off (row 45, the pilot sentences)
+- [ ] **Phase 161.15: macOS secure baseline delivery to the build groups and CIS Level 1 ledger reconciliation** (INSERTED) — Deliver recipe 21's 161.12 additions from the pilot-only profiles to the macOS 27 build groups on the owner's go-ahead, read the fleet, and reconcile recipe 23's ledger with recipe 24's piloted waves and the fleet reading
 - [ ] **Phase 162: Riders — Glossary & DEFER-121-07-A Cleanup** — Add kiosk-class glossary terms and close the recurring `DEFER-121-07-A` open-item resurfacing
 - [ ] **Phase 163: STORIS ClickOnce Investigation** — Investigate the per-user ClickOnce install on the pilot device and record the outcome (positive or documented negative) in RE-237
 - [ ] **Phase 164: L2 Kiosk Block-Dialog Triage Runbook** — Ship and wire the numbered L2 runbook that triages the kiosk block-dialog symptom
@@ -555,6 +556,16 @@ Plans:
 
 **Wave 3** *(blocked on Wave 2 completion)*
 - [x] 161.14-03-PLAN.md — Phase 167 hand-off and backlog, owner pilot checkpoint, judge and review, CISO page, close and STATE
+
+### Phase 161.15: macOS secure baseline delivery to the build groups and CIS Level 1 ledger reconciliation (INSERTED)
+
+**Goal:** Close the measured gap between the macOS 27 build groups and mSCP CIS Level 1 that is not waiting on the CISO. On 2026-12-08 a read-only fleet reading found the build-group Mac failing 30 rules that the pilot Mac passes: 26 are the recipe 21 additions from Phase 161.12, which reached only the pilot through two pilot-only custom profiles; row 18 is device state; row 84 fails although the Screensaver profile was assigned to both build groups (quick 261204-w0j); rows 45 and 94 fail by design or carve-out. The phase delivers those additions to the build groups in a shape the owner chooses at discussion (edit the live recipe 21 objects or add new ones), pilot first and with a rollback, reads the fleet again, and reconciles recipe 23's ledger: recipe 24-fixed `check-only` rows read as routed in Projected with their population named (owner ruling 2026-12-08), the projected pass count, 999.61's re-projection, 999.78's stale pilot banner and sentences (pinned in the 161.12 leaf), the hub rows (999.70 item 11), recipe 24 lines 19 and 50, and the 161.14 review items routed here (ponytail #3 the Passcode rollback rung with the confirmed restart-then-admin route, #7, #8; code review IN-03 to IN-08; verifier T11). The pilot checkpoint also reads rows 27, 30 and 86 on the pilot Mac. CISO rows (45, 50, 53 to 56) stay `pending CISO`. Inserted 2026-12-08 under the owner /goal; inputs in discuss/ (fleet reading, grill tree, adversarial review).
+**Requirements**: TBD
+**Depends on:** Phase 161.14
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (run /gsd-plan-phase 161.15 to break down)
 
 ### Phase 162: Riders — Glossary & DEFER-121-07-A Cleanup
 
