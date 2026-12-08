@@ -1463,3 +1463,12 @@ Plans:
 
 Plans:
 - [ ] TBD (promote with /gsd-review-backlog when ready)
+
+### Phase 999.81: Screen unlock (CIS 5.7, row 50) pilot on a Platform SSO Mac with Touch ID (BACKLOG)
+
+**Goal:** [Captured for future planning] Owner direction 2026-12-08. The organization uses no smart cards, so mSCP's warning against `os_unlock_active_user_session_disable` (smart cards together with Platform SSO) doesn't cover it, and the open question becomes Touch ID. On the one-Mac pilot group, deploy mSCP's `com.apple.loginwindow` `screenUnlockMode` profile and its authorization-database fix (including the Platform SSO branch), then read: Touch ID unlock at the screen saver, password unlock, Platform SSO sign-in after a restart, and whether row 50 passes. Record readings only. Then update recipe 23's "Screen unlock on Platform SSO Macs" section: state that no smart cards are in use, drop the "cautious reading" justification, make Touch ID the stated reason, and put the result to the CISO (enforce 5.7, or keep the exception if Touch ID unlock is lost). Nothing changes a Mac without the owner's pilot go-ahead.
+**Requirements:** TBD
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (promote with /gsd-review-backlog when ready)
