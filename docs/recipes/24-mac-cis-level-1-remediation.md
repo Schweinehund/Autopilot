@@ -40,14 +40,14 @@ Following this recipe yields a fix script that the macOS Security Compliance Pro
 |---|---|---|
 | **A rule selector, or edited rule bodies** | mSCP's generated script has no option that runs some of its rules, and adding one means editing rule bodies by hand, a larger edit than one inserted line (reasoning, not an mSCP statement). | Prune the baseline in Step 3, so the script holds only the rules that you fix. |
 | **A new configuration profile** | The profile routes in this recipe reuse recipe 21 Step 5's login window profile and recipe 22 Step 10's Time Server payload. | Answer the banner and time server questions in Step 2. |
-| **The five rules pending the CISO** | The four password rules and the screen unlock rule wait on the CISO's decision in [recipe 23](23-mac-cis-level-1-compliance.md#decisions-pending-the-ciso). | Leave them out of every baseline. |
+| **The six rules pending the CISO** | The four password rules and the screen unlock rule wait on the CISO's decision in [recipe 23](23-mac-cis-level-1-compliance.md#decisions-pending-the-ciso), and row 45 waits on the CISO and Security Team by the owner's ruling of 2026-12-07, as the next row says. | Leave the first five out of every baseline, and leave row 45 out of the rollout. |
 | **Row 45 in the rollout** | The owner's ruling of 2026-12-07 sends the sudo timeout rule to the CISO and Security Team as a decision, although it passed on the pilot Mac. Recipe 23's ledger doesn't list it yet. | Leave it out of the rollout script, as Step 8's [Rollout](#rollout) records. |
 | **macOS 26** | mSCP builds this recipe's fix script from the baseline for macOS 27. | Keep Macs on macOS 26 out of the fix group. A later phase may add a route for macOS 26. |
 | **Rows 75, 94, 88 and 19 in a fix baseline** | None of them renders a fix in the generated script, so adding them adds only their checks (measured on the research run, not an mSCP statement). | Use each row's own route from the in-scope table. |
 
 ## In-Scope Rules
 
-Each row names one rule in this recipe's scope, which is the 20 rules outside the CISO's decisions that recipe 23's pilot reading of 2026-12-05 shows as failing plus `audit_control_mode_configure`, with its route and what you read or capture before that route runs, numbered by the rule's row in recipe 23's ledger.
+Each row names one rule in this recipe's scope, which is the 20 rules that recipe 23's pilot reading of 2026-12-05 shows as failing, outside the five rules that recipe 23 holds for the CISO, plus `audit_control_mode_configure`, with its route and what you read or capture before that route runs, numbered by the rule's row in recipe 23's ledger. Row 45 is one of the 20, and since the owner's ruling of 2026-12-07 it's the sixth rule pending the CISO, with the Security Team.
 
 | # | Rule | Route | Read before | Pilot |
 |---|---|---|---|---|
@@ -607,7 +607,7 @@ On 2026-12-07, after the owner gave their word on both pilot readings and said g
 - **Opt-out groups:** none. No opt-out script, group exclusion or per-Mac exclusion was assigned, because the owner's shared Macs aren't part of this rollout.
 - **Report:** recipe 23's report script and custom attribute were assigned to the same macOS 27 group, so the report reads each Mac that the rollout reaches.
 
-Row 45, `os_sudo_timeout_configure`, passed on the pilot Mac, but the owner's ruling of 2026-12-07 holds it out of the rollout and sends it to the CISO and Security Team as a decision. The pilot Mac keeps the sudo timeout of `0` that the piloted wave 2 script set until that decision. On a Mac that the piloted script never ran on, row 45 keeps reading as failing.
+Row 45, `os_sudo_timeout_configure`, passed on the pilot Mac, but the owner's ruling of 2026-12-07 holds it out of the rollout and sends it to the CISO and Security Team as a decision. The pilot Mac keeps the sudo timeout of `0` that the piloted wave 2 script set until that decision. On a Mac that the piloted script never ran on, row 45 keeps reading as failing (reasoning from the check, not a reading).
 
 No fleet reading is recorded yet. The route is assigned to the baseline group and piloted on one Mac, and no reading shows what it did on any other Mac.
 
@@ -615,8 +615,8 @@ No fleet reading is recorded yet. The route is assigned to the baseline group an
 
 Each item here is `[PILOT]`, because no pilot has read what users see, except row 92's effect on a standard user, which the [Wave 2 Pilot Reading](#wave-2-pilot-reading) records for one Mac. The fix script runs as root and hides its notification, so the run itself shows nothing (Step 6). The fixes change these things for users:
 
-- **Wave 1.** Bluetooth Sharing turns off for the signed-in account, and the fix removes the password hint of each account with a user ID above 500, so each of those users who wants a hint sets a new one. When row 96 joins, the Mac no longer wakes for network access.
-- **Wave 2, for each row the owner takes.** Row 92 makes a standard user ask an admin for the eight System Settings rights. With CIS's `0` or an override, row 45 changes how long `sudo` waits before it asks for a password again, and with `0` it asks for every command. With the `exception` answer, row 45 changes nothing. The rollout holds no row 45, so of the Macs that this recipe reaches, only the pilot Mac asks for a password on every `sudo` command. Row 22 closes each home folder to other users.
+- **Wave 1.** Bluetooth Sharing turns off for the signed-in account, and the fix removes the password hint of each account with a user ID above 500. The rollout's daily run removes any hint that a user sets later, because row 33 then reads as failing again, as Step 8 says. When row 96 joins, the Mac no longer wakes for network access.
+- **Wave 2, for each row the owner takes.** Row 92 makes a standard user ask an admin for the eight System Settings rights. With CIS's `0` or an override, row 45 changes how long `sudo` waits before it asks for a password again, and with `0` it asks for every command. With the `exception` answer, row 45 changes nothing. The rollout holds no row 45, so of the Macs that this recipe reaches, only the pilot Mac asks for a password on every `sudo` command (reasoning from the rollout record, not a reading). Row 22 closes each home folder to other users.
 
 ## Verification
 
@@ -640,7 +640,7 @@ Roll back one rung at a time, and stop at the first rung that gives the owner wh
 
 - **What you lose:** The scheduled fix. Rules drift back to failing over time, as Step 8 describes.
 
-**Rung 2: Run the capture-based restore.** The restore puts back what the capture recorded for the Mac's macOS version. mSCP renders no restore script for these rules at the pinned commit (measured on the research run, not an mSCP statement), so this recipe builds it from the capture. When the capture's launchctl list has no entry for one of the four services, the restore leaves that service as the fix set it, prints a `not restored:` line that names the service, and exits 1, so Intune reports the restore as Failed.
+**Rung 2: Run the capture-based restore.** Do Rung 1 first, and let it reach the Mac before the restart that this rung needs: unassign both fix scripts, and wait until the Mac checks in with Intune. A script with a frequency also runs after a restart, as Step 8 says, so a fix script that's still assigned fixes every restored rule again (reasoning from the template, not an mSCP statement). The restore puts back what the capture recorded for the Mac's macOS version. mSCP renders no restore script for these rules at the pinned commit (measured on the research run, not an mSCP statement), so this recipe builds it from the capture. When the capture's launchctl list has no entry for one of the four services, the restore leaves that service as the fix set it, prints a `not restored:` line that names the service, and exits 1, so Intune reports the restore as Failed. When the capture folder also holds a complete capture from an earlier macOS version, which happens after a macOS update under the daily rollout, this version's capture can hold the state that the fixes set, so the restore prints a `restore:` line that names the case and exits 1 before it changes anything.
 
 - **What you lose:** The fixes that the capture covers. The restore can't bring back password hints, because the capture records only how many users had one, so each user sets a new hint. It sets Wake for network access to the value that the capture read for the power source in use, on every power source, and it doesn't bring back the audit trail in `/var/audit`. Restart the Mac after the restore, because the services it turns on or off follow the new setting at the next start (reasoning, not an Apple statement).
 
@@ -653,6 +653,8 @@ if [[ $EUID -ne 0 ]]; then print -u2 "restore: this script must run as root"; ex
 capture_dir="/Library/Application Support/cis-lvl1-fix-capture"
 cap_snap="$capture_dir/$(/usr/bin/sw_vers -productVersion)"
 [[ -e "$cap_snap/complete" ]] || { print -u2 "restore: no complete capture exists for this macOS version"; exit 1; }
+caps=("$capture_dir"/*/complete(N.))
+(( $#caps < 2 )) || { print -u2 "restore: a capture from an earlier macOS version is in $capture_dir, so this version's capture can hold the state that the fixes set; nothing is restored"; exit 1; }
 restore_status=0
 for p in /etc/security/audit_control /etc/security/audit_control.bak /etc/exports /etc/asl/com.apple.install /etc/sudoers.d/mscp; do
   /usr/bin/grep -qx "absent: $p" "$cap_snap/absent.txt" && /bin/rm -f "$p"
@@ -673,12 +675,13 @@ done
 bt_user=$( /usr/bin/defaults read /Library/Preferences/com.apple.loginwindow lastUserName )
 if [[ -s "$cap_snap/console-uid.txt" && "$(/usr/bin/id -u "$bt_user" 2>/dev/null)" == "$(<"$cap_snap/console-uid.txt")" ]]; then
   case $(<"$cap_snap/bluetooth.txt") in
-    1) /usr/bin/sudo -u "$bt_user" /usr/bin/defaults -currentHost write com.apple.Bluetooth PrefKeyServicesEnabled -bool true ;;
-    0) /usr/bin/sudo -u "$bt_user" /usr/bin/defaults -currentHost write com.apple.Bluetooth PrefKeyServicesEnabled -bool false ;;
+    1) /usr/bin/sudo -u "$bt_user" /usr/bin/defaults -currentHost write com.apple.Bluetooth PrefKeyServicesEnabled -bool true || restore_status=1 ;;
+    0) /usr/bin/sudo -u "$bt_user" /usr/bin/defaults -currentHost write com.apple.Bluetooth PrefKeyServicesEnabled -bool false || restore_status=1 ;;
     *) /usr/bin/sudo -u "$bt_user" /usr/bin/defaults -currentHost delete com.apple.Bluetooth PrefKeyServicesEnabled ;;
   esac
 else
   print "not restored: Bluetooth Sharing, because the console account differs from the captured one"
+  [[ -s "$cap_snap/console-uid.txt" ]] && restore_status=1
 fi
 # Only the folders that row 22's fix can change: not Shared or Guest, and not already 700 or 711.
 for d in /System/Volumes/Data/Users/*(N/); do
@@ -705,7 +708,7 @@ exit $restore_status
 | The script fails on its first line | The generator's CR line ends are still in the file, so the shebang line carries a CR (reasoning, not an mSCP statement `[PILOT]`). Run Step 5 again, which strips them. | -- |
 | A value in the fix script differs from the report, or a rule that no one tailored reads an unexpected value | The `macos_security` clone holds an override file in `custom/rules/`, and git ignores those files (measured on the research run), so `git status` alone doesn't show it. Step 4's fence lists the folder before each generation. Remove the file or regenerate the report script with it. | -- |
 | `audit_control_mode_configure`, row 6, fails after the fix | The fix copied the example file in after the first scan had read row 6 as passing, so its fix didn't run in that pass. The wave 1 tail's second pass runs its fix after the file exists, so check the `extra_pass` value in the prepared copy and the second remediation line in the fix log. | -- |
-| Commands that run `sudo` fail, and the report fails every check that runs `sudo` | A sudo fix left a sudoers file that `sudo` can't parse. The wave 2 guard puts the captured copies back when `visudo -c` fails. The guard then exits 1, so Intune reports the wave 2 script as Failed. The copies it puts back are the capture's, so a sudoers edit made after the capture is lost. Exclude the Mac from the wave 2 assignment until you find the cause, because each scheduled run fixes the rule again and breaks the file again. If `sudo` still fails, `visudo -c` can't run from an admin account, so use the restore of Rung 2, which runs as root through Intune. | -- |
+| Commands that run `sudo` fail, and the report fails every check that runs `sudo` | A sudo fix left a sudoers file that `sudo` can't parse. The wave 2 guard puts the captured copies back when `visudo -c` fails. The guard then exits 1, so Intune reports the wave 2 script as Failed. The copies it puts back are the capture's, so a sudoers edit made after the capture is lost. Exclude the Mac from the wave 2 assignment until you find the cause, because each scheduled run fixes the rule again and breaks the file again. If `sudo` still fails, the files that the guard put back fail `visudo -c` too, so Rung 2 doesn't help: its restore copies back the same captured files, and it also undoes every other fix in both waves. Because `sudo` can't run from an admin account then, run `/usr/sbin/visudo -c` as root in a one-time Intune script, read the file path that its output names, and repair that file, or move a broken file out of `/etc/sudoers.d`, in a second one-time root script on the owner's go-ahead (reasoning from the guard and the restore, not an mSCP statement `[PILOT]`). | -- |
 | Intune reports the fix script as Failed, and the fix log holds no new remediation line | The capture couldn't create its folder, copy a file or write its `complete` file, or `sw_vers` printed no macOS version, so it exited 1 before any fix. A folder inside `/etc/sudoers.d` is one cause, because `cp` can't copy it. Fix the cause before the next run. | -- |
 | Intune reports the fix script as Failed, and its output says the capture lock wasn't free or can't be taken | Two fix scripts started together, and the second one waited 300 seconds without the lock, so it stopped before any fix and fixes at its next scheduled run, if it has one. The lock ends when a fix script ends, for any reason, so no lock is left behind to remove. If the output appears on every run, the Mac's zsh can't take the lock, so unassign the script and repeat the read after Step 5's capture fence. | -- |
 | Rows 3, 5, 6, 7, 9 and 14 stop working on a later macOS version | They depend on the audit subsystem. A third-party copy of Apple's deprecation notice says "The audit(4) subsystem has been deprecated since macOS 11.0, disabled since macOS 14.0, and WILL BE REMOVED in a future version of macOS." Read these rules again after each major macOS update. | -- |
