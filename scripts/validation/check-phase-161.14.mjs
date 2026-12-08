@@ -325,7 +325,10 @@ function maskWith(s, re) {
 // One case-insensitive alternation of the phrases, longest first, whitespace-tolerant.
 function phraseRe(phrases) {
   const list = [...new Set(phrases.map(collapse).filter(Boolean))].sort((a, b) => b.length - a.length);
-  return list.length ? new RegExp(list.map((p) => escapeRe(p).replace(/ /g, '\\s+')).join('|'), 'gi') : null;
+  // Alphanumeric lookarounds, so a short quote can't mask the front or back of a longer number or word.
+  const before = '(?<![A-Za-z0-9])';
+  const after = '(?![A-Za-z0-9])';
+  return list.length ? new RegExp(before + '(?:' + list.map((p) => escapeRe(p).replace(/ /g, '\\s+')).join('|') + ')' + after, 'gi') : null;
 }
 function maskAll(s, pre, forms = ALLOW) {
   let m = pre ? maskWith(s, pre) : s;
@@ -627,6 +630,11 @@ function privateUnits(text, md, pre) {
   const mask = fenceMask(lines);
   lines.forEach((l, i) => { if (mask[i] && !/^ {0,3}(`{3,}|~{3,})/.test(l)) push(i + 1, l); });
   if (lines[0] === '---') { const e = lines.indexOf('---', 1); for (let i = 1; i < e; i++) push(i + 1, lines[i]); }
+  // HTML comment text, which units() blanks, line by line.
+  for (const c of text.matchAll(/<!--[\s\S]*?-->/g)) {
+    const first = text.slice(undefined, c.index).split('\n').length;
+    c[0].split('\n').forEach((l, k) => push(first + k, l));
+  }
   for (const u of units(text, { rows: true })) {
     if (u.kind === 'row') { push(u.line, u.text); continue; }
     const m = maskAll(u.text, pre, PRIVATE_FORMS);
@@ -753,7 +761,7 @@ const EXPECT_DELAY = 5;
 const EXPECT_BLOCKS = 8;
 const EXPECT_REGISTER = 10;
 const EXPECT_SECRETS = 2;
-const EXPECT_PRIVATE = 15;
+const EXPECT_PRIVATE = 17;
 check('V-161.14-FIXTURES', () => {
   const failed = [];
   const has = (ps, s) => ps.some((p) => p.includes(s));
@@ -898,6 +906,8 @@ check('V-161.14-FIXTURES', () => {
       ['a needle in a table row fires', scan(md('| frob limit | ' + n1 + ' |')).hits === 1],
       ['a needle in a fenced line fires', scan(md('```\nfrob limit ' + n1 + '\n```')).hits === 1],
       ['a needle on a line of a non-markdown file fires', scan([{ rel: 'x.mjs', text: 'const a = 1;\n// frob limit ' + n1 }]).hits === 1],
+      ['a record named only inside CLAUSE_OFF, with a needle after it, fires', scan(md(CLAUSE_OFF + ', and the value is ' + n2 + '.')).hits === 1],
+      ['a needle inside an HTML comment fires', scan(md('Text.\n\n<!-- frob limit ' + n1 + ' -->\n')).hits === 1],
       ['a multi-word needle fires', scan(md('The frob limit is not defined.')).hits === 1],
       ['an unreadable path fails', loadNeedles(join(tmp, 'missing.txt')).state === 'unreadable'],
       ['a file with no needle fails', loadNeedles(empty).state === 'empty'],
