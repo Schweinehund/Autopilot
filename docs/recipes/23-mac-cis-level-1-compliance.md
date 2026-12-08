@@ -308,7 +308,7 @@ mSCP's CIS Level 1 baseline carries these values in its four password rules: 5 f
 | Option | When to choose | Recorded as |
 |---|---|---|
 | Accept the gap as a documented deviation (this recipe's recommended default, pending the CISO) | The CISO accepts passwords without the character mix CIS asks for, so that Windows and the Mac keep the same rule. | The Passcode policy keeps the complexity mapping from the mapping table, and the manual audit of items 5.2.3 to 5.2.6 records the gap. |
-| Raise the domain GPO to the CIS value | The CISO wants CIS Level 1 on Windows and the Mac together. | The domain password GPO and the Passcode policy both take CIS's character rules, and the Mac side needs `CustomRegex` for upper and lower case, which is `[PILOT]`. |
+| Raise the domain GPO to the CIS value | The CISO wants CIS Level 1 on Windows and the Mac together. | The domain password GPO and the Passcode policy both aim at CIS's character rules. Whether a Windows setting can express them is for the CISO to confirm (reasoning), and on the Mac upper and lower case need `CustomRegex`, which is `[PILOT]`. |
 | Raise the Mac alone to the CIS value | The CISO wants the Mac on CIS Level 1 and accepts that the Windows and Mac rules no longer match. | The Passcode policy takes the CIS rows of the CIS table, including `CustomRegex` for upper and lower case, which is `[PILOT]`, and the domain password GPO stays as it is. |
 
 ### Screen unlock on Platform SSO Macs
