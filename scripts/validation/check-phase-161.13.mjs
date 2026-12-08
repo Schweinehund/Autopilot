@@ -57,7 +57,7 @@ const MAP_NAME = 'mac-cis-level-1-remediation-fix-script-for-the-check-only-rule
 const REG_ROW = '| ' + DOC_ID + ' | ' + RECIPE + ' | ' + TITLE + ' | Guide | Draft |';
 const MAP_ROW = '| ' + DOC_ID + ' | ' + RECIPE + ' | ' + MAP_NAME + ' |';
 const SUMMARY_OPENING = 'Following this recipe yields ';
-const NOT_PILOTED = "> This recipe hasn't been pilot-tested on a device.";
+const NOT_PILOTED = "> One pilot Mac ran both fix scripts on 2026-12-07. The profile routes and the restore haven't been piloted, and no fleet reading is recorded.";
 const RE_INDEX = 'docs/_registry/RE-index.md';
 const FILENAME_MAP = 'scripts/pipeline/filename-map.md';
 const MAP_SCRIPT = 'scripts/pipeline/build-filename-map.mjs';
@@ -195,7 +195,7 @@ function frontmatterAnalyze(text) {
   if (h2 < 0 || lines[h2] !== '## Summary') problems.push('the first H2 outside fences is not "## Summary"');
   const first = h2 < 0 ? undefined : lines.slice(h2 + 1).find((l) => l.trim() !== '');
   if (h2 >= 0 && !(first ?? '').startsWith(SUMMARY_OPENING)) problems.push('the first line after the first H2 does not open "' + SUMMARY_OPENING + '"');
-  if (!lines.includes(NOT_PILOTED)) problems.push('the not-pilot-tested blockquote is missing');
+  if (!lines.includes(NOT_PILOTED)) problems.push('the pilot-status blockquote is missing');
   return { problems, days };
 }
 
@@ -914,7 +914,7 @@ check('V-161.13-FIXTURES', () => {
     ['a wrong H1 fires', has(fp('# ' + TITLE, '# Another Title'), 'expected exactly one H1')],
     ['a first H2 other than Summary fires', has(fp('## Summary', '## Overview'), 'the first H2 outside fences')],
     ['a wrong Summary opening fires', has(fp(SUMMARY_OPENING, 'This recipe yields '), 'the first line after the first H2')],
-    ['a missing blockquote fires', has(fp(NOT_PILOTED, 'Plain text.'), 'the not-pilot-tested blockquote')],
+    ['a missing pilot-status blockquote fires', has(fp(NOT_PILOTED, 'Plain text.'), 'the pilot-status blockquote')],
   ]);
 
   // Scope cases: a synthetic baseline holds the in-scope IDs at positions 1 to 21, the CISO IDs next, then fillers.

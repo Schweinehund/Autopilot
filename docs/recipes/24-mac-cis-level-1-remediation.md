@@ -4,8 +4,8 @@ status: Draft
 owner: Intune Admin Lead
 doc_type: Guide
 platform: macOS
-last_verified: 2026-12-05
-review_by: 2027-03-05
+last_verified: 2026-12-08
+review_by: 2027-03-08
 applies_to: ADE-enrolled, Intune-managed Macs on macOS 27 that already run the report-only check in recipe 23, assigned to a baseline pilot group, then a baseline group
 audience: admin
 ---
@@ -18,7 +18,7 @@ audience: admin
 
 Following this recipe yields a fix script that the macOS Security Compliance Project (mSCP) builds from a pruned copy of its CIS Level 1 baseline for macOS 27, which keeps only the `check-only` rules that a fix can move. You run the script once through Intune on one pilot Mac, and then you read the result through the report in recipe 23. This is the design's aim, not an observed result. One pilot Mac has run the wave 1 script once and the wave 2 script once, as Step 7's [Wave 1 Pilot Reading](#wave-1-pilot-reading) and [Wave 2 Pilot Reading](#wave-2-pilot-reading) record. On 2026-12-07, on the owner's go-ahead, both scripts were assigned to the macOS 27 Macs of `<BASELINE_GROUP>`, as Step 8's [Rollout](#rollout) records, and no fleet reading is recorded yet.
 
-> This recipe hasn't been pilot-tested on a device.
+> One pilot Mac ran both fix scripts on 2026-12-07. The profile routes and the restore haven't been piloted, and no fleet reading is recorded.
 
 ## Prerequisites
 
@@ -41,7 +41,7 @@ Following this recipe yields a fix script that the macOS Security Compliance Pro
 | **A rule selector, or edited rule bodies** | mSCP's generated script has no option that runs some of its rules, and adding one means editing rule bodies by hand, a larger edit than one inserted line (reasoning, not an mSCP statement). | Prune the baseline in Step 3, so the script holds only the rules that you fix. |
 | **A new configuration profile** | The profile routes in this recipe reuse recipe 21 Step 5's login window profile and recipe 22 Step 10's Time Server payload. | Answer the banner and time server questions in Step 2. |
 | **The six rules pending the CISO** | The four password rules and the screen unlock rule wait on the CISO's decision in [recipe 23](23-mac-cis-level-1-compliance.md#decisions-pending-the-ciso), and row 45 waits on the CISO and Security Team by the owner's ruling of 2026-12-07, as the next row says. | Leave the first five out of every baseline, and leave row 45 out of the rollout. |
-| **Row 45 in the rollout** | The owner's ruling of 2026-12-07 sends the sudo timeout rule to the CISO and Security Team as a decision, although it passed on the pilot Mac. Recipe 23's ledger doesn't list it yet. | Leave it out of the rollout script, as Step 8's [Rollout](#rollout) records. |
+| **Row 45 in the rollout** | The owner's ruling of 2026-12-07 sends the sudo timeout rule to the CISO and Security Team as a decision, although it passed on the pilot Mac. Recipe 23's register lists it as pending the CISO and Security Team. | Leave it out of the rollout script, as Step 8's [Rollout](#rollout) records. |
 | **macOS 26** | mSCP builds this recipe's fix script from the baseline for macOS 27. | Keep Macs on macOS 26 out of the fix group. A later phase may add a route for macOS 26. |
 | **Rows 75, 94, 88 and 19 in a fix baseline** | None of them renders a fix in the generated script, so adding them adds only their checks (measured on the research run, not an mSCP statement). | Use each row's own route from the in-scope table. |
 
