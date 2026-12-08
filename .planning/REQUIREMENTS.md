@@ -166,7 +166,7 @@ This section was added 2026-12-05 for Phase 161.13, inserted after Phase 161.12 
 This section was added 2026-12-08 for Phase 161.14, inserted after Phase 161.13 under the owner ruling of 2026-12-07; decisions in 161.14-CONTEXT.md D-01 to D-28 with its Research Amendments, and rulings in discuss/161.14-referee.md and discuss/161.14-research-referee.md.
 
 - [x] **PWD-01**: Recipe 23's password-policy decision offers "Match the domain password GPO" as its recommended default, pending the CISO, beside the CIS option and Not configured; a mapping table keyed by Windows setting name states each setting's relation to CIS and its Apple key, but no value; the expiry block becomes an expiry-only choice; and guide 03 names the choices and the expiry conflict.
-- [ ] **PWD-02**: Recipe 23 asks the CISO how to close each gap the GPO-matched option leaves against CIS, in a deviation block each for lockout, length, history and complexity; the register's Decision needed cells and the ledger's Projected notes for rows 53 to 56 point at those blocks; the pilot outcome, or its decline, is recorded as relations only; and the owner's private CISO page carries the questions, with nothing from it committed.
+- [x] **PWD-02**: Recipe 23 asks the CISO how to close each gap the GPO-matched option leaves against CIS, in a deviation block each for lockout, length, history and complexity; the register's Decision needed cells and the ledger's Projected notes for rows 53 to 56 point at those blocks; the pilot outcome, or its decline, is recorded as relations only; and the owner's private CISO page carries the questions, with nothing from it committed.
 - [x] **PWD-03**: The 161.13 hand-off lands: recipe 23's register lists row 45 (os_sudo_timeout_configure) as pending the CISO and Security Team with a resolving link to recipe 24's sudo question; recipe 23's callout and See Also say the fix route was piloted on one Mac and assigned to the baseline group on 2026-12-07; recipe 24's banner and its row 45 callout say what ran; and the 161.13 leaf's banner constant moves in the same commit.
 
 ### ClickOnce — STORIS SCiX kiosk investigation (CLK)
@@ -288,7 +288,7 @@ Which phases cover which requirements.
 | REM-03 | Phase 161.13 | Complete |
 | REM-04 | Phase 161.13 | Complete |
 | PWD-01 | Phase 161.14 | Complete |
-| PWD-02 | Phase 161.14 | Pending |
+| PWD-02 | Phase 161.14 | Complete |
 | PWD-03 | Phase 161.14 | Complete |
 | CLK-01 | Phase 163 | Pending |
 | CLK-02 | Phase 163 | Pending |

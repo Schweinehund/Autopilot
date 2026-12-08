@@ -544,7 +544,7 @@ Plans:
 **Goal:** Recipe 23's password-policy decision (rows 53 to 56) recommends a local password policy for Secure Enclave Macs that matches the organization's Windows Default Domain Policy GPO, described generically because the repository is public, maps each GPO setting to an Apple Passcode key or records that none exists, and asks the CISO one question for each place where the GPO falls short of CIS Level 1. The phase also takes the 161.13 hand-off: row 45 (`os_sudo_timeout_configure`) as a `pending CISO` row in recipe 23's Exceptions and Deviations register, recipe 23's two sentences that say no pilot has run recipe 24's route, and recipe 24's not-pilot-tested banner. Nothing changes a Mac unless the owner gives a go-ahead at a pilot checkpoint. Inserted 2026-12-08 under the owner /goal, by the owner's ruling of 2026-12-07 (a new phase after 161.13, not a quick task).
 **Requirements**: PWD-01, PWD-02, PWD-03
 **Depends on:** Phase 161.13
-**Plans:** 3 plans
+**Plans:** 3/3 plans executed
 
 Plans:
 **Wave 1**
@@ -554,7 +554,7 @@ Plans:
 - [x] 161.14-02-PLAN.md — recipe 23, recipe 24 and guide 03 edits, the 161.13 banner constant with its mutant run, and the gates
 
 **Wave 3** *(blocked on Wave 2 completion)*
-- [ ] 161.14-03-PLAN.md — Phase 167 hand-off and backlog, owner pilot checkpoint, judge and review, CISO page, close and STATE
+- [x] 161.14-03-PLAN.md — Phase 167 hand-off and backlog, owner pilot checkpoint, judge and review, CISO page, close and STATE
 
 ### Phase 162: Riders — Glossary & DEFER-121-07-A Cleanup
 
