@@ -507,6 +507,7 @@ No open blockers. v1.22 shipped clean: 39/39 Validated, 6/6 phases verified, mil
 - Phase 161.11 inserted after Phase 161: macOS Outlook and OneDrive first-run configuration through Intune, formalizing the 2026-12-02 POC tenant configs, inserted 2026-12-02 under /goal
 - Phase 161.12 inserted after Phase 161: macOS secure baseline gap closure against mSCP CIS Level 1 for macOS 27, promoted from backlog 999.52, inserted 2026-12-03 under /goal
 - Phase 161.13 inserted after Phase 161: macOS CIS Level 1 remediation route through Intune for the fixable check-only rules, inserted 2026-12-05 under /goal (owner answer "Yes, new phase (Recommended)"); depends on 161.12
+- Phase 161.14 inserted after Phase 161: macOS local password policy aligned with the Windows domain GPO, with CISO deviation questions against CIS Level 1, inserted 2026-12-08 under /goal (owner ruling 2026-12-07: a new phase after 161.13); depends on 161.13
 
 ## Deferred Items
 
