@@ -26,8 +26,9 @@
 //                           item, kind and resolving link; the Exceptions paragraph names it; the stale pilot phrase is gone
 //                           from the callout row and See Also; recipe 24's banner once and its stale row 45 clause gone
 //   V-161.14-NOSECRETS      GUID-shaped and serial-shaped counts over the phase directory except sources/
-//   V-161.14-PRIVATE        the private-needle check; a named SKIP when the environment variable AUTOPILOT_GPO_NEEDLES is
-//                           unset or empty (CI)
+//   V-161.14-PRIVATE        the private-needle check over the three documents, the three planning files (ROADMAP, STATE,
+//                           REQUIREMENTS), the phase directory except sources/ and this leaf; a missing one FAILs by name; a
+//                           named SKIP when the environment variable AUTOPILOT_GPO_NEEDLES is unset or empty (CI)
 //
 // Text model (RA-4): units outside fences are table cells, list items, paragraphs, blockquotes and headings; whitespace is
 // collapsed and links are reduced to their text; units split into sentences on terminal punctuation, never after e.g., i.e.,
@@ -38,8 +39,8 @@
 // Limit (RA-4): a sentence that says only "your threshold" or "your maximum age" names the GPO without matching GPO_RE, so
 // the public rule doesn't scan it; the diff guard and the private check are the backstop.
 //
-// Private needle file (RA-8; owner-private, outside the repository, its path in AUTOPILOT_GPO_NEEDLES): UTF-8 text, "#"
-// starts a comment, blank lines are ignored. A record line is a case-insensitive regex source naming one setting's words, a
+// Private needle file (RA-8; owner-private, outside the repository, its path in AUTOPILOT_GPO_NEEDLES): UTF-8 text (a UTF-16
+// byte order mark or a NUL byte makes the file malformed), "#" starts a comment, blank lines are ignored. A record line is a case-insensitive regex source naming one setting's words, a
 // TAB, then comma-separated needle tokens. A line "allow<TAB><hex>" exempts the one unit whose hash --locate printed, and is
 // added only on the owner's word. Units: in markdown, each table row whole, each fenced line, and each sentence of every
 // other unit; in other files, each physical line. After the masks above plus the planning forms (PLANNING), a unit is a hit
@@ -590,7 +591,7 @@ function parseNeedles(text) {
   const allow = new Set();
   let needles = 0;
   let malformed = 0;
-  for (const raw of text.replace(/^﻿/, '').replace(/\r\n/g, '\n').split('\n')) {
+  for (const raw of text.replace(/^\uFEFF/, '').replace(/\r\n/g, '\n').split('\n')) {
     if (!raw.trim() || /^\s*#/.test(raw)) continue;
     const tab = raw.indexOf('\t');
     if (tab < 0) { malformed++; continue; }
@@ -609,9 +610,11 @@ function parseNeedles(text) {
 // The needle file named by the variable's value: unset (empty or absent), unreadable, empty (no needle), malformed, or ok.
 function loadNeedles(path) {
   if (!path) return { state: 'unset' };
-  let text;
-  try { text = readFileSync(path, 'utf8'); } catch { return { state: 'unreadable' }; }
-  const n = parseNeedles(text);
+  let buf;
+  try { buf = readFileSync(path); } catch { return { state: 'unreadable' }; }
+  // UTF-16 (either byte order mark) or any NUL byte would decode to text that matches nothing, so it is malformed, not decoded.
+  if ((buf[0] === 0xff && buf[1] === 0xfe) || (buf[0] === 0xfe && buf[1] === 0xff) || buf.includes(0)) return { state: 'malformed' };
+  const n = parseNeedles(buf.toString('utf8'));
   if (n.malformed) return { state: 'malformed', n };
   if (!n.needles) return { state: 'empty', n };
   return { state: 'ok', n };
@@ -619,7 +622,7 @@ function loadNeedles(path) {
 const NEEDLE_PROBLEM = {
   unreadable: 'the needle file named by ' + NEEDLES_ENV + ' is unreadable',
   empty: 'the needle file named by ' + NEEDLES_ENV + ' holds no needle',
-  malformed: 'the needle file named by ' + NEEDLES_ENV + ' holds malformed lines',
+  malformed: 'the needle file named by ' + NEEDLES_ENV + ' holds malformed lines or is not UTF-8 text',
 };
 
 // The private units of one file: { line, orig, masked }.
@@ -714,11 +717,19 @@ function guardCandidates(runs, pre) {
   return out;
 }
 
-// The private scope: the three documents, every file under the phase directory except sources/, and this leaf.
+// The private scope: the three documents, the three live planning files, every file under the phase directory except sources/,
+// and this leaf. `missing` names a scoped path or the phase directory that is absent, so the scope cannot shrink silently.
+const PLANNING_FILES = ['.planning/ROADMAP.md', '.planning/STATE.md', '.planning/REQUIREMENTS.md'];
 function privateScope() {
-  const { dir } = phaseDir();
-  const rels = [...DOCS, ...(dir ? walk(join(ROOT, dir)).map(rel) : []), LEAF];
-  return rels.map((r) => ({ rel: r, text: readFile(r) ?? '' }));
+  const { dir, missing: noDir } = phaseDir();
+  const rels = [...DOCS, ...PLANNING_FILES, ...(dir ? walk(join(ROOT, dir)).map(rel) : []), LEAF];
+  const missing = dir ? [] : [noDir];
+  const files = rels.map((r) => {
+    const text = readFile(r);
+    if (text === null) missing.push('scope file missing: ' + r);
+    return { rel: r, text: text ?? '' };
+  });
+  return { files, missing };
 }
 function gitText(args) {
   return execFileSync('git', args, { cwd: ROOT, encoding: 'utf8', maxBuffer: 1 << 29 });
@@ -770,7 +781,7 @@ const EXPECT_DELAY = 5;
 const EXPECT_BLOCKS = 8;
 const EXPECT_REGISTER = 10;
 const EXPECT_SECRETS = 2;
-const EXPECT_PRIVATE = 18;
+const EXPECT_PRIVATE = 20;
 check('V-161.14-FIXTURES', () => {
   const failed = [];
   const has = (ps, s) => ps.some((p) => p.includes(s));
@@ -903,6 +914,12 @@ check('V-161.14-FIXTURES', () => {
     const allowed = privateScan(withAllow, md(ifYour + '\n\n' + other), pre);
     const empty = join(tmp, 'empty.txt');
     writeFileSync(empty, '# only a comment\n');
+    const utf16 = join(tmp, 'utf16.txt');
+    writeFileSync(utf16, Buffer.concat([Buffer.from([0xff, 0xfe]), Buffer.from(rec + '\t' + n1, 'utf16le')]));
+    const withNul = join(tmp, 'nul.txt');
+    writeFileSync(withNul, rec + '\t' + n1 + '\n\0');
+    const withBom = join(tmp, 'bom.txt');
+    writeFileSync(withBom, Buffer.concat([Buffer.from([0xef, 0xbb, 0xbf]), Buffer.from(rec + '\t' + n1 + '\n')]));
     const sha = 'a'.repeat(40);
     const log = (plus) => ['commit ' + sha, 'Author: x', '', '    msg', '', 'diff --git a/x.md b/x.md', '--- a/x.md', '+++ b/frob limit ' + n1 + '.md', '@@ -1 +1 @@', '-The frob limit is ' + n1 + '.', '+' + plus, ''].join('\n');
     const logScan = (plus) => scan(addedRuns(log(plus)).runs).hits;
@@ -920,6 +937,8 @@ check('V-161.14-FIXTURES', () => {
       ['a multi-word needle fires', scan(md('The frob limit is not defined.')).hits === 1],
       ['an unreadable path fails', loadNeedles(join(tmp, 'missing.txt')).state === 'unreadable'],
       ['a file with no needle fails', loadNeedles(empty).state === 'empty'],
+      ['a UTF-16 needle file or one holding a NUL fails as malformed', loadNeedles(utf16).state === 'malformed' && loadNeedles(withNul).state === 'malformed'],
+      ['a UTF-8 needle file with a byte order mark still loads', loadNeedles(withBom).state === 'ok'],
       ['an unset or empty variable skips', loadNeedles('').state === 'unset' && loadNeedles(undefined).state === 'unset'],
       ['a git log -p "+" line fires', logScan('The frob limit is ' + n1 + '.') === 1],
       ['a "-" line and a "+++" header stay silent', logScan('Nothing here.') === 0],
@@ -1011,7 +1030,9 @@ check('V-161.14-PRIVATE', () => {
   const v = loadNeedles(process.env[NEEDLES_ENV]);
   if (v.state === 'unset') return { skip: true, detail: NEEDLES_ENV + ' is unset; the private-needle check did not run' };
   if (v.state !== 'ok') return bad([NEEDLE_PROBLEM[v.state]]);
-  const r = privateScan(v.n, privateScope(), allowPhraseRe());
+  const scope = privateScope();
+  if (scope.missing.length) return bad(scope.missing);
+  const r = privateScan(v.n, scope.files, allowPhraseRe());
   const detail = 'needles=' + v.n.needles + ' records=' + v.n.records.length + ' units=' + r.units + ' files=' + r.files + ' hits=' + r.hits + ' hitFiles=' + r.hitFiles.length;
   const extra = [...r.hitFiles, ...(LOCATE ? r.locate : [])];
   return r.hits ? bad([detail, ...extra]) : ok(detail);
