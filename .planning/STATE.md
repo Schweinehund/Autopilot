@@ -452,6 +452,17 @@ No open blockers. v1.22 shipped clean: 39/39 Validated, 6/6 phases verified, mil
 - **Nothing pushed:** the repository is public; before any push, re-measure `git rev-list --count origin/master..master`, run the needle scan at HEAD (expect `hits=0`, counts only) and grep the outgoing diff for tenant needles.
 - **Flips owned by the harness:** REM-01 to REM-03 flipped earlier; REM-04 flips at the 161.13-10 boundary from the plan frontmatter, which the orchestrator runs. Close activities still owed: `/gsd-verify-work 161.13` and `/gsd-secure-phase 161.13`.
 
+**Phase 161.14 carry-forwards (2026-12-08; plans 1-3 executed):**
+
+- **Pilot (D-22):** GO on 2026-12-08, write by the orchestrator on the owner's word, on one Secure Enclave Mac on macOS 27.2 (EVIDENCE `## Task 2 (161.14-03): Pilot`). Recipe 23 records the readings as relations only. The lockout test result is WITHHELD everywhere by owner ruling. Still `[PILOT]`: whether the Passcode declaration writes what `pwpolicy -getaccountpolicies` reads, `CustomRegex`, and the projected pass or fail of rows 53 to 56 on other Macs. The Passcode policy is left assigned to the pilot Mac.
+- **CISO decisions pending:** the expiry choice (the GPO's maximum age, the recommended default, or NIST no expiry), the lockout, minimum length and history deviation blocks, the password-sync note (backlog 999.79), row 45 (sudo timeout) and row 50 (screen unlock). The private CISO page was updated on 2026-12-08 (EVIDENCE `CISO PAGE: UPDATED 2026-12-08`).
+- **Count line (R-Q22, RA-N7):** this supersedes the Phase 161.13 block's count-line instruction. No count line and no count-line check are added. Row 45 keeps its `check-only` ledger disposition, so the Totals hold.
+- **Phase 167 hand-off (D-21):** add the STRING `'161.14'` to `CHAIN_EXTRA`. The leaf `scripts/validation/check-phase-161.14.mjs` prints a named SKIP for `V-161.14-PRIVATE` on CI (`Result: 7 PASS, 0 FAIL, 1 SKIPPED`). The needle list is in `161.14-EVIDENCE.md` `## Needle list handed to Phase 167 (HARN-04)`.
+- **Private matcher (D-23, RA-13):** the needle file lives outside the repository, and its path is in the untracked git config key `autopilot.gpoNeedles`. Before any push, run `AUTOPILOT_GPO_NEEDLES="$(git config --type=path autopilot.gpoNeedles)" node scripts/validation/check-phase-161.14.mjs --range origin/master..master`, the needle scan and the tenant grep, and stop for the owner on any hit. On 2026-12-08 the range read `commits=195 hits=0 hitFiles=0`.
+- **Backlog:** 999.77 (tailoring the report after the CISO accepts a deviation), 999.78 (recipe 23's stale banner, line 19, line 42 and the old line 402 sentence), 999.79 (a lockout-only policy for password-sync Macs), 999.80 (`os_mail_summary_disable` failing after the pilot write), 999.81 (screen unlock pilot) and 999.82 (post-rollout DDM check on the broad group). The next free number is 999.83.
+- **Guide 03 (RA-15):** its `review_by` is in the past. Noted here, not fixed.
+- **Nothing pushed.** Flips: PWD-01 and PWD-03 flipped at the 161.14-02 boundary, and PWD-02 flips at the 161.14-03 boundary from the plan frontmatter. Close activities owed: `/gsd-verify-work 161.14` and `/gsd-secure-phase 161.14`.
+
 ### Quick Tasks Completed
 
 | # | Description | Date | Commit | Directory |
