@@ -1468,7 +1468,7 @@ Plans:
 
 ### Phase 999.80: `os_mail_summary_disable` read failing on the pilot Mac after the Passcode pilot (BACKLOG)
 
-**Goal:** [Captured for future planning] Phase 161.14 pilot (161.14-03 Task 2, orchestrator direction). On the one-Mac pilot group, recipe 23's report read `os_mail_summary_disable` (row 27) as failing in the reading after the Passcode pilot write on 2026-12-08, though it wasn't failing in the reading before it. The rule isn't one of the Passcode rules, and the cause is unknown. Investigate within recipe 23's and recipe 24's scope: re-read the rule on the pilot Mac, check that recipe 21's restriction carrying the key still reaches it, and record readings only, no cause claimed until a reading shows one.
+**Goal:** [Captured for future planning] Phase 161.14 pilot (161.14-03 Task 2, orchestrator direction). On the one-Mac pilot group, recipe 23's report read `os_mail_summary_disable` (row 27) as failing in the reading after the Passcode pilot write on 2026-12-08, though it wasn't failing in the reading before it. The rule isn't one of the Passcode rules, and the cause is unknown. Investigate within recipe 23's and recipe 24's scope: re-read the rule on the pilot Mac, check that recipe 21's restriction carrying the key still reaches it, and record readings only, no cause claimed until a reading shows one. Reading 2026-12-08 (orchestrator, read-only Graph): the rule reads passing again on the pilot Mac, and `os_notes_transcription_disable` (row 30), which passed at the 2026-12-04 post-build reading, now reads failing; both are read at Phase 161.15's pilot checkpoint.
 **Requirements:** TBD
 **Plans:** 0 plans
 
@@ -1496,6 +1496,24 @@ Plans:
 ### Phase 999.83: Phase 161.14 close-review residue: leaf cleanups and the CI-side privacy limits (BACKLOG)
 
 **Goal:** [Captured for future planning] Phase 161.14 close reviews (161.14-REVIEW.md, 161.14-PONYTAIL-REVIEW.md, 161.14-SECURITY.md), the items not fixed by quick 261208-nqd and not folded into Phase 161.15: ponytail #4 (the diff guard flags ordinary prose through bare state words, the bare setting word and unmasked IDs, so its list trains people to skip it); ponytail #5 (recipe 24's banner is pinned in both check-phase-161.14.mjs and check-phase-161.13.mjs; drop the 161.14 copy before Phase 167 wires the leaf into the chain); ponytail #6 (about 50 lines of copied link-resolving helpers in the 161.14 leaf serve one link that check-nav-hub-links.mjs already checks); WR-01 (on CI the private check is a named SKIP, so the public no-digit rule is the only guard there, and it can't see a value in a sibling table cell, a fenced line or an HTML comment); WR-03 (the `_DISPOSITIONS.tsv` rows for recipes 20, 21, 23 and 24 are keyed on the file path alone, so they pass every future front matter change); IN-01 (17 short `key: value` claim-ledger quotes become allowlist masks); the auditor's unregistered flag for packet egress to fresh `claude -p` processes (no 161.14 analogue of T-161.13-19); guide 03's past `review_by` (RA-15, verifier W).
+**Requirements:** TBD
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (promote with /gsd-review-backlog when ready)
+
+### Phase 999.84: Assign the CISO's Passcode policy beyond the pilot Mac (BACKLOG)
+
+**Goal:** [Captured for future planning] Phase 161.15 gap review (Referee, 2026-12-08): the GPO-matched Passcode policy from Phase 161.14 is assigned only to the one-Mac pilot group, so rows 53 to 56 can move on the build groups only after the CISO picks an option and a policy is assigned there, with recipe 23's Passcode rollback rung (Phase 161.15) in place first. Blocked on the CISO's answers; reopen with backlog 999.77 if the CISO accepts a deviation.
+**Requirements:** TBD
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (promote with /gsd-review-backlog when ready)
+
+### Phase 999.85: Time server delivery for build-group Macs on neither recipe 22 route (BACKLOG)
+
+**Goal:** [Captured for future planning] Phase 161.15 gap review (Referee, 2026-12-08): ledger row 94 (`system_settings_time_server_configure`) passes on the pilot only through the pilot-only custom profile, and recipe 22 routes `timeServer` only on its Time Server route. A build-group Mac on neither recipe 22 route gets no `timeServer` from any object, and the 2026-12-08 fleet reading shows row 94 failing there. Decide which object delivers the value chosen on 2026-12-06 to those Macs; 999.57 covers the script-route Macs.
 **Requirements:** TBD
 **Plans:** 0 plans
 
