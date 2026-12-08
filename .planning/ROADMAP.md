@@ -1481,3 +1481,12 @@ Plans:
 
 Plans:
 - [ ] TBD (promote with /gsd-review-backlog when ready)
+
+### Phase 999.83: Phase 161.14 close-review residue: leaf cleanups and the CI-side privacy limits (BACKLOG)
+
+**Goal:** [Captured for future planning] Phase 161.14 close reviews (161.14-REVIEW.md, 161.14-PONYTAIL-REVIEW.md, 161.14-SECURITY.md), the items not fixed by quick 261208-nqd and not folded into Phase 161.15: ponytail #4 (the diff guard flags ordinary prose through bare state words, the bare setting word and unmasked IDs, so its list trains people to skip it); ponytail #5 (recipe 24's banner is pinned in both check-phase-161.14.mjs and check-phase-161.13.mjs; drop the 161.14 copy before Phase 167 wires the leaf into the chain); ponytail #6 (about 50 lines of copied link-resolving helpers in the 161.14 leaf serve one link that check-nav-hub-links.mjs already checks); WR-01 (on CI the private check is a named SKIP, so the public no-digit rule is the only guard there, and it can't see a value in a sibling table cell, a fenced line or an HTML comment); WR-03 (the `_DISPOSITIONS.tsv` rows for recipes 20, 21, 23 and 24 are keyed on the file path alone, so they pass every future front matter change); IN-01 (17 short `key: value` claim-ledger quotes become allowlist masks); the auditor's unregistered flag for packet egress to fresh `claude -p` processes (no 161.14 analogue of T-161.13-19); guide 03's past `review_by` (RA-15, verifier W).
+**Requirements:** TBD
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (promote with /gsd-review-backlog when ready)
