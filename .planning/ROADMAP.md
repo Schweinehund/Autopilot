@@ -547,8 +547,13 @@ Plans:
 **Plans:** 3 plans
 
 Plans:
+**Wave 1**
 - [ ] 161.14-01-PLAN.md — pre-edit gate baseline, PWD IDs, claim ledger, the 161.14 leaf and the orchestrator's private step
+
+**Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 161.14-02-PLAN.md — recipe 23, recipe 24 and guide 03 edits, the 161.13 banner constant with its mutant run, and the gates
+
+**Wave 3** *(blocked on Wave 2 completion)*
 - [ ] 161.14-03-PLAN.md — Phase 167 hand-off and backlog, owner pilot checkpoint, judge and review, CISO page, close and STATE
 
 ### Phase 162: Riders — Glossary & DEFER-121-07-A Cleanup
@@ -1362,6 +1367,7 @@ Plans:
 - Item 8: `WAVE.pilot` is a global that V-161.13-SCOPE writes and then reads back. Fix: a local `const pilot = pc.pilot;`.
 - Item 9: the leaf's branches for the declined checkpoint, the unrun pilots and the unhappened rollout can't fire any more (about 30 leaf lines, 8 fixtures and 8 LINE mutants). Fix: delete them, after checking that no milestone-close frozen-blob gate pins the leaf's blob.
 - Item 11: the recipe 24 rows in `docs/index.md` and `docs/admin-setup-macos/00-overview.md` still describe one run on a pilot Mac. Fix: describe the daily rollout to the baseline group, and change any hub-validator pin on that row text in the same commit.
+
 **Requirements:** TBD
 **Plans:** 0 plans
 
