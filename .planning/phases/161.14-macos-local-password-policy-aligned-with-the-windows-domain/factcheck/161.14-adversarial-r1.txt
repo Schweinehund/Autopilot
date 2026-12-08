@@ -1,0 +1,58 @@
+# Adversarial review: 161.14 changed ranges in recipe 23, recipe 24 and guide 03
+
+The review confirmed 5 of the Finder's 29 issues. One is Medium and four are Low. All five are in recipe 23, and one of them is in lines this phase didn't change. Nothing in recipe 24 or guide 03 held up. No link or anchor in the changed ranges is broken. I changed no files.
+
+- **Finder:** raised 29 issues (8 Medium, 21 Low).
+- **Adversary:** disproved 25 and confirmed 4.
+- **Referee:** confirmed 5. It agreed with the Adversary's 4 and kept one more, F-10, which the Adversary had disproved.
+
+Referee confirmed 5 findings
+
+## Confirmed findings
+
+**R-1. Medium.** `docs/recipes/23-mac-cis-level-1-compliance.md:276` (Finder F-18)
+> "Whether the report's maximum lifetime rule then reads passing is `[PILOT]`, and the earlier pilot left that rule failing."
+
+- **Issue:** the last clause is out of date. Line 268 now records the 2026-12-08 reading under the same option, and "the earlier pilot" no longer says which pilot it means.
+- **Fix direction:** keep the `[PILOT]` clause. Replace the last clause with a pointer to "What the report reads" or name the dated reading it means. The new wording must not contradict line 268 or the row 55 Projected cell.
+
+**R-2. Low.** `docs/recipes/23-mac-cis-level-1-compliance.md:276` (Finder F-10)
+> "On Secure Enclave Macs the local password keeps an expiry clock of its own, separate from the domain password's."
+
+- **Issue:** no ledger entry or label backs this claim. D-04 requires the content, but the recipe states it as a vendor fact.
+- **Fix direction:** keep the D-04 content and add a reasoning label that points to the configuration-profiles guide, or add a ledger entry from a saved source.
+
+**R-3. Low.** `docs/recipes/23-mac-cis-level-1-compliance.md:220` (Finder F-15)
+> "sets each Apple key the mapping table lists to your GPO's value"
+
+- **Issue:** this doesn't match the mapping table. The complexity row sets fixed key states, one key is conditional, and the out-of-range lockout case has no Passcode value.
+- **Fix direction:** reword to "sets each Apple key as the mapping table describes". Add no value and no branch hint.
+
+**R-4. Low.** `docs/recipes/23-mac-cis-level-1-compliance.md:222` (Finder F-23)
+> "No policy. The four password rules keep failing in the report."
+
+- **Issue:** this line wasn't changed but sits inside a changed hunk. It is too broad against the row 56 caveat (line 131) and the leftover reading at line 268.
+- **Fix direction:** hedge it to match row 56: the rules are expected to keep failing, with the row 56 exception noted.
+
+**R-5. Low, pre-existing, outside the changed ranges.** `docs/recipes/23-mac-cis-level-1-compliance.md:19, 42, 461` (Finder F-22)
+> "…because no pilot has run the recipe." (lines 19 and 461)
+> "…because no pilot has read a Mac with the routes applied." (line 42)
+
+- **Issue:** these statements are out of date against the Pilot column and line 268. CONTEXT defers only the line 21 banner (D-19), so these aren't covered by that deferral.
+- **Fix direction:** add them to the backlog next to the deferred banner item rather than editing them in this phase.
+
+## Referee's ruling on RI-1
+
+The wording passes. The rows at lines 287, 295 and 303 say that the GPO and the Passcode policy "both aim at the CIS value" and leave "whether a Windows setting can hold that value" for the CISO to confirm. They state no Windows limit and no uncited Microsoft fact. "Aim at" claims only intent. This matches FACTCHECK entries 39, 44 and 49, RA-9, and rubric item 13.
+
+The Referee offered two optional wording changes:
+- Drop the "(reasoning)" label, because the sentence only hands a question to the CISO and makes no inference.
+- Say the Passcode policy "takes" the CIS value. Apple's saved ranges show that the Mac side can hold each CIS value.
+
+## Rejected findings
+
+- **Narrowing risk (F-1 to F-4):** CONTEXT rulings require or allow each of these sentence forms, so all four were rejected.
+- **Pilot claims in the banner and See Also (F-19 to F-21):** D-18 and D-19 require this wording, and Document B supports it.
+- **The rest:** each was rejected because a CONTEXT ruling requires or allows the text, or a FACTCHECK disposition already covers it.
+
+The review ran read-only as you asked, so nothing has been applied.

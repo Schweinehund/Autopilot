@@ -1437,9 +1437,9 @@ Plans:
 Plans:
 - [ ] TBD (promote with /gsd-review-backlog when ready)
 
-### Phase 999.78: Recipe 23's stale pilot banner and its two stale pilot sentences (BACKLOG)
+### Phase 999.78: Recipe 23's stale pilot banner and its stale pilot sentences (BACKLOG)
 
-**Goal:** [Captured for future planning] Phase 161.14 D-19 with RA-N6 (R-Q24, F20). Recipe 23's banner still reads `> This recipe hasn't been pilot-tested on a device.`, and two sentences outside the callout row and See Also still say no pilot has run: the summary on line 19 ("because no pilot has run the recipe") and the opening of `## What the User Sees` (line 402 at the research reading, line 461 now). Phase 161.14 corrected only the callout row and See Also. The banner is pinned as `NOT_PILOTED` in `scripts/validation/check-phase-161.12.mjs`, so the fix changes the banner, the constant and its fixtures in one commit, then reruns the 161.12 mutants alone, the way Phase 161.14 moved recipe 24's banner. Each new sentence claims only what a recorded pilot reading shows.
+**Goal:** [Captured for future planning] Phase 161.14 D-19 with RA-N6 (R-Q24, F20). Recipe 23's banner still reads `> This recipe hasn't been pilot-tested on a device.`, and two sentences outside the callout row and See Also still say no pilot has run: the summary on line 19 ("because no pilot has run the recipe") and the opening of `## What the User Sees` (line 402 at the research reading, line 461 now). A third, on line 42, says no row says a rule is enforced "because no pilot has read a Mac with the routes applied" (added by the 161.14-03 adversarial review, R-5). Phase 161.14 corrected only the callout row and See Also. The banner is pinned as `NOT_PILOTED` in `scripts/validation/check-phase-161.12.mjs`, so the fix changes the banner, the constant and its fixtures in one commit, then reruns the 161.12 mutants alone, the way Phase 161.14 moved recipe 24's banner. Each new sentence claims only what a recorded pilot reading shows.
 **Requirements:** TBD
 **Plans:** 0 plans
 
