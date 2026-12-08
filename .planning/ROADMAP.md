@@ -1454,3 +1454,12 @@ Plans:
 
 Plans:
 - [ ] TBD (promote with /gsd-review-backlog when ready)
+
+### Phase 999.80: `os_mail_summary_disable` read failing on the pilot Mac after the Passcode pilot (BACKLOG)
+
+**Goal:** [Captured for future planning] Phase 161.14 pilot (161.14-03 Task 2, orchestrator direction). On the one-Mac pilot group, recipe 23's report read `os_mail_summary_disable` (row 27) as failing in the reading after the Passcode pilot write on 2026-12-08, though it wasn't failing in the reading before it. The rule isn't one of the Passcode rules, and the cause is unknown. Investigate within recipe 23's and recipe 24's scope: re-read the rule on the pilot Mac, check that recipe 21's restriction carrying the key still reaches it, and record readings only, no cause claimed until a reading shows one.
+**Requirements:** TBD
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (promote with /gsd-review-backlog when ready)
