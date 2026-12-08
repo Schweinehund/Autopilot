@@ -38,10 +38,28 @@
 // Limit (RA-4): a sentence that says only "your threshold" or "your maximum age" names the GPO without matching GPO_RE, so
 // the public rule doesn't scan it; the diff guard and the private check are the backstop.
 //
-// Usage: node scripts/validation/check-phase-161.14.mjs
-// Exit code: 0 if no check FAILs (a SKIP is not a failure); 1 if any FAIL.
+// Private needle file (RA-8; owner-private, outside the repository, its path in AUTOPILOT_GPO_NEEDLES): UTF-8 text, "#"
+// starts a comment, blank lines are ignored. A record line is a case-insensitive regex source naming one setting's words, a
+// TAB, then comma-separated needle tokens. A line "allow<TAB><hex>" exempts the one unit whose hash --locate printed, and is
+// added only on the owner's word. Units: in markdown, each table row whole, each fenced line, and each sentence of every
+// other unit; in other files, each physical line. After the masks above plus the planning forms (PLANNING), a unit is a hit
+// when a record's regex matches its original text and one of that record's needles equals a token sequence of its masked
+// text. "If your ..." sentences are never skipped whole. The leaf never prints a needle, a record, the file's path or any
+// unit text: counts, relative repository paths, line numbers and unit hashes only.
+//
+// Usage:
+//   node scripts/validation/check-phase-161.14.mjs [--locate]   the checks; --locate adds path:line hash=<hex> per PRIVATE hit
+//   node scripts/validation/check-phase-161.14.mjs --staged [--locate]
+//       the matcher over the added lines of the staged diff, then the D-23 diff-guard review list (path:line only)
+//   node scripts/validation/check-phase-161.14.mjs --range <a..b> [--locate]
+//       the matcher over every added line of git log -p <a..b> (RA-13)
+// Exit code: checks, 0 if no check FAILs (a SKIP is not a failure), else 1. Modes: 0 clean (guard candidates are a review
+// list), 1 on a hit or an unusable needle file, 2 with AUTOPILOT_GPO_NEEDLES unset or empty.
 
-import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
+import { readFileSync, existsSync, readdirSync, statSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { tmpdir } from 'node:os';
 import { join, dirname, resolve, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import process from 'node:process';
@@ -65,6 +83,8 @@ const DOCS = [RECIPE23, RECIPE24, GUIDE03];
 const LEAF = 'scripts/validation/check-phase-161.14.mjs';
 const NEEDLES_ENV = 'AUTOPILOT_GPO_NEEDLES';
 const LEDGER_FILE = '161.14-CLAIM-LEDGER.md';
+const ARGV = process.argv.slice(2);
+const LOCATE = ARGV.includes('--locate');
 
 // Phase 167 archives phase directories, so the directory is resolved at run time from two places, by the FULL name.
 const PHASE_NAME = '161.14-macos-local-password-policy-aligned-with-the-windows-domain';
@@ -534,6 +554,192 @@ function walk(absDir, out = [], skip = new Set(['sources'])) {
   return out;
 }
 
+// ── Private matcher (RA-8, RA-N2, RA-13, D-23) ────────────────────────────────────────────────
+// Planning forms whose digits are never a value, masked after ALLOW for the private matcher and the diff guard only.
+const PLANNING = [
+  /\bLine [A-Za-z]{1,2}:\d+(?:-\d+)?/g,
+  /\b\d{3}\.\d{1,2}(?:-\d{2})?\b/g,
+  /\bPhase \d+(?:\.\d+)?\b/gi,
+  /\b999\.\d+\b/g,
+  /\bT-\d{3}\.\d{1,2}-(?:\d+|SC)\b/g,
+  /\b(?:RF|RI-|HARN-|REM-|CIS-|RTS-)\d+\b/g,
+  /\bV-\d+-\d+\b/g,
+  /\bV-\d{3}\.\d{1,2}-[A-Z0-9-]+/g,
+  /\b[A-Z]\d{2}\b/g,
+  /\b(?=[0-9a-f]*[a-f])[0-9a-f]{7,40}\b/g,
+  /\bcheck-phase-\d+(?:\.\d+)?\b/g,
+  /\b(?:[Tt]asks?|plans?|waves?|[Ll]ines?|Case)\s+\d+(?:\s+to\s+\d+)?\b/g,
+  /[\w./-]*\.(?:md|mjs|json|yaml|py|sh)(?:#[\w-]+)?\b/g,
+  /\bResult: \d+ PASS, \d+ FAIL, \d+ SKIPPED\b/g,
+  /\bSummary: \d+ passed, \d+ failed, \d+ skipped\b/g,
+  /\b\d+ passed, \d+ failed\b/g,
+  /\bfound \d+, missing \d+\b/g,
+  /\b\d+ rows, \d+ bad\b/g,
+  /\b(?:killed|survived|broken|needles|records|units|files|hits|hitFiles|commits|candidates|excluded|corpusFiles|keys|gates|rules|fail)=\d+\b/g,
+];
+const PRIVATE_FORMS = [...ALLOW, ...PLANNING];
+const tokensOf = (s) => ' ' + (s.toLowerCase().match(/[a-z0-9]+/g) ?? []).join(' ') + ' ';
+const unitHash = (s) => createHash('sha256').update(s).digest('hex').slice(0, 16);
+
+function parseNeedles(text) {
+  const records = [];
+  const allow = new Set();
+  let needles = 0;
+  let malformed = 0;
+  for (const raw of text.replace(/^﻿/, '').replace(/\r\n/g, '\n').split('\n')) {
+    if (!raw.trim() || /^\s*#/.test(raw)) continue;
+    const tab = raw.indexOf('\t');
+    if (tab < 0) { malformed++; continue; }
+    const head = raw.slice(0, tab).trim();
+    const tail = raw.slice(tab + 1).trim();
+    if (head === 'allow') { if (/^[0-9a-f]{16}$/i.test(tail)) allow.add(tail.toLowerCase()); else malformed++; continue; }
+    let re;
+    try { re = new RegExp(head, 'i'); } catch { malformed++; continue; }
+    const list = tail.split(',').map((t) => tokensOf(t)).filter((t) => t.trim());
+    if (!list.length) { malformed++; continue; }
+    needles += list.length;
+    records.push({ re, needles: list });
+  }
+  return { records, allow, needles, malformed };
+}
+// The needle file named by the variable's value: unset (empty or absent), unreadable, empty (no needle), malformed, or ok.
+function loadNeedles(path) {
+  if (!path) return { state: 'unset' };
+  let text;
+  try { text = readFileSync(path, 'utf8'); } catch { return { state: 'unreadable' }; }
+  const n = parseNeedles(text);
+  if (n.malformed) return { state: 'malformed', n };
+  if (!n.needles) return { state: 'empty', n };
+  return { state: 'ok', n };
+}
+const NEEDLE_PROBLEM = {
+  unreadable: 'the needle file named by ' + NEEDLES_ENV + ' is unreadable',
+  empty: 'the needle file named by ' + NEEDLES_ENV + ' holds no needle',
+  malformed: 'the needle file named by ' + NEEDLES_ENV + ' holds malformed lines',
+};
+
+// The private units of one file: { line, orig, masked }.
+function privateUnits(text, md, pre) {
+  const out = [];
+  const push = (line, orig) => { const o = collapse(orig); if (o) out.push({ line, orig: o, masked: maskAll(o, pre, PRIVATE_FORMS) }); };
+  if (!md) { text.split('\n').forEach((l, i) => push(i + 1, l)); return out; }
+  const lines = text.split('\n');
+  const mask = fenceMask(lines);
+  lines.forEach((l, i) => { if (mask[i] && !/^ {0,3}(`{3,}|~{3,})/.test(l)) push(i + 1, l); });
+  if (lines[0] === '---') { const e = lines.indexOf('---', 1); for (let i = 1; i < e; i++) push(i + 1, lines[i]); }
+  for (const u of units(text, { rows: true })) {
+    if (u.kind === 'row') { push(u.line, u.text); continue; }
+    const m = maskAll(u.text, pre, PRIVATE_FORMS);
+    for (const [a, b] of sentenceSpans(m)) { const o = u.text.slice(a, b).trim(); if (o) out.push({ line: u.line, orig: o, masked: m.slice(a, b) }); }
+  }
+  return out;
+}
+function unitHits(u, n) {
+  return n.records.some((r) => r.re.test(u.orig) && r.needles.some((t) => tokensOf(u.masked).includes(t))) && !n.allow.has(unitHash(u.orig));
+}
+// files: [{ rel, text, base }] where base offsets line numbers (a diff run's first line minus one).
+function privateScan(n, files, pre) {
+  let units = 0;
+  const hitFiles = new Set();
+  const locate = [];
+  for (const f of files) {
+    for (const u of privateUnits(f.text, /\.md$/i.test(f.rel), pre)) {
+      units++;
+      if (!unitHits(u, n)) continue;
+      hitFiles.add(f.rel);
+      locate.push((f.sha ? f.sha.slice(0, 7) + ' ' + f.rel : f.rel + ':' + ((f.base ?? 0) + u.line)) + ' hash=' + unitHash(u.orig));
+    }
+  }
+  return { units, files: files.length, hits: locate.length, hitFiles: [...hitFiles], locate };
+}
+
+// Added-line runs of a unified diff or of git log -p output: [{ rel, base, text, sha }], plus the commit count.
+function addedRuns(diff) {
+  const runs = [];
+  let file = null;
+  let ln = 0;
+  let cur = null;
+  let sha = null;
+  let header = true;
+  let commits = 0;
+  for (const l of diff.replace(/\r\n/g, '\n').split('\n')) {
+    if (/^commit [0-9a-f]{40}\b/.test(l)) { sha = l.slice(7, 47); commits++; file = null; cur = null; header = true; continue; }
+    if (l.startsWith('diff --git ')) { file = null; cur = null; header = true; continue; }
+    const h = l.match(/^@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@/);
+    if (h) { ln = +h[1]; cur = null; header = false; continue; }
+    if (header) { if (l.startsWith('+++ ')) file = l === '+++ /dev/null' ? null : l.slice(4).replace(/^b\//, ''); continue; }
+    if (l.startsWith('+')) {
+      if (file === null) continue;
+      if (!cur) { cur = { rel: file, base: ln - 1, lines: [], sha }; runs.push(cur); }
+      cur.lines.push(l.slice(1));
+      ln++;
+      continue;
+    }
+    cur = null;
+    if (l.startsWith(' ')) ln++;
+  }
+  return { runs: runs.map((r) => ({ rel: r.rel, base: r.base, sha: r.sha, text: r.lines.join('\n') })), commits };
+}
+
+// D-23's diff guard: an added line that, after the same masks, holds a Windows setting name, a mapped Apple key or a setting
+// word together with a digit, a number word or a state word. The word lists are assembled from pieces.
+const GUARD_WORDS = ['lock' + 'out', 'thresh' + 'old', 'dura' + 'tion', 'hist' + 'ory', 'len' + 'gth', 'a' + 'ge', 'complex' + 'ity', 'expi' + 'ry', 'revers' + 'ible'];
+const GUARD_KEYS = ['MaximumFailed' + 'Attempts', 'FailedAttempts' + 'ResetInMinutes', 'Minimum' + 'Length', 'Passcode' + 'ReuseLimit', 'MaximumPasscode' + 'AgeInDays', 'RequireAlpha' + 'numericPasscode', 'MinimumComplex' + 'Characters'];
+const GUARD_STATES = ['o' + 'n', 'o' + 'ff', 'en' + 'abled', 'dis' + 'abled', 'nev' + 'er', 'not ' + 'defined'];
+const GUARD_NAME_RE = new RegExp('\\b(?:' + [NAME_SRC, ...GUARD_WORDS, ...GUARD_KEYS].join('|') + ')\\b', 'i');
+const GUARD_STATE_RE = new RegExp('\\b(?:' + GUARD_STATES.join('|') + ')\\b', 'i');
+function guardCandidates(runs, pre) {
+  const out = [];
+  for (const r of runs) {
+    r.text.split('\n').forEach((l, i) => {
+      const m = maskAll(collapse(l), pre, PRIVATE_FORMS);
+      if (GUARD_NAME_RE.test(m) && (/\d/.test(m) || NUMWORD_RE.test(m) || GUARD_STATE_RE.test(m))) out.push(r.rel + ':' + (r.base + i + 1));
+    });
+  }
+  return out;
+}
+
+// The private scope: the three documents, every file under the phase directory except sources/, and this leaf.
+function privateScope() {
+  const { dir } = phaseDir();
+  const rels = [...DOCS, ...(dir ? walk(join(ROOT, dir)).map(rel) : []), LEAF];
+  return rels.map((r) => ({ rel: r, text: readFile(r) ?? '' }));
+}
+function gitText(args) {
+  return execFileSync('git', args, { cwd: ROOT, encoding: 'utf8', maxBuffer: 1 << 29 });
+}
+function modeNeedles(label) {
+  const v = loadNeedles(process.env[NEEDLES_ENV]);
+  if (v.state === 'unset') { console.log(label + ' ' + NEEDLES_ENV + ' is unset; nothing scanned'); return { code: 2 }; }
+  if (v.state !== 'ok') { console.log(label + ' ' + NEEDLE_PROBLEM[v.state]); return { code: 1 }; }
+  return { n: v.n };
+}
+function stagedMode(locate) {
+  const { code, n } = modeNeedles('STAGED');
+  if (!n) return code;
+  const pre = allowPhraseRe();
+  const { runs } = addedRuns(gitText(['diff', '--cached', '-U0', '--no-color', '--no-ext-diff']));
+  const r = privateScan(n, runs, pre);
+  console.log('STAGED needles=' + n.needles + ' units=' + r.units + ' hits=' + r.hits + ' hitFiles=' + r.hitFiles.length);
+  for (const f of r.hitFiles) console.log('hit: ' + f);
+  if (locate) for (const x of r.locate) console.log(x);
+  const c = guardCandidates(runs, pre);
+  console.log('DIFF-GUARD candidates=' + c.length);
+  for (const x of c) console.log(x);
+  return r.hits ? 1 : 0;
+}
+function rangeMode(range, locate) {
+  if (!range || range.startsWith('-') || !range.includes('..')) { console.log('RANGE needs an a..b revision range'); return 1; }
+  const { code, n } = modeNeedles('RANGE');
+  if (!n) return code;
+  const { runs, commits } = addedRuns(gitText(['log', '-p', '--no-color', '--no-ext-diff', range, '--']));
+  const r = privateScan(n, runs, allowPhraseRe());
+  console.log('RANGE ' + range + ' commits=' + commits + ' needles=' + n.needles + ' units=' + r.units + ' hits=' + r.hits + ' hitFiles=' + r.hitFiles.length);
+  for (const f of r.hitFiles) console.log('hit: ' + f);
+  if (locate) for (const x of r.locate) console.log(x);
+  return r.hits ? 1 : 0;
+}
+
 // ── Runner ────────────────────────────────────────────────────────────────────────────────────
 const CHECKS = [];
 const check = (id, fn) => CHECKS.push({ id, fn });
@@ -547,6 +753,7 @@ const EXPECT_DELAY = 5;
 const EXPECT_BLOCKS = 8;
 const EXPECT_REGISTER = 10;
 const EXPECT_SECRETS = 2;
+const EXPECT_PRIVATE = 15;
 check('V-161.14-FIXTURES', () => {
   const failed = [];
   const has = (ps, s) => ps.some((p) => p.includes(s));
@@ -659,7 +866,52 @@ check('V-161.14-FIXTURES', () => {
     ['plain text stays silent', identCounts('plain text').guid === 0],
   ]);
 
-  const counts = [['split', nSplit, EXPECT_SPLIT], ['mapping', nMapping, EXPECT_MAPPING], ['delay', nDelay, EXPECT_DELAY], ['blocks', nBlocks, EXPECT_BLOCKS], ['register', nRegister, EXPECT_REGISTER], ['secrets', nSecrets, EXPECT_SECRETS]];
+  // Private matcher cases (RA-8, RA-N2, RA-13, D-23): a temporary needle file with pieces-built tokens and a synthetic record
+  // name, deleted in the finally block. Nothing here reads the environment or git config.
+  const tmp = mkdtempSync(join(tmpdir(), 'cp16114-'));
+  let nPrivate = 0;
+  try {
+    const rec = 'frob\\s+limit';
+    const nf = join(tmp, 'needles.txt');
+    writeFileSync(nf, ['# synthetic', '', rec + '\t' + n1 + ', ' + ['not', 'defined'].join(' '), 'gpo\tone, six, seven, ' + n2, ''].join('\n'));
+    const v = loadNeedles(nf);
+    const n = v.n;
+    const scan = (files) => privateScan(n, files, pre);
+    const md = (text) => [{ rel: 'x.md', text }];
+    const ifYour = 'If your frob limit is ' + n1 + ', the Mac follows.';
+    const other = 'The frob limit reads ' + n1 + ' elsewhere.';
+    const first = scan(md(ifYour)).locate[0] ?? '';
+    writeFileSync(nf, readFileSync(nf, 'utf8') + 'allow\t' + first.split('hash=')[1] + '\n');
+    const withAllow = loadNeedles(nf).n;
+    const allowed = privateScan(withAllow, md(ifYour + '\n\n' + other), pre);
+    const empty = join(tmp, 'empty.txt');
+    writeFileSync(empty, '# only a comment\n');
+    const sha = 'a'.repeat(40);
+    const log = (plus) => ['commit ' + sha, 'Author: x', '', '    msg', '', 'diff --git a/x.md b/x.md', '--- a/x.md', '+++ b/frob limit ' + n1 + '.md', '@@ -1 +1 @@', '-The frob limit is ' + n1 + '.', '+' + plus, ''].join('\n');
+    const logScan = (plus) => scan(addedRuns(log(plus)).runs).hits;
+    const guard = (line) => guardCandidates([{ rel: 'x.md', base: 0, text: line }], pre)[0] !== undefined;
+    nPrivate = run('private', [
+      ['a readable needle file loads', v.state === 'ok' && n.needles > 0],
+      ['each required phrase stays silent', ALLOW_FIXED.every((p) => scan(md('The GPO says ' + p + '.')).hits === 0)],
+      ['a needle inside an "If your" sentence fires', scan(md(ifYour)).hits === 1],
+      ['an allow hash silences exactly its unit', allowed.hits === 1 && !allowed.locate[0].endsWith(first.split('hash=')[1])],
+      ['a needle in a table row fires', scan(md('| frob limit | ' + n1 + ' |')).hits === 1],
+      ['a needle in a fenced line fires', scan(md('```\nfrob limit ' + n1 + '\n```')).hits === 1],
+      ['a needle on a line of a non-markdown file fires', scan([{ rel: 'x.mjs', text: 'const a = 1;\n// frob limit ' + n1 }]).hits === 1],
+      ['a multi-word needle fires', scan(md('The frob limit is not defined.')).hits === 1],
+      ['an unreadable path fails', loadNeedles(join(tmp, 'missing.txt')).state === 'unreadable'],
+      ['a file with no needle fails', loadNeedles(empty).state === 'empty'],
+      ['an unset or empty variable skips', loadNeedles('').state === 'unset' && loadNeedles(undefined).state === 'unset'],
+      ['a git log -p "+" line fires', logScan('The frob limit is ' + n1 + '.') === 1],
+      ['a "-" line and a "+++" header stay silent', logScan('Nothing here.') === 0],
+      ['a staged line pairing a setting name with a number is a guard candidate', guard(SETTINGS[1].name + ' ' + n1)],
+      ['a staged line holding only CLAUSE_ON is not a candidate', !guard(CLAUSE_ON)],
+    ]);
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+
+  const counts = [['split', nSplit, EXPECT_SPLIT], ['mapping', nMapping, EXPECT_MAPPING], ['delay', nDelay, EXPECT_DELAY], ['blocks', nBlocks, EXPECT_BLOCKS], ['register', nRegister, EXPECT_REGISTER], ['secrets', nSecrets, EXPECT_SECRETS], ['private', nPrivate, EXPECT_PRIVATE]];
   for (const [g, n, want] of counts) if (n !== want) failed.push(g + ': ' + n + ' cases, EXPECT ' + want);
   if (failed.length) return bad(failed);
   return ok(counts.map(([g, n]) => g + '=' + n).join(', ') + ' (EXPECT_* met); every case fires or stays silent as designed');
@@ -736,11 +988,18 @@ check('V-161.14-NOSECRETS', () => {
 
 // ── V-161.14-PRIVATE ──────────────────────────────────────────────────────────────────────────
 check('V-161.14-PRIVATE', () => {
-  if (!process.env[NEEDLES_ENV]) return { skip: true, detail: NEEDLES_ENV + ' is unset; the private-needle check did not run' };
-  return bad(['the private matcher is not built yet']);
+  const v = loadNeedles(process.env[NEEDLES_ENV]);
+  if (v.state === 'unset') return { skip: true, detail: NEEDLES_ENV + ' is unset; the private-needle check did not run' };
+  if (v.state !== 'ok') return bad([NEEDLE_PROBLEM[v.state]]);
+  const r = privateScan(v.n, privateScope(), allowPhraseRe());
+  const detail = 'needles=' + v.n.needles + ' records=' + v.n.records.length + ' units=' + r.units + ' files=' + r.files + ' hits=' + r.hits + ' hitFiles=' + r.hitFiles.length;
+  const extra = [...r.hitFiles, ...(LOCATE ? r.locate : [])];
+  return r.hits ? bad([detail, ...extra]) : ok(detail);
 });
 
 // ── Run ───────────────────────────────────────────────────────────────────────────────────────
+if (ARGV.includes('--staged')) process.exit(stagedMode(LOCATE));
+if (ARGV.includes('--range')) process.exit(rangeMode(ARGV[ARGV.indexOf('--range') + 1], LOCATE));
 let pass = 0;
 let fail = 0;
 let skip = 0;
