@@ -28,7 +28,7 @@
 - ✅ **v1.1 APv2 Documentation & Admin Setup Guides** — Phases 11-19 (shipped 2026-04-13)
 - ✅ **v1.0 Autopilot Documentation & Troubleshooting Guides** — Phases 1-10 (shipped 2026-04-10)
 
-**Active milestone: v1.23.** Roadmap created 2026-09-10 — 64/64 requirements mapped across 21 phases (160-167 plus the inserted 161.1, 161.2, 161.3, 161.4, 161.5, 161.6, 161.7, 161.8, 161.9, 161.10, 161.11, 161.12 and 161.13; Phase 161.4 has no requirement ID yet), zero orphans. Phase numbering continues from the v1.22 close at Phase 159. Next: `/gsd-discuss-phase 160`.
+**Active milestone: v1.23.** Roadmap created 2026-09-10 — 67/67 requirements mapped across 22 phases (160-167 plus the inserted 161.1, 161.2, 161.3, 161.4, 161.5, 161.6, 161.7, 161.8, 161.9, 161.10, 161.11, 161.12, 161.13 and 161.14; Phase 161.4 has no requirement ID yet), zero orphans. Phase numbering continues from the v1.22 close at Phase 159. Next: `/gsd-discuss-phase 160`.
 
 ## Phases
 
@@ -542,7 +542,7 @@ Plans:
 ### Phase 161.14: macOS local password policy aligned with the Windows domain GPO, with CISO deviation questions against CIS Level 1 (INSERTED)
 
 **Goal:** Recipe 23's password-policy decision (rows 53 to 56) recommends a local password policy for Secure Enclave Macs that matches the organization's Windows Default Domain Policy GPO, described generically because the repository is public, maps each GPO setting to an Apple Passcode key or records that none exists, and asks the CISO one question for each place where the GPO falls short of CIS Level 1. The phase also takes the 161.13 hand-off: row 45 (`os_sudo_timeout_configure`) as a `pending CISO` row in recipe 23's Exceptions and Deviations register, recipe 23's two sentences that say no pilot has run recipe 24's route, and recipe 24's not-pilot-tested banner. Nothing changes a Mac unless the owner gives a go-ahead at a pilot checkpoint. Inserted 2026-12-08 under the owner /goal, by the owner's ruling of 2026-12-07 (a new phase after 161.13, not a quick task).
-**Requirements**: TBD
+**Requirements**: PWD-01, PWD-02, PWD-03
 **Depends on:** Phase 161.13
 **Plans:** 3 plans
 
