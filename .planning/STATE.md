@@ -5,11 +5,11 @@ milestone_name: phase summary (Phases 160-167) — IN PROGRESS
 current_phase: 161
 current_phase_name: Vendor De-Bloat into the Kiosk Baseline
 status: planning
-stopped_at: Phase 161.13 complete, ready to plan Phase 161
-last_updated: "2026-12-09T06:23:13.672Z"
+stopped_at: Phase 161.14 complete, ready to plan Phase 161
+last_updated: "2026-12-09T06:24:14.873Z"
 last_activity: 2026-12-09
-last_activity_desc: Phase 161.13 complete, transitioned to Phase 161
-state_head: 1246d5a29dfe7cb041b2f1a8a1d47635cdf2761e
+last_activity_desc: Phase 161.14 complete, transitioned to Phase 161
+state_head: 3b3b97993d26eb3d24b0c4cf162102ee7bb8d813
 progress:
   total_phases: 23
   completed_phases: 3
@@ -35,7 +35,7 @@ Phase 161.8 (macOS Microsoft 365 apps deployment and configuration documents thr
 Phase: 161.13 (macOS CIS Level 1 remediation route through Intune) — COMPLETE 2026-12-09: re-verified passed 14/15 (T15 fleet reading deferred to backlog 999.86 by owner ruling O7), UAT complete, secured; ROADMAP [x]
 Phase: 161.14 (macOS local password policy aligned with the Windows domain GPO, inserted 2026-12-08 under /goal, Jira RTS-1061) — PLANNED 2026-12-08: CONTEXT D-01..D-28 plus research amendments RA-1..RA-15 and RA-N1..RA-N8 (c3b758b6); 3 plans, waves 1-3, checker 0 blockers (5111c127)
 Plan: 3 of 3 complete (161.14-01 done 2026-12-08, 756d2c85; 161.14-02 done 2026-12-08, 2c4789bb; 161.14-03 done 2026-12-08, 25375813; owner pilot GO, lockout reading withheld)
-Status: Phase 161.14 plans complete; PWD-01..03 Complete; gates diff=0, apex 117/0/0, range hits=0 over 195 commits; verified passed 20/20 on re-verification 2026-12-09 (T11, T15, T18 owner overrides; O8), UAT complete, secured 22/22, review dispositioned; phase.complete next; nothing pushed
+Status: Phase 161.14 plans complete; PWD-01..03 Complete; gates diff=0, apex 117/0/0, range hits=0 over 195 commits; verified passed 20/20 on re-verification 2026-12-09 (T11, T15, T18 owner overrides; O8), UAT complete, secured 22/22, review dispositioned; COMPLETE 2026-12-09, ROADMAP [x]; nothing pushed
 Phase: 161 — Vendor De-Bloat into the Kiosk Baseline
 Plan: Not started
 Status: Ready to plan
@@ -56,7 +56,7 @@ Plan: 5 of 5 complete. The owner first declined the pilot, then started it on 20
 Status: Pilot done so far, all readings committed to recipe 18 as bold [PILOT]: Step 1 (two legacy update profiles found, neither assigned), Step 2 (pilot group assigned, 2 Macs; broad group created as a Dynamic Device group, rule device.deviceOSType -eq "MacMDM", pilot excluded at policy assignment), Step 3 values (Delay in Days pilot 3 / broad 10, Install Time 12:00, deferrals pilot 2 / broad 7 for minor, major and system, Notifications default true), Steps 4-5 pilot policies created and assigned to the pilot group only (Software Update Settings: deferrals 2, Download / Install OS Updates / Install Security Update AlwaysOn, Program Enrollment AlwaysOff; Enforce Latest: Delay 3, Install Time 12:00). Readings: catalog names and preview / (Unsupported) labels; Enforce Latest scheduled a major upgrade (26.5.2 to 27.2.1, notification text recorded); Delay in Days counted from policy creation for an already-posted update; deadline shown in the notification, not in System Settings (Verification pass rule amended to read the notification); automatic update controls on and greyed out and no beta option while enforcement assigned; Supervised Yes for both pilot Macs. Tenant object names are in the Intune admin center (policies named "macOS - DDM Software Update Settings - Pilot" and "macOS - DDM Enforce Latest - Pilot").
 Next (resume here): (1) read in Intune whether both pilot policies report Success and the pilot Mac's per-device "macOS software updates" report (current version, pending version, install state, install reason); (2) after the scheduled deadline 2026-11-29 12:00 local, ask the owner whether the 26.5.2 pilot Mac upgraded to 27.2.1 on its own and its OS version after; (3) if both pass, create the broad group's two policies (Delay 10, deferrals 7, same other values) assigned to the broad group with the pilot group under Excluded groups; record each reading in recipe 18, run the leaf, check-phase-54, C17, nav-hub and check-prose-style, commit; (4) then the D-24 status decision (Approved only if the pilot passed; flip-then-register with the publish canary 238 to 239 in one commit) via /gsd-verify-work 161.6. Before any further pilot write-back the SECURITY carried obligation applies: no tenant, device or user names in docs; land backlog 999.16 or re-run /gsd-secure-phase 161.6 after write-back. 161.5-05, 161.3-04 and 161-04 are still paused at owner checkpoints.
 Also in progress (2026-11-26): (a) Phase 161.5-05 recipe 17 owner pilot: Steps 1-6 done and committed as [PILOT] (e9cc4fe7, 8db992eb, 55cbe4c9, 5efbce24, 05093bbc): real_time, no other filter, no existing MAU profile, the five profiles at 6f37485b plus the Defender MAU profile and com.microsoft.wdav.xml (tamper audit) in the owner's Downloads folder (defender-mac-profiles), seven Custom profiles created on Device channel and assigned to the Defender profiles group (0 devices at creation). Resume at Step 7: once a Mac enrolls into that group, read all seven profiles' check-in reports for Succeeded and the owner's `sudo profiles show -type configuration` output, then Step 8 onboarding. Before Step 7 resumes (Phase 161.8 plan 03, 2026-11-27): recipe 17 and guide 13 now name the Microsoft AutoUpdate profile without the Defender prefix and describe it as one profile shared with recipe 20; the profile already uploaded is unchanged and Step 7 needs no new action; renaming the tenant's profile to match and extending it with the Office records are owner actions, taken only after recipe 20 Step 3's reading and after confirming which Macs the Defender profiles group reaches. The owner plans to wipe and ADE re-enroll the pilot Mac for the SentinelOne and GlobalProtect pilots; recipe 18's 26.5.2 pilot Mac must not be wiped before the 2026-11-29 deadline. (b) Phase 161.7 (macOS FileVault recipe, inserted 2026-11-26 under /goal): discuss done (grill tree, Finder 37 / Adversary / Referee 36 real, CONTEXT D-01..D-31, D-02 amended to no scoped correction), FVE-01..02, Jira RTS-1034; next /gsd-plan-phase 161.7. Owner answered on 2026-11-26 which enrollment profile the Defender Macs use; see the open tenant action on the Phase line.
-Last activity: 2026-12-09 — Phase 161.13 complete, transitioned to Phase 161
+Last activity: 2026-12-09 — Phase 161.14 complete, transitioned to Phase 161
 Last activity: 2026-12-09 - Completed quick task 261208-poy: GPO range-scan gaps from the nqd ponytail review
 Last activity: 2026-12-04 — Phase 161.12 complete, transitioned to Phase 161
 Last activity: 2026-12-04 - Completed quick task 261204-06r: projection Referee applied (58 of 96) and fence review fixes; mutants 21/21, apex 117/0/0
@@ -560,7 +560,7 @@ docs/android-lifecycle/01-android-prerequisites.md
 ## Session Continuity
 
 Last session: 2026-12-04T02:52:45.916Z
-Stopped at: Phase 161.13 complete, ready to plan Phase 161
+Stopped at: Phase 161.14 complete, ready to plan Phase 161
 Resume file: None
 Next action: `/gsd-execute-phase 161` (resumes 161-04 at Task 2; safe-resume gate will flag the three Task 1 commits)
 
