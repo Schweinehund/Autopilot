@@ -119,10 +119,16 @@ git config --local autopilot.gpoNeedles "<path to your private needle file>"   #
 
 The environment variable wins, and `git config --type=path` expands a leading `~/`.
 
-- **What is scanned.** Every added line and every commit message of the outgoing revisions, by
-  `check-phase-161.14.mjs --range` with the tenant scan's revision arguments.
-- **Output.** The leaf's `RANGE` count line and the hit paths (`commit messages` for a message hit). Never a
-  needle, a record or the file's path.
+- **What is scanned.** The outgoing revisions, by `check-phase-161.14.mjs --range` with the tenant scan's
+  revision arguments: every added line, with each merge diffed against its first parent so a conflict
+  resolution is seen; every commit message; and the message of every annotated tag the push sends. Messages
+  and tag messages are scanned twice, line by line and each whole message as one unit, so a value wrapped
+  onto another line or into the body is still seen.
+- **Not scanned.** Files git treats as binary, including UTF-16 text such as the default output of
+  PowerShell 5.1 `>`, because `git log -p` prints no lines for them. For a tag that points at another tag,
+  only the outer tag's message is scanned.
+- **Output.** The leaf's `RANGE` count line and the hit paths (`commit messages` and
+  `commit messages (whole)` for a message or tag-message hit). Never a needle, a record or the file's path.
 - **Nothing configured, or the file is unreadable.** The hook prints a `WARNING` to stderr that names the
   variable and the config key, skips the scan and allows the push.
 - **File configured.** The hook fails closed: a hit, an empty or malformed needle file, a missing leaf or a
