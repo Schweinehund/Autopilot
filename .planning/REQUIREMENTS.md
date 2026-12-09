@@ -169,6 +169,16 @@ This section was added 2026-12-08 for Phase 161.14, inserted after Phase 161.13 
 - [x] **PWD-02**: Recipe 23 asks the CISO how to close each gap the GPO-matched option leaves against CIS, in a deviation block each for lockout, length, history and complexity; the register's Decision needed cells and the ledger's Projected notes for rows 53 to 56 point at those blocks; the pilot outcome, or its decline, is recorded as relations only; and the owner's private CISO page carries the questions, with nothing from it committed.
 - [x] **PWD-03**: The 161.13 hand-off lands: recipe 23's register lists row 45 (os_sudo_timeout_configure) as pending the CISO and Security Team with a resolving link to recipe 24's sudo question; recipe 23's callout and See Also say the fix route was piloted on one Mac and assigned to the baseline group on 2026-12-07; recipe 24's banner and its row 45 callout say what ran; and the 161.13 leaf's banner constant moves in the same commit.
 
+### macOS -- CIS Level 1 pilot completion and ledger reconciliation (PLT)
+
+This section was added 2026-12-09 for Phase 161.15, inserted after Phase 161.14 and re-scoped by the owner rulings of 2026-12-09; decisions in 161.15-CONTEXT.md D-01 to D-23, rulings in discuss/161.15-owner-rulings-2026-12-09.md and discuss/161.15-delta-referee.md.
+
+- [ ] **PLT-01**: A fresh read-only pilot reading after the 2026-12-09 Passcode rollback and a final reading after the last owner-gated pilot change are recorded in 161.15-EVIDENCE.md as UTC times, the build, counts and rule IDs only, and every unexplained change (rows 27, 30 and 86, row 19's confirmation, row 84's assignment, and each row that differs between the two readings) is diagnosed read-only.
+- [ ] **PLT-02**: The replacement research for the ten deprecated-key rows and the N/A research for rows 18 and 88 are saved as source bytes under the phase's sources/ with a SHA-256 index and a claim ledger that both quote checkers pass, and the owner's decision on rows 18 and 88 is recorded, with a backlog route if both stay check-only.
+- [ ] **PLT-03**: Recipe 23's Rollback gains a Passcode rung with no numbers before any pilot test, and the recovery route, the auto-reset test, the row 50 screen unlock pilot, the replacement and row 30 pilots and the owner's hand checks each run only on the owner's word on the one-Mac pilot group, or are recorded as declined with a named backlog route filed in the same task.
+- [ ] **PLT-04**: Recipe 23's ledger Pilot cells take the final reading in a new slot that the 161.12 leaf's grammar, pins, fixtures and mutants accept in the same commit; Projected cells name their population, with 999.61's re-projection, row 75, rows 53 to 56 pointing at their decision blocks and a deprecated-key note on each declined row; the banner, the stale pilot sentences, recipe 24's Summary and In-Scope intro and the hub rows are corrected; and the exit test holds on the final reading.
+- [ ] **PLT-05**: scripts/validation/check-phase-161.15.mjs pins the phase's sources, the Passcode rung's no-number rule, the drift fixes and the no-secrets rule, and Phase 167's scope note names the STRING '161.15' for CHAIN_EXTRA.
+
 ### ClickOnce — STORIS SCiX kiosk investigation (CLK)
 
 `[MEASURED]` `Trace-StorisEula.ps1` ships in `assets/recipes/06-walk-up-avd-kiosk/diagnostics/` and RE-237 states it is untested. STORIS SCiX has no public documentation — every claim is `[PILOT]`.
@@ -290,6 +300,11 @@ Which phases cover which requirements.
 | PWD-01 | Phase 161.14 | Complete |
 | PWD-02 | Phase 161.14 | Complete |
 | PWD-03 | Phase 161.14 | Complete |
+| PLT-01 | Phase 161.15 | Pending |
+| PLT-02 | Phase 161.15 | Pending |
+| PLT-03 | Phase 161.15 | Pending |
+| PLT-04 | Phase 161.15 | Pending |
+| PLT-05 | Phase 161.15 | Pending |
 | CLK-01 | Phase 163 | Pending |
 | CLK-02 | Phase 163 | Pending |
 | HYG-01 | Phase 162 | Pending |
@@ -303,10 +318,10 @@ Which phases cover which requirements.
 
 **Coverage:**
 
-- v1.23 requirements: 67 total
-- Mapped to phases: 67
+- v1.23 requirements: 72 total
+- Mapped to phases: 72
 - Unmapped: 0
 
 ---
 *Requirements defined: 2026-09-10*
-*Last updated: 2026-12-08 (Phase 161.14 plan 01): 67/67 requirements mapped across 22 phases (160-167 plus the inserted 161.1 to 161.14), zero orphans*
+*Last updated: 2026-12-09 (Phase 161.15 plan 01): 72/72 requirements mapped across 23 phases (160-167 plus the inserted 161.1 to 161.15), zero orphans*
