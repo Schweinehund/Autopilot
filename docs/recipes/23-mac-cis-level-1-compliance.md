@@ -524,6 +524,10 @@ This recipe stays a Draft: two pilot readings and a follow-up reading, the secon
 
 - **What you lose:** The prepared script's upload. Generate it again from Step 2 if you need it.
 
+**Rung 4: Unassign the Passcode policy.** Before you change anything, confirm the recovery route at the Mac: restart the Mac and sign in as the managed administrator account with the password that Intune holds for it. Use this route if a user can't sign in, because fast user switching is off and you can't reach the managed administrator account from a locked session. Then remove the device group from the Passcode policy's assignments. On the pilot Mac, sign-in was restored after the Mac's next Intune check-in, with no command run on the Mac. The platform default lockout limit stays in force through the remaining Screen Lock declaration, a Passcode declaration that sets only the inactivity and grace period `[PILOT]`.
+
+- **What you lose:** The Mac's local password rules return to the platform defaults.
+
 ## Configuration-Caused Failures
 
 | Symptom | Cause and fix | Runbook |
