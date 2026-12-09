@@ -153,7 +153,7 @@ Key settings:
 
 **If a compliance regime requires expiration:** set **Password expiration (days) = 90** (or your mandated interval). The user is prompted to create a new password when it expires. *(Microsoft: "enter 90 to expire the password after 90 days… users are prompted to create a new password"—[Apple device restriction settings](https://learn.microsoft.com/intune/device-configuration/templates/ref-device-restrictions-apple#password).)* This is **user-driven expiration**, not silent rotation like the LAPS administrator account.
 
-CIS Level 1 for macOS is such a regime. It asks for a maximum age of 365 days and a history of 24 beside a minimum length of 15 and a lockout of 5. The [password-policy decision in the CIS Level 1 recipe](../recipes/23-mac-cis-level-1-compliance.md#password-policy) offers these choices, pending the CISO: matching the domain password GPO, the CIS values, or no local policy. The choice that matches the GPO keeps your GPO's maximum age, against the best-practice advice on this page and NIST's.
+CIS Level 1 for macOS is such a regime. It asks for a maximum age of 365 days and a history of 24 beside a minimum length of 15 and a lockout of 5. The [password-policy decision in the CIS Level 1 recipe](../recipes/23-mac-cis-level-1-compliance.md#password-policy) offers these choices, pending the CISO: matching the domain password GPO, the CIS values, or no local policy. The choice that matches the GPO keeps by default your GPO's maximum age, against the best-practice advice on this page and NIST's.
 
 > **What breaks if misconfigured:** Forcing periodic expiration on a Secure Enclave fleet adds password friction (undermining the Touch ID / passwordless UX) and tends to weaken passwords.
 
