@@ -71,7 +71,7 @@ Full per-phase goals, dependencies, requirements and success criteria are in `##
 - [ ] **Phase 161.10: macOS Location Services enforcement recipe through Intune (scheduled shell script, time zone, Setup Assistant pane)** (INSERTED) — Location Services and automatic time zone on Intune-managed Macs: a scheduled shell script recipe plus the Setup Assistant pane guidance
 - [x] **Phase 161.11: macOS Outlook and OneDrive first-run configuration through Intune** (INSERTED) — Formalize the 2026-12-02 POC Outlook and OneDrive tenant configs (allowed email domains, OneDrive first-run keys, File Provider auto-enable, notifications, first-login start) into the documents (completed 2026-12-03)
 - [x] **Phase 161.12: macOS secure baseline gap closure against mSCP CIS Level 1 for macOS 27** (INSERTED) — Close the measured gap between the macOS secure baseline (recipe 21 and its sibling recipes) and the 97 rules of mSCP `cis_lvl1_macos_27.0` (promoted from backlog 999.52) (completed 2026-12-04)
-- [ ] **Phase 161.13: macOS CIS Level 1 remediation route through Intune for the fixable check-only rules** (INSERTED) — Pilot an mSCP `--fix` shell-script route for the fixable check-only rules on the one-Mac pilot group, then roll out with the owner's go-ahead
+- [x] **Phase 161.13: macOS CIS Level 1 remediation route through Intune for the fixable check-only rules** (INSERTED) — Pilot an mSCP `--fix` shell-script route for the fixable check-only rules on the one-Mac pilot group, then roll out with the owner's go-ahead (completed 2026-12-09)
 - [ ] **Phase 161.14: macOS local password policy aligned with the Windows domain GPO, with CISO deviation questions against CIS Level 1** (INSERTED) — Recipe 23's password-policy decision matches the organization's Windows domain password GPO for Secure Enclave Macs, with a CISO question for each deviation from CIS Level 1, and takes the 161.13 hand-off (row 45, the pilot sentences)
 - [ ] **Phase 161.15: macOS secure baseline delivery to the build groups and CIS Level 1 ledger reconciliation** (INSERTED) — Finish every CIS Level 1 setting on the one-Mac pilot (fresh reading after the 2026-12-09 rollback, the deprecated-key rows, rows 18 and 88, the lockout auto-reset and row 50 checkpoints, the owner's hand checks) and reconcile recipe 23's ledger by population; build-group delivery moved to backlog 999.86 by owner ruling O1
 - [ ] **Phase 162: Riders — Glossary & DEFER-121-07-A Cleanup** — Add kiosk-class glossary terms and close the recurring `DEFER-121-07-A` open-item resurfacing
@@ -526,19 +526,19 @@ Plans:
 **Goal:** Close the fixable `check-only` rows that the 161.12 post-build reading still fails (audit, sudo, sharing services, password hints, home folder permissions, wake for network access, install-log retention, the System Settings lock, plus the login banner and time server rows). Build an Intune shell-script route that runs mSCP's generated script with `--fix` for selected rules only, pilot it on the one-Mac pilot group, re-read the same Mac, and roll out to the build groups only with the owner's go-ahead. External-volume encryption stays manual, and the four password rules plus screen unlock stay pending the CISO (decision memo sent 2026-12-05). Inserted 2026-12-05 under the owner /goal, owner answer "Yes, new phase (Recommended)".
 **Requirements**: REM-01, REM-02, REM-03, REM-04
 **Depends on:** Phase 161.12
-**Plans:** 10 plans
+**Plans:** 10/10 plans complete
 
 Plans:
-- [ ] 161.13-01-PLAN.md — pre-edit gate baseline, recipe 24's published contract (RE-261) and the claim ledger
-- [ ] 161.13-02-PLAN.md — tracer: RE-261 registry row, canary 255, recipe 24 skeleton with the in-scope table, the leaf at six checks, recipe 23 and hub links, the mutant script
-- [ ] 161.13-03-PLAN.md — the route's fences (reads, baselines, generate, prepare, capture, wave 1 tail, wave 2 guard, restore) with FENCES and ZSH
-- [ ] 161.13-04-PLAN.md — the nine Ask-the-admin blocks, Intune, reading, schedule and rollback sections, DECISIONBLOCK
-- [ ] 161.13-05-PLAN.md — fresh-process fact-check judge and adversarial review of recipe 24
-- [ ] 161.13-06-PLAN.md — Phase 167 scope note and backlog, the owner pre-read, checkpoint 1
-- [ ] 161.13-07-PLAN.md — checkpoint 1 choices applied, the wave 1 script built and checked off-repo, the D-37 zsh measurement, checkpoint 2
-- [ ] 161.13-08-PLAN.md — checkpoint 3 for wave 1 and the pilot write-back
-- [ ] 161.13-09-PLAN.md — wave 2's own build and checkpoints 2 and 3, if chosen
-- [ ] 161.13-10-PLAN.md — wave 2 write-back, rollout scripts, checkpoint 4, post-wave comparison and STATE hand-off
+- [x] 161.13-01-PLAN.md — pre-edit gate baseline, recipe 24's published contract (RE-261) and the claim ledger
+- [x] 161.13-02-PLAN.md — tracer: RE-261 registry row, canary 255, recipe 24 skeleton with the in-scope table, the leaf at six checks, recipe 23 and hub links, the mutant script
+- [x] 161.13-03-PLAN.md — the route's fences (reads, baselines, generate, prepare, capture, wave 1 tail, wave 2 guard, restore) with FENCES and ZSH
+- [x] 161.13-04-PLAN.md — the nine Ask-the-admin blocks, Intune, reading, schedule and rollback sections, DECISIONBLOCK
+- [x] 161.13-05-PLAN.md — fresh-process fact-check judge and adversarial review of recipe 24
+- [x] 161.13-06-PLAN.md — Phase 167 scope note and backlog, the owner pre-read, checkpoint 1
+- [x] 161.13-07-PLAN.md — checkpoint 1 choices applied, the wave 1 script built and checked off-repo, the D-37 zsh measurement, checkpoint 2
+- [x] 161.13-08-PLAN.md — checkpoint 3 for wave 1 and the pilot write-back
+- [x] 161.13-09-PLAN.md — wave 2's own build and checkpoints 2 and 3, if chosen
+- [x] 161.13-10-PLAN.md — wave 2 write-back, rollout scripts, checkpoint 4, post-wave comparison and STATE hand-off
 
 ### Phase 161.14: macOS local password policy aligned with the Windows domain GPO, with CISO deviation questions against CIS Level 1 (INSERTED)
 
