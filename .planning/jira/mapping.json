@@ -1171,24 +1171,24 @@
         },
         "161.13": {
           "issueKey": "RTS-1054",
-          "status": "todo",
+          "status": "done",
           "name": "macOS CIS Level 1 remediation route through Intune for the fixable check-only rules"
         },
         "161.14": {
           "issueKey": "RTS-1061",
-          "status": "in_progress",
+          "status": "done",
           "name": "macOS local password policy aligned with the Windows domain GPO, with CISO deviation questions against CIS Level 1"
         },
         "161.15": {
           "issueKey": "RTS-1062",
-          "status": "todo",
+          "status": "in_progress",
           "name": "macOS secure baseline delivery to the build groups and CIS Level 1 ledger reconciliation"
         }
       },
       "note": "2026-11-18: auth restored; Epic and 9 phase Stories created and synced (160 Done, 161 In Progress, rest To Do). Superseded note: 2026-09-10: Epic NOT created. Atlassian MCP returns the generic 'trouble completing this action' error on every call and the REST fallback's refresh_token was rotated/invalidated by the earlier session. Re-run `/mcp` to re-auth, then `jira-milestone create v1.23` (fills epicKey, status=created) and `sync v1.23` after ROADMAP approval."
     }
   },
-  "lastUpdated": "2026-12-02",
+  "lastUpdated": "2026-12-09",
   "notes": "Full backfill sync 2026-05-30: closed RTS-430/431 (Phase 6+7, stale Backlog → Done) and created 63 retroactive epics RTS-552..RTS-614 covering Phases 8-70 across v1.0/v1.1/v1.2/v1.3/v1.4/v1.4.1/v1.5/v1.6/v1.7 milestones. All epics in Done state with retroactive closure comments. Per-milestone labels added (autopilot-docs, v1, v1.X). Non-contiguous epic key allocation in some ranges reflects concurrent agent creation. v1.6 phase details reconstructed from v1.6-MILESTONE-AUDIT.md Pillar sections (no v1.6-ROADMAP archived). v1.8 milestone planning pending.",
   "assigneeAccountId": "712020:70012a54-aa0a-46d8-bf7a-4b5eab5925bb"
 }
