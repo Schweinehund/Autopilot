@@ -53,8 +53,10 @@
 //   node scripts/validation/check-phase-161.14.mjs --staged [--locate]
 //       the matcher over the added lines of the staged diff, then the D-23 diff-guard review list (path:line only)
 //   node scripts/validation/check-phase-161.14.mjs --range <a..b | revisions with ^x or --not> [--locate]
-//       the matcher over every added line of git log -p over those revisions (RA-13) and over every commit message in them
-//       (T-161.14-18); revisions are non-dash arguments, --not and --remotes=<remote>, and one must exclude history
+//       the matcher over every added line of git log -p over those revisions, each merge diffed against its first parent
+//       (RA-13), over every commit message in them, line by line and whole (T-161.14-18), and over the message of each
+//       annotated tag named by its full object name; files git treats as binary are not scanned; revisions are non-dash
+//       arguments, --not and --remotes=<remote>, and one must exclude history
 // Exit code: checks, 0 if no check FAILs (a SKIP is not a failure), else 1. Modes: 0 clean (guard candidates are a review
 // list), 1 on a hit or an unusable needle file, 2 with AUTOPILOT_GPO_NEEDLES unset or empty.
 
@@ -693,10 +695,21 @@ function addedRuns(diff) {
   return { runs: runs.map((r) => ({ rel: r.rel, base: r.base, sha: r.sha, text: r.lines.join('\n') })), commits };
 }
 
-// Commit messages are published and git log -p's "+" lines never hold them, so they enter as one non-markdown file.
+// Commit messages and tag texts (NUL-separated in messages) are published, and git log -p's "+" lines never hold them. The
+// whole-message entry catches a needle anywhere in one message; the line entry keeps today's per-line verdicts.
 function rangeFiles(logP, messages) {
   const { runs, commits } = addedRuns(logP);
-  return { files: [...runs, { rel: 'commit messages', text: messages }], commits };
+  const whole = messages.split('\0').map((m) => m.replace(/\s+/g, ' ')).join('\n');
+  return { files: [...runs, { rel: 'commit messages', text: messages.replaceAll('\0', '\n') }, { rel: 'commit messages (whole)', text: whole }], commits };
+}
+// shortcut: files git treats as binary, UTF-16 included, print no "+" lines and are not scanned; decode such blobs if one ever has to be scanned
+// shortcut: a tag that points at another tag is scanned for its own message only; follow the chain if nested tags are ever pushed
+function rangeSources(revs, cwd = ROOT, env = process.env) {
+  const git = (args) => gitText(args, cwd, env);
+  // Only full object names are probed, so ^x, --not and --remotes= never reach cat-file.
+  const tags = revs.filter((a) => /^[0-9a-f]{40}$/.test(a) && git(['cat-file', '-t', a]).trim() === 'tag').map((a) => git(['cat-file', 'tag', a]));
+  const messages = [git(['log', '-z', '--format=%H%n%B', ...revs, '--']), ...tags].join('\0');
+  return rangeFiles(git(['log', '-p', '--diff-merges=first-parent', '--no-color', '--no-ext-diff', ...revs, '--']), messages);
 }
 
 // D-23's diff guard: an added line that, after the same masks, holds a Windows setting name, a mapped Apple key or a setting
@@ -731,8 +744,8 @@ function privateScope() {
   });
   return { files, missing };
 }
-function gitText(args) {
-  return execFileSync('git', args, { cwd: ROOT, encoding: 'utf8', maxBuffer: 1 << 29 });
+function gitText(args, cwd = ROOT, env = process.env) {
+  return execFileSync('git', args, { cwd, env, encoding: 'utf8', maxBuffer: 1 << 29 });
 }
 function modeNeedles(label) {
   const v = loadNeedles(process.env[NEEDLES_ENV]);
@@ -760,7 +773,7 @@ function rangeMode(revs, locate) {
   if (!revs.length || !revs.every(okArg) || !bounded) { console.log('RANGE needs an a..b range or revisions with a ^ or --not exclusion'); return 1; }
   const { code, n } = modeNeedles('RANGE');
   if (!n) return code;
-  const { files, commits } = rangeFiles(gitText(['log', '-p', '--no-color', '--no-ext-diff', ...revs, '--']), gitText(['log', '--format=%H%n%B', ...revs, '--']));
+  const { files, commits } = rangeSources(revs);
   const r = privateScan(n, files, allowPhraseRe());
   console.log('RANGE ' + revs.join(' ') + ' commits=' + commits + ' needles=' + n.needles + ' units=' + r.units + ' hits=' + r.hits + ' hitFiles=' + r.hitFiles.length);
   for (const f of r.hitFiles) console.log('hit: ' + f);
@@ -781,7 +794,7 @@ const EXPECT_DELAY = 5;
 const EXPECT_BLOCKS = 8;
 const EXPECT_REGISTER = 10;
 const EXPECT_SECRETS = 2;
-const EXPECT_PRIVATE = 20;
+const EXPECT_PRIVATE = 23;
 check('V-161.14-FIXTURES', () => {
   const failed = [];
   const has = (ps, s) => ps.some((p) => p.includes(s));
@@ -895,7 +908,8 @@ check('V-161.14-FIXTURES', () => {
   ]);
 
   // Private matcher cases (RA-8, RA-N2, RA-13, D-23): a temporary needle file with pieces-built tokens and a synthetic record
-  // name, deleted in the finally block. Nothing here reads the environment or git config.
+  // name, deleted in the finally block. The git cases run in a temporary repository under the same directory, with GIT_
+  // variables removed and identity, signing and line endings given on the command line.
   const tmp = mkdtempSync(join(tmpdir(), 'cp16114-'));
   let nPrivate = 0;
   try {
@@ -923,6 +937,24 @@ check('V-161.14-FIXTURES', () => {
     const sha = 'a'.repeat(40);
     const log = (plus) => ['commit ' + sha, 'Author: x', '', '    msg', '', 'diff --git a/x.md b/x.md', '--- a/x.md', '+++ b/frob limit ' + n1 + '.md', '@@ -1 +1 @@', '-The frob limit is ' + n1 + '.', '+' + plus, ''].join('\n');
     const logScan = (plus) => scan(addedRuns(log(plus)).runs).hits;
+    const repo = join(tmp, 'repo');
+    // An inherited GIT_DIR or GIT_INDEX_FILE would point these calls at the real repository.
+    const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith('GIT_')));
+    gitText(['-c', 'init.defaultBranch=main', 'init', '-q', repo], tmp, env);
+    const g = (...args) => gitText(['-c', 'user.name=fixture', '-c', 'user.email=fixture@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'core.autocrlf=false', ...args], repo, env).trim();
+    const put = (from, file, text, msg, ...parents) => {
+      if (from) g('read-tree', from);
+      writeFileSync(join(repo, file), text);
+      g('add', file);
+      return g('commit-tree', g('write-tree'), ...parents.flatMap((p) => ['-p', p]), '-m', msg);
+    };
+    const A = put(null, 'a.txt', 'base\n', 'Base');
+    const W = put(A, 'c.txt', 'clean\n', 'Set the frob\n\nlimit reads\n' + n1 + '. After the wrap.', A);
+    const S = put(A, 's.txt', 'side\n', 'Side', A);
+    const M = put(S, 'a.txt', 'base\nThe frob limit is ' + n1 + '.\n', 'Merge side', A, S);
+    g('tag', '-a', '-m', 'The frob limit is ' + n1 + '.', 't1', A);
+    const T = g('rev-parse', 't1');
+    const viaGit = (revs) => { const r = scan(rangeSources(revs, repo, env).files); return r.hits + ' ' + r.hitFiles.join(','); };
     const guard = (line) => guardCandidates([{ rel: 'x.md', base: 0, text: line }], pre)[0] !== undefined;
     nPrivate = run('private', [
       ['a readable needle file loads', v.state === 'ok' && n.needles > 0],
@@ -942,7 +974,10 @@ check('V-161.14-FIXTURES', () => {
       ['an unset or empty variable skips', loadNeedles('').state === 'unset' && loadNeedles(undefined).state === 'unset'],
       ['a git log -p "+" line fires', logScan('The frob limit is ' + n1 + '.') === 1],
       ['a "-" line and a "+++" header stay silent', logScan('Nothing here.') === 0],
-      ['a needle in a commit message body fires', scan(rangeFiles(log('Nothing here.'), sha + '\n\nThe frob limit reads ' + n1 + ' in a body.\n').files).hits === 1],
+      ['a needle in a commit message body fires', scan(rangeFiles(log('Nothing here.'), sha + '\n\nThe frob limit reads ' + n1 + ' in a body.\n').files).hitFiles.join(',') === 'commit messages,commit messages (whole)'],
+      ['a needle anywhere in one real commit message, across a paragraph break and a wrap, fires', viaGit([W, '^' + A]) === '1 commit messages (whole)'],
+      ['a needle in a real merge resolution fires', viaGit([M, '^' + A, '^' + S]) === '1 a.txt'],
+      ['a needle in a real annotated tag message, the tag alone, fires', viaGit([T, '^' + A]) === '2 commit messages,commit messages (whole)'],
       ['a staged line pairing a setting name with a number is a guard candidate', guard(SETTINGS[1].name + ' ' + n1)],
       ['a staged line holding only CLAUSE_ON is not a candidate', !guard(CLAUSE_ON)],
     ]);
