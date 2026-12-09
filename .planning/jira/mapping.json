@@ -1,1194 +1,1194 @@
 {
-    "cloudId": "a04fcb6a-ae5a-4f81-95e7-83941226b47b",
-    "projectKey": "RTS",
-    "epicIssueTypeId": "10000",
-    "phaseIssueType": "Story",
-    "labels": [
-        "autopilot-docs",
-        "v1"
-    ],
-    "requiredFields": {
-        "duedate": "YYYY-MM-DD (system field)",
-        "customfield_10553": "Epic start date (YYYY-MM-DD)",
-        "customfield_10224": "Account ID - integer only (4=New Dev, 5=Maintenance, 6=Small)"
+  "cloudId": "a04fcb6a-ae5a-4f81-95e7-83941226b47b",
+  "projectKey": "RTS",
+  "epicIssueTypeId": "10000",
+  "phaseIssueType": "Story",
+  "labels": [
+    "autopilot-docs",
+    "v1"
+  ],
+  "requiredFields": {
+    "duedate": "YYYY-MM-DD (system field)",
+    "customfield_10553": "Epic start date (YYYY-MM-DD)",
+    "customfield_10224": "Account ID - integer only (4=New Dev, 5=Maintenance, 6=Small)"
+  },
+  "transitions": {
+    "done": {
+      "id": "41",
+      "name": "Done"
     },
-    "transitions": {
-        "done": {
-            "id": "41",
-            "name": "Done"
+    "inProgress": {
+      "id": "31",
+      "name": "In Progress"
+    },
+    "toDo": {
+      "id": "2",
+      "name": "To Do"
+    },
+    "canceled": {
+      "id": "7",
+      "name": "Canceled"
+    },
+    "backlog": {
+      "id": "11",
+      "name": "Backlog"
+    }
+  },
+  "phases": {
+    "1": {
+      "epicKey": "RTS-425",
+      "name": "Foundation",
+      "milestone": "v1.0",
+      "status": "completed",
+      "completedDate": "2026-03-12"
+    },
+    "2": {
+      "epicKey": "RTS-426",
+      "name": "Lifecycle",
+      "milestone": "v1.0",
+      "status": "completed",
+      "completedDate": "2026-03-14"
+    },
+    "3": {
+      "epicKey": "RTS-427",
+      "name": "Error Codes",
+      "milestone": "v1.0",
+      "status": "completed",
+      "completedDate": "2026-03-15"
+    },
+    "4": {
+      "epicKey": "RTS-428",
+      "name": "L1 Decision Trees",
+      "milestone": "v1.0",
+      "status": "completed",
+      "completedDate": "2026-03-20"
+    },
+    "5": {
+      "epicKey": "RTS-429",
+      "name": "L1 Runbooks",
+      "milestone": "v1.0",
+      "status": "completed",
+      "completedDate": "2026-03-20"
+    },
+    "6": {
+      "epicKey": "RTS-430",
+      "name": "L2 Runbooks",
+      "milestone": "v1.0",
+      "status": "completed",
+      "completedDate": "2026-03-21"
+    },
+    "7": {
+      "epicKey": "RTS-431",
+      "name": "Navigation",
+      "milestone": "v1.0",
+      "status": "completed",
+      "completedDate": "2026-03-23"
+    },
+    "8": {
+      "epicKey": "RTS-552",
+      "name": "Reference & Index Anchor Completeness",
+      "milestone": "v1.0",
+      "status": "completed",
+      "completedDate": "2026-04-08"
+    },
+    "9": {
+      "epicKey": "RTS-553",
+      "name": "Navigation Wiring Fixes",
+      "milestone": "v1.0",
+      "status": "completed",
+      "completedDate": "2026-04-09"
+    },
+    "10": {
+      "epicKey": "RTS-554",
+      "name": "Navigation Polish & Cross-Linking",
+      "milestone": "v1.0",
+      "status": "completed",
+      "completedDate": "2026-04-10"
+    },
+    "11": {
+      "epicKey": "RTS-555",
+      "name": "APv2 Lifecycle Foundation",
+      "milestone": "v1.1",
+      "status": "completed",
+      "completedDate": "2026-04-11"
+    },
+    "12": {
+      "epicKey": "RTS-556",
+      "name": "APv2 Failure Index",
+      "milestone": "v1.1",
+      "status": "completed",
+      "completedDate": "2026-04-12"
+    },
+    "13": {
+      "epicKey": "RTS-557",
+      "name": "APv2 L1 Decision Trees & Runbooks",
+      "milestone": "v1.1",
+      "status": "completed",
+      "completedDate": "2026-04-12"
+    },
+    "14": {
+      "epicKey": "RTS-558",
+      "name": "APv2 L2 Runbooks",
+      "milestone": "v1.1",
+      "status": "completed",
+      "completedDate": "2026-04-12"
+    },
+    "15": {
+      "epicKey": "RTS-559",
+      "name": "APv2 Admin Setup Guides",
+      "milestone": "v1.1",
+      "status": "completed",
+      "completedDate": "2026-04-12"
+    },
+    "16": {
+      "epicKey": "RTS-560",
+      "name": "APv1 Admin Setup Guides",
+      "milestone": "v1.1",
+      "status": "completed",
+      "completedDate": "2026-04-13"
+    },
+    "17": {
+      "epicKey": "RTS-561",
+      "name": "Navigation & Hub Updates",
+      "milestone": "v1.1",
+      "status": "completed",
+      "completedDate": "2026-04-13"
+    },
+    "18": {
+      "epicKey": "RTS-562",
+      "name": "Stale Cross-Reference Cleanup",
+      "milestone": "v1.1",
+      "status": "completed",
+      "completedDate": "2026-04-13"
+    },
+    "19": {
+      "epicKey": "RTS-563",
+      "name": "Tracking & Verification Hygiene",
+      "milestone": "v1.1",
+      "status": "completed",
+      "completedDate": "2026-04-13"
+    },
+    "20": {
+      "epicKey": "RTS-564",
+      "name": "Cross-Platform Foundation",
+      "milestone": "v1.2",
+      "status": "completed",
+      "completedDate": "2026-04-13"
+    },
+    "21": {
+      "epicKey": "RTS-565",
+      "name": "Windows Operational Gaps",
+      "milestone": "v1.2",
+      "status": "completed",
+      "completedDate": "2026-04-14"
+    },
+    "22": {
+      "epicKey": "RTS-566",
+      "name": "macOS Lifecycle Foundation",
+      "milestone": "v1.2",
+      "status": "completed",
+      "completedDate": "2026-04-14"
+    },
+    "23": {
+      "epicKey": "RTS-567",
+      "name": "macOS Admin Setup",
+      "milestone": "v1.2",
+      "status": "completed",
+      "completedDate": "2026-04-14"
+    },
+    "24": {
+      "epicKey": "RTS-568",
+      "name": "macOS Troubleshooting",
+      "milestone": "v1.2",
+      "status": "completed",
+      "completedDate": "2026-04-15"
+    },
+    "25": {
+      "epicKey": "RTS-569",
+      "name": "Navigation Integration & Polish",
+      "milestone": "v1.2",
+      "status": "completed",
+      "completedDate": "2026-04-15"
+    },
+    "26": {
+      "epicKey": "RTS-570",
+      "name": "iOS/iPadOS Foundation",
+      "milestone": "v1.3",
+      "status": "completed",
+      "completedDate": "2026-04-16"
+    },
+    "27": {
+      "epicKey": "RTS-571",
+      "name": "iOS Admin Setup — Corporate ADE Path",
+      "milestone": "v1.3",
+      "status": "completed",
+      "completedDate": "2026-04-16"
+    },
+    "28": {
+      "epicKey": "RTS-572",
+      "name": "iOS Admin Setup — Configuration, Apps, Compliance",
+      "milestone": "v1.3",
+      "status": "completed",
+      "completedDate": "2026-04-17"
+    },
+    "29": {
+      "epicKey": "RTS-575",
+      "name": "iOS Admin Setup — BYOD & MAM",
+      "milestone": "v1.3",
+      "status": "completed",
+      "completedDate": "2026-04-17"
+    },
+    "30": {
+      "epicKey": "RTS-577",
+      "name": "iOS L1 Triage & Runbooks",
+      "milestone": "v1.3",
+      "status": "completed",
+      "completedDate": "2026-04-18"
+    },
+    "31": {
+      "epicKey": "RTS-579",
+      "name": "iOS L2 Investigation",
+      "milestone": "v1.3",
+      "status": "completed",
+      "completedDate": "2026-04-17"
+    },
+    "32": {
+      "epicKey": "RTS-582",
+      "name": "Navigation Integration & References",
+      "milestone": "v1.3",
+      "status": "completed",
+      "completedDate": "2026-04-18"
+    },
+    "33": {
+      "epicKey": "RTS-584",
+      "name": "v1.3 Gap Closure",
+      "milestone": "v1.3",
+      "status": "completed",
+      "completedDate": "2026-04-18"
+    },
+    "34": {
+      "epicKey": "RTS-586",
+      "name": "Android Foundation",
+      "milestone": "v1.4",
+      "status": "completed",
+      "completedDate": "2026-04-21"
+    },
+    "35": {
+      "epicKey": "RTS-589",
+      "name": "Android Prerequisites — MGP & Zero-Touch Portal",
+      "milestone": "v1.4",
+      "status": "completed",
+      "completedDate": "2026-04-21"
+    },
+    "36": {
+      "epicKey": "RTS-590",
+      "name": "Fully Managed COBO Admin",
+      "milestone": "v1.4",
+      "status": "completed",
+      "completedDate": "2026-04-22"
+    },
+    "37": {
+      "epicKey": "RTS-593",
+      "name": "BYOD Work Profile — Admin + End-User",
+      "milestone": "v1.4",
+      "status": "completed",
+      "completedDate": "2026-04-22"
+    },
+    "38": {
+      "epicKey": "RTS-595",
+      "name": "Dedicated Devices Admin",
+      "milestone": "v1.4",
+      "status": "completed",
+      "completedDate": "2026-04-23"
+    },
+    "39": {
+      "epicKey": "RTS-597",
+      "name": "Zero-Touch Enrollment + AOSP Stub",
+      "milestone": "v1.4",
+      "status": "completed",
+      "completedDate": "2026-04-21"
+    },
+    "40": {
+      "epicKey": "RTS-599",
+      "name": "Android L1 Triage & Runbooks",
+      "milestone": "v1.4",
+      "status": "completed",
+      "completedDate": "2026-04-23"
+    },
+    "41": {
+      "epicKey": "RTS-602",
+      "name": "Android L2 Investigation",
+      "milestone": "v1.4",
+      "status": "completed",
+      "completedDate": "2026-04-24"
+    },
+    "42": {
+      "epicKey": "RTS-604",
+      "name": "Integration & Milestone Audit",
+      "milestone": "v1.4",
+      "status": "completed",
+      "completedDate": "2026-04-24"
+    },
+    "43": {
+      "epicKey": "RTS-606",
+      "name": "v1.4 Cleanup & Audit Harness Fix",
+      "milestone": "v1.4.1",
+      "status": "completed",
+      "completedDate": "2026-04-25"
+    },
+    "44": {
+      "epicKey": "RTS-608",
+      "name": "Knox Mobile Enrollment",
+      "milestone": "v1.4.1",
+      "status": "completed",
+      "completedDate": "2026-04-25"
+    },
+    "45": {
+      "epicKey": "RTS-611",
+      "name": "Per-OEM AOSP Expansion",
+      "milestone": "v1.4.1",
+      "status": "completed",
+      "completedDate": "2026-04-25"
+    },
+    "46": {
+      "epicKey": "RTS-613",
+      "name": "COPE Full Admin",
+      "milestone": "v1.4.1",
+      "status": "completed",
+      "completedDate": "2026-04-25"
+    },
+    "47": {
+      "epicKey": "RTS-614",
+      "name": "Integration & Re-Audit",
+      "milestone": "v1.4.1",
+      "status": "completed",
+      "completedDate": "2026-04-25"
+    },
+    "48": {
+      "epicKey": "RTS-573",
+      "name": "v1.5 Audit Harness Path-A Copy + Broken-Link Pass 1",
+      "milestone": "v1.5",
+      "status": "completed",
+      "completedDate": "2026-04-26"
+    },
+    "49": {
+      "epicKey": "RTS-574",
+      "name": "Linux Foundation (Ubuntu LTS)",
+      "milestone": "v1.5",
+      "status": "completed",
+      "completedDate": "2026-04-26"
+    },
+    "50": {
+      "epicKey": "RTS-576",
+      "name": "Linux Admin Setup + Capability Matrix",
+      "milestone": "v1.5",
+      "status": "completed",
+      "completedDate": "2026-04-27"
+    },
+    "51": {
+      "epicKey": "RTS-578",
+      "name": "Linux L1 Triage & Runbooks",
+      "milestone": "v1.5",
+      "status": "completed",
+      "completedDate": "2026-04-27"
+    },
+    "52": {
+      "epicKey": "RTS-580",
+      "name": "Linux L2 Investigation",
+      "milestone": "v1.5",
+      "status": "completed",
+      "completedDate": "2026-04-27"
+    },
+    "53": {
+      "epicKey": "RTS-581",
+      "name": "Co-Management Workload Sliders + Autopatch Prereqs",
+      "milestone": "v1.5",
+      "status": "completed",
+      "completedDate": "2026-04-28"
+    },
+    "54": {
+      "epicKey": "RTS-583",
+      "name": "Cross-Platform Patch & Update",
+      "milestone": "v1.5",
+      "status": "completed",
+      "completedDate": "2026-04-28"
+    },
+    "55": {
+      "epicKey": "RTS-585",
+      "name": "Cross-Platform App Lifecycle",
+      "milestone": "v1.5",
+      "status": "completed",
+      "completedDate": "2026-04-28"
+    },
+    "56": {
+      "epicKey": "RTS-587",
+      "name": "Drift Detection + Tenant Migration",
+      "milestone": "v1.5",
+      "status": "completed",
+      "completedDate": "2026-04-29"
+    },
+    "57": {
+      "epicKey": "RTS-588",
+      "name": "Android Nav Unification (DEFER-07 closure)",
+      "milestone": "v1.5",
+      "status": "completed",
+      "completedDate": "2026-04-30"
+    },
+    "58": {
+      "epicKey": "RTS-591",
+      "name": "5-Platform Capability Comparison (DEFER-08 closure)",
+      "milestone": "v1.5",
+      "status": "completed",
+      "completedDate": "2026-05-01"
+    },
+    "59": {
+      "epicKey": "RTS-592",
+      "name": "Hub Navigation Integration",
+      "milestone": "v1.5",
+      "status": "completed",
+      "completedDate": "2026-05-05"
+    },
+    "60": {
+      "epicKey": "RTS-594",
+      "name": "Audit Harness Closure + Broken-Link Pass 2",
+      "milestone": "v1.5",
+      "status": "completed",
+      "completedDate": "2026-05-06"
+    },
+    "61": {
+      "epicKey": "RTS-596",
+      "name": "v1.5 Milestone Close + Terminal Re-Audit",
+      "milestone": "v1.5",
+      "status": "completed",
+      "completedDate": "2026-05-08"
+    },
+    "62": {
+      "epicKey": "RTS-598",
+      "name": "Apple Business Foundation & Rebrand",
+      "milestone": "v1.6",
+      "status": "completed",
+      "completedDate": "2026-05-21"
+    },
+    "63": {
+      "epicKey": "RTS-600",
+      "name": "Multi-OU Architecture & Apple Admin Setup",
+      "milestone": "v1.6",
+      "status": "completed",
+      "completedDate": "2026-05-21"
+    },
+    "64": {
+      "epicKey": "RTS-601",
+      "name": "Apple Business Delegation Runbooks",
+      "milestone": "v1.6",
+      "status": "completed",
+      "completedDate": "2026-05-22"
+    },
+    "65": {
+      "epicKey": "RTS-603",
+      "name": "L1/L2 + Hub Navigation Integration",
+      "milestone": "v1.6",
+      "status": "completed",
+      "completedDate": "2026-05-23"
+    },
+    "66": {
+      "epicKey": "RTS-605",
+      "name": "Validation Tooling Closure & Milestone Audit",
+      "milestone": "v1.6",
+      "status": "completed",
+      "completedDate": "2026-05-25"
+    },
+    "67": {
+      "epicKey": "RTS-607",
+      "name": "v1.7 Pillar A — Corpus Surgical Sweeps",
+      "milestone": "v1.7",
+      "status": "completed",
+      "completedDate": "2026-05-26"
+    },
+    "68": {
+      "epicKey": "RTS-609",
+      "name": "v1.7 Pillar B — CHAIN_SKIP Root-Cause Resolution",
+      "milestone": "v1.7",
+      "status": "completed",
+      "completedDate": "2026-05-26"
+    },
+    "69": {
+      "epicKey": "RTS-610",
+      "name": "v1.7 Pillar C — CI-Linux Hardening",
+      "milestone": "v1.7",
+      "status": "completed",
+      "completedDate": "2026-05-28"
+    },
+    "70": {
+      "epicKey": "RTS-612",
+      "name": "v1.7 Pillar D — Audit Harness Lineage Bump + Milestone Close",
+      "milestone": "v1.7",
+      "status": "completed",
+      "completedDate": "2026-05-28"
+    }
+  },
+  "milestones": {
+    "v1.9": {
+      "epicKey": "RTS-633",
+      "status": "completed",
+      "created": "2026-06-21",
+      "completedDate": "2026-06-22",
+      "phases": {
+        "75": {
+          "issueKey": "RTS-634",
+          "status": "done",
+          "name": "Glossary, Lifecycle Foundation & Stub Correction"
         },
-        "inProgress": {
-            "id": "31",
-            "name": "In Progress"
+        "76": {
+          "issueKey": "RTS-635",
+          "status": "done",
+          "name": "Platform SSO Admin Setup Guide"
         },
-        "toDo": {
-            "id": "2",
-            "name": "To Do"
+        "77": {
+          "issueKey": "RTS-636",
+          "status": "done",
+          "name": "Auth Methods Deep-Dive"
         },
-        "canceled": {
-            "id": "7",
-            "name": "Canceled"
+        "78": {
+          "issueKey": "RTS-637",
+          "status": "done",
+          "name": "Legacy SSO Plug-in & Migration Guide"
         },
-        "backlog": {
-            "id": "11",
-            "name": "Backlog"
+        "79": {
+          "issueKey": "RTS-638",
+          "status": "done",
+          "name": "Reference Integration — Capability Matrix & 5-Platform Comparison"
+        },
+        "80": {
+          "issueKey": "RTS-639",
+          "status": "done",
+          "name": "L1/L2 Runbooks"
+        },
+        "81": {
+          "issueKey": "RTS-640",
+          "status": "done",
+          "name": "Nav Hub Integration"
+        },
+        "82": {
+          "issueKey": "RTS-641",
+          "status": "done",
+          "name": "Harness Lineage Bump + Terminal Re-Audit + Milestone Close"
         }
+      }
     },
-    "phases": {
-        "1": {
-            "epicKey": "RTS-425",
-            "name": "Foundation",
-            "milestone": "v1.0",
-            "status": "completed",
-            "completedDate": "2026-03-12"
-        },
-        "2": {
-            "epicKey": "RTS-426",
-            "name": "Lifecycle",
-            "milestone": "v1.0",
-            "status": "completed",
-            "completedDate": "2026-03-14"
-        },
-        "3": {
-            "epicKey": "RTS-427",
-            "name": "Error Codes",
-            "milestone": "v1.0",
-            "status": "completed",
-            "completedDate": "2026-03-15"
-        },
-        "4": {
-            "epicKey": "RTS-428",
-            "name": "L1 Decision Trees",
-            "milestone": "v1.0",
-            "status": "completed",
-            "completedDate": "2026-03-20"
-        },
-        "5": {
-            "epicKey": "RTS-429",
-            "name": "L1 Runbooks",
-            "milestone": "v1.0",
-            "status": "completed",
-            "completedDate": "2026-03-20"
-        },
-        "6": {
-            "epicKey": "RTS-430",
-            "name": "L2 Runbooks",
-            "milestone": "v1.0",
-            "status": "completed",
-            "completedDate": "2026-03-21"
-        },
-        "7": {
-            "epicKey": "RTS-431",
-            "name": "Navigation",
-            "milestone": "v1.0",
-            "status": "completed",
-            "completedDate": "2026-03-23"
-        },
-        "8": {
-            "epicKey": "RTS-552",
-            "name": "Reference & Index Anchor Completeness",
-            "milestone": "v1.0",
-            "status": "completed",
-            "completedDate": "2026-04-08"
-        },
-        "9": {
-            "epicKey": "RTS-553",
-            "name": "Navigation Wiring Fixes",
-            "milestone": "v1.0",
-            "status": "completed",
-            "completedDate": "2026-04-09"
-        },
-        "10": {
-            "epicKey": "RTS-554",
-            "name": "Navigation Polish & Cross-Linking",
-            "milestone": "v1.0",
-            "status": "completed",
-            "completedDate": "2026-04-10"
-        },
-        "11": {
-            "epicKey": "RTS-555",
-            "name": "APv2 Lifecycle Foundation",
-            "milestone": "v1.1",
-            "status": "completed",
-            "completedDate": "2026-04-11"
-        },
-        "12": {
-            "epicKey": "RTS-556",
-            "name": "APv2 Failure Index",
-            "milestone": "v1.1",
-            "status": "completed",
-            "completedDate": "2026-04-12"
-        },
-        "13": {
-            "epicKey": "RTS-557",
-            "name": "APv2 L1 Decision Trees & Runbooks",
-            "milestone": "v1.1",
-            "status": "completed",
-            "completedDate": "2026-04-12"
-        },
-        "14": {
-            "epicKey": "RTS-558",
-            "name": "APv2 L2 Runbooks",
-            "milestone": "v1.1",
-            "status": "completed",
-            "completedDate": "2026-04-12"
-        },
-        "15": {
-            "epicKey": "RTS-559",
-            "name": "APv2 Admin Setup Guides",
-            "milestone": "v1.1",
-            "status": "completed",
-            "completedDate": "2026-04-12"
-        },
-        "16": {
-            "epicKey": "RTS-560",
-            "name": "APv1 Admin Setup Guides",
-            "milestone": "v1.1",
-            "status": "completed",
-            "completedDate": "2026-04-13"
-        },
-        "17": {
-            "epicKey": "RTS-561",
-            "name": "Navigation & Hub Updates",
-            "milestone": "v1.1",
-            "status": "completed",
-            "completedDate": "2026-04-13"
-        },
-        "18": {
-            "epicKey": "RTS-562",
-            "name": "Stale Cross-Reference Cleanup",
-            "milestone": "v1.1",
-            "status": "completed",
-            "completedDate": "2026-04-13"
-        },
-        "19": {
-            "epicKey": "RTS-563",
-            "name": "Tracking & Verification Hygiene",
-            "milestone": "v1.1",
-            "status": "completed",
-            "completedDate": "2026-04-13"
-        },
-        "20": {
-            "epicKey": "RTS-564",
-            "name": "Cross-Platform Foundation",
-            "milestone": "v1.2",
-            "status": "completed",
-            "completedDate": "2026-04-13"
-        },
-        "21": {
-            "epicKey": "RTS-565",
-            "name": "Windows Operational Gaps",
-            "milestone": "v1.2",
-            "status": "completed",
-            "completedDate": "2026-04-14"
-        },
-        "22": {
-            "epicKey": "RTS-566",
-            "name": "macOS Lifecycle Foundation",
-            "milestone": "v1.2",
-            "status": "completed",
-            "completedDate": "2026-04-14"
-        },
-        "23": {
-            "epicKey": "RTS-567",
-            "name": "macOS Admin Setup",
-            "milestone": "v1.2",
-            "status": "completed",
-            "completedDate": "2026-04-14"
-        },
-        "24": {
-            "epicKey": "RTS-568",
-            "name": "macOS Troubleshooting",
-            "milestone": "v1.2",
-            "status": "completed",
-            "completedDate": "2026-04-15"
-        },
-        "25": {
-            "epicKey": "RTS-569",
-            "name": "Navigation Integration & Polish",
-            "milestone": "v1.2",
-            "status": "completed",
-            "completedDate": "2026-04-15"
-        },
-        "26": {
-            "epicKey": "RTS-570",
-            "name": "iOS/iPadOS Foundation",
-            "milestone": "v1.3",
-            "status": "completed",
-            "completedDate": "2026-04-16"
-        },
-        "27": {
-            "epicKey": "RTS-571",
-            "name": "iOS Admin Setup — Corporate ADE Path",
-            "milestone": "v1.3",
-            "status": "completed",
-            "completedDate": "2026-04-16"
-        },
-        "28": {
-            "epicKey": "RTS-572",
-            "name": "iOS Admin Setup — Configuration, Apps, Compliance",
-            "milestone": "v1.3",
-            "status": "completed",
-            "completedDate": "2026-04-17"
-        },
-        "29": {
-            "epicKey": "RTS-575",
-            "name": "iOS Admin Setup — BYOD & MAM",
-            "milestone": "v1.3",
-            "status": "completed",
-            "completedDate": "2026-04-17"
-        },
-        "30": {
-            "epicKey": "RTS-577",
-            "name": "iOS L1 Triage & Runbooks",
-            "milestone": "v1.3",
-            "status": "completed",
-            "completedDate": "2026-04-18"
-        },
-        "31": {
-            "epicKey": "RTS-579",
-            "name": "iOS L2 Investigation",
-            "milestone": "v1.3",
-            "status": "completed",
-            "completedDate": "2026-04-17"
-        },
-        "32": {
-            "epicKey": "RTS-582",
-            "name": "Navigation Integration & References",
-            "milestone": "v1.3",
-            "status": "completed",
-            "completedDate": "2026-04-18"
-        },
-        "33": {
-            "epicKey": "RTS-584",
-            "name": "v1.3 Gap Closure",
-            "milestone": "v1.3",
-            "status": "completed",
-            "completedDate": "2026-04-18"
-        },
-        "34": {
-            "epicKey": "RTS-586",
-            "name": "Android Foundation",
-            "milestone": "v1.4",
-            "status": "completed",
-            "completedDate": "2026-04-21"
-        },
-        "35": {
-            "epicKey": "RTS-589",
-            "name": "Android Prerequisites — MGP & Zero-Touch Portal",
-            "milestone": "v1.4",
-            "status": "completed",
-            "completedDate": "2026-04-21"
-        },
-        "36": {
-            "epicKey": "RTS-590",
-            "name": "Fully Managed COBO Admin",
-            "milestone": "v1.4",
-            "status": "completed",
-            "completedDate": "2026-04-22"
-        },
-        "37": {
-            "epicKey": "RTS-593",
-            "name": "BYOD Work Profile — Admin + End-User",
-            "milestone": "v1.4",
-            "status": "completed",
-            "completedDate": "2026-04-22"
-        },
-        "38": {
-            "epicKey": "RTS-595",
-            "name": "Dedicated Devices Admin",
-            "milestone": "v1.4",
-            "status": "completed",
-            "completedDate": "2026-04-23"
-        },
-        "39": {
-            "epicKey": "RTS-597",
-            "name": "Zero-Touch Enrollment + AOSP Stub",
-            "milestone": "v1.4",
-            "status": "completed",
-            "completedDate": "2026-04-21"
-        },
-        "40": {
-            "epicKey": "RTS-599",
-            "name": "Android L1 Triage & Runbooks",
-            "milestone": "v1.4",
-            "status": "completed",
-            "completedDate": "2026-04-23"
-        },
-        "41": {
-            "epicKey": "RTS-602",
-            "name": "Android L2 Investigation",
-            "milestone": "v1.4",
-            "status": "completed",
-            "completedDate": "2026-04-24"
-        },
-        "42": {
-            "epicKey": "RTS-604",
-            "name": "Integration & Milestone Audit",
-            "milestone": "v1.4",
-            "status": "completed",
-            "completedDate": "2026-04-24"
-        },
-        "43": {
-            "epicKey": "RTS-606",
-            "name": "v1.4 Cleanup & Audit Harness Fix",
-            "milestone": "v1.4.1",
-            "status": "completed",
-            "completedDate": "2026-04-25"
-        },
-        "44": {
-            "epicKey": "RTS-608",
-            "name": "Knox Mobile Enrollment",
-            "milestone": "v1.4.1",
-            "status": "completed",
-            "completedDate": "2026-04-25"
-        },
-        "45": {
-            "epicKey": "RTS-611",
-            "name": "Per-OEM AOSP Expansion",
-            "milestone": "v1.4.1",
-            "status": "completed",
-            "completedDate": "2026-04-25"
-        },
-        "46": {
-            "epicKey": "RTS-613",
-            "name": "COPE Full Admin",
-            "milestone": "v1.4.1",
-            "status": "completed",
-            "completedDate": "2026-04-25"
-        },
-        "47": {
-            "epicKey": "RTS-614",
-            "name": "Integration & Re-Audit",
-            "milestone": "v1.4.1",
-            "status": "completed",
-            "completedDate": "2026-04-25"
-        },
-        "48": {
-            "epicKey": "RTS-573",
-            "name": "v1.5 Audit Harness Path-A Copy + Broken-Link Pass 1",
-            "milestone": "v1.5",
-            "status": "completed",
-            "completedDate": "2026-04-26"
-        },
-        "49": {
-            "epicKey": "RTS-574",
-            "name": "Linux Foundation (Ubuntu LTS)",
-            "milestone": "v1.5",
-            "status": "completed",
-            "completedDate": "2026-04-26"
-        },
-        "50": {
-            "epicKey": "RTS-576",
-            "name": "Linux Admin Setup + Capability Matrix",
-            "milestone": "v1.5",
-            "status": "completed",
-            "completedDate": "2026-04-27"
-        },
-        "51": {
-            "epicKey": "RTS-578",
-            "name": "Linux L1 Triage & Runbooks",
-            "milestone": "v1.5",
-            "status": "completed",
-            "completedDate": "2026-04-27"
-        },
-        "52": {
-            "epicKey": "RTS-580",
-            "name": "Linux L2 Investigation",
-            "milestone": "v1.5",
-            "status": "completed",
-            "completedDate": "2026-04-27"
-        },
-        "53": {
-            "epicKey": "RTS-581",
-            "name": "Co-Management Workload Sliders + Autopatch Prereqs",
-            "milestone": "v1.5",
-            "status": "completed",
-            "completedDate": "2026-04-28"
-        },
-        "54": {
-            "epicKey": "RTS-583",
-            "name": "Cross-Platform Patch & Update",
-            "milestone": "v1.5",
-            "status": "completed",
-            "completedDate": "2026-04-28"
-        },
-        "55": {
-            "epicKey": "RTS-585",
-            "name": "Cross-Platform App Lifecycle",
-            "milestone": "v1.5",
-            "status": "completed",
-            "completedDate": "2026-04-28"
-        },
-        "56": {
-            "epicKey": "RTS-587",
-            "name": "Drift Detection + Tenant Migration",
-            "milestone": "v1.5",
-            "status": "completed",
-            "completedDate": "2026-04-29"
-        },
-        "57": {
-            "epicKey": "RTS-588",
-            "name": "Android Nav Unification (DEFER-07 closure)",
-            "milestone": "v1.5",
-            "status": "completed",
-            "completedDate": "2026-04-30"
-        },
-        "58": {
-            "epicKey": "RTS-591",
-            "name": "5-Platform Capability Comparison (DEFER-08 closure)",
-            "milestone": "v1.5",
-            "status": "completed",
-            "completedDate": "2026-05-01"
-        },
-        "59": {
-            "epicKey": "RTS-592",
-            "name": "Hub Navigation Integration",
-            "milestone": "v1.5",
-            "status": "completed",
-            "completedDate": "2026-05-05"
-        },
-        "60": {
-            "epicKey": "RTS-594",
-            "name": "Audit Harness Closure + Broken-Link Pass 2",
-            "milestone": "v1.5",
-            "status": "completed",
-            "completedDate": "2026-05-06"
-        },
-        "61": {
-            "epicKey": "RTS-596",
-            "name": "v1.5 Milestone Close + Terminal Re-Audit",
-            "milestone": "v1.5",
-            "status": "completed",
-            "completedDate": "2026-05-08"
-        },
-        "62": {
-            "epicKey": "RTS-598",
-            "name": "Apple Business Foundation & Rebrand",
-            "milestone": "v1.6",
-            "status": "completed",
-            "completedDate": "2026-05-21"
-        },
-        "63": {
-            "epicKey": "RTS-600",
-            "name": "Multi-OU Architecture & Apple Admin Setup",
-            "milestone": "v1.6",
-            "status": "completed",
-            "completedDate": "2026-05-21"
-        },
-        "64": {
-            "epicKey": "RTS-601",
-            "name": "Apple Business Delegation Runbooks",
-            "milestone": "v1.6",
-            "status": "completed",
-            "completedDate": "2026-05-22"
-        },
-        "65": {
-            "epicKey": "RTS-603",
-            "name": "L1/L2 + Hub Navigation Integration",
-            "milestone": "v1.6",
-            "status": "completed",
-            "completedDate": "2026-05-23"
-        },
-        "66": {
-            "epicKey": "RTS-605",
-            "name": "Validation Tooling Closure & Milestone Audit",
-            "milestone": "v1.6",
-            "status": "completed",
-            "completedDate": "2026-05-25"
-        },
-        "67": {
-            "epicKey": "RTS-607",
-            "name": "v1.7 Pillar A — Corpus Surgical Sweeps",
-            "milestone": "v1.7",
-            "status": "completed",
-            "completedDate": "2026-05-26"
-        },
-        "68": {
-            "epicKey": "RTS-609",
-            "name": "v1.7 Pillar B — CHAIN_SKIP Root-Cause Resolution",
-            "milestone": "v1.7",
-            "status": "completed",
-            "completedDate": "2026-05-26"
-        },
-        "69": {
-            "epicKey": "RTS-610",
-            "name": "v1.7 Pillar C — CI-Linux Hardening",
-            "milestone": "v1.7",
-            "status": "completed",
-            "completedDate": "2026-05-28"
-        },
-        "70": {
-            "epicKey": "RTS-612",
-            "name": "v1.7 Pillar D — Audit Harness Lineage Bump + Milestone Close",
-            "milestone": "v1.7",
-            "status": "completed",
-            "completedDate": "2026-05-28"
+    "v1.10": {
+      "epicKey": "RTS-656",
+      "status": "completed",
+      "created": "2026-06-22",
+      "completedDate": "2026-06-24",
+      "phases": {
+        "83": {
+          "issueKey": "RTS-657",
+          "status": "done",
+          "name": "Kerberos SSO Extension Guide"
+        },
+        "84": {
+          "issueKey": "RTS-658",
+          "status": "done",
+          "name": "Graph API Doc + NUAL Key Table"
+        },
+        "85": {
+          "issueKey": "RTS-659",
+          "status": "done",
+          "name": "Capability Matrix + L2 Runbooks"
+        },
+        "86": {
+          "issueKey": "RTS-660",
+          "status": "done",
+          "name": "Chain Health Pass"
+        },
+        "87": {
+          "issueKey": "RTS-661",
+          "status": "done",
+          "name": "Navigation Hub Integration"
+        },
+        "88": {
+          "issueKey": "RTS-662",
+          "status": "done",
+          "name": "Harness Lineage Bump + Terminal Re-Audit + Milestone Close"
         }
+      }
     },
-    "milestones": {
-        "v1.9": {
-            "epicKey": "RTS-633",
-            "status": "completed",
-            "created": "2026-06-21",
-            "completedDate": "2026-06-22",
-            "phases": {
-                "75": {
-                    "issueKey": "RTS-634",
-                    "status": "done",
-                    "name": "Glossary, Lifecycle Foundation & Stub Correction"
-                },
-                "76": {
-                    "issueKey": "RTS-635",
-                    "status": "done",
-                    "name": "Platform SSO Admin Setup Guide"
-                },
-                "77": {
-                    "issueKey": "RTS-636",
-                    "status": "done",
-                    "name": "Auth Methods Deep-Dive"
-                },
-                "78": {
-                    "issueKey": "RTS-637",
-                    "status": "done",
-                    "name": "Legacy SSO Plug-in & Migration Guide"
-                },
-                "79": {
-                    "issueKey": "RTS-638",
-                    "status": "done",
-                    "name": "Reference Integration — Capability Matrix & 5-Platform Comparison"
-                },
-                "80": {
-                    "issueKey": "RTS-639",
-                    "status": "done",
-                    "name": "L1/L2 Runbooks"
-                },
-                "81": {
-                    "issueKey": "RTS-640",
-                    "status": "done",
-                    "name": "Nav Hub Integration"
-                },
-                "82": {
-                    "issueKey": "RTS-641",
-                    "status": "done",
-                    "name": "Harness Lineage Bump + Terminal Re-Audit + Milestone Close"
-                }
-            }
+    "v1.11": {
+      "epicKey": "RTS-665",
+      "status": "completed",
+      "created": "2026-06-24",
+      "completedDate": "2026-06-26",
+      "phases": {
+        "89": {
+          "issueKey": "RTS-666",
+          "status": "done",
+          "name": "PSSO Provisioning Walkthrough"
         },
-        "v1.10": {
-            "epicKey": "RTS-656",
-            "status": "completed",
-            "created": "2026-06-22",
-            "completedDate": "2026-06-24",
-            "phases": {
-                "83": {
-                    "issueKey": "RTS-657",
-                    "status": "done",
-                    "name": "Kerberos SSO Extension Guide"
-                },
-                "84": {
-                    "issueKey": "RTS-658",
-                    "status": "done",
-                    "name": "Graph API Doc + NUAL Key Table"
-                },
-                "85": {
-                    "issueKey": "RTS-659",
-                    "status": "done",
-                    "name": "Capability Matrix + L2 Runbooks"
-                },
-                "86": {
-                    "issueKey": "RTS-660",
-                    "status": "done",
-                    "name": "Chain Health Pass"
-                },
-                "87": {
-                    "issueKey": "RTS-661",
-                    "status": "done",
-                    "name": "Navigation Hub Integration"
-                },
-                "88": {
-                    "issueKey": "RTS-662",
-                    "status": "done",
-                    "name": "Harness Lineage Bump + Terminal Re-Audit + Milestone Close"
-                }
-            }
+        "90": {
+          "issueKey": "RTS-667",
+          "status": "done",
+          "name": "MDM Migration Walkthrough + L2 Runbook #30"
         },
-        "v1.11": {
-            "epicKey": "RTS-665",
-            "status": "completed",
-            "created": "2026-06-24",
-            "completedDate": "2026-06-26",
-            "phases": {
-                "89": {
-                    "issueKey": "RTS-666",
-                    "status": "done",
-                    "name": "PSSO Provisioning Walkthrough"
-                },
-                "90": {
-                    "issueKey": "RTS-667",
-                    "status": "done",
-                    "name": "MDM Migration Walkthrough + L2 Runbook #30"
-                },
-                "91": {
-                    "issueKey": "RTS-668",
-                    "status": "done",
-                    "name": "Glossary + Capability Matrix"
-                },
-                "92": {
-                    "issueKey": "RTS-669",
-                    "status": "done",
-                    "name": "Navigation Hub Integration"
-                },
-                "93": {
-                    "issueKey": "RTS-670",
-                    "status": "done",
-                    "name": "Harness Lineage Bump + Terminal Re-Audit + Milestone Close"
-                }
-            }
+        "91": {
+          "issueKey": "RTS-668",
+          "status": "done",
+          "name": "Glossary + Capability Matrix"
         },
-        "v1.12": {
-            "epicKey": "RTS-683",
-            "status": "completed",
-            "created": "2026-06-26",
-            "completedDate": "2026-06-26",
-            "phases": {
-                "94": {
-                    "issueKey": "RTS-684",
-                    "status": "done",
-                    "name": "Post-Migration Verification Content Closure"
-                },
-                "95": {
-                    "issueKey": "RTS-685",
-                    "status": "done",
-                    "name": "Harness Lineage Bump + Terminal Re-Audit + Milestone Close"
-                }
-            }
+        "92": {
+          "issueKey": "RTS-669",
+          "status": "done",
+          "name": "Navigation Hub Integration"
         },
-        "v1.13": {
-            "epicKey": "RTS-686",
-            "status": "completed",
-            "created": "2026-06-28",
-            "phases": {
-                "96": {
-                    "issueKey": "RTS-687",
-                    "status": "done",
-                    "name": "Surgical Conflict Fixes"
-                },
-                "97": {
-                    "issueKey": "RTS-688",
-                    "status": "done",
-                    "name": "Enrollment & FileVault Depth Formalization"
-                },
-                "98": {
-                    "issueKey": "RTS-689",
-                    "status": "done",
-                    "name": "Guide 07 Comprehensive Pass"
-                },
-                "99": {
-                    "issueKey": "RTS-690",
-                    "status": "done",
-                    "name": "New Runbook + Navigation Wiring"
-                },
-                "100": {
-                    "issueKey": "RTS-691",
-                    "status": "done",
-                    "name": "Harness Lineage Bump + Terminal Re-Audit + Milestone Close"
-                }
-            },
-            "completedDate": "2026-06-29"
-        },
-        "v1.14": {
-            "epicKey": "RTS-697",
-            "status": "completed",
-            "created": "2026-06-29",
-            "completedDate": "2026-07-02",
-            "phases": {
-                "101": {
-                    "issueKey": "RTS-698",
-                    "status": "done",
-                    "name": "802.1X Foundation — Glossary, EAP Methods & Cert Delivery"
-                },
-                "102": {
-                    "issueKey": "RTS-699",
-                    "status": "done",
-                    "name": "Windows 802.1X Admin-Setup (Wi-Fi + Wired)"
-                },
-                "103": {
-                    "issueKey": "RTS-700",
-                    "status": "done",
-                    "name": "macOS 802.1X Admin-Setup (Wi-Fi + Wired)"
-                },
-                "104": {
-                    "issueKey": "RTS-701",
-                    "status": "done",
-                    "name": "iOS/iPadOS 802.1X Admin-Setup (Wi-Fi + Wired)"
-                },
-                "105": {
-                    "issueKey": "RTS-702",
-                    "status": "done",
-                    "name": "Android Enterprise 802.1X Admin-Setup (Wi-Fi + Wired Gap)"
-                },
-                "106": {
-                    "issueKey": "RTS-703",
-                    "status": "done",
-                    "name": "Linux 802.1X Admin-Setup (Script-Based EAP-TLS + Wired Gap)"
-                },
-                "107": {
-                    "issueKey": "RTS-704",
-                    "status": "done",
-                    "name": "L1 Runbooks #38-41 (802.1X Triage)"
-                },
-                "108": {
-                    "issueKey": "RTS-705",
-                    "status": "done",
-                    "name": "L2 Runbooks #31-33 + Decision Tree #10"
-                },
-                "109": {
-                    "issueKey": "RTS-706",
-                    "status": "done",
-                    "name": "802.1X Integration — Capability Matrices + Navigation Hubs"
-                },
-                "110": {
-                    "issueKey": "RTS-707",
-                    "status": "done",
-                    "name": "Pillar B + C — Corpus Fixes + MDM Migration Walkthroughs"
-                },
-                "111": {
-                    "issueKey": "RTS-708",
-                    "status": "done",
-                    "name": "Pillar D — Chain-Validator Tooling Refactors"
-                },
-                "112": {
-                    "issueKey": "RTS-709",
-                    "status": "done",
-                    "name": "Pillar E — 12th Path-A Audit-Harness Lineage Bump + Milestone Close"
-                }
-            }
-        },
-        "v1.15": {
-            "epicKey": "RTS-715",
-            "status": "completed",
-            "created": "2026-07-03",
-            "completedDate": "2026-07-06",
-            "phases": {
-                "113": {
-                    "issueKey": "RTS-716",
-                    "status": "done",
-                    "name": "Conversion Pipeline Lock + Representative-Set Grounding Validation"
-                },
-                "114": {
-                    "issueKey": "RTS-717",
-                    "status": "done",
-                    "name": "EEE Standard, Templates, Doc ID Registry + Metadata Rules"
-                },
-                "115": {
-                    "issueKey": "RTS-718",
-                    "status": "done",
-                    "name": "C17 Harness Check (Validator Atom)"
-                },
-                "116": {
-                    "issueKey": "RTS-719",
-                    "status": "done",
-                    "name": "L1/L2 Runbook Retrofit (~75 docs)"
-                },
-                "117": {
-                    "issueKey": "RTS-720",
-                    "status": "done",
-                    "name": "Admin-Setup Guide Retrofit (all platforms)"
-                },
-                "118": {
-                    "issueKey": "RTS-721",
-                    "status": "done",
-                    "name": "Reference Doc Retrofit + Table Remediation (~26 docs)"
-                },
-                "119": {
-                    "issueKey": "RTS-722",
-                    "status": "done",
-                    "name": "Frozen-Surface Re-baseline + 13th Path-A Lineage Bump + Terminal Re-audit Close"
-                }
-            }
-        },
-        "v1.16": {
-            "epicKey": "RTS-723",
-            "status": "completed",
-            "created": "2026-07-07",
-            "completedDate": "2026-07-10",
-            "phases": {
-                "120": {
-                    "issueKey": "RTS-724",
-                    "status": "done",
-                    "name": "EEE Standard Extension — Mermaid/C17 Policy + Hygiene Fix"
-                },
-                "121": {
-                    "issueKey": "RTS-725",
-                    "status": "done",
-                    "name": "Structural Retrofit — Glossaries, Lifecycle & End-User Guides"
-                },
-                "122": {
-                    "issueKey": "RTS-726",
-                    "status": "done",
-                    "name": "Structural Retrofit — Decision-Trees, Carved-Mermaid Files & the 9 Mermaid-bearing lifecycle docs (RETRO-07 remainder)"
-                },
-                "123": {
-                    "issueKey": "RTS-727",
-                    "status": "done",
-                    "name": "Orphan Nav-Hub Retrofit (Navigation-Last)"
-                },
-                "124": {
-                    "issueKey": "RTS-728",
-                    "status": "done",
-                    "name": "Pipeline Fix, Descriptive-Filename Pass & Draft-Label Grounding Probe"
-                },
-                "125": {
-                    "issueKey": "RTS-729",
-                    "status": "done",
-                    "name": "V115 Pin + 14th Path-A Lineage Bump + Terminal Close"
-                }
-            }
-        },
-        "v1.17": {
-            "epicKey": "RTS-730",
-            "status": "completed",
-            "created": "2026-07-10",
-            "phases": {
-                "126": {
-                    "issueKey": "RTS-731",
-                    "status": "done",
-                    "name": "Publish-Bundle Pipeline + Guard-Blocker Corpus Fixes"
-                },
-                "127": {
-                    "issueKey": "RTS-732",
-                    "status": "done",
-                    "name": "Automated Milestone-Completion Trigger"
-                },
-                "128": {
-                    "issueKey": "RTS-733",
-                    "status": "done",
-                    "name": "V116 Pin + 15th Path-A Lineage Bump + Terminal Close"
-                }
-            },
-            "completedDate": "2026-07-11"
-        },
-        "v1.18": {
-            "epicKey": "RTS-738",
-            "status": "completed",
-            "created": "2026-07-16",
-            "completedDate": "2026-07-20",
-            "phases": {
-                "129": {
-                    "issueKey": "RTS-742",
-                    "status": "done",
-                    "name": "Device Recipe Doc-Class Foundation"
-                },
-                "130": {
-                    "issueKey": "RTS-743",
-                    "status": "done",
-                    "name": "Recipe #1 — Shared Windows AVD-Client Device"
-                },
-                "131": {
-                    "issueKey": "RTS-744",
-                    "status": "done",
-                    "name": "Recipe #2 — Shared iPad Full Provisioning"
-                },
-                "132": {
-                    "issueKey": "RTS-745",
-                    "status": "done",
-                    "name": "Integration & Navigation-Last Close"
-                },
-                "133": {
-                    "issueKey": "RTS-746",
-                    "status": "done",
-                    "name": "Chain-Validator Tooling Debt Closure"
-                },
-                "134": {
-                    "issueKey": "RTS-747",
-                    "status": "done",
-                    "name": "V117 Pin + 16th Path-A Lineage Bump + Terminal Close"
-                }
-            }
-        },
-        "v1.19": {
-            "epicKey": "RTS-760",
-            "status": "completed",
-            "created": "2026-07-28",
-            "completedDate": "2026-08-04",
-            "phases": {
-                "135": {
-                    "issueKey": "RTS-761",
-                    "status": "done",
-                    "name": "Recipe #3 — Windows 11 Multi-App Kiosk"
-                },
-                "136": {
-                    "issueKey": "RTS-762",
-                    "status": "done",
-                    "name": "Recipe #4 — Android Dedicated MHS Multi-App"
-                },
-                "137": {
-                    "issueKey": "RTS-763",
-                    "status": "done",
-                    "name": "Integration & Navigation-Last Close"
-                },
-                "138": {
-                    "issueKey": "RTS-764",
-                    "status": "done",
-                    "name": "V118 Pin + 17th Path-A Lineage Bump + Terminal Close"
-                }
-            }
-        },
-        "v1.20": {
-            "epicKey": "RTS-782",
-            "status": "completed",
-            "created": "2026-08-04",
-            "phases": {
-                "139": {
-                    "issueKey": "RTS-783",
-                    "status": "done",
-                    "name": "Governance CARVE + fetch-depth Retrofit + Shallow-Job Repair"
-                },
-                "140": {
-                    "issueKey": "RTS-784",
-                    "status": "done",
-                    "name": "Frozen-Aware Harness Conversion"
-                },
-                "141": {
-                    "issueKey": "RTS-785",
-                    "status": "done",
-                    "name": "Standalone-RED Validator Set — Chain Members Green"
-                },
-                "142": {
-                    "issueKey": "RTS-786",
-                    "status": "done",
-                    "name": "Archival-Path Fix, Chain Adoption & Cold-Clone Threshold"
-                },
-                "143": {
-                    "issueKey": "RTS-787",
-                    "status": "done",
-                    "name": "Link Coverage & Fence-Mask Unification"
-                },
-                "144": {
-                    "issueKey": "RTS-788",
-                    "status": "done",
-                    "name": "V119 Pin + 18th Path-A Lineage Bump + Terminal Close"
-                }
-            },
-            "completedDate": "2026-08-18"
-        },
-        "v1.21": {
-            "epicKey": "RTS-806",
-            "status": "completed",
-            "created": "2026-08-18",
-            "phases": {
-                "145": {
-                    "issueKey": "RTS-807",
-                    "status": "done",
-                    "name": "Corpus Correction, Validator Gate & Archival-Drift Fix"
-                },
-                "146": {
-                    "issueKey": "RTS-808",
-                    "status": "done",
-                    "name": "Windows Driver & Firmware Update Depth"
-                },
-                "147": {
-                    "issueKey": "RTS-809",
-                    "status": "done",
-                    "name": "Linux Update Delivery"
-                },
-                "148": {
-                    "issueKey": "RTS-810",
-                    "status": "done",
-                    "name": "Application Update Management & WinGet Routing"
-                },
-                "149": {
-                    "issueKey": "RTS-811",
-                    "status": "done",
-                    "name": "Firmware/BIOS Domain — Overview, DFCI & Surface UEFI"
-                },
-                "150": {
-                    "issueKey": "RTS-812",
-                    "status": "done",
-                    "name": "Per-OEM BIOS Guides & Capability Matrix"
-                },
-                "151": {
-                    "issueKey": "RTS-813",
-                    "status": "done",
-                    "name": "Recipe #5 — The Enterprise Update Plan"
-                },
-                "152": {
-                    "issueKey": "RTS-814",
-                    "status": "done",
-                    "name": "Integration, Registry & Navigation-Last Close"
-                },
-                "153": {
-                    "issueKey": "RTS-815",
-                    "status": "done",
-                    "name": "Harness Close — V120 Pin, C17 Frozen-Aware Residue & 19th Path-A Lineage Bump"
-                }
-            },
-            "completedDate": "2026-08-30"
-        },
-        "v1.22": {
-            "epicKey": "RTS-823",
-            "status": "completed",
-            "created": "2026-08-31",
-            "phases": {
-                "154": {
-                    "issueKey": "RTS-824",
-                    "status": "done",
-                    "name": "STYLE Landing — Merge the Verified Google-Style Pass"
-                },
-                "155": {
-                    "issueKey": "RTS-825",
-                    "status": "done",
-                    "name": "RCP — Walk-Up AVD Kiosk Recipe Formalization"
-                },
-                "156": {
-                    "issueKey": "RTS-826",
-                    "status": "done",
-                    "name": "STYLE Extension & Full-Landing Verification"
-                },
-                "157": {
-                    "issueKey": "RTS-827",
-                    "status": "done",
-                    "name": "STD + HYG — Authoring Standard & Corpus Hygiene"
-                },
-                "158": {
-                    "issueKey": "RTS-828",
-                    "status": "done",
-                    "name": "Final Corpus Verification & Publish Bundle"
-                },
-                "159": {
-                    "issueKey": "RTS-829",
-                    "status": "done",
-                    "name": "HARN — Harness Close"
-                }
-            },
-            "completedDate": "2026-09-10"
-        },
-        "v1.23": {
-            "epicKey": "RTS-1008",
-            "status": "in_progress",
-            "created": "2026-11-18",
-            "phases": {
-                "160": {
-                    "issueKey": "RTS-1009",
-                    "status": "done",
-                    "name": "Licensing / Hardware Decision Record"
-                },
-                "161": {
-                    "issueKey": "RTS-1010",
-                    "status": "in_progress",
-                    "name": "Vendor De-Bloat into the Kiosk Baseline"
-                },
-                "162": {
-                    "issueKey": "RTS-1012",
-                    "status": "todo",
-                    "name": "Riders — Glossary & DEFER-121-07-A Cleanup"
-                },
-                "163": {
-                    "issueKey": "RTS-1013",
-                    "status": "todo",
-                    "name": "STORIS ClickOnce Investigation"
-                },
-                "164": {
-                    "issueKey": "RTS-1014",
-                    "status": "todo",
-                    "name": "L2 Kiosk Block-Dialog Triage Runbook"
-                },
-                "165": {
-                    "issueKey": "RTS-1015",
-                    "status": "todo",
-                    "name": "Kiosk-Class Reference Rows"
-                },
-                "166": {
-                    "issueKey": "RTS-1016",
-                    "status": "todo",
-                    "name": "AVD Host-Pool Entra SSO"
-                },
-                "167": {
-                    "issueKey": "RTS-1017",
-                    "status": "todo",
-                    "name": "Harness Close"
-                },
-                "161.1": {
-                    "issueKey": "RTS-1011",
-                    "status": "done",
-                    "name": "macOS Platform SSO Recipes and Zero-Trust Configuration"
-                },
-                "161.2": {
-                    "issueKey": "RTS-1022",
-                    "status": "in_progress",
-                    "name": "macOS SentinelOne agent deployment recipe and admin documentation through Intune"
-                },
-                "161.3": {
-                    "issueKey": "RTS-1025",
-                    "status": "in_progress",
-                    "name": "macOS Palo Alto GlobalProtect VPN client deployment and configuration recipe through Intune"
-                },
-                "161.4": {
-                    "issueKey": "RTS-1027",
-                    "status": "todo",
-                    "name": "Recipe reasoning-label convention: legend plus short inline tags in macOS recipes 14 and 15"
-                },
-                "161.5": {
-                    "issueKey": "RTS-1028",
-                    "status": "in_progress",
-                    "name": "macOS Microsoft Defender for Endpoint onboarding and configuration documents through Intune"
-                },
-                "161.6": {
-                    "issueKey": "RTS-1029",
-                    "status": "in_progress",
-                    "name": "macOS software update enforcement recipe using declarative device management (DDM) through Intune"
-                },
-                "161.7": {
-                    "issueKey": "RTS-1034",
-                    "status": "in_progress",
-                    "name": "macOS FileVault disk encryption recipe through Intune"
-                },
-                "161.8": {
-                    "issueKey": "RTS-1038",
-                    "status": "in_progress",
-                    "name": "macOS Microsoft 365 apps deployment and configuration documents through Intune"
-                },
-                "161.9": {
-                    "issueKey": "RTS-1041",
-                    "status": "in_progress",
-                    "name": "macOS secure baseline recipe through Intune (firewall, Gatekeeper, screen lock and login window, restrictions)"
-                },
-                "161.10": {
-                    "issueKey": "RTS-1048",
-                    "status": "in_progress",
-                    "name": "macOS Location Services enforcement recipe through Intune (scheduled shell script, time zone, Setup Assistant pane)"
-                },
-                "161.11": {
-                    "issueKey": "RTS-1049",
-                    "status": "done",
-                    "name": "macOS Outlook and OneDrive first-run configuration through Intune (allowed email domains, OneDrive first-run keys, File Provider auto-enable, notifications, first-login start)"
-                },
-                "161.12": {
-                    "issueKey": "RTS-1051",
-                    "status": "done",
-                    "name": "macOS secure baseline gap closure against mSCP CIS Level 1 for macOS 27"
-                },
-                "161.13": {
-                    "issueKey": "RTS-1054",
-                    "status": "todo",
-                    "name": "macOS CIS Level 1 remediation route through Intune for the fixable check-only rules"
-                },
-                "161.14": {
-                    "issueKey": "RTS-1061",
-                    "status": "in_progress",
-                    "name": "macOS local password policy aligned with the Windows domain GPO, with CISO deviation questions against CIS Level 1"
-                },
-                "161.15": {
-                    "issueKey": "RTS-1062",
-                    "status": "todo",
-                    "name": "macOS secure baseline delivery to the build groups and CIS Level 1 ledger reconciliation"
-                }
-            },
-            "note": "2026-11-18: auth restored; Epic and 9 phase Stories created and synced (160 Done, 161 In Progress, rest To Do). Superseded note: 2026-09-10: Epic NOT created. Atlassian MCP returns the generic 'trouble completing this action' error on every call and the REST fallback's refresh_token was rotated/invalidated by the earlier session. Re-run `/mcp` to re-auth, then `jira-milestone create v1.23` (fills epicKey, status=created) and `sync v1.23` after ROADMAP approval."
+        "93": {
+          "issueKey": "RTS-670",
+          "status": "done",
+          "name": "Harness Lineage Bump + Terminal Re-Audit + Milestone Close"
         }
+      }
     },
-    "lastUpdated": "2026-12-02",
-    "notes": "Full backfill sync 2026-05-30: closed RTS-430/431 (Phase 6+7, stale Backlog → Done) and created 63 retroactive epics RTS-552..RTS-614 covering Phases 8-70 across v1.0/v1.1/v1.2/v1.3/v1.4/v1.4.1/v1.5/v1.6/v1.7 milestones. All epics in Done state with retroactive closure comments. Per-milestone labels added (autopilot-docs, v1, v1.X). Non-contiguous epic key allocation in some ranges reflects concurrent agent creation. v1.6 phase details reconstructed from v1.6-MILESTONE-AUDIT.md Pillar sections (no v1.6-ROADMAP archived). v1.8 milestone planning pending.",
-    "assigneeAccountId": "712020:70012a54-aa0a-46d8-bf7a-4b5eab5925bb"
+    "v1.12": {
+      "epicKey": "RTS-683",
+      "status": "completed",
+      "created": "2026-06-26",
+      "completedDate": "2026-06-26",
+      "phases": {
+        "94": {
+          "issueKey": "RTS-684",
+          "status": "done",
+          "name": "Post-Migration Verification Content Closure"
+        },
+        "95": {
+          "issueKey": "RTS-685",
+          "status": "done",
+          "name": "Harness Lineage Bump + Terminal Re-Audit + Milestone Close"
+        }
+      }
+    },
+    "v1.13": {
+      "epicKey": "RTS-686",
+      "status": "completed",
+      "created": "2026-06-28",
+      "phases": {
+        "96": {
+          "issueKey": "RTS-687",
+          "status": "done",
+          "name": "Surgical Conflict Fixes"
+        },
+        "97": {
+          "issueKey": "RTS-688",
+          "status": "done",
+          "name": "Enrollment & FileVault Depth Formalization"
+        },
+        "98": {
+          "issueKey": "RTS-689",
+          "status": "done",
+          "name": "Guide 07 Comprehensive Pass"
+        },
+        "99": {
+          "issueKey": "RTS-690",
+          "status": "done",
+          "name": "New Runbook + Navigation Wiring"
+        },
+        "100": {
+          "issueKey": "RTS-691",
+          "status": "done",
+          "name": "Harness Lineage Bump + Terminal Re-Audit + Milestone Close"
+        }
+      },
+      "completedDate": "2026-06-29"
+    },
+    "v1.14": {
+      "epicKey": "RTS-697",
+      "status": "completed",
+      "created": "2026-06-29",
+      "completedDate": "2026-07-02",
+      "phases": {
+        "101": {
+          "issueKey": "RTS-698",
+          "status": "done",
+          "name": "802.1X Foundation — Glossary, EAP Methods & Cert Delivery"
+        },
+        "102": {
+          "issueKey": "RTS-699",
+          "status": "done",
+          "name": "Windows 802.1X Admin-Setup (Wi-Fi + Wired)"
+        },
+        "103": {
+          "issueKey": "RTS-700",
+          "status": "done",
+          "name": "macOS 802.1X Admin-Setup (Wi-Fi + Wired)"
+        },
+        "104": {
+          "issueKey": "RTS-701",
+          "status": "done",
+          "name": "iOS/iPadOS 802.1X Admin-Setup (Wi-Fi + Wired)"
+        },
+        "105": {
+          "issueKey": "RTS-702",
+          "status": "done",
+          "name": "Android Enterprise 802.1X Admin-Setup (Wi-Fi + Wired Gap)"
+        },
+        "106": {
+          "issueKey": "RTS-703",
+          "status": "done",
+          "name": "Linux 802.1X Admin-Setup (Script-Based EAP-TLS + Wired Gap)"
+        },
+        "107": {
+          "issueKey": "RTS-704",
+          "status": "done",
+          "name": "L1 Runbooks #38-41 (802.1X Triage)"
+        },
+        "108": {
+          "issueKey": "RTS-705",
+          "status": "done",
+          "name": "L2 Runbooks #31-33 + Decision Tree #10"
+        },
+        "109": {
+          "issueKey": "RTS-706",
+          "status": "done",
+          "name": "802.1X Integration — Capability Matrices + Navigation Hubs"
+        },
+        "110": {
+          "issueKey": "RTS-707",
+          "status": "done",
+          "name": "Pillar B + C — Corpus Fixes + MDM Migration Walkthroughs"
+        },
+        "111": {
+          "issueKey": "RTS-708",
+          "status": "done",
+          "name": "Pillar D — Chain-Validator Tooling Refactors"
+        },
+        "112": {
+          "issueKey": "RTS-709",
+          "status": "done",
+          "name": "Pillar E — 12th Path-A Audit-Harness Lineage Bump + Milestone Close"
+        }
+      }
+    },
+    "v1.15": {
+      "epicKey": "RTS-715",
+      "status": "completed",
+      "created": "2026-07-03",
+      "completedDate": "2026-07-06",
+      "phases": {
+        "113": {
+          "issueKey": "RTS-716",
+          "status": "done",
+          "name": "Conversion Pipeline Lock + Representative-Set Grounding Validation"
+        },
+        "114": {
+          "issueKey": "RTS-717",
+          "status": "done",
+          "name": "EEE Standard, Templates, Doc ID Registry + Metadata Rules"
+        },
+        "115": {
+          "issueKey": "RTS-718",
+          "status": "done",
+          "name": "C17 Harness Check (Validator Atom)"
+        },
+        "116": {
+          "issueKey": "RTS-719",
+          "status": "done",
+          "name": "L1/L2 Runbook Retrofit (~75 docs)"
+        },
+        "117": {
+          "issueKey": "RTS-720",
+          "status": "done",
+          "name": "Admin-Setup Guide Retrofit (all platforms)"
+        },
+        "118": {
+          "issueKey": "RTS-721",
+          "status": "done",
+          "name": "Reference Doc Retrofit + Table Remediation (~26 docs)"
+        },
+        "119": {
+          "issueKey": "RTS-722",
+          "status": "done",
+          "name": "Frozen-Surface Re-baseline + 13th Path-A Lineage Bump + Terminal Re-audit Close"
+        }
+      }
+    },
+    "v1.16": {
+      "epicKey": "RTS-723",
+      "status": "completed",
+      "created": "2026-07-07",
+      "completedDate": "2026-07-10",
+      "phases": {
+        "120": {
+          "issueKey": "RTS-724",
+          "status": "done",
+          "name": "EEE Standard Extension — Mermaid/C17 Policy + Hygiene Fix"
+        },
+        "121": {
+          "issueKey": "RTS-725",
+          "status": "done",
+          "name": "Structural Retrofit — Glossaries, Lifecycle & End-User Guides"
+        },
+        "122": {
+          "issueKey": "RTS-726",
+          "status": "done",
+          "name": "Structural Retrofit — Decision-Trees, Carved-Mermaid Files & the 9 Mermaid-bearing lifecycle docs (RETRO-07 remainder)"
+        },
+        "123": {
+          "issueKey": "RTS-727",
+          "status": "done",
+          "name": "Orphan Nav-Hub Retrofit (Navigation-Last)"
+        },
+        "124": {
+          "issueKey": "RTS-728",
+          "status": "done",
+          "name": "Pipeline Fix, Descriptive-Filename Pass & Draft-Label Grounding Probe"
+        },
+        "125": {
+          "issueKey": "RTS-729",
+          "status": "done",
+          "name": "V115 Pin + 14th Path-A Lineage Bump + Terminal Close"
+        }
+      }
+    },
+    "v1.17": {
+      "epicKey": "RTS-730",
+      "status": "completed",
+      "created": "2026-07-10",
+      "phases": {
+        "126": {
+          "issueKey": "RTS-731",
+          "status": "done",
+          "name": "Publish-Bundle Pipeline + Guard-Blocker Corpus Fixes"
+        },
+        "127": {
+          "issueKey": "RTS-732",
+          "status": "done",
+          "name": "Automated Milestone-Completion Trigger"
+        },
+        "128": {
+          "issueKey": "RTS-733",
+          "status": "done",
+          "name": "V116 Pin + 15th Path-A Lineage Bump + Terminal Close"
+        }
+      },
+      "completedDate": "2026-07-11"
+    },
+    "v1.18": {
+      "epicKey": "RTS-738",
+      "status": "completed",
+      "created": "2026-07-16",
+      "completedDate": "2026-07-20",
+      "phases": {
+        "129": {
+          "issueKey": "RTS-742",
+          "status": "done",
+          "name": "Device Recipe Doc-Class Foundation"
+        },
+        "130": {
+          "issueKey": "RTS-743",
+          "status": "done",
+          "name": "Recipe #1 — Shared Windows AVD-Client Device"
+        },
+        "131": {
+          "issueKey": "RTS-744",
+          "status": "done",
+          "name": "Recipe #2 — Shared iPad Full Provisioning"
+        },
+        "132": {
+          "issueKey": "RTS-745",
+          "status": "done",
+          "name": "Integration & Navigation-Last Close"
+        },
+        "133": {
+          "issueKey": "RTS-746",
+          "status": "done",
+          "name": "Chain-Validator Tooling Debt Closure"
+        },
+        "134": {
+          "issueKey": "RTS-747",
+          "status": "done",
+          "name": "V117 Pin + 16th Path-A Lineage Bump + Terminal Close"
+        }
+      }
+    },
+    "v1.19": {
+      "epicKey": "RTS-760",
+      "status": "completed",
+      "created": "2026-07-28",
+      "completedDate": "2026-08-04",
+      "phases": {
+        "135": {
+          "issueKey": "RTS-761",
+          "status": "done",
+          "name": "Recipe #3 — Windows 11 Multi-App Kiosk"
+        },
+        "136": {
+          "issueKey": "RTS-762",
+          "status": "done",
+          "name": "Recipe #4 — Android Dedicated MHS Multi-App"
+        },
+        "137": {
+          "issueKey": "RTS-763",
+          "status": "done",
+          "name": "Integration & Navigation-Last Close"
+        },
+        "138": {
+          "issueKey": "RTS-764",
+          "status": "done",
+          "name": "V118 Pin + 17th Path-A Lineage Bump + Terminal Close"
+        }
+      }
+    },
+    "v1.20": {
+      "epicKey": "RTS-782",
+      "status": "completed",
+      "created": "2026-08-04",
+      "phases": {
+        "139": {
+          "issueKey": "RTS-783",
+          "status": "done",
+          "name": "Governance CARVE + fetch-depth Retrofit + Shallow-Job Repair"
+        },
+        "140": {
+          "issueKey": "RTS-784",
+          "status": "done",
+          "name": "Frozen-Aware Harness Conversion"
+        },
+        "141": {
+          "issueKey": "RTS-785",
+          "status": "done",
+          "name": "Standalone-RED Validator Set — Chain Members Green"
+        },
+        "142": {
+          "issueKey": "RTS-786",
+          "status": "done",
+          "name": "Archival-Path Fix, Chain Adoption & Cold-Clone Threshold"
+        },
+        "143": {
+          "issueKey": "RTS-787",
+          "status": "done",
+          "name": "Link Coverage & Fence-Mask Unification"
+        },
+        "144": {
+          "issueKey": "RTS-788",
+          "status": "done",
+          "name": "V119 Pin + 18th Path-A Lineage Bump + Terminal Close"
+        }
+      },
+      "completedDate": "2026-08-18"
+    },
+    "v1.21": {
+      "epicKey": "RTS-806",
+      "status": "completed",
+      "created": "2026-08-18",
+      "phases": {
+        "145": {
+          "issueKey": "RTS-807",
+          "status": "done",
+          "name": "Corpus Correction, Validator Gate & Archival-Drift Fix"
+        },
+        "146": {
+          "issueKey": "RTS-808",
+          "status": "done",
+          "name": "Windows Driver & Firmware Update Depth"
+        },
+        "147": {
+          "issueKey": "RTS-809",
+          "status": "done",
+          "name": "Linux Update Delivery"
+        },
+        "148": {
+          "issueKey": "RTS-810",
+          "status": "done",
+          "name": "Application Update Management & WinGet Routing"
+        },
+        "149": {
+          "issueKey": "RTS-811",
+          "status": "done",
+          "name": "Firmware/BIOS Domain — Overview, DFCI & Surface UEFI"
+        },
+        "150": {
+          "issueKey": "RTS-812",
+          "status": "done",
+          "name": "Per-OEM BIOS Guides & Capability Matrix"
+        },
+        "151": {
+          "issueKey": "RTS-813",
+          "status": "done",
+          "name": "Recipe #5 — The Enterprise Update Plan"
+        },
+        "152": {
+          "issueKey": "RTS-814",
+          "status": "done",
+          "name": "Integration, Registry & Navigation-Last Close"
+        },
+        "153": {
+          "issueKey": "RTS-815",
+          "status": "done",
+          "name": "Harness Close — V120 Pin, C17 Frozen-Aware Residue & 19th Path-A Lineage Bump"
+        }
+      },
+      "completedDate": "2026-08-30"
+    },
+    "v1.22": {
+      "epicKey": "RTS-823",
+      "status": "completed",
+      "created": "2026-08-31",
+      "phases": {
+        "154": {
+          "issueKey": "RTS-824",
+          "status": "done",
+          "name": "STYLE Landing — Merge the Verified Google-Style Pass"
+        },
+        "155": {
+          "issueKey": "RTS-825",
+          "status": "done",
+          "name": "RCP — Walk-Up AVD Kiosk Recipe Formalization"
+        },
+        "156": {
+          "issueKey": "RTS-826",
+          "status": "done",
+          "name": "STYLE Extension & Full-Landing Verification"
+        },
+        "157": {
+          "issueKey": "RTS-827",
+          "status": "done",
+          "name": "STD + HYG — Authoring Standard & Corpus Hygiene"
+        },
+        "158": {
+          "issueKey": "RTS-828",
+          "status": "done",
+          "name": "Final Corpus Verification & Publish Bundle"
+        },
+        "159": {
+          "issueKey": "RTS-829",
+          "status": "done",
+          "name": "HARN — Harness Close"
+        }
+      },
+      "completedDate": "2026-09-10"
+    },
+    "v1.23": {
+      "epicKey": "RTS-1008",
+      "status": "in_progress",
+      "created": "2026-11-18",
+      "phases": {
+        "160": {
+          "issueKey": "RTS-1009",
+          "status": "done",
+          "name": "Licensing / Hardware Decision Record"
+        },
+        "161": {
+          "issueKey": "RTS-1010",
+          "status": "in_progress",
+          "name": "Vendor De-Bloat into the Kiosk Baseline"
+        },
+        "162": {
+          "issueKey": "RTS-1012",
+          "status": "todo",
+          "name": "Riders — Glossary & DEFER-121-07-A Cleanup"
+        },
+        "163": {
+          "issueKey": "RTS-1013",
+          "status": "todo",
+          "name": "STORIS ClickOnce Investigation"
+        },
+        "164": {
+          "issueKey": "RTS-1014",
+          "status": "todo",
+          "name": "L2 Kiosk Block-Dialog Triage Runbook"
+        },
+        "165": {
+          "issueKey": "RTS-1015",
+          "status": "todo",
+          "name": "Kiosk-Class Reference Rows"
+        },
+        "166": {
+          "issueKey": "RTS-1016",
+          "status": "todo",
+          "name": "AVD Host-Pool Entra SSO"
+        },
+        "167": {
+          "issueKey": "RTS-1017",
+          "status": "todo",
+          "name": "Harness Close"
+        },
+        "161.1": {
+          "issueKey": "RTS-1011",
+          "status": "done",
+          "name": "macOS Platform SSO Recipes and Zero-Trust Configuration"
+        },
+        "161.2": {
+          "issueKey": "RTS-1022",
+          "status": "in_progress",
+          "name": "macOS SentinelOne agent deployment recipe and admin documentation through Intune"
+        },
+        "161.3": {
+          "issueKey": "RTS-1025",
+          "status": "in_progress",
+          "name": "macOS Palo Alto GlobalProtect VPN client deployment and configuration recipe through Intune"
+        },
+        "161.4": {
+          "issueKey": "RTS-1027",
+          "status": "todo",
+          "name": "Recipe reasoning-label convention: legend plus short inline tags in macOS recipes 14 and 15"
+        },
+        "161.5": {
+          "issueKey": "RTS-1028",
+          "status": "in_progress",
+          "name": "macOS Microsoft Defender for Endpoint onboarding and configuration documents through Intune"
+        },
+        "161.6": {
+          "issueKey": "RTS-1029",
+          "status": "in_progress",
+          "name": "macOS software update enforcement recipe using declarative device management (DDM) through Intune"
+        },
+        "161.7": {
+          "issueKey": "RTS-1034",
+          "status": "in_progress",
+          "name": "macOS FileVault disk encryption recipe through Intune"
+        },
+        "161.8": {
+          "issueKey": "RTS-1038",
+          "status": "in_progress",
+          "name": "macOS Microsoft 365 apps deployment and configuration documents through Intune"
+        },
+        "161.9": {
+          "issueKey": "RTS-1041",
+          "status": "in_progress",
+          "name": "macOS secure baseline recipe through Intune (firewall, Gatekeeper, screen lock and login window, restrictions)"
+        },
+        "161.10": {
+          "issueKey": "RTS-1048",
+          "status": "in_progress",
+          "name": "macOS Location Services enforcement recipe through Intune (scheduled shell script, time zone, Setup Assistant pane)"
+        },
+        "161.11": {
+          "issueKey": "RTS-1049",
+          "status": "done",
+          "name": "macOS Outlook and OneDrive first-run configuration through Intune (allowed email domains, OneDrive first-run keys, File Provider auto-enable, notifications, first-login start)"
+        },
+        "161.12": {
+          "issueKey": "RTS-1051",
+          "status": "done",
+          "name": "macOS secure baseline gap closure against mSCP CIS Level 1 for macOS 27"
+        },
+        "161.13": {
+          "issueKey": "RTS-1054",
+          "status": "todo",
+          "name": "macOS CIS Level 1 remediation route through Intune for the fixable check-only rules"
+        },
+        "161.14": {
+          "issueKey": "RTS-1061",
+          "status": "in_progress",
+          "name": "macOS local password policy aligned with the Windows domain GPO, with CISO deviation questions against CIS Level 1"
+        },
+        "161.15": {
+          "issueKey": "RTS-1062",
+          "status": "todo",
+          "name": "macOS secure baseline delivery to the build groups and CIS Level 1 ledger reconciliation"
+        }
+      },
+      "note": "2026-11-18: auth restored; Epic and 9 phase Stories created and synced (160 Done, 161 In Progress, rest To Do). Superseded note: 2026-09-10: Epic NOT created. Atlassian MCP returns the generic 'trouble completing this action' error on every call and the REST fallback's refresh_token was rotated/invalidated by the earlier session. Re-run `/mcp` to re-auth, then `jira-milestone create v1.23` (fills epicKey, status=created) and `sync v1.23` after ROADMAP approval."
+    }
+  },
+  "lastUpdated": "2026-12-02",
+  "notes": "Full backfill sync 2026-05-30: closed RTS-430/431 (Phase 6+7, stale Backlog → Done) and created 63 retroactive epics RTS-552..RTS-614 covering Phases 8-70 across v1.0/v1.1/v1.2/v1.3/v1.4/v1.4.1/v1.5/v1.6/v1.7 milestones. All epics in Done state with retroactive closure comments. Per-milestone labels added (autopilot-docs, v1, v1.X). Non-contiguous epic key allocation in some ranges reflects concurrent agent creation. v1.6 phase details reconstructed from v1.6-MILESTONE-AUDIT.md Pillar sections (no v1.6-ROADMAP archived). v1.8 milestone planning pending.",
+  "assigneeAccountId": "712020:70012a54-aa0a-46d8-bf7a-4b5eab5925bb"
 }
