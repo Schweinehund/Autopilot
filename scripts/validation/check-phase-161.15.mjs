@@ -14,14 +14,14 @@
 //   V-161.15-FIXTURES   in-memory good and bad cases for every analyzer below (the EXPECT_* counts)
 //   V-161.15-SOURCES    each file under the phase's sources/ directory other than the index has one index row whose SHA-256
 //                       over CR-stripped bytes matches, and every row's file exists (the 161.12 pin logic)
-//   V-161.15-RUNG       recipe 23's Rollback/Recovery holds Rungs 1 to 4 in order; Rung 4 names the Passcode policy, a restart,
+//   V-161.15-RUNG       recipe 23's Rollback/Recovery holds Rungs 1 to 4 in order, with any later rung after them; Rung 4 names the Passcode policy, a restart,
 //                       the managed administrator and fast user switching, keeps the sign-in/check-in/no-command sentence and
 //                       the platform-default/Screen-Lock-declaration/[PILOT] sentence, and holds no digit, number word, group
 //                       policy or relation phrase
 //   V-161.15-DRIFT      no stale pilot phrase in recipe 23, recipe 24 or the two hubs; recipe 23's ledger intro and projected
 //                       count name baseline-group Macs; every re-projected row's Projected cell names its population
-//   V-161.15-NOSECRETS  no GUID-shaped and no e-mail-shaped token in the phase's markdown outside sources/ or the five edited
-//                       documents, and every READING line of the evidence log matches its marker grammar
+//   V-161.15-NOSECRETS  no GUID-, e-mail- or serial-shaped token in the phase's text files (.md, .txt, .json, .tsv) outside
+//                       sources/ or the five edited documents, and every READING line of the evidence log matches its marker grammar
 //
 // Phase directory: resolved at run time by FULL name from .planning/phases/ or, after archival, from
 // .planning/milestones/v1.23-phases/, so sources/ and the evidence log beside it move with it.
@@ -86,12 +86,14 @@ function rungAnalyze(doc) {
   const s = sectionOf(doc, RUNG_HEADING);
   if (!s) return ['no ' + RUNG_HEADING + ' section'];
   const problems = [];
-  const rungs = s.filter((l) => /^\*\*Rung \d+: /.test(l)).map((l) => l.match(/^\*\*Rung (\d+)/)[1]).join(',');
-  if (rungs !== '1,2,3,4') problems.push('the rungs read "' + rungs + '", not 1,2,3,4 in order');
+  const rungs = s.filter((l) => /^\*\*Rung \d+: /.test(l)).map((l) => +l.match(/^\*\*Rung (\d+)/)[1]);
+  // A later rung may follow Rung 4, so the run must be 1, 2, 3, 4, ... with no gap.
+  if (rungs.length < 4 || rungs.some((n, k) => n !== k + 1)) problems.push('the rungs read "' + rungs.join(',') + '", not an ascending run from 1 that reaches 4');
   const a = s.findIndex((l) => l.startsWith('**Rung 4: '));
   if (a < 0) { problems.push('no Rung 4'); return problems; }
-  // The rung body, without its own label, so the one digit in "Rung 4" never counts.
-  const body = s.slice(a).join('\n').replace(/^\*\*Rung 4: /, '');
+  // The rung body runs to the next rung, without its own label, so the one digit in "Rung 4" never counts.
+  const z = s.findIndex((l, k) => k > a && l.startsWith('**Rung '));
+  const body = s.slice(a, z < 0 ? s.length : z).join('\n').replace(/^\*\*Rung 4: /, '');
   const need = (ok, what) => { if (!ok) problems.push('Rung 4 lacks ' + what); };
   need(/Passcode/.test(body), 'the Passcode policy');
   need(body.includes('[PILOT]'), 'the [PILOT] tag');
@@ -163,8 +165,9 @@ const POPULATION = 'baseline-group Macs';
 const INTRO_LEAD = 'The ledger holds every rule';
 const COUNT_LEAD = '**Projected pass count:**';
 const LEDGER_END = '## Exceptions and Deviations';
-// The rows whose Projected cell 161.15-06 re-projected by population.
-const WANT_ROWS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 21, 22, 24, 29, 33, 44, 46, 47, 51, 59, 67, 69, 75, 80, 84, 87, 92, 93, 96];
+// The rows whose Projected cell names the population (161.15-06 re-projected 33; 161.15-07 rewrote 18, 19, 53 to 56 and 88). A list,
+// because seven rows hold qualified cells with no population, so a rule derived from cell shape would fail them.
+const WANT_ROWS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 18, 19, 21, 22, 24, 29, 33, 44, 46, 47, 51, 53, 54, 55, 56, 59, 67, 69, 75, 80, 84, 87, 88, 92, 93, 96];
 function projectedCells(r23) {
   const L = r23.split('\n');
   const end = L.findIndex((l) => l.startsWith(LEDGER_END));
@@ -203,7 +206,15 @@ function driftAnalyze(docs, want) {
 const HEX = '[0-9a-fA-F]';
 const GUID_RE = new RegExp('(?<![0-9A-Za-z])' + HEX + '{8}-(?:' + HEX + '{4}-){3}' + HEX + '{12}(?![0-9A-Za-z])', 'g');
 const MAIL_RE = new RegExp('[A-Za-z0-9._%+-]+' + String.fromCharCode(0x40) + '[A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)*\\.[A-Za-z]{2,}', 'g');
-const secretCounts = (text) => ({ guid: (text.match(GUID_RE) ?? []).length, mail: (text.match(MAIL_RE) ?? []).length });
+// The serial rule is copied from check-phase-161.6.mjs: a serial field name, S/N or a Mac- device name, up to 40 characters on the
+// same line, then a 10 to 12 character token that holds a letter and a digit (two lookaheads, so a plain long word cannot match).
+const AN = '[A-Za-z0-9]';
+const TOKEN = '(?=' + AN + '*[A-Za-z])(?=' + AN + '*[0-9])' + AN + '{10,12}';
+// shortcut: a serial wrapped onto the next line is not matched, widen if a pilot record ever wraps one
+const SERIAL_RE = new RegExp('(?:serial|(?<![A-Za-z0-9/])s\\/n\\b|\\bMac-)[^\\n]{0,40}?(?<![A-Za-z0-9])(' + TOKEN + ')(?![A-Za-z0-9])', 'gi');
+const secretCounts = (text) => ({ guid: (text.match(GUID_RE) ?? []).length, mail: (text.match(MAIL_RE) ?? []).length, serial: (text.match(SERIAL_RE) ?? []).length });
+// Judge outputs (.txt) and the gate baseline (.json) are committed too (WR-02), so every text file outside sources/ is read.
+const scanned = (f) => !f.startsWith('sources/') && /\.(md|txt|json|tsv)$/.test(f);
 const K = '(?:FRESH|FINAL)';
 const TS = '\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z';
 const READING_FORMS = [
@@ -227,10 +238,10 @@ const ok = (detail) => ({ pass: true, detail });
 const bad = (problems) => ({ pass: false, detail: problems.join('; ') });
 
 // ── V-161.15-FIXTURES ─────────────────────────────────────────────────────────────────────────
-const EXPECT_RUNG = 8;
+const EXPECT_RUNG = 9;
 const EXPECT_PINS = 5;
 const EXPECT_DRIFT = 6;
-const EXPECT_SECRETS = 9;
+const EXPECT_SECRETS = 12;
 check('V-161.15-FIXTURES', () => {
   const failed = [];
   const run = (label, got, want, expected) => {
@@ -243,13 +254,14 @@ check('V-161.15-FIXTURES', () => {
     '**Rung 1: Unassign the attribute.** Remove the group.', '', '- **What you lose:** The report.', '',
     '**Rung 2: Unassign the script.** Remove the group.', '', '- **What you lose:** The check.', '',
     '**Rung 3: Delete both.** Delete them.', '', '- **What you lose:** The upload.', '',
-    '**Rung 4: Unassign the Passcode policy.** Confirm the recovery route first: restart the Mac and sign in as the managed administrator account, because fast user switching is off. Remove the pilot group from the assignments. Sign-in is restored after the next check-in, with no command run on the Mac. The platform default stays in force through the remaining Screen Lock declaration `[PILOT]`.'.replace('`[PILOT]`', '[PILOT]'), '',
+    '**Rung 4: Unassign the Passcode policy.** Confirm the recovery route first: restart the Mac and sign in as the managed administrator account, because fast user switching is off. Remove the pilot group from the assignments. Sign-in is restored after the next check-in, with no command run on the Mac. The platform default stays in force through the remaining Screen Lock declaration [PILOT].', '',
     '- **What you lose:** The Mac\'s local rules return to the platform defaults.', '',
     '## Next section', '',
   ].join('\n');
   const rungCases = [
     ['good rung', GOOD_RUNG, '', 'quiet'],
-    ['rung 3 missing', GOOD_RUNG.replace('**Rung 3: Delete both.**', 'Delete both.'), 'not 1,2,3,4', 'fire'],
+    ['rung 3 missing', GOOD_RUNG.replace('**Rung 3: Delete both.**', 'Delete both.'), 'not an ascending run', 'fire'],
+    ['a later rung with a digit', GOOD_RUNG.replace('## Next section', '**Rung 5: Undo the fix.** Run it ' + DIGIT + ' times.\n\n## Next section'), '', 'quiet'],
     ['no tag', GOOD_RUNG.replace('[PILOT]', ''), '[PILOT]', 'fire'],
     ['no check-in sentence', GOOD_RUNG.replace('with no command', 'at once'), 'no command', 'fire'],
     ['digit', GOOD_RUNG.replace('restart the Mac', 'restart the Mac ' + DIGIT + ' times'), 'a digit', 'fire'],
@@ -304,7 +316,11 @@ check('V-161.15-FIXTURES', () => {
   if (counts.guid !== 1) failed.push('secrets: the GUID-shaped token was counted ' + counts.guid + ' time(s), expected 1');
   if (counts.mail !== 1) failed.push('secrets: the e-mail-shaped token was counted ' + counts.mail + ' time(s), expected 1');
   const clear = secretCounts('rule_id with 1234-5678 and a handle-like word\n');
-  if (clear.guid + clear.mail) failed.push('secrets: a clean line counted ' + (clear.guid + clear.mail));
+  if (clear.guid + clear.mail + clear.serial) failed.push('secrets: a clean line counted ' + (clear.guid + clear.mail + clear.serial));
+  const serialLike = 'Serial number: ' + 'C0'.repeat(5);
+  if (secretCounts(serialLike).serial !== 1) failed.push('secrets: the serial-field token was counted ' + secretCounts(serialLike).serial + ' time(s), expected 1');
+  if (secretCounts('The serial number comes from the device record and nowhere else.').serial !== 0) failed.push('secrets: an ordinary serial-number sentence was counted');
+  if (!(scanned('factcheck/a.txt') && scanned('161.15-GATE-BASELINE.json') && scanned('x.md') && !scanned('sources/a.md') && !scanned('.gitkeep'))) failed.push('secrets: scanned() keeps or drops the wrong files');
   const T0 = '2026-01-02T03:04:05Z';
   const goodReading = [
     'READING FRESH: date=2026-01-02 build=27.2.1 rules=96 fail=2 source=script checked=' + T0,
@@ -322,7 +338,7 @@ check('V-161.15-FIXTURES', () => {
     ['free text after the marker', goodReading + '\nREADING FRESH SUPERVISED: yes, probably', 'matches no marker form', 'fire'],
     ['other lines are ignored', goodReading + '\nA READING of the room', '', 'quiet'],
   ];
-  if (3 + readCases.length !== EXPECT_SECRETS) failed.push('secret cases ' + (3 + readCases.length) + ', expected ' + EXPECT_SECRETS);
+  if (6 + readCases.length !== EXPECT_SECRETS) failed.push('secret cases ' + (6 + readCases.length) + ', expected ' + EXPECT_SECRETS);
   for (const [label, text, want, kind] of readCases) run('reading: ' + label, readingProblems(text), want, kind);
   return failed.length ? bad(failed) : ok(EXPECT_RUNG + ' rung, ' + EXPECT_PINS + ' pin, ' + EXPECT_DRIFT + ' drift and ' + EXPECT_SECRETS + ' secret fixture cases behave as designed');
 });
@@ -344,7 +360,7 @@ check('V-161.15-RUNG', () => {
   const r23 = readFile(RECIPE23);
   if (r23 === null) return bad([RECIPE23 + ' is missing']);
   const problems = rungAnalyze(r23);
-  return problems.length ? bad(problems) : ok('Rungs 1 to 4 in order; Rung 4 holds its facts, no digit, no number word, no group-policy or relation phrase');
+  return problems.length ? bad(problems) : ok('Rungs 1 to 4 in order, with any later rung after them; Rung 4 holds its facts, no digit, no number word, no group-policy or relation phrase');
 });
 
 // ── V-161.15-DRIFT ────────────────────────────────────────────────────────────────────────────
@@ -358,9 +374,10 @@ check('V-161.15-DRIFT', () => {
 check('V-161.15-NOSECRETS', () => {
   const { dir, missing } = phaseDir();
   if (!dir) return bad([missing]);
-  const files = walkNames(join(ROOT, dir)).filter((f) => f.endsWith('.md') && !f.startsWith('sources/')).map((f) => dir + '/' + f).concat(EDITED_DOCS);
+  const files = walkNames(join(ROOT, dir)).filter(scanned).map((f) => dir + '/' + f).concat(EDITED_DOCS);
   let guid = 0;
   let mail = 0;
+  let serial = 0;
   const hit = [];
   for (const f of files) {
     const t = readFile(f);
@@ -368,14 +385,15 @@ check('V-161.15-NOSECRETS', () => {
     const c = secretCounts(t);
     guid += c.guid;
     mail += c.mail;
-    if (c.guid + c.mail) hit.push(f);
+    serial += c.serial;
+    if (c.guid + c.mail + c.serial) hit.push(f);
   }
   const problems = [];
-  if (guid + mail) problems.push('GUID=' + guid + ' MAIL=' + mail + ' in ' + hit.join(', '));
+  if (guid + mail + serial) problems.push('GUID=' + guid + ' MAIL=' + mail + ' SERIAL=' + serial + ' in ' + hit.join(', '));
   const evidence = readFile(dir + '/' + EVIDENCE_FILE);
   if (evidence === null) problems.push(EVIDENCE_FILE + ' is missing');
   else problems.push(...readingProblems(evidence));
-  return problems.length ? bad(problems) : ok('GUID 0, MAIL 0 across ' + files.length + ' markdown files; every READING line matches its marker form');
+  return problems.length ? bad(problems) : ok('GUID 0, MAIL 0, SERIAL 0 across ' + files.length + ' text files; every READING line matches its marker form');
 });
 
 // ── Run ───────────────────────────────────────────────────────────────────────────────────────
