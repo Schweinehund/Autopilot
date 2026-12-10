@@ -1556,3 +1556,12 @@ Plans:
 
 Plans:
 - [ ] TBD (promote with /gsd-review-backlog when ready)
+
+### Phase 999.88: Recipe 23 row 50 trade-off contradicts the D-13 pilot reading (BACKLOG)
+
+**Goal:** [Captured for future planning] Ponytail review of quick 261209-w32 (2026-12-10), finding 1. In recipe 23's "Screen unlock on Platform SSO Macs" section, the option table's "Apply it beyond the pilot Mac" row says the CISO must accept "that Touch ID no longer unlocks the screen saver", and the paragraph on mSCP's rule text says applying the setting on recipe 11 and 12 Macs "would undo what that recipe builds". The same section, and the D-13 correction note in 161.15-EVIDENCE.md, record that with mSCP's fix applied in a root shell the pilot Mac kept Touch ID, password and Platform SSO unlock and row 50 read passing. Restate the cost from the pilot reading (`[PILOT]`), make "would undo" conditional on that reading, and fold in 999.81's remaining asks (state that no smart cards are in use, drop the "cautious reading" justification) before row 50 goes to the CISO. Run verify-meaning and the claim-ledger checks, then the 161.12 and 161.15 leaves.
+**Requirements:** TBD
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (promote with /gsd-review-backlog when ready)
