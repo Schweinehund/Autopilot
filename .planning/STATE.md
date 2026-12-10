@@ -6,10 +6,10 @@ current_phase: "161.15"
 current_phase_name: macOS CIS Level 1 pilot completion and ledger reconciliation
 status: planning
 stopped_at: Phase 161.14 complete, ready to plan Phase 161
-last_updated: "2026-12-09T07:38:23.901Z"
+last_updated: "2026-12-10T06:19:45.901Z"
 last_activity: 2026-12-09
 last_activity_desc: Phase 161.14 complete, transitioned to Phase 161
-state_head: 7acc872dba06864e62381da5f35abc265ff09a7a
+state_head: 9c87ea0dfa4d013290812e7ee0acf90048ef8c66
 progress:
   total_phases: 23
   completed_phases: 3
@@ -524,6 +524,7 @@ No open blockers. v1.22 shipped clean: 39/39 Validated, 6/6 phases verified, mil
 | 261204-w0j | recipe 21 Step 5 Screensaver route: the catalog refuses the com.apple.screensaver group without Module Name (2026-12-05), so askForPassword, askForPasswordDelay and idleTime move to a separate device-channel Custom profile (macOS Baseline - Screensaver) with a minimal .mobileconfig; five-object counts keep the profile as a companion; recipe 23 names the follow-up reading (71/25); 999.61 bullet; apex 117/0/0 | 2026-12-05 | f32dfa38 | [261204-w0j-16112-recipe-21-screensaver-route](./quick/261204-w0j-16112-recipe-21-screensaver-route/) |
 | 261208-nqd | 161.14 close-review privacy guard hardening: --range scans commit messages, pre-push step 6 runs it, PRIVATE covers ROADMAP/STATE/REQUIREMENTS, UTF-16 needle file rejected, missing scoped file fails | 2026-12-08 | e1ef740b | [261208-nqd-161-14-close-review-privacy-guard-harden](./quick/261208-nqd-161-14-close-review-privacy-guard-harden/) |
 | 261208-poy | GPO range-scan gaps from the nqd ponytail review: --range scans each whole commit message, merge resolutions (first parent) and pushed annotated tag messages, proved in a temporary repository; pre-push runs only the live leaf path; README states binary files are not scanned | 2026-12-09 | 2524bb1f | [261208-poy-nqd-scan-gaps](./quick/261208-poy-nqd-scan-gaps/) |
+| 261209-w32 | Phase 161.15 review fixes (R1, R2, WR-01..03, ponytail #1-#6, #9, #10, IN-05, IN-06) | 2026-12-10 | 9c87ea0d | [261209-w32-161-15-review-fixes](./quick/261209-w32-161-15-review-fixes/) |
 
 ### Roadmap Evolution
 
