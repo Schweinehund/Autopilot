@@ -17,7 +17,7 @@
 //   V-161.12-REGISTRY            the RE-260 row verbatim and Draft, the map row, and both pipeline canaries
 //   V-161.12-FRONTMATTER-SUMMARY nine keys, fixed fields, 1 to 90 day window, visible block, one H1, Summary first
 //   V-161.12-DECISIONBLOCK       every Ask-the-admin lead-in in recipes 23 and 21: one blank line and a Case 2 table, recipe 21 at least 23
-//   V-161.12-LEDGER              every baseline rule ID once at its position, a closed disposition list, totals equal the rows, Pilot cells in the dated pre-build, post-build pilot and follow-up pilot grammar, pinned at 41/55/1, 70/26 with 29 moved, and 1 follow-up for a latest 71/25, and 1 setting-removed note on an exception row
+//   V-161.12-LEDGER              every baseline rule ID once at its position, a closed disposition list, totals equal the rows, Pilot cells in the dated pre-build, post-build pilot and follow-up pilot grammar, pinned at 41/55/1, 70/26 with 29 moved, and 1 follow-up for a latest 71/25, and 1 setting-removed note on an exception row, and a final pilot slot on every dated row pinned at 96 rows, 89 pass, 7 fail, read 2026-12-10 UTC
 //   V-161.12-PINS               the SHA-256 pins of the sources index match the saved bytes after CRLF to LF
 //   V-161.12-NOSECRETS           GUID and serial rules over recipe 23 and the phase directory, the placeholder set, no at sign
 //   V-161.12-FENCES              three sh fences, no fix flag, one inserted line, sh -n, the prepare and reader fences run on synthetic input
@@ -68,7 +68,7 @@ const DISPOSITIONS = ['documented-route', 'check-only', 'default-state', 'decisi
 const LEDGER_HEADER = '| # | CIS | Rule | Disposition | Route | Scope | Pilot | Projected | OS notes |';
 const LEDGER_MIN = 5;
 const LEDGER_EXACT = true;
-const PILOT_PIN = { pass: 41, fail: 55, notRead: 1, date: '2026-12-04', postPass: 70, postFail: 26, moved: 29, follow: 1, latestPass: 71, latestFail: 25, removed: 1 };
+const PILOT_PIN = { pass: 41, fail: 55, notRead: 1, date: '2026-12-04', postPass: 70, postFail: 26, moved: 29, follow: 1, latestPass: 89, latestFail: 7, removed: 1, final: 96, finalPass: 89, finalFail: 7, finalDate: '2026-12-10' };
 const BASELINE_FILE = 'sources/cis_lvl1_macos_27.0.yaml';
 const INDEX_FILE = 'sources/161.12-SOURCES-INDEX.md';
 const MIN_DECISION_BLOCKS = 3;
@@ -141,7 +141,7 @@ function ledgerAnalyze(text, baselineIds, { exact, min }) {
   const lines = text.split('\n');
   const mask = fenceMask(lines);
   const start = lines.findIndex((l, i) => !mask[i] && l === '## Rule Ledger');
-  if (start < 0) return { problems: ['the "## Rule Ledger" heading is missing'], rows: [], counts: {}, passCount: 0, pilot: { pass: 0, fail: 0, notRead: 0, dates: [], postPass: 0, postFail: 0, moved: 0, follow: 0, latestPass: 0, latestFail: 0, removed: 0 } };
+  if (start < 0) return { problems: ['the "## Rule Ledger" heading is missing'], rows: [], counts: {}, passCount: 0, pilot: { pass: 0, fail: 0, notRead: 0, dates: [], postPass: 0, postFail: 0, moved: 0, follow: 0, latestPass: 0, latestFail: 0, removed: 0, final: 0, finalPass: 0, finalFail: 0, finalDates: new Set() } };
   let end = lines.length;
   for (let i = start + 1; i < lines.length; i++) if (!mask[i] && /^## /.test(lines[i])) { end = i; break; }
   const sec = lines.slice(start, end);
@@ -154,8 +154,8 @@ function ledgerAnalyze(text, baselineIds, { exact, min }) {
   const counts = Object.fromEntries(DISPOSITIONS.map((d) => [d, 0]));
   let passCount = 0;
   const wordOk = /^(pass|fail|unknown|n\/a)\b/;
-  const datedRead = /^read (\d{4}-\d{2}-\d{2}): (pass|fail) \(pre-build\)(?:; (pass|fail) \(post-build pilot\)(, moved)?(?:; (pass|fail) \(follow-up pilot\))?)?(?:; setting removed (\d{4}-\d{2}-\d{2}) \(exception\))?$/;
-  const pilot = { pass: 0, fail: 0, notRead: 0, dates: new Set(), postPass: 0, postFail: 0, moved: 0, follow: 0, latestPass: 0, latestFail: 0, removed: 0 };
+  const datedRead = /^read (\d{4}-\d{2}-\d{2}): (pass|fail) \(pre-build\)(?:; (pass|fail) \(post-build pilot\)(, moved)?(?:; (pass|fail) \(follow-up pilot\))?)?(?:; setting removed (\d{4}-\d{2}-\d{2}) \(exception\))?(?:; (pass|fail) \(final pilot (\d{4}-\d{2}-\d{2}) UTC\))?$/;
+  const pilot = { pass: 0, fail: 0, notRead: 0, dates: new Set(), postPass: 0, postFail: 0, moved: 0, follow: 0, latestPass: 0, latestFail: 0, removed: 0, final: 0, finalPass: 0, finalFail: 0, finalDates: new Set() };
   for (const { cells } of rows) {
     if (cells.length !== 9) { problems.push('a row has ' + cells.length + ' cells, expected 9'); continue; }
     const rm = cells[2].match(/^`([a-z0-9_-]+)`$/);
@@ -172,15 +172,16 @@ function ledgerAnalyze(text, baselineIds, { exact, min }) {
     // A manual-audit row is never read by the script, so only it may say "(manual audit)" and it never carries a dated reading.
     const dated = dm && dm[1] === 'manual-audit' ? null : cells[6].match(datedRead);
     const undated = dm && dm[1] === 'manual-audit' ? ['not read', 'not read (manual audit)'].includes(cells[6]) : cells[6] === 'not read';
-    if (!dated && !undated) problems.push(id + ': the Pilot cell is neither "not read" nor a dated pre-build reading with an optional post-build pilot reading and an optional follow-up pilot reading, and an optional setting-removed note');
+    if (!dated && !undated) problems.push(id + ': the Pilot cell is neither "not read" nor a dated pre-build reading with an optional post-build pilot reading and an optional follow-up pilot reading, and an optional setting-removed note, and an optional final pilot reading');
     else if (dated) {
       pilot[dated[2]]++; pilot.dates.add(dated[1]);
       if (dated[3] === 'pass') pilot.postPass++; else if (dated[3] === 'fail') pilot.postFail++;
       if (dated[4]) pilot.moved++;
       if (dated[6]) pilot.removed++;
+      if (dated[7]) { pilot.final++; pilot.finalDates.add(dated[8]); if (dated[7] === 'pass') pilot.finalPass++; else pilot.finalFail++; }
       if (dated[6] && (!dm || dm[1] !== 'exception')) problems.push(id + ': a setting-removed note fits an exception row only');
       if (dated[5]) pilot.follow++;
-      if ((dated[5] || dated[3] || dated[2]) === 'pass') pilot.latestPass++; else pilot.latestFail++;
+      if ((dated[7] || dated[5] || dated[3] || dated[2]) === 'pass') pilot.latestPass++; else pilot.latestFail++;
       if (Boolean(dated[4]) !== (dated[2] === 'fail' && dated[3] === 'pass')) problems.push(id + ': the moved mark must appear exactly when the pre-build reading is fail and the post-build pilot reading is pass');
     }
     else pilot.notRead++;
@@ -221,7 +222,7 @@ function ledgerAnalyze(text, baselineIds, { exact, min }) {
     if (attr.length !== 1) problems.push('expected one paragraph that opens "Attribution: ", found ' + attr.length);
     else for (const n of need) if (!attr[0].includes(n)) problems.push('the Attribution paragraph lacks "' + n + '"');
   }
-  return { problems, rows, counts, passCount, pilot: { ...pilot, dates: [...pilot.dates].sort() } };
+  return { problems, rows, counts, passCount, pilot: { ...pilot, dates: [...pilot.dates].sort(), finalDates: [...pilot.finalDates].sort() } };
 }
 
 // The baseline rule IDs, in order: an indented "- " then an ID of lower-case letters, digits, underscore or hyphen.
@@ -667,7 +668,7 @@ const ok = (detail) => ({ pass: true, detail });
 const bad = (problems) => ({ pass: false, detail: problems.join('; ') });
 
 // ── V-161.12-FIXTURES ─────────────────────────────────────────────────────────────────────────
-const EXPECT_LEDGER = 20;
+const EXPECT_LEDGER = 22;
 const EXPECT_PINS = 6;
 const EXPECT_IDENT = 13;
 const EXPECT_PLACEHOLDER = 3;
@@ -675,7 +676,7 @@ const EXPECT_PARSER = 7;
 const EXPECT_FENCE = 7;
 const EXPECT_COUNTS = 6;
 const EXPECT_ROUTES = 8;
-check('V-161.12-FIXTURES: 20 ledger, 6 pins, 13 identifier, 3 placeholder, 7 parser, 7 fence, 6 counts and 8 routes cases fire or stay silent as required', () => {
+check('V-161.12-FIXTURES: 22 ledger, 6 pins, 13 identifier, 3 placeholder, 7 parser, 7 fence, 6 counts and 8 routes cases fire or stay silent as required', () => {
   const problems = [];
   // A case passes only when its target rule's own message appears, so a rule that goes silent cannot hide behind another.
   const has = (ps, s) => ps.some((p) => p.includes(s));
@@ -720,6 +721,13 @@ check('V-161.12-FIXTURES: 20 ledger, 6 pins, 13 identifier, 3 placeholder, 7 par
   const rm = ledgerAnalyze(ledgerDoc([rowOf(1, 'alpha_rule', 'exception', 'fail', rmNote), postRows[1], postRows[2]], goodTotals.replace('`documented-route` 1', '`documented-route` 0').replace('`exception` 0', '`exception` 1'), goodProj.replace('1 of', '0 of')), ids, { exact: false, min: 3 });
   ledgerCases.push(['a setting-removed note on an exception row passes and is tallied, and its date stays out of the reading dates', rm.problems.length === 0 && rm.pilot.removed === 1 && rm.pilot.moved === 1 && rm.pilot.latestPass === 1 && rm.pilot.dates.join() === '2026-12-04']);
   ledgerCases.push(['a setting-removed note on a row that is not an exception fires', has(lp([rowOf(1, 'alpha_rule', 'documented-route', 'pass [PILOT]', rmNote), goodRows[1], goodRows[2]]), 'a setting-removed note')]);
+  // Final pilot cases: the slot after the follow-up and setting-removed notes is tallied and sets the latest result, and a malformed slot fires.
+  const fnote = 'read 2026-12-04: fail (pre-build); fail (post-build pilot); pass (follow-up pilot); setting removed 2026-12-07 (exception); fail (final pilot 2026-12-10 UTC)';
+  const fin = ledgerAnalyze(ledgerDoc([rowOf(1, 'alpha_rule', 'exception', 'fail', fnote), rowOf(2, 'beta_rule', 'check-only', 'fail', 'read 2026-12-04: pass (pre-build); fail (post-build pilot); pass (final pilot 2026-12-10 UTC)'), postRows[2]], goodTotals.replace('`documented-route` 1', '`documented-route` 0').replace('`exception` 0', '`exception` 1'), goodProj.replace('1 of', '0 of')), ids, { exact: false, min: 3 });
+  ledgerCases.push(['a final pilot slot after a follow-up slot and a setting-removed note passes, is tallied and sets the latest result', fin.problems.length === 0 && fin.pilot.final === 2 && fin.pilot.finalPass === 1 && fin.pilot.finalFail === 1 && fin.pilot.finalDates.join() === '2026-12-10' && fin.pilot.dates.join() === '2026-12-04' && fin.pilot.follow === 1 && fin.pilot.latestPass === 1 && fin.pilot.latestFail === 1]);
+  ledgerCases.push(['a final pilot slot with a non-ISO date or without UTC fires the not-in-grammar message',
+    has(lp([rowOf(1, 'alpha_rule', 'documented-route', 'pass [PILOT]', 'read 2026-12-04: pass (pre-build); pass (final pilot 12-10-2026 UTC)'), goodRows[1], goodRows[2]]), 'the Pilot cell is neither') &&
+    has(lp([rowOf(1, 'alpha_rule', 'documented-route', 'pass [PILOT]', 'read 2026-12-04: pass (pre-build); pass (final pilot 2026-12-10)'), goodRows[1], goodRows[2]]), 'the Pilot cell is neither')]);
   // Exact-mode cases: a synthetic baseline that ends with the supplemental rule, and the attribution paragraph.
   const xids = ['alpha_rule', 'beta_rule', 'supplemental_cis_manual_27'];
   const attrib = 'Attribution: mSCP, NIST, commit `cc1cc8c8`, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); modified: extracted and classified.';
@@ -955,11 +963,11 @@ check('V-161.12-LEDGER: every ledger row names a baseline rule once at its posit
   const r = ledgerAnalyze(text, baselineIds, { exact: LEDGER_EXACT, min: LEDGER_MIN });
   if (r.problems.length) return bad(r.problems);
   const p = r.pilot;
-  if (p.pass !== PILOT_PIN.pass || p.fail !== PILOT_PIN.fail || p.notRead !== PILOT_PIN.notRead || p.dates.length !== 1 || p.dates[0] !== PILOT_PIN.date || p.postPass !== PILOT_PIN.postPass || p.postFail !== PILOT_PIN.postFail || p.moved !== PILOT_PIN.moved || p.follow !== PILOT_PIN.follow || p.latestPass !== PILOT_PIN.latestPass || p.latestFail !== PILOT_PIN.latestFail || p.removed !== PILOT_PIN.removed) {
-    return bad(['Pilot tally reads ' + p.pass + ' pass, ' + p.fail + ' fail, ' + p.notRead + ' not read, dates ' + (p.dates.join(',') || 'none') + ', post-build pilot ' + p.postPass + ' pass, ' + p.postFail + ' fail, ' + p.moved + ' moved, follow-up pilot ' + p.follow + ', latest ' + p.latestPass + ' pass, ' + p.latestFail + ' fail' + ', removed ' + p.removed + '; pinned ' + PILOT_PIN.pass + ', ' + PILOT_PIN.fail + ', ' + PILOT_PIN.notRead + ', date ' + PILOT_PIN.date + ', post-build pilot ' + PILOT_PIN.postPass + ', ' + PILOT_PIN.postFail + ', ' + PILOT_PIN.moved + ' moved, follow-up pilot ' + PILOT_PIN.follow + ', latest ' + PILOT_PIN.latestPass + ', ' + PILOT_PIN.latestFail + ', removed ' + PILOT_PIN.removed]);
+  if (p.pass !== PILOT_PIN.pass || p.fail !== PILOT_PIN.fail || p.notRead !== PILOT_PIN.notRead || p.dates.length !== 1 || p.dates[0] !== PILOT_PIN.date || p.postPass !== PILOT_PIN.postPass || p.postFail !== PILOT_PIN.postFail || p.moved !== PILOT_PIN.moved || p.follow !== PILOT_PIN.follow || p.latestPass !== PILOT_PIN.latestPass || p.latestFail !== PILOT_PIN.latestFail || p.removed !== PILOT_PIN.removed || p.final !== PILOT_PIN.final || p.finalPass !== PILOT_PIN.finalPass || p.finalFail !== PILOT_PIN.finalFail || p.finalDates.length !== 1 || p.finalDates[0] !== PILOT_PIN.finalDate) {
+    return bad(['Pilot tally reads ' + p.pass + ' pass, ' + p.fail + ' fail, ' + p.notRead + ' not read, dates ' + (p.dates.join(',') || 'none') + ', post-build pilot ' + p.postPass + ' pass, ' + p.postFail + ' fail, ' + p.moved + ' moved, follow-up pilot ' + p.follow + ', latest ' + p.latestPass + ' pass, ' + p.latestFail + ' fail' + ', removed ' + p.removed + ', final ' + p.final + ' (' + p.finalPass + ' pass, ' + p.finalFail + ' fail, dates ' + (p.finalDates.join(',') || 'none') + '); pinned ' + PILOT_PIN.pass + ', ' + PILOT_PIN.fail + ', ' + PILOT_PIN.notRead + ', date ' + PILOT_PIN.date + ', post-build pilot ' + PILOT_PIN.postPass + ', ' + PILOT_PIN.postFail + ', ' + PILOT_PIN.moved + ' moved, follow-up pilot ' + PILOT_PIN.follow + ', latest ' + PILOT_PIN.latestPass + ', ' + PILOT_PIN.latestFail + ', removed ' + PILOT_PIN.removed + ', final ' + PILOT_PIN.final + ' (' + PILOT_PIN.finalPass + ' pass, ' + PILOT_PIN.finalFail + ' fail, date ' + PILOT_PIN.finalDate + ')']);
   }
   const t = DISPOSITIONS.map((d) => d + ' ' + r.counts[d]).join(', ');
-  return ok(r.rows.length + ' rows' + (LEDGER_EXACT ? ' in exact mode' : '') + ' of ' + baselineIds.length + ' baseline IDs; ' + t + '; ' + r.passCount + ' project to pass; Pilot ' + p.pass + ' pass, ' + p.fail + ' fail, ' + p.notRead + ' not read (read ' + p.dates[0] + ', pre-build); post-build pilot ' + p.postPass + ' pass, ' + p.postFail + ' fail, ' + p.moved + ' moved; follow-up pilot ' + p.follow + ' row, latest ' + p.latestPass + ' pass, ' + p.latestFail + ' fail' + '; ' + p.removed + ' setting removed (exception)');
+  return ok(r.rows.length + ' rows' + (LEDGER_EXACT ? ' in exact mode' : '') + ' of ' + baselineIds.length + ' baseline IDs; ' + t + '; ' + r.passCount + ' project to pass; Pilot ' + p.pass + ' pass, ' + p.fail + ' fail, ' + p.notRead + ' not read (read ' + p.dates[0] + ', pre-build); post-build pilot ' + p.postPass + ' pass, ' + p.postFail + ' fail, ' + p.moved + ' moved; follow-up pilot ' + p.follow + ' row, latest ' + p.latestPass + ' pass, ' + p.latestFail + ' fail' + '; ' + p.removed + ' setting removed (exception); final pilot ' + p.final + ' rows, ' + p.finalPass + ' pass, ' + p.finalFail + ' fail (read ' + p.finalDates[0] + ' UTC)');
 });
 
 // ── V-161.12-PINS ─────────────────────────────────────────────────────────────────────────────
