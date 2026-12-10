@@ -1,0 +1,70 @@
+# Adversarial review: Document A changed ranges, phase 161.15
+
+**Nothing Critical: 23 real issues, 5 Medium and 18 Low.** Row 19's Projected word is wrong and its note is right. Rung 4 is clean. No files were changed.
+
+- **Found by the Finder:** 52
+- **Disproved by the Adversary:** 32
+- **Confirmed by the Referee:** 23. It restored four that the Adversary had disproved and merged two duplicates.
+
+R23, R24 and G03 below are recipe 23, recipe 24 and `docs/admin-setup-macos/03-configuration-profiles.md`.
+
+## Medium
+
+1. **Row 19: change the word, not the note** (`R23:87`).
+   - **Why:** the saved rule source shows the check can never return the expected value. D-09 and `R24:60` agree.
+   - **Fix:** make the word `fail (baseline-group Macs: the check can't read passing; see the OS notes)`. Delete the note's last sentence, "The Projected cell stays unknown…".
+   - **Counts:** pass stays 85, fail goes from 7 to 8, and unknown from 2 to 1. No published sentence changes, but the evidence log's count (`161.15-EVIDENCE.md:349`) needs a dated correction.
+
+2. **"No baseline-group reading is recorded" is untrue in this repo** (`R23:19, 21, 42, 54, 516`).
+   - **Why:** the phase's own 2026-12-08 fleet reading covers a build-group Mac, and the project treats the two groups as one population. That Mac lacked most of the routes, so it doesn't test the projection.
+   - **Fix:** say "is accepted yet" instead of "is recorded". On line 21, also update the leaf validator's `NOT_PILOTED` string in the same commit.
+
+3. **Row 84 projects pass without disclosing a contrary reading** (`R23:166`).
+   - **Why:** the fleet reading shows the rule failing with the Screensaver profile assigned.
+   - **Fix:** keep the word. Say the profile is "assigned to" both groups rather than that they "hold" it, and disclose the failed reading.
+
+4. **Row 18: the "no saved source ties…" claim is too wide** (`R23:86, 352`).
+   - **Why:** ledger claim A42 has Apple saying the security-update setting covers XProtect, Gatekeeper and system data files.
+   - **Fix:** say no source names `ConfigDataInstall` as replaced, and mention A42. Keep `n/a` (D-08).
+
+5. **The unchanged register line for row 53 conflicts with the new Rung 4** (`R23:337` and `R23:532`).
+   - **Quoted only, per your first rule:** "Today a person at the Mac can guess the password without limit." and "The platform default lockout limit stays in force…"
+   - **Fix:** reword line 337 and leave Rung 4, which D-11 settles.
+
+## Low
+
+| Location | Problem | Fix |
+|---|---|---|
+| `docs/index.md:299`, `00-overview.md:87` | "now runs daily" is stronger than the readings | "is now assigned to run daily on" |
+| `R23:67` (row 6) | Credits a fix that didn't run (`R24:546`) | Say it read passing at every reading |
+| `R23:86` (row 18) | "no setting can land the value" overclaims | "no profile can" |
+| `R23:118` (row 50) | `unknown`, though no route sets it | Optional: `fail (until the CISO decides)` |
+| `R23:157` (row 75) | Drops the tailoring condition | Restore it |
+| `R23:94, 95, 98-100, 106, 120, 144, 145` | Omits that the replacement needs supervision | Add it to each note |
+| `R23:144, 145, 168` | "the pilot Mac took" rests on assignment only | "was assigned to the pilot Mac" |
+| `R23:128-131` | "until the CISO decides on baseline-group Macs" misreads | Reorder the phrase |
+| `R23:208` | Omits the pilot's row 50 change | Add it |
+| `R23:326` | "unknown until a pilot reads it" is stale | Remove it |
+| `R23:491` | Overgeneralizes to row 55 | Drop the final clause |
+| `R23:493` | The re-projection made it false | Date it to before 2026-12-10 |
+| `R23:514` | Recorded check-in predates the last screen unlock change | Drop "first" and "after those changes" |
+| `R23:516` | Pre-build reading came before any deployment | Say "before and after" |
+| `R23:532` | "no command run"; one was run and didn't help | "no command needed" |
+| `R23:532` | The when-to-use sentence sits mid-steps | Move it first |
+| `R23:534` | Platform-defaults claim has no tag | Add `[PILOT]` |
+| `G03:6-7` | Review dates bumped for a one-clause edit | Add a Version History row or restore the dates |
+
+## Your hunt list
+
+| Item | Result |
+|---|---|
+| Rung 4 number, account name, GPO or relation phrase | Clean |
+| Population claims | Medium 2 and 3, plus the two hub rows; nothing says "enforced" |
+| Replacement declarations | Clean: none is claimed to move an untied rule |
+| Projected word against note | Row 19 is wrong; row 50 is optional |
+| Banner, Summary, hub rows | Medium 2 (banner and Summary), plus the two hub rows |
+| Anchors and links | No broken ones found |
+| Quotes | No mismatch found; the Referee spot-checked five |
+| Verification counts | Add up: 85 pass, 7 fail, 2 unknown, 3 n/a = 97 rows, 96 scored |
+
+**Narrowing risk:** the Finder flagged nine sentences: `R23:128, 129, 130, 131, 268` (final), `288, 289, 491` and `532` (final). The Adversary and Referee both ruled no flag. The edits to lines 337 and 491 touch this area, so rerun your private check after making them.
