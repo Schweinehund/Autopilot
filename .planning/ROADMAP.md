@@ -589,10 +589,10 @@ Plans:
 
 ### Phase 161.16: macOS secure baseline second-Mac stage: the owed recipe 21 pilot and the external storage hand check (INSERTED)
 
-**Goal:** [Inserted 2026-12-10 under /goal, Phase 161.15 owner ruling R4 in `161.15-REVIEW-DISPOSITION.md`.] Take the macOS secure baseline from the one-Mac pilot group to a second Mac, before any build-group delivery (owner ordering O1, 2026-12-09). Run the owed Phase 161.9 recipe 21 pilot (161.9 UAT test 1, declined 2026-11-28) on the second Mac, and the external storage hand check that Phase 161.15 D-14 left owed (connect a USB drive and check that the Mac handles it as the external storage setting says). Record readings only, as `[PILOT]`, with no tenant, device or user values, and take a CIS Level 1 reading of the second Mac against recipe 23's ledger. Nothing changes a Mac without the owner's pilot go-ahead. **[RE-SCOPED 2026-12-10 at discuss, 161.16-CONTEXT D-06 and D-14: the owner chose to re-enroll the test Mac into the Defender build group and absorb 999.86's delivery of recipe 21's 161.12 additions, in recipe 21's own objects, so this phase takes the first build-group reading.]** Out of scope: time server delivery (999.85), the D-05 replacement declarations (999.55) and the row 50 CISO decision (999.81).
+**Goal:** [Inserted 2026-12-10 under /goal, Phase 161.15 owner ruling R4 in `161.15-REVIEW-DISPOSITION.md`.] Take the macOS secure baseline from the one-Mac pilot group to a second Mac, before any build-group delivery (owner ordering O1, 2026-12-09). Run the owed Phase 161.9 recipe 21 pilot (161.9 UAT test 1, declined 2026-11-28) on the second Mac, and the external storage hand check that Phase 161.15 D-14 left owed (connect a USB drive and check that the Mac handles it as the external storage setting says). Record readings only, as `[PILOT]`, with no tenant, device or user values, and take a CIS Level 1 reading of the second Mac against recipe 23's ledger. Nothing changes a Mac without the owner's pilot go-ahead. **[RE-SCOPED 2026-12-10 at discuss, 161.16-CONTEXT D-06 and D-14: the owner chose to re-enroll the test Mac into the Defender build group and absorb 999.86's delivery of recipe 21's 161.12 additions, in recipe 21's own objects, so this phase takes the first build-group reading.]** **[RE-SCOPED 2026-12-10 after research, 161.16-CONTEXT D-25 to D-42: by the CISO's ruling the first wave is fully CIS Level 1 compliant, so the Defender build group, the target by owner override, also receives CIS's password values in a separate Passcode policy, the sudo timeout, the screen unlock mode, the name-and-password login window and Apple's time server in Step 8's shared payload; rows 18 and 88, whose payloads macOS 27 removed, get their replacement mechanisms documented and go to the CISO as the first exception candidates. Backlog 999.81, 999.84 and 999.85 are absorbed.]** Out of scope: the D-05 replacement declarations (999.55).
 **Requirements**: S2M-01, S2M-02, S2M-03, S2M-04, S2M-05
 **Depends on:** Phase 161.15
-**Plans:** 2/10 plans executed
+**Plans:** 2/11 plans executed
 
 Plans:
 **Wave 1**
@@ -602,28 +602,31 @@ Plans:
 - [x] 161.16-02-PLAN.md — pilot-tag classification, read-only pre-change batch (owner signed in), owner-confirmed member list and build target
 
 **Wave 3** *(blocked on Wave 2 completion)*
-- [ ] 161.16-03-PLAN.md — Step 8 and Screensaver files from recipe 21's text, owner build shape and Step 3 answers, tenant writes with read-backs
+- [ ] 161.16-10-PLAN.md — promotion by rule, post-reading tenant changes, flip-then-register per promoted recipe
 
 **Wave 4** *(blocked on Wave 3 completion)*
-- [ ] 161.16-04-PLAN.md — owner erase go (one-way), erase and ADE re-enrollment at the Mac, new device object reach, supervision and escrow
+- [ ] 161.16-11-PLAN.md — leaf completion and Phase 167 scope note, close gates, range scan, UAT and STATE carry-forwards
 
 **Wave 5** *(blocked on Wave 4 completion)*
-- [ ] 161.16-05-PLAN.md — object status and row 84 diagnosis, reading of record in recipe 24 Step 7's order, leaf comparison and divergence rulings
+- [ ] 161.16-03-PLAN.md — re-scoped S2M wording and goal, then the single pre-tenant commit that moves the expected set and every pin it breaks
 
 **Wave 6** *(blocked on Wave 5 completion)*
-- [ ] 161.16-06-PLAN.md — hand checks and tag readings, the USB check after the reading, verdicts derived by rule
+- [ ] 161.16-04-PLAN.md — tag re-classification at the D-31 commit, read-only checks of Passcode key overlap and catalog listing, lockout preconditions planned
 
 **Wave 7** *(blocked on Wave 6 completion)*
-- [ ] 161.16-07-PLAN.md — recipe 21 write-back: dated tag readings, corrections, Step 3 table, iCloud scope, banner and Summary
+- [ ] 161.16-05-PLAN.md — object build on the owner's word with read-backs: recipe 21's objects, the CIS Passcode policy and the rebuilt wave 2 script
 
 **Wave 8** *(blocked on Wave 7 completion)*
-- [ ] 161.16-08-PLAN.md — recipe 23 first baseline-group reading and recipe 24 status, with leaf pins, fixtures and mutant anchors moved
+- [ ] 161.16-06-PLAN.md — owner erase go (one-way), erase and ADE re-enrollment, membership, supervision, escrow and the lockout preconditions
 
 **Wave 9** *(blocked on Wave 8 completion)*
-- [ ] 161.16-09-PLAN.md — promotion set by rule or owner split answer, post-reading tenant changes, flip-then-register per promoted recipe
+- [ ] 161.16-07-PLAN.md — row 84 diagnosis, reading of record in recipe 24 Step 7's order, comparison against the D-31 set and divergence rulings
 
 **Wave 10** *(blocked on Wave 9 completion)*
-- [ ] 161.16-10-PLAN.md — leaf completion and Phase 167 scope note, close gates, backlog sentences, UAT and STATE carry-forwards
+- [ ] 161.16-08-PLAN.md — USB check after the reading, hand checks and tag readings, private readings and the mixed-case rule, verdicts by rule
+
+**Wave 11** *(blocked on Wave 10 completion)*
+- [ ] 161.16-09-PLAN.md — write-back of the readings to recipes 21, 23 and 24 with the pins they move
 
 ### Phase 162: Riders — Glossary & DEFER-121-07-A Cleanup
 
@@ -1268,7 +1271,7 @@ Plans:
 
 ### Phase 999.57: timeServer for Macs on recipe 22's script route (BACKLOG)
 
-**Goal:** [Captured for future planning] Phase 161.12 D-17: ledger row 94 reads fail on recipe 22's script-route Macs and, on its Time Server route Macs, pass where `timeServer` is `time.apple.com` and fail for an organization time server unless the baseline value is tailored (projection Referee, quick 261204-06r), and recipe 22 says Macs on its script route take no Time Server payload. Decide whether those Macs get a `timeServer` route, and which value, and update the row.
+**Goal:** [Captured for future planning] Phase 161.12 D-17: ledger row 94 reads fail on recipe 22's script-route Macs and, on its Time Server route Macs, pass where `timeServer` is `time.apple.com` and fail for an organization time server unless the baseline value is tailored (projection Referee, quick 261204-06r), and recipe 22 says Macs on its script route take no Time Server payload. Decide whether those Macs get a `timeServer` route, and which value, and update the row. 2026-12-10: Phase 161.16 D-41 puts `timeServer` in recipe 21 Step 8, which also reaches script-route Macs, so recipe 22 Step 10's note that script-route Macs are a carve-out for a later phase is now stale and is corrected when this item closes; it stays open until a script-route Mac reads row 94.
 **Requirements:** TBD
 **Plans:** 0 plans
 
@@ -1535,7 +1538,7 @@ Plans:
 
 ### Phase 999.81: Screen unlock (CIS 5.7, row 50) pilot on a Platform SSO Mac with Touch ID (BACKLOG)
 
-**Goal:** **[2026-12-10: Phase 161.16 D-17 erases the only pilot Mac carrying the row 50 screenUnlockMode and authorization-database state, so a re-pilot is needed after that erase before the CISO's decision is applied.]** [Captured for future planning] **[PARTLY DONE 2026-12-10 by quick 261210-b44 (065dfcc1): recipe 23 states that the organization uses no smart cards, drops the justification that extended mSCP's warning to every Platform SSO Mac, and makes Touch ID beyond the pilot Mac the stated open question. The root-shell step came with quick 261209-w32 (6ba02de3), and the pilot readings are in Phase 161.15's D-13 correction (2026-12-10). Still open: the CISO's decision on row 50, and its register cell stays pending until then.]** Owner direction 2026-12-08. The organization uses no smart cards, so mSCP's warning against `os_unlock_active_user_session_disable` (smart cards together with Platform SSO) doesn't cover it, and the open question becomes Touch ID. On the one-Mac pilot group, deploy mSCP's `com.apple.loginwindow` `screenUnlockMode` profile and its authorization-database fix (including the Platform SSO branch), then read: Touch ID unlock at the screen saver, password unlock, Platform SSO sign-in after a restart, and whether row 50 passes. Record readings only. Then update recipe 23's "Screen unlock on Platform SSO Macs" section: state that no smart cards are in use, drop the "cautious reading" justification, make Touch ID the stated reason, and put the result to the CISO (enforce 5.7, or keep the exception if Touch ID unlock is lost). Nothing changes a Mac without the owner's pilot go-ahead. 2026-12-10 (Phase 161.15 D-13 correction): the first pilot run of mSCP's Platform SSO fix changed nothing, because its two authorization-database writes, chained under `sudo` with `-q` from a standard account, failed with no message; the owner then ran each write in a root shell and checked each result, the screen saver rule moved to the copied rule and held across a restart, and Touch ID, the password and Platform SSO still work. Recipe 23 and this item must tell the admin to run the Mac step in a root shell, one write at a time, checking each result, not as a chained `sudo -q` command.
+**Goal:** **[2026-12-10: Phase 161.16 D-17 erases the only pilot Mac carrying the row 50 screenUnlockMode and authorization-database state, so a re-pilot is needed after that erase before the CISO's decision is applied.]** [Captured for future planning] **[PARTLY DONE 2026-12-10 by quick 261210-b44 (065dfcc1): recipe 23 states that the organization uses no smart cards, drops the justification that extended mSCP's warning to every Platform SSO Mac, and makes Touch ID beyond the pilot Mac the stated open question. The root-shell step came with quick 261209-w32 (6ba02de3), and the pilot readings are in Phase 161.15's D-13 correction (2026-12-10). Still open: the CISO's decision on row 50, and its register cell stays pending until then.]** Owner direction 2026-12-08. The organization uses no smart cards, so mSCP's warning against `os_unlock_active_user_session_disable` (smart cards together with Platform SSO) doesn't cover it, and the open question becomes Touch ID. On the one-Mac pilot group, deploy mSCP's `com.apple.loginwindow` `screenUnlockMode` profile and its authorization-database fix (including the Platform SSO branch), then read: Touch ID unlock at the screen saver, password unlock, Platform SSO sign-in after a restart, and whether row 50 passes. Record readings only. Then update recipe 23's "Screen unlock on Platform SSO Macs" section: state that no smart cards are in use, drop the "cautious reading" justification, make Touch ID the stated reason, and put the result to the CISO (enforce 5.7, or keep the exception if Touch ID unlock is lost). Nothing changes a Mac without the owner's pilot go-ahead. 2026-12-10 (Phase 161.15 D-13 correction): the first pilot run of mSCP's Platform SSO fix changed nothing, because its two authorization-database writes, chained under `sudo` with `-q` from a standard account, failed with no message; the owner then ran each write in a root shell and checked each result, the screen saver rule moved to the copied rule and held across a restart, and Touch ID, the password and Platform SSO still work. Recipe 23 and this item must tell the admin to run the Mac step in a root shell, one write at a time, checking each result, not as a chained `sudo -q` command. 2026-12-10: absorbed by Phase 161.16 (CONTEXT D-25, D-27, D-40): the CISO's ruling resolves row 50 as apply, and the erased Mac takes the re-pilot.
 **Requirements:** TBD
 **Plans:** 0 plans
 
@@ -1562,7 +1565,7 @@ Plans:
 
 ### Phase 999.84: Assign the CISO's Passcode policy beyond the pilot Mac (BACKLOG)
 
-**Goal:** [Captured for future planning] Phase 161.15 gap review (Referee, 2026-12-08): the GPO-matched Passcode policy from Phase 161.14 was assigned only to the one-Mac pilot group, and on 2026-12-09 that assignment was removed after the pilot lockout rollback (the policy object is kept, unassigned; `161.15-passcode-rollback-finding.md`). Rows 53 to 56 can move on the build groups only after the CISO picks an option and a policy is assigned there, with recipe 23's Passcode rollback rung (Phase 161.15) in place first and the lockout auto-reset test run under the platform default (Phase 161.15 owner ruling O3; owed here if the owner declines it). Blocked on the CISO's answers; reopen with backlog 999.77 if the CISO accepts a deviation. Phase 161.15 D-12 (2026-12-09): by owner ruling, the auto-reset test ran on the pilot Mac under a temporary pilot-only Passcode policy that set a reset time, not under the platform default, and the account unlocked by itself after the reset window with no admin step; the policy was removed after the test. Whether a locked account resets by itself under the platform default, with no reset time set, is still unknown and owed here.
+**Goal:** [Captured for future planning] Phase 161.15 gap review (Referee, 2026-12-08): the GPO-matched Passcode policy from Phase 161.14 was assigned only to the one-Mac pilot group, and on 2026-12-09 that assignment was removed after the pilot lockout rollback (the policy object is kept, unassigned; `161.15-passcode-rollback-finding.md`). Rows 53 to 56 can move on the build groups only after the CISO picks an option and a policy is assigned there, with recipe 23's Passcode rollback rung (Phase 161.15) in place first and the lockout auto-reset test run under the platform default (Phase 161.15 owner ruling O3; owed here if the owner declines it). Blocked on the CISO's answers; reopen with backlog 999.77 if the CISO accepts a deviation. Phase 161.15 D-12 (2026-12-09): by owner ruling, the auto-reset test ran on the pilot Mac under a temporary pilot-only Passcode policy that set a reset time, not under the platform default, and the account unlocked by itself after the reset window with no admin step; the policy was removed after the test. Whether a locked account resets by itself under the platform default, with no reset time set, is still unknown and owed here. 2026-12-10: absorbed by Phase 161.16 (CONTEXT D-26, D-32, D-33): a separate CIS Passcode policy reaches the Defender build group after the rollback and auto-reset preconditions; whether a locked account resets by itself under the platform default, with no reset time set, stays owed here.
 **Requirements:** TBD
 **Plans:** 0 plans
 
@@ -1571,7 +1574,7 @@ Plans:
 
 ### Phase 999.85: Time server delivery for build-group Macs on neither recipe 22 route (BACKLOG)
 
-**Goal:** [Captured for future planning] Phase 161.15 gap review (Referee, 2026-12-08): ledger row 94 (`system_settings_time_server_configure`) passes on the pilot only through the pilot-only custom profile, and recipe 22 routes `timeServer` only on its Time Server route. A build-group Mac on neither recipe 22 route gets no `timeServer` from any object, and the 2026-12-08 fleet reading shows row 94 failing there. Decide which object delivers the value chosen on 2026-12-06 to those Macs; 999.57 covers the script-route Macs.
+**Goal:** [Captured for future planning] Phase 161.15 gap review (Referee, 2026-12-08): ledger row 94 (`system_settings_time_server_configure`) passes on the pilot only through the pilot-only custom profile, and recipe 22 routes `timeServer` only on its Time Server route. A build-group Mac on neither recipe 22 route gets no `timeServer` from any object, and the 2026-12-08 fleet reading shows row 94 failing there. Decide which object delivers the value chosen on 2026-12-06 to those Macs; 999.57 covers the script-route Macs. 2026-12-10: absorbed by Phase 161.16 (CONTEXT D-28, D-41): Apple's time server goes in recipe 21 Step 8's shared `com.apple.MCX` payload, which reaches every baseline Mac.
 **Requirements:** TBD
 **Plans:** 0 plans
 
