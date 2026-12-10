@@ -562,7 +562,7 @@ Plans:
 **Goal:** **[RE-SCOPED 2026-12-09, owner rulings O1 to O8 in `discuss/161.15-owner-rulings-2026-12-09.md`; the directory name keeps the inserted title.]** Work out every macOS CIS Level 1 setting on the one-Mac pilot group before any second Mac or build group (owner ordering 2026-12-09). Take a fresh read-only pilot reading after the 2026-12-09 Passcode rollback, diagnose every unexplained change (rows 27, 30 and 86 among the ten rows on keys Apple deprecated in 26.4), research the replacement keys and the N/A dispositions for rows 18 and 88 from saved sources, write recipe 23's Passcode rollback rung with no numbers, and run the owner-gated pilot checkpoints: the lockout auto-reset test under the platform default (O3), the row 50 screen unlock pilot with Touch ID (999.81, O4), any replacement key (O6), and the owner's hand checks of the DDM screen lock passcode and external storage (O2). Then take a final pilot reading and reconcile recipe 23's ledger by population: Pilot cells from the final reading, recipe 24-fixed `check-only` rows read as routed in Projected with their population named (owner ruling 2026-12-08), 999.61's re-projection, 999.78's banner pinned in the 161.12 leaf, the hub rows (999.70 item 11), recipe 24 lines 19 and 50, row 75's Projected cell, the rows 53 to 56 deviation-block pointers (161.14 T11), and the 161.14 review items routed here. Exit: every scored rule passes on the final pilot reading, carries a final register disposition, or stays `pending CISO` with its question on the CISO page. CISO rows (45, 50, 53 to 56) stay `pending CISO`. Build-group delivery and Phase 161.13's carried fleet reading are backlog 999.86. Inputs in discuss/ (fleet reading, gap grill and review, delta grill and review, owner rulings).
 **Requirements**: PLT-01, PLT-02, PLT-03, PLT-04, PLT-05
 **Depends on:** Phase 161.14
-**Plans:** 6/7 plans executed
+**Plans:** 7/7 plans executed
 
 Plans:
 **Wave 1**
@@ -584,7 +584,7 @@ Plans:
 - [x] 161.15-06-PLAN.md — final Pilot slot with the 161.12 leaf in one commit, Projected by population, owner outcomes, drift fixes, exit test
 
 **Wave 7** *(blocked on Wave 6 completion)*
-- [ ] 161.15-07-PLAN.md — the 161.15 leaf and Phase 167 scope note, judge and adversarial review, close against the baseline
+- [x] 161.15-07-PLAN.md — the 161.15 leaf and Phase 167 scope note, judge and adversarial review, close against the baseline
 
 ### Phase 162: Riders — Glossary & DEFER-121-07-A Cleanup
 

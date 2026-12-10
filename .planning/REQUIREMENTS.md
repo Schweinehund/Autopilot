@@ -177,7 +177,7 @@ This section was added 2026-12-09 for Phase 161.15, inserted after Phase 161.14 
 - [x] **PLT-02**: The replacement research for the ten deprecated-key rows and the N/A research for rows 18 and 88 are saved as source bytes under the phase's sources/ with a SHA-256 index and a claim ledger that both quote checkers pass, and the owner's decision on rows 18 and 88 is recorded, with a backlog route if both stay check-only.
 - [x] **PLT-03**: Recipe 23's Rollback gains a Passcode rung with no numbers before any pilot test, and the recovery route, the auto-reset test, the row 50 screen unlock pilot, the replacement and row 30 pilots and the owner's hand checks each run only on the owner's word on the one-Mac pilot group, or are recorded as declined with a named backlog route filed in the same task.
 - [x] **PLT-04**: Recipe 23's ledger Pilot cells take the final reading in a new slot that the 161.12 leaf's grammar, pins, fixtures and mutants accept in the same commit; Projected cells name their population, with 999.61's re-projection, row 75, rows 53 to 56 pointing at their decision blocks and a deprecated-key note on each declined row; the banner, the stale pilot sentences, recipe 24's Summary and In-Scope intro and the hub rows are corrected; and the exit test holds on the final reading.
-- [ ] **PLT-05**: scripts/validation/check-phase-161.15.mjs pins the phase's sources, the Passcode rung's no-number rule, the drift fixes and the no-secrets rule, and Phase 167's scope note names the STRING '161.15' for CHAIN_EXTRA.
+- [x] **PLT-05**: scripts/validation/check-phase-161.15.mjs pins the phase's sources, the Passcode rung's no-number rule, the drift fixes and the no-secrets rule, and Phase 167's scope note names the STRING '161.15' for CHAIN_EXTRA.
 
 ### ClickOnce — STORIS SCiX kiosk investigation (CLK)
 
@@ -304,7 +304,7 @@ Which phases cover which requirements.
 | PLT-02 | Phase 161.15 | Complete |
 | PLT-03 | Phase 161.15 | Complete |
 | PLT-04 | Phase 161.15 | Complete |
-| PLT-05 | Phase 161.15 | Pending |
+| PLT-05 | Phase 161.15 | Complete |
 | CLK-01 | Phase 163 | Pending |
 | CLK-02 | Phase 163 | Pending |
 | HYG-01 | Phase 162 | Pending |
