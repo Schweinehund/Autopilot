@@ -28,7 +28,7 @@
 - ✅ **v1.1 APv2 Documentation & Admin Setup Guides** — Phases 11-19 (shipped 2026-04-13)
 - ✅ **v1.0 Autopilot Documentation & Troubleshooting Guides** — Phases 1-10 (shipped 2026-04-10)
 
-**Active milestone: v1.23.** Roadmap created 2026-09-10 — 72/72 requirements mapped across 23 phases (160-167 plus the inserted 161.1, 161.2, 161.3, 161.4, 161.5, 161.6, 161.7, 161.8, 161.9, 161.10, 161.11, 161.12, 161.13, 161.14 and 161.15; Phase 161.4 has no requirement ID yet), zero orphans. Phase numbering continues from the v1.22 close at Phase 159. Next: `/gsd-discuss-phase 160`.
+**Active milestone: v1.23.** Roadmap created 2026-09-10 — 77/77 requirements mapped across 24 phases (160-167 plus the inserted 161.1, 161.2, 161.3, 161.4, 161.5, 161.6, 161.7, 161.8, 161.9, 161.10, 161.11, 161.12, 161.13, 161.14, 161.15 and 161.16; Phase 161.4 has no requirement ID yet), zero orphans. Phase numbering continues from the v1.22 close at Phase 159. Next: `/gsd-discuss-phase 160`.
 
 ## Phases
 
@@ -590,7 +590,7 @@ Plans:
 ### Phase 161.16: macOS secure baseline second-Mac stage: the owed recipe 21 pilot and the external storage hand check (INSERTED)
 
 **Goal:** [Inserted 2026-12-10 under /goal, Phase 161.15 owner ruling R4 in `161.15-REVIEW-DISPOSITION.md`.] Take the macOS secure baseline from the one-Mac pilot group to a second Mac, before any build-group delivery (owner ordering O1, 2026-12-09). Run the owed Phase 161.9 recipe 21 pilot (161.9 UAT test 1, declined 2026-11-28) on the second Mac, and the external storage hand check that Phase 161.15 D-14 left owed (connect a USB drive and check that the Mac handles it as the external storage setting says). Record readings only, as `[PILOT]`, with no tenant, device or user values, and take a CIS Level 1 reading of the second Mac against recipe 23's ledger. Nothing changes a Mac without the owner's pilot go-ahead. **[RE-SCOPED 2026-12-10 at discuss, 161.16-CONTEXT D-06 and D-14: the owner chose to re-enroll the test Mac into the Defender build group and absorb 999.86's delivery of recipe 21's 161.12 additions, in recipe 21's own objects, so this phase takes the first build-group reading.]** Out of scope: time server delivery (999.85), the D-05 replacement declarations (999.55) and the row 50 CISO decision (999.81).
-**Requirements**: TBD
+**Requirements**: S2M-01, S2M-02, S2M-03, S2M-04, S2M-05
 **Depends on:** Phase 161.15
 **Plans:** 10 plans
 

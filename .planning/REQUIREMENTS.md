@@ -179,6 +179,16 @@ This section was added 2026-12-09 for Phase 161.15, inserted after Phase 161.14 
 - [x] **PLT-04**: Recipe 23's ledger Pilot cells take the final reading in a new slot that the 161.12 leaf's grammar, pins, fixtures and mutants accept in the same commit; Projected cells name their population, with 999.61's re-projection, row 75, rows 53 to 56 pointing at their decision blocks and a deprecated-key note on each declined row; the banner, the stale pilot sentences, recipe 24's Summary and In-Scope intro and the hub rows are corrected; and the exit test holds on the final reading.
 - [x] **PLT-05**: scripts/validation/check-phase-161.15.mjs pins the phase's sources, the Passcode rung's no-number rule, the drift fixes and the no-secrets rule, and Phase 167's scope note names the STRING '161.15' for CHAIN_EXTRA.
 
+### macOS -- second-Mac stage and first build-group reading (S2M)
+
+This section was added 2026-12-10 for Phase 161.16, inserted after Phase 161.15 under owner ruling R4 and re-scoped at discuss; decisions in 161.16-CONTEXT.md D-01 to D-24, with D-21 to D-24 ruled by the owner after research.
+
+- [ ] **S2M-01**: Before any tenant write or erase, recipe 21's PILOT tags are classified by whether a freshly erased, supervised macOS 27 Mac can read them, and a read-only check records in 161.16-EVIDENCE.md, as counts and words only, both build groups' owner-confirmed membership (with a one-Mac group as the target if a live Mac other than the test Mac is a member), the new device object's route reach, the ADE profile assignment, the managed-admin recovery route, the single FileVault policy and the named rollback.
+- [ ] **S2M-02**: Recipe 21's 161.12 additions reach the target group in recipe 21's own Step 5, Step 6, Step 8 and Screensaver objects, built from the recipe's text on the owner's word at each tenant write, with the Step 3 choices recorded, both pilot custom profiles kept off the build groups, and every write read back.
+- [ ] **S2M-03**: The test Mac is erased and re-enrolled through the Defender build's enrollment policy only on the owner's go, its membership, supervision and recovery-key escrow are read before any lock or password test, row 84 is diagnosed read-only, and the reading of record follows recipe 24 Step 7's order, with its failing rule IDs compared to the expected set pinned before the erase and every divergence diagnosed by name.
+- [ ] **S2M-04**: 161.9 UAT test 1 is recorded against its expected text (the nine 161.9-05 items, the 261128-cfx readings, the Step 1 inventory and the Extend-route exclusion), every readable recipe 21 PILOT tag is read or corrected and every unreadable one is listed with its reason, the USB check runs after the reading of record, and recipe 21 is promoted by flip-then-register on a pass or stays Draft with the failing reading or the declined check named.
+- [ ] **S2M-05**: Recipe 23 records the first build-group reading and recipe 24 its status, both leave Draft with recipe 21 on a passing reading, the leaves, fixtures and mutants that pin the replaced sentences move in the same commits, scripts/validation/check-phase-161.16.mjs pins the expected set, the reading grammar, the promotion coherence and the no-secrets rule, and Phase 167's scope note names the STRING '161.16' for CHAIN_EXTRA.
+
 ### ClickOnce — STORIS SCiX kiosk investigation (CLK)
 
 `[MEASURED]` `Trace-StorisEula.ps1` ships in `assets/recipes/06-walk-up-avd-kiosk/diagnostics/` and RE-237 states it is untested. STORIS SCiX has no public documentation — every claim is `[PILOT]`.
@@ -305,6 +315,11 @@ Which phases cover which requirements.
 | PLT-03 | Phase 161.15 | Complete |
 | PLT-04 | Phase 161.15 | Complete |
 | PLT-05 | Phase 161.15 | Complete |
+| S2M-01 | Phase 161.16 | Pending |
+| S2M-02 | Phase 161.16 | Pending |
+| S2M-03 | Phase 161.16 | Pending |
+| S2M-04 | Phase 161.16 | Pending |
+| S2M-05 | Phase 161.16 | Pending |
 | CLK-01 | Phase 163 | Pending |
 | CLK-02 | Phase 163 | Pending |
 | HYG-01 | Phase 162 | Pending |
@@ -318,10 +333,10 @@ Which phases cover which requirements.
 
 **Coverage:**
 
-- v1.23 requirements: 72 total
-- Mapped to phases: 72
+- v1.23 requirements: 77 total
+- Mapped to phases: 77
 - Unmapped: 0
 
 ---
 *Requirements defined: 2026-09-10*
-*Last updated: 2026-12-09 (Phase 161.15 plan 01): 72/72 requirements mapped across 23 phases (160-167 plus the inserted 161.1 to 161.15), zero orphans*
+*Last updated: 2026-12-10 (Phase 161.16 plan 01): 77/77 requirements mapped across 24 phases (160-167 plus the inserted 161.1 to 161.16), zero orphans*
