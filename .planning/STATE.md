@@ -6,10 +6,10 @@ current_phase: 161
 current_phase_name: Vendor De-Bloat into the Kiosk Baseline
 status: planning
 stopped_at: Phase 161.15 complete, ready to plan Phase 161
-last_updated: "2026-12-10T13:58:51.076Z"
+last_updated: "2026-12-10T14:37:10.452Z"
 last_activity: 2026-12-10
 last_activity_desc: Phase 161.15 complete, transitioned to Phase 161
-state_head: 3ef68bad49a3de948375143abea435b019f36ef9
+state_head: 1c2d7c37ef1848d69ac29418d48e67ab015cc7b1
 progress:
   total_phases: 23
   completed_phases: 3
@@ -60,6 +60,7 @@ Status: Pilot done so far, all readings committed to recipe 18 as bold [PILOT]: 
 Next (resume here): (1) read in Intune whether both pilot policies report Success and the pilot Mac's per-device "macOS software updates" report (current version, pending version, install state, install reason); (2) after the scheduled deadline 2026-11-29 12:00 local, ask the owner whether the 26.5.2 pilot Mac upgraded to 27.2.1 on its own and its OS version after; (3) if both pass, create the broad group's two policies (Delay 10, deferrals 7, same other values) assigned to the broad group with the pilot group under Excluded groups; record each reading in recipe 18, run the leaf, check-phase-54, C17, nav-hub and check-prose-style, commit; (4) then the D-24 status decision (Approved only if the pilot passed; flip-then-register with the publish canary 238 to 239 in one commit) via /gsd-verify-work 161.6. Before any further pilot write-back the SECURITY carried obligation applies: no tenant, device or user names in docs; land backlog 999.16 or re-run /gsd-secure-phase 161.6 after write-back. 161.5-05, 161.3-04 and 161-04 are still paused at owner checkpoints.
 Also in progress (2026-11-26): (a) Phase 161.5-05 recipe 17 owner pilot: Steps 1-6 done and committed as [PILOT] (e9cc4fe7, 8db992eb, 55cbe4c9, 5efbce24, 05093bbc): real_time, no other filter, no existing MAU profile, the five profiles at 6f37485b plus the Defender MAU profile and com.microsoft.wdav.xml (tamper audit) in the owner's Downloads folder (defender-mac-profiles), seven Custom profiles created on Device channel and assigned to the Defender profiles group (0 devices at creation). Resume at Step 7: once a Mac enrolls into that group, read all seven profiles' check-in reports for Succeeded and the owner's `sudo profiles show -type configuration` output, then Step 8 onboarding. Before Step 7 resumes (Phase 161.8 plan 03, 2026-11-27): recipe 17 and guide 13 now name the Microsoft AutoUpdate profile without the Defender prefix and describe it as one profile shared with recipe 20; the profile already uploaded is unchanged and Step 7 needs no new action; renaming the tenant's profile to match and extending it with the Office records are owner actions, taken only after recipe 20 Step 3's reading and after confirming which Macs the Defender profiles group reaches. The owner plans to wipe and ADE re-enroll the pilot Mac for the SentinelOne and GlobalProtect pilots; recipe 18's 26.5.2 pilot Mac must not be wiped before the 2026-11-29 deadline. (b) Phase 161.7 (macOS FileVault recipe, inserted 2026-11-26 under /goal): discuss done (grill tree, Finder 37 / Adversary / Referee 36 real, CONTEXT D-01..D-31, D-02 amended to no scoped correction), FVE-01..02, Jira RTS-1034; next /gsd-plan-phase 161.7. Owner answered on 2026-11-26 which enrollment profile the Defender Macs use; see the open tenant action on the Phase line.
 Last activity: 2026-12-10 — Phase 161.15 complete, transitioned to Phase 161
+Last activity: 2026-12-10 - Completed quick task 261210-b44: recipe 23 row 50 trade-off from the pilot reading (999.88 done, 999.81 partly done)
 Last activity: 2026-12-09 - Completed quick task 261208-poy: GPO range-scan gaps from the nqd ponytail review
 Last activity: 2026-12-04 — Phase 161.12 complete, transitioned to Phase 161
 Last activity: 2026-12-04 - Completed quick task 261204-06r: projection Referee applied (58 of 96) and fence review fixes; mutants 21/21, apex 117/0/0
@@ -525,6 +526,7 @@ No open blockers. v1.22 shipped clean: 39/39 Validated, 6/6 phases verified, mil
 | 261208-nqd | 161.14 close-review privacy guard hardening: --range scans commit messages, pre-push step 6 runs it, PRIVATE covers ROADMAP/STATE/REQUIREMENTS, UTF-16 needle file rejected, missing scoped file fails | 2026-12-08 | e1ef740b | [261208-nqd-161-14-close-review-privacy-guard-harden](./quick/261208-nqd-161-14-close-review-privacy-guard-harden/) |
 | 261208-poy | GPO range-scan gaps from the nqd ponytail review: --range scans each whole commit message, merge resolutions (first parent) and pushed annotated tag messages, proved in a temporary repository; pre-push runs only the live leaf path; README states binary files are not scanned | 2026-12-09 | 2524bb1f | [261208-poy-nqd-scan-gaps](./quick/261208-poy-nqd-scan-gaps/) |
 | 261209-w32 | Phase 161.15 review fixes (R1, R2, WR-01..03, ponytail #1-#6, #9, #10, IN-05, IN-06) | 2026-12-10 | 9c87ea0d | [261209-w32-161-15-review-fixes](./quick/261209-w32-161-15-review-fixes/) |
+| 261210-b44 | Backlog 999.88: recipe 23 row 50 trade-off priced from the D-13 pilot reading, smart-card justification dropped, register Impact cell aligned (999.81 recipe asks); gates equal, apex 117/0/0 | 2026-12-10 | 1c2d7c37 | [261210-b44-999-88-recipe-23-row-50-trade-off-matche](./quick/261210-b44-999-88-recipe-23-row-50-trade-off-matche/) |
 
 ### Roadmap Evolution
 
