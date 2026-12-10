@@ -17,7 +17,7 @@
 //   V-161.12-REGISTRY            the RE-260 row verbatim and Draft, the map row, and both pipeline canaries
 //   V-161.12-FRONTMATTER-SUMMARY nine keys, fixed fields, 1 to 90 day window, visible block, one H1, Summary first
 //   V-161.12-DECISIONBLOCK       every Ask-the-admin lead-in in recipes 23 and 21: one blank line and a Case 2 table, recipe 21 at least 23
-//   V-161.12-LEDGER              every baseline rule ID once at its position, a closed disposition list, totals equal the rows, Pilot cells in the dated pre-build, post-build pilot and follow-up pilot grammar, pinned at 41/55/1, 70/26 with 29 moved, and 1 follow-up for a latest 71/25, and 1 setting-removed note on an exception row, and a final pilot slot on every dated row pinned at 96 rows, 89 pass, 7 fail, read 2026-12-10 UTC
+//   V-161.12-LEDGER              every baseline rule ID once at its position, a closed disposition list, totals equal the rows, Pilot cells in the dated pre-build, post-build pilot and follow-up pilot grammar, pinned at 41/55/1, 70/26 with 29 moved, and 1 follow-up for a latest 89/7, and 1 setting-removed note on an exception row, and a final pilot slot on every dated row pinned at 96 rows, 89 pass, 7 fail, read 2026-12-10 UTC
 //   V-161.12-PINS               the SHA-256 pins of the sources index match the saved bytes after CRLF to LF
 //   V-161.12-NOSECRETS           GUID and serial rules over recipe 23 and the phase directory, the placeholder set, no at sign
 //   V-161.12-FENCES              three sh fences, no fix flag, one inserted line, sh -n, the prepare and reader fences run on synthetic input
@@ -141,7 +141,7 @@ function ledgerAnalyze(text, baselineIds, { exact, min }) {
   const lines = text.split('\n');
   const mask = fenceMask(lines);
   const start = lines.findIndex((l, i) => !mask[i] && l === '## Rule Ledger');
-  if (start < 0) return { problems: ['the "## Rule Ledger" heading is missing'], rows: [], counts: {}, passCount: 0, pilot: { pass: 0, fail: 0, notRead: 0, dates: [], postPass: 0, postFail: 0, moved: 0, follow: 0, latestPass: 0, latestFail: 0, removed: 0, final: 0, finalPass: 0, finalFail: 0, finalDates: new Set() } };
+  if (start < 0) return { problems: ['the "## Rule Ledger" heading is missing'], rows: [], counts: {}, passCount: 0, pilot: { pass: 0, fail: 0, notRead: 0, dates: [], postPass: 0, postFail: 0, moved: 0, follow: 0, latestPass: 0, latestFail: 0, removed: 0, final: 0, finalPass: 0, finalFail: 0, finalDates: [] } };
   let end = lines.length;
   for (let i = start + 1; i < lines.length; i++) if (!mask[i] && /^## /.test(lines[i])) { end = i; break; }
   const sec = lines.slice(start, end);
