@@ -74,6 +74,7 @@ Full per-phase goals, dependencies, requirements and success criteria are in `##
 - [x] **Phase 161.13: macOS CIS Level 1 remediation route through Intune for the fixable check-only rules** (INSERTED) — Pilot an mSCP `--fix` shell-script route for the fixable check-only rules on the one-Mac pilot group, then roll out with the owner's go-ahead (completed 2026-12-09)
 - [x] **Phase 161.14: macOS local password policy aligned with the Windows domain GPO, with CISO deviation questions against CIS Level 1** (INSERTED) — Recipe 23's password-policy decision matches the organization's Windows domain password GPO for Secure Enclave Macs, with a CISO question for each deviation from CIS Level 1, and takes the 161.13 hand-off (row 45, the pilot sentences) (completed 2026-12-09)
 - [x] **Phase 161.15: macOS secure baseline delivery to the build groups and CIS Level 1 ledger reconciliation** (INSERTED) — Finish every CIS Level 1 setting on the one-Mac pilot (fresh reading after the 2026-12-09 rollback, the deprecated-key rows, rows 18 and 88, the lockout auto-reset and row 50 checkpoints, the owner's hand checks) and reconcile recipe 23's ledger by population; build-group delivery moved to backlog 999.86 by owner ruling O1 (completed 2026-12-10)
+- [ ] **Phase 161.16: macOS secure baseline second-Mac stage: the owed recipe 21 pilot and the external storage hand check** (INSERTED) — Run the owed Phase 161.9 recipe 21 pilot and the D-14 external storage hand check on a second Mac and read it against recipe 23's ledger, before build-group delivery (owner ruling R4)
 - [ ] **Phase 162: Riders — Glossary & DEFER-121-07-A Cleanup** — Add kiosk-class glossary terms and close the recurring `DEFER-121-07-A` open-item resurfacing
 - [ ] **Phase 163: STORIS ClickOnce Investigation** — Investigate the per-user ClickOnce install on the pilot device and record the outcome (positive or documented negative) in RE-237
 - [ ] **Phase 164: L2 Kiosk Block-Dialog Triage Runbook** — Ship and wire the numbered L2 runbook that triages the kiosk block-dialog symptom
@@ -585,6 +586,16 @@ Plans:
 
 **Wave 7** *(blocked on Wave 6 completion)*
 - [x] 161.15-07-PLAN.md — the 161.15 leaf and Phase 167 scope note, judge and adversarial review, close against the baseline
+
+### Phase 161.16: macOS secure baseline second-Mac stage: the owed recipe 21 pilot and the external storage hand check (INSERTED)
+
+**Goal:** [Inserted 2026-12-10 under /goal, Phase 161.15 owner ruling R4 in `161.15-REVIEW-DISPOSITION.md`.] Take the macOS secure baseline from the one-Mac pilot group to a second Mac, before any build-group delivery (owner ordering O1, 2026-12-09). Run the owed Phase 161.9 recipe 21 pilot (161.9 UAT test 1, declined 2026-11-28) on the second Mac, and the external storage hand check that Phase 161.15 D-14 left owed (connect a USB drive and check that the Mac handles it as the external storage setting says). Record readings only, as `[PILOT]`, with no tenant, device or user values, and take a CIS Level 1 reading of the second Mac against recipe 23's ledger. Nothing changes a Mac without the owner's pilot go-ahead. Out of scope: delivery to the build groups (999.86, 999.85), the D-05 replacement declarations (999.55) and the row 50 CISO decision (999.81).
+**Requirements**: TBD
+**Depends on:** Phase 161.15
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (run /gsd-plan-phase 161.16 to break down)
 
 ### Phase 162: Riders — Glossary & DEFER-121-07-A Cleanup
 
