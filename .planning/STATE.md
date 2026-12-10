@@ -469,6 +469,17 @@ No open blockers. v1.22 shipped clean: 39/39 Validated, 6/6 phases verified, mil
 - **Guide 03 (RA-15):** its `review_by` is in the past. Noted here, not fixed.
 - **Nothing pushed.** Flips: PWD-01 and PWD-03 flipped at the 161.14-02 boundary, and PWD-02 flips at the 161.14-03 boundary from the plan frontmatter. Close activities owed: `/gsd-verify-work 161.14` and `/gsd-secure-phase 161.14`.
 
+**Phase 161.15 carry-forwards (2026-12-10; plans 1-7 executed):**
+
+- **Readings (D-01, D-02):** the fresh reading of 2026-12-09 UTC read 96 rules with 9 failing; the final reading of 2026-12-10 UTC read 96 rules with 7 failing, on the one pilot Mac on macOS 27.2.1. Both are pilot-only deployments, tagged `[PILOT]` in recipe 23, and no baseline-group reading with the routes applied is recorded. The projected pass count is 85, and the first-word counts after the plan 07 fixes are pass 85, fail 8, unknown 1, n/a 3.
+- **Checkpoints by marker word:** D-08 NA (2026-12-09); D-12 GO (reset window, backlog 999.84); D-13 GO then CORRECTION on 2026-12-10 (backlog 999.81, screen unlock change left in place); D-05 PILOT for rows 26, 27, 30, 31, 32, 38, 52, 62, 63 and 86; D-06 NOT NEEDED for row 30 (backlog 999.80, closed on the final reading); D-14 SCREENLOCK DONE, EXTERNALSTORAGE DECLINED (backlog 999.86). ROW19 CONFIRMED: the check never passes, so row 19 now projects `fail` for baseline-group Macs.
+- **Both build groups hold the Screensaver custom profile (D-10, quick w0j wording):** the Device Management check shows it assigned to both build groups and not to the pilot group. This supersedes any STATE sentence that says otherwise. A build-group Mac read the rule failing on 2026-12-08 UTC with that profile assigned, and the cause isn't recorded.
+- **Private CISO page:** updated 2026-12-10 for the final reading. Nothing from it is committed.
+- **Phase 167 hand-off (D-21):** add the STRING `'161.15'` to `CHAIN_EXTRA`. The leaf `scripts/validation/check-phase-161.15.mjs` reads `Result: 5 PASS, 0 FAIL, 0 SKIPPED` and has no private branch; the private check stays in the 161.14 leaf. MUT12 (`261203-vbe-mutants.mjs`) now reads `killed=30`, up from 28. MUT13 reads `killed=193`. Gate comparison against `161.15-GATE-BASELINE.json`: 67 gates, diff=0. Apex 117/0/0.
+- **Flips (from plan frontmatter):** PLT-02 at 161.15-02, PLT-01 and PLT-03 at 161.15-05, PLT-04 at 161.15-06, PLT-05 at 161.15-07.
+- **Open for the orchestrator or owner (not decided here):** the wording "No baseline-group reading is recorded" against the 2026-12-08 fleet reading (adversarial finding RV-2, UAT test 5); row 84's Pilot cell dates its follow-up 2026-12-04 while recipe 24's intro says 2026-12-05 (both unchanged from BASE, pinned by the 161.12 leaf); Rung 4 carries no date by D-11, so the fact-check's Rung 4 date finding was declined.
+- **Nothing pushed (D-23).** Close activities owed: `/gsd-verify-work 161.15` and `/gsd-secure-phase 161.15`.
+
 ### Quick Tasks Completed
 
 | # | Description | Date | Commit | Directory |
