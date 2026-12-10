@@ -183,7 +183,7 @@ This section was added 2026-12-09 for Phase 161.15, inserted after Phase 161.14 
 
 This section was added 2026-12-10 for Phase 161.16, inserted after Phase 161.15 under owner ruling R4 and re-scoped at discuss; decisions in 161.16-CONTEXT.md D-01 to D-24, with D-21 to D-24 ruled by the owner after research.
 
-- [ ] **S2M-01**: Before any tenant write or erase, recipe 21's PILOT tags are classified by whether a freshly erased, supervised macOS 27 Mac can read them, and a read-only check records in 161.16-EVIDENCE.md, as counts and words only, both build groups' owner-confirmed membership (with a one-Mac group as the target if a live Mac other than the test Mac is a member), the new device object's route reach, the ADE profile assignment, the managed-admin recovery route, the single FileVault policy and the named rollback.
+- [x] **S2M-01**: Before any tenant write or erase, recipe 21's PILOT tags are classified by whether a freshly erased, supervised macOS 27 Mac can read them, and a read-only check records in 161.16-EVIDENCE.md, as counts and words only, both build groups' owner-confirmed membership (with a one-Mac group as the target if a live Mac other than the test Mac is a member), the new device object's route reach, the ADE profile assignment, the managed-admin recovery route, the single FileVault policy and the named rollback.
 - [ ] **S2M-02**: Recipe 21's 161.12 additions reach the target group in recipe 21's own Step 5, Step 6, Step 8 and Screensaver objects, built from the recipe's text on the owner's word at each tenant write, with the Step 3 choices recorded, both pilot custom profiles kept off the build groups, and every write read back.
 - [ ] **S2M-03**: The test Mac is erased and re-enrolled through the Defender build's enrollment policy only on the owner's go, its membership, supervision and recovery-key escrow are read before any lock or password test, row 84 is diagnosed read-only, and the reading of record follows recipe 24 Step 7's order, with its failing rule IDs compared to the expected set pinned before the erase and every divergence diagnosed by name.
 - [ ] **S2M-04**: 161.9 UAT test 1 is recorded against its expected text (the nine 161.9-05 items, the 261128-cfx readings, the Step 1 inventory and the Extend-route exclusion), every readable recipe 21 PILOT tag is read or corrected and every unreadable one is listed with its reason, the USB check runs after the reading of record, and recipe 21 is promoted by flip-then-register on a pass or stays Draft with the failing reading or the declined check named.
@@ -315,7 +315,7 @@ Which phases cover which requirements.
 | PLT-03 | Phase 161.15 | Complete |
 | PLT-04 | Phase 161.15 | Complete |
 | PLT-05 | Phase 161.15 | Complete |
-| S2M-01 | Phase 161.16 | Pending |
+| S2M-01 | Phase 161.16 | Complete |
 | S2M-02 | Phase 161.16 | Pending |
 | S2M-03 | Phase 161.16 | Pending |
 | S2M-04 | Phase 161.16 | Pending |

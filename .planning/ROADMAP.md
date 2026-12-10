@@ -592,14 +592,14 @@ Plans:
 **Goal:** [Inserted 2026-12-10 under /goal, Phase 161.15 owner ruling R4 in `161.15-REVIEW-DISPOSITION.md`.] Take the macOS secure baseline from the one-Mac pilot group to a second Mac, before any build-group delivery (owner ordering O1, 2026-12-09). Run the owed Phase 161.9 recipe 21 pilot (161.9 UAT test 1, declined 2026-11-28) on the second Mac, and the external storage hand check that Phase 161.15 D-14 left owed (connect a USB drive and check that the Mac handles it as the external storage setting says). Record readings only, as `[PILOT]`, with no tenant, device or user values, and take a CIS Level 1 reading of the second Mac against recipe 23's ledger. Nothing changes a Mac without the owner's pilot go-ahead. **[RE-SCOPED 2026-12-10 at discuss, 161.16-CONTEXT D-06 and D-14: the owner chose to re-enroll the test Mac into the Defender build group and absorb 999.86's delivery of recipe 21's 161.12 additions, in recipe 21's own objects, so this phase takes the first build-group reading.]** Out of scope: time server delivery (999.85), the D-05 replacement declarations (999.55) and the row 50 CISO decision (999.81).
 **Requirements**: S2M-01, S2M-02, S2M-03, S2M-04, S2M-05
 **Depends on:** Phase 161.15
-**Plans:** 1/10 plans executed
+**Plans:** 2/10 plans executed
 
 Plans:
 **Wave 1**
 - [x] 161.16-01-PLAN.md — pre-registered expected failing set in the new leaf and EVIDENCE, gate baseline, S2M IDs, discuss-time records verified
 
 **Wave 2** *(blocked on Wave 1 completion)*
-- [ ] 161.16-02-PLAN.md — pilot-tag classification, read-only pre-change batch (owner signed in), owner-confirmed member list and build target
+- [x] 161.16-02-PLAN.md — pilot-tag classification, read-only pre-change batch (owner signed in), owner-confirmed member list and build target
 
 **Wave 3** *(blocked on Wave 2 completion)*
 - [ ] 161.16-03-PLAN.md — Step 8 and Screensaver files from recipe 21's text, owner build shape and Step 3 answers, tenant writes with read-backs
