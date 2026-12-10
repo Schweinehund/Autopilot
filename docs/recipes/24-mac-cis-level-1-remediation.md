@@ -4,7 +4,7 @@ status: Draft
 owner: Intune Admin Lead
 doc_type: Guide
 platform: macOS
-last_verified: 2026-12-08
+last_verified: 2026-12-10
 review_by: 2027-03-08
 applies_to: ADE-enrolled, Intune-managed Macs on macOS 27 that already run the report-only check in recipe 23, assigned to a baseline pilot group, then a baseline group
 audience: admin
@@ -16,7 +16,7 @@ audience: admin
 
 ## Summary
 
-Following this recipe yields a fix script that the macOS Security Compliance Project (mSCP) builds from a pruned copy of its CIS Level 1 baseline for macOS 27, which keeps only the `check-only` rules that a fix can move. You run the script once through Intune on one pilot Mac, and then you read the result through the report in recipe 23. This is the design's aim, not an observed result. One pilot Mac has run the wave 1 script once and the wave 2 script once, as Step 7's [Wave 1 Pilot Reading](#wave-1-pilot-reading) and [Wave 2 Pilot Reading](#wave-2-pilot-reading) record. On 2026-12-07, on the owner's go-ahead, both scripts were assigned to the macOS 27 Macs of `<BASELINE_GROUP>`, as Step 8's [Rollout](#rollout) records, and no fleet reading is recorded yet.
+Following this recipe yields a fix script that the macOS Security Compliance Project (mSCP) builds from a pruned copy of its CIS Level 1 baseline for macOS 27, which keeps only the `check-only` rules that a fix can move. You read each result through the report in recipe 23, on the pilot Mac that ran the script once through Intune and on the macOS 27 Macs of `<BASELINE_GROUP>`, where it now runs daily. This is the design's aim, not an observed result. One pilot Mac has run the wave 1 script once and the wave 2 script once, as Step 7's [Wave 1 Pilot Reading](#wave-1-pilot-reading) and [Wave 2 Pilot Reading](#wave-2-pilot-reading) record. On 2026-12-07, on the owner's go-ahead, both scripts were assigned to the macOS 27 Macs of `<BASELINE_GROUP>`, as Step 8's [Rollout](#rollout) records, and no fleet reading is recorded yet.
 
 > One pilot Mac ran both fix scripts on 2026-12-07. The profile routes and the restore haven't been piloted, and no fleet reading is recorded.
 
@@ -47,7 +47,7 @@ Following this recipe yields a fix script that the macOS Security Compliance Pro
 
 ## In-Scope Rules
 
-Each row names one rule in this recipe's scope, which is the 20 rules that recipe 23's pilot reading of 2026-12-05 shows as failing, outside the five rules that recipe 23 holds for the CISO, plus `audit_control_mode_configure`, with its route and what you read or capture before that route runs, numbered by the rule's row in recipe 23's ledger. Row 45 is one of the 20, and since the owner's ruling of 2026-12-07 it's the sixth rule pending the CISO, with the Security Team.
+Each row names one rule in this recipe's scope, which is the 20 rules that recipe 23's pre-build pilot reading shows as failing, outside rows 50 and 53 to 56, which recipe 23 holds for the CISO, plus `audit_control_mode_configure`, with its route and what you read or capture before that route runs, numbered by the rule's row in recipe 23's ledger. Row 45 is one of the 20, and since the owner's ruling of 2026-12-07 it's the sixth rule pending the CISO, with the Security Team.
 
 | # | Rule | Route | Read before | Pilot |
 |---|---|---|---|---|

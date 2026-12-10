@@ -3,8 +3,8 @@ doc_id: RE-119
 status: Approved
 owner: Intune Admin Lead
 doc_type: Guide
-last_verified: 2026-06-27
-review_by: 2026-09-27
+last_verified: 2026-12-10
+review_by: 2027-03-08
 applies_to: ADE
 audience: admin
 platform: macOS
