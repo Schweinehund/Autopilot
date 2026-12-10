@@ -1547,3 +1547,12 @@ Plans:
 
 Plans:
 - [ ] TBD (promote with /gsd-review-backlog when ready)
+
+### Phase 999.87: Phase 161.15 close-review residue: leaf hardening and the Verification tables (BACKLOG)
+
+**Goal:** [Captured for future planning] Phase 161.15 close reviews (161.15-REVIEW-DISPOSITION.md, 2026-12-10): ponytail #7 (two 161.12 pins hold the same number; collapse them and move the MUT12 kill count with it), ponytail #8 (recipe 23 Verification keeps two tables for the earlier projection; trim them with verify-meaning and the claim-ledger checks re-run), code review IN-01 to IN-04 (the stale-phrase scan's coverage and fixtures, `projectedCells` splitting on a raw pipe, reused sources never checked to resolve, 161.12 pinning the final counts but not which rows fail), and security flag 7 (an operator home-path shape in a Phase 161.15 discuss file and about a dozen other tracked files).
+**Requirements:** TBD
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (promote with /gsd-review-backlog when ready)
