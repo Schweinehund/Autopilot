@@ -179,7 +179,7 @@ function ledgerAnalyze(text, baselineIds, { exact, min }) {
       if (dated[4]) pilot.moved++;
       if (dated[6]) pilot.removed++;
       if (dated[7]) { pilot.final++; pilot.finalDates.add(dated[8]); if (dated[7] === 'pass') pilot.finalPass++; else pilot.finalFail++; }
-      if (dated[6] && (!dm || dm[1] !== 'exception')) problems.push(id + ': a setting-removed note fits an exception row only');
+      if (dated[6] && (!dm || !['exception', 'documented-route'].includes(dm[1]))) problems.push(id + ': a setting-removed note fits an exception row or the documented-route row that reverses it only');
       if (dated[5]) pilot.follow++;
       if ((dated[7] || dated[5] || dated[3] || dated[2]) === 'pass') pilot.latestPass++; else pilot.latestFail++;
       if (Boolean(dated[4]) !== (dated[2] === 'fail' && dated[3] === 'pass')) problems.push(id + ': the moved mark must appear exactly when the pre-build reading is fail and the post-build pilot reading is pass');
@@ -576,7 +576,7 @@ const COUNT_PAIRS = [
   ...HUB_FILES.map((f) => [f, 'with four independently assignable Intune objects', 'with five independently assignable Intune objects']),
 ];
 const STEP6_KEYS = ['allowAssistant', 'forceOnDeviceOnlyDictation', 'allowWritingTools', 'allowMailSummary', 'allowExternalIntelligenceIntegrations', 'allowExternalIntelligenceIntegrationsSignIn', 'allowNotesTranscriptionSummary', 'allowMailSmartReplies', 'allowNotesTranscription', 'allowSafariSummary', 'allowAirPlayIncomingRequests', 'allowApplePersonalizedAdvertising', 'allowDiagnosticSubmission'];
-const STEP8_KEYS = ['forceInternetSharingOff', 'AutoSubmit', 'Search Queries Data Sharing Status', 'Siri Data Sharing Opt-In Status', 'AXSAudioDonationSiriImprovementEnabled', 'SecureKeyboardEntry', 'WebKitPreferences.privateClickMeasurementEnabled', 'AutoOpenSafeDownloads', 'WebKitPreferences.storageBlockingPolicy', 'WebKitStorageBlockingPolicy', 'BlockStoragePolicy', 'ShowFullURLInSmartSearchField', 'ShowOverlayStatusBar', 'WarnAboutFraudulentWebsites', 'TMAutomaticTimeOnlyEnabled'];
+const STEP8_KEYS = ['forceInternetSharingOff', 'AutoSubmit', 'Search Queries Data Sharing Status', 'Siri Data Sharing Opt-In Status', 'AXSAudioDonationSiriImprovementEnabled', 'SecureKeyboardEntry', 'WebKitPreferences.privateClickMeasurementEnabled', 'AutoOpenSafeDownloads', 'WebKitPreferences.storageBlockingPolicy', 'WebKitStorageBlockingPolicy', 'BlockStoragePolicy', 'ShowFullURLInSmartSearchField', 'ShowOverlayStatusBar', 'WarnAboutFraudulentWebsites', 'TMAutomaticTimeOnlyEnabled', 'timeServer'];
 const NEEDLES = [
   ...STEP6_KEYS.map((k) => [RECIPE21, '`' + k + '`']),
   ...['RetriesUntilHint', 'DisableGuestAccount', 'EnableGuestAccount'].map((k) => [RECIPE21, '`' + k + '`']),
@@ -584,7 +584,7 @@ const NEEDLES = [
   [RECIPE21, 'use the declarative management'],
   ...STEP8_KEYS.map((k) => [RECIPE21, '`' + k + '`']),
   [RECIPE21, "Safari's behavior is `[PILOT]`"],
-  [RECIPE21, 'The Time Server key `timeServer` stays in'],
+  [RECIPE21, 'The Time Server key `timeServer` sits in this file'],
   [RECIPE21, 'ledger scopes the `TMAutomaticTimeOnlyEnabled` row to every baseline Mac'],
 ];
 const GONE = [
@@ -593,6 +593,7 @@ const GONE = [
   [RECIPE21, 'Out of scope, as the Prerequisites say'],
   [RECIPE21, 'the Apple Intelligence restriction keys'],
   [RECIPE21, 'Time Server route and carves the script route out'],
+  [RECIPE21, 'The Time Server key `timeServer` stays in'],
 ];
 const occurrences = (hay, needle) => (needle === '' ? 0 : hay.split(needle).length - 1);
 function countsProblems(read, pairs, needles, gone) {
@@ -668,7 +669,7 @@ const ok = (detail) => ({ pass: true, detail });
 const bad = (problems) => ({ pass: false, detail: problems.join('; ') });
 
 // ── V-161.12-FIXTURES ─────────────────────────────────────────────────────────────────────────
-const EXPECT_LEDGER = 22;
+const EXPECT_LEDGER = 23;
 const EXPECT_PINS = 6;
 const EXPECT_IDENT = 13;
 const EXPECT_PLACEHOLDER = 3;
@@ -676,7 +677,7 @@ const EXPECT_PARSER = 7;
 const EXPECT_FENCE = 7;
 const EXPECT_COUNTS = 6;
 const EXPECT_ROUTES = 8;
-check('V-161.12-FIXTURES: 22 ledger, 6 pins, 13 identifier, 3 placeholder, 7 parser, 7 fence, 6 counts and 8 routes cases fire or stay silent as required', () => {
+check('V-161.12-FIXTURES: 23 ledger, 6 pins, 13 identifier, 3 placeholder, 7 parser, 7 fence, 6 counts and 8 routes cases fire or stay silent as required', () => {
   const problems = [];
   // A case passes only when its target rule's own message appears, so a rule that goes silent cannot hide behind another.
   const has = (ps, s) => ps.some((p) => p.includes(s));
@@ -716,11 +717,13 @@ check('V-161.12-FIXTURES: 22 ledger, 6 pins, 13 identifier, 3 placeholder, 7 par
   // Follow-up pilot case: an undated third reading parses, and the latest result per row is tallied.
   const fu = ledgerAnalyze(ledgerDoc([rowOf(1, 'alpha_rule', 'documented-route', 'pass [PILOT]', 'read 2026-12-04: fail (pre-build); fail (post-build pilot); pass (follow-up pilot)'), postRows[1], postRows[2]], goodTotals, goodProj), ids, { exact: false, min: 3 });
   ledgerCases.push(['a follow-up pilot reading passes and sets the latest result', fu.problems.length === 0 && fu.pilot.postFail === 2 && fu.pilot.moved === 0 && fu.pilot.follow === 1 && fu.pilot.latestPass === 1 && fu.pilot.latestFail === 1]);
-  // Setting-removed cases: the note after the readings is tallied only on an exception row, and its date is not a reading date.
+  // Setting-removed cases: the note after the readings is tallied on an exception row or on the documented-route row that reverses it, and its date is not a reading date.
   const rmNote = 'read 2026-12-04: fail (pre-build); pass (post-build pilot), moved; setting removed 2026-12-07 (exception)';
   const rm = ledgerAnalyze(ledgerDoc([rowOf(1, 'alpha_rule', 'exception', 'fail', rmNote), postRows[1], postRows[2]], goodTotals.replace('`documented-route` 1', '`documented-route` 0').replace('`exception` 0', '`exception` 1'), goodProj.replace('1 of', '0 of')), ids, { exact: false, min: 3 });
   ledgerCases.push(['a setting-removed note on an exception row passes and is tallied, and its date stays out of the reading dates', rm.problems.length === 0 && rm.pilot.removed === 1 && rm.pilot.moved === 1 && rm.pilot.latestPass === 1 && rm.pilot.dates.join() === '2026-12-04']);
-  ledgerCases.push(['a setting-removed note on a row that is not an exception fires', has(lp([rowOf(1, 'alpha_rule', 'documented-route', 'pass [PILOT]', rmNote), goodRows[1], goodRows[2]]), 'a setting-removed note')]);
+  const rv = ledgerAnalyze(ledgerDoc([rowOf(1, 'alpha_rule', 'documented-route', 'pass [PILOT]', rmNote), postRows[1], postRows[2]], goodTotals, goodProj), ids, { exact: false, min: 3 });
+  ledgerCases.push(['a setting-removed note on the documented-route row that reverses the exception passes and is tallied', rv.problems.length === 0 && rv.pilot.removed === 1]);
+  ledgerCases.push(['a setting-removed note on a check-only row fires', has(lp([rowOf(1, 'alpha_rule', 'check-only', 'pass [PILOT]', rmNote), rowOf(2, 'beta_rule', 'check-only', 'fail'), goodRows[2]], goodTotals.replace('`documented-route` 1', '`documented-route` 0').replace('`check-only` 1', '`check-only` 2')), 'a setting-removed note')]);
   // Final pilot cases: the slot after the follow-up and setting-removed notes is tallied and sets the latest result, and a malformed slot fires.
   const fnote = 'read 2026-12-04: fail (pre-build); fail (post-build pilot); pass (follow-up pilot); setting removed 2026-12-07 (exception); fail (final pilot 2026-12-10 UTC)';
   const fin = ledgerAnalyze(ledgerDoc([rowOf(1, 'alpha_rule', 'exception', 'fail', fnote), rowOf(2, 'beta_rule', 'check-only', 'fail', 'read 2026-12-04: pass (pre-build); fail (post-build pilot); pass (final pilot 2026-12-10 UTC)'), postRows[2]], goodTotals.replace('`documented-route` 1', '`documented-route` 0').replace('`exception` 0', '`exception` 1'), goodProj.replace('1 of', '0 of')), ids, { exact: false, min: 3 });

@@ -20,7 +20,7 @@
 //   V-161.13-FIXTURES            inline fixtures: registry, frontmatter, scope, identifier, recipe-text and wiring cases fire or stay silent
 //   V-161.13-REGISTRY            the RE-261 row verbatim and Draft, the map row, registry rows = map rows = the filename-map canary, Approved = the publish-bundle canary
 //   V-161.13-FRONTMATTER-SUMMARY nine keys, fixed fields, 1 to 90 day window, visible block, one H1 equal to the title, Summary first, the blockquote
-//   V-161.13-SCOPE               the in-scope table: 21 rows at their baseline positions in ascending order, closed routes equal to the wave membership, Pilot cells in the widened grammar, no CISO rule, no never-fixed rule on a wave, and the Pilot Choices table with the pilot's two lists inside the documented waves and equal to the waves its choices imply (or the declined sentence), and the Wave 1 and Wave 2 Pilot Readings whose counts agree with the Pilot cells (or wave 1's hasn't-run sentence with every cell unread, or wave 2's hasn't-run or wasn't-chosen sentence with none of its rows read), and the Rollout record after Step 8 (its hasn't-happened sentence, or wave script lines that list only passed pilot rows, the no-fleet-reading sentence and no in-force claim)
+//   V-161.13-SCOPE               the in-scope table: 22 rows at their baseline positions in ascending order, closed routes equal to the wave membership, Pilot cells in the widened grammar, no CISO rule, no never-fixed rule on a wave, and the Pilot Choices table with the pilot's two lists inside the documented waves and equal to the waves its choices imply (or the declined sentence), and the Wave 1 and Wave 2 Pilot Readings whose counts agree with the Pilot cells (or wave 1's hasn't-run sentence with every cell unread, or wave 2's hasn't-run or wasn't-chosen sentence with none of its rows read), and the Rollout record after Step 8 (its hasn't-happened sentence, or wave script lines that list only passed pilot rows, the no-fleet-reading sentence and no in-force claim)
 //   V-161.13-NOSECRETS           GUID and serial rules over recipe 24 and the phase directory, the placeholder set (each present), no at sign, no past participle of enforce
 //   V-161.13-WIRING              every relative link of recipe 24 resolves with its fragment; recipe 23's callout row and See Also and both hubs each link it once
 //   V-161.13-FENCES              every fence has one role in its language, the sh fences open #!/bin/sh and pass sh -n, the inserted line and the tail pair once, the capture's root test first and its version test before its rm -rf, its lock before its capture test, and the Prepare fence's behavior cases
@@ -65,7 +65,7 @@ const BUNDLE_SCRIPT = 'scripts/pipeline/build-publish-bundle.mjs';
 const FM_KEYS = ['doc_id', 'status', 'owner', 'doc_type', 'platform', 'last_verified', 'review_by', 'applies_to', 'audience'];
 const SCOPE_HEADING = '## In-Scope Rules';
 const SCOPE_HEADER = '| # | Rule | Route | Read before | Pilot |';
-const SCOPE_ROWS = 21;
+const SCOPE_ROWS = 22;
 const BASELINE_COUNT = 97;
 const PILOT_CELL = '[PILOT] not read';
 const NOT_PILOTED_CELL = '[PILOT] not piloted';
@@ -77,7 +77,7 @@ const ROUTES = ['Wave 1', 'Wave 1 on the desktop answer', 'Wave 2', 'Profile rou
 const WAVE = {
   wave1: ['audit_auditd_enabled', 'audit_control_owner_configure', 'audit_control_group_configure', 'audit_files_mode_configure', 'audit_retention_configure', 'system_settings_smbd_disable', 'os_nfsd_disable', 'system_settings_rae_disable', 'system_settings_bluetooth_sharing_disable', 'os_password_hint_remove', 'os_install_log_retention_configure', 'audit_control_mode_configure'],
   wave1Desktop: ['system_settings_wake_network_access_disable'],
-  wave2: ['system_settings_system_wide_preferences_configure', 'os_sudo_timeout_configure', 'os_sudo_log_enforce', 'os_home_folders_secure'],
+  wave2: ['system_settings_system_wide_preferences_configure', 'os_sudo_timeout_configure', 'os_sudo_log_enforce', 'os_home_folders_secure', 'os_unlock_active_user_session_disable'],
   // The pilot's two lists as rule IDs, filled by V-161.13-SCOPE from recipe 24's Pilot Choices lines (161.13-07); null when
   // checkpoint 1 was declined.
   pilot: null,
@@ -91,7 +91,7 @@ const FIXED_ROUTE = {
 };
 const NEVER_FIX = Object.keys(FIXED_ROUTE);
 const SCOPE_IDS = [...WAVE.wave1, ...WAVE.wave1Desktop, ...WAVE.wave2, ...NEVER_FIX];
-const CISO_IDS = ['pwpolicy_account_lockout_enforce', 'pwpolicy_history_enforce', 'pwpolicy_max_lifetime_enforce', 'pwpolicy_minimum_length_enforce', 'os_unlock_active_user_session_disable'];
+const CISO_IDS = ['pwpolicy_account_lockout_enforce', 'pwpolicy_history_enforce', 'pwpolicy_max_lifetime_enforce', 'pwpolicy_minimum_length_enforce'];
 const PLACEHOLDERS = ['BASELINE_PILOT_GROUP', 'BASELINE_GROUP', 'TIME_SERVER', 'LOGIN_BANNER_TEXT'];
 const BASELINE_FILE = 'sources/cis_lvl1_macos_27.0.yaml';
 
@@ -676,7 +676,7 @@ const BLOCKS = [
   ['which audit rules join wave 1', 3],
   ['rely on Wake on LAN', 3],
   ['fix and scan a second time', 2],
-  ['Which wave 2 rows do you take', 4],
+  ['Which wave 2 rows do you take', 5],
   ['lock the System Settings panes', 2],
   ['which sudo timeout does wave 2 set', 3],
   ['more than one user shares', 3],
@@ -1095,7 +1095,7 @@ check('V-161.13-FIXTURES', () => {
     ['All 12 wave 1 rules', 'Wave 1 without the six audit rules, a', 'All 12 rules, kept'],
     ['Row ' + nOf(WAVE.wave1Desktop[0]) + ' joins wave 1 for every Mac', 'Row ' + nOf(WAVE.wave1Desktop[0]) + ' joins, and some opt out', 'It stays out'],
     ['Every run', 'Only when absent'],
-    ['Take row ' + nOf('os_sudo_timeout_configure') + ', the sudo timeout', 'Take row ' + nOf('os_sudo_log_enforce') + ', sudo logging', 'Take row ' + nOf('os_home_folders_secure') + ', secure home folders', 'Take none'],
+    ['Take row ' + nOf('os_sudo_timeout_configure') + ', the sudo timeout', 'Take row ' + nOf('os_sudo_log_enforce') + ', sudo logging', 'Take row ' + nOf('os_home_folders_secure') + ', secure home folders', 'Take row ' + nOf('os_unlock_active_user_session_disable') + ', screen unlock', 'Take none'],
     ['Take row ' + nOf('system_settings_system_wide_preferences_configure'), 'Leave it out'],
     ["CIS's `0`", 'Another value through an override', 'Another value plus an `exception` row'],
     ['Single-user Macs only', 'Shared Macs opt out', 'Shared Macs take an exemption'],
@@ -1105,7 +1105,9 @@ check('V-161.13-FIXTURES', () => {
   const pChoice = [pOpts[0][0], pOpts[1][0], pOpts[2][0], pOpts[3].slice(0, 3).join('; '), pOpts[4][0], pOpts[5][0], pOpts[6][0], pOpts[7][0], pOpts[8][1]];
   const nums = (ids) => ids.map(nOf).join(', ');
   const pW1 = nums([...WAVE.wave1, ...WAVE.wave1Desktop]);
-  const pW2 = nums(WAVE.wave2);
+  // The pilot's wave 2 list (22, 44, 45, 92) predates row 50, so the fixtures leave row 50 out of the taken rows.
+  const W2_PILOT = WAVE.wave2.filter((id) => id !== 'os_unlock_active_user_session_disable');
+  const pW2 = nums(W2_PILOT);
   const pRow = (k, choice = pChoice[k], date = '2026-12-06') => '| Q ' + BLOCKS[k][0] + '? | ' + choice + ' | ' + date + ' |';
   const pRows = BLOCKS.map((_, k) => pRow(k));
   const pDoc = (rows = pRows, w1 = pW1, w2 = pW2, heading = PILOT_HEADING, header = PILOT_HEADER) => ['# T', '', heading, '', 'Intro.', '', header, '|---|---|---|', ...rows, '', '**Pilot wave 1 rules:** ' + w1, '', '**Pilot wave 2 rules:** ' + w2, '', '### Step 3: Next', ''].join('\n');
@@ -1128,7 +1130,7 @@ check('V-161.13-FIXTURES', () => {
     ['a wave 2 row in the wave 1 list fires', has(pp(pDoc(pRows, pW1 + ', ' + nOf(WAVE.wave2[0]))), WAVE.wave2[0] + ' is not a rule of the documented wave 1')],
     ['a wave 1 list that disagrees with item 2 fires', has(pp(pDoc(pSwap(1, pRow(1, pOpts[1][2])))), 'pilot wave 1: the list differs')],
     ['a wave 2 list that disagrees with the sudo exception fires', has(pp(pDoc(pSwap(5, pRow(5, pOpts[5][2])))), 'pilot wave 2: the list differs')],
-    ['dropped audit rules and a declined row 92 pass with the shorter lists', pp(pDoc(pSwap(0, pRow(0, pOpts[0][1])).map((r, i) => (i === 4 ? pRow(4, pOpts[4][1]) : r)), nums([...WAVE.wave1.filter((id) => !id.startsWith('audit_')), ...WAVE.wave1Desktop]), nums(WAVE.wave2.filter((id) => id !== 'system_settings_system_wide_preferences_configure')))).length === 0],
+    ['dropped audit rules and a declined row 92 pass with the shorter lists', pp(pDoc(pSwap(0, pRow(0, pOpts[0][1])).map((r, i) => (i === 4 ? pRow(4, pOpts[4][1]) : r)), nums([...WAVE.wave1.filter((id) => !id.startsWith('audit_')), ...WAVE.wave1Desktop]), nums(W2_PILOT.filter((id) => id !== 'system_settings_system_wide_preferences_configure')))).length === 0],
   ]);
 
   // Wave 1 Pilot Reading cases: a synthetic reading over three pilot wave 1 rows and one other row, then one edit each.

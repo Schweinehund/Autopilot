@@ -27,7 +27,7 @@ const CONTROL_LINES = ['Result: 8 PASS, 0 FAIL, 1 SKIPPED', 'Result: 9 PASS, 0 F
 
 // Code mutants: [id, check, anchor, replacement].
 const CODE = [
-  ['C01', 'V-161.13-FIXTURES', 'const SCOPE_ROWS = 21;', 'const SCOPE_ROWS = 20;'],
+  ['C01', 'V-161.13-FIXTURES', 'const SCOPE_ROWS = 22;', 'const SCOPE_ROWS = 21;'],
   ['C02', 'V-161.13-SCOPE', 'const BASELINE_COUNT = 97;', 'const BASELINE_COUNT = 96;'],
   // 161.13-08: the widened Pilot grammar; a grammar that accepts any cell, and a renamed not-piloted form.
   ['C03', 'V-161.13-FIXTURES', String.raw`const PILOT_CELL_RE = /^(?:passed|failing) \d{4}-\d{2}-\d{2}$|^\[PILOT\] not (?:piloted|read)$/;`, 'const PILOT_CELL_RE = /./;'],
@@ -48,7 +48,7 @@ const CODE = [
   ['C15', 'V-161.13-DECISIONBLOCK', "  ['which audit rules join wave 1', 3],", "  ['which audit rules join wave 1', 2],"],
   ['C16', 'V-161.13-DECISIONBLOCK', "  ['rely on Wake on LAN', 3],", "  ['rely on Wake on LAN', 2],"],
   ['C17', 'V-161.13-DECISIONBLOCK', "  ['fix and scan a second time', 2],", "  ['fix and scan a second time', 3],"],
-  ['C18', 'V-161.13-DECISIONBLOCK', "  ['Which wave 2 rows do you take', 4],", "  ['Which wave 2 rows do you take', 3],"],
+  ['C18', 'V-161.13-DECISIONBLOCK', "  ['Which wave 2 rows do you take', 5],", "  ['Which wave 2 rows do you take', 4],"],
   ['C19', 'V-161.13-DECISIONBLOCK', "  ['lock the System Settings panes', 2],", "  ['lock the System Settings panes', 3],"],
   ['C20', 'V-161.13-DECISIONBLOCK', "  ['which sudo timeout does wave 2 set', 3],", "  ['which sudo timeout does wave 2 set', 2],"],
   ['C21', 'V-161.13-DECISIONBLOCK', "  ['more than one user shares', 3],", "  ['more than one user shares', 2],"],

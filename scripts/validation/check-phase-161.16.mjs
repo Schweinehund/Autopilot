@@ -12,8 +12,9 @@
 //
 // Checks, in run order:
 //   V-161.16-FIXTURES   in-memory good and bad cases for every analyzer below (EXPECT_CASES)
-//   V-161.16-EXPECTED   D-22's expected failing set: each pinned row resolves to its rule ID in recipe 23's ledger, and the
-//                       evidence log holds the same two sets (nine expected, two excluded, disjoint)
+//   V-161.16-EXPECTED   D-31's expected failing set: each pinned row resolves to its rule ID in recipe 23's ledger, the evidence log
+//                       holds the D-31 sets (two expected, two excluded, disjoint) and still holds the D-22 sets they superseded
+//                       (nine and two), and recipe 23's Projected cells agree with the sets row by row
 //   V-161.16-NOSECRETS  no GUID-, e-mail- or serial-shaped token in the phase's text files outside sources/, and every READING
 //                       line of the evidence log matches its marker grammar (zero READING lines is valid until 161.16-05)
 //
@@ -46,8 +47,19 @@ const RECIPE23 = 'docs/recipes/23-mac-cis-level-1-compliance.md';
 const EVIDENCE_FILE = '161.16-EVIDENCE.md';
 const PHASE_NAME = '161.16-macos-secure-baseline-second-mac-stage-the-owed-recipe-21-pi';
 const PHASE_ROOTS = ['.planning/phases', '.planning/milestones/v1.23-phases'];
-// Row number to rule ID, as recipe 23's ledger column 3 reads them. A ledger renumbering fails V-161.16-EXPECTED.
+// D-31 (supersedes D-22): the expected set follows what each check reads. Row number to rule ID, as recipe 23's ledger column 3
+// reads them. A ledger renumbering fails V-161.16-EXPECTED.
 export const EXPECTED_ROWS = {
+  19: 'os_external_apfs_hfs_volumes_encrypted',
+  88: 'system_settings_software_update_app_update_enforce',
+};
+// Recorded and excluded from the equality test (D-31): row 18's payload is removed in macOS 27 and row 43 passes vacuously.
+export const EXCLUDED_ROWS = {
+  18: 'os_config_data_install_enforce',
+  43: 'os_software_update_deferral',
+};
+// The D-22 sets, frozen as a record: evidence lines 8 and 9 still hold them and V-161.16-EXPECTED keeps checking that they do.
+export const D22_EXPECTED_ROWS = {
   19: 'os_external_apfs_hfs_volumes_encrypted',
   45: 'os_sudo_timeout_configure',
   53: 'pwpolicy_account_lockout_enforce',
@@ -58,8 +70,7 @@ export const EXPECTED_ROWS = {
   88: 'system_settings_software_update_app_update_enforce',
   94: 'system_settings_time_server_configure',
 };
-// Excluded from the equality test (D-22): row 18 is not applicable and row 50 is unknown; both are recorded.
-export const EXCLUDED_ROWS = {
+export const D22_EXCLUDED_ROWS = {
   18: 'os_config_data_install_enforce',
   50: 'os_unlock_active_user_session_disable',
 };
@@ -71,42 +82,68 @@ function phaseDir() {
 }
 
 // ── Ledger and expected set ───────────────────────────────────────────────────────────────────
-// Row number to rule ID, from the table rows of the "## Rule Ledger" section (`| n | CIS | `rule` | ...`).
-export function ledgerIds(r23) {
-  const out = {};
+// Every table row of the "## Rule Ledger" section: { row, id, disp, proj }. Rule IDs may hold a hyphen (row 37's does).
+export function ledgerRows(r23) {
+  const out = [];
   const L = r23.split('\n');
   const i = L.findIndex((l) => l.startsWith('## Rule Ledger'));
   if (i < 0) return out;
   const j = L.findIndex((l, k) => k > i && l.startsWith('## '));
   for (const l of L.slice(i, j < 0 ? L.length : j)) {
-    const m = l.match(/^\| (\d+) \| [^|]* \| `([a-z0-9_]+)` \|/);
-    if (m) out[Number(m[1])] = m[2];
+    if (!/^\| \d+ \|/.test(l)) continue;
+    const c = l.split(/(?<!\\)\|/).slice(1, -1).map((x) => x.trim());
+    const m = (c[2] ?? '').match(/^`([a-z0-9_-]+)`$/);
+    if (m && c.length >= 9) out.push({ row: Number(c[0]), id: m[1], disp: c[3], proj: c[7] });
   }
   return out;
 }
+// Row number to rule ID, from the table rows of the "## Rule Ledger" section.
+export function ledgerIds(r23) {
+  const out = {};
+  for (const r of ledgerRows(r23)) out[r.row] = r.id;
+  return out;
+}
+// The checked rows: every ledger row except the manual-audit row, which the script never reads (96 of 97).
+export const checkedRows = (r23) => ledgerRows(r23).filter((r) => r.disp !== '`manual-audit`');
 const setLines = (evidence, lead) => evidence.split('\n').filter((l) => l.startsWith(lead));
-export function expectedProblems(r23, evidence) {
+// full: also require all RULES_CHECKED checked rows in the ledger (the fixtures use a short synthetic ledger).
+export function expectedProblems(r23, evidence, { full = true } = {}) {
   const problems = [];
   const ids = ledgerIds(r23);
   for (const [row, id] of [...Object.entries(EXPECTED_ROWS), ...Object.entries(EXCLUDED_ROWS)]) {
     if (ids[row] !== id) problems.push('ledger row ' + row + ' reads ' + (ids[row] ?? 'nothing') + ', pinned ' + id);
   }
   const parsed = {};
-  for (const [lead, rows] of [['EXPECTED FAIL SET:', EXPECTED_ROWS], ['EXPECTED EXCLUDED:', EXCLUDED_ROWS]]) {
+  const sets = [
+    ['EXPECTED FAIL SET D-31:', EXPECTED_ROWS, 'D-31'],
+    ['EXPECTED EXCLUDED D-31:', EXCLUDED_ROWS, 'D-31'],
+    ['EXPECTED FAIL SET:', D22_EXPECTED_ROWS, 'D-22'],
+    ['EXPECTED EXCLUDED:', D22_EXCLUDED_ROWS, 'D-22'],
+  ];
+  for (const [lead, rows, tag] of sets) {
     const lines = setLines(evidence, lead);
     if (lines.length !== 1) { problems.push('evidence holds ' + lines.length + ' "' + lead + '" lines, expected 1'); continue; }
     const want = lead + ' ' + idsOf(rows).join(' ');
-    if (lines[0] !== want) problems.push('"' + lead + '" line differs from the pinned set');
+    if (lines[0] !== want) problems.push('"' + lead + '" line differs from the pinned ' + tag + ' set');
     parsed[lead] = lines[0].slice(lead.length).trim().split(/\s+/).filter(Boolean);
   }
-  const a = parsed['EXPECTED FAIL SET:'] ?? [];
-  const b = parsed['EXPECTED EXCLUDED:'] ?? [];
+  const a = parsed['EXPECTED FAIL SET D-31:'] ?? [];
+  const b = parsed['EXPECTED EXCLUDED D-31:'] ?? [];
   const both = a.filter((x) => b.includes(x));
   if (both.length) problems.push('the expected and excluded sets overlap: ' + both.join(' '));
+  // Agreement (D-31): a checked row's Projected cell starts with fail exactly when the row is expected to fail, else with pass;
+  // excluded rows are exempt.
+  const rows = checkedRows(r23);
+  if (full && rows.length !== RULES_CHECKED) problems.push('the ledger holds ' + rows.length + ' checked rows, expected ' + RULES_CHECKED);
+  for (const r of rows) {
+    if (r.row in EXCLUDED_ROWS) continue;
+    const want = r.row in EXPECTED_ROWS ? 'fail' : 'pass';
+    if (!r.proj.startsWith(want)) problems.push('row ' + r.row + ' Projected cell does not start with ' + want);
+  }
   return problems;
 }
 
-// D-22: the verdict follows the rule IDs, never the counts. The failing set minus the excluded IDs must equal the expected set.
+// D-22 (kept by D-31): the verdict follows the rule IDs, never the counts. The failing set minus the excluded IDs must equal the expected set.
 export function compareReading(failing, expected = idsOf(EXPECTED_ROWS), excluded = EXCLUDED_ROWS) {
   const f = new Set(failing);
   const ex = new Set(Object.values(excluded));
@@ -116,11 +153,11 @@ export function compareReading(failing, expected = idsOf(EXPECTED_ROWS), exclude
   return {
     missing, extra, failing: core.length,
     row18: f.has(excluded[18]) ? 'fail' : 'pass',
-    row50: f.has(excluded[50]) ? 'fail' : 'pass',
+    row43: f.has(excluded[43]) ? 'fail' : 'pass',
     verdict: missing.length || extra.length ? 'divergence' : 'pass',
   };
 }
-export const compareLine = (k, r) => 'COMPARE ' + k + ': expected=' + Object.keys(EXPECTED_ROWS).length + ' failing=' + r.failing + ' missing=' + (r.missing.join(',') || 'none') + ' extra=' + (r.extra.join(',') || 'none') + ' row18=' + r.row18 + ' row50=' + r.row50 + ' verdict=' + r.verdict;
+export const compareLine = (k, r) => 'COMPARE ' + k + ': expected=' + Object.keys(EXPECTED_ROWS).length + ' failing=' + r.failing + ' missing=' + (r.missing.join(',') || 'none') + ' extra=' + (r.extra.join(',') || 'none') + ' row18=' + r.row18 + ' row43=' + r.row43 + ' verdict=' + r.verdict;
 
 // ── READING grammar (161.16-05 vocabulary) ────────────────────────────────────────────────────
 const K = '(?:RECORD|RETAKE)';
@@ -128,13 +165,13 @@ const TS = '\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z';
 const WAVE = '(?:success|failed|not run)';
 const READING_FORMS = [
   new RegExp('^READING ' + K + ': date=\\d{4}-\\d{2}-\\d{2} build=\\d+\\.\\d+\\.\\d+ rules=\\d+ fail=\\d+ source=attribute checked=' + TS + '$'),
-  new RegExp('^READING ' + K + ' FAILING: (?:none|[a-z0-9_]+(?: [a-z0-9_]+)*)$'),
+  new RegExp('^READING ' + K + ' FAILING: (?:none|[a-z0-9_-]+(?: [a-z0-9_-]+)*)$'),
   new RegExp('^READING ' + K + ' TIMES: boot=' + TS + ' checkin=' + TS + '$'),
   new RegExp('^READING ' + K + ' SUPERVISED: (?:yes|no|unknown)$'),
   new RegExp('^READING ' + K + ' FIXRUN: wave1=' + WAVE + ' wave2=' + WAVE + '$'),
   new RegExp('^READING ' + K + ': BLOCKED \\([^()]+ \\d{4}-\\d{2}-\\d{2}\\)$'),
   /^READING XCHECK: date=\d{4}-\d{2}-\d{2} rules=\d+ fail=\d+ source=script$/,
-  /^READING XCHECK FAILING: (?:none|[a-z0-9_]+(?: [a-z0-9_]+)*)$/,
+  /^READING XCHECK FAILING: (?:none|[a-z0-9_-]+(?: [a-z0-9_-]+)*)$/,
 ];
 const SUPERSEDED = / SUPERSEDED \d{4}-\d{2}-\d{2}$/;
 // Returns the problems and each reading's failing IDs by kind (RECORD, RETAKE, XCHECK). A superseded line is skipped.
@@ -186,7 +223,7 @@ const ok = (detail) => ({ pass: true, detail });
 const bad = (problems) => ({ pass: false, detail: problems.join('; ') });
 
 // ── V-161.16-FIXTURES ─────────────────────────────────────────────────────────────────────────
-const EXPECT_CASES = 22;
+const EXPECT_CASES = 30;
 check('V-161.16-FIXTURES', () => {
   const failed = [];
   let n = 0;
@@ -196,28 +233,39 @@ check('V-161.16-FIXTURES', () => {
   const same = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
   // compareReading
   let r = compareReading(E);
-  t('cmp: the expected set passes', r.verdict === 'pass' && r.row18 === 'pass' && r.row50 === 'pass' && r.failing === 9);
+  t('cmp: the expected set passes', r.verdict === 'pass' && r.row18 === 'pass' && r.row43 === 'pass' && r.failing === 2);
   r = compareReading([...E, X[18]]);
-  t('cmp: plus row 18 passes and reports row18=fail', r.verdict === 'pass' && r.row18 === 'fail' && r.row50 === 'pass' && r.failing === 9);
-  r = compareReading([...E, X[50]]);
-  t('cmp: plus row 50 passes and reports row50=fail', r.verdict === 'pass' && r.row50 === 'fail');
-  r = compareReading(E.filter((x) => x !== EXPECTED_ROWS[94]));
-  t('cmp: a set missing row 94 diverges and names it', r.verdict === 'divergence' && same(r.missing, [EXPECTED_ROWS[94]]) && !r.extra.length);
+  t('cmp: plus row 18 passes and reports row18=fail', r.verdict === 'pass' && r.row18 === 'fail' && r.row43 === 'pass' && r.failing === 2);
+  r = compareReading([...E, X[43]]);
+  t('cmp: plus row 43 passes and reports row43=fail', r.verdict === 'pass' && r.row43 === 'fail' && r.row18 === 'pass');
+  r = compareReading(E.filter((x) => x !== EXPECTED_ROWS[88]));
+  t('cmp: a set missing row 88 diverges and names it', r.verdict === 'divergence' && same(r.missing, [EXPECTED_ROWS[88]]) && !r.extra.length);
   const row32 = 'os_on_device_dictation_enforce';
   r = compareReading([...E, row32]);
   t('cmp: an extra rule diverges and names it', r.verdict === 'divergence' && same(r.extra, [row32]) && !r.missing.length);
-  r = compareReading([...E.filter((x) => x !== EXPECTED_ROWS[94]), row32]);
-  t('cmp: equal counts with a swapped ID diverges', r.verdict === 'divergence' && r.failing === 9 && r.missing.length === 1 && r.extra.length === 1);
-  t('cmp: the COMPARE line carries every field', compareLine('RECORD', compareReading([...E, X[18]])) === 'COMPARE RECORD: expected=9 failing=9 missing=none extra=none row18=fail row50=pass verdict=pass');
-  // expectedProblems
-  const r23 = ['## Rule Ledger', '', ...[...Object.entries(EXPECTED_ROWS), ...Object.entries(EXCLUDED_ROWS)].map(([row, id]) => '| ' + row + ' | 1.1 | `' + id + '` | `check-only` |'), '', '## Next'].join('\n');
-  const ev = ['EXPECTED FAIL SET: ' + E.join(' '), 'EXPECTED EXCLUDED: ' + idsOf(X).join(' ')].join('\n');
-  t('exp: the good ledger and evidence are quiet', expectedProblems(r23, ev).length === 0);
-  t('exp: a renumbered ledger fires', expectedProblems(r23.replace('| 94 |', '| 95 |'), ev).some((p) => p.includes('ledger row 94')));
-  t('exp: a changed ID in the ledger fires', expectedProblems(r23.replace(EXPECTED_ROWS[45], 'os_other'), ev).some((p) => p.includes('ledger row 45')));
-  t('exp: a changed evidence ID fires', expectedProblems(r23, ev.replace(EXPECTED_ROWS[88], 'os_other')).some((p) => p.includes('differs')));
-  t('exp: a duplicated evidence line fires', expectedProblems(r23, ev + '\n' + ev.split('\n')[0]).some((p) => p.includes('2 "EXPECTED FAIL SET:"')));
-  t('exp: the excluded set inside the expected set fires', expectedProblems(r23, 'EXPECTED FAIL SET: ' + [...E, X[18]].sort().join(' ') + '\nEXPECTED EXCLUDED: ' + idsOf(X).join(' ')).some((p) => p.includes('overlap')));
+  r = compareReading([...E.filter((x) => x !== EXPECTED_ROWS[88]), row32]);
+  t('cmp: equal counts with a swapped ID diverges', r.verdict === 'divergence' && r.failing === 2 && r.missing.length === 1 && r.extra.length === 1);
+  t('cmp: the COMPARE line carries every field', compareLine('RECORD', compareReading([...E, X[18]])) === 'COMPARE RECORD: expected=2 failing=2 missing=none extra=none row18=fail row43=pass verdict=pass');
+  // expectedProblems: a short synthetic ledger (full: false); Projected is fail on expected rows and pass elsewhere
+  const rowOf = (row, id, proj, disp = 'check-only') => '| ' + row + ' | 1.1 | `' + id + '` | `' + disp + '` | route | scope | pilot | ' + proj + ' | notes |';
+  const ledgerOf = (over = {}) => ['## Rule Ledger', '', ...[...Object.entries(EXPECTED_ROWS), ...Object.entries(EXCLUDED_ROWS), [37, 'os_safari_prevent_cross-site_tracking_enable'], [45, D22_EXPECTED_ROWS[45]]].map(([row, id]) => rowOf(row, id, over[row] ?? (row in EXPECTED_ROWS ? 'fail (baseline-group Macs)' : 'pass [PILOT]'))), '', '## Next'].join('\n');
+  const r23 = ledgerOf();
+  const evOf = () => ['EXPECTED FAIL SET D-31: ' + E.join(' '), 'EXPECTED EXCLUDED D-31: ' + idsOf(X).join(' '), 'EXPECTED FAIL SET: ' + idsOf(D22_EXPECTED_ROWS).join(' '), 'EXPECTED EXCLUDED: ' + idsOf(D22_EXCLUDED_ROWS).join(' ')].join('\n');
+  const ev = evOf();
+  const ep = (l, e) => expectedProblems(l, e, { full: false });
+  t('exp: the good ledger and evidence are quiet', ep(r23, ev).length === 0);
+  t('exp: a renumbered ledger fires', ep(r23.replace('| 88 |', '| 89 |'), ev).some((p) => p.includes('ledger row 88')));
+  t('exp: a changed ID in the ledger fires', ep(r23.replace(EXPECTED_ROWS[19], 'os_other'), ev).some((p) => p.includes('ledger row 19')));
+  t('exp: a changed D-31 evidence ID fires', ep(r23, ev.replace('D-31: ' + E.join(' '), 'D-31: ' + E.join(' ').replace(EXPECTED_ROWS[88], 'os_other'))).some((p) => p.includes('"EXPECTED FAIL SET D-31:" line differs')));
+  t('exp: a duplicated D-31 evidence line fires', ep(r23, ev + '\n' + ev.split('\n')[0]).some((p) => p.includes('2 "EXPECTED FAIL SET D-31:"')));
+  t('exp: the excluded set inside the expected set fires', ep(r23, ev.replace('EXPECTED FAIL SET D-31: ' + E.join(' '), 'EXPECTED FAIL SET D-31: ' + [...E, X[18]].sort().join(' '))).some((p) => p.includes('overlap')));
+  t('exp: the frozen D-22 sets stay quiet while intact', !ep(r23, ev).some((p) => p.includes('D-22')));
+  t('exp: a rewritten D-22 evidence line fires', ep(r23, ev.replace(D22_EXPECTED_ROWS[45], 'os_other')).some((p) => p.includes('pinned D-22 set')));
+  t('exp: a Projected pass on an expected-fail row fires', ep(ledgerOf({ 19: 'pass [PILOT]' }), ev).some((p) => p.includes('row 19 Projected')));
+  t('exp: a Projected fail on a row that should pass fires', ep(ledgerOf({ 45: 'fail [PILOT]' }), ev).some((p) => p.includes('row 45 Projected')));
+  t('exp: an excluded row is exempt whatever its Projected cell reads', ep(ledgerOf({ 18: 'n/a', 43: 'fail' }), ev).length === 0);
+  t('exp: a ledger short of the checked rows fires in full mode', expectedProblems(r23, ev).some((p) => p.includes('checked rows, expected ' + RULES_CHECKED)));
+  t('exp: a rule ID with a hyphen is read as a ledger row', checkedRows(r23).some((x) => x.row === 37 && x.id.includes('-')));
   // parseReadings
   const T0 = '2026-01-02T03:04:05Z';
   const goodReading = [
@@ -237,6 +285,8 @@ check('V-161.16-FIXTURES', () => {
   t('read: a malformed line fires', parseReadings(malformed).problems.some((p) => p.includes('matches no marker form')));
   t('read: the same line ending SUPERSEDED is skipped', parseReadings(malformed + ' SUPERSEDED 2026-01-01').problems.length === 0);
   t('read: an unknown kind fires', parseReadings(goodReading + '\nREADING FINAL SUPERVISED: yes').problems.length === 1);
+  const hyphen = 'READING RECORD: date=2026-01-02 build=27.2.1 rules=96 fail=2 source=attribute checked=' + T0 + '\nREADING RECORD FAILING: rule_a os_safari_prevent_cross-site_tracking_enable';
+  t('read: a failing ID with a hyphen parses', parseReadings(hyphen).problems.length === 0 && same(parseReadings(hyphen).failing.RECORD, ['rule_a', 'os_safari_prevent_cross-site_tracking_enable']));
   t('read: other lines are ignored', parseReadings(goodReading + '\nA READING of the room').problems.length === 0);
   // secretCounts: each token is assembled from pieces so this file holds none whole
   const guidLike = ['12345678', '1234', '1234', '1234', '123456789abc'].join('-');
@@ -258,7 +308,7 @@ check('V-161.16-EXPECTED', () => {
   const evidence = readFile(dir + '/' + EVIDENCE_FILE);
   if (evidence === null) return bad([EVIDENCE_FILE + ' is missing']);
   const problems = expectedProblems(r23, evidence);
-  return problems.length ? bad(problems) : ok(Object.keys(EXPECTED_ROWS).length + ' expected rows and ' + Object.keys(EXCLUDED_ROWS).length + ' excluded rows resolve in the ledger of ' + RULES_CHECKED + ' checked rules and match the evidence log');
+  return problems.length ? bad(problems) : ok(Object.keys(EXPECTED_ROWS).length + ' expected rows and ' + Object.keys(EXCLUDED_ROWS).length + ' excluded rows resolve in the ledger of ' + RULES_CHECKED + ' checked rules, match the evidence log and agree with every Projected cell; the D-22 sets stay verbatim in the log');
 });
 
 // ── V-161.16-NOSECRETS ────────────────────────────────────────────────────────────────────────

@@ -22,7 +22,7 @@ Following this recipe yields a fix script that the macOS Security Compliance Pro
 
 ## Prerequisites
 
-- **This recipe is NOT:** a compliance policy, a new configuration profile, a route for the password rules or the screen-unlock rule, which stay pending the CISO, or a route for macOS 26.
+- **This recipe is NOT:** a compliance policy, a new configuration profile, a route for the password rules, which [recipe 23's CIS Passcode policy](23-mac-cis-level-1-compliance.md#password-policy) sets, or a route for macOS 26.
 - **Assign recipe 23's report first.** The report script and its custom attribute from [recipe 23](23-mac-cis-level-1-compliance.md#step-5-add-the-custom-attribute) must already run on the pilot Mac, because this recipe reads every fix through that report.
 - **macOS 27 only.** mSCP builds the fix script from the baseline for macOS 27. Keep Macs on macOS 26 out of the fix group with the dynamic group pattern in [recipe 23 Step 1](23-mac-cis-level-1-compliance.md#step-1-decide-the-scope-and-who-reads-the-report).
 - **The placeholders.** Replace each placeholder with your own value before you use a command or a setting from this recipe:
@@ -40,14 +40,14 @@ Following this recipe yields a fix script that the macOS Security Compliance Pro
 |---|---|---|
 | **A rule selector, or edited rule bodies** | mSCP's generated script has no option that runs some of its rules, and adding one means editing rule bodies by hand, a larger edit than one inserted line (reasoning, not an mSCP statement). | Prune the baseline in Step 3, so the script holds only the rules that you fix. |
 | **A new configuration profile** | The profile routes in this recipe reuse recipe 21 Step 5's login window profile and recipe 22 Step 10's Time Server payload. | Answer the banner and time server questions in Step 2. |
-| **The six rules pending the CISO** | The four password rules and the screen unlock rule wait on the CISO's decision in [recipe 23](23-mac-cis-level-1-compliance.md#decisions-pending-the-ciso), and row 45 waits on the CISO and Security Team by the owner's ruling of 2026-12-07, as the next row says. | Leave the first five out of every baseline, and leave row 45 out of the rollout. |
-| **Row 45 in the rollout** | The owner's ruling of 2026-12-07 sends the sudo timeout rule to the CISO and Security Team as a decision, although it passed on the pilot Mac. Recipe 23's register lists it as pending the CISO and Security Team. | Leave it out of the rollout script, as Step 8's [Rollout](#rollout) records. |
+| **Rules pending the CISO** | None for this recipe since the CISO's ruling of 2026-12-10. [Recipe 23](23-mac-cis-level-1-compliance.md#password-policy) builds the four password rules in its CIS Passcode policy, and the screen unlock rule, row 50, joins wave 2 in this recipe. | Leave the four password rules out of every baseline, and take row 50 through the wave 2 question in Step 2. |
+| **Rows 45 and 50 in the rollout** | The wave 2 script that the tenant holds was rebuilt on 2026-12-07 without row 45, and it never held row 50. The CISO's ruling of 2026-12-10 puts both rows in a rebuilt wave 2 script, which Step 8's [Rollout](#rollout) records once it's built. | Don't read the tenant's current wave 2 script as holding either row. |
 | **macOS 26** | mSCP builds this recipe's fix script from the baseline for macOS 27. | Keep Macs on macOS 26 out of the fix group. A later phase may add a route for macOS 26. |
 | **Rows 75, 94, 88 and 19 in a fix baseline** | None of them renders a fix in the generated script, so adding them adds only their checks (measured on the research run, not an mSCP statement). | Use each row's own route from the in-scope table. |
 
 ## In-Scope Rules
 
-Each row names one rule in this recipe's scope, which is the 20 rules that recipe 23's follow-up pilot reading of 2026-12-05 shows as failing, outside rows 50 and 53 to 56, which recipe 23 holds for the CISO, plus `audit_control_mode_configure`, with its route and what you read or capture before that route runs, numbered by the rule's row in recipe 23's ledger. Row 45 is one of the 20, and since the owner's ruling of 2026-12-07 it's the sixth rule pending the CISO, with the Security Team.
+Each row names one rule in this recipe's scope, which is the 21 rules that recipe 23's follow-up pilot reading of 2026-12-05 shows as failing, outside rows 53 to 56, which recipe 23's CIS Passcode policy builds, plus `audit_control_mode_configure`, with its route and what you read or capture before that route runs, numbered by the rule's row in recipe 23's ledger. Rows 45 and 50 are two of the 21, and the CISO's ruling of 2026-12-10 puts both in wave 2.
 
 | # | Rule | Route | Read before | Pilot |
 |---|---|---|---|---|
@@ -64,6 +64,7 @@ Each row names one rule in this recipe's scope, which is the 20 rules that recip
 | 33 | `os_password_hint_remove` | Wave 1 | Hint text isn't restorable, so the user sets a new hint | passed 2026-12-07 |
 | 44 | `os_sudo_log_enforce` | Wave 2 | A copy of every `/etc/sudoers*` file | passed 2026-12-07 |
 | 45 | `os_sudo_timeout_configure` | Wave 2 | The sudo timeout answer and a copy of every `/etc/sudoers*` file | passed 2026-12-07 |
+| 50 | `os_unlock_active_user_session_disable` | Wave 2 | The `system.login.screensaver` right as the Mac holds it, and whether `psso-screensaver-mscp` exists; the capture records both | [PILOT] not piloted |
 | 59 | `system_settings_bluetooth_sharing_disable` | Wave 1 | The account class that `lastUserName` held | passed 2026-12-07 |
 | 75 | `system_settings_loginwindow_loginwindowtext_enable` | Profile route | The pilot read of the check's `osascript` command | [PILOT] not piloted |
 | 80 | `system_settings_rae_disable` | Wave 1 | Read after one restart | passed 2026-12-07 |
@@ -73,7 +74,7 @@ Each row names one rule in this recipe's scope, which is the 20 rules that recip
 | 94 | `system_settings_time_server_configure` | Profile route | The time server answer for `<TIME_SERVER>` | [PILOT] not piloted |
 | 96 | `system_settings_wake_network_access_disable` | Wave 1 on the desktop answer | The Wake on LAN answer for desktop Macs | passed 2026-12-07 |
 
-A row's Pilot cell reads `passed` or `failing` with a date only after the owner gives their word on a pilot reading of that row's wave, as the [Wave 1 Pilot Reading](#wave-1-pilot-reading) records for wave 1 and the [Wave 2 Pilot Reading](#wave-2-pilot-reading) records for wave 2. Every other row reads `[PILOT] not piloted`, and this recipe describes a route that no pilot has read as documented, never as in force. Row 45 keeps its `passed` cell, because its pilot passed, but the owner's ruling of 2026-12-07 holds it out of the rollout for the CISO and Security Team, and the pilot Mac keeps the setting.
+A row's Pilot cell reads `passed` or `failing` with a date only after the owner gives their word on a pilot reading of that row's wave, as the [Wave 1 Pilot Reading](#wave-1-pilot-reading) records for wave 1 and the [Wave 2 Pilot Reading](#wave-2-pilot-reading) records for wave 2. Every other row reads `[PILOT] not piloted`, and this recipe describes a route that no pilot has read as documented, never as in force. Row 45 keeps its `passed` cell, because its pilot passed, but the owner's ruling of 2026-12-07 held it out of the rollout, and the pilot Mac keeps the setting. The CISO's ruling of 2026-12-10 puts rows 45 and 50 in a rebuilt wave 2 script, which no pilot has read.
 
 The routes mean the following:
 
@@ -149,16 +150,17 @@ mSCP's `--cfc` mode runs a scan, a fix and a scan, and a rule's fix runs only wh
 | Every run (recommended) | You want the mode rule fixed in the pilot's single run, whatever the Mac held before. | `extra_pass=every_run` in the wave 1 tail. |
 | Only when the capture recorded `/etc/security/audit_control` as absent | You want the second pass only on a Mac where the first run creates the file. | `extra_pass=if_absent` in the wave 1 tail. |
 
-Wave 2 is a second fix script with its own baseline, and it runs only the rows that the owner takes in the next two questions. Rows 44 and 45 change sudo's settings: their fixes edit every `/etc/sudoers*` file and append to `/etc/sudoers.d/mscp`. If sudo then stops parsing its files, every check that runs `sudo` fails, in recipe 23's report script as well as in the fix script, and row 59's Bluetooth fix doesn't run, because it runs through `sudo -u` (reasoning from the rendered fixes and checks, not an mSCP statement). So either sudo row brings the wave 2 guard of Step 5, which checks the sudoers files with `visudo -c` and puts the captured copies back when the check fails.
+Wave 2 is a second fix script with its own baseline, and it runs only the rows that the owner takes in the next two questions. Rows 44 and 45 change sudo's settings: their fixes edit every `/etc/sudoers*` file and append to `/etc/sudoers.d/mscp`. If sudo then stops parsing its files, every check that runs `sudo` fails, in recipe 23's report script as well as in the fix script, and row 59's Bluetooth fix doesn't run, because it runs through `sudo -u` (reasoning from the rendered fixes and checks, not an mSCP statement). So either sudo row brings the wave 2 guard of Step 5, which checks the sudoers files with `visudo -c` and puts the captured copies back when the check fails. Row 50 touches no sudoers file, so it brings no guard. Its fix points the `system.login.screensaver` right at `psso-screensaver-mscp`, a copy of Platform SSO's screen saver rule that the fix creates (reasoning from the rendered fix, not an mSCP statement).
 
-> **Ask the admin:** Which wave 2 rows do you take? Choose any of rows 44, 45 and 22, or none.
+> **Ask the admin:** Which wave 2 rows do you take? Choose any of rows 44, 45, 22 and 50, or none.
 
 | Option | When to choose | Recorded as |
 |---|---|---|
 | Take row 45, the sudo timeout | The owner accepts one of the sudo timeout options that follow. | `os_sudo_timeout_configure` in the wave 2 baseline, and the wave 2 guard, unless the sudo timeout answer is the `exception` row, which leaves row 45 out of every baseline. |
 | Take row 44, sudo logging | The owner wants sudo to log the commands that it allows. | `os_sudo_log_enforce` in the wave 2 baseline, and the wave 2 guard. |
 | Take row 22, secure home folders | The owner wants home folders closed to other users, and answers the shared Mac question that follows. | `os_home_folders_secure` in the wave 2 baseline. |
-| Take none | The owner wants wave 1 only. | None of the three rows in a baseline. Wave 2 exists only if the owner takes row 92 in the next question, and the three rows keep failing in recipe 23's report. |
+| Take row 50, screen unlock | The owner accepts that the screen unlock follows Platform SSO's own rule, as the CISO's ruling of 2026-12-10 asks. | `os_unlock_active_user_session_disable` in the wave 2 baseline, with no wave 2 guard on its account. |
+| Take none | The owner wants wave 1 only. | None of the four rows in a baseline. Wave 2 exists only if the owner takes row 92 in the next question, and the four rows keep failing in recipe 23's report. |
 
 Row 92's fix rewrites eight authorization rights so that each one asks for an admin user: `system.preferences` and the rights for Energy Saver, Network, Printing, Sharing, Software Update, Startup Disk and Time Machine. A standard user then needs an admin's name and password for each of those eight rights in System Settings, where `system.preferences` is a general right and not a single pane (reasoning from the rendered fix, not an mSCP statement). The pilot runs the standard-user test of those rights. If the pilot shows an effect on Platform SSO, row 92 goes to the CISO beside the screen unlock rule, and this answer no longer decides it.
 
@@ -276,6 +278,7 @@ profile:
       - os_home_folders_secure
       - os_sudo_log_enforce
       - os_sudo_timeout_configure
+      - os_unlock_active_user_session_disable
   - section: System Settings
     rules:
       - system_settings_system_wide_preferences_configure
@@ -294,7 +297,7 @@ An opt-out baseline, for the desktops of the Wake on LAN answer or the shared Ma
 
 If the generator ever rejects a pruned file, fall back in this order. First, keep the stock rule list under the renamed stem and move each rule outside the wave into a `- section: Excluded` entry, because mSCP's scan and fix loops leave out a rule whose section name contains `Excluded`. In the research run, that fallback produced the same script as the pruned file, apart from its date line (measured, not an mSCP statement). Second, use exemptions, with a guard that checks before the run that each exemption reached the Mac.
 
-The only rule in these baselines from outside the 20 failing rules of recipe 23's pilot reading of 2026-12-05 is `audit_control_mode_configure`, row 6, which joins because row 3's fix creates the file that it reads. Other rules whose checks read a file that a fix writes stay out of every baseline, and the pilot reads them after the fix, as Step 7 lists. This route builds no configuration profile. The app update rule, row 88, gets no `defaults` fix, because macOS 27.0 removes its only payload, as recipe 23 records, and the rule stays failing. External volume encryption, row 19, stays a manual step in Disk Utility.
+The only rule in these baselines from outside the 21 failing rules of recipe 23's pilot reading of 2026-12-05 is `audit_control_mode_configure`, row 6, which joins because row 3's fix creates the file that it reads. Other rules whose checks read a file that a fix writes stay out of every baseline, and the pilot reads them after the fix, as Step 7 lists. This route builds no configuration profile. The app update rule, row 88, gets no `defaults` fix, because macOS 27.0 removes its only payload, as recipe 23 records, and the rule stays failing. External volume encryption, row 19, stays a manual step in Disk Utility.
 
 When the owner chooses option (b) of the time server question, save this fence in the `custom/rules/` folder of the `macos_security` clone as `system_settings_time_server_configure.yaml`:
 
@@ -440,8 +443,16 @@ if [[ ! -e "$cap_snap/complete" ]]; then
   /usr/bin/pmset -g | /usr/bin/grep -w womp > "$cap_snap/womp.txt"
   print -r -- "$cap_ver" > "$cap_snap/complete" || { print -u2 "capture: $cap_snap/complete can't be written, so no fix runs"; exit 1; }
 fi
+# Row 50's items have their own marker, so a Mac whose capture already completed still records them once, before a wave 2 fix runs.
+if [[ ! -e "$cap_snap/screensaver-complete" ]]; then
+  /usr/bin/security -q authorizationdb read system.login.screensaver > "$cap_snap/right-system.login.screensaver.plist" 2>/dev/null || print "absent: system.login.screensaver" >> "$cap_snap/absent.txt"
+  /usr/bin/security -q authorizationdb read psso-screensaver-mscp > /dev/null 2>&1 && print present > "$cap_snap/psso-screensaver-mscp.txt" || print absent > "$cap_snap/psso-screensaver-mscp.txt"
+  print -r -- "$cap_ver" > "$cap_snap/screensaver-complete" || { print -u2 "capture: $cap_snap/screensaver-complete can't be written, so no fix runs"; exit 1; }
+fi
 zsystem flock -u $cap_lock_fd
 ```
+
+The block after the first `fi` records the screen saver right and whether `psso-screensaver-mscp` exists once per macOS version, under its own `screensaver-complete` marker, so a Mac whose capture finished before row 50 joined still records them before any wave 2 fix runs. A Mac whose screen saver right already points at `psso-screensaver-mscp` when the block first runs records that state, so its restore returns the right to that state and not to the one before the fix (reasoning from the capture, not a reading `[PILOT]`).
 
 Before the pilot, sign in to the pilot Mac as a standard user and run `/bin/zsh -fc 'zmodload zsh/system && f=$(/usr/bin/mktemp) && zsystem flock -t 5 -f fd "$f" && zsystem flock -u $fd && /bin/rm -f "$f" && print flock-ok'` once. It changes nothing outside one temporary file. If it prints anything other than `flock-ok`, don't add the fix script to Intune, because the capture's lock would stop every run before any fix.
 
@@ -607,7 +618,7 @@ On 2026-12-07, after the owner gave their word on both pilot readings and said g
 - **Opt-out groups:** none. No opt-out script, group exclusion or per-Mac exclusion was assigned, because the owner's shared Macs aren't part of this rollout.
 - **Report:** recipe 23's report script and custom attribute were assigned to the same macOS 27 group, so the report reads each Mac that the rollout reaches.
 
-Row 45, `os_sudo_timeout_configure`, passed on the pilot Mac, but the owner's ruling of 2026-12-07 holds it out of the rollout and sends it to the CISO and Security Team as a decision. The pilot Mac keeps the sudo timeout of `0` that the piloted wave 2 script set until that decision. On a Mac that the piloted script never ran on, row 45 keeps reading as failing (reasoning from the check, not a reading).
+Row 45, `os_sudo_timeout_configure`, passed on the pilot Mac, but the owner's ruling of 2026-12-07 held it out of the rollout above. The CISO's ruling of 2026-12-10 puts rows 45 and 50 in a rebuilt wave 2 script, and this record lists that script once it's built and assigned. Until then the pilot Mac keeps the sudo timeout of `0` that the piloted wave 2 script set, and on a Mac that the piloted script never ran on, row 45 keeps reading as failing (reasoning from the check, not a reading).
 
 No fleet reading is recorded yet. The route is assigned to the baseline group and piloted on one Mac, and no reading shows what it did on any other Mac.
 
@@ -616,7 +627,7 @@ No fleet reading is recorded yet. The route is assigned to the baseline group an
 Each item here is `[PILOT]`, because no pilot has read what users see, except row 92's effect on a standard user, which the [Wave 2 Pilot Reading](#wave-2-pilot-reading) records for one Mac. The fix script runs as root and hides its notification, so the run itself shows nothing (Step 6). The fixes change these things for users:
 
 - **Wave 1.** Bluetooth Sharing turns off for the signed-in account, and the fix removes the password hint of each account with a user ID above 500. The rollout's daily run removes any hint that a user sets later, because row 33 then reads as failing again, as Step 8 says. When row 96 joins, the Mac no longer wakes for network access.
-- **Wave 2, for each row the owner takes.** Row 92 makes a standard user ask an admin for the eight System Settings rights. With CIS's `0` or an override, row 45 changes how long `sudo` waits before it asks for a password again, and with `0` it asks for every command. With the `exception` answer, row 45 changes nothing. The rollout holds no row 45, so of the Macs that this recipe reaches, only the pilot Mac asks for a password on every `sudo` command (reasoning from the rollout record, not a reading). Row 22 closes each home folder to other users.
+- **Wave 2, for each row the owner takes.** Row 92 makes a standard user ask an admin for the eight System Settings rights. With CIS's `0` or an override, row 45 changes how long `sudo` waits before it asks for a password again, and with `0` it asks for every command. With the `exception` answer, row 45 changes nothing. The rollout holds no row 45, so of the Macs that this recipe reaches, only the pilot Mac asks for a password on every `sudo` command (reasoning from the rollout record, not a reading). Row 22 closes each home folder to other users. Row 50 points the screen saver right at a copy of Platform SSO's rule, so the unlock follows that rule (reasoning from the rendered fix), and the rollout holds no row 50 yet.
 
 ## Verification
 
@@ -640,7 +651,7 @@ Roll back one rung at a time, and stop at the first rung that gives the owner wh
 
 - **What you lose:** The scheduled fix. Rules drift back to failing over time, as Step 8 describes.
 
-**Rung 2: Run the capture-based restore.** Do Rung 1 first, and let it reach the Mac before the restart that this rung needs: unassign both fix scripts, and wait until the Mac checks in with Intune. A script with a frequency also runs after a restart, as Step 8 says, so a fix script that's still assigned fixes every restored rule again (reasoning from the template, not an mSCP statement). The restore puts back what the capture recorded for the Mac's macOS version. mSCP renders no restore script for these rules at the pinned commit (measured on the research run, not an mSCP statement), so this recipe builds it from the capture. When the capture's launchctl list has no entry for one of the four services, the restore leaves that service as the fix set it, prints a `not restored:` line that names the service, and exits 1, so Intune reports the restore as Failed. When the capture folder also holds a complete capture from an earlier macOS version, which happens after a macOS update under the daily rollout, this version's capture can hold the state that the fixes set, so the restore prints a `restore:` line that names the case and exits 1 before it changes anything.
+**Rung 2: Run the capture-based restore.** Do Rung 1 first, and let it reach the Mac before the restart that this rung needs: unassign both fix scripts, and wait until the Mac checks in with Intune. A script with a frequency also runs after a restart, as Step 8 says, so a fix script that's still assigned fixes every restored rule again (reasoning from the template, not an mSCP statement). The restore puts back what the capture recorded for the Mac's macOS version. mSCP renders no restore script for these rules at the pinned commit (measured on the research run, not an mSCP statement), so this recipe builds it from the capture. For row 50, it writes the `system.login.screensaver` right back as the capture read it, and it removes `psso-screensaver-mscp` when the capture found that rule absent, each in its own command in the root shell. When the capture's launchctl list has no entry for one of the four services, the restore leaves that service as the fix set it, prints a `not restored:` line that names the service, and exits 1, so Intune reports the restore as Failed. When the capture folder also holds a complete capture from an earlier macOS version, which happens after a macOS update under the daily rollout, this version's capture can hold the state that the fixes set, so the restore prints a `restore:` line that names the case and exits 1 before it changes anything.
 
 - **What you lose:** The fixes that the capture covers. The restore can't bring back password hints, because the capture records only how many users had one, so each user sets a new hint. It sets Wake for network access to the value that the capture read for the power source in use, on every power source, and it doesn't bring back the audit trail in `/var/audit`. Restart the Mac after the restore, because the services it turns on or off follow the new setting at the next start (reasoning, not an Apple statement).
 
@@ -672,6 +683,8 @@ done
 for right in system.preferences system.preferences.energysaver system.preferences.network system.preferences.printing system.preferences.sharing system.preferences.softwareupdate system.preferences.startupdisk system.preferences.timemachine; do
   if [[ -s "$cap_snap/right-$right.plist" ]]; then /usr/bin/security -q authorizationdb write "$right" < "$cap_snap/right-$right.plist" || restore_status=1; fi
 done
+if [[ -s "$cap_snap/right-system.login.screensaver.plist" ]]; then /usr/bin/security -q authorizationdb write system.login.screensaver < "$cap_snap/right-system.login.screensaver.plist" || restore_status=1; fi
+if /usr/bin/grep -qx absent "$cap_snap/psso-screensaver-mscp.txt" 2>/dev/null && /usr/bin/security -q authorizationdb read psso-screensaver-mscp > /dev/null 2>&1; then /usr/bin/security -q authorizationdb remove psso-screensaver-mscp || restore_status=1; fi
 bt_user=$( /usr/bin/defaults read /Library/Preferences/com.apple.loginwindow lastUserName )
 if [[ -s "$cap_snap/console-uid.txt" && "$(/usr/bin/id -u "$bt_user" 2>/dev/null)" == "$(<"$cap_snap/console-uid.txt")" ]]; then
   case $(<"$cap_snap/bluetooth.txt") in

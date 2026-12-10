@@ -22,9 +22,9 @@
 //                           out-of-range branch and [PILOT], with no relation phrase
 //   V-161.14-DECISIONBLOCK  the six pinned blocks inside ### Password policy, in order, each Case 2 with its row count, one
 //                           default row each, every lead-in under LEAD_MAX characters
-//   V-161.14-REGISTER       the sudo timeout row between the history row and the unlock row under Needs a decision, its CIS
-//                           item, kind and resolving link; the Exceptions paragraph names it; the stale pilot phrase is gone
-//                           from the callout row and See Also; recipe 24's banner once and its stale row 45 clause gone
+//   V-161.14-REGISTER       rows 88 and 18 under Needs a decision with their CIS items and the exception candidate kind; the
+//                           sudo timeout row in neither register table; the Exceptions paragraph names row 45; the stale pilot
+//                           phrase is gone from the callout row and See Also; recipe 24's banner once and its stale row 45 clause gone
 //   V-161.14-NOSECRETS      GUID-shaped and serial-shaped counts over the phase directory except sources/
 //   V-161.14-PRIVATE        the private-needle check over the three documents, the three planning files (ROADMAP, STATE,
 //                           REQUIREMENTS), the phase directory except sources/ and this leaf; a missing one FAILs by name; a
@@ -147,7 +147,7 @@ const ROW_NEEDS = {
 const GPO_OPTION = 'Match the domain password GPO';
 const CIS_TABLE_LINE = 'The table holds the values for the CIS option';
 const GUIDE_LINK = '23-mac-cis-level-1-compliance.md#password-policy';
-const DEFAULT_LABEL = "(this recipe's recommended default, pending the CISO)";
+const DEFAULT_LABEL = "(this recipe's recommended default)"; // the CISO ruled (D-25), so the label no longer says pending
 const BLOCK_ROWS = 3; // every pinned block has exactly this many data rows
 const LEAD_MAX = 200; // a lead-in or banner, after its "> ", must be shorter than this (RA-N5)
 const CASE2_HEADER = '| Option | When to choose | Recorded as |';
@@ -172,11 +172,9 @@ const STALE_PILOT = 'no pilot has run';
 const BARRED = ['the report', "'s lifetime", ' rule passes'].join('');
 // The register rows V-161.14-REGISTER reads (D-17, RA-N3).
 const ID_SUDO = 'os_sudo_timeout_configure';
-const ID_PREV = 'pwpolicy_history_enforce';
-const ID_NEXT = 'os_unlock_active_user_session_disable';
-const SUDO_CIS = '5.4';
-const SUDO_KIND = '`pending CISO`';
-const SUDO_LINK = '24-mac-cis-level-1-remediation.md#step-2-record-the-owners-answers';
+// Rows 88 and 18 are the first exception candidates (D-29, D-42): macOS 27 removed their payloads.
+const EXC_ROWS = [['system_settings_software_update_app_update_enforce', '1.4'], ['os_config_data_install_enforce', '1.5']];
+const EXC_KIND = '`exception candidate`';
 const NEEDS_DECISION = '**Needs a decision**';
 const EXCEPTIONS = '## Exceptions and Deviations';
 const SUDO_ROW_NAME = 'row 45';
@@ -511,29 +509,25 @@ function registerAnalyze(r23, r24, banner = BANNER24) {
   const problems = [];
   const lines = r23.split('\n');
   const nd = lines.indexOf(NEEDS_DECISION);
-  let link = null;
   if (nd < 0) problems.push('recipe 23 has no "' + NEEDS_DECISION + '" table');
   else {
     const rows = [];
     for (let i = nd + 1; i < lines.length && !/^(?:\*\*|#)/.test(lines[i]); i++) if (lines[i].startsWith('|') && !isSeparator(lines[i])) rows.push(splitRow(lines[i]));
-    const at = (id) => rows.findIndex((c) => (c[1] ?? '').includes(id));
-    const [s, p, n] = [at(ID_SUDO), at(ID_PREV), at(ID_NEXT)];
-    if (s < 0) problems.push('the Needs a decision table has no row for ' + ID_SUDO);
-    else {
-      if (p < 0 || n < 0) problems.push('the Needs a decision table lacks the row for ' + (p < 0 ? ID_PREV : ID_NEXT));
-      else if (!(p < s && s < n)) problems.push('the ' + ID_SUDO + ' row is not after the ' + ID_PREV + ' row and before the ' + ID_NEXT + ' row');
-      const c = rows[s];
-      if (c[2] !== SUDO_CIS) problems.push('the ' + ID_SUDO + ' row\'s CIS cell is not ' + SUDO_CIS);
-      if (c[3] !== SUDO_KIND) problems.push('the ' + ID_SUDO + ' row\'s Kind cell is not ' + SUDO_KIND);
-      link = linkRefs(c.join(' | ')).find((t) => t.endsWith(SUDO_LINK)) ?? null;
-      if (!link) problems.push('the ' + ID_SUDO + ' row has no link ending ' + SUDO_LINK);
-      else if (!computeAnchorSetFromContent(r24).has(SUDO_LINK.split('#')[1])) problems.push('the ' + ID_SUDO + ' row\'s link fragment is not a recipe 24 heading anchor');
+    for (const [id, cis] of EXC_ROWS) {
+      const c = rows.find((x) => (x[1] ?? '').includes(id));
+      if (!c) { problems.push('the Needs a decision table has no row for ' + id); continue; }
+      if (c[2] !== cis) problems.push('the ' + id + ' row\'s CIS cell is not ' + cis);
+      if (c[3] !== EXC_KIND) problems.push('the ' + id + ' row\'s Kind cell is not ' + EXC_KIND);
     }
   }
   const ex = lines.indexOf(EXCEPTIONS);
   let para = '';
   if (ex >= 0) { let i = ex + 1; while (i < lines.length && !lines[i].trim()) i++; while (i < lines.length && lines[i].trim()) para += ' ' + lines[i++]; }
   if (!para.includes(SUDO_ROW_NAME)) problems.push('the paragraph under "' + EXCEPTIONS + '" does not name ' + SUDO_ROW_NAME);
+  // The sudo row left both register tables when the CISO ruled (D-25); recipe 24's wave 2 fix carries it.
+  const end = ex < 0 ? -1 : lines.findIndex((l, i) => i > ex && l.startsWith('## '));
+  const region = ex < 0 ? [] : lines.slice(ex, end < 0 ? lines.length : end);
+  if (region.some((l) => l.startsWith('|') && l.includes(ID_SUDO))) problems.push('a register table still holds a row for ' + ID_SUDO);
   const reg = recipe23Regions(r23);
   if (reg.callout.includes(STALE_PILOT)) problems.push('the callout row still says "' + STALE_PILOT + '"');
   if (reg.seeAlso.includes(STALE_PILOT)) problems.push('See Also still says "' + STALE_PILOT + '"');
@@ -542,7 +536,7 @@ function registerAnalyze(r23, r24, banner = BANNER24) {
   if (nb !== 1) problems.push('recipe 24 holds the pilot banner on ' + nb + ' lines, expected 1');
   if (banner.replace(/^> /, '').length >= LEAD_MAX) problems.push('recipe 24\'s banner is not under ' + LEAD_MAX + ' characters');
   if (l24.some((l) => l.includes(STALE24))) problems.push('recipe 24 still holds the stale row 45 clause');
-  return { problems, link };
+  return { problems };
 }
 
 // ── Identifier rule (GUID and serial rules assembled from pieces, as the 161.12 leaf builds them) ─
@@ -792,7 +786,7 @@ const EXPECT_SPLIT = 15;
 const EXPECT_MAPPING = 12;
 const EXPECT_DELAY = 5;
 const EXPECT_BLOCKS = 8;
-const EXPECT_REGISTER = 10;
+const EXPECT_REGISTER = 12;
 const EXPECT_SECRETS = 2;
 const EXPECT_PRIVATE = 23;
 check('V-161.14-FIXTURES', () => {
@@ -878,20 +872,22 @@ check('V-161.14-FIXTURES', () => {
 
   // Register cases (D-17, D-18, D-19, RA-N3, RA-N6).
   const tableRow = (id, cis, kind, extra = '') => '| x | `' + id + '` | ' + cis + ' | ' + kind + ' | a | b | c' + extra + ' |';
-  const sudoRow = tableRow(ID_SUDO, SUDO_CIS, SUDO_KIND, ' [question](' + SUDO_LINK + ')');
-  const regDoc = ({ order = 'psn', sudo = sudoRow, para = 'Rows are listed, plus ' + SUDO_ROW_NAME + ' pending the CISO.', callout = 'piloted on one Mac', other = '' } = {}) => {
-    const rowsBy = { p: tableRow(ID_PREV, 'c', 'k'), s: sudo, n: tableRow(ID_NEXT, 'c', 'k') };
-    return ['# T', '', CALLOUT_ROW + '** | ' + callout + ' |', '', other, '', EXCEPTIONS, '', para, '', NEEDS_DECISION, '', '| # | Rule | CIS | Kind | What | Impact | Decision |', '|---|---|---|---|---|---|---|',
-      ...order.split('').map((c) => rowsBy[c]), '', '**No decision needed**', '', '## See Also', '', '- [Recipe 24](24-mac-cis-level-1-remediation.md)', ''].join('\n');
+  const excRows = EXC_ROWS.map(([id, cis]) => tableRow(id, cis, EXC_KIND));
+  const regDoc = ({ rows = excRows, noDecision = [], para = 'Rows are listed, plus ' + SUDO_ROW_NAME + ' under the wave 2 fix.', callout = 'piloted on one Mac', other = '' } = {}) => {
+    const head = ['| # | Rule | CIS | Kind | What | Impact | Decision |', '|---|---|---|---|---|---|---|'];
+    return ['# T', '', CALLOUT_ROW + '** | ' + callout + ' |', '', other, '', EXCEPTIONS, '', para, '', NEEDS_DECISION, '', ...head, ...rows, '', '**No decision needed**', '', ...head, ...noDecision, '', '## See Also', '', '- [Recipe 24](24-mac-cis-level-1-remediation.md)', ''].join('\n');
   };
   const r24Ok = ['# R', '', BANNER24, '', "### Step 2: Record the Owner's Answers", ''].join('\n');
   const rg = (o = {}, r24 = r24Ok, banner) => registerAnalyze(regDoc(o), r24, banner).problems;
   const longBanner = '> ' + 'y'.repeat(LEAD_MAX);
+  const sudoRow = tableRow(ID_SUDO, '5.4', '`check-only`');
   const nRegister = run('register', [
     ['a clean register passes', rg().length === 0],
-    ['the sudo row after the unlock row fires', has(rg({ order: 'pns' }), 'is not after')],
-    ['a wrong anchor fires', has(rg({ sudo: sudoRow.replace('owners-answers', 'owner-answers') }), 'no link ending')],
-    ['a missing CIS item fires', has(rg({ sudo: sudoRow.replace(' ' + SUDO_CIS + ' ', ' x ') }), 'CIS cell')],
+    ['a missing exception candidate row fires', has(rg({ rows: excRows.slice(1) }), 'has no row for ' + EXC_ROWS[0][0])],
+    ['a wrong kind fires', has(rg({ rows: [excRows[0].replace(EXC_KIND, '`pending CISO`'), excRows[1]] }), 'Kind cell')],
+    ['a wrong CIS item fires', has(rg({ rows: [excRows[0], excRows[1].replace(' ' + EXC_ROWS[1][1] + ' ', ' x ')] }), 'CIS cell')],
+    ['the sudo row under Needs a decision fires', has(rg({ rows: [...excRows, sudoRow] }), 'still holds a row for ' + ID_SUDO)],
+    ['the sudo row under No decision needed fires', has(rg({ noDecision: [sudoRow] }), 'still holds a row for ' + ID_SUDO)],
     ['the stale pilot phrase in the callout row fires', has(rg({ callout: STALE_PILOT }), 'callout row still says')],
     ['the stale pilot phrase outside both regions stays silent', rg({ other: 'A paragraph says ' + STALE_PILOT + ' here.' }).length === 0],
     ['an Exceptions paragraph without the sudo row fires', has(rg({ para: 'Rows are listed.' }), 'does not name')],
@@ -1039,8 +1035,7 @@ check('V-161.14-REGISTER', () => {
   const r24 = readFile(RECIPE24);
   if (r23 === null || r24 === null) return bad(['recipe 23 or recipe 24 missing']);
   const r = registerAnalyze(r23, r24);
-  if (r.link && resolveRef(RECIPE23, r.link) === null) r.problems.push('the ' + ID_SUDO + ' row\'s link does not resolve from recipe 23');
-  return r.problems.length ? bad(r.problems) : ok('the ' + ID_SUDO + ' row sits between the ' + ID_PREV + ' and ' + ID_NEXT + ' rows with its CIS item, kind and resolving link; the Exceptions paragraph names it; no stale pilot phrase in the callout row or See Also; recipe 24\'s banner once and no stale clause');
+  return r.problems.length ? bad(r.problems) : ok('rows 88 and 18 sit under Needs a decision with their CIS items and kind; the ' + ID_SUDO + ' row is in neither register table; the Exceptions paragraph names row 45; no stale pilot phrase in the callout row or See Also; recipe 24\'s banner once and no stale clause');
 });
 
 // ── V-161.14-NOSECRETS ────────────────────────────────────────────────────────────────────────
