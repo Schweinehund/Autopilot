@@ -1616,3 +1616,21 @@ Plans:
 
 Plans:
 - [ ] TBD (promote with /gsd-review-backlog when ready)
+
+### Phase 999.90: Unexplained managed-administrator refusal at the login window after a reboot (BACKLOG)
+
+**Goal:** [Captured for future planning] Phase 161.16 D-32 (161.16-06 Task 3, 2026-12-10): once, right after a reboot, the login window refused the managed administrator on the second Mac. The Mac's logs, read through the administrator's own session, showed no failed password check for it, and it did not recur with the CIS password policy unassigned or after the reassignment. Try to reproduce it on a build-group Mac after a reboot with the CIS password policy assigned. If it recurs, capture the unified log for the login window and OpenDirectory at that moment and decide whether recipe 23's recovery route needs a note.
+**Requirements:** TBD
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (promote with /gsd-review-backlog when ready)
+
+### Phase 999.91: Graph per-device policy reports return an error from the admin center token (BACKLOG)
+
+**Goal:** [Captured for future planning] Phase 161.16 D-20 (161.16-06 Task 3 and 161.16-07 Task 1, 2026-12-10 and 2026-12-11): the Graph reports endpoint for one device's configuration policy status returns HTTP 400 with an empty error from the token the Intune admin center holds, and the legacy per-device configuration states call returned throttling. The portal's per-device configuration list stood in each time. Find a supported read, such as an app registration with the reports permission or the export jobs API, so device status reads no longer need the portal page.
+**Requirements:** TBD
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (promote with /gsd-review-backlog when ready)
