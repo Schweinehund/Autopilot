@@ -118,11 +118,8 @@ npm run dev
    - PowerShell module execution bridge
 
 3. **TypeScript Frontend** (`src/frontend/`)
-   - React with Vite bundler
-   - TanStack Query for data fetching and caching
-   - Real-time device monitoring
-   - Interactive remediation workflows
-   - Recharts for analytics visualization
+   - React with Vite, TanStack Query and React Router
+   - The five routes in `App.tsx` are placeholder components; monitoring, remediation workflows and Recharts charts are not built yet
 
 ### Key Data Flows
 
@@ -249,7 +246,7 @@ token = app.acquire_token_for_client(scopes=["https://graph.microsoft.com/.defau
 
 ### Frontend
 - Vitest for component testing
-- Mock API calls with MSW (Mock Service Worker)
+- Mock API calls in component tests (no mocking library is installed yet)
 - Test user interactions and error states
 
 ## Configuration
@@ -320,7 +317,7 @@ Autopilot/
 ├── docs/                    # Architecture and troubleshooting docs
 ├── data/                    # SQLite database (gitignored)
 ├── logs/                    # Application logs (gitignored)
-└── config/                  # Configuration templates
+└── config/                  # Not created yet; .gitignore reserves config/secrets.json and config/*.key
 ```
 
 ## Documentation Authoring

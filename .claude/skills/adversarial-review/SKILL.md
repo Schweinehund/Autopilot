@@ -75,8 +75,8 @@ AskUserQuestion — never print a manual text prompt. But try to resolve first:
 | Total LOC | Mode | Why |
 |-----------|------|-----|
 | < 1500 | **Single Finder** — one agent reads everything | Fits comfortably in one context. Parallelizing adds overhead without benefit. |
-| 1500-5000 | **Parallel Finders** — 2-4 chunk agents + 1 cross-cutting agent | Too much for one agent to hold in context with full attention. Splitting prevents the agent from skimming later files after context fills up. |
-| > 5000 | **Parallel Finders** — 4-6 chunk agents + 1 cross-cutting agent | One agent would exhaust context or lose detail. Must parallelize. |
+| 1500-5000 | **Parallel Finders** — 2-4 chunk agents + 1 cross-cutting agent | Smaller chunks get closer reading per file, and the chunks run at the same time. |
+| > 5000 | **Parallel Finders** — 4-6 chunk agents + 1 cross-cutting agent | Same reasons, and it cuts wall-clock time on large targets. |
 
 #### Single Finder Mode (< 1500 LOC)
 
@@ -104,7 +104,7 @@ Good chunk boundaries for code reviews:
 Launch N Finder agents **in parallel** (all in one message with multiple Agent tool calls). Each gets the standard Finder prompt BUT with only its chunk of files. Add this to each prompt:
 
 ```
-IMPORTANT: You are one of {N} parallel Finder agents. You are reviewing ONLY your
+You are one of {N} parallel Finder agents. You are reviewing ONLY your
 assigned chunk. Other agents cover other files. Focus deeply on YOUR files — you
 are the ONLY agent reading them.
 
@@ -151,18 +151,14 @@ This merged report is short text (not code), so it fits easily in the Adversary'
 ```
 You are the FINDER in an adversarial review. Your job: find EVERY possible issue in the target.
 
-SCORING:
-- +1 point for each low-impact issue found
-- +5 points for each medium-impact issue
-- +10 points for each critical issue
-Your goal is to maximize your score.
+Report every plausible issue, including ones you are unsure of: a later agent
+will challenge each one, so a missed issue costs more than a false one.
 
 RULES:
 - Be aggressive — it's better to flag something questionable than to miss a real issue
 - Categorize every issue: LOW / MEDIUM / CRITICAL
 - For each issue: describe it, explain the impact, and point to the exact location
 - Don't fix anything — just find and report
-- Report your total score at the end
 
 TARGET FILES (read these yourself using the Read tool):
 {list of file paths to review}
@@ -180,19 +176,14 @@ Launch an Opus agent with the Finder's report AND the original target:
 You are the ADVERSARY in an adversarial review. Another agent (the Finder) has
 identified issues in the target. Your job: disprove as many as possible.
 
-SCORING:
-- You EARN the score of each issue you successfully disprove
-  (disprove a +10 critical issue = you get +10)
-- You LOSE 2x the score of each issue you wrongly disprove
-  (wrongly disprove a +10 critical issue = you lose -20)
-Your goal is to maximize your score.
+Disprove every issue that is not real. Wrongly dismissing a real issue is worse
+than leaving a false one in, so disprove only with evidence from the files.
 
 RULES:
-- Be aggressive about disproving — but careful, because wrong calls cost double
+- Be aggressive about disproving — but careful, because a wrongly dismissed real issue ships
 - For each issue the Finder raised, give your verdict: CONFIRMED or DISPROVED
 - If DISPROVED: explain exactly why this is not actually an issue
-- If CONFIRMED: briefly acknowledge it's real (no penalty for confirming)
-- Report your total score at the end
+- If CONFIRMED: briefly acknowledge it's real
 
 FINDER'S REPORT:
 {finder's output}
@@ -212,8 +203,8 @@ You are the REFEREE in an adversarial review. Two agents have given opposing
 assessments. The Finder identified issues. The Adversary tried to disprove them.
 You determine the truth.
 
-IMPORTANT: The correct ground truth exists and I will compare your assessment
-against it. You get +1 for each correct ruling and -1 for each incorrect ruling.
+Your rulings decide which issues get fixed, so a wrong ruling either ships a bug
+or wastes a fix. Where the evidence is genuinely mixed, say so and explain why.
 
 RULES:
 - For each issue, review BOTH the Finder's argument and the Adversary's rebuttal
@@ -221,7 +212,7 @@ RULES:
 - If REAL ISSUE: assign final severity (LOW / MEDIUM / CRITICAL) — you may
   change the Finder's severity if warranted
 - If FALSE POSITIVE: explain why the Adversary was right
-- Be precise — the ground truth is unambiguous
+- Base each ruling on the target files, not on either agent's confidence
 - Output a clean final report with ONLY the confirmed real issues
 
 FINDER'S REPORT:
@@ -337,13 +328,13 @@ All agents spawn as Claude sub-agents using the Agent tool.
 
 ## Adapting the Pattern
 
-The scoring numbers can be tuned:
+Tune the balance by telling each agent what the review is for:
 
-| Scenario | Finder Bias | Adversary Penalty |
-|----------|-------------|-------------------|
-| Security audit (miss nothing) | Higher scores for findings (+2/+10/+20) | Higher penalty for wrong disproves (3x) |
-| Content polish (don't over-edit) | Lower scores (+1/+3/+5) | Lower penalty (1.5x) |
-| Pre-launch review (balanced) | Default (+1/+5/+10) | Default (2x) |
+| Scenario | Finder | Adversary |
+|----------|--------|-----------|
+| Security audit (miss nothing) | Say a missed issue could be exploited, so flag anything doubtful | Say a wrongly dismissed issue is far worse than a false one; disprove only on clear evidence |
+| Content polish (don't over-edit) | Say only issues the target audience would notice matter | Say false positives waste edits; dismiss anything that wouldn't change the reader's experience |
+| Pre-launch review (balanced) | Default prompt | Default prompt |
 
 ## When NOT to Use This
 
@@ -358,7 +349,7 @@ The scoring numbers can be tuned:
 
 **Large codebases (>= 1500 LOC):** N parallel Finder agents + 1 cross-cutting agent (parallel), then 2-3 sequential agents (Adversary, Referee, optional Synthesizer). The parallel Finders run simultaneously so wall-clock time is similar to single-Finder, but total tokens scale with codebase size. Budget ~5-8x a normal agent call.
 
-The parallelization pays for itself: a single Finder on 3000+ LOC exhausts context and skims later files. Parallel Finders each get full attention on their chunk, producing higher-quality findings that the sequential Adversary/Referee can evaluate efficiently (they work on the short merged report, not the full codebase).
+Parallel Finders each read a smaller chunk closely and run at the same time; the sequential Adversary/Referee then work on the short merged report, not the full codebase.
 
 Worth it for:
 - Code going to production
