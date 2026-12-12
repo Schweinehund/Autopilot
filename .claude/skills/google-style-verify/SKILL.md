@@ -180,8 +180,8 @@ is normal here; a residual you did not read is not.
 On the completed 9-batch pass (281 files, 6,166 changed lines) this reports **40
 deterministic findings** and a **653-hunk judge worklist, 164 high-risk** — versus
 `check.py`'s more than ten thousand candidates on the same accepted corpus. If findings ever reach the
-hundreds, a rule is over-firing: fix the rule, do not bulk-disposition. Three of the six
-classes did over-fire on first contact and were tightened to zero false positives by
+hundreds, a rule is over-firing: fix the rule, do not bulk-disposition. Three of the
+original six classes did over-fire on first contact and were tightened to zero false positives by
 reusing `mech_canon()`; the deterministic set landed at 10 real defects and 6 documented
 keeps.
 
