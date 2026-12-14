@@ -25,6 +25,8 @@
 //                       the PROMOTED lines' canary steps chain from 239 by one per promoted recipe
 //   V-161.16-DRIFT      recipe 23's build-group Pilot slots equal the last compared reading's failing set, and recipe 24's Rollout holds
 //                       the rebuilt wave 2 line
+//   V-161.16-ROUTES     recipe 21's last Step is Step 11, its table holds each declaration rule with its declaration type and key, and
+//                       recipe 23's Route cell for each of those rules opens with the Step 11 link and names the key (161.16-13)
 //
 // CLI: node scripts/validation/check-phase-161.16.mjs --compare <RECORD|RETAKE>
 //   prints the one COMPARE line for that reading's FAILING line in the evidence log; exits 2 when there is no such line.
@@ -88,7 +90,7 @@ function phaseDir() {
 }
 
 // ── Ledger and expected set ───────────────────────────────────────────────────────────────────
-// Every table row of the "## Rule Ledger" section: { row, id, disp, pilot, proj }. Rule IDs may hold a hyphen (row 37's does).
+// Every table row of the "## Rule Ledger" section: { row, id, disp, route, pilot, proj }. Rule IDs may hold a hyphen (row 37's does).
 export function ledgerRows(r23) {
   const out = [];
   const L = r23.split('\n');
@@ -99,7 +101,7 @@ export function ledgerRows(r23) {
     if (!/^\| \d+ \|/.test(l)) continue;
     const c = l.split(/(?<!\\)\|/).slice(1, -1).map((x) => x.trim());
     const m = (c[2] ?? '').match(/^`([a-z0-9_-]+)`$/);
-    if (m && c.length >= 9) out.push({ row: Number(c[0]), id: m[1], disp: c[3], pilot: c[6], proj: c[7] });
+    if (m && c.length >= 9) out.push({ row: Number(c[0]), id: m[1], disp: c[3], route: c[4], pilot: c[6], proj: c[7] });
   }
   return out;
 }
@@ -303,6 +305,36 @@ export function driftProblems(evidence, r23, r24) {
   return problems;
 }
 
+// ── ROUTES (161.16-13): recipe 21 Step 11 builds the supervised-only declarations that ten ledger rows depend on ─────────────
+export const STEP11_HEADING = '### Step 11: Build macOS Baseline - Intelligence and Siri';
+export const STEP11_FRAGMENT = '21-mac-secure-baseline.md#step-11-build-macos-baseline---intelligence-and-siri';
+// One entry per rule, from the evidence log's DECLKEY lines: ledger row, rule ID, declaration type, the key's last path segment and
+// its Apps parent (null for a top-level key).
+export const DECL_ROUTES = [
+  { row: 26, rule: 'os_mail_smart_reply_disable', decl: 'com.apple.configuration.intelligence.settings', key: 'AllowSmartReplies', app: 'Mail' },
+];
+export function routeProblems(r21, r23, routes = DECL_ROUTES) {
+  const problems = [];
+  const L = r21.split('\n');
+  const at = L.flatMap((l, i) => (l === STEP11_HEADING ? [i] : []));
+  const steps = L.filter((l) => l.startsWith('### Step '));
+  if (at.length !== 1) problems.push('recipe 21 holds ' + at.length + ' lines equal to the Step 11 heading, expected 1');
+  else if (steps.at(-1) !== STEP11_HEADING) problems.push('the Step 11 heading is not the last Step heading of recipe 21');
+  const end = at.length === 1 ? L.findIndex((l, i) => i > at[0] && /^#{2,3} /.test(l)) : -1;
+  const section = at.length === 1 ? L.slice(at[0] + 1, end < 0 ? L.length : end) : [];
+  const ledger = ledgerRows(r23);
+  const tick = (s) => '`' + s + '`';
+  for (const d of routes) {
+    const hasRow = section.some((l) => l.startsWith('|') && [d.rule, d.decl, d.key].every((s) => l.includes(tick(s))) && (!d.app || l.includes(d.app)));
+    if (!hasRow) problems.push('the Step 11 table holds no row for ' + d.rule + ' with its declaration type and key ' + d.key);
+    const r = ledger.find((x) => x.row === d.row && x.id === d.rule);
+    if (!r) { problems.push('recipe 23 holds no ledger row ' + d.row + ' for ' + d.rule); continue; }
+    if (!r.route.startsWith('[recipe 21 Step 11](' + STEP11_FRAGMENT + ')')) problems.push('row ' + d.row + ' Route cell does not start with the Step 11 link');
+    if (!r.route.includes(tick(d.key))) problems.push('row ' + d.row + ' Route cell does not name ' + d.key);
+  }
+  return problems;
+}
+
 // ── NOSECRETS: GUID-shaped, e-mail-shaped and serial-shaped tokens ────────────────────────────
 const HEX = '[0-9a-fA-F]';
 const GUID_RE = new RegExp('(?<![0-9A-Za-z])' + HEX + '{8}-(?:' + HEX + '{4}-){3}' + HEX + '{12}(?![0-9A-Za-z])', 'g');
@@ -332,7 +364,7 @@ const ok = (detail) => ({ pass: true, detail });
 const bad = (problems) => ({ pass: false, detail: problems.join('; ') });
 
 // ── V-161.16-FIXTURES ─────────────────────────────────────────────────────────────────────────
-const EXPECT_CASES = 44;
+const EXPECT_CASES = 50;
 check('V-161.16-FIXTURES', () => {
   const failed = [];
   let n = 0;
@@ -434,6 +466,18 @@ check('V-161.16-FIXTURES', () => {
   t('drift: build-group slots that follow the reading and the rebuilt wave 2 line are quiet', driftProblems(evRead, ledgerD(), r24D(WAVE2)).length === 0);
   t('drift: a slot that disagrees with the reading fires', driftProblems(evRead, ledgerD(19), r24D(WAVE2)).some((p) => p.includes('row 19 build-group slot')));
   t('drift: a Rollout without the rebuilt wave 2 line fires', driftProblems(evRead, ledgerD(), r24D('3 rules (rows 22, 44, 92)')).some((p) => p.includes('Rollout')));
+  // routeProblems: a synthetic recipe 21 with Step 11 last and a ledger whose Route cell opens with the Step 11 link
+  const D0 = DECL_ROUTES[0];
+  const r21Of = (o = {}) => ['## Steps', '### Step 10: Pair the objects', 'text', ...(o.noHeading ? [] : [STEP11_HEADING]), '', '| Rule | Declaration | Key |', '|---|---|---|', '| `' + D0.rule + '` | `' + D0.decl + '` | ' + D0.app + ' `' + (o.rowKey ?? D0.key) + '` |', ...(o.notLast ? ['### Step 12: Extra'] : []), '## What the User Sees'].join('\n');
+  const routeCell = (o = {}) => o.route ?? '[recipe 21 Step 11](' + STEP11_FRAGMENT + '): the ' + D0.app + ' `' + (o.cellKey ?? D0.key) + '` key, before macOS 26.4 [recipe 21 Step 6](21-mac-secure-baseline.md#step-6-build-macos-baseline---restrictions): `allowMailSmartReplies`.';
+  const r23R = (o = {}) => ['## Rule Ledger', '', '| ' + D0.row + ' | 2.5.1.7 | `' + D0.rule + '` | `documented-route` | ' + routeCell(o) + ' | scope | pilot | pass | notes |', '', '## Next'].join('\n');
+  const rp = (a, b) => routeProblems(a, b, [D0]);
+  t('routes: Step 11 last, a keyed table row and a Step 11 Route cell are quiet', rp(r21Of(), r23R()).length === 0);
+  t('routes: a Route cell that points to Step 6 fires', rp(r21Of(), r23R({ route: '[recipe 21 Step 6](21-mac-secure-baseline.md#step-6-build-macos-baseline---restrictions): the ' + D0.app + ' `' + D0.key + '` key.' })).some((p) => p.includes('Step 11 link')));
+  t('routes: a Route cell without the key fires', rp(r21Of(), r23R({ cellKey: 'AllowOther' })).some((p) => p.includes('does not name ' + D0.key)));
+  t('routes: a Step 11 row without the key fires', rp(r21Of({ rowKey: 'AllowOther' }), r23R()).some((p) => p.includes('Step 11 table holds no row')));
+  t('routes: a missing Step 11 heading fires', rp(r21Of({ noHeading: true }), r23R()).some((p) => p.includes('0 lines equal to the Step 11 heading')));
+  t('routes: a Step after Step 11 fires', rp(r21Of({ notLast: true }), r23R()).some((p) => p.includes('not the last Step heading')));
   if (n !== EXPECT_CASES) failed.push('fixture cases ' + n + ', expected ' + EXPECT_CASES);
   return failed.length ? bad(failed) : ok(EXPECT_CASES + ' fixture cases behave as designed');
 });
@@ -521,6 +565,15 @@ check('V-161.16-DRIFT', () => {
   if (r23 === null || r24 === null) return bad(['recipe 23 or recipe 24 is missing']);
   const problems = driftProblems(evidence, r23, r24);
   return problems.length ? bad(problems) : ok('recipe 23\'s build-group Pilot slots equal the ' + lastCompared(evidence) + ' reading\'s failing set and recipe 24\'s Rollout holds the rebuilt wave 2 line');
+});
+
+// ── V-161.16-ROUTES ───────────────────────────────────────────────────────────────────────────
+check('V-161.16-ROUTES', () => {
+  const r21 = readFile(RECIPES.r21);
+  const r23 = readFile(RECIPES.r23);
+  if (r21 === null || r23 === null) return bad(['recipe 21 or recipe 23 is missing']);
+  const problems = routeProblems(r21, r23);
+  return problems.length ? bad(problems) : ok('recipe 21 ends with Step 11, its table holds each of the ' + DECL_ROUTES.length + ' rules with its declaration type and key, and each rule\'s recipe 23 Route cell opens with the Step 11 link and names the key');
 });
 
 // ── Run (only as the main module, so a mutation run can import the helpers) ────────────────────────

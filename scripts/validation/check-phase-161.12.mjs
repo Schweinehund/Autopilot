@@ -544,12 +544,12 @@ const linksToFragment = (surface, text, target, frag) => linkRefs(text).some((t)
 
 
 // ── Counts analyzer ───────────────────────────────────────────────────────────────────────────
-// Recipe 21 counts five Intune objects and has ten Steps (the CIS Preferences Custom profile is Step 8). Every pair is
+// Recipe 21 counts five Intune objects and has eleven Steps (the CIS Preferences Custom profile is Step 8, and Step 11 builds the declarations). Every pair is
 // [file, old, new]: the old string occurs 0 times in the file and the new form at least once. A needle is [file, string]
 // that must occur at least once, and a gone string must occur 0 times in its file. Pure: it reads only its arguments.
 const RECIPE21 = 'docs/recipes/21-mac-secure-baseline.md';
 const STEP8_HEADING = '### Step 8: Build macOS Baseline - CIS Preferences';
-const STEP_COUNT = 10;
+const STEP_COUNT = 11;
 const CUSTOM_ROUTE_FLOOR = 13;
 const STEP8_FRAGMENT = '21-mac-secure-baseline.md#step-8-build-macos-baseline---cis-preferences';
 const HUB_FILES = ['docs/index.md', 'docs/admin-setup-macos/00-overview.md'];
@@ -852,19 +852,19 @@ check('V-161.12-FIXTURES: 23 ledger, 6 pins, 13 identifier, 3 placeholder, 7 par
   ];
   for (const [label, passed] of fenceCases) if (!passed) problems.push('fence: ' + label + ' failed');
 
-  // Counts cases: a two-pair fixture over a ten-Step recipe, and three ways to break it.
+  // Counts cases: a two-pair fixture over a recipe with STEP_COUNT Steps, and three ways to break it.
   const cStep = (n, title) => '### Step ' + n + ': ' + title;
   const cHeads = (count) => Array.from({ length: count }, (_, i) => (i + 1 === 8 ? STEP8_HEADING : cStep(i + 1, 'Other'))).join('\n');
   const cPairs = [[RECIPE21, 'four objects', 'five objects']];
   const cRead = (body) => (f) => (f === RECIPE21 ? body : null);
   const cp = (body) => countsProblems(cRead(body), cPairs, [], []);
   const countsCases = [
-    ['a clean ten-Step recipe stays silent', cp('five objects\n' + cHeads(10)).length === 0],
-    ['an old count string left fires', cp('four objects and five objects\n' + cHeads(10)).length > 0],
-    ['a missing new string fires', cp('no count here\n' + cHeads(10)).length > 0],
-    ['a nine-Step recipe fires', cp('five objects\n' + cHeads(9)).length > 0],
-    ['a needle that is absent fires', countsProblems(cRead('five objects\n' + cHeads(10)), cPairs, [[RECIPE21, 'needle-text']], []).length > 0],
-    ['removed text that is still present fires', countsProblems(cRead('five objects\nold sentence\n' + cHeads(10)), cPairs, [], [[RECIPE21, 'old sentence']]).length > 0],
+    ['a clean ' + STEP_COUNT + '-Step recipe stays silent', cp('five objects\n' + cHeads(STEP_COUNT)).length === 0],
+    ['an old count string left fires', cp('four objects and five objects\n' + cHeads(STEP_COUNT)).length > 0],
+    ['a missing new string fires', cp('no count here\n' + cHeads(STEP_COUNT)).length > 0],
+    ['a recipe one Step short fires', cp('five objects\n' + cHeads(STEP_COUNT - 1)).length > 0],
+    ['a needle that is absent fires', countsProblems(cRead('five objects\n' + cHeads(STEP_COUNT)), cPairs, [[RECIPE21, 'needle-text']], []).length > 0],
+    ['removed text that is still present fires', countsProblems(cRead('five objects\nold sentence\n' + cHeads(STEP_COUNT)), cPairs, [], [[RECIPE21, 'old sentence']]).length > 0],
   ];
   for (const [label, passed] of countsCases) if (!passed) problems.push('counts: ' + label + ' failed');
 
