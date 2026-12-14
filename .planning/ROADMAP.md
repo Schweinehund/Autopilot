@@ -592,7 +592,7 @@ Plans:
 **Goal:** [Inserted 2026-12-10 under /goal, Phase 161.15 owner ruling R4 in `161.15-REVIEW-DISPOSITION.md`.] Take the macOS secure baseline from the one-Mac pilot group to a second Mac, before any build-group delivery (owner ordering O1, 2026-12-09). Run the owed Phase 161.9 recipe 21 pilot (161.9 UAT test 1, declined 2026-11-28) on the second Mac, and the external storage hand check that Phase 161.15 D-14 left owed (connect a USB drive and check that the Mac handles it as the external storage setting says). Record readings only, as `[PILOT]`, with no tenant, device or user values, and take a CIS Level 1 reading of the second Mac against recipe 23's ledger. Nothing changes a Mac without the owner's pilot go-ahead. **[RE-SCOPED 2026-12-10 at discuss, 161.16-CONTEXT D-06 and D-14: the owner chose to re-enroll the test Mac into the Defender build group and absorb 999.86's delivery of recipe 21's 161.12 additions, in recipe 21's own objects, so this phase takes the first build-group reading.]** **[RE-SCOPED 2026-12-10 after research, 161.16-CONTEXT D-25 to D-42: by the CISO's ruling the first wave is fully CIS Level 1 compliant, so the Defender build group, the target by owner override, also receives CIS's password values in a separate Passcode policy, the sudo timeout, the screen unlock mode, the name-and-password login window and Apple's time server in Step 8's shared payload; rows 18 and 88, whose payloads macOS 27 removed, get their replacement mechanisms documented and go to the CISO as the first exception candidates. Backlog 999.81, 999.84 and 999.85 are absorbed.]** Out of scope: the D-05 replacement declarations (999.55).
 **Requirements**: S2M-01, S2M-02, S2M-03, S2M-04, S2M-05
 **Depends on:** Phase 161.15
-**Plans:** 10/11 plans executed
+**Plans:** 11/11 plans executed
 
 Plans:
 **Wave 1**
@@ -605,7 +605,7 @@ Plans:
 - [x] 161.16-10-PLAN.md — promotion by rule, post-reading tenant changes, flip-then-register per promoted recipe
 
 **Wave 4** *(blocked on Wave 3 completion)*
-- [ ] 161.16-11-PLAN.md — leaf completion and Phase 167 scope note, close gates, range scan, UAT and STATE carry-forwards
+- [x] 161.16-11-PLAN.md — leaf completion and Phase 167 scope note, close gates, range scan, UAT and STATE carry-forwards
 
 **Wave 5** *(blocked on Wave 4 completion)*
 - [x] 161.16-03-PLAN.md — re-scoped S2M wording and goal, then the single pre-tenant commit that moves the expected set and every pin it breaks
