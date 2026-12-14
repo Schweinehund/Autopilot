@@ -23,7 +23,7 @@
 //   V-161.12-FENCES              three sh fences, no fix flag, one inserted line, sh -n, the prepare and reader fences run on synthetic input
 //   V-161.12-WIRING              every relative link of recipe 23 resolves with its fragment, the nine recipe pairs and guide 03 hold, the hubs, recipe 21 and the sibling notes link to it, guide 05 links to recipe 21, no barred hub names it
 //   V-161.12-ROUTES              every documented-route row holds a relative link, every link resolves, and each key in its Route cell occurs as a whole key in a linked file
-//   V-161.12-COUNTS              recipe 21 counts five objects and has ten Steps, each old count string is gone and its new form present, the Step 8 keys are named
+//   V-161.12-COUNTS              recipe 21 counts five objects and has eleven Steps, each old count string is gone and its new form present, the Step 8 keys are named
 //
 // Usage: node scripts/validation/check-phase-161.12.mjs [--verbose]
 // Exit code: 0 if every check passes; 1 if any FAIL.
@@ -68,6 +68,9 @@ const DISPOSITIONS = ['documented-route', 'check-only', 'default-state', 'decisi
 const LEDGER_HEADER = '| # | CIS | Rule | Disposition | Route | Scope | Pilot | Projected | OS notes |';
 const LEDGER_MIN = 5;
 const LEDGER_EXACT = true;
+// The one documented-route row that reverses the setting-removed exception: recipe 23 row 76. Any other documented-route row with the note fires.
+const SETTING_REMOVED_ROUTE_ID = 'system_settings_loginwindow_prompt_username_password_enforce';
+// One of the three build-group fails in the pin below is row 30's: a timing effect that recipe 23 row 30 explains, and the 161.16 leaf treats that slot as non-binding.
 const PILOT_PIN = { pass: 41, fail: 55, notRead: 1, date: '2026-12-04', postPass: 70, postFail: 26, moved: 29, follow: 1, latestPass: 89, latestFail: 7, removed: 1, final: 96, finalPass: 89, finalFail: 7, finalDate: '2026-12-10', build: 96, buildPass: 93, buildFail: 3, buildDate: '2026-12-13' };
 const BASELINE_FILE = 'sources/cis_lvl1_macos_27.0.yaml';
 const INDEX_FILE = 'sources/161.12-SOURCES-INDEX.md';
@@ -181,7 +184,7 @@ function ledgerAnalyze(text, baselineIds, { exact, min }) {
       if (dated[7]) { pilot.final++; pilot.finalDates.add(dated[8]); if (dated[7] === 'pass') pilot.finalPass++; else pilot.finalFail++; }
       // The build-group slot is another Mac's reading, so it stays out of the latest-result tally of the pilot Mac.
       if (dated[9]) { pilot.build++; pilot.buildDates.add(dated[10]); if (dated[9] === 'pass') pilot.buildPass++; else pilot.buildFail++; }
-      if (dated[6] && (!dm || !['exception', 'documented-route'].includes(dm[1]))) problems.push(id + ': a setting-removed note fits an exception row or the documented-route row that reverses it only');
+      if (dated[6] && (!dm || !(dm[1] === 'exception' || (dm[1] === 'documented-route' && id === SETTING_REMOVED_ROUTE_ID)))) problems.push(id + ': a setting-removed note fits an exception row or the documented-route row that reverses it only');
       if (dated[5]) pilot.follow++;
       if ((dated[7] || dated[5] || dated[3] || dated[2]) === 'pass') pilot.latestPass++; else pilot.latestFail++;
       if (Boolean(dated[4]) !== (dated[2] === 'fail' && dated[3] === 'pass')) problems.push(id + ': the moved mark must appear exactly when the pre-build reading is fail and the post-build pilot reading is pass');
@@ -671,7 +674,7 @@ const ok = (detail) => ({ pass: true, detail });
 const bad = (problems) => ({ pass: false, detail: problems.join('; ') });
 
 // ── V-161.12-FIXTURES ─────────────────────────────────────────────────────────────────────────
-const EXPECT_LEDGER = 25;
+const EXPECT_LEDGER = 26;
 const EXPECT_PINS = 6;
 const EXPECT_IDENT = 13;
 const EXPECT_PLACEHOLDER = 3;
@@ -679,7 +682,7 @@ const EXPECT_PARSER = 7;
 const EXPECT_FENCE = 7;
 const EXPECT_COUNTS = 6;
 const EXPECT_ROUTES = 8;
-check('V-161.12-FIXTURES: 23 ledger, 6 pins, 13 identifier, 3 placeholder, 7 parser, 7 fence, 6 counts and 8 routes cases fire or stay silent as required', () => {
+check('V-161.12-FIXTURES: ' + EXPECT_LEDGER + ' ledger, ' + EXPECT_PINS + ' pins, ' + EXPECT_IDENT + ' identifier, ' + EXPECT_PLACEHOLDER + ' placeholder, ' + EXPECT_PARSER + ' parser, ' + EXPECT_FENCE + ' fence, ' + EXPECT_COUNTS + ' counts and ' + EXPECT_ROUTES + ' routes cases fire or stay silent as required', () => {
   const problems = [];
   // A case passes only when its target rule's own message appears, so a rule that goes silent cannot hide behind another.
   const has = (ps, s) => ps.some((p) => p.includes(s));
@@ -723,8 +726,9 @@ check('V-161.12-FIXTURES: 23 ledger, 6 pins, 13 identifier, 3 placeholder, 7 par
   const rmNote = 'read 2026-12-04: fail (pre-build); pass (post-build pilot), moved; setting removed 2026-12-07 (exception)';
   const rm = ledgerAnalyze(ledgerDoc([rowOf(1, 'alpha_rule', 'exception', 'fail', rmNote), postRows[1], postRows[2]], goodTotals.replace('`documented-route` 1', '`documented-route` 0').replace('`exception` 0', '`exception` 1'), goodProj.replace('1 of', '0 of')), ids, { exact: false, min: 3 });
   ledgerCases.push(['a setting-removed note on an exception row passes and is tallied, and its date stays out of the reading dates', rm.problems.length === 0 && rm.pilot.removed === 1 && rm.pilot.moved === 1 && rm.pilot.latestPass === 1 && rm.pilot.dates.join() === '2026-12-04']);
-  const rv = ledgerAnalyze(ledgerDoc([rowOf(1, 'alpha_rule', 'documented-route', 'pass [PILOT]', rmNote), postRows[1], postRows[2]], goodTotals, goodProj), ids, { exact: false, min: 3 });
+  const rv = ledgerAnalyze(ledgerDoc([rowOf(1, SETTING_REMOVED_ROUTE_ID, 'documented-route', 'pass [PILOT]', rmNote), postRows[1], postRows[2]], goodTotals, goodProj), [SETTING_REMOVED_ROUTE_ID, ...ids.slice(1)], { exact: false, min: 3 });
   ledgerCases.push(['a setting-removed note on the documented-route row that reverses the exception passes and is tallied', rv.problems.length === 0 && rv.pilot.removed === 1]);
+  ledgerCases.push(['a setting-removed note on a documented-route row other than row 76 fires', has(lp([rowOf(1, 'alpha_rule', 'documented-route', 'pass [PILOT]', rmNote), postRows[1], postRows[2]]), 'a setting-removed note')]);
   ledgerCases.push(['a setting-removed note on a check-only row fires', has(lp([rowOf(1, 'alpha_rule', 'check-only', 'pass [PILOT]', rmNote), rowOf(2, 'beta_rule', 'check-only', 'fail'), goodRows[2]], goodTotals.replace('`documented-route` 1', '`documented-route` 0').replace('`check-only` 1', '`check-only` 2')), 'a setting-removed note')]);
   // Final pilot cases: the slot after the follow-up and setting-removed notes is tallied and sets the latest result, and a malformed slot fires.
   const fnote = 'read 2026-12-04: fail (pre-build); fail (post-build pilot); pass (follow-up pilot); setting removed 2026-12-07 (exception); fail (final pilot 2026-12-10 UTC)';
@@ -1080,7 +1084,7 @@ check('V-161.12-WIRING: every relative link in recipe 23 resolves with its fragm
 });
 
 // ── V-161.12-COUNTS ───────────────────────────────────────────────────────────────────────────
-check('V-161.12-COUNTS: recipe 21 counts five objects and has ten Steps, every old count string is gone, its new form is present, and the named keys are there', () => {
+check('V-161.12-COUNTS: recipe 21 counts five objects and has eleven Steps, every old count string is gone, its new form is present, and the named keys are there', () => {
   const problems = countsProblems(readFile, COUNT_PAIRS, NEEDLES, GONE);
   return problems.length ? bad(problems) : ok(COUNT_PAIRS.length + ' pairs, ' + NEEDLES.length + ' needles, ' + GONE.length + ' removed strings; ' + STEP_COUNT + ' Step headings with Step 8 the CIS Preferences heading');
 });
