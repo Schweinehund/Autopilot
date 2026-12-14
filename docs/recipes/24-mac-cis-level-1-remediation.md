@@ -18,7 +18,7 @@ audience: admin
 
 Following this recipe yields a fix script that the macOS Security Compliance Project (mSCP) builds from a pruned copy of its CIS Level 1 baseline for macOS 27, which keeps only the `check-only` rules that a fix can move. You read each result through the report in recipe 23, on the pilot Mac and on the macOS 27 Macs of `<BASELINE_GROUP>`. This is the design's aim, not an observed result. One pilot Mac has run the wave 1 script once and the wave 2 script once, as Step 7's [Wave 1 Pilot Reading](#wave-1-pilot-reading) and [Wave 2 Pilot Reading](#wave-2-pilot-reading) record. On 2026-12-07, on the owner's go-ahead, both scripts were assigned to the macOS 27 Macs of `<BASELINE_GROUP>` to run daily, as Step 8's [Rollout](#rollout) records, and the first fleet reading, taken on 2026-12-13 UTC, comes from one Mac.
 
-> One pilot Mac ran both fix scripts on 2026-12-07, and one build-group Mac ran them on 2026-12-12 as the first fleet reading. The profile routes and the restore haven't been piloted.
+> One pilot Mac ran both fix scripts on 2026-12-07. A build-group Mac ran them from 2026-12-12 and gave the first fleet reading on 2026-12-13. The profile routes and the restore haven't been piloted.
 
 ## Prerequisites
 
@@ -592,7 +592,7 @@ Read these points with the counts:
 
 Each point covers this one Mac and this one run. Step 7's wave 2 item on `visudo -c` stays `[PILOT]`, because this reading records what `visudo -c` printed, not every message it can print.
 
-**Build-group record, 2026-12-12 and 2026-12-13 UTC.** One Mac that was erased and enrolled again took the rebuilt wave 2 script through its group, and Intune reported both fix scripts as successful before each of its two readings. The script holds 5 rules, rows 22, 44, 45, 50 and 92, with row 45 at CIS's `0`. The first reading, on 2026-12-12 UTC, read row 50 failing and rows 22, 44, 45 and 92 passing, because mSCP's `sed -i''` fails on the Mac's sed and the fix never edited the screen saver right. The owner patched the script to `sed -i ''`, and the retake of 2026-12-13 UTC read rows 22, 44, 45, 50 and 92 passing. This record covers one Mac, and rows 45 and 50 take their `passed` cells from the retake.
+**Build-group record, 2026-12-12 and 2026-12-13 UTC.** One Mac that was erased and enrolled again took the rebuilt wave 2 script through its group, and Intune reported both fix scripts as successful before each of its two scans. The script holds 5 rules, rows 22, 44, 45, 50 and 92, with row 45 at CIS's `0`. The first scan, on 2026-12-12 UTC, read row 50 failing and rows 22, 44, 45 and 92 passing, because mSCP's `sed -i''` fails on the Mac's sed and the fix never edited the screen saver right. The owner patched the script to `sed -i ''`, and the retake of 2026-12-13 UTC, the first fleet reading, read rows 22, 44, 45, 50 and 92 passing. This record covers one Mac, and rows 45 and 50 take their `passed` cells from the retake.
 
 **Build-group wave 2 rows:** 22, 44, 45, 50, 92
 
