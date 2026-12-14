@@ -57,7 +57,7 @@ const MAP_NAME = 'mac-cis-level-1-compliance-rule-ledger-and-report-only-check-t
 const REG_ROW = '| ' + DOC_ID + ' | ' + RECIPE + ' | ' + TITLE + ' | Guide | Draft |';
 const MAP_ROW = '| ' + DOC_ID + ' | ' + RECIPE + ' | ' + MAP_NAME + ' |';
 const SUMMARY_OPENING = 'Following this recipe yields ';
-const NOT_PILOTED = "> One pilot Mac ran the report, and Verification holds its readings. No baseline-group reading is recorded.";
+const NOT_PILOTED = "> One pilot Mac and one build-group Mac ran the report, and Verification holds their readings. The build-group reading is the first with the routes applied.";
 const RE_INDEX = 'docs/_registry/RE-index.md';
 const FILENAME_MAP = 'scripts/pipeline/filename-map.md';
 const MAP_SCRIPT = 'scripts/pipeline/build-filename-map.mjs';
@@ -68,7 +68,7 @@ const DISPOSITIONS = ['documented-route', 'check-only', 'default-state', 'decisi
 const LEDGER_HEADER = '| # | CIS | Rule | Disposition | Route | Scope | Pilot | Projected | OS notes |';
 const LEDGER_MIN = 5;
 const LEDGER_EXACT = true;
-const PILOT_PIN = { pass: 41, fail: 55, notRead: 1, date: '2026-12-04', postPass: 70, postFail: 26, moved: 29, follow: 1, latestPass: 89, latestFail: 7, removed: 1, final: 96, finalPass: 89, finalFail: 7, finalDate: '2026-12-10' };
+const PILOT_PIN = { pass: 41, fail: 55, notRead: 1, date: '2026-12-04', postPass: 70, postFail: 26, moved: 29, follow: 1, latestPass: 89, latestFail: 7, removed: 1, final: 96, finalPass: 89, finalFail: 7, finalDate: '2026-12-10', build: 96, buildPass: 93, buildFail: 3, buildDate: '2026-12-13' };
 const BASELINE_FILE = 'sources/cis_lvl1_macos_27.0.yaml';
 const INDEX_FILE = 'sources/161.12-SOURCES-INDEX.md';
 const MIN_DECISION_BLOCKS = 3;
@@ -141,7 +141,7 @@ function ledgerAnalyze(text, baselineIds, { exact, min }) {
   const lines = text.split('\n');
   const mask = fenceMask(lines);
   const start = lines.findIndex((l, i) => !mask[i] && l === '## Rule Ledger');
-  if (start < 0) return { problems: ['the "## Rule Ledger" heading is missing'], rows: [], counts: {}, passCount: 0, pilot: { pass: 0, fail: 0, notRead: 0, dates: [], postPass: 0, postFail: 0, moved: 0, follow: 0, latestPass: 0, latestFail: 0, removed: 0, final: 0, finalPass: 0, finalFail: 0, finalDates: [] } };
+  if (start < 0) return { problems: ['the "## Rule Ledger" heading is missing'], rows: [], counts: {}, passCount: 0, pilot: { pass: 0, fail: 0, notRead: 0, dates: [], postPass: 0, postFail: 0, moved: 0, follow: 0, latestPass: 0, latestFail: 0, removed: 0, final: 0, finalPass: 0, finalFail: 0, finalDates: [], build: 0, buildPass: 0, buildFail: 0, buildDates: [] } };
   let end = lines.length;
   for (let i = start + 1; i < lines.length; i++) if (!mask[i] && /^## /.test(lines[i])) { end = i; break; }
   const sec = lines.slice(start, end);
@@ -154,8 +154,8 @@ function ledgerAnalyze(text, baselineIds, { exact, min }) {
   const counts = Object.fromEntries(DISPOSITIONS.map((d) => [d, 0]));
   let passCount = 0;
   const wordOk = /^(pass|fail|unknown|n\/a)\b/;
-  const datedRead = /^read (\d{4}-\d{2}-\d{2}): (pass|fail) \(pre-build\)(?:; (pass|fail) \(post-build pilot\)(, moved)?(?:; (pass|fail) \(follow-up pilot\))?)?(?:; setting removed (\d{4}-\d{2}-\d{2}) \(exception\))?(?:; (pass|fail) \(final pilot (\d{4}-\d{2}-\d{2}) UTC\))?$/;
-  const pilot = { pass: 0, fail: 0, notRead: 0, dates: new Set(), postPass: 0, postFail: 0, moved: 0, follow: 0, latestPass: 0, latestFail: 0, removed: 0, final: 0, finalPass: 0, finalFail: 0, finalDates: new Set() };
+  const datedRead = /^read (\d{4}-\d{2}-\d{2}): (pass|fail) \(pre-build\)(?:; (pass|fail) \(post-build pilot\)(, moved)?(?:; (pass|fail) \(follow-up pilot\))?)?(?:; setting removed (\d{4}-\d{2}-\d{2}) \(exception\))?(?:; (pass|fail) \(final pilot (\d{4}-\d{2}-\d{2}) UTC\))?(?:; (pass|fail) \(build-group (\d{4}-\d{2}-\d{2}) UTC\))?$/;
+  const pilot = { pass: 0, fail: 0, notRead: 0, dates: new Set(), postPass: 0, postFail: 0, moved: 0, follow: 0, latestPass: 0, latestFail: 0, removed: 0, final: 0, finalPass: 0, finalFail: 0, finalDates: new Set(), build: 0, buildPass: 0, buildFail: 0, buildDates: new Set() };
   for (const { cells } of rows) {
     if (cells.length !== 9) { problems.push('a row has ' + cells.length + ' cells, expected 9'); continue; }
     const rm = cells[2].match(/^`([a-z0-9_-]+)`$/);
@@ -172,13 +172,15 @@ function ledgerAnalyze(text, baselineIds, { exact, min }) {
     // A manual-audit row is never read by the script, so only it may say "(manual audit)" and it never carries a dated reading.
     const dated = dm && dm[1] === 'manual-audit' ? null : cells[6].match(datedRead);
     const undated = dm && dm[1] === 'manual-audit' ? ['not read', 'not read (manual audit)'].includes(cells[6]) : cells[6] === 'not read';
-    if (!dated && !undated) problems.push(id + ': the Pilot cell is neither "not read" nor a dated pre-build reading with an optional post-build pilot reading and an optional follow-up pilot reading, and an optional setting-removed note, and an optional final pilot reading');
+    if (!dated && !undated) problems.push(id + ': the Pilot cell is neither "not read" nor a dated pre-build reading with an optional post-build pilot reading and an optional follow-up pilot reading, and an optional setting-removed note, and an optional final pilot reading, and an optional build-group reading');
     else if (dated) {
       pilot[dated[2]]++; pilot.dates.add(dated[1]);
       if (dated[3] === 'pass') pilot.postPass++; else if (dated[3] === 'fail') pilot.postFail++;
       if (dated[4]) pilot.moved++;
       if (dated[6]) pilot.removed++;
       if (dated[7]) { pilot.final++; pilot.finalDates.add(dated[8]); if (dated[7] === 'pass') pilot.finalPass++; else pilot.finalFail++; }
+      // The build-group slot is another Mac's reading, so it stays out of the latest-result tally of the pilot Mac.
+      if (dated[9]) { pilot.build++; pilot.buildDates.add(dated[10]); if (dated[9] === 'pass') pilot.buildPass++; else pilot.buildFail++; }
       if (dated[6] && (!dm || !['exception', 'documented-route'].includes(dm[1]))) problems.push(id + ': a setting-removed note fits an exception row or the documented-route row that reverses it only');
       if (dated[5]) pilot.follow++;
       if ((dated[7] || dated[5] || dated[3] || dated[2]) === 'pass') pilot.latestPass++; else pilot.latestFail++;
@@ -222,7 +224,7 @@ function ledgerAnalyze(text, baselineIds, { exact, min }) {
     if (attr.length !== 1) problems.push('expected one paragraph that opens "Attribution: ", found ' + attr.length);
     else for (const n of need) if (!attr[0].includes(n)) problems.push('the Attribution paragraph lacks "' + n + '"');
   }
-  return { problems, rows, counts, passCount, pilot: { ...pilot, dates: [...pilot.dates].sort(), finalDates: [...pilot.finalDates].sort() } };
+  return { problems, rows, counts, passCount, pilot: { ...pilot, dates: [...pilot.dates].sort(), finalDates: [...pilot.finalDates].sort(), buildDates: [...pilot.buildDates].sort() } };
 }
 
 // The baseline rule IDs, in order: an indented "- " then an ID of lower-case letters, digits, underscore or hyphen.
@@ -669,7 +671,7 @@ const ok = (detail) => ({ pass: true, detail });
 const bad = (problems) => ({ pass: false, detail: problems.join('; ') });
 
 // ── V-161.12-FIXTURES ─────────────────────────────────────────────────────────────────────────
-const EXPECT_LEDGER = 23;
+const EXPECT_LEDGER = 25;
 const EXPECT_PINS = 6;
 const EXPECT_IDENT = 13;
 const EXPECT_PLACEHOLDER = 3;
@@ -731,6 +733,14 @@ check('V-161.12-FIXTURES: 23 ledger, 6 pins, 13 identifier, 3 placeholder, 7 par
   ledgerCases.push(['a final pilot slot with a non-ISO date or without UTC fires the not-in-grammar message',
     has(lp([rowOf(1, 'alpha_rule', 'documented-route', 'pass [PILOT]', 'read 2026-12-04: pass (pre-build); pass (final pilot 12-10-2026 UTC)'), goodRows[1], goodRows[2]]), 'the Pilot cell is neither') &&
     has(lp([rowOf(1, 'alpha_rule', 'documented-route', 'pass [PILOT]', 'read 2026-12-04: pass (pre-build); pass (final pilot 2026-12-10)'), goodRows[1], goodRows[2]]), 'the Pilot cell is neither')]);
+  // Build-group cases: the slot after the final pilot slot is tallied apart from the pilot Mac's latest result, and a malformed slot fires.
+  const bnote = 'read 2026-12-04: pass (pre-build); pass (post-build pilot); pass (final pilot 2026-12-10 UTC); fail (build-group 2026-12-13 UTC)';
+  const bg = ledgerAnalyze(ledgerDoc([rowOf(1, 'alpha_rule', 'documented-route', 'pass [PILOT]', bnote), rowOf(2, 'beta_rule', 'check-only', 'fail', bnote.replace('fail (build-group', 'pass (build-group')), postRows[2]], goodTotals, goodProj), ids, { exact: false, min: 3 });
+  ledgerCases.push(['a build-group slot after the final pilot slot passes, is tallied apart from the latest result and keeps its date out of the reading dates', bg.problems.length === 0 && bg.pilot.build === 2 && bg.pilot.buildPass === 1 && bg.pilot.buildFail === 1 && bg.pilot.buildDates.join() === '2026-12-13' && bg.pilot.final === 2 && bg.pilot.latestPass === 2 && bg.pilot.dates.join() === '2026-12-04']);
+  ledgerCases.push(['a build-group slot with a non-ISO date, without UTC or before the final pilot slot fires the not-in-grammar message',
+    has(lp([rowOf(1, 'alpha_rule', 'documented-route', 'pass [PILOT]', 'read 2026-12-04: pass (pre-build); pass (build-group 13-12-2026 UTC)'), goodRows[1], goodRows[2]]), 'the Pilot cell is neither') &&
+    has(lp([rowOf(1, 'alpha_rule', 'documented-route', 'pass [PILOT]', 'read 2026-12-04: pass (pre-build); pass (build-group 2026-12-13)'), goodRows[1], goodRows[2]]), 'the Pilot cell is neither') &&
+    has(lp([rowOf(1, 'alpha_rule', 'documented-route', 'pass [PILOT]', 'read 2026-12-04: pass (pre-build); pass (build-group 2026-12-13 UTC); pass (final pilot 2026-12-10 UTC)'), goodRows[1], goodRows[2]]), 'the Pilot cell is neither')]);
   // Exact-mode cases: a synthetic baseline that ends with the supplemental rule, and the attribution paragraph.
   const xids = ['alpha_rule', 'beta_rule', 'supplemental_cis_manual_27'];
   const attrib = 'Attribution: mSCP, NIST, commit `cc1cc8c8`, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); modified: extracted and classified.';
@@ -966,11 +976,11 @@ check('V-161.12-LEDGER: every ledger row names a baseline rule once at its posit
   const r = ledgerAnalyze(text, baselineIds, { exact: LEDGER_EXACT, min: LEDGER_MIN });
   if (r.problems.length) return bad(r.problems);
   const p = r.pilot;
-  if (p.pass !== PILOT_PIN.pass || p.fail !== PILOT_PIN.fail || p.notRead !== PILOT_PIN.notRead || p.dates.length !== 1 || p.dates[0] !== PILOT_PIN.date || p.postPass !== PILOT_PIN.postPass || p.postFail !== PILOT_PIN.postFail || p.moved !== PILOT_PIN.moved || p.follow !== PILOT_PIN.follow || p.latestPass !== PILOT_PIN.latestPass || p.latestFail !== PILOT_PIN.latestFail || p.removed !== PILOT_PIN.removed || p.final !== PILOT_PIN.final || p.finalPass !== PILOT_PIN.finalPass || p.finalFail !== PILOT_PIN.finalFail || p.finalDates.length !== 1 || p.finalDates[0] !== PILOT_PIN.finalDate) {
-    return bad(['Pilot tally reads ' + p.pass + ' pass, ' + p.fail + ' fail, ' + p.notRead + ' not read, dates ' + (p.dates.join(',') || 'none') + ', post-build pilot ' + p.postPass + ' pass, ' + p.postFail + ' fail, ' + p.moved + ' moved, follow-up pilot ' + p.follow + ', latest ' + p.latestPass + ' pass, ' + p.latestFail + ' fail' + ', removed ' + p.removed + ', final ' + p.final + ' (' + p.finalPass + ' pass, ' + p.finalFail + ' fail, dates ' + (p.finalDates.join(',') || 'none') + '); pinned ' + PILOT_PIN.pass + ', ' + PILOT_PIN.fail + ', ' + PILOT_PIN.notRead + ', date ' + PILOT_PIN.date + ', post-build pilot ' + PILOT_PIN.postPass + ', ' + PILOT_PIN.postFail + ', ' + PILOT_PIN.moved + ' moved, follow-up pilot ' + PILOT_PIN.follow + ', latest ' + PILOT_PIN.latestPass + ', ' + PILOT_PIN.latestFail + ', removed ' + PILOT_PIN.removed + ', final ' + PILOT_PIN.final + ' (' + PILOT_PIN.finalPass + ' pass, ' + PILOT_PIN.finalFail + ' fail, date ' + PILOT_PIN.finalDate + ')']);
+  if (p.pass !== PILOT_PIN.pass || p.fail !== PILOT_PIN.fail || p.notRead !== PILOT_PIN.notRead || p.dates.length !== 1 || p.dates[0] !== PILOT_PIN.date || p.postPass !== PILOT_PIN.postPass || p.postFail !== PILOT_PIN.postFail || p.moved !== PILOT_PIN.moved || p.follow !== PILOT_PIN.follow || p.latestPass !== PILOT_PIN.latestPass || p.latestFail !== PILOT_PIN.latestFail || p.removed !== PILOT_PIN.removed || p.final !== PILOT_PIN.final || p.finalPass !== PILOT_PIN.finalPass || p.finalFail !== PILOT_PIN.finalFail || p.finalDates.length !== 1 || p.finalDates[0] !== PILOT_PIN.finalDate || p.build !== PILOT_PIN.build || p.buildPass !== PILOT_PIN.buildPass || p.buildFail !== PILOT_PIN.buildFail || p.buildDates.length !== 1 || p.buildDates[0] !== PILOT_PIN.buildDate) {
+    return bad(['Pilot tally reads ' + p.pass + ' pass, ' + p.fail + ' fail, ' + p.notRead + ' not read, dates ' + (p.dates.join(',') || 'none') + ', post-build pilot ' + p.postPass + ' pass, ' + p.postFail + ' fail, ' + p.moved + ' moved, follow-up pilot ' + p.follow + ', latest ' + p.latestPass + ' pass, ' + p.latestFail + ' fail' + ', removed ' + p.removed + ', final ' + p.final + ' (' + p.finalPass + ' pass, ' + p.finalFail + ' fail, dates ' + (p.finalDates.join(',') || 'none') + '); pinned ' + PILOT_PIN.pass + ', ' + PILOT_PIN.fail + ', ' + PILOT_PIN.notRead + ', date ' + PILOT_PIN.date + ', post-build pilot ' + PILOT_PIN.postPass + ', ' + PILOT_PIN.postFail + ', ' + PILOT_PIN.moved + ' moved, follow-up pilot ' + PILOT_PIN.follow + ', latest ' + PILOT_PIN.latestPass + ', ' + PILOT_PIN.latestFail + ', removed ' + PILOT_PIN.removed + ', final ' + PILOT_PIN.final + ' (' + PILOT_PIN.finalPass + ' pass, ' + PILOT_PIN.finalFail + ' fail, date ' + PILOT_PIN.finalDate + '); build-group reading ' + p.build + ' (' + p.buildPass + ' pass, ' + p.buildFail + ' fail, dates ' + (p.buildDates.join(',') || 'none') + '), pinned ' + PILOT_PIN.build + ' (' + PILOT_PIN.buildPass + ' pass, ' + PILOT_PIN.buildFail + ' fail, date ' + PILOT_PIN.buildDate + ')']);
   }
   const t = DISPOSITIONS.map((d) => d + ' ' + r.counts[d]).join(', ');
-  return ok(r.rows.length + ' rows' + (LEDGER_EXACT ? ' in exact mode' : '') + ' of ' + baselineIds.length + ' baseline IDs; ' + t + '; ' + r.passCount + ' project to pass; Pilot ' + p.pass + ' pass, ' + p.fail + ' fail, ' + p.notRead + ' not read (read ' + p.dates[0] + ', pre-build); post-build pilot ' + p.postPass + ' pass, ' + p.postFail + ' fail, ' + p.moved + ' moved; follow-up pilot ' + p.follow + ' row, latest ' + p.latestPass + ' pass, ' + p.latestFail + ' fail' + '; ' + p.removed + ' setting removed (exception); final pilot ' + p.final + ' rows, ' + p.finalPass + ' pass, ' + p.finalFail + ' fail (read ' + p.finalDates[0] + ' UTC)');
+  return ok(r.rows.length + ' rows' + (LEDGER_EXACT ? ' in exact mode' : '') + ' of ' + baselineIds.length + ' baseline IDs; ' + t + '; ' + r.passCount + ' project to pass; Pilot ' + p.pass + ' pass, ' + p.fail + ' fail, ' + p.notRead + ' not read (read ' + p.dates[0] + ', pre-build); post-build pilot ' + p.postPass + ' pass, ' + p.postFail + ' fail, ' + p.moved + ' moved; follow-up pilot ' + p.follow + ' row, latest ' + p.latestPass + ' pass, ' + p.latestFail + ' fail' + '; ' + p.removed + ' setting removed (exception); final pilot ' + p.final + ' rows, ' + p.finalPass + ' pass, ' + p.finalFail + ' fail (read ' + p.finalDates[0] + ' UTC); build-group reading ' + p.build + ' rows, ' + p.buildPass + ' pass, ' + p.buildFail + ' fail (read ' + p.buildDates[0] + ' UTC)');
 });
 
 // ── V-161.12-PINS ─────────────────────────────────────────────────────────────────────────────
