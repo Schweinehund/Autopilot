@@ -165,7 +165,7 @@ const DELAY_LEAD = '**What the GPO-matched lockout does.**';
 const DELAY_NEEDS = ['MaximumFailedAttempts', 'FailedAttemptsResetInMinutes', 'six or lower', 'seven or higher'];
 const OOR = "above Apple's maximum for the key, below Apple's minimum, or the Windows never-lock setting";
 const PILOT = '[PILOT]';
-const BANNER24 = "> One pilot Mac ran both fix scripts on 2026-12-07. The profile routes and the restore haven't been piloted, and no fleet reading is recorded.";
+const BANNER24 = "> One pilot Mac ran both fix scripts on 2026-12-07, and one build-group Mac ran them on 2026-12-12 as the first fleet reading. The profile routes and the restore haven't been piloted.";
 const STALE24 = "Recipe 23's ledger doesn't list it yet.";
 const STALE_PILOT = 'no pilot has run';
 // D-04's barred lifetime phrase, assembled from pieces so this file never holds it whole.

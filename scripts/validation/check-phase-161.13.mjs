@@ -57,7 +57,7 @@ const MAP_NAME = 'mac-cis-level-1-remediation-fix-script-for-the-check-only-rule
 const REG_ROW = '| ' + DOC_ID + ' | ' + RECIPE + ' | ' + TITLE + ' | Guide | Draft |';
 const MAP_ROW = '| ' + DOC_ID + ' | ' + RECIPE + ' | ' + MAP_NAME + ' |';
 const SUMMARY_OPENING = 'Following this recipe yields ';
-const NOT_PILOTED = "> One pilot Mac ran both fix scripts on 2026-12-07. The profile routes and the restore haven't been piloted, and no fleet reading is recorded.";
+const NOT_PILOTED = "> One pilot Mac ran both fix scripts on 2026-12-07, and one build-group Mac ran them on 2026-12-12 as the first fleet reading. The profile routes and the restore haven't been piloted.";
 const RE_INDEX = 'docs/_registry/RE-index.md';
 const FILENAME_MAP = 'scripts/pipeline/filename-map.md';
 const MAP_SCRIPT = 'scripts/pipeline/build-filename-map.mjs';
@@ -830,7 +830,14 @@ function readingAnalyze(text, cells, wave, { n = 1, other = [] } = {}) {
 const ROLLOUT_HEADING = '### Rollout';
 const ROLLOUT_NOT_RE = /^The rollout hasn't happened, because .+ on \d{4}-\d{2}-\d{2}\.$/;
 const ROLLOUT_SCRIPT_RE = /^- \*\*Wave ([12]) script:\*\* (\d+) rules? \(rows (\d+(?:, \d+)*)\)/;
-const ROLLOUT_FLEET = 'No fleet reading is recorded yet.';
+const ROLLOUT_FLEET = 'The first fleet reading was taken on 2026-12-13 UTC';
+// The build-group record under the Wave 2 Pilot Reading names the wave 2 rows that one build-group Mac read. It is the pilot of a row
+// that the 2026-12-07 pilot didn't hold (row 50), so those rows count as piloted for the Rollout and the cell checks.
+const BUILD_ROWS_RE = /^\*\*Build-group wave 2 rows:\*\* (\d+(?:, \d+)*)$/;
+function buildGroupRows(text, baselineIds) {
+  const hits = text.split('\n').map((l) => l.match(BUILD_ROWS_RE)).filter(Boolean);
+  return hits.length === 1 ? hits[0][1].split(', ').map((n) => baselineIds[+n - 1] ?? 'row ' + n) : [];
+}
 function rolloutAnalyze(text, cells, baselineIds, pilot) {
   const problems = [];
   const lines = text.split('\n');
@@ -875,7 +882,7 @@ const EXPECT_ZSH = 5;
 const EXPECT_DECISION = 8;
 const EXPECT_PILOT = 16;
 const EXPECT_READING = 16;
-const EXPECT_ROLLOUT = 9;
+const EXPECT_ROLLOUT = 11;
 check('V-161.13-FIXTURES', () => {
   const failed = [];
   // A case passes only when its target rule's own message appears, so a rule that goes silent cannot hide behind another.
@@ -1181,6 +1188,16 @@ check('V-161.13-FIXTURES', () => {
     ['a failing pilot row in a rollout line fires', has(op({ w1: '- **Wave 1 script:** 2 rules (rows 1, 2), assigned.' }), 'o_2 is not a pilot wave 1 row')],
     ['a missing fleet sentence fires', has(op({ fleet: null }), 'lacks "' + ROLLOUT_FLEET + '"')],
     ['a route called in force fires', has(op({ extra: 'The route is in force.' }), 'calls the route in force')],
+    // The build-group record makes a row that the pilot didn't hold count as piloted, and a row outside both stays refused.
+    ['a build-group row outside the pilot list fires without the record', has(rolloutAnalyze(oDoc({ w2: '- **Wave 2 script:** 2 rules (rows 2, 3), assigned.' }), { ...oCells, o_2: 'passed 2026-12-13' }, oBase, oPilot), 'o_2 is not a pilot wave 2 row')],
+    ['a build-group row listed in the record passes, and a row outside the record still fires', (() => {
+      const rec = '**Build-group wave 2 rows:** 2, 3';
+      const ids = buildGroupRows(rec, oBase);
+      const pl = { ...oPilot, wave2: [...oPilot.wave2, ...ids] };
+      const cells = { ...oCells, o_2: 'passed 2026-12-13' };
+      const doc = (w2) => oDoc({ w2 });
+      return ids.join() === 'o_2,o_3' && rolloutAnalyze(doc('- **Wave 2 script:** 2 rules (rows 2, 3), assigned.'), cells, oBase, pl).length === 0 && has(rolloutAnalyze(doc('- **Wave 2 script:** 2 rules (rows 1, 3), assigned.'), cells, oBase, pl), 'o_1 is not a pilot wave 2 row') && buildGroupRows(rec + '\n' + rec, oBase).length === 0;
+    })()],
   ]);
 
   const counts = nReg + ' registry, ' + nFm + ' frontmatter, ' + nScope + ' scope, ' + nIdent + ' identifier, ' + nText + ' recipe-text, ' + nWiring + ' wiring, ' + nFence + ' fence, ' + nBase + ' baseline-fence, ' + nBehavior + ' behavior, ' + nZsh + ' zsh, ' + nDecision + ' decision-block, ' + nPilot + ' pilot-choices, ' + nReading + ' pilot-reading and ' + nRollout + ' rollout cases';
@@ -1219,7 +1236,9 @@ check('V-161.13-SCOPE', () => {
   const pc = pilotAnalyze(text, baselineIds, decisionAnalyze(text).options);
   WAVE.pilot = pc.pilot;
   const [w1, w2] = WAVE.pilot ? [WAVE.pilot.wave1, WAVE.pilot.wave2] : [[], []];
-  const rd = [...readingAnalyze(text, r.cells, w1, { other: w2 }), ...readingAnalyze(text, r.cells, w2, { n: 2, other: w1 }), ...rolloutAnalyze(text, r.cells, baselineIds, WAVE.pilot)];
+  const bg = buildGroupRows(text, baselineIds);
+  const bgOnly = bg.filter((id) => !w1.includes(id) && !w2.includes(id));
+  const rd = [...readingAnalyze(text, r.cells, w1, { other: [...w2, ...bgOnly] }), ...readingAnalyze(text, r.cells, w2, { n: 2, other: [...w1, ...bgOnly] }), ...rolloutAnalyze(text, r.cells, baselineIds, { ...WAVE.pilot, wave2: [...WAVE.pilot.wave2, ...bgOnly] })];
   if (r.problems.length || b.length || pc.problems.length || rd.length) return bad([...r.problems, ...b, ...pc.problems, ...rd]);
   const pilotNote = WAVE.pilot ? 'the Pilot Choices table holds nine rows, and the pilot lists (wave 1 ' + WAVE.pilot.wave1.length + ', wave 2 ' + WAVE.pilot.wave2.length + ' rules) equal the waves the choices imply' : 'Pilot Choices reads checkpoint 1 as declined';
   return ok(r.rows + ' rows of ' + baselineIds.length + ' baseline IDs at their positions; routes ' + ROUTES.map((k) => k + ' ' + r.routes[k]).join(', ') + '; Pilot cells passed ' + Object.values(r.cells).filter((c) => c.startsWith('passed ')).length + ', failing ' + Object.values(r.cells).filter((c) => c.startsWith('failing ')).length + ', not piloted ' + Object.values(r.cells).filter((c) => c === NOT_PILOTED_CELL).length + ', not read ' + Object.values(r.cells).filter((c) => c === PILOT_CELL).length + ', and the Wave 1 and Wave 2 Pilot Readings agree with them; the Rollout record after Step 8 lists only passed pilot rows; no CISO rule; no never-fixed rule on a wave; the two baseline fences equal the Wave 1 and Wave 2 rows under the saved sections with parent_values and platform kept and no empty section; the override ID and placeholder hold; ' + pilotNote);

@@ -74,7 +74,7 @@ const PASSED = 'passed 2026-12-07';
 const NOT_PILOTED = '[PILOT] not piloted';
 const row = (n, id, route, readBefore, pilot = NOT_PILOTED) => '| ' + n + ' | `' + id + '` | ' + route + ' | ' + readBefore + ' | ' + pilot + ' |';
 const ROW14 = row(14, 'audit_retention_configure', 'Wave 1', 'The audit file read and the size of `/var/audit`', PASSED);
-const ROW45 = row(45, 'os_sudo_timeout_configure', 'Wave 2', 'The sudo timeout answer and a copy of every `/etc/sudoers*` file', PASSED);
+const ROW45 = row(45, 'os_sudo_timeout_configure', 'Wave 2', 'The sudo timeout answer and a copy of every `/etc/sudoers*` file', 'passed 2026-12-13');
 const ROW3 = row(3, 'audit_auditd_enabled', 'Wave 1', 'The audit file read; this rule starts the audit service', PASSED);
 const ROW92 = row(92, 'system_settings_system_wide_preferences_configure', 'Wave 2', 'What standard users lose when the setting is locked', PASSED);
 const ROW88 = row(88, 'system_settings_software_update_app_update_enforce', 'Stays failing', 'Recipe 23 records that macOS 27.0 removes its only payload');
@@ -158,8 +158,8 @@ const INPUT = [
   // 161.13-10: the Rollout record after Step 8.
   ['I52', 'drop the Rollout heading', 'V-161.13-SCOPE', '### Rollout\n', ''],
   ['I53', 'list an unpiloted row in the wave 2 rollout line', 'V-161.13-SCOPE', '3 rules (rows 22, 44, 92)', '4 rules (rows 22, 44, 88, 92)'],
-  ['I54', 'drop the no-fleet-reading sentence', 'V-161.13-SCOPE', 'No fleet reading is recorded yet. ', ''],
-  ['I55', 'call the rolled-out route in force', 'V-161.13-SCOPE', 'No fleet reading is recorded yet. ', 'No fleet reading is recorded yet. The route is in force. '],
+  ['I54', 'drop the first-fleet-reading sentence', 'V-161.13-SCOPE', 'The first fleet reading was taken on 2026-12-13 UTC', ''],
+  ['I55', 'call the rolled-out route in force', 'V-161.13-SCOPE', 'The first fleet reading was taken on 2026-12-13 UTC', 'The first fleet reading was taken on 2026-12-13 UTC. The route is in force'],
 ];
 
 function run(source) {
