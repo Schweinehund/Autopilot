@@ -312,6 +312,15 @@ export const STEP11_FRAGMENT = '21-mac-secure-baseline.md#step-11-build-macos-ba
 // its Apps parent (null for a top-level key).
 export const DECL_ROUTES = [
   { row: 26, rule: 'os_mail_smart_reply_disable', decl: 'com.apple.configuration.intelligence.settings', key: 'AllowSmartReplies', app: 'Mail' },
+  { row: 27, rule: 'os_mail_summary_disable', decl: 'com.apple.configuration.intelligence.settings', key: 'AllowSummary', app: 'Mail' },
+  { row: 30, rule: 'os_notes_transcription_disable', decl: 'com.apple.configuration.intelligence.settings', key: 'AllowTranscription', app: 'Notes' },
+  { row: 31, rule: 'os_notes_transcription_summary_disable', decl: 'com.apple.configuration.intelligence.settings', key: 'AllowTranscriptionSummary', app: 'Notes' },
+  { row: 32, rule: 'os_on_device_dictation_enforce', decl: 'com.apple.configuration.intelligence.settings', key: 'ForceOnDeviceOnlyDictation', app: null },
+  { row: 38, rule: 'os_safari_reader_summary_disable', decl: 'com.apple.configuration.intelligence.settings', key: 'AllowSummary', app: 'Safari' },
+  { row: 52, rule: 'os_writing_tools_disable', decl: 'com.apple.configuration.intelligence.settings', key: 'AllowWritingTools', app: null },
+  { row: 62, rule: 'system_settings_external_intelligence_disable', decl: 'com.apple.configuration.external-intelligence.settings', key: 'Enabled', app: null },
+  { row: 63, rule: 'system_settings_external_intelligence_sign_in_disable', decl: 'com.apple.configuration.external-intelligence.settings', key: 'AllowSignIn', app: null },
+  { row: 86, rule: 'system_settings_siri_disable', decl: 'com.apple.configuration.siri.settings', key: 'Enabled', app: null },
 ];
 export function routeProblems(r21, r23, routes = DECL_ROUTES) {
   const problems = [];
