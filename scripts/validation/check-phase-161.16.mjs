@@ -204,8 +204,7 @@ export function parseReadings(evidence) {
 const live = (evidence, lead) => evidence.split('\n').filter((l) => l.startsWith(lead) && !SUPERSEDED.test(l));
 const lastCompared = (evidence) => live(evidence, 'COMPARE ').map((l) => l.match(/^COMPARE (\w+):/)?.[1]).filter(Boolean).pop() ?? null;
 export function readingProblems(evidence) {
-  const problems = [];
-  const failing = parseReadings(evidence).failing;
+  const { problems, failing } = parseReadings(evidence);
   const cmp = live(evidence, 'COMPARE ');
   if (!cmp.length) return ['the evidence log holds no COMPARE line'];
   for (const l of cmp) {
@@ -333,7 +332,7 @@ const ok = (detail) => ({ pass: true, detail });
 const bad = (problems) => ({ pass: false, detail: problems.join('; ') });
 
 // ── V-161.16-FIXTURES ─────────────────────────────────────────────────────────────────────────
-const EXPECT_CASES = 43;
+const EXPECT_CASES = 44;
 check('V-161.16-FIXTURES', () => {
   const failed = [];
   let n = 0;
@@ -414,6 +413,7 @@ check('V-161.16-FIXTURES', () => {
   t('reading: a scan taken before the restart fires', readingProblems(evRead.replace('checked=' + D, 'checked=' + B)).some((p) => p.includes('checked= is not later')));
   t('reading: a COMPARE line that says pass over a divergent set fires', readingProblems(evRead.replace('READING RETAKE FAILING: ' + E.join(' '), 'READING RETAKE FAILING: ' + E[0] + ' ' + row32)).some((p) => p.includes('COMPARE RETAKE differs')));
   t('reading: a missing TIMES line fires', readingProblems(evRead.replace(/READING RETAKE TIMES:[^\n]*\n/, '')).some((p) => p.includes('0 TIMES lines')));
+  t('reading: a malformed READING line fires', readingProblems(evRead + '\nREADING RETAKE SUPERVISED: yes, probably').some((p) => p.includes('matches no marker form')));
   // tagsProblems
   const evTags = ['TAG31 L10.1: readable via=hand', 'TAG31 L20.1: unreadable reason=default-not-taken', 'TAGS31: total=2 readable=1 unreadable=1', 'TAGREAD L10.1: as predicted 2026-01-02', 'WRITTEN L10.1: 2026-01-02'].join('\n');
   t('tags: one TAGREAD and one WRITTEN per readable tag is quiet', tagsProblems(evTags).length === 0);
