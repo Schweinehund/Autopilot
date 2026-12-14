@@ -1634,7 +1634,7 @@ Plans:
 
 ### Phase 999.90: Unexplained managed-administrator refusal at the login window after a reboot (BACKLOG)
 
-**Goal:** [Captured for future planning] Phase 161.16 D-32 (161.16-06 Task 3, 2026-12-10): once, right after a reboot, the login window refused the managed administrator on the second Mac. The Mac's logs, read through the administrator's own session, showed no failed password check for it, and it did not recur with the CIS password policy unassigned or after the reassignment. Try to reproduce it on a build-group Mac after a reboot with the CIS password policy assigned. If it recurs, capture the unified log for the login window and OpenDirectory at that moment and decide whether recipe 23's recovery route needs a note.
+**Goal:** [Captured for future planning] Phase 161.16 D-32 (161.16-06 Task 3, 2026-12-10): once, right after a reboot, the login window refused the managed administrator on the second Mac. The Mac's logs, read through the administrator's own session, showed no failed password check for it, and it did not recur with the CIS password policy unassigned or after the reassignment. Try to reproduce it on a build-group Mac after a reboot with the CIS password policy assigned. If it recurs, capture the unified log for the login window and OpenDirectory at that moment and decide whether recipe 23's recovery route needs a note. [2026-12-14: Phase 161.16's gap closure (review WR-03) makes log-out the recovery route in recipe 23 and records this refusal there as unexplained.]
 **Requirements:** TBD
 **Plans:** 0 plans
 
