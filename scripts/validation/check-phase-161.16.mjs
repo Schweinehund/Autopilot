@@ -18,7 +18,13 @@
 //   V-161.16-NOSECRETS  no GUID-, e-mail- or serial-shaped token in the phase's text files outside sources/, and every READING
 //                       line of the evidence log matches its marker grammar (zero READING lines is valid until 161.16-05)
 //
-// 161.16-10 adds READING, TAGS, PROMOTION and DRIFT. The helpers are exported so it can extend this file.
+//   V-161.16-READING    the reading of record: its marker lines are all there, `checked=` is later than both TIMES values, and every
+//                       COMPARE line equals the line recomputed from its FAILING line (161.16-11)
+//   V-161.16-TAGS       every readable TAG31 tag has one TAGREAD and one WRITTEN line, and no TAGREAD or WRITTEN names any other tag
+//   V-161.16-PROMOTION  each recipe the last PROMOTION SET says yes for is Approved in frontmatter, visible block and registry row, and
+//                       the PROMOTED lines' canary steps chain from 239 by one per promoted recipe
+//   V-161.16-DRIFT      recipe 23's build-group Pilot slots equal the last compared reading's failing set, and recipe 24's Rollout holds
+//                       the rebuilt wave 2 line
 //
 // CLI: node scripts/validation/check-phase-161.16.mjs --compare <RECORD|RETAKE>
 //   prints the one COMPARE line for that reading's FAILING line in the evidence log; exits 2 when there is no such line.
@@ -82,7 +88,7 @@ function phaseDir() {
 }
 
 // ── Ledger and expected set ───────────────────────────────────────────────────────────────────
-// Every table row of the "## Rule Ledger" section: { row, id, disp, proj }. Rule IDs may hold a hyphen (row 37's does).
+// Every table row of the "## Rule Ledger" section: { row, id, disp, pilot, proj }. Rule IDs may hold a hyphen (row 37's does).
 export function ledgerRows(r23) {
   const out = [];
   const L = r23.split('\n');
@@ -93,7 +99,7 @@ export function ledgerRows(r23) {
     if (!/^\| \d+ \|/.test(l)) continue;
     const c = l.split(/(?<!\\)\|/).slice(1, -1).map((x) => x.trim());
     const m = (c[2] ?? '').match(/^`([a-z0-9_-]+)`$/);
-    if (m && c.length >= 9) out.push({ row: Number(c[0]), id: m[1], disp: c[3], proj: c[7] });
+    if (m && c.length >= 9) out.push({ row: Number(c[0]), id: m[1], disp: c[3], pilot: c[6], proj: c[7] });
   }
   return out;
 }
@@ -175,7 +181,7 @@ const READING_FORMS = [
 ];
 const SUPERSEDED = / SUPERSEDED \d{4}-\d{2}-\d{2}$/;
 // Returns the problems and each reading's failing IDs by kind (RECORD, RETAKE, XCHECK). A superseded line is skipped.
-// shortcut: a data line with no FAILING line is not flagged here (a plan appends them in turn); 161.16-10's READING check does.
+// shortcut: a data line with no FAILING line is not flagged here (a plan appends them in turn); readingProblems below does.
 export function parseReadings(evidence) {
   const problems = [];
   const failing = {};
@@ -192,6 +198,110 @@ export function parseReadings(evidence) {
     if (k in failing && failing[k].length !== fail[k]) problems.push('READING ' + k + ': fail=' + fail[k] + ' but its FAILING line holds ' + failing[k].length + ' IDs');
   }
   return { problems, failing };
+}
+
+// ── READING, TAGS, PROMOTION and DRIFT (161.16-11) ────────────────────────────────────────────
+const live = (evidence, lead) => evidence.split('\n').filter((l) => l.startsWith(lead) && !SUPERSEDED.test(l));
+const lastCompared = (evidence) => live(evidence, 'COMPARE ').map((l) => l.match(/^COMPARE (\w+):/)?.[1]).filter(Boolean).pop() ?? null;
+export function readingProblems(evidence) {
+  const problems = [];
+  const failing = parseReadings(evidence).failing;
+  const cmp = live(evidence, 'COMPARE ');
+  if (!cmp.length) return ['the evidence log holds no COMPARE line'];
+  for (const l of cmp) {
+    const k = l.match(/^COMPARE (\w+):/)?.[1];
+    if (!/^(RECORD|RETAKE)$/.test(k ?? '')) { problems.push('a COMPARE line names no reading kind'); continue; }
+    if (!failing[k]) problems.push('COMPARE ' + k + ' has no FAILING line');
+    else if (l !== compareLine(k, compareReading(failing[k]))) problems.push('COMPARE ' + k + ' differs from the line recomputed from its FAILING line');
+  }
+  const k = lastCompared(evidence);
+  if (!/^(RECORD|RETAKE)$/.test(k ?? '')) return problems;
+  const one = (lead, label) => {
+    const ls = live(evidence, lead);
+    if (ls.length !== 1) problems.push('READING ' + k + ' holds ' + ls.length + ' ' + label + ' lines, expected 1');
+    return ls[0] ?? '';
+  };
+  const data = one('READING ' + k + ': date=', 'data');
+  one('READING ' + k + ' FAILING:', 'FAILING');
+  one('READING ' + k + ' SUPERVISED:', 'SUPERVISED');
+  one('READING ' + k + ' FIXRUN:', 'FIXRUN');
+  const times = one('READING ' + k + ' TIMES:', 'TIMES').match(/boot=(\S+) checkin=(\S+)$/);
+  const checked = data.match(/checked=(\S+)$/)?.[1];
+  // Fixed-width UTC stamps order as strings.
+  if (times && checked && !(checked > times[1] && checked > times[2])) problems.push('READING ' + k + ': checked= is not later than both TIMES values');
+  return problems;
+}
+
+const TAGKEY = /^(?:TAG31|TAGREAD|WRITTEN) (L\d+\.\d+):/;
+export function tagsProblems(evidence) {
+  const problems = [];
+  const keys = (lead) => live(evidence, lead).map((l) => l.match(TAGKEY)?.[1]).filter(Boolean);
+  const classified = new Map();
+  for (const l of live(evidence, 'TAG31 ')) {
+    const m = l.match(/^TAG31 (L\d+\.\d+): (readable|unreadable)\b/);
+    if (!m) { problems.push('a TAG31 line matches no form'); continue; }
+    if (classified.has(m[1])) problems.push('TAG31 ' + m[1] + ' appears twice');
+    classified.set(m[1], m[2]);
+  }
+  const readable = [...classified].filter(([, v]) => v === 'readable').map(([k]) => k);
+  for (const lead of ['TAGREAD', 'WRITTEN']) {
+    const ks = keys(lead + ' ');
+    for (const k of readable) { const n = ks.filter((x) => x === k).length; if (n !== 1) problems.push(lead + ' holds ' + n + ' lines for readable tag ' + k + ', expected 1'); }
+    for (const k of new Set(ks)) if (classified.get(k) !== 'readable') problems.push(lead + ' names ' + k + ', which TAG31 does not classify readable');
+  }
+  const t = live(evidence, 'TAGS31:');
+  const want = 'TAGS31: total=' + classified.size + ' readable=' + readable.length + ' unreadable=' + (classified.size - readable.length);
+  if (t.length !== 1 || t[0] !== want) problems.push('the TAGS31 line does not read "' + want + '"');
+  return problems;
+}
+
+const PROMOTABLE = { r21: 'RE-257', r23: 'RE-260', r24: 'RE-261' };
+const CANARY_START = 239;
+// recipes: { r21, r23, r24 } texts; registry: the RE-index text. A recipe the set kept in Draft is not pinned.
+export function promotionProblems(evidence, recipes, registry) {
+  const problems = [];
+  const sets = live(evidence, 'PROMOTION SET:');
+  const m = sets.at(-1)?.match(/^PROMOTION SET: r21=(yes|no) r23=(yes|no) r24=(yes|no) basis=(?:rule|owner) \d{4}-\d{2}-\d{2}$/);
+  if (!m) return ['the evidence log holds no well-formed PROMOTION SET line'];
+  const yes = Object.keys(PROMOTABLE).filter((k, i) => m[i + 1] === 'yes');
+  for (const k of yes) {
+    const id = PROMOTABLE[k];
+    const t = recipes[k] ?? '';
+    const fm = t.slice(0, Math.max(t.indexOf('\n---', 3), 0));
+    if (!/^status: Approved$/m.test(fm)) problems.push(id + ' frontmatter status is not Approved');
+    if (!t.includes('**Doc ID:** ' + id + ' · **Status:** Approved')) problems.push(id + ' visible status block is not Approved');
+    const row = registry.split('\n').find((l) => l.startsWith('| ' + id + ' |'));
+    if (!row || !/\| Approved \|$/.test(row.trim())) problems.push(id + ' registry row is not Approved');
+  }
+  const promoted = live(evidence, 'PROMOTED RE-').map((l) => l.match(/^PROMOTED (RE-\d+): publish-bundle canary (\d+) -> (\d+)$/));
+  if (promoted.some((x) => !x)) problems.push('a PROMOTED line matches no form');
+  const ok = promoted.filter(Boolean);
+  if (ok.length !== yes.length) problems.push('the set promotes ' + yes.length + ' recipes but the log holds ' + ok.length + ' PROMOTED lines');
+  if (ok.map((x) => x[1]).sort().join() !== yes.map((k) => PROMOTABLE[k]).sort().join()) problems.push('the PROMOTED lines name different recipes than the set');
+  let canary = CANARY_START;
+  for (const x of ok) { if (Number(x[2]) !== canary || Number(x[3]) !== canary + 1) problems.push(x[1] + ' canary step ' + x[2] + ' -> ' + x[3] + ' does not chain from ' + canary); canary = Number(x[3]); }
+  return problems;
+}
+
+const SLOT = /^(pass|fail) \(build-group /;
+export function driftProblems(evidence, r23, r24) {
+  const problems = [];
+  const k = lastCompared(evidence);
+  const failing = new Set(parseReadings(evidence).failing[k] ?? []);
+  if (!k) return ['the evidence log holds no compared reading'];
+  const rows = checkedRows(r23);
+  for (const id of failing) if (!rows.some((r) => r.id === id)) problems.push('the ' + k + ' reading fails ' + id + ', which the ledger does not hold');
+  for (const r of rows) {
+    const slot = r.pilot.split(';').map((x) => x.trim()).find((x) => SLOT.test(x));
+    if (!slot) problems.push('row ' + r.row + ' has no build-group Pilot slot');
+    else if (slot.startsWith('fail') !== failing.has(r.id)) problems.push('row ' + r.row + ' build-group slot reads ' + slot.slice(0, 4) + ' but the ' + k + ' reading ' + (failing.has(r.id) ? 'fails' : 'passes') + ' it');
+  }
+  const L = r24.split('\n');
+  const i = L.findIndex((l) => l === '### Rollout');
+  const j = L.findIndex((l, n) => n > i && /^#{1,3} /.test(l));
+  const section = i < 0 ? '' : L.slice(i, j < 0 ? L.length : j).join('\n');
+  if (!/^- \*\*Wave 2 script:\*\* 5 rules \(rows 22, 44, 45, 50, 92\)/m.test(section)) problems.push('recipe 24 Rollout holds no rebuilt wave 2 line of five rules');
+  return problems;
 }
 
 // ── NOSECRETS: GUID-shaped, e-mail-shaped and serial-shaped tokens ────────────────────────────
@@ -223,7 +333,7 @@ const ok = (detail) => ({ pass: true, detail });
 const bad = (problems) => ({ pass: false, detail: problems.join('; ') });
 
 // ── V-161.16-FIXTURES ─────────────────────────────────────────────────────────────────────────
-const EXPECT_CASES = 30;
+const EXPECT_CASES = 43;
 check('V-161.16-FIXTURES', () => {
   const failed = [];
   let n = 0;
@@ -295,6 +405,35 @@ check('V-161.16-FIXTURES', () => {
   t('secrets: a GUID-, an e-mail- and a serial-shaped token each count', c.guid === 1 && c.mail === 1 && c.serial === 1);
   const clean = secretCounts('rule_id with 1234-5678, a handle-like word and the serial number comes from the device record\n');
   t('secrets: a clean line counts nothing', clean.guid + clean.mail + clean.serial === 0);
+  // readingProblems: a RETAKE reading that fails the expected set, with its COMPARE line
+  const B = '2026-01-02T03:00:00Z';
+  const C = '2026-01-02T03:01:00Z';
+  const D = '2026-01-02T03:10:00Z';
+  const evRead = ['READING RETAKE: date=2026-01-02 build=27.2.1 rules=96 fail=2 source=attribute checked=' + D, 'READING RETAKE FAILING: ' + E.join(' '), 'READING RETAKE TIMES: boot=' + B + ' checkin=' + C, 'READING RETAKE SUPERVISED: yes', 'READING RETAKE FIXRUN: wave1=success wave2=success', compareLine('RETAKE', compareReading(E))].join('\n');
+  t('reading: a complete reading with its recomputed COMPARE line is quiet', readingProblems(evRead).length === 0);
+  t('reading: a scan taken before the restart fires', readingProblems(evRead.replace('checked=' + D, 'checked=' + B)).some((p) => p.includes('checked= is not later')));
+  t('reading: a COMPARE line that says pass over a divergent set fires', readingProblems(evRead.replace('READING RETAKE FAILING: ' + E.join(' '), 'READING RETAKE FAILING: ' + E[0] + ' ' + row32)).some((p) => p.includes('COMPARE RETAKE differs')));
+  t('reading: a missing TIMES line fires', readingProblems(evRead.replace(/READING RETAKE TIMES:[^\n]*\n/, '')).some((p) => p.includes('0 TIMES lines')));
+  // tagsProblems
+  const evTags = ['TAG31 L10.1: readable via=hand', 'TAG31 L20.1: unreadable reason=default-not-taken', 'TAGS31: total=2 readable=1 unreadable=1', 'TAGREAD L10.1: as predicted 2026-01-02', 'WRITTEN L10.1: 2026-01-02'].join('\n');
+  t('tags: one TAGREAD and one WRITTEN per readable tag is quiet', tagsProblems(evTags).length === 0);
+  t('tags: a readable tag with no WRITTEN line fires', tagsProblems(evTags.replace('\nWRITTEN L10.1: 2026-01-02', '')).some((p) => p.includes('WRITTEN holds 0')));
+  t('tags: a TAGREAD on an unclassified tag fires', tagsProblems(evTags + '\nTAGREAD L99.1: as predicted 2026-01-02').some((p) => p.includes('L99.1')));
+  // promotionProblems
+  const reg = (st) => '| RE-257 | docs/recipes/21.md | Title | Guide | ' + st + ' |';
+  const rec = (st) => '---\ndoc_id: RE-257\nstatus: ' + st + '\n---\n\n**Platform:** macOS · **Doc Type:** Guide · **Doc ID:** RE-257 · **Status:** ' + st + '\n';
+  const evPromo = ['PROMOTION SET: r21=yes r23=no r24=no basis=owner 2026-01-02', 'PROMOTED RE-257: publish-bundle canary 239 -> 240'].join('\n');
+  t('promotion: an Approved recipe, block and row with a chained canary is quiet', promotionProblems(evPromo, { r21: rec('Approved') }, reg('Approved')).length === 0);
+  t('promotion: a promoted recipe left Draft in its frontmatter fires', promotionProblems(evPromo, { r21: rec('Approved').replace('status: Approved', 'status: Draft') }, reg('Approved')).some((p) => p.includes('frontmatter')));
+  t('promotion: a canary that skips a step fires', promotionProblems(evPromo.replace('239 ->', '240 ->').replace('-> 240', '-> 241'), { r21: rec('Approved') }, reg('Approved')).some((p) => p.includes('does not chain')));
+  // driftProblems: a ledger whose build-group slots follow the reading, and a Rollout holding the rebuilt wave 2 line
+  const pilotRow = (row, id, slot) => '| ' + row + ' | 1.1 | `' + id + '` | `check-only` | route | scope | read 2026-01-01: fail (pre-build); ' + slot + ' (build-group 2026-01-02 UTC) | pass | notes |';
+  const ledgerD = (flip) => ['## Rule Ledger', '', pilotRow(19, EXPECTED_ROWS[19], flip === 19 ? 'pass' : 'fail'), pilotRow(88, EXPECTED_ROWS[88], 'fail'), pilotRow(45, D22_EXPECTED_ROWS[45], 'pass'), '', '## Next'].join('\n');
+  const r24D = (w) => ['## Steps', '### Rollout', '', 'text', '- **Wave 2 script:** ' + w, '', '### Next'].join('\n');
+  const WAVE2 = '5 rules (rows 22, 44, 45, 50, 92), the piloted rules plus rows 45 and 50';
+  t('drift: build-group slots that follow the reading and the rebuilt wave 2 line are quiet', driftProblems(evRead, ledgerD(), r24D(WAVE2)).length === 0);
+  t('drift: a slot that disagrees with the reading fires', driftProblems(evRead, ledgerD(19), r24D(WAVE2)).some((p) => p.includes('row 19 build-group slot')));
+  t('drift: a Rollout without the rebuilt wave 2 line fires', driftProblems(evRead, ledgerD(), r24D('3 rules (rows 22, 44, 92)')).some((p) => p.includes('Rollout')));
   if (n !== EXPECT_CASES) failed.push('fixture cases ' + n + ', expected ' + EXPECT_CASES);
   return failed.length ? bad(failed) : ok(EXPECT_CASES + ' fixture cases behave as designed');
 });
@@ -332,7 +471,59 @@ check('V-161.16-NOSECRETS', () => {
   return problems.length ? bad(problems) : ok('no secret-shaped token across ' + files.length + ' text files; every READING line matches its marker form');
 });
 
-// ── Run (only as the main module, so 161.16-10 can import the helpers) ────────────────────────
+// ── Evidence and recipe loaders for the 161.16-11 checks ──────────────────────────────────────
+const RECIPES = { r21: 'docs/recipes/21-mac-secure-baseline.md', r23: RECIPE23, r24: 'docs/recipes/24-mac-cis-level-1-remediation.md' };
+const REGISTRY = 'docs/_registry/RE-index.md';
+function loadEvidence() {
+  const { dir, missing } = phaseDir();
+  if (!dir) return { err: missing };
+  const evidence = readFile(dir + '/' + EVIDENCE_FILE);
+  return evidence === null ? { err: EVIDENCE_FILE + ' is missing' } : { evidence };
+}
+
+// ── V-161.16-READING ──────────────────────────────────────────────────────────────────────────
+check('V-161.16-READING', () => {
+  const { evidence, err } = loadEvidence();
+  if (err) return bad([err]);
+  const problems = readingProblems(evidence);
+  return problems.length ? bad(problems) : ok('the ' + lastCompared(evidence) + ' reading is complete, its scan is later than both TIMES values and every COMPARE line equals the line recomputed from its FAILING line');
+});
+
+// ── V-161.16-TAGS ─────────────────────────────────────────────────────────────────────────────
+check('V-161.16-TAGS', () => {
+  const { evidence, err } = loadEvidence();
+  if (err) return bad([err]);
+  const problems = tagsProblems(evidence);
+  return problems.length ? bad(problems) : ok('every readable TAG31 tag has one TAGREAD and one WRITTEN line, and no other tag has either');
+});
+
+// ── V-161.16-PROMOTION ────────────────────────────────────────────────────────────────────────
+check('V-161.16-PROMOTION', () => {
+  const { evidence, err } = loadEvidence();
+  if (err) return bad([err]);
+  const recipes = {};
+  for (const [k, f] of Object.entries(RECIPES)) {
+    recipes[k] = readFile(f);
+    if (recipes[k] === null) return bad([f + ' is missing']);
+  }
+  const registry = readFile(REGISTRY);
+  if (registry === null) return bad([REGISTRY + ' is missing']);
+  const problems = promotionProblems(evidence, recipes, registry);
+  return problems.length ? bad(problems) : ok('each recipe the last PROMOTION SET promoted is Approved in frontmatter, visible block and registry row, and the PROMOTED canary steps chain from ' + CANARY_START);
+});
+
+// ── V-161.16-DRIFT ────────────────────────────────────────────────────────────────────────────
+check('V-161.16-DRIFT', () => {
+  const { evidence, err } = loadEvidence();
+  if (err) return bad([err]);
+  const r23 = readFile(RECIPES.r23);
+  const r24 = readFile(RECIPES.r24);
+  if (r23 === null || r24 === null) return bad(['recipe 23 or recipe 24 is missing']);
+  const problems = driftProblems(evidence, r23, r24);
+  return problems.length ? bad(problems) : ok('recipe 23\'s build-group Pilot slots equal the ' + lastCompared(evidence) + ' reading\'s failing set and recipe 24\'s Rollout holds the rebuilt wave 2 line');
+});
+
+// ── Run (only as the main module, so a mutation run can import the helpers) ────────────────────────
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const ci = process.argv.indexOf('--compare');
   if (ci >= 0) {
