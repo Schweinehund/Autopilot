@@ -592,7 +592,7 @@ Plans:
 **Goal:** [Inserted 2026-12-10 under /goal, Phase 161.15 owner ruling R4 in `161.15-REVIEW-DISPOSITION.md`.] Take the macOS secure baseline from the one-Mac pilot group to a second Mac, before any build-group delivery (owner ordering O1, 2026-12-09). Run the owed Phase 161.9 recipe 21 pilot (161.9 UAT test 1, declined 2026-11-28) on the second Mac, and the external storage hand check that Phase 161.15 D-14 left owed (connect a USB drive and check that the Mac handles it as the external storage setting says). Record readings only, as `[PILOT]`, with no tenant, device or user values, and take a CIS Level 1 reading of the second Mac against recipe 23's ledger. Nothing changes a Mac without the owner's pilot go-ahead. **[RE-SCOPED 2026-12-10 at discuss, 161.16-CONTEXT D-06 and D-14: the owner chose to re-enroll the test Mac into the Defender build group and absorb 999.86's delivery of recipe 21's 161.12 additions, in recipe 21's own objects, so this phase takes the first build-group reading.]** **[RE-SCOPED 2026-12-10 after research, 161.16-CONTEXT D-25 to D-42: by the CISO's ruling the first wave is fully CIS Level 1 compliant, so the Defender build group, the target by owner override, also receives CIS's password values in a separate Passcode policy, the sudo timeout, the screen unlock mode, the name-and-password login window and Apple's time server in Step 8's shared payload; rows 18 and 88, whose payloads macOS 27 removed, get their replacement mechanisms documented and go to the CISO as the first exception candidates. Backlog 999.81, 999.84 and 999.85 are absorbed.]** Out of scope: the D-05 replacement declarations (999.55). **[SUCCESS-CRITERION AMENDMENT, D-43]** The clause "Out of scope: the D-05 replacement declarations (999.55)." is superseded, not deleted: on the owner's ruling of 2026-12-14 (review finding CR-01, fixed forward), the gap closure builds the three supervised-only declarations (intelligence, external intelligence and Siri settings) as a new recipe 21 step, points recipe 23's ten Route cells to that step and pins them in the 161.16 leaf, so 999.55's declarations are absorbed by 161.16.
 **Requirements**: S2M-01, S2M-02, S2M-03, S2M-04, S2M-05
 **Depends on:** Phase 161.15
-**Plans:** 11/16 plans executed (12 to 16 are gap closure)
+**Plans:** 12/16 plans executed (12 to 16 are gap closure)
 
 Plans:
 **Wave 1**
@@ -629,7 +629,7 @@ Plans:
 - [x] 161.16-09-PLAN.md — write-back of the readings to recipes 21, 23 and 24 with the pins they move
 
 **Wave 12** *(blocked on Wave 11 completion)*
-- [ ] 161.16-12-PLAN.md — CR-01 sourcing from Apple's saved schema bytes and the owner's read-only read-back, gap baseline, D-43 scope amendment
+- [x] 161.16-12-PLAN.md — CR-01 sourcing from Apple's saved schema bytes and the owner's read-only read-back, gap baseline, D-43 scope amendment
 
 **Wave 13** *(blocked on Wave 12 completion)*
 - [ ] 161.16-13-PLAN.md — recipe 21 Step 11 for the intelligence and Siri declarations, recipe 23's ten Route cells, the leaf's route pin, IN-01, IN-02 and IN-04
