@@ -585,7 +585,7 @@ const NEEDLES = [
   [RECIPE21, 'mcx.DisableAutoLoginClient`'],
   [RECIPE21, 'use the declarative management'],
   ...STEP8_KEYS.map((k) => [RECIPE21, '`' + k + '`']),
-  [RECIPE21, "Safari's behavior is `[PILOT]`"],
+  [RECIPE21, "Safari's behavior was open."],
   [RECIPE21, 'The Time Server key `timeServer` sits in this file'],
   [RECIPE21, 'ledger scopes the `TMAutomaticTimeOnlyEnabled` row to every baseline Mac'],
 ];

@@ -1634,3 +1634,12 @@ Plans:
 
 Plans:
 - [ ] TBD (promote with /gsd-review-backlog when ready)
+
+### Phase 999.92: mSCP writes the in-place sed flag in a form the BSD sed on a Mac rejects (BACKLOG)
+
+**Goal:** [Captured for future planning] Phase 161.16 D-25 (161.16-09 Task 2, 2026-12-14): the fix script that mSCP generates for the row 50 rule writes `sed -i''`, which the BSD sed on macOS rejects, so the fix never edits the screen saver right and the rule fails until the script is patched to `sed -i ''`. Recipe 24 now patches the generated script by hand before it is prepared. Report the bug upstream to mSCP, and drop the hand patch when a release carries the fix.
+**Requirements:** TBD
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (promote with /gsd-review-backlog when ready)
