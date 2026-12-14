@@ -628,7 +628,7 @@ Plans:
 **Wave 11** *(blocked on Wave 10 completion)*
 - [x] 161.16-09-PLAN.md — write-back of the readings to recipes 21, 23 and 24 with the pins they move
 
-**Wave 12** *(gap closure; blocked on Wave 11 completion)*
+**Wave 12** *(blocked on Wave 11 completion)*
 - [ ] 161.16-12-PLAN.md — CR-01 sourcing from Apple's saved schema bytes and the owner's read-only read-back, gap baseline, D-43 scope amendment
 
 **Wave 13** *(blocked on Wave 12 completion)*
