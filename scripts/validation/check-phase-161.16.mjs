@@ -20,7 +20,9 @@
 //
 //   V-161.16-READING    the reading of record: its marker lines are all there, `checked=` is later than both TIMES values, and every
 //                       COMPARE line equals the line recomputed from its FAILING line (161.16-11)
-//   V-161.16-TAGS       every readable TAG31 tag has one TAGREAD and one WRITTEN line, and no TAGREAD or WRITTEN names any other tag
+//   V-161.16-TAGS       every readable TAG31 tag has one TAGREAD and one WRITTEN line, and no TAGREAD or WRITTEN names any other tag; the
+//                       TAGREAD lines that read `not exercised` or `not read` are exactly the four NOT_EXERCISED tags, and recipe 21's banner
+//                       and Summary each say how many (WR-05, D-44)
 //   V-161.16-PROMOTION  each recipe the last PROMOTION SET says yes for is Approved in frontmatter, visible block and registry row, and
 //                       the PROMOTED lines' canary steps chain from 239 by one per promoted recipe
 //   V-161.16-DRIFT      recipe 23's build-group Pilot slots equal the last compared reading's failing set, and recipe 24's Rollout holds
@@ -234,7 +236,13 @@ export function readingProblems(evidence) {
 }
 
 const TAGKEY = /^(?:TAG31|TAGREAD|WRITTEN) (L\d+\.\d+):/;
-export function tagsProblems(evidence) {
+// The owner's ruling of 2026-12-14 (161.16-REVIEW-DISPOSITION.md, WR-05, D-44): recipe 21 stays Approved with an owed pilot, and exactly
+// these four tags read `not exercised`. A fifth, or one of these four that reads otherwise, is a different state and fails the check.
+const NOT_EXERCISED = ['L64.2', 'L103.1', 'L239.3', 'L532.1'];
+const NOT_EXERCISED_RE = /\bnot (?:exercised|read)\b/;
+const NUMBER_WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+// r21: recipe 21's text. Its banner (the first top-level blockquote) and Summary (its paragraphs, not the banner) must each say how many tags weren't exercised.
+export function tagsProblems(evidence, r21) {
   const problems = [];
   const keys = (lead) => live(evidence, lead).map((l) => l.match(TAGKEY)?.[1]).filter(Boolean);
   const classified = new Map();
@@ -253,6 +261,18 @@ export function tagsProblems(evidence) {
   const t = live(evidence, 'TAGS31:');
   const want = 'TAGS31: total=' + classified.size + ' readable=' + readable.length + ' unreadable=' + (classified.size - readable.length);
   if (t.length !== 1 || t[0] !== want) problems.push('the TAGS31 line does not read "' + want + '"');
+  // WR-05: the outcome is the text after the ` -- ` separator, so a reading without one is never flagged.
+  const flagged = live(evidence, 'TAGREAD ').filter((l) => NOT_EXERCISED_RE.test(l.split(' -- ').slice(1).join(' -- '))).map((l) => l.match(TAGKEY)?.[1]);
+  for (const k of flagged.filter((x) => !NOT_EXERCISED.includes(x))) problems.push('TAGREAD ' + k + ' reads not exercised, which the owner\'s ruling does not allow');
+  for (const k of NOT_EXERCISED.filter((x) => !flagged.includes(x))) problems.push('TAGREAD ' + k + ' no longer reads not exercised, though the ruling names it');
+  const phrase = NUMBER_WORDS[NOT_EXERCISED.length] + ' of them weren\'t exercised';
+  const L = r21.split('\n');
+  const si = L.findIndex((l) => l === '## Summary');
+  const sj = L.findIndex((l, n) => n > si && l.startsWith('## '));
+  const summary = si < 0 ? '' : L.slice(si, sj < 0 ? L.length : sj).filter((l) => !l.startsWith('>')).join(' ').replace(/\s+/g, ' ');
+  const banner = (L.find((l) => l.startsWith('> ')) ?? '').replace(/\s+/g, ' ');
+  if (!summary.includes(phrase)) problems.push('recipe 21\'s Summary does not hold "' + phrase + '"');
+  if (!banner.includes(phrase)) problems.push('recipe 21\'s banner does not hold "' + phrase + '"');
   return problems;
 }
 
@@ -373,7 +393,7 @@ const ok = (detail) => ({ pass: true, detail });
 const bad = (problems) => ({ pass: false, detail: problems.join('; ') });
 
 // ── V-161.16-FIXTURES ─────────────────────────────────────────────────────────────────────────
-const EXPECT_CASES = 50;
+const EXPECT_CASES = 55;
 check('V-161.16-FIXTURES', () => {
   const failed = [];
   let n = 0;
@@ -456,10 +476,19 @@ check('V-161.16-FIXTURES', () => {
   t('reading: a missing TIMES line fires', readingProblems(evRead.replace(/READING RETAKE TIMES:[^\n]*\n/, '')).some((p) => p.includes('0 TIMES lines')));
   t('reading: a malformed READING line fires', readingProblems(evRead + '\nREADING RETAKE SUPERVISED: yes, probably').some((p) => p.includes('matches no marker form')));
   // tagsProblems
-  const evTags = ['TAG31 L10.1: readable via=hand', 'TAG31 L20.1: unreadable reason=default-not-taken', 'TAGS31: total=2 readable=1 unreadable=1', 'TAGREAD L10.1: as predicted 2026-01-02', 'WRITTEN L10.1: 2026-01-02'].join('\n');
-  t('tags: one TAGREAD and one WRITTEN per readable tag is quiet', tagsProblems(evTags).length === 0);
-  t('tags: a readable tag with no WRITTEN line fires', tagsProblems(evTags.replace('\nWRITTEN L10.1: 2026-01-02', '')).some((p) => p.includes('WRITTEN holds 0')));
-  t('tags: a TAGREAD on an unclassified tag fires', tagsProblems(evTags + '\nTAGREAD L99.1: as predicted 2026-01-02').some((p) => p.includes('L99.1')));
+  const NX = NOT_EXERCISED;
+  const NXL = NX[0] + ': read 2026-01-02 -- not exercised, nothing was delivered';
+  const evTags = ['TAG31 L10.1: readable via=hand', 'TAG31 L20.1: unreadable reason=default-not-taken', ...NX.map((k) => 'TAG31 ' + k + ': readable via=hand'), 'TAGS31: total=' + (NX.length + 2) + ' readable=' + (NX.length + 1) + ' unreadable=1', 'TAGREAD L10.1: as predicted 2026-01-02', ...NX.map((k) => 'TAGREAD ' + (k === NX[0] ? NXL : k + ': read 2026-01-02 -- not read, nothing was delivered')), 'WRITTEN L10.1: 2026-01-02', ...NX.map((k) => 'WRITTEN ' + k + ': 2026-01-02')].join('\n');
+  const r21T = (sum, ban) => ['## Summary', '', sum, '', '> ' + ban, '', '## Prerequisites'].join('\n');
+  const GOOD21 = r21T('Following this yields Macs, and four of them weren\'t exercised.', 'One Mac read the tags, and four of them weren\'t exercised.');
+  t('tags: one TAGREAD and one WRITTEN per readable tag, the four ruled readings and the count phrases are quiet', tagsProblems(evTags, GOOD21).length === 0);
+  t('tags: a readable tag with no WRITTEN line fires', tagsProblems(evTags.replace('\nWRITTEN L10.1: 2026-01-02', ''), GOOD21).some((p) => p.includes('WRITTEN holds 0')));
+  t('tags: a TAGREAD on an unclassified tag fires', tagsProblems(evTags + '\nTAGREAD L99.1: as predicted 2026-01-02', GOOD21).some((p) => p.includes('L99.1')));
+  t('tags: a reading that says the key is not listed stays quiet', tagsProblems(evTags.replace('TAGREAD L10.1: as predicted 2026-01-02', 'TAGREAD L10.1: read 2026-01-02 -- the key is not listed'), GOOD21).length === 0);
+  t('tags: a fifth tag that reads not exercised fires', tagsProblems(evTags.replace('TAGREAD L10.1: as predicted 2026-01-02', 'TAGREAD L10.1: read 2026-01-02 -- not exercised'), GOOD21).some((p) => p.includes('TAGREAD L10.1 reads not exercised')));
+  t('tags: a ruled tag that no longer reads not exercised fires', tagsProblems(evTags.replace(NXL, NX[0] + ': read 2026-01-02 -- it behaved as written'), GOOD21).some((p) => p.includes('TAGREAD ' + NX[0] + ' no longer')));
+  t('tags: a Summary that counts three fires', tagsProblems(evTags, GOOD21.replace('Following this yields Macs, and four of them', 'Following this yields Macs, and three of them')).some((p) => p.includes('Summary')));
+  t('tags: a banner without the count phrase fires', tagsProblems(evTags, r21T('Following this yields Macs, and four of them weren\'t exercised.', 'One Mac read the tags.')).some((p) => p.includes('banner')));
   // promotionProblems
   const reg = (st) => '| RE-257 | docs/recipes/21.md | Title | Guide | ' + st + ' |';
   const rec = (st) => '---\ndoc_id: RE-257\nstatus: ' + st + '\n---\n\n**Platform:** macOS · **Doc Type:** Guide · **Doc ID:** RE-257 · **Status:** ' + st + '\n';
@@ -546,8 +575,10 @@ check('V-161.16-READING', () => {
 check('V-161.16-TAGS', () => {
   const { evidence, err } = loadEvidence();
   if (err) return bad([err]);
-  const problems = tagsProblems(evidence);
-  return problems.length ? bad(problems) : ok('every readable TAG31 tag has one TAGREAD and one WRITTEN line, and no other tag has either');
+  const r21 = readFile(RECIPES.r21);
+  if (r21 === null) return bad([RECIPES.r21 + ' is missing']);
+  const problems = tagsProblems(evidence, r21);
+  return problems.length ? bad(problems) : ok('every readable TAG31 tag has one TAGREAD and one WRITTEN line, no other tag has either, and exactly the ' + NOT_EXERCISED.length + ' ruled tags read not exercised, as recipe 21\'s banner and Summary say');
 });
 
 // ── V-161.16-PROMOTION ────────────────────────────────────────────────────────────────────────
