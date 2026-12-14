@@ -18,15 +18,19 @@
 //   V-161.16-NOSECRETS  no GUID-, e-mail- or serial-shaped token in the phase's text files outside sources/, and every READING
 //                       line of the evidence log matches its marker grammar (zero READING lines is valid until 161.16-05)
 //
-//   V-161.16-READING    the reading of record: its marker lines are all there, `checked=` is later than both TIMES values, and every
-//                       COMPARE line equals the line recomputed from its FAILING line (161.16-11)
+//   V-161.16-READING    the reading of record: its marker lines are all there, `checked=` is later than both TIMES values, every
+//                       COMPARE line equals the line recomputed from its FAILING line (161.16-11), and every RECORD or RETAKE data line has
+//                       a COMPARE line of its kind (XCHECK carries none by design; WR-06)
 //   V-161.16-TAGS       every readable TAG31 tag has one TAGREAD and one WRITTEN line, and no TAGREAD or WRITTEN names any other tag; the
 //                       TAGREAD lines that read `not exercised` or `not read` are exactly the four NOT_EXERCISED tags, and recipe 21's banner
 //                       and Summary each say how many (WR-05, D-44)
-//   V-161.16-PROMOTION  each recipe the last PROMOTION SET says yes for is Approved in frontmatter, visible block and registry row, and
-//                       the PROMOTED lines' canary steps chain from 239 by one per promoted recipe
-//   V-161.16-DRIFT      recipe 23's build-group Pilot slots equal the last compared reading's failing set, and recipe 24's Rollout holds
-//                       the rebuilt wave 2 line
+//   V-161.16-PROMOTION  each recipe the last PROMOTION SET says yes for is Approved in frontmatter, visible block and registry row, recipe
+//                       23 or 24 only on a last COMPARE verdict of pass, each recipe it says no for is Draft, and the PROMOTED lines' canary
+//                       steps chain by one from the first line's start. A later phase that promotes recipe 23 or 24 moves the Draft rule in
+//                       the same commit as its flip, as 161.16-10 moved the canary (WR-06, D-45)
+//   V-161.16-DRIFT      recipe 23's build-group Pilot slots equal the last compared reading's failing set, except a row whose evidence holds a
+//                       timing diagnosis and a recipe-correction divergence, whose OS notes must hold `timing effect` instead (WR-07, D-45),
+//                       and recipe 24's Rollout holds the rebuilt wave 2 line
 //   V-161.16-ROUTES     recipe 21's last Step is Step 11, its table holds each declaration rule with its declaration type and key, and
 //                       recipe 23's Route cell for each of those rules opens with the Step 11 link and names the key (161.16-13)
 //
@@ -47,9 +51,10 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 function decode(buf) {
   return buf.length >= 2 && buf[0] === 0xff && buf[1] === 0xfe ? buf.toString('utf16le') : buf.toString('utf8');
 }
+const lf = (s) => s.replace(/\r\n/g, '\n');
 function readFile(rel) {
   const abs = join(ROOT, rel);
-  return existsSync(abs) ? decode(readFileSync(abs)).replace(/\r\n/g, '\n') : null;
+  return existsSync(abs) ? lf(decode(readFileSync(abs))) : null;
 }
 
 // ── Config (D-22) ─────────────────────────────────────────────────────────────────────────────
@@ -92,7 +97,7 @@ function phaseDir() {
 }
 
 // ── Ledger and expected set ───────────────────────────────────────────────────────────────────
-// Every table row of the "## Rule Ledger" section: { row, id, disp, route, pilot, proj }. Rule IDs may hold a hyphen (row 37's does).
+// Every table row of the "## Rule Ledger" section: { row, id, disp, route, pilot, proj, notes }. Rule IDs may hold a hyphen (row 37's does).
 export function ledgerRows(r23) {
   const out = [];
   const L = r23.split('\n');
@@ -103,7 +108,7 @@ export function ledgerRows(r23) {
     if (!/^\| \d+ \|/.test(l)) continue;
     const c = l.split(/(?<!\\)\|/).slice(1, -1).map((x) => x.trim());
     const m = (c[2] ?? '').match(/^`([a-z0-9_-]+)`$/);
-    if (m && c.length >= 9) out.push({ row: Number(c[0]), id: m[1], disp: c[3], route: c[4], pilot: c[6], proj: c[7] });
+    if (m && c.length >= 9) out.push({ row: Number(c[0]), id: m[1], disp: c[3], route: c[4], pilot: c[6], proj: c[7], notes: c[8] });
   }
   return out;
 }
@@ -195,7 +200,7 @@ export function parseReadings(evidence) {
     if (!READING_FORMS.some((re) => re.test(l))) { problems.push('READING line ' + (i + 1) + ' of ' + lines.length + ' matches no marker form'); return; }
     let m = l.match(/^READING (\w+) FAILING: (.*)$/);
     if (m) { failing[m[1]] = m[2] === 'none' ? [] : m[2].split(' '); return; }
-    m = l.match(/^READING (\w+): date=.* fail=(\d+) /) ?? l.match(/^READING (XCHECK): date=.* fail=(\d+) /);
+    m = l.match(/^READING (\w+): date=.* fail=(\d+) /);
     if (m) fail[m[1]] = Number(m[2]);
   });
   for (const k of Object.keys(fail)) {
@@ -216,6 +221,10 @@ export function readingProblems(evidence) {
     if (!/^(RECORD|RETAKE)$/.test(k ?? '')) { problems.push('a COMPARE line names no reading kind'); continue; }
     if (!failing[k]) problems.push('COMPARE ' + k + ' has no FAILING line');
     else if (l !== compareLine(k, compareReading(failing[k]))) problems.push('COMPARE ' + k + ' differs from the line recomputed from its FAILING line');
+  }
+  // WR-06: a RECORD or RETAKE data line needs a COMPARE line of its kind. XCHECK carries none by design.
+  for (const kind of ['RECORD', 'RETAKE']) {
+    if (live(evidence, 'READING ' + kind + ': date=').length && !cmp.some((l) => l.startsWith('COMPARE ' + kind + ':'))) problems.push('READING ' + kind + ' holds a data line but no COMPARE ' + kind + ' line');
   }
   const k = lastCompared(evidence);
   if (!/^(RECORD|RETAKE)$/.test(k ?? '')) return problems;
@@ -244,7 +253,8 @@ const NUMBER_WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven
 // r21: recipe 21's text. Its banner (the first top-level blockquote) and Summary (its paragraphs, not the banner) must each say how many tags weren't exercised.
 export function tagsProblems(evidence, r21) {
   const problems = [];
-  const keys = (lead) => live(evidence, lead).map((l) => l.match(TAGKEY)?.[1]).filter(Boolean);
+  // IN-03: a TAGREAD or WRITTEN line that doesn't match the key form is reported, not dropped.
+  const keys = (lead) => live(evidence, lead).map((l) => { const k = l.match(TAGKEY)?.[1]; if (!k) problems.push('a ' + lead.trim() + ' line matches no key form'); return k; }).filter(Boolean);
   const classified = new Map();
   for (const l of live(evidence, 'TAG31 ')) {
     const m = l.match(/^TAG31 (L\d+\.\d+): (readable|unreadable)\b/);
@@ -262,7 +272,7 @@ export function tagsProblems(evidence, r21) {
   const want = 'TAGS31: total=' + classified.size + ' readable=' + readable.length + ' unreadable=' + (classified.size - readable.length);
   if (t.length !== 1 || t[0] !== want) problems.push('the TAGS31 line does not read "' + want + '"');
   // WR-05: the outcome is the text after the ` -- ` separator, so a reading without one is never flagged.
-  const flagged = live(evidence, 'TAGREAD ').filter((l) => NOT_EXERCISED_RE.test(l.split(' -- ').slice(1).join(' -- '))).map((l) => l.match(TAGKEY)?.[1]);
+  const flagged = live(evidence, 'TAGREAD ').filter((l) => NOT_EXERCISED_RE.test(l.split(' -- ').slice(1).join(' -- '))).map((l) => l.match(TAGKEY)?.[1]).filter(Boolean);
   for (const k of flagged.filter((x) => !NOT_EXERCISED.includes(x))) problems.push('TAGREAD ' + k + ' reads not exercised, which the owner\'s ruling does not allow');
   for (const k of NOT_EXERCISED.filter((x) => !flagged.includes(x))) problems.push('TAGREAD ' + k + ' no longer reads not exercised, though the ruling names it');
   const phrase = NUMBER_WORDS[NOT_EXERCISED.length] + ' of them weren\'t exercised';
@@ -277,30 +287,35 @@ export function tagsProblems(evidence, r21) {
 }
 
 const PROMOTABLE = { r21: 'RE-257', r23: 'RE-260', r24: 'RE-261' };
-const CANARY_START = 239;
-// recipes: { r21, r23, r24 } texts; registry: the RE-index text. A recipe the set kept in Draft is not pinned.
+const frontmatter = (t) => t.slice(0, Math.max(t.indexOf('\n---', 3), 0));
+// recipes: { r21, r23, r24 } texts; registry: the RE-index text. A recipe the set kept at no must still be Draft (WR-06).
 export function promotionProblems(evidence, recipes, registry) {
   const problems = [];
   const sets = live(evidence, 'PROMOTION SET:');
   const m = sets.at(-1)?.match(/^PROMOTION SET: r21=(yes|no) r23=(yes|no) r24=(yes|no) basis=(?:rule|owner) \d{4}-\d{2}-\d{2}$/);
   if (!m) return ['the evidence log holds no well-formed PROMOTION SET line'];
+  const verdict = live(evidence, 'COMPARE ').at(-1)?.match(/ verdict=(\w+)$/)?.[1];
   const yes = Object.keys(PROMOTABLE).filter((k, i) => m[i + 1] === 'yes');
+  for (const k of Object.keys(PROMOTABLE).filter((x) => !yes.includes(x))) {
+    if (!/^status: Draft$/m.test(frontmatter(recipes[k] ?? ''))) problems.push(PROMOTABLE[k] + ' is kept at no but its frontmatter status is not Draft');
+  }
   for (const k of yes) {
     const id = PROMOTABLE[k];
     const t = recipes[k] ?? '';
-    const fm = t.slice(0, Math.max(t.indexOf('\n---', 3), 0));
-    if (!/^status: Approved$/m.test(fm)) problems.push(id + ' frontmatter status is not Approved');
+    if (k !== 'r21' && verdict !== 'pass') problems.push(id + ' is promoted but the last COMPARE verdict is ' + (verdict ?? 'missing') + ', not pass');
+    if (!/^status: Approved$/m.test(frontmatter(t))) problems.push(id + ' frontmatter status is not Approved');
     if (!t.includes('**Doc ID:** ' + id + ' · **Status:** Approved')) problems.push(id + ' visible status block is not Approved');
     const row = registry.split('\n').find((l) => l.startsWith('| ' + id + ' |'));
     if (!row || !/\| Approved \|$/.test(row.trim())) problems.push(id + ' registry row is not Approved');
   }
   const promoted = live(evidence, 'PROMOTED RE-').map((l) => l.match(/^PROMOTED (RE-\d+): publish-bundle canary (\d+) -> (\d+)$/));
   if (promoted.some((x) => !x)) problems.push('a PROMOTED line matches no form');
-  const ok = promoted.filter(Boolean);
-  if (ok.length !== yes.length) problems.push('the set promotes ' + yes.length + ' recipes but the log holds ' + ok.length + ' PROMOTED lines');
-  if (ok.map((x) => x[1]).sort().join() !== yes.map((k) => PROMOTABLE[k]).sort().join()) problems.push('the PROMOTED lines name different recipes than the set');
-  let canary = CANARY_START;
-  for (const x of ok) { if (Number(x[2]) !== canary || Number(x[3]) !== canary + 1) problems.push(x[1] + ' canary step ' + x[2] + ' -> ' + x[3] + ' does not chain from ' + canary); canary = Number(x[3]); }
+  const parsed = promoted.filter(Boolean);
+  if (parsed.length !== yes.length) problems.push('the set promotes ' + yes.length + ' recipes but the log holds ' + parsed.length + ' PROMOTED lines');
+  if (parsed.map((x) => x[1]).sort().join() !== yes.map((k) => PROMOTABLE[k]).sort().join()) problems.push('the PROMOTED lines name different recipes than the set');
+  // The chain starts at the first line's own start value, so a later promotion needs no constant; each step must rise by one.
+  let canary = Number(parsed[0]?.[2]);
+  for (const x of parsed) { if (Number(x[2]) !== canary || Number(x[3]) !== canary + 1) problems.push(x[1] + ' canary step ' + x[2] + ' -> ' + x[3] + ' does not chain from ' + canary); canary = Number(x[3]); }
   return problems;
 }
 
@@ -312,10 +327,14 @@ export function driftProblems(evidence, r23, r24) {
   if (!k) return ['the evidence log holds no compared reading'];
   const rows = checkedRows(r23);
   for (const id of failing) if (!rows.some((r) => r.id === id)) problems.push('the ' + k + ' reading fails ' + id + ', which the ledger does not hold');
+  // WR-07: where the evidence log holds a timing diagnosis and a recipe-correction divergence for a row, its build-group slot is non-binding
+  // (the scan that fixed it was taken too soon after the restart) and the row's OS notes must say so instead.
+  const timing = (n) => live(evidence, 'DIAG ROW' + n + ': cause=timing').length > 0 && live(evidence, 'DIVERGENCE ROW ' + n + ': recipe-correction').length > 0;
   for (const r of rows) {
     const slot = r.pilot.split(';').map((x) => x.trim()).find((x) => SLOT.test(x));
+    if (timing(r.row)) { if (!r.notes.includes('timing effect')) problems.push('row ' + r.row + ' has a timing diagnosis in the evidence log, but its OS notes do not hold "timing effect"'); }
     if (!slot) problems.push('row ' + r.row + ' has no build-group Pilot slot');
-    else if (slot.startsWith('fail') !== failing.has(r.id)) problems.push('row ' + r.row + ' build-group slot reads ' + slot.slice(0, 4) + ' but the ' + k + ' reading ' + (failing.has(r.id) ? 'fails' : 'passes') + ' it');
+    else if (!timing(r.row) && slot.startsWith('fail') !== failing.has(r.id)) problems.push('row ' + r.row + ' build-group slot reads ' + slot.slice(0, 4) + ' but the ' + k + ' reading ' + (failing.has(r.id) ? 'fails' : 'passes') + ' it');
   }
   const L = r24.split('\n');
   const i = L.findIndex((l) => l === '### Rollout');
@@ -393,7 +412,7 @@ const ok = (detail) => ({ pass: true, detail });
 const bad = (problems) => ({ pass: false, detail: problems.join('; ') });
 
 // ── V-161.16-FIXTURES ─────────────────────────────────────────────────────────────────────────
-const EXPECT_CASES = 55;
+const EXPECT_CASES = 70;
 check('V-161.16-FIXTURES', () => {
   const failed = [];
   let n = 0;
@@ -475,6 +494,13 @@ check('V-161.16-FIXTURES', () => {
   t('reading: a COMPARE line that says pass over a divergent set fires', readingProblems(evRead.replace('READING RETAKE FAILING: ' + E.join(' '), 'READING RETAKE FAILING: ' + E[0] + ' ' + row32)).some((p) => p.includes('COMPARE RETAKE differs')));
   t('reading: a missing TIMES line fires', readingProblems(evRead.replace(/READING RETAKE TIMES:[^\n]*\n/, '')).some((p) => p.includes('0 TIMES lines')));
   t('reading: a malformed READING line fires', readingProblems(evRead + '\nREADING RETAKE SUPERVISED: yes, probably').some((p) => p.includes('matches no marker form')));
+  const evRecord = evRead.replace(/RETAKE/g, 'RECORD');
+  t('reading: a RETAKE data line with no COMPARE line fires', readingProblems(evRecord + '\nREADING RETAKE: date=2026-01-02 build=27.2.1 rules=96 fail=0 source=attribute checked=' + D).some((p) => p.includes('no COMPARE RETAKE line')));
+  t('reading: an XCHECK data line with no COMPARE line is exempt', readingProblems(evRead + '\nREADING XCHECK: date=2026-01-02 rules=96 fail=0 source=script\nREADING XCHECK FAILING: none').length === 0);
+  t('reading: a last COMPARE line ending SUPERSEDED is skipped', readingProblems(evRead + '\nCOMPARE RECORD: not a real line SUPERSEDED 2026-01-03').length === 0);
+  t('reading: evidence with no COMPARE line fires', readingProblems('').length > 0);
+  const evBad = evRead.replace('checked=' + D, 'checked=' + B);
+  t('reading: CRLF evidence gives the same problems as LF', readingProblems(evBad).length > 0 && same(readingProblems(lf(evBad.replace(/\n/g, '\r\n'))), readingProblems(evBad)));
   // tagsProblems
   const NX = NOT_EXERCISED;
   const NXL = NX[0] + ': read 2026-01-02 -- not exercised, nothing was delivered';
@@ -488,21 +514,36 @@ check('V-161.16-FIXTURES', () => {
   t('tags: a fifth tag that reads not exercised fires', tagsProblems(evTags.replace('TAGREAD L10.1: as predicted 2026-01-02', 'TAGREAD L10.1: read 2026-01-02 -- not exercised'), GOOD21).some((p) => p.includes('TAGREAD L10.1 reads not exercised')));
   t('tags: a ruled tag that no longer reads not exercised fires', tagsProblems(evTags.replace(NXL, NX[0] + ': read 2026-01-02 -- it behaved as written'), GOOD21).some((p) => p.includes('TAGREAD ' + NX[0] + ' no longer')));
   t('tags: a Summary that counts three fires', tagsProblems(evTags, GOOD21.replace('Following this yields Macs, and four of them', 'Following this yields Macs, and three of them')).some((p) => p.includes('Summary')));
+  t('tags: a malformed TAGREAD line fires', tagsProblems(evTags + '\nTAGREAD L10: read 2026-01-02', GOOD21).some((p) => p.includes('matches no key form')));
+  t('tags: evidence with no TAGREAD line fires', tagsProblems('', GOOD21).length > 0);
   t('tags: a banner without the count phrase fires', tagsProblems(evTags, r21T('Following this yields Macs, and four of them weren\'t exercised.', 'One Mac read the tags.')).some((p) => p.includes('banner')));
   // promotionProblems
-  const reg = (st) => '| RE-257 | docs/recipes/21.md | Title | Guide | ' + st + ' |';
-  const rec = (st) => '---\ndoc_id: RE-257\nstatus: ' + st + '\n---\n\n**Platform:** macOS · **Doc Type:** Guide · **Doc ID:** RE-257 · **Status:** ' + st + '\n';
+  const reg = (st, id = 'RE-257') => '| ' + id + ' | docs/recipes/21.md | Title | Guide | ' + st + ' |';
+  const rec = (st, id = 'RE-257') => '---\ndoc_id: ' + id + '\nstatus: ' + st + '\n---\n\n**Platform:** macOS · **Doc Type:** Guide · **Doc ID:** ' + id + ' · **Status:** ' + st + '\n';
+  const recs = (o = {}) => ({ r21: rec('Approved'), r23: rec('Draft', 'RE-260'), r24: rec('Draft', 'RE-261'), ...o });
   const evPromo = ['PROMOTION SET: r21=yes r23=no r24=no basis=owner 2026-01-02', 'PROMOTED RE-257: publish-bundle canary 239 -> 240'].join('\n');
-  t('promotion: an Approved recipe, block and row with a chained canary is quiet', promotionProblems(evPromo, { r21: rec('Approved') }, reg('Approved')).length === 0);
-  t('promotion: a promoted recipe left Draft in its frontmatter fires', promotionProblems(evPromo, { r21: rec('Approved').replace('status: Approved', 'status: Draft') }, reg('Approved')).some((p) => p.includes('frontmatter')));
-  t('promotion: a canary that skips a step fires', promotionProblems(evPromo.replace('239 ->', '240 ->').replace('-> 240', '-> 241'), { r21: rec('Approved') }, reg('Approved')).some((p) => p.includes('does not chain')));
+  t('promotion: an Approved recipe, block and row with a chained canary is quiet', promotionProblems(evPromo, recs(), reg('Approved')).length === 0);
+  t('promotion: a promoted recipe left Draft in its frontmatter fires', promotionProblems(evPromo, recs({ r21: rec('Approved').replace('status: Approved', 'status: Draft') }), reg('Approved')).some((p) => p.includes('frontmatter')));
+  t('promotion: a canary that skips a step fires', promotionProblems(evPromo.replace('-> 240', '-> 241'), recs(), reg('Approved')).some((p) => p.includes('does not chain')));
+  const evYes = ['PROMOTION SET: r21=yes r23=yes r24=no basis=owner 2026-01-02', 'PROMOTED RE-257: publish-bundle canary 239 -> 240', 'PROMOTED RE-260: publish-bundle canary 240 -> 241', compareLine('RETAKE', compareReading(E))].join('\n');
+  const recsYes = recs({ r23: rec('Approved', 'RE-260') });
+  const regYes = reg('Approved') + '\n' + reg('Approved', 'RE-260');
+  t('promotion: recipe 23 promoted on a pass verdict with a chained canary is quiet', promotionProblems(evYes, recsYes, regYes).length === 0);
+  t('promotion: recipe 23 promoted on a divergence verdict fires', promotionProblems(evYes.replace(compareLine('RETAKE', compareReading(E)), compareLine('RETAKE', compareReading([E[0], row32]))), recsYes, regYes).some((p) => p.includes('not pass')));
+  t('promotion: recipe 24 kept at no while Approved fires', promotionProblems(evPromo, recs({ r24: rec('Approved', 'RE-261') }), reg('Approved')).some((p) => p.includes('RE-261') && p.includes('Draft')));
+  t('promotion: a canary chain with a gap between two promotions fires', promotionProblems(evYes.replace('240 -> 241', '241 -> 242'), recsYes, regYes).some((p) => p.includes('does not chain')));
+  t('promotion: a PROMOTION SET line ending SUPERSEDED is skipped', promotionProblems(evPromo + '\nPROMOTION SET: r21=no r23=no r24=no basis=owner 2026-01-03 SUPERSEDED 2026-01-04', recs(), reg('Approved')).length === 0);
+  t('promotion: evidence with no PROMOTION SET line fires', promotionProblems('', recs(), reg('Approved')).length > 0);
   // driftProblems: a ledger whose build-group slots follow the reading, and a Rollout holding the rebuilt wave 2 line
-  const pilotRow = (row, id, slot) => '| ' + row + ' | 1.1 | `' + id + '` | `check-only` | route | scope | read 2026-01-01: fail (pre-build); ' + slot + ' (build-group 2026-01-02 UTC) | pass | notes |';
-  const ledgerD = (flip) => ['## Rule Ledger', '', pilotRow(19, EXPECTED_ROWS[19], flip === 19 ? 'pass' : 'fail'), pilotRow(88, EXPECTED_ROWS[88], 'fail'), pilotRow(45, D22_EXPECTED_ROWS[45], 'pass'), '', '## Next'].join('\n');
+  const pilotRow = (row, id, slot, notes = 'notes') => '| ' + row + ' | 1.1 | `' + id + '` | `check-only` | route | scope | read 2026-01-01: fail (pre-build); ' + slot + ' (build-group 2026-01-02 UTC) | pass | ' + notes + ' |';
+  const ledgerD = (flip, notes) => ['## Rule Ledger', '', pilotRow(19, EXPECTED_ROWS[19], flip === 19 ? 'pass' : 'fail', notes), pilotRow(88, EXPECTED_ROWS[88], 'fail'), pilotRow(45, D22_EXPECTED_ROWS[45], 'pass'), '', '## Next'].join('\n');
   const r24D = (w) => ['## Steps', '### Rollout', '', 'text', '- **Wave 2 script:** ' + w, '', '### Next'].join('\n');
   const WAVE2 = '5 rules (rows 22, 44, 45, 50, 92), the piloted rules plus rows 45 and 50';
   t('drift: build-group slots that follow the reading and the rebuilt wave 2 line are quiet', driftProblems(evRead, ledgerD(), r24D(WAVE2)).length === 0);
   t('drift: a slot that disagrees with the reading fires', driftProblems(evRead, ledgerD(19), r24D(WAVE2)).some((p) => p.includes('row 19 build-group slot')));
+  const evTiming = evRead + '\nDIAG ROW19: cause=timing 2026-01-02\nDIVERGENCE ROW 19: recipe-correction 2026-01-02';
+  t('drift: a timing row whose slot disagrees is quiet when its notes hold timing effect', driftProblems(evTiming, ledgerD(19, 'a timing effect on the scan'), r24D(WAVE2)).length === 0);
+  t('drift: a timing row whose notes lack timing effect fires', driftProblems(evTiming, ledgerD(19), r24D(WAVE2)).some((p) => p.includes('row 19') && p.includes('timing effect')));
   t('drift: a Rollout without the rebuilt wave 2 line fires', driftProblems(evRead, ledgerD(), r24D('3 rules (rows 22, 44, 92)')).some((p) => p.includes('Rollout')));
   // routeProblems: a synthetic recipe 21 with Step 11 last and a ledger whose Route cell opens with the Step 11 link
   const D0 = DECL_ROUTES[0];
@@ -593,7 +634,7 @@ check('V-161.16-PROMOTION', () => {
   const registry = readFile(REGISTRY);
   if (registry === null) return bad([REGISTRY + ' is missing']);
   const problems = promotionProblems(evidence, recipes, registry);
-  return problems.length ? bad(problems) : ok('each recipe the last PROMOTION SET promoted is Approved in frontmatter, visible block and registry row, and the PROMOTED canary steps chain from ' + CANARY_START);
+  return problems.length ? bad(problems) : ok('each recipe the last PROMOTION SET promoted is Approved in frontmatter, visible block and registry row, a recipe kept at no is Draft, recipe 23 or 24 promoted only on a pass verdict, and the PROMOTED canary steps chain by one');
 });
 
 // ── V-161.16-DRIFT ────────────────────────────────────────────────────────────────────────────
