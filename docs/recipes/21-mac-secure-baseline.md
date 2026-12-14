@@ -1,22 +1,22 @@
 ---
 doc_id: RE-257
-status: Draft
+status: Approved
 owner: Intune Admin Lead
 doc_type: Guide
 platform: macOS
-last_verified: 2026-11-27
-review_by: 2027-02-25
+last_verified: 2026-12-14
+review_by: 2027-03-14
 applies_to: ADE-enrolled, Intune-managed Macs on macOS 15, 26 or 27 that get a firewall, Gatekeeper, screen lock, login window, restrictions and external storage baseline from five Intune policy objects and a Screensaver Custom profile assigned to a baseline pilot group, then a baseline group
 audience: admin
 ---
 
-**Platform:** macOS · **Doc Type:** Guide · **Doc ID:** RE-257 · **Status:** Draft
+**Platform:** macOS · **Doc Type:** Guide · **Doc ID:** RE-257 · **Status:** Approved
 
 # Mac Secure Baseline: Firewall, Gatekeeper, Screen Lock and Restrictions through Intune
 
 ## Summary
 
-Following this recipe yields ADE-enrolled, Intune-managed Macs on macOS 15, 26 or 27 whose existing settings you inventoried first, then five independently assignable Intune objects (an endpoint security macOS firewall profile with stealth mode, a settings catalog profile for Gatekeeper and the login-window banner, a settings catalog Restrictions profile, a settings catalog DDM Disk Management profile for external storage, and a Custom profile for the CIS preference keys), plus a Custom profile for the screen lock settings that the settings catalog can't hold, all assigned to `<BASELINE_PILOT_GROUP>` and then `<BASELINE_GROUP>`, and paired with the compliance policy that [recipe 13](13-macos-zero-trust-compliant-device-access.md) builds (this is the design's aim, not an observed result, because no pilot has run the recipe).
+Following this recipe yields ADE-enrolled, Intune-managed Macs on macOS 15, 26 or 27 whose existing settings you inventoried first, then five independently assignable Intune objects (an endpoint security macOS firewall profile with stealth mode, a settings catalog profile for Gatekeeper and the login-window banner, a settings catalog Restrictions profile, a settings catalog DDM Disk Management profile for external storage, and a Custom profile for the CIS preference keys), plus a Custom profile for the screen lock settings that the settings catalog can't hold, all assigned to `<BASELINE_PILOT_GROUP>` and then `<BASELINE_GROUP>`, and paired with the compliance policy that [recipe 13](13-macos-zero-trust-compliant-device-access.md) builds (one build-group Mac read the recipe's tagged behaviors on 2026-12-14, and four of them weren't exercised; the owner pilot of the whole recipe is still owed).
 
 > One build-group Mac read this recipe's tagged behaviors on 2026-12-14. The owner pilot of the whole recipe is still owed.
 
