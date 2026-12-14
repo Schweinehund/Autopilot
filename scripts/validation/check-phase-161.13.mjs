@@ -520,6 +520,8 @@ function fenceObserve(fences, byRole) {
     one('a wave 1 script that holds a sudo fix is refused', false, w1, { fix: synScript({ timeout: '0' }) });
     one('a wave 1 script that edits /etc/sudoers without sudoers.d/mscp is refused', false, w1, { fix: synScript({ body: ['  fix_code="/usr/bin/find /etc/sudoers* -type f -exec sed -i x {} +"', 'echo BODY-END'] }) });
     one('a changed ttl value is refused', false, w1, { fix: synScript({ ttl: '30' }) });
+    one('a script that holds the unspaced in-place sed flag is refused', false, w2, { fix: synScript({ ...W2, timeout: '0', body: ["  fix_code=\"/usr/bin/sed -i'' 's/a/b/' /etc/security/audit_control\"", 'echo BODY-END'] }) });
+    one('a script that holds the spaced in-place sed flag passes', true, w2, { fix: synScript({ ...W2, timeout: '0', body: ["  fix_code=\"/usr/bin/sed -i '' 's/a/b/' /etc/security/audit_control\"", 'echo BODY-END'] }) });
     one('a changed timestamp_timeout value is refused', false, w2, { fix: synScript({ ...W2, timeout: '5' }) });
     one('a negative timestamp_timeout value is compared and refused', false, w2, { fix: synScript({ ...W2, timeout: '-1' }) });
     one('a missing capture file is refused', false, w1, { drop: 'capture.zsh' });
@@ -838,6 +840,15 @@ function buildGroupRows(text, baselineIds) {
   const hits = text.split('\n').map((l) => l.match(BUILD_ROWS_RE)).filter(Boolean);
   return hits.length === 1 ? hits[0][1].split(', ').map((n) => baselineIds[+n - 1] ?? 'row ' + n) : [];
 }
+// The recipe's build-group record lists exactly these wave 2 rows; a row added or dropped there is a reading the leaf must see.
+const BUILD_ROWS = [22, 44, 45, 50, 92];
+function buildRowsProblems(text) {
+  const problems = [];
+  const hits = text.split('\n').map((l) => l.match(BUILD_ROWS_RE)).filter(Boolean);
+  const got = hits.length === 1 ? hits[0][1].split(', ').map(Number) : [];
+  if (got.join() !== BUILD_ROWS.join()) problems.push('the Build-group wave 2 rows line lists ' + (got.join(', ') || 'no rows') + ', not ' + BUILD_ROWS.join(', '));
+  return problems;
+}
 function rolloutAnalyze(text, cells, baselineIds, pilot) {
   const problems = [];
   const lines = text.split('\n');
@@ -882,7 +893,7 @@ const EXPECT_ZSH = 5;
 const EXPECT_DECISION = 8;
 const EXPECT_PILOT = 16;
 const EXPECT_READING = 16;
-const EXPECT_ROLLOUT = 11;
+const EXPECT_ROLLOUT = 12;
 check('V-161.13-FIXTURES', () => {
   const failed = [];
   // A case passes only when its target rule's own message appears, so a rule that goes silent cannot hide behind another.
@@ -1198,6 +1209,7 @@ check('V-161.13-FIXTURES', () => {
       const doc = (w2) => oDoc({ w2 });
       return ids.join() === 'o_2,o_3' && rolloutAnalyze(doc('- **Wave 2 script:** 2 rules (rows 2, 3), assigned.'), cells, oBase, pl).length === 0 && has(rolloutAnalyze(doc('- **Wave 2 script:** 2 rules (rows 1, 3), assigned.'), cells, oBase, pl), 'o_1 is not a pilot wave 2 row') && buildGroupRows(rec + '\n' + rec, oBase).length === 0;
     })()],
+    ['the build-group rows line equal to BUILD_ROWS passes, and a dropped row fires', buildRowsProblems('**Build-group wave 2 rows:** ' + BUILD_ROWS.join(', ')).length === 0 && has(buildRowsProblems('**Build-group wave 2 rows:** 22, 44, 45, 92'), 'lists 22, 44, 45, 92, not')],
   ]);
 
   const counts = nReg + ' registry, ' + nFm + ' frontmatter, ' + nScope + ' scope, ' + nIdent + ' identifier, ' + nText + ' recipe-text, ' + nWiring + ' wiring, ' + nFence + ' fence, ' + nBase + ' baseline-fence, ' + nBehavior + ' behavior, ' + nZsh + ' zsh, ' + nDecision + ' decision-block, ' + nPilot + ' pilot-choices, ' + nReading + ' pilot-reading and ' + nRollout + ' rollout cases';
@@ -1239,6 +1251,7 @@ check('V-161.13-SCOPE', () => {
   const bg = buildGroupRows(text, baselineIds);
   const bgOnly = bg.filter((id) => !w1.includes(id) && !w2.includes(id));
   const rd = [...readingAnalyze(text, r.cells, w1, { other: [...w2, ...bgOnly] }), ...readingAnalyze(text, r.cells, w2, { n: 2, other: [...w1, ...bgOnly] }), ...rolloutAnalyze(text, r.cells, baselineIds, { ...WAVE.pilot, wave2: [...WAVE.pilot.wave2, ...bgOnly] })];
+  rd.push(...buildRowsProblems(text));
   if (r.problems.length || b.length || pc.problems.length || rd.length) return bad([...r.problems, ...b, ...pc.problems, ...rd]);
   const pilotNote = WAVE.pilot ? 'the Pilot Choices table holds nine rows, and the pilot lists (wave 1 ' + WAVE.pilot.wave1.length + ', wave 2 ' + WAVE.pilot.wave2.length + ' rules) equal the waves the choices imply' : 'Pilot Choices reads checkpoint 1 as declined';
   return ok(r.rows + ' rows of ' + baselineIds.length + ' baseline IDs at their positions; routes ' + ROUTES.map((k) => k + ' ' + r.routes[k]).join(', ') + '; Pilot cells passed ' + Object.values(r.cells).filter((c) => c.startsWith('passed ')).length + ', failing ' + Object.values(r.cells).filter((c) => c.startsWith('failing ')).length + ', not piloted ' + Object.values(r.cells).filter((c) => c === NOT_PILOTED_CELL).length + ', not read ' + Object.values(r.cells).filter((c) => c === PILOT_CELL).length + ', and the Wave 1 and Wave 2 Pilot Readings agree with them; the Rollout record after Step 8 lists only passed pilot rows; no CISO rule; no never-fixed rule on a wave; the two baseline fences equal the Wave 1 and Wave 2 rows under the saved sections with parent_values and platform kept and no empty section; the override ID and placeholder hold; ' + pilotNote);

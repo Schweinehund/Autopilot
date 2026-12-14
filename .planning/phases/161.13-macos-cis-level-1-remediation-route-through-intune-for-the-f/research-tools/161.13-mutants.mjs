@@ -91,6 +91,7 @@ const VER_TEST = '[[ -n $cap_ver ]] || { print -u2 "capture: sw_vers printed no 
 const LOCK_TAKE = ': >> "$capture_dir/lock" && zmodload zsh/system && zsystem flock -t 300 -f cap_lock_fd "$capture_dir/lock" || { print -u2 "capture: the capture lock wasn\'t free within 300 seconds or can\'t be taken, so no fix runs"; exit 1; }\n';
 const SUDO_REFUSAL = "if [ \"$wave\" = 1 ] && tr -d '\\r' < \"$fix\" | grep -q '/etc/sudoers'; then refuse \"$fix holds a sudo fix, which only the wave 2 guard checks, so prepare it with 2, or split the baseline if it also holds wave 1 rules\"; fi\n";
 const W1_VALUE_REFUSAL = "if [ \"$wave\" = 2 ] && tr -d '\\r' < \"$fix\" | grep -q -e 'expire-after:' -e 'ttl='; then refuse \"$fix holds a wave 1 value, expire-after: or ttl=, so prepare it with 1, or split the baseline if it also holds wave 2 rules\"; fi\n";
+const SED_REFUSAL = "if tr -d '\\r' < \"$fix\" | grep -qF \"sed -i''\"; then refuse \"$fix still holds sed -i'' from mSCP, which the Mac's sed rejects, so change each one to sed -i '' first\"; fi\n";
 const NO_GUARD = "if [ \"$wave\" = 2 ] && ! tr -d '\\r' < \"$fix\" | grep -q '/etc/sudoers'; then tail_file=; fi\n";
 const REPORT_REFUSAL = 'case $(basename "$report") in cis_lvl1_fix*) refuse "$report is a fix script, not the report script" ;; esac\n';
 // Recipe 24 Step 2 anchors for the DECISIONBLOCK input mutants.
@@ -160,6 +161,8 @@ const INPUT = [
   ['I53', 'list an unpiloted row in the wave 2 rollout line', 'V-161.13-SCOPE', '3 rules (rows 22, 44, 92)', '4 rules (rows 22, 44, 88, 92)'],
   ['I54', 'drop the first-fleet-reading sentence', 'V-161.13-SCOPE', 'The first fleet reading was taken on 2026-12-13 UTC', ''],
   ['I55', 'call the rolled-out route in force', 'V-161.13-SCOPE', 'The first fleet reading was taken on 2026-12-13 UTC', 'The first fleet reading was taken on 2026-12-13 UTC. The route is in force'],
+  // 161.16-15: Prepare refuses a fix script that still holds mSCP's unspaced in-place sed flag (review IN-06).
+  ['I56', "drop Prepare's refusal of the unspaced sed flag", 'V-161.13-FENCES', SED_REFUSAL, ''],
 ];
 
 function run(source) {
