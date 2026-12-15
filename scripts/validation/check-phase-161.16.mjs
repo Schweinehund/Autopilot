@@ -25,7 +25,8 @@
 //                       TAGREAD lines that read `not exercised` or `not read` are exactly the four NOT_EXERCISED tags, and recipe 21's banner
 //                       and Summary each say how many (WR-05, D-44)
 //   V-161.16-PROMOTION  each recipe the last PROMOTION SET says yes for is Approved in frontmatter, visible block and registry row, recipe
-//                       23 or 24 only on a last COMPARE verdict of pass, each recipe it says no for is Draft, and the PROMOTED lines' canary
+//                       21 only on a last `VERDICT RECIPE21: pass` line, recipe 23 or 24 only on a last COMPARE verdict of pass, each recipe
+//                       it says no for is Draft, and the PROMOTED lines' canary
 //                       steps chain by one from the first line's start. A later phase that promotes recipe 23 or 24 moves the Draft rule in
 //                       the same commit as its flip, as 161.16-10 moved the canary (WR-06, D-45)
 //   V-161.16-DRIFT      recipe 23's build-group Pilot slots equal the last compared reading's failing set, except a row whose evidence holds a
@@ -305,6 +306,9 @@ export function promotionProblems(evidence, recipes, registry) {
     const id = PROMOTABLE[k];
     const t = recipes[k] ?? '';
     if (k !== 'r21' && verdict !== 'pass') problems.push(id + ' is promoted but the last COMPARE verdict is ' + (verdict ?? 'missing') + ', not pass');
+    // GC-IN-02: recipe 21 rests on its own recorded verdict line, not on a COMPARE verdict.
+    const v21 = live(evidence, 'VERDICT RECIPE21:').at(-1);
+    if (k === 'r21' && v21 !== 'VERDICT RECIPE21: pass') problems.push(id + ' is promoted but the last VERDICT RECIPE21 line is ' + (v21 ?? 'missing') + ', not VERDICT RECIPE21: pass');
     if (!/^status: Approved$/m.test(frontmatter(t))) problems.push(id + ' frontmatter status is not Approved');
     if (!t.includes('**Doc ID:** ' + id + ' · **Status:** Approved')) problems.push(id + ' visible status block is not Approved');
     const row = registry.split('\n').find((l) => l.startsWith('| ' + id + ' |'));
@@ -433,7 +437,7 @@ const ok = (detail) => ({ pass: true, detail });
 const bad = (problems) => ({ pass: false, detail: problems.join('; ') });
 
 // ── V-161.16-FIXTURES ─────────────────────────────────────────────────────────────────────────
-const EXPECT_CASES = 76;
+const EXPECT_CASES = 78;
 check('V-161.16-FIXTURES', () => {
   const failed = [];
   let n = 0;
@@ -542,11 +546,11 @@ check('V-161.16-FIXTURES', () => {
   const reg = (st, id = 'RE-257') => '| ' + id + ' | docs/recipes/21.md | Title | Guide | ' + st + ' |';
   const rec = (st, id = 'RE-257') => '---\ndoc_id: ' + id + '\nstatus: ' + st + '\n---\n\n**Platform:** macOS · **Doc Type:** Guide · **Doc ID:** ' + id + ' · **Status:** ' + st + '\n';
   const recs = (o = {}) => ({ r21: rec('Approved'), r23: rec('Draft', 'RE-260'), r24: rec('Draft', 'RE-261'), ...o });
-  const evPromo = ['PROMOTION SET: r21=yes r23=no r24=no basis=owner 2026-01-02', 'PROMOTED RE-257: publish-bundle canary 239 -> 240'].join('\n');
+  const evPromo = ['PROMOTION SET: r21=yes r23=no r24=no basis=owner 2026-01-02', 'PROMOTED RE-257: publish-bundle canary 239 -> 240', 'VERDICT RECIPE21: pass'].join('\n');
   t('promotion: an Approved recipe, block and row with a chained canary is quiet', promotionProblems(evPromo, recs(), reg('Approved')).length === 0);
   t('promotion: a promoted recipe left Draft in its frontmatter fires', promotionProblems(evPromo, recs({ r21: rec('Approved').replace('status: Approved', 'status: Draft') }), reg('Approved')).some((p) => p.includes('frontmatter')));
   t('promotion: a canary that skips a step fires', promotionProblems(evPromo.replace('-> 240', '-> 241'), recs(), reg('Approved')).some((p) => p.includes('does not chain')));
-  const evYes = ['PROMOTION SET: r21=yes r23=yes r24=no basis=owner 2026-01-02', 'PROMOTED RE-257: publish-bundle canary 239 -> 240', 'PROMOTED RE-260: publish-bundle canary 240 -> 241', compareLine('RETAKE', compareReading(E))].join('\n');
+  const evYes = ['PROMOTION SET: r21=yes r23=yes r24=no basis=owner 2026-01-02', 'PROMOTED RE-257: publish-bundle canary 239 -> 240', 'PROMOTED RE-260: publish-bundle canary 240 -> 241', 'VERDICT RECIPE21: pass', compareLine('RETAKE', compareReading(E))].join('\n');
   const recsYes = recs({ r23: rec('Approved', 'RE-260') });
   const regYes = reg('Approved') + '\n' + reg('Approved', 'RE-260');
   t('promotion: recipe 23 promoted on a pass verdict with a chained canary is quiet', promotionProblems(evYes, recsYes, regYes).length === 0);
@@ -555,6 +559,8 @@ check('V-161.16-FIXTURES', () => {
   t('promotion: a canary chain with a gap between two promotions fires', promotionProblems(evYes.replace('240 -> 241', '241 -> 242'), recsYes, regYes).some((p) => p.includes('does not chain')));
   t('promotion: a PROMOTION SET line ending SUPERSEDED is skipped', promotionProblems(evPromo + '\nPROMOTION SET: r21=no r23=no r24=no basis=owner 2026-01-03 SUPERSEDED 2026-01-04', recs(), reg('Approved')).length === 0);
   t('promotion: evidence with no PROMOTION SET line fires', promotionProblems('', recs(), reg('Approved')).length > 0);
+  t('promotion: recipe 21 promoted with no VERDICT RECIPE21 line fires', promotionProblems(evPromo.replace('\nVERDICT RECIPE21: pass', ''), recs(), reg('Approved')).some((p) => p.includes('RE-257') && p.includes('VERDICT RECIPE21') && p.includes('missing')));
+  t('promotion: recipe 21 promoted on a later draft verdict fires', promotionProblems(evPromo + '\nVERDICT RECIPE21: draft', recs(), reg('Approved')).some((p) => p.includes('RE-257') && p.includes('VERDICT RECIPE21: draft')));
   // driftProblems: a ledger whose build-group slots follow the reading, and a Rollout holding the rebuilt wave 2 line
   const pilotRow = (row, id, slot, notes = 'notes') => '| ' + row + ' | 1.1 | `' + id + '` | `check-only` | route | scope | read 2026-01-01: fail (pre-build); ' + slot + ' (build-group 2026-01-02 UTC) | pass | ' + notes + ' |';
   const ledgerD = (flip, notes) => ['## Rule Ledger', '', pilotRow(19, EXPECTED_ROWS[19], flip === 19 ? 'pass' : 'fail', notes), pilotRow(88, EXPECTED_ROWS[88], 'fail'), pilotRow(45, D22_EXPECTED_ROWS[45], 'pass'), '', '## Next'].join('\n');
