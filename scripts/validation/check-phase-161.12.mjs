@@ -23,7 +23,7 @@
 //   V-161.12-FENCES              three sh fences, no fix flag, one inserted line, sh -n, the prepare and reader fences run on synthetic input
 //   V-161.12-WIRING              every relative link of recipe 23 resolves with its fragment, the nine recipe pairs and guide 03 hold, the hubs, recipe 21 and the sibling notes link to it, guide 05 links to recipe 21, no barred hub names it
 //   V-161.12-ROUTES              every documented-route row holds a relative link, every link resolves, and each key in its Route cell occurs as a whole key in a linked file
-//   V-161.12-COUNTS              recipe 21 counts five objects and has eleven Steps, each old count string is gone and its new form present, the Step 8 keys are named
+//   V-161.12-COUNTS              recipe 21 counts five objects, names the three Step 11 profiles beside them (applies_to and the Rollback ladder) and has eleven Steps, each old count string is gone and its new form present, the Step 8 keys are named
 //
 // Usage: node scripts/validation/check-phase-161.12.mjs [--verbose]
 // Exit code: 0 if every check passes; 1 if any FAIL.
@@ -547,7 +547,7 @@ const linksToFragment = (surface, text, target, frag) => linkRefs(text).some((t)
 
 
 // ── Counts analyzer ───────────────────────────────────────────────────────────────────────────
-// Recipe 21 counts five Intune objects and has eleven Steps (the CIS Preferences Custom profile is Step 8, and Step 11 builds the declarations). Every pair is
+// Recipe 21 counts five Intune objects and names the three Step 11 profiles beside them, as it does the Screensaver profile, and has eleven Steps (the CIS Preferences Custom profile is Step 8, and Step 11 builds the declarations). Every pair is
 // [file, old, new]: the old string occurs 0 times in the file and the new form at least once. A needle is [file, string]
 // that must occur at least once, and a gone string must occur 0 times in its file. Pure: it reads only its arguments.
 const RECIPE21 = 'docs/recipes/21-mac-secure-baseline.md';
@@ -591,6 +591,8 @@ const NEEDLES = [
   [RECIPE21, "Safari's behavior was open."],
   [RECIPE21, 'The Time Server key `timeServer` sits in this file'],
   [RECIPE21, 'ledger scopes the `TMAutomaticTimeOnlyEnabled` row to every baseline Mac'],
+  [RECIPE21, 'and, when the admin restricts Apple Intelligence and Siri, three declaration profiles'],
+  [RECIPE21, 'and so do the Screensaver profile and the three Step 11 profiles'],
 ];
 const GONE = [
   [RECIPE21, 'No saved source names a macOS key for the guest account'],
@@ -599,6 +601,8 @@ const GONE = [
   [RECIPE21, 'the Apple Intelligence restriction keys'],
   [RECIPE21, 'Time Server route and carves the script route out'],
   [RECIPE21, 'The Time Server key `timeServer` stays in'],
+  [RECIPE21, 'and a Screensaver Custom profile assigned to a baseline pilot group, then a baseline group'],
+  [RECIPE21, 'and so does the Screensaver profile, and no rung touches'],
 ];
 const occurrences = (hay, needle) => (needle === '' ? 0 : hay.split(needle).length - 1);
 function countsProblems(read, pairs, needles, gone) {

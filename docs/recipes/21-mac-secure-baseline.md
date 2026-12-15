@@ -6,7 +6,7 @@ doc_type: Guide
 platform: macOS
 last_verified: 2026-12-14
 review_by: 2027-03-14
-applies_to: ADE-enrolled, Intune-managed Macs on macOS 15, 26 or 27 that get a firewall, Gatekeeper, screen lock, login window, restrictions and external storage baseline from five Intune policy objects and a Screensaver Custom profile assigned to a baseline pilot group, then a baseline group
+applies_to: ADE-enrolled, Intune-managed Macs on macOS 15, 26 or 27 that get a firewall, Gatekeeper, screen lock, login window, restrictions and external storage baseline from five Intune policy objects, a Screensaver Custom profile and, when the admin restricts Apple Intelligence and Siri, three declaration profiles, assigned to a baseline pilot group, then a baseline group
 audience: admin
 ---
 
@@ -48,7 +48,7 @@ Each row is a Microsoft or Apple statement with its source, or this recipe's own
 
 ## Steps
 
-Steps 1 and 2 inventory the existing settings and create the groups. Step 3 chooses the values, Steps 4 to 8 build the five objects and the Screensaver profile that Step 5 adds, Step 9 assigns them and Step 10 pairs them with compliance. A statement that this recipe infers says "(reasoning, not a Microsoft or Apple statement)". A claim that no saved source states carries `[ASSUMED]`. A plain `[PILOT]` tag marks a behavior that no saved source states and that the owner pilot is to read, so it isn't an observation.
+Steps 1 and 2 inventory the existing settings and create the groups. Step 3 chooses the values, Steps 4 to 8 build the five objects and the Screensaver profile that Step 5 adds, Step 9 assigns them and Step 10 pairs them with compliance. When you restrict Apple Intelligence and Siri in Step 6, Step 11 builds three more profiles, and Step 9 assigns them with the others. A statement that this recipe infers says "(reasoning, not a Microsoft or Apple statement)". A claim that no saved source states carries `[ASSUMED]`. A plain `[PILOT]` tag marks a behavior that no saved source states and that the owner pilot is to read, so it isn't an observation.
 
 ### Step 1: Inventory existing settings
 
@@ -519,6 +519,8 @@ Each key sits in the payload for its own domain, and the file carries one payloa
 
 ### Step 9: Assign the objects
 
+If you chose to restrict Apple Intelligence and Siri in Step 6, build Step 11's three profiles before you assign anything in this step, and assign them in the same stages as the other objects.
+
 Assign each object to `<BASELINE_PILOT_GROUP>` first. Assign an object to `<BASELINE_GROUP>` only after each of its Verification checks that names an expected result reads that result on a pilot Mac, and record what its other checks read. For `macOS Baseline - Screensaver`, that includes the screen-lock check, for `macOS Baseline - Restrictions`, the check that users can still open the files and items they kept in iCloud, and for `macOS Baseline - CIS Preferences`, the check that `sudo profiles show` lists its keys. Assigning one object at a time is an option, not a rule, and each object can be unassigned on its own.
 
 Recipe 13 sets the compliance value Firewall to Enable. While `macOS Baseline - Firewall` reaches only `<BASELINE_PILOT_GROUP>`, a Mac outside that group keeps the firewall payloads that reached it before this recipe, because Step 1 retires no object before Step 9 assigns its replacement to that Mac (reasoning, not a Microsoft or Apple statement). The pilot stage therefore changes no compliance result outside the pilot group: a Mac outside it that recipe 13's policy marks non-compliant for the Firewall setting was non-compliant before this recipe too (reasoning, not a Microsoft or Apple statement). When you assign `<BASELINE_GROUP>`, make sure that it covers every Mac that recipe 13's compliance policy reaches. Recipe 13's Verification names a Mac outside the firewall configuration profile's assignment as one example of its test Mac, so run that check before you assign `<BASELINE_GROUP>`, or test with another setting from recipe 13's Step 4 that no profile enforces on the test Mac (reasoning, not a Microsoft or Apple statement).
@@ -531,6 +533,9 @@ Recipe 13 sets the compliance value Firewall to Enable. While `macOS Baseline - 
 | `macOS Baseline - External Storage` | Settings catalog profile with Disk Management in the DDM category | `<BASELINE_PILOT_GROUP>`, then `<BASELINE_GROUP>` |
 | `macOS Baseline - CIS Preferences` | Custom profile | `<BASELINE_PILOT_GROUP>`, then `<BASELINE_GROUP>` |
 | `macOS Baseline - Screensaver` | Custom profile, which Step 5 adds | `<BASELINE_PILOT_GROUP>`, then `<BASELINE_GROUP>` |
+| `macOS Baseline - Intelligence` | Settings catalog profile with Intelligence Settings in the DDM category, which Step 11 adds | `<BASELINE_PILOT_GROUP>`, then `<BASELINE_GROUP>` |
+| `macOS Baseline - External Intelligence` | Settings catalog profile with External Intelligence Settings in the DDM category, which Step 11 adds | `<BASELINE_PILOT_GROUP>`, then `<BASELINE_GROUP>` |
+| `macOS Baseline - Siri` | Settings catalog profile with Siri Settings in the DDM category, which Step 11 adds | `<BASELINE_PILOT_GROUP>`, then `<BASELINE_GROUP>` |
 
 ### Step 10: Pair the objects with compliance
 
@@ -604,7 +609,7 @@ Check these on a pilot Mac in `<BASELINE_PILOT_GROUP>` before you assign `<BASEL
 
 ## Rollback/Recovery
 
-Each of the five objects comes off on its own, and so does the Screensaver profile, and no rung touches `<PROFILES_GROUP>`. A baseline rollback never changes `<PROFILES_GROUP>` membership. What macOS restores when a payload is removed is `[PILOT]`, because no saved source states it.
+Each of the five objects comes off on its own, and so do the Screensaver profile and the three Step 11 profiles, and no rung touches `<PROFILES_GROUP>`. A baseline rollback never changes `<PROFILES_GROUP>` membership. What macOS restores when a payload is removed is `[PILOT]`, because no saved source states it.
 
 **Rung 1: Unassign or delete `macOS Baseline - Firewall`.** Remove the assignment from `<BASELINE_GROUP>` and then from `<BASELINE_PILOT_GROUP>`, or delete the profile. `AllowSigned` and `AllowSignedApp` need no rollback, because this recipe never set them and Apple's declaration says the system sets each to `true` when it is missing from the payload.
 
@@ -626,7 +631,9 @@ Each of the five objects comes off on its own, and so does the Screensaver profi
 
 - **What you lose:** the CIS preference keys that the profile set (reasoning, not a Microsoft or Apple statement). What macOS restores for each key when its payload is removed is `[PILOT]`, because no saved source states it.
 
-**Rung 6: Unassign or delete the three Step 11 profiles.** Remove each assignment from `<BASELINE_GROUP>` and then from `<BASELINE_PILOT_GROUP>`, or delete the profile, and a Mac before macOS 26.4 keeps the Step 6 keys that it already has.
+**Rung 6: Unassign or delete the three Step 11 profiles.** Remove each assignment from `<BASELINE_GROUP>` and then from `<BASELINE_PILOT_GROUP>`, or delete the profile.
+
+- **What you lose:** the Apple Intelligence and Siri restrictions that the three profiles set, which are the ten rules that Step 11's table lists. **[PILOT]** On 2026-12-12 the build-group Mac, a fresh macOS 27.2.1 install, read those ten rules failing before the declarations were assigned, so removing the profiles probably puts those rules back to failing (reasoning from that reading, not a Microsoft or Apple statement). What macOS restores when a declaration is removed is `[PILOT]`, because no saved source states it.
 
 ## Configuration-Caused Failures
 
