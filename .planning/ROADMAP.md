@@ -656,10 +656,10 @@ Plans:
 - [x] 161.16-20-PLAN.md — recipe 21's promotion needs its pass verdict (GC-IN-02); round-2 close gates, range scan and the ten dispositions
 
 **Wave 21** *(blocked on Wave 20 completion)*
-- [ ] 161.16-21-PLAN.md — owner's early-scan and lock-screen readings into evidence first; row 30's wait narrowed, rows 20 and 26 dated, recipe 21 names macOS 27.2.1 (G-161.16-15); owner's lock-screen cause reading checkpoint
+- [ ] 161.16-21-PLAN.md — owner's early-scan, lock-screen and cause readings into evidence first; row 30's wait narrowed, rows 20 and 26 dated, recipe 21 names macOS 27.2.1 (G-161.16-15)
 
 **Wave 22** *(blocked on Wave 21 completion)*
-- [ ] 161.16-22-PLAN.md — locked-session reading as seen, cause unread, into recipes 23 and 24 (G-161.16-12); round-3 close gates, range scan and MUT13 checkpoint
+- [ ] 161.16-22-PLAN.md — locked-session reading as seen into recipes 23 and 24: administrator refusal is row 50 (read), missing options' cause unread [PILOT] (G-161.16-12); round-3 close gates, line-scope and range scans, MUT13 checkpoint
 
 ### Phase 162: Riders — Glossary & DEFER-121-07-A Cleanup
 
