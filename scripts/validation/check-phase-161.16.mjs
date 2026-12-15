@@ -31,8 +31,9 @@
 //   V-161.16-DRIFT      recipe 23's build-group Pilot slots equal the last compared reading's failing set, except a row whose evidence holds a
 //                       timing diagnosis and a recipe-correction divergence, whose OS notes must hold `timing effect` instead (WR-07, D-45),
 //                       and recipe 24's Rollout holds the rebuilt wave 2 line
-//   V-161.16-ROUTES     recipe 21's last Step is Step 11, its table holds each declaration rule with its declaration type and key, and
-//                       recipe 23's Route cell for each of those rules opens with the Step 11 link and names the key (161.16-13); Step 6's
+//   V-161.16-ROUTES     recipe 21's last Step is Step 11, its table holds each declaration rule with its declaration type, key (with its app), value
+//                       and a supervision cell that reads Yes, and recipe 23's Route cell for each of those rules opens with the Step 11 link and
+//                       names the key right after its app (161.16-13, 161.16-18 GC-WR-03); Step 6's
 //                       Apple Intelligence decision says it decides Step 11 and Step 11 opens with that condition (161.16-17, GC-CR-01)
 //
 // CLI: node scripts/validation/check-phase-161.16.mjs --compare <RECORD|RETAKE>
@@ -352,19 +353,19 @@ export const STEP6_HEADING = '### Step 6: Build macOS Baseline - Restrictions';
 export const STEP6_DECIDES = 'decides whether Step 11 is built';
 export const STEP11_CONDITION = 'Build these three profiles only if you chose to restrict Apple Intelligence and Siri in Step 6.';
 export const STEP11_FRAGMENT = '21-mac-secure-baseline.md#step-11-build-macos-baseline---intelligence-and-siri';
-// One entry per rule, from the evidence log's DECLKEY lines: ledger row, rule ID, declaration type, the key's last path segment and
-// its Apps parent (null for a top-level key).
+// One entry per rule, from the evidence log's DECLKEY lines: ledger row, rule ID, declaration type, the key's last path segment, its
+// Apps parent (null for a top-level key) and the value Step 11's table sets (GC-WR-03).
 export const DECL_ROUTES = [
-  { row: 26, rule: 'os_mail_smart_reply_disable', decl: 'com.apple.configuration.intelligence.settings', key: 'AllowSmartReplies', app: 'Mail' },
-  { row: 27, rule: 'os_mail_summary_disable', decl: 'com.apple.configuration.intelligence.settings', key: 'AllowSummary', app: 'Mail' },
-  { row: 30, rule: 'os_notes_transcription_disable', decl: 'com.apple.configuration.intelligence.settings', key: 'AllowTranscription', app: 'Notes' },
-  { row: 31, rule: 'os_notes_transcription_summary_disable', decl: 'com.apple.configuration.intelligence.settings', key: 'AllowTranscriptionSummary', app: 'Notes' },
-  { row: 32, rule: 'os_on_device_dictation_enforce', decl: 'com.apple.configuration.intelligence.settings', key: 'ForceOnDeviceOnlyDictation', app: null },
-  { row: 38, rule: 'os_safari_reader_summary_disable', decl: 'com.apple.configuration.intelligence.settings', key: 'AllowSummary', app: 'Safari' },
-  { row: 52, rule: 'os_writing_tools_disable', decl: 'com.apple.configuration.intelligence.settings', key: 'AllowWritingTools', app: null },
-  { row: 62, rule: 'system_settings_external_intelligence_disable', decl: 'com.apple.configuration.external-intelligence.settings', key: 'Enabled', app: null },
-  { row: 63, rule: 'system_settings_external_intelligence_sign_in_disable', decl: 'com.apple.configuration.external-intelligence.settings', key: 'AllowSignIn', app: null },
-  { row: 86, rule: 'system_settings_siri_disable', decl: 'com.apple.configuration.siri.settings', key: 'Enabled', app: null },
+  { row: 26, rule: 'os_mail_smart_reply_disable', decl: 'com.apple.configuration.intelligence.settings', key: 'AllowSmartReplies', app: 'Mail', value: 'false' },
+  { row: 27, rule: 'os_mail_summary_disable', decl: 'com.apple.configuration.intelligence.settings', key: 'AllowSummary', app: 'Mail', value: 'false' },
+  { row: 30, rule: 'os_notes_transcription_disable', decl: 'com.apple.configuration.intelligence.settings', key: 'AllowTranscription', app: 'Notes', value: 'false' },
+  { row: 31, rule: 'os_notes_transcription_summary_disable', decl: 'com.apple.configuration.intelligence.settings', key: 'AllowTranscriptionSummary', app: 'Notes', value: 'false' },
+  { row: 32, rule: 'os_on_device_dictation_enforce', decl: 'com.apple.configuration.intelligence.settings', key: 'ForceOnDeviceOnlyDictation', app: null, value: 'true' },
+  { row: 38, rule: 'os_safari_reader_summary_disable', decl: 'com.apple.configuration.intelligence.settings', key: 'AllowSummary', app: 'Safari', value: 'false' },
+  { row: 52, rule: 'os_writing_tools_disable', decl: 'com.apple.configuration.intelligence.settings', key: 'AllowWritingTools', app: null, value: 'false' },
+  { row: 62, rule: 'system_settings_external_intelligence_disable', decl: 'com.apple.configuration.external-intelligence.settings', key: 'Enabled', app: null, value: 'false' },
+  { row: 63, rule: 'system_settings_external_intelligence_sign_in_disable', decl: 'com.apple.configuration.external-intelligence.settings', key: 'AllowSignIn', app: null, value: 'false' },
+  { row: 86, rule: 'system_settings_siri_disable', decl: 'com.apple.configuration.siri.settings', key: 'Enabled', app: null, value: 'false' },
 ];
 export function routeProblems(r21, r23, routes = DECL_ROUTES) {
   const problems = [];
@@ -382,13 +383,23 @@ export function routeProblems(r21, r23, routes = DECL_ROUTES) {
   if (at.length === 1 && !(section.find((l) => l.trim() !== '') ?? '').startsWith(STEP11_CONDITION)) problems.push('Step 11 does not open with its Step 6 condition "' + STEP11_CONDITION + '"');
   const ledger = ledgerRows(r23);
   const tick = (s) => '`' + s + '`';
+  const appKey = (d) => (d.app ? d.app + ' ' : '') + tick(d.key);
   for (const d of routes) {
-    const hasRow = section.some((l) => l.startsWith('|') && [d.rule, d.decl, d.key].every((s) => l.includes(tick(s))) && (!d.app || l.includes(d.app)));
-    if (!hasRow) problems.push('the Step 11 table holds no row for ' + d.rule + ' with its declaration type and key ' + d.key);
+    // GC-WR-03: the row is found by its rule ID, then each cell is read: the app word counts only in the key cell.
+    const line = section.find((l) => l.startsWith('| ' + tick(d.rule) + ' |'));
+    if (!line) problems.push('the Step 11 table holds no row for ' + d.rule);
+    else {
+      const c = line.split(/(?<!\\)\|/).slice(1, -1).map((x) => x.trim());
+      if (!(c[1] ?? '').includes(tick(d.decl))) problems.push('Step 11 row ' + d.rule + ': the declaration cell does not hold ' + d.decl);
+      if (c[2] !== appKey(d)) problems.push('Step 11 row ' + d.rule + ': the key cell is not ' + appKey(d));
+      if (c[4] !== tick(d.value)) problems.push('Step 11 row ' + d.rule + ': the Value cell is not ' + tick(d.value));
+      if (!(c[5] ?? '').startsWith('Yes')) problems.push('Step 11 row ' + d.rule + ': the supervision cell does not start with Yes');
+    }
     const r = ledger.find((x) => x.row === d.row && x.id === d.rule);
     if (!r) { problems.push('recipe 23 holds no ledger row ' + d.row + ' for ' + d.rule); continue; }
     if (!r.route.startsWith('[recipe 21 Step 11](' + STEP11_FRAGMENT + ')')) problems.push('row ' + d.row + ' Route cell does not start with the Step 11 link');
     if (!r.route.includes(tick(d.key))) problems.push('row ' + d.row + ' Route cell does not name ' + d.key);
+    else if (!r.route.includes(appKey(d))) problems.push('row ' + d.row + ' Route cell does not put ' + d.app + ' right before ' + d.key);
   }
   return problems;
 }
@@ -422,7 +433,7 @@ const ok = (detail) => ({ pass: true, detail });
 const bad = (problems) => ({ pass: false, detail: problems.join('; ') });
 
 // ── V-161.16-FIXTURES ─────────────────────────────────────────────────────────────────────────
-const EXPECT_CASES = 72;
+const EXPECT_CASES = 76;
 check('V-161.16-FIXTURES', () => {
   const failed = [];
   let n = 0;
@@ -557,18 +568,22 @@ check('V-161.16-FIXTURES', () => {
   t('drift: a Rollout without the rebuilt wave 2 line fires', driftProblems(evRead, ledgerD(), r24D('3 rules (rows 22, 44, 92)')).some((p) => p.includes('Rollout')));
   // routeProblems: a synthetic recipe 21 with Step 11 last and a ledger whose Route cell opens with the Step 11 link
   const D0 = DECL_ROUTES[0];
-  const r21Of = (o = {}) => ['## Steps', STEP6_HEADING, 'Your answer ' + (o.noDecides ? 'is recorded' : STEP6_DECIDES) + ': build the profiles only when you restrict.', '### Step 10: Pair the objects', 'text', ...(o.noHeading ? [] : [STEP11_HEADING]), '', ...(o.noCondition ? ['Build these profiles.', ''] : [STEP11_CONDITION + ' If you chose Not configured there, skip this step.', '']), '| Rule | Declaration | Key |', '|---|---|---|', '| `' + D0.rule + '` | `' + D0.decl + '` | ' + D0.app + ' `' + (o.rowKey ?? D0.key) + '` |', ...(o.notLast ? ['### Step 12: Extra'] : []), '## What the User Sees'].join('\n');
-  const routeCell = (o = {}) => o.route ?? '[recipe 21 Step 11](' + STEP11_FRAGMENT + '): the ' + D0.app + ' `' + (o.cellKey ?? D0.key) + '` key, before macOS 26.4 [recipe 21 Step 6](21-mac-secure-baseline.md#step-6-build-macos-baseline---restrictions): `allowMailSmartReplies`.';
+  const r21Of = (o = {}) => ['## Steps', STEP6_HEADING, 'Your answer ' + (o.noDecides ? 'is recorded' : STEP6_DECIDES) + ': build the profiles only when you restrict.', '### Step 10: Pair the objects', 'text', ...(o.noHeading ? [] : [STEP11_HEADING]), '', ...(o.noCondition ? ['Build these profiles.', ''] : [STEP11_CONDITION + ' If you chose Not configured there, skip this step.', '']), '| Rule | Declaration | Key | Setting in the picker | Value | Needs supervision | Source |', '|---|---|---|---|---|---|---|', '| `' + D0.rule + '` | `' + D0.decl + '` | ' + (o.keyCell ?? D0.app + ' `' + (o.rowKey ?? D0.key) + '`') + ' | **Allow X** under Apps > ' + D0.app + ' | `' + (o.value ?? D0.value) + '` | ' + (o.sup ?? 'Yes: `allowed-enrollments` lists `supervised` alone.') + ' | Apple says "disables ' + D0.app + ' X." |', ...(o.notLast ? ['### Step 12: Extra'] : []), '## What the User Sees'].join('\n');
+  const routeCell = (o = {}) => o.route ?? '[recipe 21 Step 11](' + STEP11_FRAGMENT + '): the ' + D0.app + ' `' + (o.cellKey ?? D0.key) + '` key of the intelligence settings declaration. [recipe 21 Step 6](21-mac-secure-baseline.md#step-6-build-macos-baseline---restrictions): `allowMailSmartReplies`.';
   const r23R = (o = {}) => ['## Rule Ledger', '', '| ' + D0.row + ' | 2.5.1.7 | `' + D0.rule + '` | `documented-route` | ' + routeCell(o) + ' | scope | pilot | pass | notes |', '', '## Next'].join('\n');
   const rp = (a, b) => routeProblems(a, b, [D0]);
   t('routes: Step 11 last, a keyed table row and a Step 11 Route cell are quiet', rp(r21Of(), r23R()).length === 0);
   t('routes: a Route cell that points to Step 6 fires', rp(r21Of(), r23R({ route: '[recipe 21 Step 6](21-mac-secure-baseline.md#step-6-build-macos-baseline---restrictions): the ' + D0.app + ' `' + D0.key + '` key.' })).some((p) => p.includes('Step 11 link')));
   t('routes: a Route cell without the key fires', rp(r21Of(), r23R({ cellKey: 'AllowOther' })).some((p) => p.includes('does not name ' + D0.key)));
-  t('routes: a Step 11 row without the key fires', rp(r21Of({ rowKey: 'AllowOther' }), r23R()).some((p) => p.includes('Step 11 table holds no row')));
+  t('routes: a Step 11 row without the key fires', rp(r21Of({ rowKey: 'AllowOther' }), r23R()).some((p) => p.includes('the key cell is not')));
   t('routes: a missing Step 11 heading fires', rp(r21Of({ noHeading: true }), r23R()).some((p) => p.includes('0 lines equal to the Step 11 heading')));
   t('routes: a Step after Step 11 fires', rp(r21Of({ notLast: true }), r23R()).some((p) => p.includes('not the last Step heading')));
   t('routes: a Step 11 that does not open with the Step 6 condition fires', rp(r21Of({ noCondition: true }), r23R()).some((p) => p.includes('does not open with its Step 6 condition')));
   t('routes: a Step 6 without the Step 11 decision phrase fires', rp(r21Of({ noDecides: true }), r23R()).some((p) => p.includes('no longer decides Step 11')));
+  t('routes: a flipped Value cell fires', rp(r21Of({ value: 'true' }), r23R()).some((p) => p.includes('the Value cell is not')));
+  t('routes: an app word outside the key cell fires', rp(r21Of({ keyCell: '`' + D0.key + '`' }), r23R()).some((p) => p.includes('the key cell is not')));
+  t('routes: a Route cell whose app does not precede the key fires', rp(r21Of(), r23R({ route: routeCell().replace(D0.app + ' `' + D0.key + '`', 'Safari `' + D0.key + '`') })).some((p) => p.includes('right before')));
+  t('routes: a supervision cell that does not read Yes fires', rp(r21Of({ sup: 'No: any Mac.' }), r23R()).some((p) => p.includes('the supervision cell does not start with Yes')));
   if (n !== EXPECT_CASES) failed.push('fixture cases ' + n + ', expected ' + EXPECT_CASES);
   return failed.length ? bad(failed) : ok(EXPECT_CASES + ' fixture cases behave as designed');
 });
@@ -666,7 +681,7 @@ check('V-161.16-ROUTES', () => {
   const r23 = readFile(RECIPES.r23);
   if (r21 === null || r23 === null) return bad(['recipe 21 or recipe 23 is missing']);
   const problems = routeProblems(r21, r23);
-  return problems.length ? bad(problems) : ok('recipe 21 ends with Step 11, its table holds each of the ' + DECL_ROUTES.length + ' rules with its declaration type and key, and each rule\'s recipe 23 Route cell opens with the Step 11 link and names the key; Step 6 says it decides Step 11 and Step 11 opens with that condition');
+  return problems.length ? bad(problems) : ok('recipe 21 ends with Step 11, its table holds each of the ' + DECL_ROUTES.length + ' rules with its declaration type, key and app, value and a supervision cell that reads Yes, and each rule\'s recipe 23 Route cell opens with the Step 11 link and names the key right after its app; Step 6 says it decides Step 11 and Step 11 opens with that condition');
 });
 
 // ── Run (only as the main module, so a mutation run can import the helpers) ────────────────────────
