@@ -1679,3 +1679,19 @@ Plans:
 
 Plans:
 - [ ] TBD (promote with /gsd-review-backlog when ready)
+
+### Phase 999.94: Follow-up — Phase 161.16 deferred UAT follow-up: Test 11 (BACKLOG)
+
+**Goal:** Resolve the UAT checkpoint deferred during Phase 161.16 verification
+**Source phase:** 161.16
+**Deferred at:** 2026-12-15 during /gsd-verify-work 161.16 session completion
+**Follow-ups:**
+- [ ] Test 11 (Read the Apple Intelligence and Siri route on the populations no Mac was read for: macOS 15, macOS 26.0 to 26.x, unsupervised, and supervised 26.4+ holding both Step 6's keys and Step 11's profiles): defer (deferred 2026-12-15)
+
+### Phase 999.95: Follow-up — Phase 161.16 deferred UAT follow-up: Test 13 (BACKLOG)
+
+**Goal:** Resolve the UAT checkpoint deferred during Phase 161.16 verification
+**Source phase:** 161.16
+**Deferred at:** 2026-12-15 during /gsd-verify-work 161.16 session completion
+**Follow-ups:**
+- [ ] Test 13 (Read the iCloud files-and-items check on a Mac that joins the baseline with a signed-in user, D-13): defer (deferred 2026-12-15)
