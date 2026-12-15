@@ -5,11 +5,11 @@ milestone_name: phase summary (Phases 160-167) — IN PROGRESS
 current_phase: "161.16"
 current_phase_name: macOS secure baseline second-Mac stage
 status: planning
-stopped_at: Phase 161.16 context gathered, ready to plan
-last_updated: "2026-12-15T22:02:38.014Z"
+stopped_at: Phase 161.17 context gathered
+last_updated: "2026-12-15T23:44:23.050Z"
 last_activity: 2026-12-10
 last_activity_desc: Phase 161.15 complete, transitioned to Phase 161
-state_head: 42b1f324c1bfa91547583b8bbb1649b4c2337f9e
+state_head: f70e1b446058ec719c73e870b83313deb3a28304
 progress:
   total_phases: 25
   completed_phases: 3
@@ -593,8 +593,8 @@ docs/android-lifecycle/01-android-prerequisites.md
 
 ## Session Continuity
 
-Last session: 2026-12-04T02:52:45.916Z
-Stopped at: Phase 161.15 complete, ready to plan Phase 161
+Last session: 2026-12-15T23:44:02.586Z
+Stopped at: Phase 161.17 context gathered
 Resume file: None
 Next action: `/gsd-execute-phase 161` (resumes 161-04 at Task 2; safe-resume gate will flag the three Task 1 commits)
 
