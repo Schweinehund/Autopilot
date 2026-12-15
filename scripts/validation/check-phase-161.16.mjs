@@ -32,7 +32,8 @@
 //                       timing diagnosis and a recipe-correction divergence, whose OS notes must hold `timing effect` instead (WR-07, D-45),
 //                       and recipe 24's Rollout holds the rebuilt wave 2 line
 //   V-161.16-ROUTES     recipe 21's last Step is Step 11, its table holds each declaration rule with its declaration type and key, and
-//                       recipe 23's Route cell for each of those rules opens with the Step 11 link and names the key (161.16-13)
+//                       recipe 23's Route cell for each of those rules opens with the Step 11 link and names the key (161.16-13); Step 6's
+//                       Apple Intelligence decision says it decides Step 11 and Step 11 opens with that condition (161.16-17, GC-CR-01)
 //
 // CLI: node scripts/validation/check-phase-161.16.mjs --compare <RECORD|RETAKE>
 //   prints the one COMPARE line for that reading's FAILING line in the evidence log; exits 2 when there is no such line.
@@ -346,6 +347,10 @@ export function driftProblems(evidence, r23, r24) {
 
 // ── ROUTES (161.16-13): recipe 21 Step 11 builds the supervised-only declarations that ten ledger rows depend on ─────────────
 export const STEP11_HEADING = '### Step 11: Build macOS Baseline - Intelligence and Siri';
+// GC-CR-01 (161.16-17): Step 11 follows Step 6's recorded answer, so both ends of the link are pinned.
+export const STEP6_HEADING = '### Step 6: Build macOS Baseline - Restrictions';
+export const STEP6_DECIDES = 'decides whether Step 11 is built';
+export const STEP11_CONDITION = 'Build these three profiles only if you chose to restrict Apple Intelligence and Siri in Step 6.';
 export const STEP11_FRAGMENT = '21-mac-secure-baseline.md#step-11-build-macos-baseline---intelligence-and-siri';
 // One entry per rule, from the evidence log's DECLKEY lines: ledger row, rule ID, declaration type, the key's last path segment and
 // its Apps parent (null for a top-level key).
@@ -370,6 +375,11 @@ export function routeProblems(r21, r23, routes = DECL_ROUTES) {
   else if (steps.at(-1) !== STEP11_HEADING) problems.push('the Step 11 heading is not the last Step heading of recipe 21');
   const end = at.length === 1 ? L.findIndex((l, i) => i > at[0] && /^#{2,3} /.test(l)) : -1;
   const section = at.length === 1 ? L.slice(at[0] + 1, end < 0 ? L.length : end) : [];
+  const s6 = L.indexOf(STEP6_HEADING);
+  const s6end = s6 < 0 ? -1 : L.findIndex((l, i) => i > s6 && /^#{2,3} /.test(l));
+  const step6 = s6 < 0 ? '' : L.slice(s6 + 1, s6end < 0 ? L.length : s6end).join('\n');
+  if (!step6.includes(STEP6_DECIDES)) problems.push('Step 6 does not say "' + STEP6_DECIDES + '", so its Apple Intelligence decision no longer decides Step 11');
+  if (at.length === 1 && !(section.find((l) => l.trim() !== '') ?? '').startsWith(STEP11_CONDITION)) problems.push('Step 11 does not open with its Step 6 condition "' + STEP11_CONDITION + '"');
   const ledger = ledgerRows(r23);
   const tick = (s) => '`' + s + '`';
   for (const d of routes) {
@@ -412,7 +422,7 @@ const ok = (detail) => ({ pass: true, detail });
 const bad = (problems) => ({ pass: false, detail: problems.join('; ') });
 
 // ── V-161.16-FIXTURES ─────────────────────────────────────────────────────────────────────────
-const EXPECT_CASES = 70;
+const EXPECT_CASES = 72;
 check('V-161.16-FIXTURES', () => {
   const failed = [];
   let n = 0;
@@ -547,7 +557,7 @@ check('V-161.16-FIXTURES', () => {
   t('drift: a Rollout without the rebuilt wave 2 line fires', driftProblems(evRead, ledgerD(), r24D('3 rules (rows 22, 44, 92)')).some((p) => p.includes('Rollout')));
   // routeProblems: a synthetic recipe 21 with Step 11 last and a ledger whose Route cell opens with the Step 11 link
   const D0 = DECL_ROUTES[0];
-  const r21Of = (o = {}) => ['## Steps', '### Step 10: Pair the objects', 'text', ...(o.noHeading ? [] : [STEP11_HEADING]), '', '| Rule | Declaration | Key |', '|---|---|---|', '| `' + D0.rule + '` | `' + D0.decl + '` | ' + D0.app + ' `' + (o.rowKey ?? D0.key) + '` |', ...(o.notLast ? ['### Step 12: Extra'] : []), '## What the User Sees'].join('\n');
+  const r21Of = (o = {}) => ['## Steps', STEP6_HEADING, 'Your answer ' + (o.noDecides ? 'is recorded' : STEP6_DECIDES) + ': build the profiles only when you restrict.', '### Step 10: Pair the objects', 'text', ...(o.noHeading ? [] : [STEP11_HEADING]), '', ...(o.noCondition ? ['Build these profiles.', ''] : [STEP11_CONDITION + ' If you chose Not configured there, skip this step.', '']), '| Rule | Declaration | Key |', '|---|---|---|', '| `' + D0.rule + '` | `' + D0.decl + '` | ' + D0.app + ' `' + (o.rowKey ?? D0.key) + '` |', ...(o.notLast ? ['### Step 12: Extra'] : []), '## What the User Sees'].join('\n');
   const routeCell = (o = {}) => o.route ?? '[recipe 21 Step 11](' + STEP11_FRAGMENT + '): the ' + D0.app + ' `' + (o.cellKey ?? D0.key) + '` key, before macOS 26.4 [recipe 21 Step 6](21-mac-secure-baseline.md#step-6-build-macos-baseline---restrictions): `allowMailSmartReplies`.';
   const r23R = (o = {}) => ['## Rule Ledger', '', '| ' + D0.row + ' | 2.5.1.7 | `' + D0.rule + '` | `documented-route` | ' + routeCell(o) + ' | scope | pilot | pass | notes |', '', '## Next'].join('\n');
   const rp = (a, b) => routeProblems(a, b, [D0]);
@@ -557,6 +567,8 @@ check('V-161.16-FIXTURES', () => {
   t('routes: a Step 11 row without the key fires', rp(r21Of({ rowKey: 'AllowOther' }), r23R()).some((p) => p.includes('Step 11 table holds no row')));
   t('routes: a missing Step 11 heading fires', rp(r21Of({ noHeading: true }), r23R()).some((p) => p.includes('0 lines equal to the Step 11 heading')));
   t('routes: a Step after Step 11 fires', rp(r21Of({ notLast: true }), r23R()).some((p) => p.includes('not the last Step heading')));
+  t('routes: a Step 11 that does not open with the Step 6 condition fires', rp(r21Of({ noCondition: true }), r23R()).some((p) => p.includes('does not open with its Step 6 condition')));
+  t('routes: a Step 6 without the Step 11 decision phrase fires', rp(r21Of({ noDecides: true }), r23R()).some((p) => p.includes('no longer decides Step 11')));
   if (n !== EXPECT_CASES) failed.push('fixture cases ' + n + ', expected ' + EXPECT_CASES);
   return failed.length ? bad(failed) : ok(EXPECT_CASES + ' fixture cases behave as designed');
 });
@@ -654,7 +666,7 @@ check('V-161.16-ROUTES', () => {
   const r23 = readFile(RECIPES.r23);
   if (r21 === null || r23 === null) return bad(['recipe 21 or recipe 23 is missing']);
   const problems = routeProblems(r21, r23);
-  return problems.length ? bad(problems) : ok('recipe 21 ends with Step 11, its table holds each of the ' + DECL_ROUTES.length + ' rules with its declaration type and key, and each rule\'s recipe 23 Route cell opens with the Step 11 link and names the key');
+  return problems.length ? bad(problems) : ok('recipe 21 ends with Step 11, its table holds each of the ' + DECL_ROUTES.length + ' rules with its declaration type and key, and each rule\'s recipe 23 Route cell opens with the Step 11 link and names the key; Step 6 says it decides Step 11 and Step 11 opens with that condition');
 });
 
 // ── Run (only as the main module, so a mutation run can import the helpers) ────────────────────────
