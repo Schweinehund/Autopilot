@@ -6,16 +6,16 @@ current_phase: "161.16"
 current_phase_name: macOS secure baseline second-Mac stage
 status: planning
 stopped_at: Phase 161.16 context gathered, ready to plan
-last_updated: "2026-12-10T18:11:38.313Z"
+last_updated: "2026-12-15T22:02:38.014Z"
 last_activity: 2026-12-10
 last_activity_desc: Phase 161.15 complete, transitioned to Phase 161
-state_head: 2f8f023ad3350395832760b67259b57d63784191
+state_head: 42b1f324c1bfa91547583b8bbb1649b4c2337f9e
 progress:
-  total_phases: 24
+  total_phases: 25
   completed_phases: 3
-  total_plans: 104
-  completed_plans: 91
-  percent: 4
+  total_plans: 116
+  completed_plans: 113
+  percent: 12
 ---
 
 # Project State
@@ -561,6 +561,7 @@ No open blockers. v1.22 shipped clean: 39/39 Validated, 6/6 phases verified, mil
 - Phase 161.14 inserted after Phase 161: macOS local password policy aligned with the Windows domain GPO, with CISO deviation questions against CIS Level 1, inserted 2026-12-08 under /goal (owner ruling 2026-12-07: a new phase after 161.13, Jira RTS-1061); depends on 161.13
 - Phase 161.15 inserted after Phase 161: macOS secure baseline delivery to the build groups and CIS Level 1 ledger reconciliation, inserted 2026-12-08 under /goal (owner ruling 2026-12-08: a new phase, not a quick); depends on 161.14
 - Phase 161.16 inserted after Phase 161.15: macOS secure baseline second-Mac stage (owed 161.9 recipe 21 pilot + D-14 external storage hand check), Phase 161.15 owner ruling R4 (URGENT)
+- Phase 161.17 inserted after Phase 161: Windows 11 Autopilot Entra-joined CIS L1 build: tenant inventory, build A and B groups and group tags, and the private Windows group ledger
 
 ## Deferred Items
 
