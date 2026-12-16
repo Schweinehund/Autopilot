@@ -504,6 +504,15 @@ No open blockers. v1.22 shipped clean: 39/39 Validated, 6/6 phases verified, mil
 - **Phase 167 hand-off:** add the STRING `'161.16'` to `CHAIN_EXTRA`; `scripts/validation/check-phase-161.16.mjs` reads `Result: 7 PASS, 0 FAIL, 0 SKIPPED`. Its scope note is in ROADMAP Phase 167 criterion 3 and REQUIREMENTS HARN-04. MUT12 reads `killed=30` and MUT13 `killed=193` at the close; apex 117/0/0.
 - **Flips (from plan frontmatter):** S2M-05 at 161.16-11; S2M-01 to S2M-04 flipped at the earlier plan boundaries. Nothing pushed (D-20): `/gsd-verify-work 161.16`, `/gsd-secure-phase 161.16` and the review are owed, then the owner pushes after the range scan reads clean.
 
+**Phase 161.17 carry-forwards (2026-12-15; plans 1-5 executed):**
+
+- **Outcome:** 24 families and 12 settings read; two build groups created and the pilot tagged on the owner's go-ahead; build A 1 member, build B 0; the close re-sweep read 103 broad records against 103 in the snapshot with 0 changed, 0 added, 0 removed, so 0 changes by this phase, and nothing assigned to either build group.
+- **Close sequence (D-27, D-28):** the phase verification and `/gsd-secure-phase 161.17`, with no owner UAT and no code review because nothing under `docs/` changed; then re-run both outgoing-range scans at the final HEAD, after the close commits (`--push HEAD --not --remotes=origin`, once with the Windows ledger and once with the macOS ledger), and push only when both read `hits=0`; the pre-push hook scans the macOS ledger only (git config `autopilot.needleLedger`), so the Windows scan is run by hand; Jira RTS-1064 moves to Done after the phase completes.
+- **STATE edits:** a `state.*` call rewrites the first `Phase:` line; restore other phases' records from HEAD after each such call.
+- **Ledger rule (D-04, D-06):** the two build groups take no assignment until a later Windows phase, and every assignment is recorded in the private Windows ledger first; build B stays unassigned until the build B phase.
+- **Hand-offs:** the D-14 flags go to the phases that own those settings; the D-13 compliance decision to the CIS L1 delivery phase; the domain admin's answers (D-16, D-18) to the WHfB phase; the pilot reset (D-09) to the Autopilot phase or the build A pilot.
+- **Flips (from plan frontmatter):** WIN-01 at 161.17-02, WIN-02 at 161.17-03, WIN-03 at 161.17-04, WIN-04 at 161.17-05. Nothing pushed by a plan.
+
 ### Quick Tasks Completed
 
 | # | Description | Date | Commit | Directory |
