@@ -189,6 +189,15 @@ This section was added 2026-12-10 for Phase 161.16, inserted after Phase 161.15 
 - [x] **S2M-04**: 161.9 UAT test 1 is recorded against its expected text (the nine 161.9-05 items, the 261128-cfx readings, the Step 1 inventory and the Extend-route exclusion); every readable recipe 21 PILOT tag is read or corrected and every unreadable one is listed with its reason; the USB check runs after the reading of record, or is recorded as declined with a backlog route, which keeps recipe 21 in Draft; the private readings of the login window dialog, the expiry and forced-change prompts and the mixed-case rule are taken or recorded as not read; each applied setting's reversal is read or marked PILOT not read; and recipes 21, 23 and 24 record the readings, with rows 18 and 88 named as the first exception candidates for the CISO.
 - [x] **S2M-05**: Recipe 21 is promoted by flip-then-register on a pass and recipes 23 and 24 leave Draft with it, or each stays Draft with the failing reading or the declined check named; the leaves, fixtures and mutants that pin the replaced sentences moved in the single commit made before any tenant change; scripts/validation/check-phase-161.16.mjs pins the expected set, the reading grammar, the tag readings, the promotion coherence and the no-secrets rule; and Phase 167's scope note names the STRING '161.16' for CHAIN_EXTRA.
 
+### Windows 11 -- tenant preparation for the Autopilot CIS Level 1 build (WIN)
+
+This section was added 2026-12-15 for Phase 161.17, the first phase of the Windows 11 track; decisions in 161.17-CONTEXT.md D-01 to D-29. No tenant identifier appears in these rows.
+
+- [ ] **WIN-01**: A dated, read-only inventory of every Windows-capable Intune object family that can reach the Windows build devices (the 24 family keys fixed in 161.17-01-PLAN.md) is taken with GET calls whose field lists never return a secret-bearing field; every assignment to All Devices, All Users or an owner-confirmed broad dynamic device group is recorded and flagged in the private Windows group ledger, with the deployment profile and Enrollment Status Page key settings; every family has a dated entry there, and the committed evidence carries only counts and object types.
+- [ ] **WIN-02**: The tenant-level settings the build depends on (device join and its limits, local administrators, Windows LAPS, BitLocker key self-service, the MDM user scope, enrollment restrictions and limit, the tenant-wide Windows Hello for Business setting, the naming templates in use, the user sync type, and a read-only Conditional Access check or "unknown") and the All Devices Windows compliance policy's settings are read without change and recorded in the private ledger, with the on-premises facts and a written ask for the domain admin kept there only; the committed evidence carries only counts.
+- [ ] **WIN-03**: After the tag collision checks pass and the spare pilot device's pre-state is read, the build A and build B plain dynamic security device groups, each with an exact group-tag rule, are created and the build A tag is set on the pilot device, only on the owner's explicit go-ahead on the exact values; every write is read back, build A holds exactly the pilot device's Entra object, build B holds no member, and the pilot gained no group other than build A.
+- [ ] **WIN-04**: At the close, the build groups' rules and membership are read back again with nothing assigned to either group, every change to the broad-assignment objects since the inventory is accounted for with none made by this phase, the private ledger has an entry for every family and setting key and is linked both ways with the macOS ledger and from the memory index, and the count-only needle scan reads zero over the tracked files and the outgoing push range against both private ledgers.
+
 ### ClickOnce — STORIS SCiX kiosk investigation (CLK)
 
 `[MEASURED]` `Trace-StorisEula.ps1` ships in `assets/recipes/06-walk-up-avd-kiosk/diagnostics/` and RE-237 states it is untested. STORIS SCiX has no public documentation — every claim is `[PILOT]`.
@@ -320,6 +329,10 @@ Which phases cover which requirements.
 | S2M-03 | Phase 161.16 | Complete |
 | S2M-04 | Phase 161.16 | Complete |
 | S2M-05 | Phase 161.16 | Complete |
+| WIN-01 | Phase 161.17 | Pending |
+| WIN-02 | Phase 161.17 | Pending |
+| WIN-03 | Phase 161.17 | Pending |
+| WIN-04 | Phase 161.17 | Pending |
 | CLK-01 | Phase 163 | Pending |
 | CLK-02 | Phase 163 | Pending |
 | HYG-01 | Phase 162 | Pending |
@@ -333,10 +346,10 @@ Which phases cover which requirements.
 
 **Coverage:**
 
-- v1.23 requirements: 77 total
-- Mapped to phases: 77
+- v1.23 requirements: 81 total
+- Mapped to phases: 81
 - Unmapped: 0
 
 ---
 *Requirements defined: 2026-09-10*
-*Last updated: 2026-12-10 (Phase 161.16 plan 01): 77/77 requirements mapped across 24 phases (160-167 plus the inserted 161.1 to 161.16), zero orphans*
+*Last updated: 2026-12-15 (Phase 161.17 plan 01): 81/81 requirements mapped across 25 phases (160-167 plus the inserted 161.1 to 161.17), zero orphans*
