@@ -670,7 +670,7 @@ Plans:
 **Goal:** Start the Windows 11 build without touching production Windows devices: a read-only inventory of every Windows Intune object that could reach the build devices (assignments to All Devices or All Users, the default and targeted Enrollment Status Pages, the tenant-wide Windows Hello for Business enrollment setting, existing compliance policies), the build A and build B device groups fed by one Autopilot group tag each, and a private group ledger that records every assignment and never enters a committed file. Inserted 2026-12-15 by owner ruling, one phase at a time; the design and owner rulings 1-10 are in `.planning/specs/2026-12-15-windows-11-autopilot-cis-l1-design.md`, which the phase discussion reads as its starting context. Later Windows phases (Autopilot build, Windows Hello for Business and cloud Kerberos trust, CIS L1 ledger and check, CIS L1 delivery, build A layer, build A pilot, build B) are inserted as each previous phase closes.
 **Requirements**: WIN-01, WIN-02, WIN-03, WIN-04
 **Depends on:** Nothing in v1.23 (Windows track, runs in parallel with the macOS 161.x phases)
-**Plans:** 4/5 plans executed
+**Plans:** 5/5 plans executed
 
 Plans:
 **Wave 1**
@@ -686,7 +686,7 @@ Plans:
 - [x] 161.17-04-PLAN.md — tag collision checks and pilot pre-state, owner go-ahead on the exact values, then both groups and the pilot tag written and read back
 
 **Wave 5** *(blocked on Wave 4 completion)*
-- [ ] 161.17-05-PLAN.md — close read-back and broad diff, ledger completeness, needle scans over the tree and the outgoing range against both ledgers, STATE close sequence
+- [x] 161.17-05-PLAN.md — close read-back and broad diff, ledger completeness, needle scans over the tree and the outgoing range against both ledgers, STATE close sequence
 
 ### Phase 162: Riders — Glossary & DEFER-121-07-A Cleanup
 

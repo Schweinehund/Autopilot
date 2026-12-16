@@ -196,7 +196,7 @@ This section was added 2026-12-15 for Phase 161.17, the first phase of the Windo
 - [x] **WIN-01**: A dated, read-only inventory of every Windows-capable Intune object family that can reach the Windows build devices (the 24 family keys fixed in 161.17-01-PLAN.md) is taken with GET calls whose field lists never return a secret-bearing field; every assignment to All Devices, All Users or an owner-confirmed broad dynamic device group is recorded and flagged in the private Windows group ledger, with the deployment profile and Enrollment Status Page key settings; every family has a dated entry there, and the committed evidence carries only counts and object types.
 - [x] **WIN-02**: The tenant-level settings the build depends on (device join and its limits, local administrators, Windows LAPS, BitLocker key self-service, the MDM user scope, enrollment restrictions and limit, the tenant-wide Windows Hello for Business setting, the naming templates in use, the user sync type, and a read-only Conditional Access check or "unknown") and the All Devices Windows compliance policy's settings are read without change and recorded in the private ledger, with the on-premises facts and a written ask for the domain admin kept there only; the committed evidence carries only counts.
 - [x] **WIN-03**: After the tag collision checks pass and the spare pilot device's pre-state is read, the build A and build B plain dynamic security device groups, each with an exact group-tag rule, are created and the build A tag is set on the pilot device, only on the owner's explicit go-ahead on the exact values; every write is read back, build A holds exactly the pilot device's Entra object, build B holds no member, and the pilot gained no group other than build A.
-- [ ] **WIN-04**: At the close, the build groups' rules and membership are read back again with nothing assigned to either group, every change to the broad-assignment objects since the inventory is accounted for with none made by this phase, the private ledger has an entry for every family and setting key and is linked both ways with the macOS ledger and from the memory index, and the count-only needle scan reads zero over the tracked files and the outgoing push range against both private ledgers.
+- [x] **WIN-04**: At the close, the build groups' rules and membership are read back again with nothing assigned to either group, every change to the broad-assignment objects since the inventory is accounted for with none made by this phase, the private ledger has an entry for every family and setting key and is linked both ways with the macOS ledger and from the memory index, and the count-only needle scan reads zero over the tracked files and the outgoing push range against both private ledgers.
 
 ### ClickOnce — STORIS SCiX kiosk investigation (CLK)
 
@@ -332,7 +332,7 @@ Which phases cover which requirements.
 | WIN-01 | Phase 161.17 | Complete |
 | WIN-02 | Phase 161.17 | Complete |
 | WIN-03 | Phase 161.17 | Complete |
-| WIN-04 | Phase 161.17 | Pending |
+| WIN-04 | Phase 161.17 | Complete |
 | CLK-01 | Phase 163 | Pending |
 | CLK-02 | Phase 163 | Pending |
 | HYG-01 | Phase 162 | Pending |
