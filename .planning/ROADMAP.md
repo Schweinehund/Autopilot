@@ -1728,3 +1728,12 @@ Plans:
 **Deferred at:** 2026-12-15 during /gsd-verify-work 161.16 session completion
 **Follow-ups:**
 - [ ] Test 13 (Read the iCloud files-and-items check on a Mac that joins the baseline with a signed-in user, D-13): defer (deferred 2026-12-15)
+
+### Phase 999.96: Login window payload delivered at both device and user scope on a build-group Mac (BACKLOG)
+
+**Goal:** [Captured for future planning] Phase 161.16 UAT test 16 partial reading (owner diagnostic handoff, 2026-12-16): the build-group Mac holds the `com.apple.loginwindow` managed preferences twice, once at device scope and once under the signed-in user, with the same contents and different PayloadUUIDs. Apple lists the LoginWindow payload as device-channel only, so a user-scoped copy suggests a second policy, or recipe 21's login window profile, assigned to a user group. Find the Intune object that produces the user-scoped copy and remove or consolidate it, then check whether recipe 21's assignment guidance needs a note. Related: 999.93 (duplicate firewall and System Policy Control profiles). Keep the PayloadUUIDs and host name out of committed files.
+**Requirements:** TBD
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (promote with /gsd-review-backlog when ready)
