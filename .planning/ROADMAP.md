@@ -694,14 +694,14 @@ Plans:
 **Goal:** The second Windows 11 phase writes the Autopilot build recipe for the build groups that Phase 161.17 created: the user-driven, Entra-joined deployment profile, a build-scoped Enrollment Status Page, the device naming template, the group tag to build group mapping, and the Entra join settings, with every assignment recorded first in the private Windows group ledger. Phase 161.17 left the pilot holding the earlier office-tag Autopilot profile, because Intune keeps a device's last assigned profile until another one targets it; so this phase assigns a profile to build A before the pilot is reset. Inserted 2026-12-16 by owner ruling, one phase at a time; the design and owner rulings 1-10 are in `.planning/specs/2026-12-15-windows-11-autopilot-cis-l1-design.md` (item 2 of its proposed shape), which the phase discussion reads as its starting context.
 **Requirements**: WIN-05, WIN-06, WIN-07, WIN-08
 **Depends on:** Phase 161.17 (build groups, group tags and the private ledger)
-**Plans:** 1/6 plans executed
+**Plans:** 2/6 plans executed
 
 Plans:
 **Wave 1**
 - [x] 161.18-01-PLAN.md — tracer: evidence grammar check, four private ledger sections with 0 new needles, both needle scans; gate baselines; WIN-05 to WIN-08 added inside a check-phase-54 and apex bracket
 
 **Wave 2** *(blocked on Wave 1 completion)*
-- [ ] 161.18-02-PLAN.md — read-only: live name-rule re-read, prefix collision and budget checks, proposed names as private needles, MDM scope, ESP app counts, network closure with before-sets, pilot state
+- [x] 161.18-02-PLAN.md — read-only: live name-rule re-read, prefix collision and budget checks, proposed names as private needles, MDM scope, ESP app counts, network closure with before-sets, pilot state
 
 **Wave 3** *(blocked on Wave 2 completion)*
 - [ ] 161.18-03-PLAN.md — owner go-ahead on the exact values, then the build A deployment profile and ESP created, read back, owner-read and assigned to build A only
