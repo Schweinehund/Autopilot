@@ -1191,7 +1191,7 @@
         },
         "161.17": {
           "issueKey": "RTS-1064",
-          "status": "todo",
+          "status": "in_progress",
           "name": "Windows 11 Autopilot Entra-joined CIS L1 build: tenant inventory, build A and B groups and group tags, and the private Windows group ledger"
         }
       },
