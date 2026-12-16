@@ -1186,7 +1186,7 @@
         },
         "161.16": {
           "issueKey": "RTS-1063",
-          "status": "in_progress",
+          "status": "done",
           "name": "macOS secure baseline second-Mac stage: the owed recipe 21 pilot and the external storage hand check"
         },
         "161.17": {
