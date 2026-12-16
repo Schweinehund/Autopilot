@@ -28,7 +28,7 @@
 - ✅ **v1.1 APv2 Documentation & Admin Setup Guides** — Phases 11-19 (shipped 2026-04-13)
 - ✅ **v1.0 Autopilot Documentation & Troubleshooting Guides** — Phases 1-10 (shipped 2026-04-10)
 
-**Active milestone: v1.23.** Roadmap created 2026-09-10 — 81/81 requirements mapped across 25 phases (160-167 plus the inserted 161.1, 161.2, 161.3, 161.4, 161.5, 161.6, 161.7, 161.8, 161.9, 161.10, 161.11, 161.12, 161.13, 161.14, 161.15, 161.16 and 161.17; Phase 161.4 has no requirement ID yet), zero orphans. Phase numbering continues from the v1.22 close at Phase 159. Next: `/gsd-discuss-phase 160`.
+**Active milestone: v1.23.** Roadmap created 2026-09-10 — 85/85 requirements mapped across 26 phases (160-167 plus the inserted 161.1, 161.2, 161.3, 161.4, 161.5, 161.6, 161.7, 161.8, 161.9, 161.10, 161.11, 161.12, 161.13, 161.14, 161.15, 161.16, 161.17 and 161.18; Phase 161.4 has no requirement ID yet), zero orphans. Phase numbering continues from the v1.22 close at Phase 159. Next: `/gsd-discuss-phase 160`.
 
 ## Phases
 
@@ -692,7 +692,7 @@ Plans:
 ### Phase 161.18: Windows 11 Autopilot build recipe: deployment profile, ESP, device naming, group tag to build group mapping and Entra join settings (INSERTED)
 
 **Goal:** The second Windows 11 phase writes the Autopilot build recipe for the build groups that Phase 161.17 created: the user-driven, Entra-joined deployment profile, a build-scoped Enrollment Status Page, the device naming template, the group tag to build group mapping, and the Entra join settings, with every assignment recorded first in the private Windows group ledger. Phase 161.17 left the pilot holding the earlier office-tag Autopilot profile, because Intune keeps a device's last assigned profile until another one targets it; so this phase assigns a profile to build A before the pilot is reset. Inserted 2026-12-16 by owner ruling, one phase at a time; the design and owner rulings 1-10 are in `.planning/specs/2026-12-15-windows-11-autopilot-cis-l1-design.md` (item 2 of its proposed shape), which the phase discussion reads as its starting context.
-**Requirements**: TBD (set at the phase discussion)
+**Requirements**: WIN-05, WIN-06, WIN-07, WIN-08
 **Depends on:** Phase 161.17 (build groups, group tags and the private ledger)
 **Plans:** 6 plans
 
