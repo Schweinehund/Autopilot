@@ -1196,7 +1196,7 @@
         },
         "161.18": {
           "issueKey": "RTS-1067",
-          "status": "todo",
+          "status": "in_progress",
           "name": "Windows 11 Autopilot build recipe: deployment profile, ESP, device naming, group tag to build group mapping and Entra join settings"
         }
       },
