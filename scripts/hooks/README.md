@@ -90,8 +90,10 @@ export AUTOPILOT_NEEDLE_LEDGER="<path to your private ledger>"
 git config --local autopilot.needleLedger "<path to your private ledger>"   # stored in the untracked .git/config
 ```
 
-The environment variable wins. `git config --type=path` expands a leading `~/`, so the stored value needs
-no user name.
+The environment variable wins and names one ledger. The config key can hold several ledgers, one per tenant
+ledger; add each one after the first with `git config --local --add autopilot.needleLedger "<path>"`, and the
+hook scans the push against every one in turn. A configured ledger that is missing is skipped with a warning.
+`git config --type=path` expands a leading `~/`, so the stored value needs no user name.
 
 - **What is scanned.** Every blob that is new on the remote at any pushed commit, including one deleted later
   in the same range, plus every commit and tag object (identity lines and message). A scan of the checked-out

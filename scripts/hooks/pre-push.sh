@@ -16,8 +16,8 @@
 # after the per-ref checks, run the 161.11 count-only tenant needle scan over the
 # objects this push would publish (every new blob at every pushed commit, plus the
 # commit and tag objects) and block on any hit. The ledger location comes from the
-# env var AUTOPILOT_NEEDLE_LEDGER, else `git config --type=path autopilot.needleLedger`,
-# which lives in the untracked .git/config. Output is the tool's count line and the
+# env var AUTOPILOT_NEEDLE_LEDGER, else every value of `git config --type=path --get-all
+# autopilot.needleLedger` (one per tenant ledger, each scanned in turn), which lives in the untracked .git/config. Output is the tool's count line and the
 # hit paths only, never a needle or the ledger path. With no ledger configured, or
 # the file missing, the scan is SKIPPED with a loud stderr WARNING and the push is
 # allowed. With a ledger configured, a missing scan tool or a tool failure blocks.
@@ -90,9 +90,18 @@ done
 
 # 5. Tenant needle scan. Runs once, after the loop, so the tool cannot read the ref lines on stdin.
 if [ "${#scan_revs[@]}" -gt 0 ]; then
-  ledger="${AUTOPILOT_NEEDLE_LEDGER:-}"
-  [ -n "$ledger" ] || ledger="$(git config --type=path --get autopilot.needleLedger || true)"
-  if [ -z "$ledger" ] || [ ! -f "$ledger" ]; then
+  # One ledger from the env var, else every value of the multi-valued config key (one per tenant ledger).
+  ledgers=()
+  if [ -n "${AUTOPILOT_NEEDLE_LEDGER:-}" ]; then
+    ledgers=("$AUTOPILOT_NEEDLE_LEDGER")
+  else
+    while IFS= read -r l; do [ -n "$l" ] && ledgers+=("$l"); done < <(git config --type=path --get-all autopilot.needleLedger || true)
+  fi
+  readable=()
+  for l in "${ledgers[@]}"; do
+    if [ -f "$l" ]; then readable+=("$l"); else echo "pre-push: WARNING - a configured needle ledger is not readable; it is SKIPPED." >&2; fi
+  done
+  if [ "${#readable[@]}" -eq 0 ]; then
     echo "pre-push: WARNING - tenant needle scan SKIPPED: no readable ledger configured." >&2
     echo "pre-push: WARNING - set env var AUTOPILOT_NEEDLE_LEDGER or git config key autopilot.needleLedger." >&2
   else
@@ -106,12 +115,14 @@ if [ "${#scan_revs[@]}" -gt 0 ]; then
       echo "pre-push: fix the ledger setting, or bypass with 'git push --no-verify'" >&2
       exit 1
     fi
-    rc=0
-    node "$scan_tool" "$ledger" --push "${scan_revs[@]}" --not --remotes="$remote_name" < /dev/null || rc=$?
-    if [ "$rc" -ne 0 ]; then
-      echo "pre-push: REJECTED - tenant needle scan exited $rc (1 = hits or an empty ledger, 2 = ledger unreadable; counts and paths above)" >&2
-      exit 1
-    fi
+    for ledger in "${readable[@]}"; do
+      rc=0
+      node "$scan_tool" "$ledger" --push "${scan_revs[@]}" --not --remotes="$remote_name" < /dev/null || rc=$?
+      if [ "$rc" -ne 0 ]; then
+        echo "pre-push: REJECTED - tenant needle scan exited $rc (1 = hits or an empty ledger, 2 = ledger unreadable; counts and paths above)" >&2
+        exit 1
+      fi
+    done
   fi
 fi
 
