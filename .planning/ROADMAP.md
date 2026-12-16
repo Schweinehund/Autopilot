@@ -667,11 +667,11 @@ Plans:
 **Goal:** Start the Windows 11 build without touching production Windows devices: a read-only inventory of every Windows Intune object that could reach the build devices (assignments to All Devices or All Users, the default and targeted Enrollment Status Pages, the tenant-wide Windows Hello for Business enrollment setting, existing compliance policies), the build A and build B device groups fed by one Autopilot group tag each, and a private group ledger that records every assignment and never enters a committed file. Inserted 2026-12-15 by owner ruling, one phase at a time; the design and owner rulings 1-10 are in `.planning/specs/2026-12-15-windows-11-autopilot-cis-l1-design.md`, which the phase discussion reads as its starting context. Later Windows phases (Autopilot build, Windows Hello for Business and cloud Kerberos trust, CIS L1 ledger and check, CIS L1 delivery, build A layer, build A pilot, build B) are inserted as each previous phase closes.
 **Requirements**: WIN-01, WIN-02, WIN-03, WIN-04
 **Depends on:** Nothing in v1.23 (Windows track, runs in parallel with the macOS 161.x phases)
-**Plans:** 5 plans
+**Plans:** 1/5 plans executed
 
 Plans:
 **Wave 1**
-- [ ] 161.17-01-PLAN.md — tracer: evidence grammar check, private ledger skeleton and links, both needle scans on an empty ledger; WIN-01 to WIN-04 added with gates before and after
+- [x] 161.17-01-PLAN.md — tracer: evidence grammar check, private ledger skeleton and links, both needle scans on an empty ledger; WIN-01 to WIN-04 added with gates before and after
 
 **Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 161.17-02-PLAN.md — read-only inventory of 24 object families and every dynamic group rule (owner signed in), owner-confirmed broad set, D-14 flags and the dated snapshot

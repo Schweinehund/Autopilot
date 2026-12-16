@@ -5,16 +5,16 @@ milestone_name: phase summary (Phases 160-167) — IN PROGRESS
 current_phase: "161.17"
 current_phase_name: "Windows 11 Autopilot Entra-joined CIS L1 build: tenant inventory, build A and B groups and group tags, and the private Windows group ledger"
 status: executing
-stopped_at: Phase 161.17 planned
-last_updated: "2026-12-16T01:39:37.322Z"
+stopped_at: Completed 161.17-01-PLAN.md
+last_updated: "2026-12-16T01:49:32.078Z"
 last_activity: 2026-12-15
 last_activity_desc: Phase 161.17 execution started
-state_head: e7f5dc498617ac4e53fd7b97be3d842bc5998296
+state_head: 8e1ac46c7f6495a251b1c8e110a79e89a8d791cb
 progress:
   total_phases: 25
   completed_phases: 3
   total_plans: 121
-  completed_plans: 113
+  completed_plans: 114
   percent: 12
 ---
 
@@ -64,7 +64,7 @@ Plan: 5 of 5 complete. The owner first declined the pilot, then started it on 20
 Status: Pilot done so far, all readings committed to recipe 18 as bold [PILOT]: Step 1 (two legacy update profiles found, neither assigned), Step 2 (pilot group assigned, 2 Macs; broad group created as a Dynamic Device group, rule device.deviceOSType -eq "MacMDM", pilot excluded at policy assignment), Step 3 values (Delay in Days pilot 3 / broad 10, Install Time 12:00, deferrals pilot 2 / broad 7 for minor, major and system, Notifications default true), Steps 4-5 pilot policies created and assigned to the pilot group only (Software Update Settings: deferrals 2, Download / Install OS Updates / Install Security Update AlwaysOn, Program Enrollment AlwaysOff; Enforce Latest: Delay 3, Install Time 12:00). Readings: catalog names and preview / (Unsupported) labels; Enforce Latest scheduled a major upgrade (26.5.2 to 27.2.1, notification text recorded); Delay in Days counted from policy creation for an already-posted update; deadline shown in the notification, not in System Settings (Verification pass rule amended to read the notification); automatic update controls on and greyed out and no beta option while enforcement assigned; Supervised Yes for both pilot Macs. Tenant object names are in the Intune admin center (policies named "macOS - DDM Software Update Settings - Pilot" and "macOS - DDM Enforce Latest - Pilot").
 Next (resume here): (1) read in Intune whether both pilot policies report Success and the pilot Mac's per-device "macOS software updates" report (current version, pending version, install state, install reason); (2) after the scheduled deadline 2026-11-29 12:00 local, ask the owner whether the 26.5.2 pilot Mac upgraded to 27.2.1 on its own and its OS version after; (3) if both pass, create the broad group's two policies (Delay 10, deferrals 7, same other values) assigned to the broad group with the pilot group under Excluded groups; record each reading in recipe 18, run the leaf, check-phase-54, C17, nav-hub and check-prose-style, commit; (4) then the D-24 status decision (Approved only if the pilot passed; flip-then-register with the publish canary 238 to 239 in one commit) via /gsd-verify-work 161.6. Before any further pilot write-back the SECURITY carried obligation applies: no tenant, device or user names in docs; land backlog 999.16 or re-run /gsd-secure-phase 161.6 after write-back. 161.5-05, 161.3-04 and 161-04 are still paused at owner checkpoints.
 Also in progress (2026-11-26): (a) Phase 161.5-05 recipe 17 owner pilot: Steps 1-6 done and committed as [PILOT] (e9cc4fe7, 8db992eb, 55cbe4c9, 5efbce24, 05093bbc): real_time, no other filter, no existing MAU profile, the five profiles at 6f37485b plus the Defender MAU profile and com.microsoft.wdav.xml (tamper audit) in the owner's Downloads folder (defender-mac-profiles), seven Custom profiles created on Device channel and assigned to the Defender profiles group (0 devices at creation). Resume at Step 7: once a Mac enrolls into that group, read all seven profiles' check-in reports for Succeeded and the owner's `sudo profiles show -type configuration` output, then Step 8 onboarding. Before Step 7 resumes (Phase 161.8 plan 03, 2026-11-27): recipe 17 and guide 13 now name the Microsoft AutoUpdate profile without the Defender prefix and describe it as one profile shared with recipe 20; the profile already uploaded is unchanged and Step 7 needs no new action; renaming the tenant's profile to match and extending it with the Office records are owner actions, taken only after recipe 20 Step 3's reading and after confirming which Macs the Defender profiles group reaches. The owner plans to wipe and ADE re-enroll the pilot Mac for the SentinelOne and GlobalProtect pilots; recipe 18's 26.5.2 pilot Mac must not be wiped before the 2026-11-29 deadline. (b) Phase 161.7 (macOS FileVault recipe, inserted 2026-11-26 under /goal): discuss done (grill tree, Finder 37 / Adversary / Referee 36 real, CONTEXT D-01..D-31, D-02 amended to no scoped correction), FVE-01..02, Jira RTS-1034; next /gsd-plan-phase 161.7. Owner answered on 2026-11-26 which enrollment profile the Defender Macs use; see the open tenant action on the Phase line.
-Last activity: 2026-12-15 — Phase 161.17 execution started
+Last activity: 2026-12-15 — Phase 161.17 plan 01 complete (leak-control path proven, WIN-01..04 added; plan 02 next)
 Last activity: 2026-12-10 — Phase 161.15 complete, transitioned to Phase 161
 Last activity: 2026-12-10 - Completed quick task 261210-b44: recipe 23 row 50 trade-off from the pilot reading (999.88 done, 999.81 partly done)
 Last activity: 2026-12-09 - Completed quick task 261208-poy: GPO range-scan gaps from the nqd ponytail review
@@ -190,6 +190,7 @@ Previous activity: 2026-11-25 - recipe 18 owner pilot Steps 1-6 and Verification
 | Phase 161.12 P03 | 95min | 3 tasks | 7 files |
 | Phase 161.12 P04 | 19min | 3 tasks | 12 files |
 | Phase 161.12 P05 | 62min | 3 tasks | 12 files |
+| Phase 161.17 P01 | 15 min | 2 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -309,6 +310,7 @@ Previous activity: 2026-11-25 - recipe 18 owner pilot Steps 1-6 and Verification
 - [Phase 161.12]: 161.12-03: recipe 21 builds five objects; one preference domain stays in one object; Step 6 supervision cells read Apple's Mac restrictions table; the timed key row is scoped to recipe 22's Time Server route
 - [Phase 161.12]: Password policy and screenUnlockMode are recorded as pending the CISO; screenUnlockMode is not applied on Platform SSO Macs until a pilot reads it
 - [Phase 161.12]: 161.12-05: findings that argue for a different projection (rows 22, 94, ten unknown rows, row 86) are recorded as orchestrator questions and not moved; judge entries that misread the packet's context excerpt were declined after measuring each key block; recipe 23 keeps macOS 15, 26 or 27 as its floor but builds report scripts for 27 and 26 only
+- [Phase 161.17]: 161.17-01: family-key (24) and setting-key (12) lists fixed and encoded in the phase evidence grammar check; WIN-01..WIN-04 declared in no plan frontmatter at 01 so none flips
 
 ### Pending Todos
 
@@ -596,8 +598,8 @@ docs/android-lifecycle/01-android-prerequisites.md
 
 ## Session Continuity
 
-Last session: 2026-12-15T23:44:02.586Z
-Stopped at: Phase 161.17 context gathered
+Last session: 2026-12-16T01:49:23.627Z
+Stopped at: Completed 161.17-01-PLAN.md
 Resume file: None
 Next action: `/gsd-execute-phase 161` (resumes 161-04 at Task 2; safe-resume gate will flag the three Task 1 commits)
 
