@@ -297,6 +297,7 @@ Step-by-step, admin-decision-point-driven provisioning recipes -- each yields a 
 | [Mac Location Services and Automatic Time Zone through Intune](recipes/22-mac-location-services.md) | Keep the time zone right on ADE-enrolled, Intune-managed Macs with a root shell script that aims to turn on Location Services and automatic time zone and a custom attribute that reports the state, or with the Time Server payload for one fixed zone, assigned to a location pilot group and then a location group, with verification, rollback and a failure table |
 | [Mac CIS Level 1 Compliance: Rule Ledger and Report-Only Check through Intune](recipes/23-mac-cis-level-1-compliance.md) | Give every one of the 97 rules of mSCP's CIS Level 1 baseline for macOS 27 one disposition in a ledger, and read the failing rules with a report-only root shell script and a custom attribute, without changing any setting on the Mac, on ADE-enrolled, Intune-managed Macs that take the baseline of recipe 21, assigned to a baseline pilot group and then a baseline group, with verification, rollback and a failure table |
 | [Mac CIS Level 1 Remediation: Fix Script for the Check-Only Rules through Intune](recipes/24-mac-cis-level-1-remediation.md) | Run a fix script that mSCP generates from a pruned copy of its CIS Level 1 baseline for macOS 27, for the `check-only` rules that a fix can move (the script ran on a pilot Mac and is now assigned to run daily on the baseline group's macOS 27 Macs), and read the result through the report in recipe 23, on ADE-enrolled, Intune-managed Macs on macOS 27 |
+| [Windows 11 Autopilot Build: User-Driven Microsoft Entra Join, Enrollment Status Page and Device Name through Intune](recipes/25-windows-11-autopilot-build.md) | Build a Windows 11 device that is named with a build prefix and its serial, Microsoft Entra joined by a user-driven profile with a standard user, and provisioned through a build-scoped Enrollment Status Page, with the Wi-Fi and certificate objects it needs. |
 
 ---
 
@@ -403,6 +404,7 @@ This table cross-links glossaries, capability matrices, lifecycle overviews, and
 
 | Date | Change | Author |
 |------|--------|--------|
+| 2026-12-17 | Phase 161.18: registered RE-262 (the Windows 11 Autopilot build recipe) in the Device Configuration Recipes table | -- |
 | 2026-12-05 | Phase 161.13: registered RE-261 (the macOS CIS Level 1 remediation recipe) in the Device Configuration Recipes table | -- |
 | 2026-12-05 | Quick 261204-w0j: the RE-257 row names the Screensaver Custom profile that recipe 21 Step 5 adds | -- |
 | 2026-12-04 | Phase 161.12: registered RE-260 (the macOS CIS Level 1 compliance recipe) in the Device Configuration Recipes table; the RE-257 row counts five Intune objects | -- |

@@ -264,3 +264,4 @@
 | RE-259 | docs/recipes/22-mac-location-services.md | mac-location-services-and-automatic-time-zone-through-intune.docx |
 | RE-260 | docs/recipes/23-mac-cis-level-1-compliance.md | mac-cis-level-1-compliance-rule-ledger-and-report-only-check-through-intune.docx |
 | RE-261 | docs/recipes/24-mac-cis-level-1-remediation.md | mac-cis-level-1-remediation-fix-script-for-the-check-only-rules-through-intune.docx |
+| RE-262 | docs/recipes/25-windows-11-autopilot-build.md | windows-11-autopilot-build-user-driven-microsoft-entra-join-enrollment-status-page-and-device-name-through-intune.docx |
