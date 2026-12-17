@@ -721,7 +721,7 @@ Plans:
 **Goal:** The third Windows 11 phase writes the Windows Hello for Business recipe with cloud Kerberos trust for the build groups, so existing users with MFA registered can sign in passwordless and still reach on-premises file shares and printers: a Windows Hello for Business policy targeted at the build group (the tenant-wide Windows Hello enrollment setting stays as it is), the Active Directory Kerberos server object that a domain admin creates, the first-sign-in behaviour read on the pilot, and the CIS L1 settings that conflict with it recorded as CISO exceptions, with every assignment recorded first in the private Windows group ledger. Inserted 2026-12-17 by owner ruling, one phase at a time; the design and owner rulings 1-10 are in `.planning/specs/2026-12-15-windows-11-autopilot-cis-l1-design.md` (item 3 of its proposed shape), which the phase discussion reads as its starting context.
 **Requirements**: WIN-09, WIN-10, WIN-11, WIN-12, WIN-13, WIN-14
 **Depends on:** Phase 161.18 (build A Autopilot profile and ESP, and the reset pilot)
-**Plans:** 5/8 plans executed
+**Plans:** 6/8 plans executed
 
 Plans:
 **Wave 1**
@@ -740,7 +740,7 @@ Plans:
 - [x] 161.19-05-PLAN.md — owner go-ahead on the GlobalProtect list, build A added with a target-set guard, GlobalProtect added to the build A ESP list with every entry kept
 
 **Wave 6** *(blocked on Wave 5 completion)*
-- [ ] 161.19-06-PLAN.md — pre-wipe gate, owner go-ahead and wipe, every D-14 reading per round on private Wi-Fi with triage and re-run, hardware recorded, close re-read
+- [x] 161.19-06-PLAN.md — pre-wipe gate, owner go-ahead and wipe, every D-14 reading per round on private Wi-Fi with triage and re-run, hardware recorded, close re-read
 
 **Wave 7** *(blocked on Wave 6 completion)*
 - [ ] 161.19-07-PLAN.md — recipe 26 (RE-263, Draft) wired and written with the dated pilot readings and the Exceptions for the CISO section
