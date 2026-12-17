@@ -265,3 +265,4 @@
 | RE-260 | docs/recipes/23-mac-cis-level-1-compliance.md | mac-cis-level-1-compliance-rule-ledger-and-report-only-check-through-intune.docx |
 | RE-261 | docs/recipes/24-mac-cis-level-1-remediation.md | mac-cis-level-1-remediation-fix-script-for-the-check-only-rules-through-intune.docx |
 | RE-262 | docs/recipes/25-windows-11-autopilot-build.md | windows-11-autopilot-build-user-driven-microsoft-entra-join-enrollment-status-page-and-device-name-through-intune.docx |
+| RE-263 | docs/recipes/26-windows-11-hello-for-business-cloud-kerberos-trust.md | windows-11-build-windows-hello-for-business-with-cloud-kerberos-trust-and-on-premises-single-sign-on-through-intune.docx |

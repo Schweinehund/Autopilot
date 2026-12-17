@@ -296,13 +296,14 @@ if (isMainModule && SELF_TEST) {
   //      bumped 253 -> 254 in Phase 161.12: RE-260 macOS CIS Level 1 compliance recipe registered (Draft);
   //      bumped 254 -> 255 in Phase 161.13: RE-261 macOS CIS Level 1 remediation recipe registered (Draft);
   //      bumped 255 -> 256 in Phase 161.18: RE-262 Windows 11 Autopilot build recipe registered (Draft);
+  //      bumped 256 -> 257 in Phase 161.19: RE-263 Windows 11 Hello for Business cloud Kerberos trust recipe registered (Draft);
   //      deliberate drift-canary, bump on each registry-row addition)
   {
     const content = readFile(REGISTRY_REL_PATH);
     const rows = content ? parseRegistry(content) : [];
     stAssert(
-      '(c) parseRegistry(docs/_registry/RE-index.md) yields exactly 256 rows',
-      rows.length === 256,
+      '(c) parseRegistry(docs/_registry/RE-index.md) yields exactly 257 rows',
+      rows.length === 257,
       'rows.length=' + rows.length
     );
   }
