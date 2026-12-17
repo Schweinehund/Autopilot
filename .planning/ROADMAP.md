@@ -721,10 +721,32 @@ Plans:
 **Goal:** The third Windows 11 phase writes the Windows Hello for Business recipe with cloud Kerberos trust for the build groups, so existing users with MFA registered can sign in passwordless and still reach on-premises file shares and printers: a Windows Hello for Business policy targeted at the build group (the tenant-wide Windows Hello enrollment setting stays as it is), the Active Directory Kerberos server object that a domain admin creates, the first-sign-in behaviour read on the pilot, and the CIS L1 settings that conflict with it recorded as CISO exceptions, with every assignment recorded first in the private Windows group ledger. Inserted 2026-12-17 by owner ruling, one phase at a time; the design and owner rulings 1-10 are in `.planning/specs/2026-12-15-windows-11-autopilot-cis-l1-design.md` (item 3 of its proposed shape), which the phase discussion reads as its starting context.
 **Requirements**: TBD (set at the phase discussion)
 **Depends on:** Phase 161.18 (build A Autopilot profile and ESP, and the reset pilot)
-**Plans:** 0 plans
+**Plans:** 8 plans
 
 Plans:
-- [ ] TBD (run /gsd-plan-phase 161.19 to break down)
+**Wave 1**
+- [ ] 161.19-01-PLAN.md — tracer: evidence grammar check, four private ledger sections with 0 new needles, both needle scans; the read-only directory script with its self-test; gate baselines; WIN-09 to WIN-14 added inside a check-phase-54 and apex bracket
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [ ] 161.19-02-PLAN.md — read-only: identity, sync and owner-account reads, the owner's directory script run, PIN reset apps, tenant-wide Hello setting and other Hello policies, GlobalProtect and ESP before-sets, proposed policy name as a private needle, owner's CIS PDF confirmation
+
+**Wave 3** *(blocked on Wave 2 completion)*
+- [ ] 161.19-03-PLAN.md — the domain admin creates the Kerberos object in the home domain if missing; read back by the owner's script and the cmdlet pairs; owed domains counted
+
+**Wave 4** *(blocked on Wave 3 completion)*
+- [ ] 161.19-04-PLAN.md — owner go-ahead on the exact values, then the build A Hello policy (with ticket retrieval) created, read back, assigned to build A only, and proven on the enrolled pilot before any wipe
+
+**Wave 5** *(blocked on Wave 4 completion)*
+- [ ] 161.19-05-PLAN.md — owner go-ahead on the GlobalProtect list, build A added with a target-set guard, GlobalProtect added to the build A ESP list with every entry kept
+
+**Wave 6** *(blocked on Wave 5 completion)*
+- [ ] 161.19-06-PLAN.md — pre-wipe gate, owner go-ahead and wipe, every D-14 reading per round on private Wi-Fi with triage and re-run, hardware recorded, close re-read
+
+**Wave 7** *(blocked on Wave 6 completion)*
+- [ ] 161.19-07-PLAN.md — recipe 26 (RE-263, Draft) wired and written with the dated pilot readings and the Exceptions for the CISO section
+
+**Wave 8** *(blocked on Wave 7 completion)*
+- [ ] 161.19-08-PLAN.md — recipe 25's ESP section names GlobalProtect and links recipe 26; close gates, needle scans over the index and outgoing range, STATE carry-forwards
 
 ### Phase 162: Riders — Glossary & DEFER-121-07-A Cleanup
 
