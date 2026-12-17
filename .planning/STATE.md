@@ -5,16 +5,16 @@ milestone_name: phase summary (Phases 160-167) — IN PROGRESS
 current_phase: 161
 current_phase_name: Windows 11 Windows Hello for Business with cloud Kerberos trust recipe for the build groups
 status: executing
-stopped_at: Completed 161.19-07-PLAN.md
-last_updated: "2026-12-17T22:30:00.000Z"
+stopped_at: Completed 161.19-08-PLAN.md
+last_updated: "2026-12-17T23:00:00.000Z"
 last_activity: 2026-12-17
-last_activity_desc: Phase 161.19 plan 07 complete
-state_head: b836f04e201aea0fa222bfc56547e790f4cc566f
+last_activity_desc: Phase 161.19 plan 08 complete
+state_head: 74b3c09393075cefffb5c9f8b968b567bc77c176
 progress:
   total_phases: 27
   completed_phases: 3
   total_plans: 136
-  completed_plans: 132
+  completed_plans: 133
   percent: 11
 ---
 
@@ -67,6 +67,7 @@ Plan: 5 of 5 complete. The owner first declined the pilot, then started it on 20
 Status: Pilot done so far, all readings committed to recipe 18 as bold [PILOT]: Step 1 (two legacy update profiles found, neither assigned), Step 2 (pilot group assigned, 2 Macs; broad group created as a Dynamic Device group, rule device.deviceOSType -eq "MacMDM", pilot excluded at policy assignment), Step 3 values (Delay in Days pilot 3 / broad 10, Install Time 12:00, deferrals pilot 2 / broad 7 for minor, major and system, Notifications default true), Steps 4-5 pilot policies created and assigned to the pilot group only (Software Update Settings: deferrals 2, Download / Install OS Updates / Install Security Update AlwaysOn, Program Enrollment AlwaysOff; Enforce Latest: Delay 3, Install Time 12:00). Readings: catalog names and preview / (Unsupported) labels; Enforce Latest scheduled a major upgrade (26.5.2 to 27.2.1, notification text recorded); Delay in Days counted from policy creation for an already-posted update; deadline shown in the notification, not in System Settings (Verification pass rule amended to read the notification); automatic update controls on and greyed out and no beta option while enforcement assigned; Supervised Yes for both pilot Macs. Tenant object names are in the Intune admin center (policies named "macOS - DDM Software Update Settings - Pilot" and "macOS - DDM Enforce Latest - Pilot").
 Next (resume here): (1) read in Intune whether both pilot policies report Success and the pilot Mac's per-device "macOS software updates" report (current version, pending version, install state, install reason); (2) after the scheduled deadline 2026-11-29 12:00 local, ask the owner whether the 26.5.2 pilot Mac upgraded to 27.2.1 on its own and its OS version after; (3) if both pass, create the broad group's two policies (Delay 10, deferrals 7, same other values) assigned to the broad group with the pilot group under Excluded groups; record each reading in recipe 18, run the leaf, check-phase-54, C17, nav-hub and check-prose-style, commit; (4) then the D-24 status decision (Approved only if the pilot passed; flip-then-register with the publish canary 238 to 239 in one commit) via /gsd-verify-work 161.6. Before any further pilot write-back the SECURITY carried obligation applies: no tenant, device or user names in docs; land backlog 999.16 or re-run /gsd-secure-phase 161.6 after write-back. 161.5-05, 161.3-04 and 161-04 are still paused at owner checkpoints.
 Also in progress (2026-11-26): (a) Phase 161.5-05 recipe 17 owner pilot: Steps 1-6 done and committed as [PILOT] (e9cc4fe7, 8db992eb, 55cbe4c9, 5efbce24, 05093bbc): real_time, no other filter, no existing MAU profile, the five profiles at 6f37485b plus the Defender MAU profile and com.microsoft.wdav.xml (tamper audit) in the owner's Downloads folder (defender-mac-profiles), seven Custom profiles created on Device channel and assigned to the Defender profiles group (0 devices at creation). Resume at Step 7: once a Mac enrolls into that group, read all seven profiles' check-in reports for Succeeded and the owner's `sudo profiles show -type configuration` output, then Step 8 onboarding. Before Step 7 resumes (Phase 161.8 plan 03, 2026-11-27): recipe 17 and guide 13 now name the Microsoft AutoUpdate profile without the Defender prefix and describe it as one profile shared with recipe 20; the profile already uploaded is unchanged and Step 7 needs no new action; renaming the tenant's profile to match and extending it with the Office records are owner actions, taken only after recipe 20 Step 3's reading and after confirming which Macs the Defender profiles group reaches. The owner plans to wipe and ADE re-enroll the pilot Mac for the SentinelOne and GlobalProtect pilots; recipe 18's 26.5.2 pilot Mac must not be wiped before the 2026-11-29 deadline. (b) Phase 161.7 (macOS FileVault recipe, inserted 2026-11-26 under /goal): discuss done (grill tree, Finder 37 / Adversary / Referee 36 real, CONTEXT D-01..D-31, D-02 amended to no scoped correction), FVE-01..02, Jira RTS-1034; next /gsd-plan-phase 161.7. Owner answered on 2026-11-26 which enrollment profile the Defender Macs use; see the open tenant action on the Phase line.
+Last activity: 2026-12-17 — Phase 161.19 plan 08 complete (recipe 25 names the GlobalProtect VPN client as the build's blocking app and links recipe 26 with every PILOT line unchanged; close gates at baseline: check-phase-54 32/0/0, apex 117/0/0, C17 263 files and 0 violations, nav-hub 0, filename-map 8/0, publish-bundle 15/0, prose-style 0; docs scope exactly four files; NS-W 689 needles and NS-M 37 needles hits=0 over the index and the outgoing range; WIN-09 flipped; carry-forwards block added: remote wipe open until the WinRE check, printing not piloted, key-match read not taken, pilot noncompliant recorded; nothing pushed, RTS-1069 not yet Done)
 Last activity: 2026-12-17 — Phase 161.19 plan 07 complete (recipe 26 RE-263 written as Draft: eight steps with the domain admin's Set-AzureADKerberosServer and Get-AzureADKerberosServer commands, the 8-setting build A policy table with the not-configured list, the Kerberos Parameters key as the ticket retrieval device check, the GlobalProtect additions with the set guard, 15 dated PILOT lines from round 1, 7 Learn quotes verified as verbatim source bytes, four rollback rungs, the DNS alias cifs SPN note; printing stated as not piloted (owner waiver); registered in RE-index, canary 257, map regenerated, docs index rows; Exceptions for the CISO: 19 owner-confirmed CIS v5.0.1 rows, 0 exceptions, VBS note on row 23.3, forwardable summary; WIN-14 flipped, check-phase-54 32/0/0; no tenant or directory write; nothing pushed); next 161.19-08 (recipe 25 update, remote-wipe finding for Step 8, phase close gates)
 Last activity: 2026-12-17 — Phase 161.19 plan 06 complete (pilot wiped by the owner and round 1 read on private Wi-Fi with GlobalProtect connected: ESP finished, Hello prompt at first sign-in, NgcSet, CloudTgt, OnPremTgt and cloud_debug all pass, a file share opened with no prompt and the cifs ticket issued by the server's real name, the first test through a DNS alias had none; printer reading waived by the owner (no print server known) so WIN-13 rests on the share and recipe 26 must say printing was not piloted; Windows 11 25H2 build 26200.7922, TPM 2.0, fingerprint sensor only; compliance noncompliant recorded, no Conditional Access block; close re-read clean: one new policy on build A only, GlobalProtect and ESP list intact, tenant-wide Hello unchanged; open finding: the remote Wipe failed at the reset step on the build A pilot device and the owner reset it by hand with the OEM recovery, suspected recovery environment, input for recipe 25 Step 8; WIN-13 flipped; no tenant or directory write; nothing pushed); next 161.19-07 (recipe 26 RE-263 Draft)
 Last activity: 2026-12-17 — Phase 161.19 plan 05 complete (build A added as a third Required target to the one existing GlobalProtect Win32 app by a single assignment POST with the production Required target's settings copied, set guard 2 targets before and 3 after with 0 lost; the GlobalProtect app added to the build A ESP blocking list, 1 app before and 2 after with 0 lost and the ESP's other fields unchanged, owner read the ESP Settings page as selected mode, 2 apps, as approved; rollback line recorded; both writes in the owner's session through Claude at the owner's go-ahead, nothing pushed, WIN-12 flipped); next 161.19-06 (pre-wipe gate, owner go-ahead and wipe, pilot readings on private Wi-Fi)
@@ -221,6 +222,7 @@ Previous activity: 2026-11-25 - recipe 18 owner pilot Steps 1-6 and Verification
 | Phase 161.19 P05 | multi-session | 3 tasks | 1 files |
 | Phase 161.19 P06 | multi-session | 3 tasks | 3 files |
 | Phase 161.19 P07 | one session | 3 tasks | 7 files |
+| Phase 161.19 P08 | one session | 2 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -347,6 +349,7 @@ Previous activity: 2026-11-25 - recipe 18 owner pilot Steps 1-6 and Verification
 - [Phase 161.19]: 161.19-05: build A joins the one existing GlobalProtect Win32 app as a third Required target (set guard lost=0) and the app joins the build A ESP blocking list (1 to 2, lost=0, owner portal read as approved); connect method read, not set
 - [Phase 161.19]: 161.19-06: round 1 passed on private Wi-Fi; printer waived by the owner (no print server known), recipe 26 states printing was not piloted; a share reached through a DNS alias needs a cifs SPN for the alias or it falls back to NTLM; remote Wipe on a build A device failed at the reset step (suspected recovery environment), open for recipe 25 Step 8
 - [Phase 161.19]: 161.19-07: recipe 26 (RE-263 Draft) cites the Kerberos Parameters policy key for the applied ticket retrieval value, claims shares only (printing not piloted), documents the domain admin's object commands though 0 of 5 domains were owed, and records 0 CIS exceptions across 19 confirmed rows
+- [Phase 161.19]: 161.19-08: recipe 25 names the GlobalProtect VPN client as the build's blocking app and links recipe 26; recipe 25 Step 8 stays untouched until the WinRE check (deferred by owner ruling until the build delivers local admin or LAPS); close gates at baseline and the outgoing range scanned clean against both ledgers
 
 ### Pending Todos
 
@@ -671,7 +674,7 @@ docs/android-lifecycle/01-android-prerequisites.md
 ## Session Continuity
 
 Last session: 2026-12-17T15:05:43.582Z
-Stopped at: Completed 161.19-07-PLAN.md
+Stopped at: Completed 161.19-08-PLAN.md
 Resume file: .planning/phases/161.19-windows-11-windows-hello-for-business-with-cloud-kerberos-tr/161.19-CONTEXT.md
 Next action: `/gsd-execute-phase 161` (resumes 161-04 at Task 2; safe-resume gate will flag the three Task 1 commits)
 
