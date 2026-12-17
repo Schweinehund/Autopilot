@@ -721,7 +721,7 @@ Plans:
 **Goal:** The third Windows 11 phase writes the Windows Hello for Business recipe with cloud Kerberos trust for the build groups, so existing users with MFA registered can sign in passwordless and still reach on-premises file shares and printers: a Windows Hello for Business policy targeted at the build group (the tenant-wide Windows Hello enrollment setting stays as it is), the Active Directory Kerberos server object that a domain admin creates, the first-sign-in behaviour read on the pilot, and the CIS L1 settings that conflict with it recorded as CISO exceptions, with every assignment recorded first in the private Windows group ledger. Inserted 2026-12-17 by owner ruling, one phase at a time; the design and owner rulings 1-10 are in `.planning/specs/2026-12-15-windows-11-autopilot-cis-l1-design.md` (item 3 of its proposed shape), which the phase discussion reads as its starting context.
 **Requirements**: WIN-09, WIN-10, WIN-11, WIN-12, WIN-13, WIN-14
 **Depends on:** Phase 161.18 (build A Autopilot profile and ESP, and the reset pilot)
-**Plans:** 3/8 plans executed
+**Plans:** 4/8 plans executed
 
 Plans:
 **Wave 1**
@@ -734,7 +734,7 @@ Plans:
 - [x] 161.19-03-PLAN.md — the domain admin creates the Kerberos object in the home domain if missing; read back by the owner's script and the cmdlet pairs; owed domains counted
 
 **Wave 4** *(blocked on Wave 3 completion)*
-- [ ] 161.19-04-PLAN.md — owner go-ahead on the exact values, then the build A Hello policy (with ticket retrieval) created, read back, assigned to build A only, and proven on the enrolled pilot before any wipe
+- [x] 161.19-04-PLAN.md — owner go-ahead on the exact values, then the build A Hello policy (with ticket retrieval) created, read back, assigned to build A only, and proven on the enrolled pilot before any wipe
 
 **Wave 5** *(blocked on Wave 4 completion)*
 - [ ] 161.19-05-PLAN.md — owner go-ahead on the GlobalProtect list, build A added with a target-set guard, GlobalProtect added to the build A ESP list with every entry kept
