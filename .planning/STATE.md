@@ -11,7 +11,7 @@ last_activity: 2026-12-16
 last_activity_desc: Phase 161.18 complete, transitioned to Phase 161
 state_head: 57ca1d7ef9749a431ef6a732c13c367ca645f2a1
 progress:
-  total_phases: 26
+  total_phases: 27
   completed_phases: 3
   total_plans: 128
   completed_plans: 125
@@ -603,6 +603,7 @@ No open blockers. v1.22 shipped clean: 39/39 Validated, 6/6 phases verified, mil
 - Phase 161.16 inserted after Phase 161.15: macOS secure baseline second-Mac stage (owed 161.9 recipe 21 pilot + D-14 external storage hand check), Phase 161.15 owner ruling R4 (URGENT)
 - Phase 161.17 inserted after Phase 161: Windows 11 Autopilot Entra-joined CIS L1 build: tenant inventory, build A and B groups and group tags, and the private Windows group ledger
 - Phase 161.18 inserted after Phase 161.17: Windows 11 Autopilot build recipe (owner ruling, one Windows phase at a time)
+- Phase 161.19 inserted after Phase 161.18: Windows 11 Windows Hello for Business with cloud Kerberos trust recipe (owner ruling, one Windows phase at a time; design item 3)
 
 ## Deferred Items
 
