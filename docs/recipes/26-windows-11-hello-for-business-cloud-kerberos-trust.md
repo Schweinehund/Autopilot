@@ -253,7 +253,43 @@ The tenant-wide Windows Hello for Business setting was never changed, so nothing
 
 ## Exceptions for the CISO
 
-This section lists the CIS rows that need a decision, and the rows that need none.
+This section compares the policy in Step 5 with the CIS Microsoft Intune for Windows 11 Benchmark, version 5.0.1. It covers the rows that touch Windows Hello, PIN, biometrics, Kerberos, credential providers and sign-in, and the owner confirmed every row number and value against the benchmark PDF on 2026-12-17. The comparison is by value, and it doesn't test coexistence with a delivered CIS policy, which the CIS delivery phase does. The recipe cites rows by number and value only.
+
+- `decision-pending-CISO`: the setting waits on a decision by the CISO.
+
+### Needs a decision
+
+None was found. The policy sets rows 98.1 to 98.4 at the CIS values, and no other checked row conflicts with Windows Hello for Business or cloud Kerberos trust.
+
+### No decision needed
+
+| Row | CIS value | Build value | Covered by |
+|---|---|---|---|
+| 98.1 | Enabled | Enabled | The ESS setting in Step 5, at the Windows default |
+| 98.2 | true | true | The enhanced anti-spoofing setting in Step 5 |
+| 98.3 | 6 or more | 6 | The minimum PIN length setting in Step 5 |
+| 98.4 | true | true | The Require Security Device setting in Step 5 |
+| 4.10.26.1 | Enabled | Not set | Not touched; changes the sign-in screen only |
+| 4.10.26.2 | Enabled | Not set | Not touched; changes the sign-in screen only |
+| 4.10.26.3 | Enabled | Not set | Not touched; applies to domain-joined computers, not this build |
+| 4.10.26.4 | Disabled | Not set | Not touched; applies to domain-joined computers, not this build |
+| 4.10.26.6 | Enabled | Not set | Not touched; no Hello interaction |
+| 4.10.26.7 | Disabled | Not set | Not touched; the convenience PIN isn't used for Microsoft Entra accounts |
+| 4.10.24.1 | Disabled | Not set | Not touched; the CIS delivery phase tests it with GlobalProtect |
+| 4.10.5.1 | Force Updated Clients | Not set | Not touched; affects remote desktop credentials only |
+| 4.10.5.2 | Enabled | Not set | Not touched; affects remote desktop credentials only |
+| 23.2 | Enabled with UEFI lock | Not set | Not touched; see the note on row 23.3 |
+| 23.3 | Enabled with UEFI lock | Not set | Not touched; turns on virtualization-based security |
+| 49.6 | Enabled | Not set | Not touched; changes the sign-in screen only |
+| 49.20 | Block | Not set | Not touched; cloud Kerberos trust deploys no certificates |
+| 49.21 | NTLMv2 only | Not set | Not touched; applies to NTLM fallbacks |
+| 50.1 | Enabled | Not set | Not touched; see the note on row 23.3 |
+
+Enhanced Sign-in Security stays at the Windows default through row 98.1, and no ESS feature work or peripheral sign-in is in scope. PIN expiry and history can't be enforced on devices with virtualization-based security on, which row 23.3 turns on. No L1 row asks for either today, so the two don't conflict, but a later request for PIN expiry or history meets that limit.
+
+### Summary for the CISO
+
+The build signs in with Windows Hello for Business and cloud Kerberos trust, and it keeps the keys in the TPM. The comparison checked 19 rows of CIS benchmark version 5.0.1 against the Hello policy: 4 rows are set at the CIS values and 15 are untouched by the policy. No row needs an exception, so no row carries the status `decision-pending-CISO`. If the CISO later asks for PIN expiry or history, devices with virtualization-based security can't enforce them. The phase didn't wait for a ruling.
 
 ## See Also
 
