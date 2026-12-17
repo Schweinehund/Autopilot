@@ -523,6 +523,17 @@ No open blockers. v1.22 shipped clean: 39/39 Validated, 6/6 phases verified, mil
 - **Hand-offs:** the D-14 flags go to the phases that own those settings; the D-13 compliance decision to the CIS L1 delivery phase; the domain admin's answers (D-16, D-18) to the WHfB phase; the pilot reset (D-09) to the Autopilot phase or the build A pilot.
 - **Flips (from plan frontmatter):** WIN-01 at 161.17-02, WIN-02 at 161.17-03, WIN-03 at 161.17-04, WIN-04 at 161.17-05. Nothing pushed by a plan.
 
+**Phase 161.18 carry-forwards (2026-12-17; plans 1-6 executed):**
+
+- **Outcome:** recipe 25 (RE-262, Draft) is written, registered, mapped and indexed, with 10 dated `[PILOT]` readings from the passing round (round 1 passed every D-20 reading; compliance noncompliant as D-22 accepts, no Conditional Access block); the build A profile and ESP exist, each assigned to build A only, and build A is added to 4 network objects with 0 targets lost. The gates read their baselines: check-phase-54 32/0/0, apex 117/0/0, C17 262 files and 0 violations, nav-hub 0, both pipeline self-tests green, prose-style 0 findings; the filename-map canary reads 256 and the publish-bundle Approved count stays 240.
+- **Close sequence still to run (D-26), in this order:** `/gsd-verify-work 161.18`; the owner UAT on the pilot readings; code review and ponytail on recipe 25; `/gsd-secure-phase 161.18`; the needle scan of the whole outgoing range against both private ledgers (`--push HEAD --not --remotes=origin`, once for each ledger, needles derived in-process and only counted; the pre-push hook scans the macOS ledger only, so the Windows scan runs by hand); push only when both read `hits=0`; Jira RTS-1067 to Done. No plan pushed anything or moved a Jira issue.
+- **Flips at plan boundaries (from plan frontmatter):** WIN-06 at 161.18-03, WIN-07 at 161.18-04, WIN-08 at 161.18-05, WIN-05 at 161.18-06.
+- **Ledger rule:** every new identifier (the name prefix, the profile, ESP and network object names, the pilot's identifiers) lives only in the private Windows ledger, never in a committed file. The prefix is owner-ruled and already public in tracked files, so it is not a needle.
+- **Rollback (D-27):** undoes this phase's own writes only, as recorded in the ledger write log: re-add the pilot to the 2 static groups, remove build A from the 4 network objects, unassign and delete the new profile and ESP. The 161.17 groups and tag stay.
+- **Hand-offs:** tenant-wide join hardening (multifactor authentication to join, the joining user as local administrator) to the CIS phase as a recorded gap; pre-provisioning as its own pilot; the build B profile to the build B phase; Required apps added to the build ESP's list by the phases that assign them, ledger first; the compliance decision to the CIS delivery phase; recipe 25 to Approved after the full build A pilot.
+- **Lessons recorded in recipe 25:** the Graph profile create returned HTTP 400 three times, so the profile and ESP were created in the portal, and every portal-created field needs a read-back (an empty description, a lowercase letter and a different app version were found and fixed); per-device configuration state is throttled in Graph, so the owner's portal read stands in; only 1 of 4 dynamic groups showed a post-join update time while the membership set matched.
+- **Phase 167:** no leaf validator exists for this phase, so nothing is added to `CHAIN_EXTRA`.
+
 ### Quick Tasks Completed
 
 | # | Description | Date | Commit | Directory |
