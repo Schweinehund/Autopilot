@@ -721,11 +721,11 @@ Plans:
 **Goal:** The third Windows 11 phase writes the Windows Hello for Business recipe with cloud Kerberos trust for the build groups, so existing users with MFA registered can sign in passwordless and still reach on-premises file shares and printers: a Windows Hello for Business policy targeted at the build group (the tenant-wide Windows Hello enrollment setting stays as it is), the Active Directory Kerberos server object that a domain admin creates, the first-sign-in behaviour read on the pilot, and the CIS L1 settings that conflict with it recorded as CISO exceptions, with every assignment recorded first in the private Windows group ledger. Inserted 2026-12-17 by owner ruling, one phase at a time; the design and owner rulings 1-10 are in `.planning/specs/2026-12-15-windows-11-autopilot-cis-l1-design.md` (item 3 of its proposed shape), which the phase discussion reads as its starting context.
 **Requirements**: WIN-09, WIN-10, WIN-11, WIN-12, WIN-13, WIN-14
 **Depends on:** Phase 161.18 (build A Autopilot profile and ESP, and the reset pilot)
-**Plans:** 8 plans
+**Plans:** 1/8 plans executed
 
 Plans:
 **Wave 1**
-- [ ] 161.19-01-PLAN.md — tracer: evidence grammar check, four private ledger sections with 0 new needles, both needle scans; the read-only directory script with its self-test; gate baselines; WIN-09 to WIN-14 added inside a check-phase-54 and apex bracket
+- [x] 161.19-01-PLAN.md — tracer: evidence grammar check, four private ledger sections with 0 new needles, both needle scans; the read-only directory script with its self-test; gate baselines; WIN-09 to WIN-14 added inside a check-phase-54 and apex bracket
 
 **Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 161.19-02-PLAN.md — read-only: identity, sync and owner-account reads, the owner's directory script run, PIN reset apps, tenant-wide Hello setting and other Hello policies, GlobalProtect and ESP before-sets, proposed policy name as a private needle, owner's CIS PDF confirmation
