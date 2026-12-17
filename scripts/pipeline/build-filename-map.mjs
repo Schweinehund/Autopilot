@@ -271,7 +271,7 @@ if (isMainModule && SELF_TEST) {
     );
   }
 
-  // (c) Parsing the REAL docs/_registry/RE-index.md yields exactly 254 rows
+  // (c) Parsing the REAL docs/_registry/RE-index.md yields exactly 257 rows
   //     (bumped 221 -> 223 at v1.18 close: RE-222/RE-223 recipes added in Phase 132;
   //      bumped 223 -> 225 in Phase 137: RE-224/RE-225 recipes added;
   //      bumped 225 -> 236 in Phase 152: RE-226..RE-236 registered (the firmware OEM matrix,
