@@ -102,12 +102,12 @@ Assigning the profile to **All devices** renames every Autopilot device.
 | **Block device use until all apps and profiles are installed** | **Yes** | Users can't leave the page early. |
 | **Allow users to reset device if installation error occurs** | **Yes** | Recovery without a technician. |
 | **Allow users to use device if installation error occurs** | **No** | A failed build stays visible. |
-| **Block device use until these required apps are installed if they are assigned to the user/device** | **Selected**, with one app | See the following note. |
+| **Block device use until these required apps are installed if they are assigned to the user/device** | **Selected**, with the unassigned app and the GlobalProtect app | See the following note. |
 | **Assignments** | The build group only | The default ESP stays on **All devices**. |
 
 Leave retry allowed. The Graph property `blockDeviceSetupRetryByUser` defaults to false, which lets the user retry after a failure.
 
-The **Selected** list is a filter. Microsoft states: "The apps in this list are used by Intune to filter the list that should be considered blocking. It doesn't specify what apps should be installed." Pick an app that isn't assigned to the build device or its user, and nothing blocks. **All** blocks on every assigned app that reaches the device or the user. When a later phase assigns a Required app to the build, add that app to this list, ledger first, and keep this list current.
+The **Selected** list is a filter. Microsoft states: "The apps in this list are used by Intune to filter the list that should be considered blocking. It doesn't specify what apps should be installed." Pick an app that isn't assigned to the build device or its user, and nothing blocks. **All** blocks on every assigned app that reaches the device or the user. When a later phase assigns a Required app to the build, add that app to this list, ledger first, and keep this list current. The GlobalProtect VPN client is the build's first blocking app. [Recipe 26](26-windows-11-hello-for-business-cloud-kerberos-trust.md) adds it so that the user reaches on-premises resources with single sign-on off the corporate network.
 
 Read the settings page after you create the page, whichever route you use. The Graph reference for the ESP lists no field for the **All** or **Selected** choice, so as reasoning, not a Microsoft statement, a Graph-created ESP can read as another block mode. On the build A tenant, the first read-back of the portal-created ESP differed in two places, a lowercase letter in the error text and a different app version, and the owner fixed both.
 
@@ -221,3 +221,4 @@ The build group and the group tag stay.
 - [User-Driven Mode](../admin-setup-apv1/06-user-driven.md)—the OOBE and the join
 - [Configuration Failures](../admin-setup-apv1/10-config-failures.md)—the ESP and profile failures
 - [Windows 11 Multi-App Kiosk](03-windows-11-multi-app-kiosk.md)—another Windows Autopilot recipe
+- [Windows 11 Build: Windows Hello for Business with Cloud Kerberos Trust and On-Premises Single Sign-On through Intune](26-windows-11-hello-for-business-cloud-kerberos-trust.md)—Windows Hello for Business and cloud Kerberos trust for the build
