@@ -104,7 +104,9 @@ const FORMS = [
   '^OOBE SETUP: rolesActive=' + alt(['none', 'some']) + ' network=' + alt(['wired', 'open', 'guest']) + ' account=owner ' + D + '$',
   '^WIPE: issued=' + YN + ' round=' + N + ' ' + D + '$',
   '^PILOT: ' + alt(['pending', 'declined']) + ' ' + D + '$',
-  '^PILOT READING: round=' + N + ' esp=' + PASSFAIL + ' helloPrompt=' + alt(['pass', 'fail', 'carried']) + ' ngcSet=' + PASSFAIL + ' cloudTgt=' + PASSFAIL + ' onPremTgt=' + PASSFAIL + ' cloudDebug=' + PASSFAIL + ' share=' + alt(['pass', 'fail', 'outside']) + ' printer=' + alt(['pass', 'fail', 'outside']) + ' ' + D + '$',
+  '^PILOT READING: round=' + N + ' esp=' + PASSFAIL + ' helloPrompt=' + alt(['pass', 'fail', 'carried']) + ' ngcSet=' + PASSFAIL + ' cloudTgt=' + PASSFAIL + ' onPremTgt=' + PASSFAIL + ' cloudDebug=' + PASSFAIL + ' share=' + alt(['pass', 'fail', 'outside']) + ' printer=' + alt(['pass', 'fail', 'outside', 'waived']) + ' ' + D + '$',
+  // owner ruling 2026-12-17 (161.19-06): the printer reading may be waived, only with this line
+  '^WAIVER PRINTER: owner=yes reason=noPrintServer ' + D + '$',
   '^PILOT CONTEXT: round=' + N + ' network=' + alt(['private', 'other']) + ' gp=' + alt(['connected', 'failed']) + ' gpAuth=' + alt(['sso', 'prompted', 'unknown']) + ' fullTgt=' + alt(['yes', 'no', 'unread']) + ' cifsTicket=' + alt(['yes', 'no', 'unread']) + ' canReset=' + alt(['destructiveOnly', 'both', 'unread']) + ' ' + D + '$',
   '^HARDWARE: round=' + N + ' tpmVersion=' + alt(['2\\.0', '1\\.2', 'none', 'unread']) + ' faceSensor=' + alt(['yes', 'no', 'unread']) + ' fingerprintSensor=' + alt(['yes', 'no', 'unread']) + ' windowsBuild=' + alt([N + '\\.' + N, 'unread']) + ' ' + D + '$',
   '^TRIAGE ROUND: round=' + N + ' failed=' + alt(['esp', 'helloPrompt', 'ngcSet', 'cloudTgt', 'onPremTgt', 'cloudDebug', 'share', 'printer']) + ' logs=' + alt(['collected', 'none']) + ' fix=' + alt(['OBJECT', 'POLICY', 'GP', 'ESP', 'NETWORK', 'OTHER']) + ' ' + D + '$',
@@ -173,6 +175,7 @@ function selfTest() {
   const five = four + '\nid ' + g.replace('0a1b2c3d', '0a1b2c35');
   check('case 6: the RESEARCH exemption is exactly 4 GUID shapes in that one basename',
     guidCountFor('161.19-RESEARCH.md', four) === 0 && guidCountFor('161.19-RESEARCH.md', five) === 5 && guidCountFor('161.19-CONTEXT.md', four) === 4);
+  check('case 7: printer=waived and its owner waiver line count 0 outside', countOutside('PILOT READING: round=1 esp=pass helloPrompt=pass ngcSet=pass cloudTgt=pass onPremTgt=pass cloudDebug=pass share=pass printer=waived 2026-12-17\nWAIVER PRINTER: owner=yes reason=noPrintServer 2026-12-17').outside === 0);
   console.log('evcheck self-test: ' + pass + ' passed, ' + fail + ' failed');
   return fail === 0 ? 0 : 1;
 }
