@@ -201,6 +201,12 @@ This section was added 2026-12-15 for Phase 161.17, the first phase of the Windo
 - [x] **WIN-06**: Only on the owner's explicit go-ahead on the exact values, each recorded in the private Windows ledger first, a new build A user-driven, Microsoft Entra joined Autopilot deployment profile (standard user, pre-provisioning off, the locked-down out-of-box switches, and a new name prefix followed by the serial number that matches no name-based dynamic group rule or assignment filter) and a new build A Enrollment Status Page (60-minute timeout, progress shown, a generic Service Desk error message, reset allowed, continue anyway not allowed, log collection on, account setup tracked for the first user during Autopilot only) are created, assigned to build A only and read back equal to the approved values; the default Enrollment Status Page and every existing profile are unchanged.
 - [x] **WIN-07**: Only on the owner's explicit go-ahead on the exact list, build A is added to the Wi-Fi profiles and the certificate objects they depend on, with every pre-existing assignment target of each touched object still present afterwards, and the pilot device's own membership in the two static production groups is removed, with the old memberships recorded for rollback and nothing else in those groups changed.
 - [x] **WIN-08**: After the pilot device reads the new build A profile as assigned and in sync, the owner wipes it and runs Windows Autopilot end to end, and the pilot passes every reading fixed in 161.18-CONTEXT.md D-20 (the new prefix with the serial, Microsoft Entra joined only, the Enrollment Status Page completed, the signed-in user not a local administrator, the expected Entra group set, the build A Wi-Fi and certificate profiles installed and the corporate Wi-Fi joined, and the Windows edition read), with an outside network check or the edition recorded as a finding rather than a failure, and every failed reading triaged, fixed and re-run before the requirement completes.
+- [ ] **WIN-09**: Recipe 26 (RE-263) is written under docs/recipes from the recipe template under the google-style standard and registered as a Draft row: it documents Windows Hello for Business with cloud Kerberos trust for a Microsoft Entra joined build (the Active Directory Kerberos server object a domain admin creates and reads back, the build-scoped settings catalog policy and its values, the first-sign-in behaviour, the existing GlobalProtect client assigned to the build for single sign-on off the corporate network, the rollback, and an Exceptions for the CISO section), links recipe 25 instead of restating it, records this phase's dated pilot readings and carries no tenant value; recipe 25 stays Draft, its Enrollment Status Page section names GlobalProtect as a blocking app type and links recipe 26, and every validator gate stays at its baseline.
+- [ ] **WIN-10**: The on-premises facts are read without any change (the forest's domain count, which domains hold the Kerberos server object, which domains hold synced users, the sync engine, and whether the pilot user's account is synced with its three on-premises attributes populated, holds no group that cloud Kerberos trust refuses, has an MFA method registered and has an unexpired password), with every domain, server and account name recorded only in the private Windows ledger; then, if it is missing, a domain admin creates the Active Directory Kerberos server object in the pilot user's home domain, and it is read back with the domain admin's cmdlet and the read-only directory script.
+- [ ] **WIN-11**: Only on the owner's explicit go-ahead on the exact values, each recorded in the private Windows ledger first, a build A settings catalog policy for Windows Hello for Business is created (Windows Hello for Business on, cloud trust for on-premises authentication, keys in the TPM only, the minimum PIN length from the pinned CIS benchmark, biometrics with enhanced face anti-spoofing, Enhanced Sign-in Security at the CIS value, cloud Kerberos ticket retrieval, and PIN recovery only when it needs no tenant-wide change), read back equal to the approved values with nothing else configured, assigned to build A only, and read on the pilot device as applied before any wipe; the tenant-wide Windows Hello for Business enrollment setting is unchanged.
+- [ ] **WIN-12**: Only on the owner's explicit go-ahead on the exact list, build A is added as a Required target to the existing GlobalProtect objects that production uses, with every pre-existing assignment target of each touched object still present afterwards, and the GlobalProtect app joins the build A Enrollment Status Page's blocking list with every existing entry kept; nothing new is authored for GlobalProtect and its connect method is read, not set.
+- [ ] **WIN-13**: After the Kerberos server object, the policy and the GlobalProtect additions are in place, the owner wipes the pilot device and runs Windows Autopilot, and on a private Wi-Fi network the pilot passes every reading fixed in 161.19-CONTEXT.md D-14: Hello provisioned at first sign-in with the owner's existing MFA method and NgcSet YES, then after a PIN sign-in CloudTgt YES, OnPremTgt YES and klist cloud_debug showing cloud Kerberos trust in use, and one on-premises file share and one print-server printer opened over GlobalProtect with no password prompt; a share or printer failure traced to the firewall side is recorded as an outside dependency, the hardware readings are recorded without gating, and every failed reading is triaged, fixed and read again before the requirement completes.
+- [ ] **WIN-14**: The pinned CIS Microsoft Intune for Windows 11 benchmark version and its rows that touch Windows Hello, PIN, biometrics, Kerberos, credential providers and sign-in are confirmed by the owner against the benchmark PDF, and recipe 26's Exceptions for the CISO section lists each conflicting row by recommendation number and value with the build's value, the reason and the status decision-pending-CISO, or records that none was found with the rows checked, together with a short summary the owner can forward to the CISO; no benchmark text is reproduced.
 
 ### ClickOnce — STORIS SCiX kiosk investigation (CLK)
 
@@ -341,6 +347,12 @@ Which phases cover which requirements.
 | WIN-06 | Phase 161.18 | Complete |
 | WIN-07 | Phase 161.18 | Complete |
 | WIN-08 | Phase 161.18 | Complete |
+| WIN-09 | Phase 161.19 | Pending |
+| WIN-10 | Phase 161.19 | Pending |
+| WIN-11 | Phase 161.19 | Pending |
+| WIN-12 | Phase 161.19 | Pending |
+| WIN-13 | Phase 161.19 | Pending |
+| WIN-14 | Phase 161.19 | Pending |
 | CLK-01 | Phase 163 | Pending |
 | CLK-02 | Phase 163 | Pending |
 | HYG-01 | Phase 162 | Pending |
@@ -354,10 +366,10 @@ Which phases cover which requirements.
 
 **Coverage:**
 
-- v1.23 requirements: 85 total
-- Mapped to phases: 85
+- v1.23 requirements: 91 total
+- Mapped to phases: 91
 - Unmapped: 0
 
 ---
 *Requirements defined: 2026-09-10*
-*Last updated: 2026-12-16 (Phase 161.18 plan 01): 85/85 requirements mapped across 26 phases (160-167 plus the inserted 161.1 to 161.18), zero orphans*
+*Last updated: 2026-12-17 (Phase 161.19 plan 01): 91/91 requirements mapped across 27 phases (160-167 plus the inserted 161.1 to 161.19), zero orphans*

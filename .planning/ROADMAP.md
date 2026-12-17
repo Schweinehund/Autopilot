@@ -28,7 +28,7 @@
 - ✅ **v1.1 APv2 Documentation & Admin Setup Guides** — Phases 11-19 (shipped 2026-04-13)
 - ✅ **v1.0 Autopilot Documentation & Troubleshooting Guides** — Phases 1-10 (shipped 2026-04-10)
 
-**Active milestone: v1.23.** Roadmap created 2026-09-10 — 85/85 requirements mapped across 26 phases (160-167 plus the inserted 161.1, 161.2, 161.3, 161.4, 161.5, 161.6, 161.7, 161.8, 161.9, 161.10, 161.11, 161.12, 161.13, 161.14, 161.15, 161.16, 161.17 and 161.18; Phase 161.4 has no requirement ID yet), zero orphans. Phase numbering continues from the v1.22 close at Phase 159. Next: `/gsd-discuss-phase 160`.
+**Active milestone: v1.23.** Roadmap created 2026-09-10 — 91/91 requirements mapped across 27 phases (160-167 plus the inserted 161.1, 161.2, 161.3, 161.4, 161.5, 161.6, 161.7, 161.8, 161.9, 161.10, 161.11, 161.12, 161.13, 161.14, 161.15, 161.16, 161.17, 161.18 and 161.19; Phase 161.4 has no requirement ID yet), zero orphans. Phase numbering continues from the v1.22 close at Phase 159. Next: `/gsd-discuss-phase 160`.
 
 ## Phases
 
@@ -719,7 +719,7 @@ Plans:
 ### Phase 161.19: Windows 11 Windows Hello for Business with cloud Kerberos trust recipe for the build groups (INSERTED)
 
 **Goal:** The third Windows 11 phase writes the Windows Hello for Business recipe with cloud Kerberos trust for the build groups, so existing users with MFA registered can sign in passwordless and still reach on-premises file shares and printers: a Windows Hello for Business policy targeted at the build group (the tenant-wide Windows Hello enrollment setting stays as it is), the Active Directory Kerberos server object that a domain admin creates, the first-sign-in behaviour read on the pilot, and the CIS L1 settings that conflict with it recorded as CISO exceptions, with every assignment recorded first in the private Windows group ledger. Inserted 2026-12-17 by owner ruling, one phase at a time; the design and owner rulings 1-10 are in `.planning/specs/2026-12-15-windows-11-autopilot-cis-l1-design.md` (item 3 of its proposed shape), which the phase discussion reads as its starting context.
-**Requirements**: TBD (set at the phase discussion)
+**Requirements**: WIN-09, WIN-10, WIN-11, WIN-12, WIN-13, WIN-14
 **Depends on:** Phase 161.18 (build A Autopilot profile and ESP, and the reset pilot)
 **Plans:** 8 plans
 
