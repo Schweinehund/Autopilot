@@ -1,0 +1,136 @@
+
+    macOS Golden Gate (macOS 27) - Technology at SCU - Santa Clara University
+   -->
+    Skip to main content 
+Students
+Faculty & Staff
+Families
+Alumni
+Visitors
+              Offices & Services
+              Schools & Centers
+          Santa Clara University Homepage
+          Search
+          Menu
+            Search
+				About
+				Academics
+				Admission
+              Athletics
+              Campus Life
+              Giving
+              Global
+              News
+              Events
+            Students
+              Faculty
+              Families
+              Alumni
+              Visitors
+              Offices & Services
+              Schools & Centers
+				Technology at SCU
+            macOS Golden Gate (macOS 27)
+  Home
+Technology at SCU
+Computing Services & Support
+Software 
+Software Announcements
+macOS Golden Gate (macOS 27)  
+                                    Product Information
+macOS Golden Gate (macOS 27) was released on September 14th 2026.
+Academic Technology will begin supporting macOS Golden Gate (macOS 27) in January 2027.  Backing up your data is recommended.  We highly recommend you wait until after finals and submit grades prior to upgrading.
+Recommendation
+The macOS versions currently supported by Academic Technology / Technology Support Services are:
+macOS Sequoia (15)
+macOS Tahoe (26)
+macOS Golden Gate (27) - beginning January 2027
+System Requirements
+Apple has announced the following models will support macOS Golden Gate:
+MacBook Air with Apple silicon (2020 and later)
+MacBook Pro with Apple silicon (2020 and later)
+Mac mini with Apple silicon (2020 and later)
+iMac with Apple silicon (2021 and later)
+Mac Pro with Apple silicon (2023 and later)
+Mac Studio (2022 and later)
+MacBook Neo (2026)
+Note Mac models with Intel processors are not supported
+Software Compatibility
+NOTE - An application may work on Golden Gate but still show "No" in the Supported column if the vendor has not released documentation saying they support macOS 27.
+NOTE - One or more of your apps may require Rosetta to operate.  Rosetta needs to be manually installed, unlike previous versions of macOS.
+Software
+Supported
+Adobe Acrobat Pro and Standard
+Supported
+Yes
+Adobe Creative Cloud desktop app
+Supported
+Yes
+BigFix Client
+Official support in BigFix 11.0.7
+Yes
+Cisco Secure Client (VPN)
+Official support in Cisco Secure Client 5.1.20.333
+Yes
+ExamSoft / Examplify
+Supported
+Yes
+Google Chrome
+Google supports Ventura and up
+Yes
+Jamf Pro and Jamf Connect
+Yes
+MATLAB
+Supported on R2026b and higher
+Yes
+Microsoft Office 2024
+Supported on Golden Gate (27), Tahoe (26) and Sequoia (15)
+Yes
+Mozilla Firefox
+Supported on Golden Gate (27), Tahoe (26) and Sequoia (15)
+Yes
+OnGuard (ClearPass) - Required to Access SCU Resources such as MySCU Portal, Camino and Gmail.
+Supported with 6.11.16
+Yes
+Printer Logic (Vasion Print)
+Supports macOS 15, 26 and 27
+Yes
+MetaDefender (formerly Safeconnect)
+Supported
+Yes
+SmartPrint
+Might be problematic.  Installing Rosetta and restarting may improve performance.
+TBA
+SentinelOne
+The SentinelOne macOS Agent versions 26.1.3 SP1 and higher have been tested and verified on macOS Golden Gate 27.​​​​​​​
+Yes
+SPSS
+The SPSS upgrade that supports Golden Gate should be available in mid December 2026 - early January 2027
+No
+Zoom Web Conferencing
+Supported
+Yes
+Last Updated 11/25/2026
+		Santa Clara University
+				500 El Camino RealSanta Clara, CA 95053(408) 554-4000
+Maps & Directions
+Contact Us
+					SCU on Facebook
+					SCU on X (formerly Twitter)
+					SCU on Linkedin
+					SCU on YouTube
+					SCU on Instagram
+					SCU on TikTok
+Resources
+Emergency Info
+Title IX
+Disclosures
+Login
+Our Campus
+Our Jesuit Mission
+Careers
+Event Calendar
+News
+	Santa Clara University Homepage-°F / -°C
+© 2026 Santa Clara University
+AccessibilityTerms of UsePrivacyCookie Preferences

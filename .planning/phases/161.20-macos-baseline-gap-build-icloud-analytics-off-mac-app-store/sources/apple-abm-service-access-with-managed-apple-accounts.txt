@@ -1,0 +1,492 @@
+
+	Service access with Managed Apple Accounts - Apple Support
+Apple
+Store
+Mac
+iPad
+iPhone
+Watch
+Vision
+AirPods
+Home
+Entertainment
+Accessories
+Support
+0+
+            Apple Business User Guide
+          Search this guide
+              Clear Search
+    Table of Contents
+    Apple Business User Guide
+            Welcome
+            Get started
+            Overview
+            Intro to Apple Business
+            Feature availability
+            Requirements
+            Release notes
+            Sign up, verify, and manage settings
+            Sign up and verify your organization
+            Manage organization details
+            Edit settings
+            Third-party partners for brands
+            Approved third-party partners
+            Register your third-party partner or agency
+            Share access with a third-party partner
+            Add OAuth apps and websites
+            Apple Business Partner API access
+            Set up Webhooks
+            Create third-party partner Actions
+            Configure organizational units
+            Domains and identity providers
+            Manage domains
+            Intro to domain management
+            Add and verify a domain
+            Manage verified domains
+            View account totals using your domain
+            Lock a domain
+            Download a list of unmanaged Apple Accounts
+            Capture a domain
+            About account transfers
+            Transfer Apple services
+            Remove a domain
+            Managed Apple Accounts
+            Intro to Managed Apple Accounts
+            Service access with Managed Apple Accounts
+            Customize user access to apps and services
+            Use Sign in with Apple
+            User Account Lookup
+            Edit Managed Apple Accounts
+            Create an Apple Business API account
+            Link to an identity provider
+            Use federated authentication
+            Intro to federated authentication
+            Use federated authentication with Google Workspace
+            Use federated authentication with Microsoft Entra ID
+            Use federated authentication with your identity provider
+            Change a user’s domain information
+            Disconnect federation from a domain
+            Sync user directories
+            Intro to directory syncing
+            Sync user accounts from Google Workspace
+            Sync user accounts from Microsoft Entra ID
+            Sync user accounts from your identity provider
+            Resolve user account sync conflicts
+            Resolve Google Workspace sync conflicts
+            Resolve Microsoft Entra ID OIDC sync conflicts
+            Resolve identity provider OIDC or SCIM sync conflicts
+            Users and roles
+            Work with users, user groups, and passwords
+            Intro to users and user groups
+            Manually add users
+            Manage existing users
+            Add user groups
+            Create or reset user passwords
+            Add or reset verification phone numbers
+            Assign roles and permissions
+            Intro to roles and permissions
+            View and assign roles
+            Add users to organizational units
+            Apps and books
+            Intro to app and book licenses
+            Distribute app subscriptions
+            Review app and book payment and billing information
+            Get apps and books
+            Configure app installation
+            Monitor app installation status and license tracking
+            Transfer licenses
+            Manage content tokens
+            Subscriptions
+            Set up email
+            Add iCloud storage
+            AppleCare+ for Business plans
+            Intro to AppleCare+ for Business plans
+            Manage AppleCare+ for Business plans
+            Remove users or devices from a plan
+            How to cancel an AppleCare+ for Business plan
+            Support for AppleCare+ for Business
+            Service for AppleCare+ for Business
+            Use the Apple Business app
+            Get the Apple Support app
+            How AppleCare credits work
+            Billing and payments
+            Add subscription payment information
+            Review billing information
+            Devices
+            Manage devices
+            Devices
+            Device workflow
+            Add and manage devices
+            Manage device suppliers
+            View device information
+            Get device order progress reports
+            Add devices using Apple Configurator
+            Turn off Activation Lock
+            Release devices
+            Use Shared iPad
+            Create Shared iPad passcodes
+            Sign in to Shared iPad
+            Sign federated users out of devices
+            Device management services
+            Intro to device management services
+            Built-in device management service
+            Enrollment methods
+            Manage the built-in device management service
+            Unenroll devices and sign out users
+            Locate, lock, and erase devices
+            Clear a passcode on an iPhone or iPad
+            External device management services
+            Link to an external device management service
+            Edit an external device management service configuration
+            Delete an external device management service
+            Device management service assignments
+            Review device assignments
+            Assign, reassign, or unassign devices
+            Assign a device that was serviced or replaced
+            Migrate devices to a new management service
+            Create Blueprints, Configurations, and add packages
+            Apply Blueprints
+            Intro to Configurations
+            Create configurations
+            AirDrop configuration
+            AirPlay configuration
+            AirPrint configuration
+            App Access configuration
+            Apple Intelligence & Siri configuration
+            Application Layer Firewall configuration
+            Certificate configuration
+            Content Caching configuration
+            Custom configuration
+            Data Management configuration
+            Energy Saver configuration
+            FileVault configuration
+            Gatekeeper configuration
+            iCloud configuration
+            Lock Screen configuration
+            Managed Background Tasks configuration
+            Managed Configuration Files configuration
+            Password and Screen Unlock configuration
+            Software Update configuration
+            VPN configuration
+            Web Clip configuration
+            Web Filter configuration
+            Wi-Fi configuration
+            Edit a configuration
+            Create and add packages
+            Intro to deploying packages
+            Create a package
+            Add more information to packages
+            Create a package installer for an application
+            Review the installation status of packages
+            Brand profiles
+            Brand identity attributes
+            Add a brand
+            Edit a brand
+            Remove a brand
+            Locations
+            About locations
+            Configure location attributes
+            Manage a single location
+            Add a single location
+            Edit or remove a single location
+            Update a location’s brand
+            Maintain location information accuracy
+            Manage multiple locations
+            Add multiple locations
+            Edit or remove multiple locations
+            Add, edit, or remove website and social media links
+            Photos
+            Add, edit, or delete photos
+            About the cover photo
+            Photo and text standards and guidelines
+            Apple Business Image Style Guide
+            Showcases
+            Manage a showcase
+            Review your showcase status
+            Use Actions in your showcase
+            Actions
+            About Actions
+            Manage Actions for your showcase
+            Action URL standards and guidelines
+            Insights
+            Use insights for a single location
+            Use Insights location reports for multiple locations
+            Ads on Maps
+            Get started
+            Promote your business on Apple Maps
+            Set your payment method
+            Set and adjust budgets
+            Campaigns
+            Manage campaign details
+            Reporting options and metric definitions
+            Move to Apple Ads
+            Ads
+            Create ads
+            Manage ads
+            Billing
+            Understand the billing cycle
+            Understand and download invoices
+            Set tax information
+            Branded Mail and order tracking
+            Use Branded Mail
+            Intro to Branded Mail
+            Set up Branded Mail
+            Verify your domain name for Branded Mail
+            Verify your email domain for Branded Mail
+            Order Tracking
+            Set up Order Tracking
+            Order Tracking FAQ
+            Tap to Pay on iPhone
+            Intro to Tap to Pay on iPhone
+            Display your brand during payment
+            Remove a merchant ID
+            Tap to Pay on iPhone FAQ
+            Verify with Wallet on the Web
+            Prepare to set up Verify with Wallet on the Web
+            Use your brand to set up Verify with Wallet on the Web 
+            Verify with Wallet on the Web usage guidelines
+            Create a certificate
+            Verify with Wallet on the Web FAQ
+            Use the Asset Gallery
+            Support and troubleshooting
+            Monitor and troubleshoot
+            How to search
+            View activity
+            Read log files
+            Support and feedback
+            Get support
+            Participate in beta features
+            Provide feedback
+            Glossary
+            Document revision history
+            Copyright and trademarks
+			Service access with Managed Apple Accounts
+Overview
+Managed Apple Accounts have access to many Apple technologies, apps, and services. For privacy reasons, Managed Apple Accounts are also restricted from accessing specific apps and services. For access lists, see:
+What can Managed Apple Accounts access?
+What can’t Managed Apple Accounts access?
+What can Managed Apple Accounts access?
+Managed Apple Accounts have access to many Apple technologies, apps, and services, including:
+iCloud services
+Continuity between devices
+Education and business services
+Apple Developer programs and services
+Collaboration and communication services
+Some services require a device with iOS 17, iPadOS 17, macOS 14, visionOS 1.1, or later.
+Note: Not all of these services below are available in all countries or regions.
+iCloud services
+If permitted, iCloud data can be accessed on devices and by signing in to iCloud.com from an iPhone, iPad, Mac, or Apple Vision Pro.
+To modify access requirements and configure which services are available to users, see Customize user access to certain apps and services.
+App name or service
+Can share data to iCloud?
+Description
+Apple Wallet
+The app appears, but organizations can add only employee badges.
+Calendar
+Can be shared to other devices signed in with the same Managed Apple Account. (Off by default)
+Contacts
+Can be shared to other devices signed in with the same Managed Apple Account.
+FaceTime
+Call records for:
+FaceTime audio
+FaceTime video
+Freeform
+Can be shared to other devices signed in with the same Managed Apple Account.
+iCloud Backup
+Can be shared to other devices signed in with the same Managed Apple Account, but users can’t restore biometric data from an Apple Vision Pro.
+iCloud Drive
+Can be shared to other devices signed in with the same Managed Apple Account.
+iCloud Keychain
+Can be shared to other devices signed in with the same Managed Apple Account.
+Messages in iCloud
+Can be shared to other devices signed in with the same Managed Apple Account.
+(Only if turned on.)
+News
+Can be shared to other devices signed in with the same Managed Apple Account.
+Notes
+Can be shared to other devices signed in with the same Managed Apple Account, but users can’t share to “Anyone with the link.”
+Phone
+Call records for:
+eSIMs
+SIM cards
+Photos
+Can be shared to other devices signed in with the same Managed Apple Account.
+Reminders
+Can be shared to other devices signed in with the same Managed Apple Account.
+Safari
+Can be shared to other devices signed in with the same Managed Apple Account.
+Select Apple Intelligence Features and Siri AI daily usage limits
+Standard Device Limit.
+For more information, see the Apple Support article Learn about iCloud+ with Apple Intelligence and Siri AI.
+Shared Albums
+Can be shared to other devices signed in with a Managed Apple Account from the same organization.
+Stocks
+Can be shared to other devices signed in with the same Managed Apple Account.
+Continuity services
+Users can use the following features between devices when signed in with the same Managed Apple Account as the primary account on both devices:
+Continuity service
+Availability
+AirDrop
+AirPlay to Mac
+Auto Unlock
+Continuity Camera
+Continuity Markup and Sketch
+Handoff
+Personal Hotspot
+iPhone cellular calls
+iPhone Mirroring
+Sidecar
+Universal Clipboard
+Universal Control
+Education and business services
+Service
+Availability
+Sign in with Apple at Work & School
+Employees can sign in with their Managed Apple Accounts to access apps and websites that support Sign in with Apple. Users whose role has permissions to allow apps for Sign in with Apple can manage this feature.
+Requires devices with iOS 16, iPadOS 16.1, macOS 13, or later. See Use Sign in with Apple.
+AppleSeed for IT
+If enabled by the organization.
+Apple Push Notification Certificate web portal
+For more information during domain capture, see Transfer Apple services when a user decides to keep their account as a personal Apple Account.
+AppleCare Enterprise Portal
+Users can access the AppleCare Enterprise Portal. For more information during domain capture, see Transfer Apple services when a user decides to keep their account as a personal Apple Account.
+Apple Business Register
+Apple Training & Certification Portal (ACRS)
+Global Service Exchange (GSX)
+For more information during domain capture, see Transfer Apple services when a user decides to keep their account as a personal Apple Account.
+App Store Connect
+Apple Developer programs and services
+Service
+Availability
+Description
+Apple Developer Program
+Managed Apple Accounts can be:
+Used to sign up for the Apple Developer Program
+Added to existing developer teams.
+For more information during domain capture, see Transfer Apple services when a user decides to keep their account as a personal Apple Account.
+Note: For more information about purchasing or renewing a paid developer subscription using a Managed Apple Account, see Program Renewal on the Apple Developer website.
+Xcode Cloud
+Managed Apple Accounts can use Xcode Cloud.
+MFi portal
+Managed Apple Accounts can sign in to the MFi portal.
+TestFlight
+Managed Apple Accounts can use TestFlight.
+The email address:
+Can’t be the reserved domain.
+Needs to be able to receive email.
+Communication and collaboration services and apps
+iMessage: iMessage is a messaging service for iPhone, iPad, Mac, Apple Vision Pro, and Apple Watch that allows one-to-one or group chats, with messages that can include attachments such as photos, contacts, and locations. Messages appear on all these devices where a user is signed in. iMessage uses the Apple Push Notification service (APNs) and end-to-end encryption with keys known only to the sender and receiver. Apple can’t decrypt messages, and messages aren’t logged. When using a cellular connection on an iPhone or iPad, normal carrier data rates may apply. Messages may be sent as SMS when iMessage is unavailable; carrier messaging fees apply.
+FaceTime: FaceTime is the Apple video and audio calling service. FaceTime calls use the APNs to establish a connection and then uses two protocols—the Internet Connectivity Establishment protocol and the Session Initiation Protocol—to create an encrypted stream. Users can communicate between any mix of supported Apple devices using FaceTime.
+Collaboration apps: The following apps can be used to collaborate with other Managed Apple Accounts (and in some cases, unmanaged Apple Accounts): Keynote, Pages, Numbers, Reminders, Freeform, and Notes.
+The following collaboration and communication services may be available based on specific criteria.
+Service
+Apple Business availability
+iMessage
+Turned on by default.
+FaceTime
+Turned on by default.
+Collaboration on documents using Keynote, Numbers, Pages, Reminders, Freeform, and Notes
+Turned on by default.
+To modify communication and collaboration rules or turn off document sharing, see Customize user access to certain apps and services.
+What can’t Managed Apple Accounts access?
+Managed Apple Accounts can’t access or use certain Apple services or apps.
+iCloud services
+App name or service
+Availability
+Description
+Health
+Can’t be shared to other devices signed in with the same Managed Apple Account.
+Siri
+Can’t be shared to other devices signed in with the same Managed Apple Account.
+Home
+The app appears, but the user can’t add HomeKit devices to the Home app.
+Find My
+The app appears, but the user can’t use it.
+Journal
+The app appears, but the user can’t use it.
+iCloud+ services
+(Private Relay, Hide My Email, Custom Email Domain)
+Managed Apple Accounts can’t use these features.
+iCloud Family Sharing
+Managed Apple Accounts can’t use this feature.
+iCloud Mail
+Managed Apple Accounts can’t use this feature.
+Sign in to iCloud for Windows
+Managed Apple Accounts can’t use this feature.
+Prepare for new [iPhone][iPad] in Settings > General > Transfer or Reset
+Managed Apple Accounts can’t use this feature.
+Media services
+Media service
+Availability
+Apple Arcade
+Apple Fitness+
+Apple Music
+Apple Music radio
+Apple News+
+Apple One
+Apple TV+
+Apple TV
+Apple TV
+Availability
+Sign in on Apple TV
+Store content
+Users can browse, but not purchase, paid or free apps and content in the following online stores.
+Store
+Availability
+App Store
+iTunes Store
+Apple Books
+Use Managed Distribution to deploy content in a scalable way to managed devices. See Get licenses for apps and books.
+Shared iPad with Managed Apple Accounts
+Shared iPad can be used only with Managed Apple Accounts. When Shared iPad is configured, certain apps and services can’t be used. The following settings can’t be managed by a user with Shared iPad.
+iPad settings category
+Items unavailable with Shared iPad
+[Face ID] or [Touch ID] & Passcode
+Entire section is removed
+Control Center
+Adding or removing items from Control Center
+Display & Brightness
+Auto-Lock
+General
+The ability to search Settings using the Search bar, AirDrop (Contacts Only is unavailable), Software Update, Background App Refresh, Finder Wi-Fi Sync, Storage Management, Device Management, Reset, Shut Down
+Media
+Music, TV, Books, Game Center, TV Provider, Wallpaper, Measure
+Networking
+Cellular Data, Carrier, Personal Hotspot, VPN
+News Publisher
+The user can’t use News Publisher to manage channels in Apple News.
+Notification information
+Notifications, Sounds, Do Not Disturb, Screen Time
+Privacy
+Motion & Fitness, Share iCloud Analytics
+Limiting Ad Tracking is on and can’t be turned off
+Apple app availability
+For greater focus, Shared iPad hides following apps.
+App
+Availability
+Find My
+Home
+Tips
+Published Date: December 16, 2026See alsoChange a user’s domain information using Apple BusinessIntro to federated authentication with Apple BusinessManually add users in Apple Business
+				Previous
+				Intro to Managed Apple Accounts
+				Next 
+				Customize user access to apps and services
+                Helpful?
+                    Yes
+                    No
+                            Character limit:
+                            250
+                Please don’t include any personal information in your comment.
+                    Maximum character limit is 250.
+                    Submit
+        Thanks for your feedback.
+            Apple Footer
+                    
+                    Apple
+                                Support
+                                Apple Business User Guide
+                            Service access with Managed Apple Accounts
+                United States
+                Copyright © 2026 Apple Inc. All rights reserved.
+                 Privacy Policy Terms of Use                    Sales and Refunds Site Map

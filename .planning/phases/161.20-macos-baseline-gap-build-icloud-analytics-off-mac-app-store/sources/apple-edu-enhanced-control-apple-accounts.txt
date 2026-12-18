@@ -1,0 +1,217 @@
+
+    Announcing Enhanced Control over Apple Accounts on - Apple Education Community
+   -->
+     -->
+    Skip to main content
+   JavaScript is required to use this site  Please enable JavaScript in your browser settings, then reload the page to continue
+          Go back
+          Professional Learning
+            Professional Learning
+                      Professional Learning
+                          Sign In
+                      Recently Viewed
+            Forum
+            Forum
+                      Forum
+                        Explore the Forum
+                        Forum Help
+                      Recently Viewed
+            Get Help
+              Get Help
+                  Get Help
+                    FAQ
+                Search
+                Profile
+                Profile
+                Manage
+                    Sign In
+            Global Menu
+            Global Nav Close Menu
+          Forum
+            Browse
+            Sign in
+        Forum
+          Local Nav Open Menu
+          Local Nav Close Menu
+        Sign in
+            Browse
+    Choose content type: 
+    Choose content type
+     -->
+        Create a post from the types below.
+Start a discussion
+Share a resource
+Share a story
+          General Topics
+            General Topics
+        Forum
+      Announcing Enhanced Control over Apple Accounts on Organization-Owned Devices
+                  @AppleEDU-Deployment-Management
+              September 25, 2025
+               . 
+                English
+               . 
+                  Public
+    By: George Cook, Consulting Engineer
+We’re excited to share that Apple has announced a new security enhancement designed to bolster organizational data protection. Based on valuable customer feedback, Apple has introduced a feature that allows organizations to restrict sign-ins on organization-owned Macs, iPhones and iPads exclusively to Managed Apple Accounts. Details on requirements and how to configure this access management feature is available in the Apple School Manager User Guide in the section titled “Choose which users can sign into devices.” 
+This enhancement prevents signing in with personal Apple Accounts on organization-owned devices. It’s important to note that this setting applies globally across all devices within your organization, providing consistent and comprehensive protection. This feature can be enabled in Apple School Manager, Apple Business Manager, and Apple Business Essentials. It doesn’t require any additional configuration from your organization’s device management service.We appreciate the continuous feedback from our customers, which helps Apple evolve and improve. Stay tuned for more updates as we continue to enhance Apple services for your organization.
+                  Deployment & Management
+                  Managed Apple Account
+                  Apple School Manager
+                    Like (16)
+    This action is unavailable while under moderation.
+                    Reply
+    This action is unavailable while under moderation.
+          -->
+      You might also like
+                  Deploy and Manage Devices with Apple
+                  Learn about successfully deploying and managing Apple devices and how tools like Apple School Manager can help your IT team save time. 
+                  See more
+                  WWDC 2025: New Tools for IT in Education
+                  At WWDC25, we introduced a wide range of updates aimed squarely at helping IT teams manage Apple devices more efficiently, more securely, and with greater flexibility. For education, many of these changes represent major
+                  See more
+                  How Developers Can Offer In-App Purchase Content to Schools and Businesses
+                  Learn about the various ways developers can unlock the full content of their apps for schools and business without the use of In-App Purchase.
+                  See more
+-->
+            4 replies
+Loading page content
+Page content loaded
+                  @AdamS
+            September 26, 2025
+           . 
+          English
+    Hi,
+This is AMAZING! 
+My only question is regarding users who are already logged in with IDs that are NOT part of our domain. Will they be logged out or stay logged in until they manually log out?
+                  Like
+    This action is unavailable while under moderation.
+                  Reply
+    This action is unavailable while under moderation.
+                  @DominiqueB-AppleEDU
+            October 03, 2025
+           . 
+          English
+    Hi Adam,
+This is setting is enforced for new / future log ins only and doesn't affect users currently signed into an organization owned device with a personal Apple Account. They will remain logged in. 
+                  Like
+    This action is unavailable while under moderation.
+                  Reply
+    This action is unavailable while under moderation.
+                  @rsaeks
+            September 26, 2025
+           . 
+          English
+    If someone is already signed into a personal Apple ID on an Organizationally Owned, what is the experience for that user?
+                  Like
+    This action is unavailable while under moderation.
+                  Reply
+    This action is unavailable while under moderation.
+                  @DominiqueB-AppleEDU
+            October 03, 2025
+           . 
+          English
+    Hi Randy!
+Great question. This is setting is enforced for new / future log ins only and doesn't affect users currently signed into an organization owned device with a personal Apple Account. 
+                  Like
+    This action is unavailable while under moderation.
+                  Reply
+    This action is unavailable while under moderation.
+              Page 1 of 1
+    250001846020
+    250014751028
+      Maximum file size: 400MB
+          OK
+          Upload another file
+          Return to Editor
+      Error Message
+      Sorry, Something went wrong, please try again
+          OK
+        This post contains content from YouTube.
+            If you choose to view this content, YouTube may collect and process certain personal data. You can view YouTube’s <a href="https://www.youtube.com/t/privacy" target="_blank">privacy policy here<span class="a11y">(opens in new window)</span>.</a>
+           Allow for session
+           Reject
+        This post contains content from YouTube.
+        You have rejected content from YouTube. If you want to change your consent, press the button below.
+        Undo
+      Sign in to continue.
+      You’ve already liked this post
+          OK
+          Sign in
+          Cancel
+  All fields marked with * are required.
+            Attach files
+    Additional Help - Attach files: 
+    Attach up to 5 files which will be available for other members to download.
+        Upload a file
+You can upload a maximum of five files.
+        Reply language*
+        Select language*
+      Please select a language
+    This language will be activated in your Account upon submission.
+                Please read and respond:
+    Additional Help - Please read and respond: 
+    Accept the following legal terms to submit your content.
+              I acknowledge that I have the rights to post the material contained in this reply.*
+                  Review the Apple Education Community
+                      Terms of Use and Privacy Policy
+        Your reply includes attachments that must be reviewed.
+        This content won’t be publicly available until it clears moderation.
+            Learn more
+      Post reply
+      Cancel
+    This post and all replies are public.
+      Sign in to continue.
+      Not a member yet? Join for free when you sign in.
+          Sign in
+          Cancel
+      Are you sure you want to sign out?
+          Sign Out
+          Cancel
+      Sign in to create a post.
+        Not a member yet? Join for free when you sign in.
+          Sign in
+          Collaboration features of the Forum are currently available in the following countries: Austria, Australia, Belgium, Canada, Denmark, Finland, France, Germany, Ireland, Italy, Japan, Luxembourg, the Netherlands, New Zealand, Norway, Spain, Sweden, Switzerland, Taiwan, the United Kingdom, and the United States. Learn more
+      Sign in to like this content.
+        Not a member yet? Join for free when you sign in.
+          Sign in
+          Collaboration features of the Forum are currently available in the following countries: Austria, Australia, Belgium, Canada, Denmark, Finland, France, Germany, Ireland, Italy, Japan, Luxembourg, the Netherlands, New Zealand, Norway, Spain, Sweden, Switzerland, Taiwan, the United Kingdom, and the United States. Learn more
+      Sign in to post your reply.
+        Not a member yet? Join for free when you sign in.
+          Sign in
+          Collaboration features of the Forum are currently available in the following countries: Austria, Australia, Belgium, Canada, Denmark, Finland, France, Germany, Ireland, Italy, Japan, Luxembourg, the Netherlands, New Zealand, Norway, Spain, Sweden, Switzerland, Taiwan, the United Kingdom, and the United States. Learn more
+      Sign in to follow.
+        Not a member yet? Join for free when you sign in.
+          Sign in
+          Collaboration features of the Forum are currently available in the following countries: Austria, Australia, Belgium, Canada, Denmark, Finland, France, Germany, Ireland, Italy, Japan, Luxembourg, the Netherlands, New Zealand, Norway, Spain, Sweden, Switzerland, Taiwan, the United Kingdom, and the United States. Learn more
+      Sign in to save this post.
+        Not a member yet? Join for free when you sign in.
+          Sign in
+          Collaboration features of the Forum are currently available in the following countries: Austria, Australia, Belgium, Canada, Denmark, Finland, France, Germany, Ireland, Italy, Japan, Luxembourg, the Netherlands, New Zealand, Norway, Spain, Sweden, Switzerland, Taiwan, the United Kingdom, and the United States. Learn more
+      Sign in to view this profile.
+        Not a member yet? Join for free when you sign in.
+          Sign in
+          Collaboration features of the Forum are currently available in the following countries: Austria, Australia, Belgium, Canada, Denmark, Finland, France, Germany, Ireland, Italy, Japan, Luxembourg, the Netherlands, New Zealand, Norway, Spain, Sweden, Switzerland, Taiwan, the United Kingdom, and the United States. Learn more
+      This action is unavailable.
+      Some actions are unavailable in your country or region.
+        Learn more
+          Close
+      Please complete your registration.
+      You must complete your registration to perform this action.
+          Complete registration
+          Close
+      This account may not publish.
+      This account has been restricted from publishing or editing content. If you think this is an error, please contact us.
+          Contact us
+          Cancel
+      This action is unavailable.
+      Some actions are unavailable outside of your Apple Group.
+          Close
+              Do you want to stay logged in?
+                  OK
+                            Apple
+                    Apple Education Community
+                        Forum
+            Copyright © 2026 Apple Inc. All rights reserved.
+              Privacy Policy
+              Terms of Use
