@@ -765,10 +765,10 @@ Plans:
 - [ ] 161.20-02-PLAN.md — two Apple byte copies, the App Store key checked at the cited commit, and the claim ledger for every write-back sentence
 
 **Wave 3** *(blocked on Wave 2 completion)*
-- [ ] 161.20-03-PLAN.md — read-only batch (reference Mac, member lists, before-sets, production, ADE page, agent, checklist) and the owner rulings (D-19, D-20, D-24, D-34)
+- [ ] 161.20-03-PLAN.md — read-only batch (reference Mac, iCloud Analytics read, member lists, before-sets, production, ADE page, agent, checklist) and the owner rulings (D-19, D-20, D-24, D-34)
 
 **Wave 4** *(blocked on Wave 3 completion)*
-- [ ] 161.20-04-PLAN.md — Mac App Store block on the reference Mac's group with every install path read and the iCloud Analytics read, then the other group or rollback (D-10, D-36)
+- [ ] 161.20-04-PLAN.md — Mac App Store block on the reference Mac's group with every install path read, then the other group or rollback (D-10)
 
 **Wave 5** *(blocked on Wave 4 completion)*
 - [ ] 161.20-05-PLAN.md — recipe 22 script route: failure state first, pilot reading with both time interactions, then the other group (D-18 to D-21)
