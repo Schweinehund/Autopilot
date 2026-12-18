@@ -755,7 +755,7 @@ Plans:
 **Goal:** Close the remaining owner-baseline macOS build gaps on the two macOS POC build groups, piloted on the CIS pilot group first and confirmed by the next CIS L1 report reading: (1) Share iCloud Analytics off (CIS macOS 27 2.6.3.5, today only an admin audit in recipe 23's supplemental list); (2) Mac App Store off, so software installs only through Company Portal, with a check that Company Portal and Intune-delivered packages still install (recipe 21's Gatekeeper choice stays "App Store and identified developers" unless the pilot says otherwise); (3) Location Services kept on by deploying recipe 22 (Draft), whose pilot gate this phase runs; (4) the CIS L1 report script and its custom attribute assigned to both build groups, so default-state rules are monitored beyond the pilot Mac. **[SCOPE NOTE, owner rulings 2026-12-17]** Two more builds join: (5) block personal Apple Account sign-in, with approved exceptions (federated Managed Apple Accounts only); (6) Recovery Lock on, rotating every 6 months, piloted first with a wipe test because no source says whether the password survives a remote wipe. No build for: Listen for Siri (CIS 2.5.2.2, not applicable while Siri is off), external storage (CIS 5.3.2, the block-all stays as a recorded exception), iCloud Keychain (stays blocked), Remote Management (CIS 2.3.3.5, stays off by default, monitored by item 4). The CIS L2 password-complexity items 5.2.3 to 5.2.6 are adopted and already enforced by the CIS Password Policy. Also in scope: (7) a CIS L1 report reading on a SentinelOne build (V3) Mac enrolled on macOS 27 with the newer SentinelOne agent, because every pass reading so far comes from one Defender build (V3.1) Mac; (8) the baseline is ruled to macOS 27 only (owner ruling 2026-12-17), so discuss-phase decides how a macOS 26 Mac is kept out of the baseline or held until it updates (for example the compliance policy's minimum OS), and no macOS 26 route is built. Every CIS L1 setting is set for the pilot by owner direction, and settings may be adjusted later on end-user feedback. Tenant names, group IDs and the owner workbook's row IDs stay in the private ledger, never in the repo.
 **Requirements**: TBD
 **Depends on:** Phase 161.16 (CIS baseline objects on the build groups), recipe 22 (Phase 161.10)
-**Plans:** 2/12 plans executed
+**Plans:** 3/12 plans executed
 
 Plans:
 **Wave 1**
@@ -765,7 +765,7 @@ Plans:
 - [x] 161.20-02-PLAN.md — two Apple byte copies, the App Store key checked at the cited commit, and the claim ledger for every write-back sentence
 
 **Wave 3** *(blocked on Wave 2 completion)*
-- [ ] 161.20-03-PLAN.md — read-only batch (reference Mac, iCloud Analytics read, member lists, before-sets, production, ADE page, agent, checklist) and the owner rulings (D-19, D-20, D-24, D-34)
+- [x] 161.20-03-PLAN.md — read-only batch (reference Mac, iCloud Analytics read, member lists, before-sets, production, ADE page, agent, checklist) and the owner rulings (D-19, D-20, D-24, D-34)
 
 **Wave 4** *(blocked on Wave 3 completion)*
 - [ ] 161.20-04-PLAN.md — Mac App Store block on the reference Mac's group with every install path read, then the other group or rollback (D-10)
