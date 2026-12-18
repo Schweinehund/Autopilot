@@ -5,11 +5,11 @@ milestone_name: phase summary (Phases 160-167) — IN PROGRESS
 current_phase: 161
 current_phase_name: Vendor De-Bloat into the Kiosk Baseline
 status: executing
-stopped_at: Phase 161.20 context gathered
-last_updated: "2026-12-18T05:54:11.390Z"
+stopped_at: Phase 161.21 context gathered
+last_updated: "2026-12-18T06:31:10.259Z"
 last_activity: 2026-12-17
 last_activity_desc: Phase 161.19 complete, transitioned to Phase 161
-state_head: ac925f212b74e10036c8b7db023bcaad372bd172
+state_head: a6a1308a469b902c71d7de18f908dc84cb61a440
 progress:
   total_phases: 29
   completed_phases: 3
@@ -680,9 +680,9 @@ docs/android-lifecycle/01-android-prerequisites.md
 
 ## Session Continuity
 
-Last session: 2026-12-18T05:53:59.117Z
-Stopped at: Phase 161.20 context gathered
-Resume file: .planning/phases/161.20-macos-baseline-gap-build-icloud-analytics-off-mac-app-store/161.20-CONTEXT.md
+Last session: 2026-12-18T06:30:50.540Z
+Stopped at: Phase 161.21 context gathered
+Resume file: .planning/phases/161.21-windows-11-cis-l1-ledger-and-report-only-check-recipe-for-th/161.21-CONTEXT.md
 
 Next action: `/gsd-execute-phase 161` (resumes 161-04 at Task 2; safe-resume gate will flag the three Task 1 commits)
 
