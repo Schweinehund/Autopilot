@@ -50,6 +50,24 @@ BeforeAll {
     $script:Hdr = 'cis|prof|cls|scope|pair|mk|store|read|cmp|exp'
     $script:PmLine = '1.1|L1|pm|Both|AboveLock/AllowCortanaAboveLock|WinningProvider|providers|HKLM\SOFTWARE\Microsoft\PolicyManager\Providers\{MDM}\default\Device\AboveLock:AllowCortanaAboveLock|eq|0'
     $script:PmTable = $script:Hdr + "`n" + $script:PmLine
+
+    # A small table of one row per read class, passed to the engine where a test needs a mixed run. The
+    # auditpol GUID is built from pieces so no GUID shape sits literally in this file.
+    $script:FixtureTable = $script:Hdr + "`n" + (@(
+            '1.1|L1|pm|Both|AboveLock/AllowCortanaAboveLock|WinningProvider|providers|HKLM\SOFTWARE\Microsoft\PolicyManager\Providers\{MDM}\default\Device\AboveLock:AllowCortanaAboveLock|eq|0'
+            '4.11.5.1|L1|pm-user|Both|AttachmentManager/DoNotPreserveZoneInformation|WinningProvider|providers|HKLM\SOFTWARE\Microsoft\PolicyManager\Providers\{MDM}\default\{SID}\AttachmentManager:DoNotPreserveZoneInformation|eq|1'
+            '15.1|L1|mdmkey|Both|-|-|-|HKLM\SOFTWARE\Microsoft\Enrollments\{MDM}\ConfigRefresh:Enabled|eq|1'
+            '82.13|L1|svc|Both|-|-|-|HKLM\SYSTEM\CurrentControlSet\Services\sshd:Start|eq-or-absent|4'
+            '90.1|L1|secedit-priv|Both|-|-|-|secedit [Privilege Rights] SeTrustedCredManAccessPrivilege|sids|-'
+            '90.2|L1|secedit-priv|Both|-|-|-|secedit [Privilege Rights] SeNetworkLogonRight|sids|S-1-5-32-544,S-1-5-32-555'
+            '49.1|L1|secedit-sys|Both|-|-|-|secedit [System Access] EnableGuestAccount|eq|0'
+            '49.3|L1|secedit-sys|Both|-|-|-|secedit [System Access] NewAdministratorName|ne|Administrator'
+            ('6.1|L1|auditpol|Both|-|-|-|auditpol {{{0}-69ae-11d9-bed3-505054503030}}|eq|Success and Failure' -f '0cce923f')
+            '106.1.1|L1|manual|Both|-|-|-|-|eq|Require'
+            'OC-4|OC|oc-join|Both|-|-|-|dsregcmd /status|eq|aadj=yes dj=no'
+            'OC-5|OC|pm|Both|System/AllowLocation|WinningProvider|providers|HKLM\SOFTWARE\Microsoft\PolicyManager\Providers\{MDM}\default\Device\System:AllowLocation|eq|2'
+            'OC-6|OC|oc-bitlocker|Both|-|-|-|Win32_EncryptableVolume <SystemDrive>|incl|1,3'
+        ) -join "`n")
 }
 
 BeforeEach {
@@ -473,7 +491,7 @@ Describe 'Invoke-CisCheck over the fixture table' {
         Mock Get-AuditpolTable { [pscustomobject]@{ Locale = $true; Map = @{ ('{0}-69ae-11d9-bed3-505054503030' -f '0cce923f') = 'Success and Failure' } } }
         Mock Get-DsregState { [pscustomobject]@{ AzureAdJoined = $false; DomainJoined = $true } }
         Mock Get-BitLockerState { [pscustomobject]@{ Found = $false; Status = 0; Method = 0; Types = @() } }
-        $code = Invoke-CisCheck
+        $code = Invoke-CisCheck -Table $script:FixtureTable
         $line = $script:Lines[0]
         $line | Should -Match ' rows=9 pass=\d+ fail=\d+ manual=1'
         $rowsN = [int]([regex]::Match($line, 'rows=(\d+) pass=(\d+) fail=(\d+)').Groups[1].Value)
@@ -720,6 +738,60 @@ Describe 'The script holds no write outside its seams (D-17, D-27)' {
             $p = $w.Parent
             while ($p -and $p -isnot [System.Management.Automation.Language.FunctionDefinitionAst]) { $p = $p.Parent }
             $p.Name | Should -BeIn $script:Seams
+        }
+    }
+}
+
+Describe 'Full row table (D-01, D-08, D-14, D-18, D-21, D-40)' {
+    BeforeAll {
+        $script:Full = @(ConvertFrom-CisRowTable -Text $RowData)
+        $script:FullCis = @($script:Full | Where-Object { $_.prof -ne 'OC' })
+    }
+    It 'holds 336 CIS rows, 329 scored, 7 manual and three owner-control rows' {
+        $script:Full.Count | Should -Be 339
+        $script:FullCis.Count | Should -Be 336
+        @($script:FullCis | Where-Object { $_.cls -ne 'manual' }).Count | Should -Be 329
+        @($script:FullCis | Where-Object { $_.cls -eq 'manual' }).Count | Should -Be 7
+        (@($script:Full | Where-Object { $_.prof -eq 'OC' } | ForEach-Object { $_.cis }) -join ',') | Should -Be 'OC-4,OC-5,OC-6'
+        @($script:FullCis | Where-Object { $_.prof -notin 'L1', 'BL' }).Count | Should -Be 0
+    }
+    It 'has unique row numbers' {
+        @($script:Full | ForEach-Object { $_.cis } | Sort-Object -Unique).Count | Should -Be 339
+    }
+    It 'keeps every comparator in the closed set and a pair only on pm and pm-user rows' {
+        $cmps = @('eq', 'ne', 'ge', 'le', 'in', 'eq-or-absent', 'sids', 'incl', 'present')
+        @($script:Full | Where-Object { $cmps -notcontains $_.cmp }).Count | Should -Be 0
+        @($script:Full | Where-Object { $_.cls -in 'pm', 'pm-user' -and $_.pair -notmatch '^[A-Za-z0-9_-]+/[A-Za-z0-9_-]+$' }).Count | Should -Be 0
+        @($script:Full | Where-Object { $_.cls -notin 'pm', 'pm-user' -and $_.pair -ne '-' }).Count | Should -Be 0
+    }
+    It 'runs every row end to end with every read absent: rows=329 (pass + fail), one line within the limit, exit 1' {
+        Mock Get-SeceditExport { [pscustomobject]@{ Ok = $false; Privileges = @{}; System = @{} } }
+        Mock Get-AuditpolTable { [pscustomobject]@{ Locale = $false; Map = @{} } }
+        Mock Get-DsregState { [pscustomobject]@{ AzureAdJoined = $null; DomainJoined = $null } }
+        Mock Get-BitLockerState { [pscustomobject]@{ Found = $false; Status = 0; Method = 0; Types = @() } }
+        $code = Invoke-CisCheck
+        $code | Should -Be 1
+        $script:Lines.Count | Should -Be 1
+        $line = $script:Lines[0]
+        $line | Should -Match ' rows=329 pass=\d+ fail=\d+ manual=7'
+        $p = [int]([regex]::Match($line, 'pass=(\d+)').Groups[1].Value)
+        $f = [int]([regex]::Match($line, 'fail=(\d+)').Groups[1].Value)
+        ($p + $f) | Should -Be 329
+        $line.Length | Should -BeLessOrEqual 2000
+        $line | Should -Match ' \+\d+ more$'
+        $line | Should -Not -Match 'error='
+        (($script:Csv -split '\r?\n').Count) | Should -Be (1 + 3 + 339)
+    }
+    It 'scores the real OC-6 row without a crash when the volume is found' {
+        $row = @($script:Full | Where-Object { $_.cis -eq 'OC-6' })[0]
+        $ok = [pscustomobject]@{ Found = $true; Status = 1; Method = 7; Types = @(1, 3) }
+        (Invoke-CisRow -Row $row -Ctx @{ Bl = $ok }).result | Should -Be 'pass'
+        $no = [pscustomobject]@{ Found = $true; Status = 1; Method = 7; Types = @(3) }
+        (Invoke-CisRow -Row $row -Ctx @{ Bl = $no }).result | Should -Be 'fail'
+    }
+    It 'gives every secedit row of the real table a spec that parses' {
+        foreach ($r in @($script:Full | Where-Object { $_.cls -eq 'secedit-priv' })) {
+            { Test-CisSidSet -Entries @('S-1-5-32-544') -Spec $r.exp } | Should -Not -Throw
         }
     }
 }
