@@ -16,7 +16,7 @@ audience: admin
 
 ## Summary
 
-Following this recipe yields a ledger of every row in the CIS Microsoft Intune for Windows 11 benchmark v5.0.0, each with one disposition that says where the row's setting comes from or why it doesn't, and a report-only check that reads a build A device and changes no setting on it. This is the design's aim, not an observed result: no device has read the check yet, and the recipe stays Draft until the build A pilot does.
+Following this recipe yields a ledger of every row in version 5.0.0 of the CIS benchmark for Intune on Windows 11, each with one disposition that says where the row's setting comes from or why it doesn't, and a report-only check that reads a build A device and changes no setting on it. This is the design's aim, not an observed result: no device has read the check yet, and the recipe stays Draft until the build A pilot does.
 
 > The build A pilot hasn't read this ledger yet, and Verification will hold each reading once the check runs on a build A device. Until then the recipe stays Draft.
 
@@ -30,7 +30,7 @@ This section lists what the report-only check doesn't do and what to use instead
 
 ## Rule Ledger
 
-The ledger holds every row of the CIS Microsoft Intune for Windows 11 benchmark v5.0.0 once, with one disposition each. The `#` column is the row's position among the 419 benchmark rows, and the `CIS` column is its benchmark number. The Setting column gives Microsoft's name for the setting and its path. The Expected and Read columns repeat the check's row table exactly, and the Pilot column records each row's reading from the build A pilot, which [Verification](#verification) describes. No row says that a build device meets the benchmark, because no device has read the check yet.
+The ledger holds every row of version 5.0.0 of the CIS benchmark for Intune on Windows 11 once, with one disposition each. The `#` column is the row's position among the 419 benchmark rows, and the `CIS` column is its benchmark number. The Setting column gives Microsoft's name for the setting and its path. The Expected and Read columns repeat the check's row table exactly, and the Pilot column records each row's reading from the build A pilot, which [Verification](#verification) describes. No row says that a build device meets the benchmark, because no device has read the check yet.
 
 The ledger uses seven dispositions:
 
@@ -702,7 +702,78 @@ This section lists each row that the build deliberately doesn't meet.
 
 ## Steps
 
-This section walks through creating the report-only Remediation and assigning it to the build A group.
+Step 1 gets the script, Step 2 creates the Remediation, Step 3 runs it once on demand on the build A pilot, Step 4 reads the result, Step 5 hands the CSV to the person who records it, and Step 6 covers a run that fails or reads wrongly. The Remediation in Step 2 is the only object this recipe creates in your tenant. A statement that this recipe infers says "(reasoning, not a Microsoft statement)". A plain `[PILOT]` tag marks a behavior that no saved source states and that the build A pilot is to read, so it isn't an observation.
+
+### Step 1: Get the script
+
+The check is one file, [cis-l1-check.ps1](../../assets/recipes/27-windows-11-cis-l1-compliance/remediations/cis-l1-check.ps1), and it holds its own row table, so it needs nothing beside it. Download it from this repository at the commit you mean to use. The [manifest](../../scripts/validation/161.21-cis-v5.0.0-manifest.csv) lists the benchmark numbers that the ledger and the script's rows are checked against, and you don't upload it.
+
+Compute the file's SHA-256 hash and write it down with the upload record, because Step 6 compares it after any change:
+
+```powershell
+(Get-FileHash -Algorithm SHA256 .\cis-l1-check.ps1).Hash
+```
+
+Upload the file as it is. Microsoft says "Remediation scripts need to be encoded in UTF-8. Uploading these scripts rather than editing them directly in your browser helps ensure that the script encoding is correct so your devices can run them." Don't paste the script into the browser or edit it there.
+
+### Step 2: Create the Remediation
+
+Confirm the items in [Prerequisites](#prerequisites) first, because the licence confirmation and the group read come before the upload. Microsoft's path is "In the Microsoft Intune admin center, go to Devices > Manage devices > Scripts and remediations." Choose **Create script package**, and give the package a name that follows your organization's naming convention. Keep that name out of this repository. Set these values:
+
+| Setting | Value | Why |
+|---|---|---|
+| Detection script file | `cis-l1-check.ps1` | Microsoft says "The detection script must use exit code exit 1 if the target issue is detected." The script exits 1 when any scored row fails. |
+| Remediation script file | Leave it empty | This recipe reads and changes no setting. Microsoft says "A script package can contain a detection script or both a detection script and a remediation script." |
+| Run this script using the logged-on credentials | No | The check reads machine stores as SYSTEM, and the script refuses to run as any other account (`not-system`). |
+| Enforce script signature check | No | The script isn't signed. Microsoft says "Scripts without Enforce script signature check use the Bypass execution policy." |
+| Run script in 64-bit PowerShell | Yes | The script refuses a 32-bit host (`not-64bit`), because a 32-bit host reads redirected registry paths (reasoning, not a Microsoft statement). Microsoft's example recommends No for this setting, so this recipe departs from that example on purpose. |
+| Assignments | `<BUILD_A_GROUP>` only | The pilot reads first. Read the group's members before you assign it, and stop if it holds more than the pilot. |
+| Schedule | Daily | Microsoft says "Daily: Run the remediation daily at a specified time." A daily read lets the check read again after design item 5 delivers settings, with no new upload. |
+
+Finish with **Review + create**.
+
+> **What breaks if misconfigured:** Logged-on credentials set to Yes or the 64-bit setting left at No make every run refuse, and the line reads `error=` instead of a count.
+
+### Step 3: Run it once on demand
+
+The first reading comes from an on-demand run on the build A pilot, before any CIS policy reaches it. Microsoft's path is "Go to Devices > By platform > Windows, and select a supported device." On the device's **Overview** page, select **...** > **Run remediation (preview)**, choose the script package in the **Run remediation (preview)** pane, and select **Run remediation**.
+
+The device must be online and able to reach Intune and the Windows Push Notification Service, and Microsoft says "You can issue only one Run remediation device action at a time for the same device." Whether the on-demand action works for a package with no remediation script, on this tenant's licence, is `[PILOT]`.
+
+### Step 4: Read the result
+
+Microsoft's path is "Go to Devices > Manage devices > Scripts and remediations", then open the package and select **Device status**. Each device also shows the run under **Monitor** > **Remediations**. The portal shows one output line:
+
+`checked=<UTC> v5.0.0 rows=<n> pass=<n> fail=<n> manual=<n>`
+
+The failing CIS numbers follow, separated by commas, for as long as the line fits. When it can't hold them all, the line ends `+<N> more`. Microsoft says "The maximum allowed output size limit is 2,048 characters", so the script stops at 2,000. Whether the portal shows an output column for a package with no remediation script is `[PILOT]`, and the CSV below is the record either way.
+
+Read the exit code as follows. Exit 0 means no scored row failed. Exit 1 means at least one did, and the portal shows the device with issues until the check reads clean (reasoning from Microsoft's exit-code rule, not a Microsoft statement). Exit 2 means the run refused or stopped, and the line reads `checked=<UTC> v5.0.0 error=<token>`. Microsoft says "If there's any other exit code, the remediation script won't run, including an empty output, because it results in an issue isn't found state", so an exit 2 can show as a device without issues. Read the output line, not the status alone. What the portal shows for exit 2 is `[PILOT]`.
+
+The full result is the CSV at `C:\ProgramData\CisL1Check\cis-l1-check.csv`. The script creates the folder with full control for SYSTEM and Administrators and read access for Users, and it overwrites the file on every run. Any user can read it. It holds one row for each of the 339 rows that the script reads: 329 scored rows, 7 manual rows and the 3 owner-control rows. Its columns are:
+
+| Column | Holds |
+|---|---|
+| `cis` | The row's benchmark number, or `OC-4`, `OC-5` or `OC-6`. |
+| `result` | `pass`, `fail` or `manual`. |
+| `value` | The value read, or `not set`, cut at 120 characters. Rows 49.3, 49.4, 49.9 and 49.10 read `present` or `absent` only. |
+| `source` | The read class of the row. |
+| `pair_known` | `yes` or `no` when the row reads a policy store, else `n/a`. |
+| `marker` | `mdm`, `other-provider` or `none` for a policy row, else `n/a`. |
+| `value_state` | `match`, `mismatch`, `absent` or `not-installed`, else `n/a`. |
+| `flag` | `set-by-non-MDM` or `possible-default` on a class-ruled pass, else `-`. [Read-Class Rulings](#read-class-rulings) explains both. |
+
+The CSV never holds a recovery password, a GUID or a SID, because the script replaces those shapes before it writes.
+
+### Step 5: Hand over the CSV
+
+The owner copies the CSV off the pilot as a standard user and gives it to the person who records the reading. The committed record keeps CIS numbers, results and the Windows build only. Note the build from **Settings** > **System** > **About** on the pilot, and drop the host name, the serial number, the user and any value that could identify the device before the file leaves the owner's hands. For rows 49.3, 49.4, 49.9 and 49.10 the committed record is the result alone.
+
+### Step 6: Triage a run that fails or reads wrongly
+
+A run needs triage when it ends in `error=`, writes no CSV, or writes a CSV that reads wrongly. Three signs mean a wrong read. A row shows `pair_known=no`, and such a row never passes. None of rows 104.1 to 104.3 shows `marker=mdm`. One of the four 98 rows shows `value_state=absent` where [recipe 26 Step 5](26-windows-11-hello-for-business-cloud-kerberos-trust.md#step-5-create-the-windows-hello-for-business-policy) was applied (this recipe's reading of the control, not a Microsoft statement). [Configuration-Caused Failures](#configuration-caused-failures) maps each `error=` token to its cause.
+
+Fix the script in this repository, then upload the fixed file into the same Remediation: open the package and replace its detection script file, and don't create a second one. Each re-upload needs its own go-ahead from the owner, and how the portal edits an existing package's script is `[PILOT]`. Compute the hash again as in Step 1 and write it down. The script freezes before design item 5 starts to deliver settings, so every later reading comes from the daily schedule and needs no upload.
 
 ## What the User Sees
 

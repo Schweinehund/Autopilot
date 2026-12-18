@@ -29,13 +29,18 @@
 //                       the closed disposition list; section headings with counts; owner controls OC-1 to OC-8
 //   V-161.21-TOTALS     the Totals, Score, B only, Manual and Owner controls lines equal the tables and the manifest
 //   V-161.21-ROUTES     the Route cell form per disposition; rows 98.1 to 98.4 link recipe 26 Step 5; read-back in Notes for a recipe 05, 09 or 10 route
+//   V-161.21-NOPROSE    no Ensure-quote title shape in recipe 27, the script, the tests or the manifest; no line of recipe 27
+//                       opens with a benchmark section label (Rationale, Audit, Remediation, Impact, Default Value, Profile Applicability)
+//   V-161.21-FENCES     every fence of recipe 27 has a language tag and at most five body lines, and none holds a function, the
+//                       row table, a ledger table line or the CSV header
+//   V-161.21-WIRING     every relative link of recipe 27 resolves with its fragment, and the Steps link the script and the manifest
 //   The ledger checks read recipe 27, the manifest and the script only. SCRIPTROWS also compares the ledger's Read, Expected and
 //   Scope cells with the script's table byte for byte, and NOSECRETS scans recipe 27 with a row-pinned GUID allowance.
 //
 // Usage: node scripts/validation/check-phase-161.21.mjs [--verbose]
 // Exit code: 0 if every check passes; 1 if any FAIL.
 
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, statSync, readdirSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import process from 'node:process';
@@ -632,11 +637,131 @@ export function ledgerScriptProblems(text, scriptRows) {
   return { problems: P.slice(0, 5).concat(P.length > 5 ? ['and ' + (P.length - 5) + ' more'] : []), n, off };
 }
 
+// ── Prose, fence and link helpers ─────────────────────────────────────────────────────────
+// The benchmark's titles and section labels are licensed text. The recipe cites rows by number and names settings the
+// way Microsoft does, so none of these shapes belongs in the public files.
+const SECTION_LABEL = /^\s*(?:\*\*)?(?:Rationale|Audit|Remediation|Impact|Default Value|Profile Applicability)(?:\*\*)?:/;
+export function proseProblems(files, recipeName) {
+  const P = [];
+  for (const [name, text] of files) {
+    if (text === null) { P.push(name + ' missing'); continue; }
+    const n = text.split('\n').filter((l) => /Ensure '/.test(l)).length;
+    if (n) P.push(name + ': ' + n + " line(s) hold an Ensure-quote title shape");
+    if (name === recipeName) {
+      const lines = text.split('\n');
+      const mask = fenceMask(lines);
+      const m = lines.filter((l, i) => !mask[i] && SECTION_LABEL.test(l)).length;
+      if (m) P.push(name + ': ' + m + ' line(s) open with a benchmark section label');
+    }
+  }
+  return P;
+}
+
+// Fences of a markdown text: [{ info, body: [lines], line }]; an unclosed fence is reported as one with open: true.
+function fencesOf(text) {
+  const lines = text.split('\n');
+  const out = [];
+  let cur = null;
+  for (let i = 0; i < lines.length; i++) {
+    const m = lines[i].match(/^ {0,3}(`{3,}|~{3,})(.*)$/);
+    if (!cur) { if (m) cur = { mark: m[1], info: m[2].trim(), body: [], line: i + 1 }; }
+    else if (m && m[1][0] === cur.mark[0] && m[1].length >= cur.mark.length && m[2].trim() === '') { out.push(cur); cur = null; }
+    else cur.body.push(lines[i]);
+  }
+  if (cur) out.push({ ...cur, open: true });
+  return out;
+}
+const FENCE_BAN = [
+  [/(^|\s)function\s/, 'a function'],
+  [/\$RowData/, 'the row table variable'],
+  [/^\s*\|/, 'a table line'],
+  [/^[^|]*(\|[^|]*){5,}$/, 'a pipe-separated row'],
+  [/cis,result,value,source/, 'the CSV header'],
+];
+export function fenceProblems(text) {
+  const P = [];
+  const F = fencesOf(text);
+  for (const f of F) {
+    if (f.open) P.push('the fence at line ' + f.line + ' never closes');
+    if (f.info === '') P.push('the fence at line ' + f.line + ' has no language tag');
+    if (f.body.length > 5) P.push('the fence at line ' + f.line + ' holds ' + f.body.length + ' lines, maximum 5');
+    for (const [re, what] of FENCE_BAN) if (f.body.some((l) => re.test(l))) P.push('the fence at line ' + f.line + ' holds ' + what);
+  }
+  return { problems: P, fences: F.length };
+}
+
+// GitHub anchor model and link resolution, copied from check-phase-161.12.mjs.
+const rel = (abs) => abs.slice(ROOT.length + 1).split('\\').join('/');
+const readLive = (r) => (existsSync(join(ROOT, r)) ? decode(readFileSync(join(ROOT, r))) : null);
+const githubSlug = (s) => s.toLowerCase().replace(/[^a-z0-9 _-]/g, '').replace(/ /g, '-');
+function anchorSet(content) {
+  const set = new Set();
+  const lines = content.split('\n');
+  const mask = fenceMask(lines);
+  const seen = new Map();
+  for (let i = 0; i < lines.length; i++) {
+    if (mask[i]) continue;
+    for (const m of lines[i].matchAll(/<a\s+id\s*=\s*"([a-zA-Z0-9_-]+)"\s*>\s*<\/a>/g)) set.add(m[1]);
+    const h = lines[i].match(/^#{1,6}\s+(.*)$/);
+    if (!h) continue;
+    const base = githubSlug(h[1].replace(/\*\*/g, '').replace(/`/g, '').trim());
+    const c = seen.get(base) ?? 0;
+    seen.set(base, c + 1);
+    set.add(c === 0 ? base : base + '-' + c);
+  }
+  return set;
+}
+const hasScheme = (x) => /^[a-z][a-z0-9+.-]*:/i.test(x);
+// Raw link targets with the fragment kept; fenced lines, single-line code spans and HTML comments never count.
+export function linkRefs(text) {
+  const lines = text.split('\n');
+  const mask = fenceMask(lines);
+  const kept = lines.map((l, i) => (mask[i] ? '' : l.replace(/`[^`\n]*`/g, (s) => ' '.repeat(s.length))));
+  const clean = kept.join('\n').replace(/<!--[\s\S]*?-->/g, (s) => s.replace(/[^\n]/g, ' '));
+  return [...clean.matchAll(/\]\(([^)\s]+)\)/g)].map((m) => m[1]);
+}
+const caseExact = (p, list) => { const s = p.split('/'); return s.every((x, i) => list(s.slice(0, i).join('/')).includes(x)); };
+// The repo-relative file a link resolves to, or null: URL scheme, a missing or wrong-case file, or a fragment that is no anchor.
+export function resolveRef(surface, target, read = readLive) {
+  if (hasScheme(target)) return null;
+  const i = target.indexOf('#');
+  const file = i < 0 ? target : target.slice(0, i);
+  const frag = i < 0 ? '' : target.slice(i + 1);
+  const abs = file === '' ? resolve(ROOT, surface) : resolve(ROOT, dirname(surface), file);
+  if (!existsSync(abs) || !statSync(abs).isFile()) return null;
+  if (!caseExact(rel(abs), (d) => readdirSync(join(ROOT, d)))) return null;
+  if (frag !== '' && !anchorSet(read(rel(abs)) ?? '').has(frag)) return null;
+  return rel(abs);
+}
+// text is recipe 27's body; surface is its repo path, so a fixture can pass a synthetic body.
+export function wiringProblems(surface, text, read = readLive) {
+  const P = [];
+  let n = 0;
+  const read2 = (r) => (r === surface ? text : read(r));
+  for (const l of linkRefs(text)) {
+    if (hasScheme(l)) continue;
+    n++;
+    if (resolveRef(surface, l, read2) === null) P.push('link ' + l + ' does not resolve');
+  }
+  const lines = text.split('\n');
+  const mask = fenceMask(lines);
+  const a = lines.findIndex((l, i) => !mask[i] && l === '## Steps');
+  const b = lines.findIndex((l, i) => i > a && !mask[i] && /^## /.test(l));
+  const steps = a < 0 ? '' : lines.slice(a, b < 0 ? lines.length : b).join('\n');
+  for (const target of [SCRIPT, MANIFEST]) {
+    if (!linkRefs(steps).some((l) => resolveRef(surface, l, read2) === target)) P.push('the Steps hold no resolving link to ' + target);
+  }
+  return { problems: P, links: n };
+}
+
 // ── Check registration ────────────────────────────────────────────────────────────────────────
 const CHECKS = [];
 const check = (id, desc, fn) => CHECKS.push({ name: id + ': ' + desc, fn });
 const ok = (detail) => ({ pass: true, detail });
 const bad = (problems) => ({ pass: false, detail: problems.join('; ') });
+
+// A synthetic recipe body whose links all resolve: the Steps link the script and the manifest by their real paths.
+const WIRE_OK = '# T\n\n## Steps\n\n[s](../../' + SCRIPT + ') and [m](../../' + MANIFEST + ') and [r](25-windows-11-autopilot-build.md#step-3-create-the-deployment-profile) and [self](#steps).\n\n## Next\n\n';
 
 // ── V-161.21-FIXTURES ─────────────────────────────────────────────────────────────────────────
 check('V-161.21-FIXTURES', 'the manifest helper and the row-table helper fire on their bad cases and stay silent on a clean fixture', () => {
@@ -793,6 +918,29 @@ check('V-161.21-FIXTURES', 'the manifest helper and the row-table helper fire on
     ['the power-setting GUID on its own ledger row is silent', sl(audCells('`HKLM\\S\\' + POWER_GUID + ':V`', '4.10.29.5.1')), (p) => p === ''],
     ['the power-setting GUID on another ledger row fires NOSECRETS', sl(audCells('`HKLM\\S\\' + POWER_GUID + ':V`', '4.10.29.5.9')), (p) => p.includes('GUID')],
     ['a GUID in ledger prose fires NOSECRETS', sl('Text ' + guid + '\n'), (p) => p.includes('GUID')],
+    ['a clean recipe stays silent for NOPROSE', proseProblems([['r', 'Plain text.\n']], 'r').join('; '), (p) => p === ''],
+    ['an Ensure-quote title shape fires NOPROSE', proseProblems([['r', "A row: Ensure 'x' is set.\n"]], 'r').join('; '), (p) => p.includes('Ensure')],
+    ['an Ensure-quote shape in the script fires NOPROSE', proseProblems([['r', 'ok\n'], ['s', "# Ensure 'x'\n"]], 'r').join('; '), (p) => p.includes('s:')],
+    ['a missing file fires NOPROSE', proseProblems([['r', null]], 'r').join('; '), (p) => p.includes('missing')],
+    ['a section label line fires NOPROSE', proseProblems([['r', 'Rationale: text\n']], 'r').join('; '), (p) => p.includes('section label')],
+    ['a bold section label line fires NOPROSE', proseProblems([['r', '**Audit:** text\n']], 'r').join('; '), (p) => p.includes('section label')],
+    ['a section label inside a fence stays silent for NOPROSE', proseProblems([['r', '```sh\nImpact: x\n```\n']], 'r').join('; '), (p) => p === ''],
+    ['a five-line tagged fence stays silent for FENCES', fenceProblems('```powershell\na\nb\nc\nd\ne\n```\n').problems.join('; '), (p) => p === ''],
+    ['an untagged fence fires FENCES', fenceProblems('```\na\n```\n').problems.join('; '), (p) => p.includes('no language tag')],
+    ['a six-line fence fires FENCES', fenceProblems('```sh\na\nb\nc\nd\ne\nf\n```\n').problems.join('; '), (p) => p.includes('maximum 5')],
+    ['a fence with a function fires FENCES', fenceProblems('```powershell\nfunction Get-X {}\n```\n').problems.join('; '), (p) => p.includes('a function')],
+    ['a fence with the row table variable fires FENCES', fenceProblems('```powershell\n$RowData = 1\n```\n').problems.join('; '), (p) => p.includes('row table')],
+    ['a fence with a ledger table line fires FENCES', fenceProblems('```text\n| 1 | 1.1 | x |\n```\n').problems.join('; '), (p) => p.includes('table line')],
+    ['a fence with a pipe-separated script row fires FENCES', fenceProblems('```text\n1.1|L1|pm|Both|A/B|WinningProvider|providers|R|eq|0\n```\n').problems.join('; '), (p) => p.includes('pipe-separated')],
+    ['a fence with the CSV header fires FENCES', fenceProblems('```text\ncis,result,value,source,pair_known\n```\n').problems.join('; '), (p) => p.includes('CSV header')],
+    ['an unclosed fence fires FENCES', fenceProblems('```sh\na\n').problems.join('; '), (p) => p.includes('never closes')],
+    ['a link that resolves with its fragment stays silent for WIRING', wiringProblems(RECIPE, WIRE_OK).problems.join('; '), (p) => p === ''],
+    ['a dead link fires WIRING', wiringProblems(RECIPE, WIRE_OK + '[x](99-none.md)\n').problems.join('; '), (p) => p.includes('99-none.md')],
+    ['a dead fragment fires WIRING', wiringProblems(RECIPE, WIRE_OK + '[x](#no-such-heading)\n').problems.join('; '), (p) => p.includes('no-such-heading')],
+    ['a wrong-case link target fires WIRING', wiringProblems(RECIPE, WIRE_OK + '[x](25-Windows-11-Autopilot-Build.md)\n').problems.join('; '), (p) => p.includes('does not resolve')],
+    ['Steps without the script link fire WIRING', wiringProblems(RECIPE, WIRE_OK.replace(/\[s\]\([^)]*\)/, 'script')).problems.join('; '), (p) => p.includes(SCRIPT)],
+    ['Steps without the manifest link fire WIRING', wiringProblems(RECIPE, WIRE_OK.replace(/\[m\]\([^)]*\)/, 'manifest')).problems.join('; '), (p) => p.includes(MANIFEST)],
+    ['a link inside a fence is not read by WIRING', wiringProblems(RECIPE, WIRE_OK + '```sh\n[x](99-none.md)\n```\n').problems.join('; '), (p) => p === ''],
   );
   const problems = cases.filter(([, p, test]) => !test(p)).map(([name]) => 'fixture failed: ' + name);
   if (cisCompare('4.10.2', '4.9.1') <= 0 || cisCompare('4.9', '4.9.1') >= 0) problems.push('cisCompare is not an integer segment compare');
@@ -888,6 +1036,28 @@ check('V-161.21-ROUTES', 'every Route cell has the form its disposition allows, 
   if (man === null) return bad([MANIFEST + ' missing']);
   const r = routesProblems(text, parseManifest(man).rows);
   return r.problems.length ? bad(r.problems) : ok(r.rows + ' Route cells in form');
+});
+
+// ── V-161.21-NOPROSE ──────────────────────────────────────────────────────────────────────────
+check('V-161.21-NOPROSE', 'recipe 27, the script, the tests and the manifest hold no Ensure-quote title shape, and no line of recipe 27 opens with a benchmark section label', () => {
+  const p = proseProblems([RECIPE, SCRIPT, TESTS, MANIFEST].map((f) => [f, readRaw(f)]), RECIPE);
+  return p.length ? bad(p) : ok('4 files hold no Ensure-quote shape; recipe 27 opens no line with a section label');
+});
+
+// ── V-161.21-FENCES ───────────────────────────────────────────────────────────────────────────
+check('V-161.21-FENCES', 'every fence of recipe 27 has a language tag and at most five body lines, and none holds a function, the row table, a ledger table line or the CSV header', () => {
+  const text = readRaw(RECIPE);
+  if (text === null) return bad([RECIPE + ' missing']);
+  const r = fenceProblems(text);
+  return r.problems.length ? bad(r.problems) : ok(r.fences + ' fence(s), each tagged and at most five lines');
+});
+
+// ── V-161.21-WIRING ───────────────────────────────────────────────────────────────────────────
+check('V-161.21-WIRING', 'every relative link of recipe 27 resolves with its fragment, and the Steps link the check script and the manifest', () => {
+  const text = readRaw(RECIPE);
+  if (text === null) return bad([RECIPE + ' missing']);
+  const r = wiringProblems(RECIPE, text);
+  return r.problems.length ? bad(r.problems.slice(0, 5).concat(r.problems.length > 5 ? ['and ' + (r.problems.length - 5) + ' more'] : [])) : ok(r.links + ' relative links resolve; the Steps link the script and the manifest');
 });
 
 // ── Run ───────────────────────────────────────────────────────────────────────────────────────
