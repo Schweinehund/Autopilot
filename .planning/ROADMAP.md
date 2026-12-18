@@ -809,7 +809,7 @@ Plans:
 The discussion pins the benchmark version, because the workbook and the owner's PDF say v5.0.0 while recipe 26 cites v5.0.1 from Tenable's audit file. No CIS policy is created or assigned in this phase: the settings catalog delivery is design item 5. The recipe cites recommendations by number and value, never by CIS prose. Tenant names, group IDs, and the workbook's row IDs and policy names stay in the private ledger, never in the repo. Inserted 2026-12-17 by owner ruling, one phase at a time. The design and owner rulings 1-10 are in `.planning/specs/2026-12-15-windows-11-autopilot-cis-l1-design.md` (item 4 of its proposed shape, with its 2026-12-17 scope note), and the phase discussion reads it as its starting context.
 **Requirements**: WIN-15, WIN-16, WIN-17, WIN-18
 **Depends on:** Phase 161.19 (the Hello rows recorded as CISO exceptions), Phase 161.18 (the build A pilot)
-**Plans:** 3/12 plans executed
+**Plans:** 4/12 plans executed
 
 Plans:
 **Wave 1**
@@ -822,7 +822,7 @@ Plans:
 - [x] 161.21-03-PLAN.md — Report-only check script engine (all read classes, proof rule, CSV and write safety) with Pester 5 tests
 
 **Wave 4** *(blocked on Wave 3 completion)*
-- [ ] 161.21-04-PLAN.md — Full generated row table, offline constant and service checks, leaf SCRIPTROWS, WRITES and NOSECRETS
+- [x] 161.21-04-PLAN.md — Full generated row table, offline constant and service checks, leaf SCRIPTROWS, WRITES and NOSECRETS
 
 **Wave 5** *(blocked on Wave 4 completion)*
 - [ ] 161.21-05-PLAN.md — Recipe 27 (RE-264) registered and wired, and the ledger for all 419 rows plus the owner controls
