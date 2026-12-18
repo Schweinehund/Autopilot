@@ -79,6 +79,7 @@ Full per-phase goals, dependencies, requirements and success criteria are in `##
 - [x] **Phase 161.18: Windows 11 Autopilot build recipe: deployment profile, ESP, device naming, group tag to build group mapping and Entra join settings** (INSERTED) — Second phase of the Windows 11 track: the Autopilot build recipe (user-driven, Entra-joined deployment profile, build-scoped Enrollment Status Page, device naming, the group tag to build group mapping and the Entra join settings) for build A and build B (completed 2026-12-16)
 - [x] **Phase 161.19: Windows 11 Windows Hello for Business with cloud Kerberos trust recipe for the build groups** (INSERTED) — Third phase of the Windows 11 track: a build-group Windows Hello for Business policy (not the tenant-wide setting), the Active Directory Kerberos server object for cloud Kerberos trust (created by a domain admin), the first-sign-in behaviour on the pilot, and the CIS L1 conflicts recorded as CISO exceptions (completed 2026-12-17)
 - [ ] **Phase 161.20: macOS baseline gap build: iCloud Analytics off, Mac App Store off, Location Services on (recipe 22), plus decision-memo outcomes and CIS report on the build groups**
+- [ ] **Phase 161.21: Windows 11 CIS L1 ledger and report-only check recipe for the build groups** (INSERTED) — Fourth phase of the Windows 11 track: a per-recommendation ledger of the CIS Microsoft Intune for Windows 11 benchmark widened to every row of the owner baseline workbook's Windows worksheet (L1 and BitLocker scored, L2 recorded as deferred, owner controls with no CIS row), and a report-only PowerShell check read on the build A pilot
 - [ ] **Phase 162: Riders — Glossary & DEFER-121-07-A Cleanup** — Add kiosk-class glossary terms and close the recurring `DEFER-121-07-A` open-item resurfacing
 - [ ] **Phase 163: STORIS ClickOnce Investigation** — Investigate the per-user ClickOnce install on the pilot device and record the outcome (positive or documented negative) in RE-237
 - [ ] **Phase 164: L2 Kiosk Block-Dialog Triage Runbook** — Ship and wire the numbered L2 runbook that triages the kiosk block-dialog symptom
@@ -758,6 +759,26 @@ Plans:
 
 Plans:
 - [ ] TBD (run /gsd-plan-phase 161.20 to break down)
+
+### Phase 161.21: Windows 11 CIS L1 ledger and report-only check recipe for the build groups (INSERTED)
+
+**Goal:** The fourth Windows 11 phase writes the CIS L1 ledger and report-only check recipe for the build groups, the Windows counterpart of recipe 23. It has two parts. The ledger gives one row to every recommendation in the CIS Microsoft Intune for Windows 11 benchmark: the recommendation number, the setting, the expected value, the device read that checks it, and how the build treats it. A report-only PowerShell check reads a device against the ledger and changes nothing, and it is read on the build A pilot before any CIS policy exists, so the later delivery phase has a measured starting point. **[SCOPE NOTE, owner request 2026-12-17]** The ledger covers every row of the Windows worksheet in the owner's security baseline workbook, not only the L1 profile. On 2026-12-17 the workbook's 419 CIS rows matched the v5.0.0 PDF one for one by recommendation number, profile and title (307 L1, 29 BitLocker, 83 L2), so the benchmark is missing nothing the workbook lists. What L1 alone leaves out joins this phase: (1) the 29 BitLocker-profile rows, scored because the workbook applies them; (2) the 83 L2 rows, recorded as deferred with the workbook's conflict notes and not scored; (3) the 8 owner controls that have no CIS row. Those 8 are:
+- the CIS Defender Antivirus benchmark as one line;
+- Defender for Endpoint onboarding, which reads differently on build A because build A runs SentinelOne;
+- the CIS Edge benchmark as one line (decision needed);
+- Entra join through Autopilot;
+- Location Services forced on;
+- the BitLocker recovery key escrowed to Entra ID before encryption;
+- the compliance policy with a one-day grace period;
+- installs only through Company Portal, with the Microsoft Store limited (decision needed).
+
+The discussion pins the benchmark version, because the workbook and the owner's PDF say v5.0.0 while recipe 26 cites v5.0.1 from Tenable's audit file. No CIS policy is created or assigned in this phase: the settings catalog delivery is design item 5. The recipe cites recommendations by number and value, never by CIS prose. Tenant names, group IDs, and the workbook's row IDs and policy names stay in the private ledger, never in the repo. Inserted 2026-12-17 by owner ruling, one phase at a time. The design and owner rulings 1-10 are in `.planning/specs/2026-12-15-windows-11-autopilot-cis-l1-design.md` (item 4 of its proposed shape, with its 2026-12-17 scope note), and the phase discussion reads it as its starting context.
+**Requirements**: TBD
+**Depends on:** Phase 161.19 (the Hello rows recorded as CISO exceptions), Phase 161.18 (the build A pilot)
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (run /gsd-plan-phase 161.21 to break down)
 
 ### Phase 162: Riders — Glossary & DEFER-121-07-A Cleanup
 

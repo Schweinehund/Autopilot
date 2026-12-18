@@ -6,16 +6,16 @@ current_phase: 161
 current_phase_name: Vendor De-Bloat into the Kiosk Baseline
 status: executing
 stopped_at: Phase 161.19 complete, ready to execute Phase 161
-last_updated: "2026-12-18T04:01:20.150Z"
+last_updated: "2026-12-18T05:34:27.890Z"
 last_activity: 2026-12-17
 last_activity_desc: Phase 161.19 complete, transitioned to Phase 161
-state_head: 87d6896c67cfa4b9adcbf3b5b72e81b78bfc137d
+state_head: 04ae0aee29b122060cbf671adbc4685b570d506b
 progress:
-  total_phases: 28
+  total_phases: 29
   completed_phases: 3
   total_plans: 136
   completed_plans: 133
-  percent: 11
+  percent: 10
 ---
 
 # Project State
@@ -648,6 +648,7 @@ No open blockers. v1.22 shipped clean: 39/39 Validated, 6/6 phases verified, mil
 - Phase 161.18 inserted after Phase 161.17: Windows 11 Autopilot build recipe (owner ruling, one Windows phase at a time)
 - Phase 161.19 inserted after Phase 161.18: Windows 11 Windows Hello for Business with cloud Kerberos trust recipe (owner ruling, one Windows phase at a time; design item 3)
 - Phase 161.20 inserted after Phase 161: macOS baseline gap build: iCloud Analytics off, Mac App Store off, Location Services on (recipe 22), decision-memo outcomes, CIS report on the build groups (URGENT)
+- Phase 161.21 inserted after Phase 161: Windows 11 CIS L1 ledger and report-only check recipe (owner ruling, one Windows phase at a time; design item 4, widened to the owner baseline workbook's Windows worksheet) (URGENT)
 
 ## Deferred Items
 
