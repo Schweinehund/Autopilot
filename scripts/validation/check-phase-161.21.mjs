@@ -34,6 +34,8 @@
 //   V-161.21-FENCES     every fence of recipe 27 has a language tag and at most five body lines, and none holds a function, the
 //                       row table, a ledger table line or the CSV header
 //   V-161.21-WIRING     every relative link of recipe 27 resolves with its fragment, and the Steps link the script and the manifest
+//   V-161.21-PINS       recipes 26 and 27 cite v5.0.0; recipe 26 holds no 5.0.1, links recipe 27's ledger and carries no UEFI-lock
+//                       value on row 23.3; recipe 27 names 5.0.1 only in its Unsupported callouts and Summary for the CISO
 //   The ledger checks read recipe 27, the manifest and the script only. SCRIPTROWS also compares the ledger's Read, Expected and
 //   Scope cells with the script's table byte for byte, and NOSECRETS scans recipe 27 with a row-pinned GUID allowance.
 //
@@ -754,6 +756,28 @@ export function wiringProblems(surface, text, read = readLive) {
   return { problems: P, links: n };
 }
 
+// Version pins (D-03): recipes 26 and 27 cite v5.0.0; recipe 26 holds no 5.0.1; recipe 27 names 5.0.1 only inside
+// its Unsupported callouts and its Summary for the CISO; recipe 26 links recipe 27's ledger; row 23.3 holds no UEFI lock.
+const RECIPE26 = 'docs/recipes/26-windows-11-hello-for-business-cloud-kerberos-trust.md';
+const LEDGER_LINK = '](27-windows-11-cis-l1-compliance.md#rule-ledger)';
+export function pinsProblems(r26, r27) {
+  const P = [];
+  if (r26 === null || r27 === null) return ['recipe 26 or recipe 27 is missing'];
+  if (!/5\.0\.0/.test(r26)) P.push('recipe 26 does not cite 5.0.0');
+  if (!/5\.0\.0/.test(r27)) P.push('recipe 27 does not cite 5.0.0');
+  if (/5\.0\.1/.test(r26)) P.push('recipe 26 holds 5.0.1');
+  if (!r26.includes(LEDGER_LINK)) P.push('recipe 26 does not link recipe 27 Rule Ledger');
+  const row = r26.split(/\r?\n/).find((l) => /^\| 23\.3 \|/.test(l));
+  if (row === undefined) P.push('recipe 26 has no row 23.3');
+  else if (/UEFI/.test(row)) P.push('recipe 26 row 23.3 holds the UEFI-lock value');
+  let h2 = '';
+  r27.split(/\r?\n/).forEach((l, i) => {
+    if (/^## /.test(l)) h2 = l;
+    if (/5\.0\.1/.test(l) && !/^## (Unsupported and Anti-Feature Callouts|Summary for the CISO)$/.test(h2)) P.push('recipe 27 line ' + (i + 1) + ' names 5.0.1 outside its callouts and CISO summary');
+  });
+  return P;
+}
+
 // ── Check registration ────────────────────────────────────────────────────────────────────────
 const CHECKS = [];
 const check = (id, desc, fn) => CHECKS.push({ name: id + ': ' + desc, fn });
@@ -762,6 +786,9 @@ const bad = (problems) => ({ pass: false, detail: problems.join('; ') });
 
 // A synthetic recipe body whose links all resolve: the Steps link the script and the manifest by their real paths.
 const WIRE_OK = '# T\n\n## Steps\n\n[s](../../' + SCRIPT + ') and [m](../../' + MANIFEST + ') and [r](25-windows-11-autopilot-build.md#step-3-create-the-deployment-profile) and [self](#steps).\n\n## Next\n\n';
+
+const PIN26 = '# R26\n\ncite 5.0.0 and [recipe 27' + LEDGER_LINK.replace('](', "'s ledger](") + '.\n\n| 23.2 | Enabled with UEFI lock | Not set |\n| 23.3 | Enabled | Not set |\n';
+const PIN27 = '# R27\n\ncite 5.0.0\n\n## Unsupported and Anti-Feature Callouts\n\n| Moving to v5.0.1 | x |\n\n## Rule Ledger\n\nrows\n';
 
 // ── V-161.21-FIXTURES ─────────────────────────────────────────────────────────────────────────
 check('V-161.21-FIXTURES', 'the manifest helper and the row-table helper fire on their bad cases and stay silent on a clean fixture', () => {
@@ -941,6 +968,13 @@ check('V-161.21-FIXTURES', 'the manifest helper and the row-table helper fire on
     ['Steps without the script link fire WIRING', wiringProblems(RECIPE, WIRE_OK.replace(/\[s\]\([^)]*\)/, 'script')).problems.join('; '), (p) => p.includes(SCRIPT)],
     ['Steps without the manifest link fire WIRING', wiringProblems(RECIPE, WIRE_OK.replace(/\[m\]\([^)]*\)/, 'manifest')).problems.join('; '), (p) => p.includes(MANIFEST)],
     ['a link inside a fence is not read by WIRING', wiringProblems(RECIPE, WIRE_OK + '```sh\n[x](99-none.md)\n```\n').problems.join('; '), (p) => p === ''],
+    ['clean pin texts stay silent for PINS', pinsProblems(PIN26, PIN27).join('; '), (p) => p === ''],
+    ['a 5.0.1 in recipe 26 fires PINS', pinsProblems(PIN26 + 'version 5.0.1\n', PIN27).join('; '), (p) => p.includes('recipe 26 holds 5.0.1')],
+    ['the UEFI-lock value on row 23.3 fires PINS', pinsProblems(PIN26.replace('| 23.3 | Enabled |', '| 23.3 | Enabled with UEFI lock |'), PIN27).join('; '), (p) => p.includes('UEFI')],
+    ['a recipe 26 without the ledger link fires PINS', pinsProblems(PIN26.replace(LEDGER_LINK, '](x.md)'), PIN27).join('; '), (p) => p.includes('Rule Ledger')],
+    ['a recipe 26 without 5.0.0 fires PINS', pinsProblems(PIN26.replace('5.0.0', 'x'), PIN27).join('; '), (p) => p.includes('recipe 26 does not cite')],
+    ['a 5.0.1 in recipe 27 outside the two sections fires PINS', pinsProblems(PIN26, PIN27 + '## Steps\n\nversion 5.0.1\n').join('; '), (p) => p.includes('outside')],
+    ['a 5.0.1 in recipe 27 inside the callouts stays silent for PINS', pinsProblems(PIN26, PIN27.replace('## Rule Ledger', 'v5.0.1\n\n## Rule Ledger')).join('; '), (p) => p === ''],
   );
   const problems = cases.filter(([, p, test]) => !test(p)).map(([name]) => 'fixture failed: ' + name);
   if (cisCompare('4.10.2', '4.9.1') <= 0 || cisCompare('4.9', '4.9.1') >= 0) problems.push('cisCompare is not an integer segment compare');
@@ -1058,6 +1092,12 @@ check('V-161.21-WIRING', 'every relative link of recipe 27 resolves with its fra
   if (text === null) return bad([RECIPE + ' missing']);
   const r = wiringProblems(RECIPE, text);
   return r.problems.length ? bad(r.problems.slice(0, 5).concat(r.problems.length > 5 ? ['and ' + (r.problems.length - 5) + ' more'] : [])) : ok(r.links + ' relative links resolve; the Steps link the script and the manifest');
+});
+
+// ── V-161.21-PINS ─────────────────────────────────────────────────────────────────────────────
+check('V-161.21-PINS', 'recipes 26 and 27 cite v5.0.0, recipe 26 holds no 5.0.1 and links recipe 27, row 23.3 holds no UEFI-lock value, and recipe 27 names 5.0.1 only in its callouts and CISO summary', () => {
+  const p = pinsProblems(readRaw(RECIPE26), readRaw(RECIPE));
+  return p.length ? bad(p) : ok('both recipes cite 5.0.0; recipe 26 links the ledger and holds no 5.0.1');
 });
 
 // ── Run ───────────────────────────────────────────────────────────────────────────────────────
