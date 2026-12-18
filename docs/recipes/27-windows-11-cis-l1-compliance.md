@@ -25,7 +25,7 @@ The score covers the 329 Automated Level 1 and BitLocker rows. A reading taken b
 ## Prerequisites
 
 - **This recipe is NOT:** a fix script, a compliance policy, CIS Level 2, or a tenant change beyond the one Remediation that [Step 2](#step-2-create-the-remediation) creates. It reads and reports, and it changes no setting on a device.
-- **The build A group.** [Recipe 25](25-windows-11-autopilot-build.md) builds the group that this recipe calls `<BUILD_A_GROUP>`. Read its members before you assign anything. The plan assumes it holds only the pilot device, so stop and ask the owner if it holds more.
+- **The build A group.** [Recipe 25](25-windows-11-autopilot-build.md) builds the group that this recipe calls `<BUILD_A_GROUP>`. Read its members before you assign anything. The design assumes it holds only the pilot device, so stop and ask the owner if it holds more.
 - **The Remediations licence.** Microsoft says "Remediations require users of the devices to have one of the following licenses" and lists Windows Enterprise E3 or E5, Windows Education A3 or A5, and Windows Virtual Desktop Access (VDA) per user. It also says "An Intune Service Administrator must confirm licensing requirements before using Remediations for the first time." Have an Intune Service Administrator confirm the pilot user's licence first. The list doesn't name Microsoft 365 Business Premium, and what that silence means is `[PILOT]`.
 - **The device.** Microsoft says the device is MDM enrolled in Intune and runs Windows Enterprise, Professional or Education edition. The pilot must be online when you run the check on demand.
 - **Your role.** You need permissions for Remediations under the Device configurations category, and the **Run remediation** permission under Remote tasks for the on-demand run in Step 3 (Microsoft's wording).
@@ -705,13 +705,13 @@ This section holds eight controls that the owner adds to the benchmark. They hav
 
 ## Read-Class Rulings
 
-The check reads each row in one of a few ways, and each way has its own rule for what counts as a pass. The counts below come from the check script's row table and add up to the 336 CIS rows that the script holds.
+The check reads each row in one of a few ways, and each way has its own rule for what counts as a pass. The counts in this section come from the check script's row table and add up to the 336 CIS rows that the script holds.
 
 **Proof of set.** A policy row passes only when Intune delivered the setting. Windows keeps a delivery marker for each policy that Intune sets, and a pass needs three facts: the marker exists, the marker ties to an enrollment whose provider is the MDM server, and the value in the store named for that row meets the expected value. A Windows default that happens to match never passes, because a default has no marker. A value left behind after Intune removes its policy fails too, because the marker goes with the policy. A row with no marker reads `fail` and `not set` in the CSV, and the CSV's `marker` column says `none`, `other-provider` or `mdm`.
 
 | Read class | Rows | How a row passes |
 |---|---|---|
-| Policy | 225 rows, plus 4 user-scope rows | Proof of set, as above. The four user-scope rows (33.2, 4.11.5.1, 4.11.5.2 and 4.11.30.1) read the per-user policy store of every user on the device, so one failing store fails the row. The CSV records `users=<n>` and never a user identifier. A device with no user store reads `no user policy store` and fails. |
+| Policy | 225 rows, plus 4 user-scope rows | Proof of set, as the paragraph before this table describes. The four user-scope rows (33.2, 4.11.5.1, 4.11.5.2 and 4.11.30.1) read the per-user policy store of every user on the device, so one failing store fails the row. The CSV records `users=<n>` and never a user identifier. A device with no user store reads `no user policy store` and fails. |
 | Enrollment and provider keys | 35 rows | The value is read from a key that an MDM provider writes (reasoning from the key's location, not a Microsoft statement), and the row follows the value in effect. |
 | User rights and security options | 34 rows and 3 rows | The value in effect from a security-policy export, because the export has no not-set state. |
 | Audit policy | 27 rows | The value in effect from the audit settings, because they have no not-set state either. |
@@ -721,9 +721,9 @@ Three class rulings cover the reads that have no source that proves a setting wa
 
 | Class ruling | Rule | Rows |
 |---|---|---|
-| Policy hive | A present value counts as set, an absent value fails, and every pass is flagged `set-by-non-MDM`. | No row holds this class today. |
-| Service Start | The value in effect decides. A service that isn't installed is its own state, `not-installed`, and a pass is flagged `possible-default`. | 82.13 |
-| Backing registry | The value in effect decides, and a pass is flagged `possible-default`. | No row holds this class today. |
+| Policy hive | A present value counts as set, an absent value fails, and the CSV flags every pass `set-by-non-MDM`. | No row holds this class today. |
+| Service Start | The value in effect decides. A service that isn't installed is its own state, `not-installed`, and the CSV flags a pass `possible-default`. | 82.13 |
+| Backing registry | The value in effect decides, and the CSV flags a pass `possible-default`. | No row holds this class today. |
 
 The 200 policy rows whose value sits in the policy's backing registry location aren't in the backing registry class. They still need the marker, so they follow proof of set. The ruling lists change only when triage of a pilot reading moves a row into a class, and the script's row table is where you read the current lists.
 
@@ -731,7 +731,7 @@ The [Summary for the CISO](#summary-for-the-ciso) offers a per-row override. The
 
 ## Decisions Pending the CISO
 
-Six scored rows and one owner control wait on a decision. Each block below asks one question and gives the options, with this recipe's recommended default marked. No block waits for a ruling: the check reads every one of these rows as written, and a row that waits on a ruling blocks full compliance, as the Score line defines.
+Six scored rows and one owner control wait on a decision. Each block in this section asks one question and gives the options, with this recipe's recommended default marked. No block waits for a ruling: the check reads every one of these rows as written, and a row that waits on a ruling blocks full compliance, as the Score line defines.
 
 ### Print driver rows against the three print models
 
@@ -741,7 +741,7 @@ Rows 4.7.8, 4.7.10, 4.7.11 and 4.10.20.1.2 ask for values that limit who can ins
 
 | Option | When to choose | Recorded as |
 |---|---|---|
-| Take CIS's value on all four rows | The CISO ranks the benchmark above standard users adding printers, and accepts that an administrator then installs the direct-IP model's local driver. | The four rows stay `planned-route`, and design item 5 delivers CIS's values. Whether a print model breaks is `[PILOT]`. |
+| Take CIS's value on all four rows | The CISO puts the benchmark ahead of standard users adding printers, and accepts that an administrator then installs the direct-IP model's local driver. | The four rows stay `planned-route`, and design item 5 delivers CIS's values. Whether a print model breaks is `[PILOT]`. |
 | Test the three print models first, then record an exception for each row that a model needs (this recipe's recommended default) | The CISO wants evidence from the pilot before ruling. | Each row that a tested model needs becomes an `exception` with a reason, an owner, a date and a way to reverse it. The other rows become `planned-route`. |
 | Leave the rows pending | The CISO hasn't decided. | The rows stay `decision-pending-CISO`, the check reads them as written, and they block full compliance. |
 
@@ -754,7 +754,7 @@ Row 104.2 asks for a feature update deferral of 180 days or more. [Recipe 09 Ste
 | Option | When to choose | Recorded as |
 |---|---|---|
 | Keep recipe 09's zero-day deferral and record row 104.2 as an exception (this recipe's recommended default) | The CISO accepts that feature updates reach build devices through recipe 09's pilot and gradual rollout. | Row 104.2 becomes an `exception` with a reason, an owner, a date and a way to reverse it, and the check keeps reading it as failing. |
-| Set the deferral to 180 days or more | The CISO ranks the benchmark above the upgrade wave's pace. | Recipe 09 changes, and row 104.2 becomes `planned-route`. No saved source says how the wave then moves devices `[PILOT]`. |
+| Set the deferral to 180 days or more | The CISO puts the benchmark ahead of the upgrade wave's pace. | Recipe 09 changes, and row 104.2 becomes `planned-route`. No saved source says how the wave then moves devices `[PILOT]`. |
 | Leave the row pending | The CISO hasn't decided. | The row stays `decision-pending-CISO`, and it blocks full compliance. |
 
 ### Row 82.10 and the Windows Subsystem for Linux
@@ -798,7 +798,7 @@ These 19 rows need no ruling. The first rows are not applicable to an Entra join
 | 71 | `ADMX_Logon/DontEnumerateConnectedUsers` | 4.10.26.3 | `not applicable` | A setting for domain-joined computers. | None on an Entra joined device. The check still reads the row. | The row has no effect on an Entra joined device, so it stays `check-only` and needs no ruling now. |
 | 72 | `WindowsLogon/EnumerateLocalUsersOnDomainJoinedComputers` | 4.10.26.4 | `not applicable` | A setting for domain-joined computers. | None on an Entra joined device. The check still reads the row. | The row has no effect on an Entra joined device, so it stays `check-only` and needs no ruling now. |
 | 96 | `BitLocker/FixedDrivesRecoveryOptions` | 4.11.7.1.5 | `not applicable` | Where BitLocker keeps recovery information for a fixed drive in AD DS. | Recovery information goes to Entra ID, so no AD DS store exists. The check still reads the row. | The row stays `check-only` until the pilot shows otherwise, and a failing read waits for the build to deliver its settings. |
-| 97 | `BitLocker/FixedDrivesRecoveryOptions` | 4.11.7.1.6 | `not applicable` | Where BitLocker keeps recovery information for a fixed drive in AD DS. | Recovery information goes to Entra ID, so no AD DS store exists. Enforcing the row before recovery information is stored could stall silent encryption (reasoning, not a Microsoft statement). | The row stays `check-only` until the pilot shows otherwise, and a failing read waits for the build to deliver its settings. |
+| 97 | `BitLocker/FixedDrivesRecoveryOptions` | 4.11.7.1.6 | `not applicable` | Where BitLocker keeps recovery information for a fixed drive in AD DS. | Recovery information goes to Entra ID, so no AD DS store exists. Enforcing the row before the build stores recovery information could stall silent encryption (reasoning, not a Microsoft statement). | The row stays `check-only` until the pilot shows otherwise, and a failing read waits for the build to deliver its settings. |
 | 99 | `BitLocker/FixedDrivesRecoveryOptions` | 4.11.7.1.8 | `not applicable` | Where BitLocker keeps recovery information for a fixed drive in AD DS. | Recovery information goes to Entra ID, so no AD DS store exists. The check still reads the row. | The row stays `check-only` until the pilot shows otherwise, and a failing read waits for the build to deliver its settings. |
 | 104 | `BitLocker/SystemDrivesRecoveryOptions` | 4.11.7.2.5 | `not applicable` | Where BitLocker keeps recovery information for the operating system drive in AD DS. | Recovery information goes to Entra ID, so no AD DS store exists. The check still reads the row. | The row stays `check-only` until the pilot shows otherwise, and a failing read waits for the build to deliver its settings. |
 | 105 | `BitLocker/SystemDrivesRecoveryOptions` | 4.11.7.2.6 | `not applicable` | Where BitLocker keeps recovery information for the operating system drive in AD DS. | Recovery information goes to Entra ID, so no AD DS store exists. Enforcing the row before recovery information is stored could stall silent encryption (reasoning, not a Microsoft statement). | The row stays `check-only` until the pilot shows otherwise, and a failing read waits for the build to deliver its settings. |
@@ -863,7 +863,7 @@ Microsoft's path is "Go to Devices > Manage devices > Scripts and remediations",
 
 `checked=<UTC> v5.0.0 rows=<n> pass=<n> fail=<n> manual=<n>`
 
-The failing CIS numbers follow, separated by commas, for as long as the line fits. When it can't hold them all, the line ends `+<N> more`. Microsoft says "The maximum allowed output size limit is 2,048 characters", so the script stops at 2,000. Whether the portal shows an output column for a package with no remediation script is `[PILOT]`, and the CSV below is the record either way.
+The failing CIS numbers follow, separated by commas, for as long as the line fits. When it can't hold them all, the line ends `+<N> more`. Microsoft says "The maximum allowed output size limit is 2,048 characters", so the script stops at 2,000. Whether the portal shows an output column for a package with no remediation script is `[PILOT]`, and the CSV that this step describes is the record either way.
 
 Read the exit code as follows. Exit 0 means no scored row failed. Exit 1 means at least one did, and the portal shows the device with issues until the check reads clean (reasoning from Microsoft's exit-code rule, not a Microsoft statement). Exit 2 means the run refused or stopped, and the line reads `checked=<UTC> v5.0.0 error=<token>`. Microsoft says "If there's any other exit code, the remediation script won't run, including an empty output, because it results in an issue isn't found state", so an exit 2 can show as a device without issues. Read the output line, not the status alone. What the portal shows for exit 2 is `[PILOT]`.
 
@@ -898,7 +898,7 @@ Nothing on screen is expected. The Remediation runs as SYSTEM in the background 
 
 ## Verification
 
-Check one pilot device before you widen anything. Read the Intune side first, then the device, and don't paste a host name or a serial number into a ticket. No device has run the check yet, so each item below is unread until the build A pilot runs it.
+Check one pilot device before you widen anything. Read the Intune side first, then the device, and don't paste a host name or a serial number into a ticket. No device has run the check yet, so each item in this list is unread until the build A pilot runs it.
 
 1. **[PILOT]** **The script's hash.** Compute the hash of the file in this repository as in Step 1 and compare it with the hash you wrote down at upload. Open the package's properties and confirm that the detection script is the file you uploaded. Whether the portal lets you export that file byte for byte is `[PILOT]`.
 2. **[PILOT]** **The detection-only settings.** Open the package and confirm that the remediation script is empty, the logged-on credentials option is No, the signature check is No and the 64-bit option is Yes.
@@ -956,9 +956,9 @@ This draft is ready to forward. It stays as written until the build A pilot has 
 
 **Open decisions.** Four decisions wait on a ruling, and the check doesn't wait for them. They cover the four print driver rows against the three print models, row 104.2 against the zero-day ring deferral, row 82.10 and the Windows Subsystem for Linux, and the Defender Antivirus benchmark line on build A, where SentinelOne is the equivalent control and design item 6 settles it. [Decisions Pending the CISO](#decisions-pending-the-ciso) has the options.
 
-**Class rulings.** Three classes hold reads that can't prove a setting was set: policy hive (no row today), service Start (row 82.13) and backing registry (no row today). Each pass in these classes is flagged, and you can override any row: score it on the value in effect, or mark it `manual-audit`.
+**Class rulings.** Three classes hold reads that can't prove a setting was set: policy hive (no row today), service Start (row 82.13) and backing registry (no row today). The CSV flags each pass in these classes, and you can override any row: score it on the value in effect, or mark it `manual-audit`.
 
-**Full compliance.** Full CIS compliance at v5.0.0 means that every scored row reads pass on a build A device or carries an exception that you ruled. Any row that waits on a decision blocks it. Version 5.0.1 is reviewed only after that.
+**Full compliance.** Full CIS compliance at v5.0.0 means that every scored row reads pass on a build A device or carries an exception that you ruled. Any row that waits on a decision blocks it. You review version 5.0.1 only after that.
 
 ## See Also
 
