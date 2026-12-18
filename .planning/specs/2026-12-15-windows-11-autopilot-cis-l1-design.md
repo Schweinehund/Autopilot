@@ -105,6 +105,9 @@ Inserted phases in v1.23, next to the macOS 161.x phases, so the work doesn't wa
    - the 8 owner controls that have no CIS row: the CIS Defender Antivirus benchmark as one line, Defender for Endpoint onboarding, the CIS Edge benchmark as one line (decision needed), Entra join through Autopilot, Location Services forced on, BitLocker recovery key escrowed to Entra ID before encryption, the compliance policy with a one-day grace period, and installs only through Company Portal with the Microsoft Store limited (decision needed).
 
    Two of the owner controls need the discussion: the Defender for Endpoint control reads differently on build A, which runs SentinelOne (item 6), and the version is open, because the workbook and the owner's PDF say v5.0.0 while recipe 26 cites v5.0.1 from Tenable's audit file. Workbook row IDs and policy names stay in the private ledger, never in the repo.
+
+**[SUPERSEDED 2026-12-18, Phase 161.21 D-01 and D-03]** The pin is the CIS Microsoft Intune for Windows 11 Benchmark v5.0.0 (owner ruling, 2026-12-18), which supersedes 161.19 D-19 and D-30. The Stand-alone v5.0.1 PDF uses GPO numbering and is not a source; v5.0.1 is reviewed only after full compliance at v5.0.0. The text above is kept as written.
+
 5. **CIS L1 settings catalog delivery** (the counterpart of recipes 21 and 24), including BitLocker, LAPS, firewall, printer-driver delivery and the compliance policy.
 6. **Build A layer.** The SentinelOne agent (with the CIS L1 Defender Antivirus rows as build-A exceptions or SentinelOne equivalents), plus GlobalProtect with domain controller, file server and print server reachability.
 7. **Build A pilot** on the pilot device. Autopilot through to the CIS reading against the ledger, Windows Hello sign-in with an existing MFA method, a file share on and off the corporate network, and one printer from each of the three print models.
@@ -128,6 +131,9 @@ Inserted phases in v1.23, next to the macOS 161.x phases, so the work doesn't wa
 
 - Recipe and phase numbering, file names and how the recipes split, within the corpus rules.
 - Which CIS Intune benchmark version to pin. Use the latest published version for Windows 11 and record it.
+
+**[SUPERSEDED 2026-12-18, Phase 161.21 D-01 and D-03]** The pin is the CIS Microsoft Intune for Windows 11 Benchmark v5.0.0 (owner ruling, 2026-12-18), which supersedes 161.19 D-19 and D-30. The Stand-alone v5.0.1 PDF uses GPO numbering and is not a source; v5.0.1 is reviewed only after full compliance at v5.0.0. The text above is kept as written.
+
 - The settings-to-policy grouping inside the settings catalog.
 - The report-only check's mechanism (an Intune platform script or a remediation in detection-only mode) and its output format, matching recipe 23's ledger.
 - The research sources. Microsoft Learn pages should be fetched as source bytes, not summarized.
