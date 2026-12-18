@@ -102,7 +102,7 @@ Assigning the profile to **All devices** renames every Autopilot device.
 | **Block device use until all apps and profiles are installed** | **Yes** | Users can't leave the page early. |
 | **Allow users to reset device if installation error occurs** | **Yes** | Recovery without a technician. |
 | **Allow users to use device if installation error occurs** | **No** | A failed build stays visible. |
-| **Block device use until these required apps are installed if they are assigned to the user/device** | **Selected**, with the unassigned app and the GlobalProtect app | See the following note. |
+| **Block device use until these required apps are installed if they are assigned to the user/device** | **Selected**, with the unassigned app. Add the GlobalProtect app when [recipe 26](26-windows-11-hello-for-business-cloud-kerberos-trust.md) assigns it. | See the following note. |
 | **Assignments** | The build group only | The default ESP stays on **All devices**. |
 
 Leave retry allowed. The Graph property `blockDeviceSetupRetryByUser` defaults to false, which lets the user retry after a failure.
