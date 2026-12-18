@@ -43,6 +43,7 @@ BeforeAll {
     # The real write seams, kept before any test mocks them, so the refusal paths can be run for real.
     $script:RealWrite = ${function:Write-CisCsvFile}
     $script:RealRemove = ${function:Remove-CisFile}
+    $script:RealNewFolder = ${function:New-CisFolder}
     $script:RealEnv = ${function:Test-CisEnvironment}
     $script:RealSafe = ${function:Test-CisSafePath}
 
@@ -587,6 +588,15 @@ Describe 'Write refusals and the write order' {
     It 'Write-CisCsvFile refuses an unsafe file before opening it' {
         Mock Test-CisSafePath { $false }
         { & $script:RealWrite -Path 'X:\none\cis.csv' -Text 'x' } | Should -Throw 'unsafe-file'
+    }
+    It 'New-CisFolder re-checks after the create and never writes the ACL of a folder planted in the gap' {
+        $planted = Join-Path $TestDrive 'planted'
+        $null = New-Item -ItemType Directory -Path $planted
+        $script:SafeCalls = 0
+        Mock Test-CisSafePath { $script:SafeCalls++; $script:SafeCalls -eq 1 }
+        { & $script:RealNewFolder -Path $planted } | Should -Throw 'unsafe-folder'
+        $script:SafeCalls | Should -Be 2
+        ([IO.Directory]::GetAccessControl($planted)).AreAccessRulesProtected | Should -BeFalse
     }
     It 'Remove-CisFile refuses a path outside the secedit subfolder' {
         { & $script:RealRemove -Path 'X:\elsewhere\export.inf' } | Should -Throw 'unsafe-secedit'

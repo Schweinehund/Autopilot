@@ -426,7 +426,7 @@ function Get-PathOwnerSid {
 }
 
 # True when the path does not exist, or exists, is not a reparse point and is owned by SYSTEM or Administrators.
-# shortcut: check-then-use leaves a small window; the parent folder is admin-only so a user cannot race it.
+# New-CisFolder re-checks after its create and before its ACL write, so a planted folder or junction is refused.
 function Test-CisSafePath {
     param([string]$Path)
     if (-not (Test-Path -LiteralPath $Path)) { return $true }
@@ -459,6 +459,8 @@ function New-CisFolder {
     if (-not (Test-CisSafePath -Path $Path)) { throw [System.InvalidOperationException]::new($UnsafeToken) }
     $sec = New-CisFolderSecurity -AdminOnly:$AdminOnly
     if (-not [IO.Directory]::Exists($Path)) { $null = [IO.Directory]::CreateDirectory($Path, $sec) }
+    # Re-check after the create: a user may plant a folder or junction in the gap. Once SYSTEM owns it, users cannot swap it.
+    if (-not (Test-CisSafePath -Path $Path)) { throw [System.InvalidOperationException]::new($UnsafeToken) }
     [IO.Directory]::SetAccessControl($Path, $sec)
 }
 
