@@ -795,4 +795,143 @@ Describe 'Full row table (D-01, D-08, D-14, D-18, D-21, D-40)' {
         }
     }
 }
+
+Describe 'Wave 0 offline (D-43)' -Tag Offline {
+    BeforeAll {
+        $script:OfflineRows = @(ConvertFrom-CisRowTable -Text $RowData)
+        $script:Tally = [ordered]@{}
+
+        # Names only. The account-rights constants were checked against Microsoft's Account Rights Constants page.
+        $script:KnownRights = @(
+            'SeDenyBatchLogonRight', 'SeDenyInteractiveLogonRight', 'SeDenyNetworkLogonRight', 'SeDenyRemoteInteractiveLogonRight',
+            'SeDenyServiceLogonRight', 'SeInteractiveLogonRight', 'SeNetworkLogonRight'
+        )
+
+        # Services the dev machine (Windows 10, no IIS, FTP or OpenSSH server) does not carry. Each is named on a
+        # Microsoft Learn page (SMB, OpenSSH, IIS, FTP, service-port and system-service guidance) except irmon, which
+        # no fetched Microsoft page names: its name comes from the benchmark's own audit text and stays assumed until
+        # the pilot's not-installed reading resolves it.
+        $script:Win11OnlyServices = @(
+            'FTPSVC'
+            'IISADMIN'
+            'irmon'
+            'mrxsmb10'
+            'sacsvr'
+            'simptcp'
+            'sshd'
+            'W3SVC'
+            'WMSvc'
+        )
+
+        # Policy pairs the dev machine's default store does not carry: the CSP-reference pairs of the pair map plus
+        # 91.2, whose pair comes from the benchmark's audit text. The pilot's pair_known column resolves each.
+        $script:Win11OnlyPairs = @(
+            'DesktopAppInstaller/EnableExperimentalFeatures'
+            'DesktopAppInstaller/EnableHashOverride'
+            'DesktopAppInstaller/EnableMSAppInstallerProtocol'
+            'LanmanServer/AuditClientDoesNotSupportEncryption'
+            'LanmanServer/AuditClientDoesNotSupportSigning'
+            'LanmanServer/AuditInsecureGuestLogon'
+            'LanmanServer/AuthRateLimiterDelayInMs'
+            'LanmanServer/EnableAuthRateLimiter'
+            'LanmanServer/EnableMailslots'
+            'LanmanServer/MinSmb2Dialect'
+            'LanmanWorkstation/AuditInsecureGuestLogon'
+            'LanmanWorkstation/AuditServerDoesNotSupportEncryption'
+            'LanmanWorkstation/AuditServerDoesNotSupportSigning'
+            'LanmanWorkstation/EnableMailslots'
+            'LanmanWorkstation/MinSmb2Dialect'
+            'LanmanWorkstation/RequireEncryption'
+            'LocalSecurityAuthority/AllowCustomSSPsAPs'
+            'LocalSecurityAuthority/ConfigureLsaProtectedProcess'
+            'Printers/ConfigureCopyFilesPolicy'
+            'Printers/ConfigureRpcConnectionPolicy'
+            'Printers/ConfigureRpcListenerPolicy'
+            'Printers/ConfigureRpcTcpPort'
+            'Sudo/EnableSudo'
+            'SystemServices/ConfigureComputerBrowserServiceStartupMode'
+            'SystemServices/ConfigureIISAdminServiceStartupMode'
+            'SystemServices/ConfigureInfraredMonitorServiceStartupMode'
+            'SystemServices/ConfigureLxssManagerServiceStartupMode'
+            'SystemServices/ConfigureMicrosoftFTPServiceStartupMode'
+            'SystemServices/ConfigureRemoteProcedureCallLocatorServiceStartupMode'
+            'SystemServices/ConfigureRoutingAndRemoteAccessServiceStartupMode'
+            'SystemServices/ConfigureSSDPDiscoveryServiceStartupMode'
+            'SystemServices/ConfigureSimpleTCPIPServicesStartupMode'
+            'SystemServices/ConfigureSpecialAdministrationConsoleHelperServiceStartupMode'
+            'SystemServices/ConfigureUPnPDeviceHostServiceStartupMode'
+            'SystemServices/ConfigureWebManagementServiceStartupMode'
+            'SystemServices/ConfigureWindowsMediaPlayerNetworkSharingServiceStartupMode'
+            'SystemServices/ConfigureWindowsMobileHotspotServiceStartupMode'
+            'SystemServices/ConfigureWorldWideWebPublishingServiceStartupMode'
+            'VirtualizationBasedTechnology/HypervisorEnforcedCodeIntegrity'
+            'VirtualizationBasedTechnology/RequireUEFIMemoryAttributesTable'
+            'WebThreatDefense/NotifyMalicious'
+            'WebThreatDefense/NotifyPasswordReuse'
+            'WebThreatDefense/NotifyUnsafeApp'
+            'WebThreatDefense/ServiceEnabled'
+            'WindowsLogon/EnableMPRNotifications'
+        )
+
+        if (-not ('CisProbe.Lsa' -as [type])) {
+            Add-Type -Namespace CisProbe -Name Lsa -MemberDefinition @'
+[DllImport("advapi32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+public static extern bool LookupPrivilegeValue(string systemName, string name, out long luid);
+'@
+        }
+        function Get-SeceditConstant { $script:OfflineRows | Where-Object { $_.cls -eq 'secedit-priv' } | ForEach-Object { ($_.read -split ' ')[-1] } }
+        function Get-ServiceName {
+            $script:OfflineRows | ForEach-Object { if ($_.read -match '^HKLM\\SYSTEM\\CurrentControlSet\\Services\\([^\\:]+):Start$') { $Matches[1] } } | Sort-Object -Unique
+        }
+        function Get-PairName { $script:OfflineRows | Where-Object { $_.cls -in 'pm', 'pm-user' } | ForEach-Object { $_.pair } | Sort-Object -Unique }
+    }
+    AfterAll {
+        foreach ($k in $script:Tally.Keys) {
+            $t = $script:Tally[$k]
+            Write-Host ('OFFLINE {0}: checked={1} ok={2} assumed={3} bad={4}' -f $k, $t.checked, $t.ok, $t.assumed, $t.bad)
+        }
+    }
+    It 'PRIVILEGES: every privilege constant is a known-valid Windows privilege (LookupPrivilegeValue)' {
+        $names = @(Get-SeceditConstant | Where-Object { $_ -match 'Privilege$' })
+        $bad = @($names | Where-Object { $luid = 0L; -not [CisProbe.Lsa]::LookupPrivilegeValue($null, $_, [ref]$luid) })
+        $script:Tally['PRIVILEGES'] = @{ checked = $names.Count; ok = $names.Count - $bad.Count; assumed = 0; bad = $bad.Count }
+        $names.Count | Should -Be 27
+        $bad | Should -BeNullOrEmpty
+    }
+    It 'RIGHTS: every logon-right constant is on the account-rights list' {
+        $names = @(Get-SeceditConstant | Where-Object { $_ -match 'Right$' })
+        $bad = @($names | Where-Object { $script:KnownRights -cnotcontains $_ })
+        $script:Tally['RIGHTS'] = @{ checked = $names.Count; ok = $names.Count - $bad.Count; assumed = 0; bad = $bad.Count }
+        $names.Count | Should -Be 7
+        $bad | Should -BeNullOrEmpty
+        @(Get-SeceditConstant).Count | Should -Be 34
+    }
+    It 'SERVICES: every service name is on this machine or is named in the assumed list' {
+        $names = @(Get-ServiceName)
+        $here = @($names | Where-Object { Test-Path -LiteralPath ('HKLM:\SYSTEM\CurrentControlSet\Services\' + $_) })
+        $assumed = @($names | Where-Object { $here -notcontains $_ -and $script:Win11OnlyServices -ccontains $_ })
+        $bad = @($names | Where-Object { $here -notcontains $_ -and $script:Win11OnlyServices -cnotcontains $_ })
+        $script:Tally['SERVICES'] = @{ checked = $names.Count; ok = $here.Count; assumed = $assumed.Count; bad = $bad.Count }
+        $bad | Should -BeNullOrEmpty
+        @($script:Win11OnlyServices | Where-Object { $names -cnotcontains $_ }) | Should -BeNullOrEmpty
+    }
+    It 'AUDITPOL: every subcategory GUID is listed by auditpol' {
+        $guids = @($script:OfflineRows | Where-Object { $_.cls -eq 'auditpol' } | ForEach-Object { [regex]::Match($_.read, '\{([0-9A-Fa-f-]+)\}').Groups[1].Value.ToUpperInvariant() })
+        $listed = @(& "$env:SystemRoot\System32\auditpol.exe" /list /subcategory:* /v | ForEach-Object { [regex]::Match($_, '\{([0-9A-Fa-f-]+)\}').Groups[1].Value.ToUpperInvariant() } | Where-Object { $_ })
+        $bad = @($guids | Where-Object { $listed -notcontains $_ })
+        $script:Tally['AUDITPOL'] = @{ checked = $guids.Count; ok = $guids.Count - $bad.Count; assumed = 0; bad = $bad.Count }
+        $guids.Count | Should -Be 27
+        @($guids | Sort-Object -Unique).Count | Should -Be 27
+        $bad | Should -BeNullOrEmpty
+    }
+    It 'PAIRS: every pair is in this machine''s PolicyManager default store or is a listed CSP-reference pair' {
+        $names = @(Get-PairName)
+        $here = @($names | Where-Object { Test-Path -LiteralPath ('HKLM:\SOFTWARE\Microsoft\PolicyManager\default\' + ($_ -replace '/', '\')) })
+        $assumed = @($names | Where-Object { $here -notcontains $_ -and $script:Win11OnlyPairs -ccontains $_ })
+        $bad = @($names | Where-Object { $here -notcontains $_ -and $script:Win11OnlyPairs -cnotcontains $_ })
+        $script:Tally['PAIRS'] = @{ checked = $names.Count; ok = $here.Count; assumed = $assumed.Count; bad = $bad.Count }
+        $bad | Should -BeNullOrEmpty
+        @($script:Win11OnlyPairs | Where-Object { $names -cnotcontains $_ }) | Should -BeNullOrEmpty
+    }
+}
 }
