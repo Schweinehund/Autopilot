@@ -812,17 +812,40 @@ The discussion pins the benchmark version, because the workbook and the owner's 
 **Plans:** 12 plans
 
 Plans:
+**Wave 1**
 - [ ] 161.21-01-PLAN.md — Phase conventions and evidence vocabulary, leak-control proof, gate baselines, the four new WIN requirements and the Phase 167 scope notes
+
+**Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 161.21-02-PLAN.md — Numbers-only v5.0.0 manifest (419 rows) with the leaf's FIXTURES and MANIFEST checks, and the D-40 pair map
+
+**Wave 3** *(blocked on Wave 2 completion)*
 - [ ] 161.21-03-PLAN.md — Report-only check script engine (all read classes, proof rule, CSV and write safety) with Pester 5 tests
+
+**Wave 4** *(blocked on Wave 3 completion)*
 - [ ] 161.21-04-PLAN.md — Full generated row table, offline constant and service checks, leaf SCRIPTROWS, WRITES and NOSECRETS
+
+**Wave 5** *(blocked on Wave 4 completion)*
 - [ ] 161.21-05-PLAN.md — Recipe 27 (RE-264) registered and wired, and the ledger for all 419 rows plus the owner controls
+
+**Wave 6** *(blocked on Wave 5 completion)*
 - [ ] 161.21-06-PLAN.md — Recipe 27 steps and remaining sections, CIS-prose overlap check, google-style pass with fresh-process verify
+
+**Wave 7** *(blocked on Wave 6 completion)*
 - [ ] 161.21-07-PLAN.md — Recipe 26 corrected to the v5.0.0 pin with a link to the ledger, and the live pin surfaces (design spec, STATE, WIN-14) annotated as superseded
+
+**Wave 8** *(blocked on Wave 7 completion)*
 - [ ] 161.21-12-PLAN.md — (wave 8, runs between 07 and 08) The closed Phase 161.19 pin surfaces annotated as superseded, with the 161.19 evidence check green
+
+**Wave 9** *(blocked on Wave 8 completion)*
 - [ ] 161.21-08-PLAN.md — Upload: script hash, tenant read batch, owner go-ahead, then the detection-only Remediation assigned to build A
+
+**Wave 10** *(blocked on Wave 9 completion)*
 - [ ] 161.21-09-PLAN.md — Pre-build pilot rounds with count-only CSV intake, positive-control gate and triage, then freeze and Pilot cells
+
+**Wave 11** *(blocked on Wave 10 completion)*
 - [ ] 161.21-10-PLAN.md — CISO summary and ring routes from the pilot reading, decisions-applied workbook copy, fact-check judge and adversarial review
+
+**Wave 12** *(blocked on Wave 11 completion)*
 - [ ] 161.21-11-PLAN.md — Close gates, docs scope, needle scans over the index and outgoing range, and the STATE carry-forwards
 
 ### Phase 162: Riders — Glossary & DEFER-121-07-A Cleanup
