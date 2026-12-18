@@ -5,16 +5,16 @@ milestone_name: phase summary (Phases 160-167) — IN PROGRESS
 current_phase: "161.20"
 current_phase_name: "macOS baseline gap build: iCloud Analytics off, Mac App Store off, Location Services on (recipe 22), plus decision-memo outcomes and CIS report on the build groups"
 status: executing
-stopped_at: Phase 161.21 context gathered
-last_updated: "2026-12-18T07:57:38.434Z"
+stopped_at: Completed 161.20-01-PLAN.md
+last_updated: "2026-12-18T08:16:30.586Z"
 last_activity: 2026-12-18
 last_activity_desc: Phase 161.20 execution started
-state_head: aabb72486f10ba70896f1004d627697b462883d0
+state_head: 7c9032fb3341a9d9870aa15a78010ea0f1a5e0f4
 progress:
   total_phases: 29
   completed_phases: 3
   total_plans: 148
-  completed_plans: 133
+  completed_plans: 134
   percent: 10
 ---
 
@@ -227,6 +227,7 @@ Previous activity: 2026-11-25 - recipe 18 owner pilot Steps 1-6 and Verification
 | Phase 161.19 P06 | multi-session | 3 tasks | 3 files |
 | Phase 161.19 P07 | one session | 3 tasks | 7 files |
 | Phase 161.19 P08 | one session | 2 tasks | 3 files |
+| Phase 161.20 P01 | 16 min | 3 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -354,6 +355,8 @@ Previous activity: 2026-11-25 - recipe 18 owner pilot Steps 1-6 and Verification
 - [Phase 161.19]: 161.19-06: round 1 passed on private Wi-Fi; printer waived by the owner (no print server known), recipe 26 states printing was not piloted; a share reached through a DNS alias needs a cifs SPN for the alias or it falls back to NTLM; remote Wipe on a build A device failed at the reset step (suspected recovery environment), open for recipe 25 Step 8
 - [Phase 161.19]: 161.19-07: recipe 26 (RE-263 Draft) cites the Kerberos Parameters policy key for the applied ticket retrieval value, claims shares only (printing not piloted), documents the domain admin's object commands though 0 of 5 domains were owed, and records 0 CIS exceptions across 19 confirmed rows
 - [Phase 161.19]: 161.19-08: recipe 25 names the GlobalProtect VPN client as the build's blocking app and links recipe 26; recipe 25 Step 8 stays untouched until the WinRE check (deferred by owner ruling until the build delivers local admin or LAPS); close gates at baseline and the outgoing range scanned clean against both ledgers
+- [Phase 161.20]: D-27 expected failing set re-derived unchanged from 161.16 D-31: rows 19 and 88 fail, rows 18 and 43 excluded, no exception row
+- [Phase 161.20]: Item 5 (personal Apple Account block) parked as ROADMAP backlog 999.97 under D-33; no tenant, Mac or docs change in 161.20-01
 
 ### Pending Todos
 
@@ -681,9 +684,9 @@ docs/android-lifecycle/01-android-prerequisites.md
 
 ## Session Continuity
 
-Last session: 2026-12-18T06:30:50.540Z
-Stopped at: Phase 161.21 context gathered
-Resume file: .planning/phases/161.21-windows-11-cis-l1-ledger-and-report-only-check-recipe-for-th/161.21-CONTEXT.md
+Last session: 2026-12-18T08:15:48.465Z
+Stopped at: Completed 161.20-01-PLAN.md
+Resume file: None
 
 Next action: `/gsd-execute-phase 161` (resumes 161-04 at Task 2; safe-resume gate will flag the three Task 1 commits)
 
