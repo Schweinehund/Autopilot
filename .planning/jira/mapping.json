@@ -1201,7 +1201,7 @@
         },
         "161.19": {
           "issueKey": "RTS-1069",
-          "status": "in_progress",
+          "status": "done",
           "name": "Windows 11 Windows Hello for Business with cloud Kerberos trust recipe for the build groups"
         }
       },
