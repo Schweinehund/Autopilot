@@ -401,18 +401,81 @@ function Invoke-CisOcRow {
     Build-CisResult -Cis $Row.cis -Result $(if ($ok) { 'pass' } else { 'fail' }) -Value $text -Source $Row.cls -ValueState $(if ($ok) { 'match' } else { 'mismatch' })
 }
 
-# Safety seams: bodies arrive with the write rule; they exist here so the secedit reader can call them.
-function Test-CisSafePath {
-    param([string]$Path)
-    return $true
+# ---- environment and write safety (D-20, D-22) -----------------------------------------------------------
+
+function Get-CisProcessContext {
+    [pscustomobject]@{ Is64 = [Environment]::Is64BitProcess; Sid = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value }
 }
 
+# Empty string when the run may proceed, otherwise the error token.
+function Test-CisEnvironment {
+    $c = Get-CisProcessContext
+    if (-not $c.Is64) { return 'not-64bit' }
+    if ($c.Sid -ne 'S-1-5-18') { return 'not-system' }
+    return ''
+}
+
+function Test-IsReparsePoint {
+    param([string]$Path)
+    return ([int]([IO.File]::GetAttributes($Path) -band [IO.FileAttributes]::ReparsePoint) -ne 0)
+}
+
+function Get-PathOwnerSid {
+    param([string]$Path)
+    return (Get-Acl -LiteralPath $Path).GetOwner([Security.Principal.SecurityIdentifier]).Value
+}
+
+# True when the path does not exist, or exists, is not a reparse point and is owned by SYSTEM or Administrators.
+# shortcut: check-then-use leaves a small window; the parent folder is admin-only so a user cannot race it.
+function Test-CisSafePath {
+    param([string]$Path)
+    if (-not (Test-Path -LiteralPath $Path)) { return $true }
+    if (Test-IsReparsePoint -Path $Path) { return $false }
+    return (@('S-1-5-18', 'S-1-5-32-544') -contains (Get-PathOwnerSid -Path $Path))
+}
+
+# The parent folder gets SYSTEM and Administrators full control plus Users read; the secedit subfolder has no Users rule.
+function New-CisFolderSecurity {
+    param([switch]$AdminOnly)
+    $sec = [Security.AccessControl.DirectorySecurity]::new()
+    $sec.SetAccessRuleProtection($true, $false)
+    $inherit = [Security.AccessControl.InheritanceFlags]'ContainerInherit, ObjectInherit'
+    $none = [Security.AccessControl.PropagationFlags]::None
+    $allow = [Security.AccessControl.AccessControlType]::Allow
+    $rules = @(
+        @('S-1-5-18', [Security.AccessControl.FileSystemRights]::FullControl),
+        @('S-1-5-32-544', [Security.AccessControl.FileSystemRights]::FullControl)
+    )
+    if (-not $AdminOnly) { $rules += , @('S-1-5-32-545', [Security.AccessControl.FileSystemRights]::ReadAndExecute) }
+    foreach ($r in $rules) {
+        $sec.AddAccessRule([Security.AccessControl.FileSystemAccessRule]::new([Security.Principal.SecurityIdentifier]::new($r[0]), $r[1], $inherit, $none, $allow))
+    }
+    return $sec
+}
+
+# Write seams: the only functions that write. Each refuses before it writes.
 function New-CisFolder {
     param([string]$Path, [switch]$AdminOnly, [string]$UnsafeToken = 'unsafe-folder')
+    if (-not (Test-CisSafePath -Path $Path)) { throw [System.InvalidOperationException]::new($UnsafeToken) }
+    $sec = New-CisFolderSecurity -AdminOnly:$AdminOnly
+    if (-not [IO.Directory]::Exists($Path)) { $null = [IO.Directory]::CreateDirectory($Path, $sec) }
+    [IO.Directory]::SetAccessControl($Path, $sec)
 }
 
 function Remove-CisFile {
     param([string]$Path)
+    if ([IO.Path]::GetDirectoryName($Path) -ine (Get-CisPaths).Sub) { throw [System.InvalidOperationException]::new('unsafe-secedit') }
+    [IO.File]::Delete($Path)
+}
+
+function Write-CisCsvFile {
+    param([string]$Path, [string]$Text)
+    if (-not (Test-CisSafePath -Path $Path)) { throw [System.InvalidOperationException]::new('unsafe-file') }
+    $fs = [IO.File]::Open($Path, [IO.FileMode]::Create, [IO.FileAccess]::Write, [IO.FileShare]::None)
+    try {
+        $sw = [IO.StreamWriter]::new($fs, [System.Text.Encoding]::ASCII)
+        try { $sw.Write($Text); $sw.Flush() } finally { $sw.Dispose() }
+    } finally { $fs.Dispose() }
 }
 
 function Invoke-CisRow {
@@ -436,11 +499,20 @@ function Invoke-CisRow {
 
 # ---- output ----------------------------------------------------------------------------------------------
 
+# Every field passes here: control characters out, recovery-key, GUID and SID shapes replaced, a leading
+# formula character neutralised, 120-character cap, then CSV quoting. A lone "-" is the empty-flag marker.
 function ConvertTo-CsvField {
     param([AllowNull()][string]$Value)
     if ($null -eq $Value) { $Value = '' }
-    if ($Value -match '[",\r\n]') { return '"' + ($Value -replace '"', '""') + '"' }
-    return $Value
+    $v = $Value -replace '[\x00-\x1F\x7F]', ''
+    $v = $v -replace '\d{6}(-\d{6}){7}', 'redacted'
+    $v = $v -replace '\d{48}', 'redacted'
+    $v = $v -replace '\{?[0-9a-fA-F]{8}-([0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}\}?', 'guid'
+    $v = $v -replace 'S-1-[0-9]+(-[0-9]+)+', 'sid'
+    if ($v.Length -gt 1 -and $v -match '^[=+@-]') { $v = "'" + $v }
+    if ($v.Length -gt 120) { $v = $v.Substring(0, 120) }
+    if ($v -match '[",]') { return '"' + ($v -replace '"', '""') + '"' }
+    return $v
 }
 
 function Format-PortalLine {
@@ -469,11 +541,6 @@ function Get-CisPaths {
     [pscustomobject]@{ Parent = $parent; Csv = (Join-Path $parent 'cis-l1-check.csv'); Sub = $sub; Inf = (Join-Path $sub 'export.inf'); Log = (Join-Path $sub 'export.log') }
 }
 
-# Seam stub in this task; the write rule and its body arrive in the safety task.
-function Write-CisCsvFile {
-    param([string]$Path, [string]$Text)
-}
-
 function Format-CisCsv {
     param($Results, [string]$Utc)
     $build = Get-RegValue -Path 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion' -Name 'CurrentBuild'
@@ -493,10 +560,28 @@ function Format-CisCsv {
     $lines -join "`r`n"
 }
 
+function Get-CisErrorLine {
+    param([string]$Utc, [string]$Token)
+    return "checked=$Utc $CisVersion error=$Token"
+}
+
+# Order: environment, parent folder check and create, re-check, file check, reads, CSV write, portal line.
 function Invoke-CisCheck {
     param([string]$Table = $RowData)
     $utc = [DateTime]::UtcNow.ToString('yyyy-MM-ddTHH:mm:ssZ', [Globalization.CultureInfo]::InvariantCulture)
+    $known = @('unsafe-folder', 'unsafe-file', 'unsafe-secedit')
     try {
+        $refusal = Test-CisEnvironment
+        if ($refusal) { Write-CisLine -Line (Get-CisErrorLine -Utc $utc -Token $refusal); return 2 }
+        $paths = Get-CisPaths
+        $fail = $null
+        if (-not (Test-CisSafePath -Path $paths.Parent)) { $fail = 'unsafe-folder' }
+        else {
+            New-CisFolder -Path $paths.Parent
+            if (-not (Test-CisSafePath -Path $paths.Parent)) { $fail = 'unsafe-folder' }
+            elseif (-not (Test-CisSafePath -Path $paths.Csv)) { $fail = 'unsafe-file' }
+        }
+        if ($fail) { Write-CisLine -Line (Get-CisErrorLine -Utc $utc -Token $fail); return 2 }
         $rows = @(ConvertFrom-CisRowTable -Text $Table)
         $cls = @($rows | ForEach-Object { $_.cls })
         $ctx = @{ MdmIds = @(); Sec = $null; Aud = $null; Dsreg = $null; Bl = $null }
@@ -506,7 +591,6 @@ function Invoke-CisCheck {
         if ($cls -contains 'oc-join') { $ctx.Dsreg = Get-DsregState }
         if ($cls -contains 'oc-bitlocker') { $ctx.Bl = Get-BitLockerState }
         $results = @(foreach ($row in $rows) { Invoke-CisRow -Row $row -Ctx $ctx })
-        $paths = Get-CisPaths
         Write-CisCsvFile -Path $paths.Csv -Text (Format-CisCsv -Results $results -Utc $utc)
         $scored = @($results | Where-Object { $_.scored })
         $failIds = @($scored | Where-Object { $_.result -eq 'fail' } | ForEach-Object { $_.cis })
@@ -515,7 +599,9 @@ function Invoke-CisCheck {
         Write-CisLine -Line (Format-PortalLine -Pass $pass -Fail $failIds.Count -Manual $manual -FailIds $failIds -Utc $utc)
         return $(if ($failIds.Count -gt 0) { 1 } else { 0 })
     } catch {
-        Write-CisLine -Line "checked=$utc $CisVersion error=exception-$($_.Exception.GetType().Name)"
+        $m = $_.Exception.Message
+        $token = if ($known -contains $m) { $m } else { "exception-$($_.Exception.GetType().Name)" }
+        Write-CisLine -Line (Get-CisErrorLine -Utc $utc -Token $token)
         return 2
     }
 }

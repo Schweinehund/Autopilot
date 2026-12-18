@@ -40,6 +40,12 @@ BeforeAll {
         $guid
     }
 
+    # The real write seams, kept before any test mocks them, so the refusal paths can be run for real.
+    $script:RealWrite = ${function:Write-CisCsvFile}
+    $script:RealRemove = ${function:Remove-CisFile}
+    $script:RealEnv = ${function:Test-CisEnvironment}
+    $script:RealSafe = ${function:Test-CisSafePath}
+
     $script:Hdr = 'cis|prof|cls|scope|pair|mk|store|read|cmp|exp'
     $script:PmLine = '1.1|L1|pm|Both|AboveLock/AllowCortanaAboveLock|WinningProvider|providers|HKLM\SOFTWARE\Microsoft\PolicyManager\Providers\{MDM}\default\Device\AboveLock:AllowCortanaAboveLock|eq|0'
     $script:PmTable = $script:Hdr + "`n" + $script:PmLine
@@ -59,6 +65,10 @@ BeforeEach {
     }
     Mock Write-CisLine { $script:Lines.Add($Line) }
     Mock Write-CisCsvFile { $script:Csv = $Text }
+    Mock Test-CisEnvironment { '' }
+    Mock Test-CisSafePath { $true }
+    Mock New-CisFolder { }
+    Mock Remove-CisFile { }
 }
 
 Describe 'Row table parser' {
@@ -472,6 +482,235 @@ Describe 'Invoke-CisCheck over the fixture table' {
         $code | Should -Be 1
         (($script:Csv -split '\r?\n') | Where-Object { $_ -like 'OC-*' }).Count | Should -Be 3
         (($script:Csv -split '\r?\n') | Where-Object { $_ -like '49.3,*' }) | Should -Match '^49\.3,pass,present,'
+    }
+}
+
+Describe 'Environment refusals (D-20, D-22)' {
+    It 'Test-CisEnvironment returns an empty token for a 64-bit SYSTEM process' {
+        Mock Get-CisProcessContext { [pscustomobject]@{ Is64 = $true; Sid = 'S-1-5-18' } }
+        (& $script:RealEnv) | Should -Be ''
+    }
+    It 'Test-CisEnvironment returns not-64bit for a 32-bit process' {
+        Mock Get-CisProcessContext { [pscustomobject]@{ Is64 = $false; Sid = 'S-1-5-18' } }
+        (& $script:RealEnv) | Should -Be 'not-64bit'
+    }
+    It 'Test-CisEnvironment returns not-system for another caller' {
+        Mock Get-CisProcessContext { [pscustomobject]@{ Is64 = $true; Sid = 'S-1-5-32-544' } }
+        (& $script:RealEnv) | Should -Be 'not-system'
+    }
+    It 'a refused run prints the error line, returns 2 and touches no read or write seam' {
+        Mock Test-CisEnvironment { 'not-system' }
+        Mock New-CisFolder { }
+        Mock Remove-CisFile { }
+        $code = Invoke-CisCheck -Table $script:PmTable
+        $code | Should -Be 2
+        $script:Lines.Count | Should -Be 1
+        $script:Lines[0] | Should -Match '^checked=\S+ v5\.0\.0 error=not-system$'
+        Should -Invoke Get-RegValue -Times 0 -Exactly
+        Should -Invoke Get-RegSubKeyNames -Times 0 -Exactly
+        Should -Invoke New-CisFolder -Times 0 -Exactly
+        Should -Invoke Remove-CisFile -Times 0 -Exactly
+        Should -Invoke Write-CisCsvFile -Times 0 -Exactly
+    }
+}
+
+Describe 'Path safety (D-22)' {
+    It 'Test-CisSafePath is true for an absent path' {
+        Mock Test-Path { $false }
+        (& $script:RealSafe -Path 'X:\none') | Should -BeTrue
+    }
+    It 'Test-CisSafePath refuses a reparse point' {
+        Mock Test-Path { $true }
+        Mock Test-IsReparsePoint { $true }
+        Mock Get-PathOwnerSid { 'S-1-5-18' }
+        (& $script:RealSafe -Path 'X:\link') | Should -BeFalse
+    }
+    It 'Test-CisSafePath refuses a foreign owner and accepts SYSTEM or Administrators' {
+        Mock Test-Path { $true }
+        Mock Test-IsReparsePoint { $false }
+        Mock Get-PathOwnerSid { 'S-1-5-32-545' }
+        (& $script:RealSafe -Path 'X:\dir') | Should -BeFalse
+        Mock Get-PathOwnerSid { 'S-1-5-18' }
+        (& $script:RealSafe -Path 'X:\dir') | Should -BeTrue
+        Mock Get-PathOwnerSid { 'S-1-5-32-544' }
+        (& $script:RealSafe -Path 'X:\dir') | Should -BeTrue
+    }
+}
+
+Describe 'Write refusals and the write order' {
+    BeforeEach {
+        Mock Test-CisEnvironment { '' }
+        Mock New-CisFolder { }
+        Mock Remove-CisFile { }
+    }
+    It 'an unsafe folder returns 2 with unsafe-folder and calls no write seam' {
+        Mock Test-CisSafePath { $false }
+        $code = Invoke-CisCheck -Table $script:PmTable
+        $code | Should -Be 2
+        $script:Lines[0] | Should -Match 'error=unsafe-folder$'
+        Should -Invoke New-CisFolder -Times 0 -Exactly
+        Should -Invoke Write-CisCsvFile -Times 0 -Exactly
+        Should -Invoke Get-RegValue -Times 0 -Exactly
+    }
+    It 'a folder that turns unsafe after creation is still refused' {
+        $script:Calls = 0
+        Mock Test-CisSafePath { $script:Calls++; $script:Calls -le 1 }
+        Invoke-CisCheck -Table $script:PmTable | Should -Be 2
+        $script:Lines[0] | Should -Match 'error=unsafe-folder$'
+        Should -Invoke Write-CisCsvFile -Times 0 -Exactly
+    }
+    It 'an unsafe CSV file returns 2 with unsafe-file and calls no write seam' {
+        Mock Test-CisSafePath { $Path -notlike '*.csv' }
+        $code = Invoke-CisCheck -Table $script:PmTable
+        $code | Should -Be 2
+        $script:Lines[0] | Should -Match 'error=unsafe-file$'
+        Should -Invoke Write-CisCsvFile -Times 0 -Exactly
+        Should -Invoke Get-RegValue -Times 0 -Exactly
+    }
+    It 'creates the parent folder before any read and writes the CSV after the reads' {
+        Mock Test-CisSafePath { $true }
+        $null = Initialize-PmFake -Marker upper -Value 0
+        Invoke-CisCheck -Table $script:PmTable | Should -Be 0
+        Should -Invoke New-CisFolder -Times 1 -Exactly
+        Should -Invoke Write-CisCsvFile -Times 1 -Exactly
+    }
+    It 'an unsafe secedit subfolder makes the secedit rows unreadable and the run continues' {
+        Mock Test-CisSafePath { $Path -notlike '*secedit' }
+        Mock Invoke-SeceditNative { 0 }
+        $table = $script:Hdr + "`n" + '90.2|L1|secedit-priv|Both|-|-|-|secedit [Privilege Rights] SeNetworkLogonRight|sids|S-1-5-32-544'
+        $code = Invoke-CisCheck -Table $table
+        $code | Should -Be 1
+        $script:Lines[0] | Should -Match 'rows=1 pass=0 fail=1'
+        Should -Invoke Invoke-SeceditNative -Times 0 -Exactly
+        ($script:Csv -split '\r?\n')[-1] | Should -Match 'unreadable \(secedit\)'
+    }
+    It 'Write-CisCsvFile refuses an unsafe file before opening it' {
+        Mock Test-CisSafePath { $false }
+        { & $script:RealWrite -Path 'X:\none\cis.csv' -Text 'x' } | Should -Throw 'unsafe-file'
+    }
+    It 'Remove-CisFile refuses a path outside the secedit subfolder' {
+        { & $script:RealRemove -Path 'X:\elsewhere\export.inf' } | Should -Throw 'unsafe-secedit'
+    }
+}
+
+Describe 'Folder ACL (D-22, D-42)' {
+    BeforeAll {
+        function Get-AclFacts { param($Sec)
+            $Sec.GetAccessRules($true, $false, [Security.Principal.SecurityIdentifier]) | ForEach-Object { '{0}:{1}' -f $_.IdentityReference.Value, $_.FileSystemRights }
+        }
+    }
+    It 'the parent folder is protected with SYSTEM and Administrators full control and Users read' {
+        $sec = New-CisFolderSecurity
+        $sec.AreAccessRulesProtected | Should -BeTrue
+        $facts = @(Get-AclFacts $sec)
+        $facts.Count | Should -Be 3
+        $facts | Should -Contain 'S-1-5-18:FullControl'
+        $facts | Should -Contain 'S-1-5-32-544:FullControl'
+        $facts | Should -Contain 'S-1-5-32-545:ReadAndExecute, Synchronize'
+    }
+    It 'the secedit subfolder has no Users rule' {
+        $sec = New-CisFolderSecurity -AdminOnly
+        $sec.AreAccessRulesProtected | Should -BeTrue
+        $facts = @(Get-AclFacts $sec)
+        $facts.Count | Should -Be 2
+        ($facts -join ' ') | Should -Not -Match 'S-1-5-32-545'
+    }
+}
+
+Describe 'CSV safety (D-22, D-26, D-43)' {
+    It 'replaces a 48-digit recovery pattern, hyphenated or not' {
+        $key = (1..8 | ForEach-Object { '{0:D6}' -f ($_ * 11111) }) -join '-'
+        ConvertTo-CsvField -Value "k $key" | Should -Be 'k redacted'
+        ConvertTo-CsvField -Value (($key -replace '-', '')) | Should -Be 'redacted'
+    }
+    It 'replaces a GUID shape and a SID shape' {
+        ConvertTo-CsvField -Value ("x " + (Get-FakeGuid)) | Should -Be 'x guid'
+        ConvertTo-CsvField -Value ('acct ' + 'S-1-5-21-1-2-3-1001') | Should -Be 'acct sid'
+    }
+    It 'strips control characters' {
+        ConvertTo-CsvField -Value ("a" + [char]7 + "b" + [char]10 + "c") | Should -Be 'abc'
+    }
+    It 'neutralises a leading formula character but leaves a lone dash' {
+        ConvertTo-CsvField -Value '=cmd' | Should -Be "'=cmd"
+        ConvertTo-CsvField -Value '+1' | Should -Be "'+1"
+        ConvertTo-CsvField -Value '-1' | Should -Be "'-1"
+        ConvertTo-CsvField -Value '@x' | Should -Be "'@x"
+        ConvertTo-CsvField -Value '-' | Should -Be '-'
+    }
+    It 'caps a field at 120 characters and doubles quotes' {
+        (ConvertTo-CsvField -Value ('a' * 300)).Length | Should -Be 120
+        ConvertTo-CsvField -Value 'say "hi"' | Should -Be '"say ""hi"""'
+    }
+    It 'rows 49.3, 49.4, 49.9 and 49.10 write present or absent whatever the read value' {
+        $row = @(ConvertFrom-CisRowTable -Text ($script:Hdr + "`n" + '49.10|L1|backing|Both|-|-|-|HKLM\SOFTWARE\Test\Key:Banner|present|-'))[0]
+        Add-FakeValue -Path 'HKLM\SOFTWARE\Test\Key' -Name 'Banner' -Value 'Secret banner text'
+        $r = Invoke-CisRow -Row $row -Ctx @{}
+        $r.value | Should -Be 'present'
+        $r.result | Should -Be 'pass'
+        $row2 = @(ConvertFrom-CisRowTable -Text ($script:Hdr + "`n" + '49.9|L1|backing|Both|-|-|-|HKLM\SOFTWARE\Test\Gone:Banner|present|-'))[0]
+        (Invoke-CisRow -Row $row2 -Ctx @{}).value | Should -Be 'absent'
+    }
+    It 'the CSV text starts with the exact header and the three info rows' {
+        Mock Get-RegValue { if ($Name -eq 'CurrentBuild') { '26100' } else { 4202 } } -ParameterFilter { $Path -like '*Windows NT*' }
+        $r = Build-CisResult -Cis '1.1' -Result 'pass' -Value '0' -Source 'pm'
+        $lines = (Format-CisCsv -Results @($r) -Utc '2026-01-01T00:00:00Z') -split '\r?\n'
+        $lines[0] | Should -Be 'cis,result,value,source,pair_known,marker,value_state,flag'
+        $lines[1] | Should -Be '_version,info,v5.0.0,-,n/a,n/a,n/a,-'
+        $lines[2] | Should -Be '_checked,info,2026-01-01T00:00:00Z,-,n/a,n/a,n/a,-'
+        $lines[3] | Should -Be '_build,info,26100.4202,-,n/a,n/a,n/a,-'
+        $lines[4] | Should -Be '1.1,pass,0,pm,n/a,n/a,n/a,-'
+    }
+    It 'no 48-digit pattern can reach the CSV text' {
+        $key = (1..8 | ForEach-Object { '{0:D6}' -f ($_ * 12345) }) -join '-'
+        $r = Build-CisResult -Cis '1.1' -Result 'pass' -Value $key -Source 'pm'
+        (Format-CisCsv -Results @($r) -Utc '2026-01-01T00:00:00Z') | Should -Not -Match '\d{6}(-\d{6}){7}'
+    }
+}
+
+Describe 'Portal line limit (D-22)' {
+    It 'cuts 400 failing numbers to at most 2000 characters and ends with the count left out' {
+        $ids = 1..400 | ForEach-Object { '4.{0}.{1}' -f $_, ($_ % 9) }
+        $line = Format-PortalLine -Pass 0 -Fail 400 -Manual 0 -FailIds $ids -Utc '2026-01-01T00:00:00Z'
+        $line.Length | Should -BeLessOrEqual 2000
+        $line | Should -Match ' \+(\d+) more$'
+        $left = [int]([regex]::Match($line, ' \+(\d+) more$').Groups[1].Value)
+        $listed = @(($line -replace ' \+\d+ more$', '') -split ' ')[-1] -split ','
+        ($listed.Count + $left) | Should -Be 400
+        $left | Should -BeGreaterThan 0
+    }
+    It 'lists three failing numbers with no suffix' {
+        $line = Format-PortalLine -Pass 1 -Fail 3 -Manual 0 -FailIds @('1.1', '1.2', '1.3') -Utc '2026-01-01T00:00:00Z'
+        $line | Should -Not -Match 'more'
+        $line | Should -Match '1\.1,1\.2,1\.3$'
+    }
+}
+
+Describe 'The script holds no write outside its seams (D-17, D-27)' {
+    BeforeAll {
+        $path = (Resolve-Path (Join-Path $PSScriptRoot '..\assets\recipes\27-windows-11-cis-l1-compliance\remediations\cis-l1-check.ps1')).Path
+        $ast = [System.Management.Automation.Language.Parser]::ParseFile($path, [ref]$null, [ref]$null)
+        $script:Cmds = $ast.FindAll({ param($n) $n -is [System.Management.Automation.Language.CommandAst] }, $true)
+        $script:Members = $ast.FindAll({ param($n) $n -is [System.Management.Automation.Language.InvokeMemberExpressionAst] }, $true)
+        $script:Seams = @('New-CisFolder', 'Remove-CisFile', 'Write-CisCsvFile')
+    }
+    It 'holds no denied command other than the write seams, their ACL helper and Set-StrictMode' {
+        $allowed = @('New-CisFolder', 'New-CisFolderSecurity', 'Remove-CisFile', 'Set-StrictMode')
+        $denied = @($script:Cmds | ForEach-Object { $_.GetCommandName() } | Where-Object { $_ -and $_ -match '^(Set|New|Remove|Add|Clear|Start|Stop|Restart|Enable|Disable|Rename|Move|Copy|Export|Out|Register)-' -and $allowed -notcontains $_ })
+        $denied | Should -BeNullOrEmpty
+        @($script:Cmds | ForEach-Object { $_.GetCommandName() } | Where-Object { $_ -in 'Invoke-Expression', 'Invoke-WebRequest', 'Invoke-RestMethod', 'iex' }) | Should -BeNullOrEmpty
+    }
+    It 'calls only secedit, auditpol and dsregcmd as native commands' {
+        $native = @($script:Cmds | ForEach-Object { $_.CommandElements[0].Extent.Text } | Where-Object { $_ -match '\.exe$' } | ForEach-Object { ($_ -split '\\')[-1] })
+        ($native | Sort-Object) | Should -Be @('auditpol.exe', 'dsregcmd.exe', 'secedit.exe')
+    }
+    It 'uses the .NET write members only inside the write seams' {
+        $writes = @($script:Members | Where-Object { $_.Member.Value -in 'CreateDirectory', 'SetAccessControl', 'Delete', 'Open' })
+        $writes.Count | Should -Be 4
+        foreach ($w in $writes) {
+            $p = $w.Parent
+            while ($p -and $p -isnot [System.Management.Automation.Language.FunctionDefinitionAst]) { $p = $p.Parent }
+            $p.Name | Should -BeIn $script:Seams
+        }
     }
 }
 }
