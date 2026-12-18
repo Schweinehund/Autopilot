@@ -809,7 +809,7 @@ Plans:
 The discussion pins the benchmark version, because the workbook and the owner's PDF say v5.0.0 while recipe 26 cites v5.0.1 from Tenable's audit file. No CIS policy is created or assigned in this phase: the settings catalog delivery is design item 5. The recipe cites recommendations by number and value, never by CIS prose. Tenant names, group IDs, and the workbook's row IDs and policy names stay in the private ledger, never in the repo. Inserted 2026-12-17 by owner ruling, one phase at a time. The design and owner rulings 1-10 are in `.planning/specs/2026-12-15-windows-11-autopilot-cis-l1-design.md` (item 4 of its proposed shape, with its 2026-12-17 scope note), and the phase discussion reads it as its starting context.
 **Requirements**: TBD
 **Depends on:** Phase 161.19 (the Hello rows recorded as CISO exceptions), Phase 161.18 (the build A pilot)
-**Plans:** 11 plans
+**Plans:** 12 plans
 
 Plans:
 - [ ] 161.21-01-PLAN.md — Phase conventions and evidence vocabulary, leak-control proof, gate baselines, the four new WIN requirements and the Phase 167 scope notes
@@ -818,7 +818,8 @@ Plans:
 - [ ] 161.21-04-PLAN.md — Full generated row table, offline constant and service checks, leaf SCRIPTROWS, WRITES and NOSECRETS
 - [ ] 161.21-05-PLAN.md — Recipe 27 (RE-264) registered and wired, and the ledger for all 419 rows plus the owner controls
 - [ ] 161.21-06-PLAN.md — Recipe 27 steps and remaining sections, CIS-prose overlap check, google-style pass with fresh-process verify
-- [ ] 161.21-07-PLAN.md — Recipe 26 corrected to the v5.0.0 pin with a link to the ledger, and the closed-phase pin surfaces annotated as superseded
+- [ ] 161.21-07-PLAN.md — Recipe 26 corrected to the v5.0.0 pin with a link to the ledger, and the live pin surfaces (design spec, STATE, WIN-14) annotated as superseded
+- [ ] 161.21-12-PLAN.md — (wave 8, runs between 07 and 08) The closed Phase 161.19 pin surfaces annotated as superseded, with the 161.19 evidence check green
 - [ ] 161.21-08-PLAN.md — Upload: script hash, tenant read batch, owner go-ahead, then the detection-only Remediation assigned to build A
 - [ ] 161.21-09-PLAN.md — Pre-build pilot rounds with count-only CSV intake, positive-control gate and triage, then freeze and Pilot cells
 - [ ] 161.21-10-PLAN.md — CISO summary and ring routes from the pilot reading, decisions-applied workbook copy, fact-check judge and adversarial review
