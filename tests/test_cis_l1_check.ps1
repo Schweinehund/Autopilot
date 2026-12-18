@@ -348,10 +348,13 @@ Describe 'secedit rows (D-42)' {
         (Invoke-CisSeceditRow -Row $row -Sec (Get-Sec)).result | Should -Be 'pass'
         (Invoke-CisSeceditRow -Row $row -Sec (Get-Sec -Priv @{ SeTcbPrivilege = @('S-1-5-32-544') })).result | Should -Be 'fail'
     }
-    It 'matches a prefix token against a full service SID' {
-        $row = Get-SecRow -Key 'SeSystemProfilePrivilege' -Exp 'S-1-5-32-544,S-1-5-80-*'
-        $full = 'S-1-5-80-{0}-{1}' -f 111, 222
-        (Invoke-CisSeceditRow -Row $row -Sec (Get-Sec -Priv @{ SeSystemProfilePrivilege = @('S-1-5-32-544', $full) })).result | Should -Be 'pass'
+    It 'matches the exact service SID and fails on any other service SID' {
+        $wdi = 'S-1-5-80-{0}-{1}' -f 111, 222
+        $row = Get-SecRow -Key 'SeSystemProfilePrivilege' -Exp ('S-1-5-32-544,' + $wdi)
+        (Invoke-CisSeceditRow -Row $row -Sec (Get-Sec -Priv @{ SeSystemProfilePrivilege = @('S-1-5-32-544', $wdi) })).result | Should -Be 'pass'
+        $other = 'S-1-5-80-{0}-{1}' -f 333, 444
+        (Invoke-CisSeceditRow -Row $row -Sec (Get-Sec -Priv @{ SeSystemProfilePrivilege = @('S-1-5-32-544', $wdi, $other) })).result | Should -Be 'fail'
+        (Invoke-CisSeceditRow -Row $row -Sec (Get-Sec -Priv @{ SeSystemProfilePrivilege = @('S-1-5-32-544', 'S-1-5-80-0') })).result | Should -Be 'fail'
     }
     It 'neither requires nor rejects an optional SID' {
         $row = Get-SecRow -Key 'SeCreateSymbolicLinkPrivilege' -Exp 'S-1-5-32-544,?S-1-5-83-0'

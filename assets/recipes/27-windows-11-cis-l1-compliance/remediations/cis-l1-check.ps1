@@ -307,7 +307,7 @@ cis|prof|cls|scope|pair|mk|store|read|cmp|exp
 90.7|L1|secedit-priv|Both|-|-|-|secedit [Privilege Rights] SeCreateGlobalPrivilege|sids|S-1-5-32-544,S-1-5-19,S-1-5-20,S-1-5-6
 90.8|L1|secedit-priv|Both|-|-|-|secedit [Privilege Rights] SeCreatePagefilePrivilege|sids|S-1-5-32-544
 90.9|L1|secedit-priv|Both|-|-|-|secedit [Privilege Rights] SeCreatePermanentPrivilege|sids|-
-90.10|L1|secedit-priv|Both|-|-|-|secedit [Privilege Rights] SeCreateSymbolicLinkPrivilege|sids|S-1-5-32-544,?S-1-5-83-*
+90.10|L1|secedit-priv|Both|-|-|-|secedit [Privilege Rights] SeCreateSymbolicLinkPrivilege|sids|S-1-5-32-544,?S-1-5-83-0
 90.11|L1|secedit-priv|Both|-|-|-|secedit [Privilege Rights] SeCreateTokenPrivilege|sids|-
 90.12|L1|secedit-priv|Both|-|-|-|secedit [Privilege Rights] SeDebugPrivilege|sids|S-1-5-32-544
 90.13|L1|secedit-priv|Both|-|-|-|secedit [Privilege Rights] SeDenyNetworkLogonRight|sids|S-1-5-32-546,S-1-5-113
@@ -316,9 +316,9 @@ cis|prof|cls|scope|pair|mk|store|read|cmp|exp
 90.16|L1|secedit-priv|Both|-|-|-|secedit [Privilege Rights] SeDenyServiceLogonRight|sids|S-1-5-32-546
 90.17|L1|secedit-priv|Both|-|-|-|secedit [Privilege Rights] SeDenyRemoteInteractiveLogonRight|sids|S-1-5-32-546,S-1-5-113
 90.18|L1|secedit-priv|Both|-|-|-|secedit [Privilege Rights] SeEnableDelegationPrivilege|sids|-
-90.19|L1|secedit-priv|Both|-|-|-|secedit [Privilege Rights] SeAuditPrivilege|sids|S-1-5-19,S-1-5-20,S-1-5-99-*
-90.20|L1|secedit-priv|Both|-|-|-|secedit [Privilege Rights] SeImpersonatePrivilege|sids|S-1-5-32-544,S-1-5-19,S-1-5-20,S-1-5-6,S-1-5-99-*
-90.21|L1|secedit-priv|Both|-|-|-|secedit [Privilege Rights] SeIncreaseBasePriorityPrivilege|sids|S-1-5-32-544,S-1-5-90-*
+90.19|L1|secedit-priv|Both|-|-|-|secedit [Privilege Rights] SeAuditPrivilege|sids|S-1-5-19,S-1-5-20,S-1-5-99-216390572-1995538116-3857911515-2404958512-2623887229
+90.20|L1|secedit-priv|Both|-|-|-|secedit [Privilege Rights] SeImpersonatePrivilege|sids|S-1-5-32-544,S-1-5-19,S-1-5-20,S-1-5-6,S-1-5-99-216390572-1995538116-3857911515-2404958512-2623887229
+90.21|L1|secedit-priv|Both|-|-|-|secedit [Privilege Rights] SeIncreaseBasePriorityPrivilege|sids|S-1-5-32-544,S-1-5-90-0
 90.22|L1|secedit-priv|Both|-|-|-|secedit [Privilege Rights] SeLoadDriverPrivilege|sids|S-1-5-32-544
 90.23|L1|secedit-priv|Both|-|-|-|secedit [Privilege Rights] SeLockMemoryPrivilege|sids|-
 90.25|L1|secedit-priv|Both|-|-|-|secedit [Privilege Rights] SeSecurityPrivilege|sids|S-1-5-32-544
@@ -326,7 +326,7 @@ cis|prof|cls|scope|pair|mk|store|read|cmp|exp
 90.27|L1|secedit-priv|Both|-|-|-|secedit [Privilege Rights] SeSystemEnvironmentPrivilege|sids|S-1-5-32-544
 90.28|L1|secedit-priv|Both|-|-|-|secedit [Privilege Rights] SeRelabelPrivilege|sids|-
 90.29|L1|secedit-priv|Both|-|-|-|secedit [Privilege Rights] SeProfileSingleProcessPrivilege|sids|S-1-5-32-544
-90.30|L1|secedit-priv|Both|-|-|-|secedit [Privilege Rights] SeSystemProfilePrivilege|sids|S-1-5-32-544,S-1-5-80-*
+90.30|L1|secedit-priv|Both|-|-|-|secedit [Privilege Rights] SeSystemProfilePrivilege|sids|S-1-5-32-544,S-1-5-80-3139157870-2983391045-3678747466-658725712-1809340420
 90.31|L1|secedit-priv|Both|-|-|-|secedit [Privilege Rights] SeRemoteShutdownPrivilege|sids|S-1-5-32-544
 90.32|L1|secedit-priv|Both|-|-|-|secedit [Privilege Rights] SeAssignPrimaryTokenPrivilege|sids|S-1-5-19,S-1-5-20
 90.33|L1|secedit-priv|Both|-|-|-|secedit [Privilege Rights] SeRestorePrivilege|sids|S-1-5-32-544
@@ -618,7 +618,7 @@ function Get-SeceditExport {
     }
 }
 
-# Spec grammar: exact SID, prefix "S-1-5-80-*", optional "?S-1-5-83-0", or "-" for No One.
+# Spec grammar: exact SIDs, optional "?S-1-5-83-0", or "-" for No One. No wildcards: each listed service SID is exact.
 function Test-CisSidSet {
     param([string[]]$Entries, [string]$Spec)
     $ents = @($Entries | Where-Object { $_ })
@@ -628,12 +628,9 @@ function Test-CisSidSet {
     foreach ($t in $tokens) {
         $optional = $t.StartsWith('?')
         $tok = $t.TrimStart('?')
-        $prefix = $tok.EndsWith('*')
-        if ($prefix) { $tok = $tok.TrimEnd('*') }
         $hit = $false
         for ($i = 0; $i -lt $ents.Count; $i++) {
-            $is = if ($prefix) { $ents[$i].StartsWith($tok, [StringComparison]::OrdinalIgnoreCase) } else { $ents[$i] -ieq $tok }
-            if ($is) { $used[$i] = $true; $hit = $true }
+            if ($ents[$i] -ieq $tok) { $used[$i] = $true; $hit = $true }
         }
         if (-not $hit -and -not $optional) { $missing++ }
     }
