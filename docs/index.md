@@ -299,6 +299,7 @@ Step-by-step, admin-decision-point-driven provisioning recipes -- each yields a 
 | [Mac CIS Level 1 Remediation: Fix Script for the Check-Only Rules through Intune](recipes/24-mac-cis-level-1-remediation.md) | Run a fix script that mSCP generates from a pruned copy of its CIS Level 1 baseline for macOS 27, for the `check-only` rules that a fix can move (the script ran on a pilot Mac and is now assigned to run daily on the baseline group's macOS 27 Macs), and read the result through the report in recipe 23, on ADE-enrolled, Intune-managed Macs on macOS 27 |
 | [Windows 11 Autopilot Build: User-Driven Microsoft Entra Join, Enrollment Status Page and Device Name through Intune](recipes/25-windows-11-autopilot-build.md) | Build a Windows 11 device that is named with a build prefix and its serial, Microsoft Entra joined by a user-driven profile with a standard user, and provisioned through a build-scoped Enrollment Status Page, with the Wi-Fi and certificate objects it needs. |
 | [Windows 11 Build: Windows Hello for Business with Cloud Kerberos Trust and On-Premises Single Sign-On through Intune](recipes/26-windows-11-hello-for-business-cloud-kerberos-trust.md) | Set up Windows Hello for Business on a Windows 11 build device with cloud Kerberos trust, so the user signs in with a PIN and opens on-premises file shares without a password, with the Active Directory object, the Intune policy and the GlobalProtect additions it needs. |
+| [Windows 11 Build: CIS Level 1 Compliance Rule Ledger and Report-Only Check through Intune](recipes/27-windows-11-cis-l1-compliance.md) | Read a Windows 11 build device against the CIS Level 1 benchmark v5.0.0 with a report-only Intune Remediation, with a ledger that gives every benchmark row one disposition and says where its setting comes from. |
 
 ---
 
@@ -405,6 +406,7 @@ This table cross-links glossaries, capability matrices, lifecycle overviews, and
 
 | Date | Change | Author |
 |------|--------|--------|
+| 2026-12-18 | Phase 161.21: registered RE-264 (the Windows 11 CIS Level 1 compliance recipe) in the Device Configuration Recipes table | -- |
 | 2026-12-17 | Phase 161.19: registered RE-263 (the Windows 11 Hello for Business cloud Kerberos trust recipe) in the Device Configuration Recipes table | -- |
 | 2026-12-17 | Phase 161.18: registered RE-262 (the Windows 11 Autopilot build recipe) in the Device Configuration Recipes table | -- |
 | 2026-12-05 | Phase 161.13: registered RE-261 (the macOS CIS Level 1 remediation recipe) in the Device Configuration Recipes table | -- |

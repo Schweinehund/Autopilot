@@ -271,7 +271,7 @@ if (isMainModule && SELF_TEST) {
     );
   }
 
-  // (c) Parsing the REAL docs/_registry/RE-index.md yields exactly 257 rows
+  // (c) Parsing the REAL docs/_registry/RE-index.md yields exactly 258 rows
   //     (bumped 221 -> 223 at v1.18 close: RE-222/RE-223 recipes added in Phase 132;
   //      bumped 223 -> 225 in Phase 137: RE-224/RE-225 recipes added;
   //      bumped 225 -> 236 in Phase 152: RE-226..RE-236 registered (the firmware OEM matrix,
@@ -297,13 +297,14 @@ if (isMainModule && SELF_TEST) {
   //      bumped 254 -> 255 in Phase 161.13: RE-261 macOS CIS Level 1 remediation recipe registered (Draft);
   //      bumped 255 -> 256 in Phase 161.18: RE-262 Windows 11 Autopilot build recipe registered (Draft);
   //      bumped 256 -> 257 in Phase 161.19: RE-263 Windows 11 Hello for Business cloud Kerberos trust recipe registered (Draft);
+  //      bumped 257 -> 258 in Phase 161.21: RE-264 Windows 11 CIS Level 1 compliance recipe registered (Draft);
   //      deliberate drift-canary, bump on each registry-row addition)
   {
     const content = readFile(REGISTRY_REL_PATH);
     const rows = content ? parseRegistry(content) : [];
     stAssert(
-      '(c) parseRegistry(docs/_registry/RE-index.md) yields exactly 257 rows',
-      rows.length === 257,
+      '(c) parseRegistry(docs/_registry/RE-index.md) yields exactly 258 rows',
+      rows.length === 258,
       'rows.length=' + rows.length
     );
   }
