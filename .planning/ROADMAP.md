@@ -809,7 +809,7 @@ Plans:
 The discussion pins the benchmark version, because the workbook and the owner's PDF say v5.0.0 while recipe 26 cites v5.0.1 from Tenable's audit file. No CIS policy is created or assigned in this phase: the settings catalog delivery is design item 5. The recipe cites recommendations by number and value, never by CIS prose. Tenant names, group IDs, and the workbook's row IDs and policy names stay in the private ledger, never in the repo. Inserted 2026-12-17 by owner ruling, one phase at a time. The design and owner rulings 1-10 are in `.planning/specs/2026-12-15-windows-11-autopilot-cis-l1-design.md` (item 4 of its proposed shape, with its 2026-12-17 scope note), and the phase discussion reads it as its starting context.
 **Requirements**: WIN-15, WIN-16, WIN-17, WIN-18
 **Depends on:** Phase 161.19 (the Hello rows recorded as CISO exceptions), Phase 161.18 (the build A pilot)
-**Plans:** 7/12 plans executed
+**Plans:** 8/12 plans executed
 
 Plans:
 **Wave 1**
@@ -834,7 +834,7 @@ Plans:
 - [x] 161.21-07-PLAN.md — Recipe 26 corrected to the v5.0.0 pin with a link to the ledger, and the live pin surfaces (design spec, STATE, WIN-14) annotated as superseded
 
 **Wave 8** *(blocked on Wave 7 completion)*
-- [ ] 161.21-12-PLAN.md — (wave 8, runs between 07 and 08) The closed Phase 161.19 pin surfaces annotated as superseded, with the 161.19 evidence check green
+- [x] 161.21-12-PLAN.md — (wave 8, runs between 07 and 08) The closed Phase 161.19 pin surfaces annotated as superseded, with the 161.19 evidence check green
 
 **Wave 9** *(blocked on Wave 8 completion)*
 - [ ] 161.21-08-PLAN.md — Upload: script hash, tenant read batch, owner go-ahead, then the detection-only Remediation assigned to build A
