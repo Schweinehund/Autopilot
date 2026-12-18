@@ -5,16 +5,16 @@ milestone_name: phase summary (Phases 160-167) — IN PROGRESS
 current_phase: "161.20"
 current_phase_name: "macOS baseline gap build: iCloud Analytics off, Mac App Store off, Location Services on (recipe 22), plus decision-memo outcomes and CIS report on the build groups"
 status: executing
-stopped_at: Completed 161.20-01-PLAN.md
-last_updated: "2026-12-18T08:16:30.586Z"
+stopped_at: Completed 161.20-02-PLAN.md
+last_updated: "2026-12-18T08:22:05.999Z"
 last_activity: 2026-12-18
 last_activity_desc: Phase 161.20 execution started
-state_head: 7c9032fb3341a9d9870aa15a78010ea0f1a5e0f4
+state_head: c00d183aca15ce20a86cf8a63a45feb64bf2e031
 progress:
   total_phases: 29
   completed_phases: 3
   total_plans: 148
-  completed_plans: 134
+  completed_plans: 135
   percent: 10
 ---
 
@@ -39,7 +39,7 @@ Phase: 161 — Vendor De-Bloat into the Kiosk Baseline (active pointer after the
 Phase: 161.17 (Windows 11 Autopilot Entra-joined CIS L1 build: tenant inventory, build A and B groups and group tags, and the private Windows group ledger, inserted 2026-12-15 by owner ruling, Jira RTS-1064) — DISCUSSED 2026-12-15: CONTEXT D-01..D-29 with adversarial review rulings (f70e1b44, 4ac4517f); research 9c63cc36; PLANNED 2026-12-15: 5 sequential plans (01 autonomous tracer + WIN-01..04 rows; 02-05 orchestrator checkpoints for the tenant reads, the owner-GO writes and close), checker passed, decision coverage 29/29 — COMPLETE 2026-12-16: verified passed after owner UAT test 1 pass (44a261cc, 658a4f94), secured 0 open, ROADMAP [x]; nothing pushed, RTS-1064 not yet Done (executed 2026-12-15: plan 05 close read-back, broad diff 103 against 103 with 0 changes, ledger complete, four needle scans at 0 hits and the gates at baseline, WIN-04 flipped; next phase verification and /gsd-secure-phase 161.17, then the push and RTS-1064 per the carry-forwards block)
 
 Phase: 161.16 (macOS secure baseline second-Mac stage, inserted 2026-12-10 under /goal by Phase 161.15 owner ruling R4) — INSERTED 2026-12-10, Jira RTS-1063; DISCUSSED 2026-12-10: grill Q1-Q11, adversarial review (Finder 39 / Adversary disproved 5 / Referee 34 real), owner review rulings Q1-Q4, CONTEXT D-01..D-20 (253dd828); re-scoped to absorb 999.86's addition delivery (Defender build group, recipe 21's own objects, erase + ADE re-enroll); research 5059991d + owner research rulings D-21..D-24 (2f8f023a); PLANNED 2026-12-10: 10 sequential plans, checker passed, decision coverage 24/24 — READY TO EXECUTE; next /gsd-execute-phase 161.16 (owner checkpoints at plans 02-06, 09); scope: owed 161.9 recipe 21 pilot and D-14 external storage hand check on a second Mac, CIS L1 reading against recipe 23's ledger
-Plan: 2 of 12 (161.20-01 complete fcb146cf)
+Plan: 3 of 12 (161.20-02 complete c00d183a)
 Status: Executing Phase 161.20
 Phase: 161.15 (macOS CIS Level 1 pilot completion and ledger reconciliation; re-scoped 2026-12-09 under /goal, owner rulings O1-O8, Jira RTS-1062) — COMPLETE 2026-12-10: 7/7 plans, PLT-01..05 Complete, re-verified passed 6/6 after quick 261209-w32 (fingerprint refreshed), UAT 9/9 (owner answers incl. CISO page and tenant state), secured 30/30, reviews dispositioned (owner rulings R1-R4); final pilot reading fail=7, every failing rule settled; ROADMAP [x]; backlog 999.87 and 999.88 (row 50 trade-off vs D-13 pilot)
 Plan: 7 of 7 complete (161.15-01..07 done 2026-12-09/10; quick 261209-w32 review fixes 0931dc68, 6ba02de3, 9c87ea0d, 09668a72)
@@ -228,6 +228,7 @@ Previous activity: 2026-11-25 - recipe 18 owner pilot Steps 1-6 and Verification
 | Phase 161.19 P07 | one session | 3 tasks | 7 files |
 | Phase 161.19 P08 | one session | 2 tasks | 3 files |
 | Phase 161.20 P01 | 16 min | 3 tasks | 5 files |
+| Phase 161.20 P02 | 8 min | 2 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -357,6 +358,7 @@ Previous activity: 2026-11-25 - recipe 18 owner pilot Steps 1-6 and Verification
 - [Phase 161.19]: 161.19-08: recipe 25 names the GlobalProtect VPN client as the build's blocking app and links recipe 26; recipe 25 Step 8 stays untouched until the WinRE check (deferred by owner ruling until the build delivers local admin or LAPS); close gates at baseline and the outgoing range scanned clean against both ledgers
 - [Phase 161.20]: D-27 expected failing set re-derived unchanged from 161.16 D-31: rows 19 and 88 fail, rows 18 and 43 excluded, no exception row
 - [Phase 161.20]: Item 5 (personal Apple Account block) parked as ROADMAP backlog 999.97 under D-33; no tenant, Mac or docs change in 161.20-01
+- [Phase 161.20]: Claim ledger for 161.20 holds 26 rows (11 Apple, 2 mSCP, 13 Microsoft) proven against saved bytes; the App Store key block is byte-equal at the older Apple commit the recipes cite, so recipes keep that citation
 
 ### Pending Todos
 
@@ -684,8 +686,8 @@ docs/android-lifecycle/01-android-prerequisites.md
 
 ## Session Continuity
 
-Last session: 2026-12-18T08:15:48.465Z
-Stopped at: Completed 161.20-01-PLAN.md
+Last session: 2026-12-18T08:21:54.269Z
+Stopped at: Completed 161.20-02-PLAN.md
 Resume file: None
 
 Next action: `/gsd-execute-phase 161` (resumes 161-04 at Task 2; safe-resume gate will flag the three Task 1 commits)
