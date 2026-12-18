@@ -78,6 +78,7 @@ Full per-phase goals, dependencies, requirements and success criteria are in `##
 - [x] **Phase 161.17: Windows 11 Autopilot Entra-joined CIS L1 build: tenant inventory, build A and B groups and group tags, and the private Windows group ledger** (INSERTED) — First phase of the Windows 11 track (classic Autopilot user-driven, Entra-only, CIS L1, Windows Hello for Business with cloud Kerberos trust): read-only inventory of every Windows object that can reach the build devices, the build A (SentinelOne + GlobalProtect) and build B (Defender + Global Secure Access) groups and group tags, and the private group ledger (completed 2026-12-16)
 - [x] **Phase 161.18: Windows 11 Autopilot build recipe: deployment profile, ESP, device naming, group tag to build group mapping and Entra join settings** (INSERTED) — Second phase of the Windows 11 track: the Autopilot build recipe (user-driven, Entra-joined deployment profile, build-scoped Enrollment Status Page, device naming, the group tag to build group mapping and the Entra join settings) for build A and build B (completed 2026-12-16)
 - [x] **Phase 161.19: Windows 11 Windows Hello for Business with cloud Kerberos trust recipe for the build groups** (INSERTED) — Third phase of the Windows 11 track: a build-group Windows Hello for Business policy (not the tenant-wide setting), the Active Directory Kerberos server object for cloud Kerberos trust (created by a domain admin), the first-sign-in behaviour on the pilot, and the CIS L1 conflicts recorded as CISO exceptions (completed 2026-12-17)
+- [ ] **Phase 161.20: macOS baseline gap build: iCloud Analytics off, Mac App Store off, Location Services on (recipe 22), plus decision-memo outcomes and CIS report on the build groups**
 - [ ] **Phase 162: Riders — Glossary & DEFER-121-07-A Cleanup** — Add kiosk-class glossary terms and close the recurring `DEFER-121-07-A` open-item resurfacing
 - [ ] **Phase 163: STORIS ClickOnce Investigation** — Investigate the per-user ClickOnce install on the pilot device and record the outcome (positive or documented negative) in RE-237
 - [ ] **Phase 164: L2 Kiosk Block-Dialog Triage Runbook** — Ship and wire the numbered L2 runbook that triages the kiosk block-dialog symptom
@@ -747,6 +748,16 @@ Plans:
 
 **Wave 8** *(blocked on Wave 7 completion)*
 - [x] 161.19-08-PLAN.md — recipe 25's ESP section names GlobalProtect and links recipe 26; close gates, needle scans over the index and outgoing range, STATE carry-forwards
+
+### Phase 161.20: macOS baseline gap build: iCloud Analytics off, Mac App Store off, Location Services on (recipe 22), plus decision-memo outcomes and CIS report on the build groups (INSERTED)
+
+**Goal:** Close the remaining owner-baseline macOS build gaps on the two macOS POC build groups, piloted on the CIS pilot group first and confirmed by the next CIS L1 report reading: (1) Share iCloud Analytics off (CIS macOS 27 2.6.3.5, today only an admin audit in recipe 23's supplemental list); (2) Mac App Store off, so software installs only through Company Portal, with a check that Company Portal and Intune-delivered packages still install (recipe 21's Gatekeeper choice stays "App Store and identified developers" unless the pilot says otherwise); (3) Location Services kept on by deploying recipe 22 (Draft), whose pilot gate this phase runs; (4) the CIS L1 report script and its custom attribute assigned to both build groups, so default-state rules are monitored beyond the pilot Mac. **[SCOPE NOTE]** The owner's decision memo (2026-12-17) is pending: Listen for Siri (CIS 2.5.2.2), personal Apple Account sign-in, Recovery Lock, and external storage (CIS 5.3.2) join this phase if their answers call for a build; discuss-phase asks for those answers first. Tenant names, group IDs and the owner workbook's row IDs stay in the private ledger, never in the repo.
+**Requirements**: TBD
+**Depends on:** Phase 161.16 (CIS baseline objects on the build groups), recipe 22 (Phase 161.10)
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (run /gsd-plan-phase 161.20 to break down)
 
 ### Phase 162: Riders — Glossary & DEFER-121-07-A Cleanup
 
