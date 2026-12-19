@@ -1915,3 +1915,12 @@ Plans:
 
 Plans:
 - [ ] TBD (promote with /gsd-review-backlog when ready)
+
+### Phase 999.99: Recount the 161.20 SUMMARY commit counts at phase close (BACKLOG)
+
+**Goal:** [Captured for future planning] The SUMMARYs for 161.20-03 to 07 record `commits: 0` with the same before and after head, but git shows 2 or 3 commits per plan. Recount each from git at the 161.20-12 close and fix the frontmatter in one docs commit (ponytail review 2026-12-19, finding 2).
+**Requirements:** TBD
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (promote with /gsd-review-backlog when ready)

@@ -109,7 +109,7 @@ const FORMS = [
   '^FAILURE STATE: locationOff=' + YN + ' autoTzOff=' + YN + ' wrongCity=' + YN + ' ' + D + '$',
   '^GO R22: frequencyDays=' + N + ' scriptMatch=' + YN + ' attributeMatch=' + YN + ' ' + D + '$',
   '^R22 STATUS: script=' + ST + ' attribute=' + ST + ' ' + D + '$',
-  '^R22 READING: toggle=' + alt(['on', 'off']) + ' autoTz=' + alt(['on', 'off']) + ' zoneCorrected=' + YN + ' attribute=' + alt(['ok', 'other', 'missing']) + ' lsOwner=' + alt(['root', 'locationd', 'other']) + ' timedOwner=' + alt(['timed', 'root', 'other']) + ' timeOnly=' + alt(['kept', 'changed', 'unread']) + ' timeServerKept=' + alt(['yes', 'no', 'unread']) + ' ' + D + '$',
+  '^R22 READING: toggle=' + alt(['on', 'off']) + ' autoTz=' + alt(['on', 'off']) + ' zoneCorrected=' + YN + ' attribute=' + alt(['ok', 'other', 'missing']) + ' lsOwner=' + alt(['root', 'locationd', 'other', 'unread']) + ' timedOwner=' + alt(['timed', 'root', 'other']) + ' timeOnly=' + alt(['kept', 'changed', 'unread']) + ' timeServerKept=' + alt(['yes', 'no', 'unread']) + ' ' + D + '$',
   '^R22 OWNERS BEFORE: recorded=' + YN + ' ' + D + '$',
   '^R22 NOT READ: ' + alt(['ethernet', 'macos15', 'macos26', 'standard-user']) + ' ' + D + '$',
   '^VERDICT R22: ' + PF + ' ' + D + '$',
