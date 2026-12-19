@@ -2,7 +2,7 @@
 quick_id: 261218-woj
 status: complete
 completed: 2026-12-18
-commits: [ca54dfc8]
+commits: [ca54dfc8, 3b5a55a2]
 ---
 
 # Quick 261218-woj: ponytail-review fixes for phase 161.20 before plan 08 Summary
@@ -30,5 +30,11 @@ Recovery Lock hand-read now runs with sudo across plans 01, 09 and 10 and RESEAR
 ## Deviations
 
 - The 161.20-10 edit names `sudo` at the check-command item and the Verification bullet (plan lines 137-138 and 155) rather than a literal line 139.
+
+- **Foreign file in 3b5a55a2.** The SUMMARY and STATE commit `3b5a55a2` also carries
+  `.planning/phases/161.21-windows-11-cis-l1-ledger-and-report-only-check-recipe-for-th/161.21-08-SUMMARY.md` (129 lines),
+  which the parallel 161.21 session staged in the shared index between this task's status check and its commit (a plain
+  `git commit` takes the whole index). That session committed 5b8a4094 and b2e86419 on top, so the commit was not
+  rewritten. Post-commit needle scans: macOS ledger hits=0, Windows ledger hits=0 (needles=691, files=4756).
 
 ## Self-Check: PASSED
