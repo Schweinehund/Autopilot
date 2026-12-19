@@ -632,6 +632,7 @@ No open blockers. v1.22 shipped clean: 39/39 Validated, 6/6 phases verified, mil
 | 261210-b44 | Backlog 999.88: recipe 23 row 50 trade-off priced from the D-13 pilot reading, smart-card justification dropped, register Impact cell aligned (999.81 recipe asks); gates equal, apex 117/0/0 | 2026-12-10 | 1c2d7c37 | [261210-b44-999-88-recipe-23-row-50-trade-off-matche](./quick/261210-b44-999-88-recipe-23-row-50-trade-off-matche/) |
 | 261217-mah | 161.19 review fixes: WR-01..07 and IN-01..04 in recipes 25 and 26 and the filename-map canary comment; all 11 dispositions fixed | 2026-12-17 | 20d4fb40 | [261217-mah-161-19-review-fixes-for-recipes-25-and-2](./quick/261217-mah-161-19-review-fixes-for-recipes-25-and-2/) |
 | 261217-rfi | Fix 161.19 re-review findings WR-06 and IN-05 in recipes 25 and 26 | 2026-12-17 | bf8f6be3 | [261217-rfi-fix-161-19-re-review-findings-wr-06-and-](./quick/261217-rfi-fix-161-19-re-review-findings-wr-06-and-/) |
+| 261218-woj | 161.20 ponytail fixes before plan 08: Recovery Lock hand-read with sudo, lsOwner accepts unread, backlog 999.99 SUMMARY recount; gates equal, needle scan hits=0 | 2026-12-18 | ca54dfc8 | [261218-woj-ponytail-fixes-161-20-sudo-reclock-and-l](./quick/261218-woj-ponytail-fixes-161-20-sudo-reclock-and-l/) |
 
 ### Roadmap Evolution
 
