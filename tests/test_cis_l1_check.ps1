@@ -792,6 +792,19 @@ Describe 'Full row table (D-01, D-08, D-14, D-18, D-21, D-40)' {
         $no = [pscustomobject]@{ Found = $true; Status = 1; Method = 7; Types = @(3) }
         (Invoke-CisRow -Row $row -Ctx @{ Bl = $no }).result | Should -Be 'fail'
     }
+    # D-41, pilot round 2: a native Policy CSP policy is delivered to PolicyManager current, never to the Policies hive.
+    It 'passes real native rows 104.5 and 82.37 on a value only in the current store, with nothing in the Policies hive' {
+        foreach ($c in @(@('104.5', 'Update', 'SetDisablePauseUXAccess', 1), @('82.37', 'SystemServices', 'ConfigureXboxAccessoryManagementServiceStartupMode', 4))) {
+            $script:Reg = @{}; $script:Children = @{}
+            $row = @($script:Full | Where-Object { $_.cis -eq $c[0] })[0]
+            $row.store | Should -Be 'current'
+            $null = Initialize-PmFake -Marker upper -Value $c[3] -Area $c[1] -Policy $c[2]
+            $r = Invoke-CisPmRow -Row $row -MdmIds @(Get-MdmEnrollmentIds)
+            $r.result | Should -Be 'pass'
+            $r.marker | Should -Be 'mdm'
+            $r.value_state | Should -Be 'match'
+        }
+    }
     It 'gives every secedit row of the real table a spec that parses' {
         foreach ($r in @($script:Full | Where-Object { $_.cls -eq 'secedit-priv' })) {
             { Test-CisSidSet -Entries @('S-1-5-32-544') -Spec $r.exp } | Should -Not -Throw
@@ -810,20 +823,12 @@ Describe 'Wave 0 offline (D-43)' -Tag Offline {
             'SeDenyServiceLogonRight', 'SeInteractiveLogonRight', 'SeNetworkLogonRight'
         )
 
-        # Services the dev machine (Windows 10, no IIS, FTP or OpenSSH server) does not carry. Each is named on a
-        # Microsoft Learn page (SMB, OpenSSH, IIS, FTP, service-port and system-service guidance) except irmon, which
-        # no fetched Microsoft page names: its name comes from the benchmark's own audit text and stays assumed until
-        # the pilot's not-installed reading resolves it.
+        # Services the dev machine (Windows 10, no OpenSSH server) does not carry, read from the service Start key. Each is
+        # named on a Microsoft Learn page (SMB and OpenSSH guidance). The system-service rows read the PolicyManager
+        # current store since pilot round 2, so their service names no longer appear in the table.
         $script:Win11OnlyServices = @(
-            'FTPSVC'
-            'IISADMIN'
-            'irmon'
             'mrxsmb10'
-            'sacsvr'
-            'simptcp'
             'sshd'
-            'W3SVC'
-            'WMSvc'
         )
 
         # Policy pairs the dev machine's default store does not carry: the CSP-reference pairs of the pair map plus

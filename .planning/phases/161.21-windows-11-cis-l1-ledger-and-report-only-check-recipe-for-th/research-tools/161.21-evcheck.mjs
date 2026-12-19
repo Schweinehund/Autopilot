@@ -95,6 +95,7 @@ const FORMS = [
   '^TRIAGE ROUND: round=' + N + ' cause=' + alt(['pair', 'constant', 'service', 'store', 'marker', 'parse', 'premise', 'other']) + ' rows=' + N + ' fix=' + alt(['script', 'class', 'owner']) + ' ' + D + '$',
   '^CHECKPOINT REUPLOAD: round=' + N + ' ' + alt(['GO', 'STOP']) + ' ' + D + '$',
   '^RE-UPLOAD: round=' + N + ' hashMatch=' + YN + ' ' + D + '$',
+  '^STORE RULING: backingBefore=' + N + ' switched=' + N + ' admxKept=' + N + ' redirectKept=' + N + ' held=' + N + ' ' + D + '$',
   '^FREEZE: round=' + N + ' rows=' + N + ' ' + D + '$',
   '^PILOT READING PRE-BUILD: rows=' + N + ' pass=' + N + ' fail=' + N + ' manual=' + N + ' build=' + BLD + ' ' + D + '$',
   '^PILOT CELLS: scored=' + N + ' filled=' + N + ' manual=' + N + ' ' + D + '$',
@@ -182,6 +183,8 @@ function selfTest() {
   } finally { rmSync(tmp, { recursive: true, force: true }); }
   check('case 11: scanned names cover tsv, csv and ps1 and exclude sources/',
     scannedName('a.tsv') && scannedName('b.csv') && scannedName('c.ps1') && !scannedName('sources/c.ps1') && !scannedName('d.zip'));
+  check('case 12: a store ruling line counts 0 outside and a changed field name counts 1',
+    countOutside('STORE RULING: backingBefore=200 switched=20 admxKept=99 redirectKept=61 held=20 2026-12-19').outside === 0 && countOutside('STORE RULING: backingBefore=200 switched=20 kept=160 2026-12-19').outside === 1);
   console.log('evcheck self-test: ' + pass + ' passed, ' + fail + ' failed');
   return fail === 0 ? 0 : 1;
 }

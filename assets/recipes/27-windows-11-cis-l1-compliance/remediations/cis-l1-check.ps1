@@ -278,26 +278,26 @@ cis|prof|cls|scope|pair|mk|store|read|cmp|exp
 80.1|L1|pm|Both|Sudo/EnableSudo|WinningProvider|backing|HKLM\SOFTWARE\Policies\Microsoft\Windows\Sudo:Enabled|eq|0
 81.3|L1|pm|Both|System/AllowTelemetry|WinningProvider|backing|HKLM\SOFTWARE\Policies\Microsoft\Windows\DataCollection:AllowTelemetry_PolicyManager|in|0,1
 81.6|L1|pm|Both|System/EnableOneSettingsAuditing|WinningProvider|backing|HKLM\SOFTWARE\Policies\Microsoft\Windows\DataCollection:EnableOneSettingsAuditing|eq|1
-82.3|L1|pm|Both|SystemServices/ConfigureComputerBrowserServiceStartupMode|WinningProvider|backing|HKLM\SYSTEM\CurrentControlSet\Services\Browser:Start|eq-or-absent|4
-82.7|L1|pm|Both|SystemServices/ConfigureIISAdminServiceStartupMode|WinningProvider|backing|HKLM\SYSTEM\CurrentControlSet\Services\IISADMIN:Start|eq-or-absent|4
-82.8|L1|pm|Both|SystemServices/ConfigureInfraredMonitorServiceStartupMode|WinningProvider|backing|HKLM\SYSTEM\CurrentControlSet\Services\irmon:Start|eq-or-absent|4
-82.10|L1|pm|Both|SystemServices/ConfigureLxssManagerServiceStartupMode|WinningProvider|backing|HKLM\SYSTEM\CurrentControlSet\Services\LxssManager:Start|eq-or-absent|4
-82.11|L1|pm|Both|SystemServices/ConfigureMicrosoftFTPServiceStartupMode|WinningProvider|backing|HKLM\SYSTEM\CurrentControlSet\Services\FTPSVC:Start|eq-or-absent|4
+82.3|L1|pm|Both|SystemServices/ConfigureComputerBrowserServiceStartupMode|WinningProvider|current|HKLM\SOFTWARE\Microsoft\PolicyManager\current\device\SystemServices:ConfigureComputerBrowserServiceStartupMode|eq-or-absent|4
+82.7|L1|pm|Both|SystemServices/ConfigureIISAdminServiceStartupMode|WinningProvider|current|HKLM\SOFTWARE\Microsoft\PolicyManager\current\device\SystemServices:ConfigureIISAdminServiceStartupMode|eq-or-absent|4
+82.8|L1|pm|Both|SystemServices/ConfigureInfraredMonitorServiceStartupMode|WinningProvider|current|HKLM\SOFTWARE\Microsoft\PolicyManager\current\device\SystemServices:ConfigureInfraredMonitorServiceStartupMode|eq-or-absent|4
+82.10|L1|pm|Both|SystemServices/ConfigureLxssManagerServiceStartupMode|WinningProvider|current|HKLM\SOFTWARE\Microsoft\PolicyManager\current\device\SystemServices:ConfigureLxssManagerServiceStartupMode|eq-or-absent|4
+82.11|L1|pm|Both|SystemServices/ConfigureMicrosoftFTPServiceStartupMode|WinningProvider|current|HKLM\SOFTWARE\Microsoft\PolicyManager\current\device\SystemServices:ConfigureMicrosoftFTPServiceStartupMode|eq-or-absent|4
 82.13|L1|svc|Both|-|-|-|HKLM\SYSTEM\CurrentControlSet\Services\sshd:Start|eq-or-absent|4
-82.20|L1|pm|Both|SystemServices/ConfigureRemoteProcedureCallLocatorServiceStartupMode|WinningProvider|backing|HKLM\SYSTEM\CurrentControlSet\Services\RpcLocator:Start|eq|4
-82.22|L1|pm|Both|SystemServices/ConfigureRoutingAndRemoteAccessServiceStartupMode|WinningProvider|backing|HKLM\SYSTEM\CurrentControlSet\Services\RemoteAccess:Start|eq|4
-82.24|L1|pm|Both|SystemServices/ConfigureSimpleTCPIPServicesStartupMode|WinningProvider|backing|HKLM\SYSTEM\CurrentControlSet\Services\simptcp:Start|eq-or-absent|4
-82.26|L1|pm|Both|SystemServices/ConfigureSpecialAdministrationConsoleHelperServiceStartupMode|WinningProvider|backing|HKLM\SYSTEM\CurrentControlSet\Services\sacsvr:Start|eq-or-absent|4
-82.27|L1|pm|Both|SystemServices/ConfigureSSDPDiscoveryServiceStartupMode|WinningProvider|backing|HKLM\SYSTEM\CurrentControlSet\Services\SSDPSRV:Start|eq|4
-82.28|L1|pm|Both|SystemServices/ConfigureUPnPDeviceHostServiceStartupMode|WinningProvider|backing|HKLM\SYSTEM\CurrentControlSet\Services\upnphost:Start|eq|4
-82.29|L1|pm|Both|SystemServices/ConfigureWebManagementServiceStartupMode|WinningProvider|backing|HKLM\SYSTEM\CurrentControlSet\Services\WMSvc:Start|eq-or-absent|4
-82.32|L1|pm|Both|SystemServices/ConfigureWindowsMediaPlayerNetworkSharingServiceStartupMode|WinningProvider|backing|HKLM\SYSTEM\CurrentControlSet\Services\WMPNetworkSvc:Start|eq-or-absent|4
-82.33|L1|pm|Both|SystemServices/ConfigureWindowsMobileHotspotServiceStartupMode|WinningProvider|backing|HKLM\SYSTEM\CurrentControlSet\Services\icssvc:Start|eq|4
-82.36|L1|pm|Both|SystemServices/ConfigureWorldWideWebPublishingServiceStartupMode|WinningProvider|backing|HKLM\SYSTEM\CurrentControlSet\Services\W3SVC:Start|eq-or-absent|4
-82.37|L1|pm|Both|SystemServices/ConfigureXboxAccessoryManagementServiceStartupMode|WinningProvider|backing|HKLM\SYSTEM\CurrentControlSet\Services\XboxGipSvc:Start|eq|4
-82.38|L1|pm|Both|SystemServices/ConfigureXboxLiveAuthManagerServiceStartupMode|WinningProvider|backing|HKLM\SYSTEM\CurrentControlSet\Services\XblAuthManager:Start|eq|4
-82.39|L1|pm|Both|SystemServices/ConfigureXboxLiveGameSaveServiceStartupMode|WinningProvider|backing|HKLM\SYSTEM\CurrentControlSet\Services\XblGameSave:Start|eq|4
-82.40|L1|pm|Both|SystemServices/ConfigureXboxLiveNetworkingServiceStartupMode|WinningProvider|backing|HKLM\SYSTEM\CurrentControlSet\Services\XboxNetApiSvc:Start|eq|4
+82.20|L1|pm|Both|SystemServices/ConfigureRemoteProcedureCallLocatorServiceStartupMode|WinningProvider|current|HKLM\SOFTWARE\Microsoft\PolicyManager\current\device\SystemServices:ConfigureRemoteProcedureCallLocatorServiceStartupMode|eq|4
+82.22|L1|pm|Both|SystemServices/ConfigureRoutingAndRemoteAccessServiceStartupMode|WinningProvider|current|HKLM\SOFTWARE\Microsoft\PolicyManager\current\device\SystemServices:ConfigureRoutingAndRemoteAccessServiceStartupMode|eq|4
+82.24|L1|pm|Both|SystemServices/ConfigureSimpleTCPIPServicesStartupMode|WinningProvider|current|HKLM\SOFTWARE\Microsoft\PolicyManager\current\device\SystemServices:ConfigureSimpleTCPIPServicesStartupMode|eq-or-absent|4
+82.26|L1|pm|Both|SystemServices/ConfigureSpecialAdministrationConsoleHelperServiceStartupMode|WinningProvider|current|HKLM\SOFTWARE\Microsoft\PolicyManager\current\device\SystemServices:ConfigureSpecialAdministrationConsoleHelperServiceStartupMode|eq-or-absent|4
+82.27|L1|pm|Both|SystemServices/ConfigureSSDPDiscoveryServiceStartupMode|WinningProvider|current|HKLM\SOFTWARE\Microsoft\PolicyManager\current\device\SystemServices:ConfigureSSDPDiscoveryServiceStartupMode|eq|4
+82.28|L1|pm|Both|SystemServices/ConfigureUPnPDeviceHostServiceStartupMode|WinningProvider|current|HKLM\SOFTWARE\Microsoft\PolicyManager\current\device\SystemServices:ConfigureUPnPDeviceHostServiceStartupMode|eq|4
+82.29|L1|pm|Both|SystemServices/ConfigureWebManagementServiceStartupMode|WinningProvider|current|HKLM\SOFTWARE\Microsoft\PolicyManager\current\device\SystemServices:ConfigureWebManagementServiceStartupMode|eq-or-absent|4
+82.32|L1|pm|Both|SystemServices/ConfigureWindowsMediaPlayerNetworkSharingServiceStartupMode|WinningProvider|current|HKLM\SOFTWARE\Microsoft\PolicyManager\current\device\SystemServices:ConfigureWindowsMediaPlayerNetworkSharingServiceStartupMode|eq-or-absent|4
+82.33|L1|pm|Both|SystemServices/ConfigureWindowsMobileHotspotServiceStartupMode|WinningProvider|current|HKLM\SOFTWARE\Microsoft\PolicyManager\current\device\SystemServices:ConfigureWindowsMobileHotspotServiceStartupMode|eq|4
+82.36|L1|pm|Both|SystemServices/ConfigureWorldWideWebPublishingServiceStartupMode|WinningProvider|current|HKLM\SOFTWARE\Microsoft\PolicyManager\current\device\SystemServices:ConfigureWorldWideWebPublishingServiceStartupMode|eq-or-absent|4
+82.37|L1|pm|Both|SystemServices/ConfigureXboxAccessoryManagementServiceStartupMode|WinningProvider|current|HKLM\SOFTWARE\Microsoft\PolicyManager\current\device\SystemServices:ConfigureXboxAccessoryManagementServiceStartupMode|eq|4
+82.38|L1|pm|Both|SystemServices/ConfigureXboxLiveAuthManagerServiceStartupMode|WinningProvider|current|HKLM\SOFTWARE\Microsoft\PolicyManager\current\device\SystemServices:ConfigureXboxLiveAuthManagerServiceStartupMode|eq|4
+82.39|L1|pm|Both|SystemServices/ConfigureXboxLiveGameSaveServiceStartupMode|WinningProvider|current|HKLM\SOFTWARE\Microsoft\PolicyManager\current\device\SystemServices:ConfigureXboxLiveGameSaveServiceStartupMode|eq|4
+82.40|L1|pm|Both|SystemServices/ConfigureXboxLiveNetworkingServiceStartupMode|WinningProvider|current|HKLM\SOFTWARE\Microsoft\PolicyManager\current\device\SystemServices:ConfigureXboxLiveNetworkingServiceStartupMode|eq|4
 90.1|L1|secedit-priv|Both|-|-|-|secedit [Privilege Rights] SeTrustedCredManAccessPrivilege|sids|-
 90.2|L1|secedit-priv|Both|-|-|-|secedit [Privilege Rights] SeNetworkLogonRight|sids|S-1-5-32-544,S-1-5-32-555
 90.3|L1|secedit-priv|Both|-|-|-|secedit [Privilege Rights] SeTcbPrivilege|sids|-
@@ -346,7 +346,7 @@ cis|prof|cls|scope|pair|mk|store|read|cmp|exp
 104.2|L1|pm|Both|Update/DeferFeatureUpdatesPeriodInDays|WinningProvider|current|HKLM\SOFTWARE\Microsoft\PolicyManager\current\device\Update:DeferFeatureUpdatesPeriodInDays|ge|180
 104.3|L1|pm|Both|Update/ManagePreviewBuilds|WinningProvider|current|HKLM\SOFTWARE\Microsoft\PolicyManager\current\device\Update:ManagePreviewBuilds|eq|0
 104.4|L1|pm|Both|Update/ScheduledInstallDay|WinningProvider|current|HKLM\SOFTWARE\Microsoft\PolicyManager\current\device\Update:ScheduledInstallDay|eq|0
-104.5|L1|pm|Both|Update/SetDisablePauseUXAccess|WinningProvider|backing|HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate:SetDisablePauseUXAccess|eq|1
+104.5|L1|pm|Both|Update/SetDisablePauseUXAccess|WinningProvider|current|HKLM\SOFTWARE\Microsoft\PolicyManager\current\device\Update:SetDisablePauseUXAccess|eq|1
 105.1|L1|pm|Both|WirelessDisplay/RequirePinForPairing|WinningProvider|providers|HKLM\SOFTWARE\Microsoft\PolicyManager\Providers\{MDM}\default\Device\WirelessDisplay:RequirePinForPairing|in|1,2
 106.1.1|L1|manual|Both|-|-|-|-|eq|Require
 106.1.2|L1|manual|Both|-|-|-|-|eq|Require
