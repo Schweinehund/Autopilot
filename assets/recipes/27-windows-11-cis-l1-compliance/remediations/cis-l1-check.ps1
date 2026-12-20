@@ -6,7 +6,9 @@
 #
 # Output: one portal line, "checked=<UTC> v5.0.0 rows=<n> pass=<n> fail=<n> manual=<n>" followed by the
 # failing row numbers while the line stays within the portal limit. Exit 0 when no scored row fails,
-# 1 when any does, 2 when the run was refused or crashed ("checked=<UTC> v5.0.0 error=<token>").
+# 1 when any does, 2 when the run was refused or crashed ("checked=<UTC> v5.0.0 error=<token>"). A read that
+# fails makes the rows that depend on it read "unreadable (...)" and fail while the run goes on. A locked CSV
+# adds " csv=locked" to the line and does not change the exit code.
 #
 # The row data below carries row numbers, read locations and expected values only; no benchmark text.
 
@@ -711,7 +713,7 @@ function Get-BitLockerState {
     if ($null -eq $vol) { return [pscustomobject]@{ Found = $false; Status = 0; Method = 0; Types = @() } }
     $status = (Invoke-CimMethod -InputObject $vol -MethodName 'GetProtectionStatus').ProtectionStatus
     $method = (Invoke-CimMethod -InputObject $vol -MethodName 'GetEncryptionMethod').EncryptionMethod
-    $ids = @((Invoke-CimMethod -InputObject $vol -MethodName 'GetKeyProtectors' -Arguments @{ KeyProtectorType = [uint32]0 }).VolumeKeyProtectorID)
+    $ids = @((Invoke-CimMethod -InputObject $vol -MethodName 'GetKeyProtectors' -Arguments @{ KeyProtectorType = [uint32]0 }).VolumeKeyProtectorID | Where-Object { $_ })
     $types = @(foreach ($id in $ids) { [int](Invoke-CimMethod -InputObject $vol -MethodName 'GetKeyProtectorType' -Arguments @{ VolumeKeyProtectorID = $id }).KeyProtectorType })
     [pscustomobject]@{ Found = $true; Status = [int]$status; Method = [int]$method; Types = @($types | Sort-Object) }
 }
@@ -814,15 +816,24 @@ function Write-CisCsvFile {
 
 function Invoke-CisRow {
     param($Row, $Ctx)
-    $res = switch ($Row.cls) {
-        'pm' { Invoke-CisPmRow -Row $Row -MdmIds $Ctx.MdmIds }
-        'pm-user' { Invoke-CisPmUserRow -Row $Row -MdmIds $Ctx.MdmIds }
-        'mdmkey' { Invoke-CisMdmKeyRow -Row $Row -MdmIds $Ctx.MdmIds }
-        { $_ -in 'hive', 'backing', 'svc' } { Invoke-CisRegClassRow -Row $Row }
-        { $_ -in 'secedit-priv', 'secedit-sys' } { Invoke-CisSeceditRow -Row $Row -Sec $Ctx.Sec }
-        'auditpol' { Invoke-CisAuditpolRow -Row $Row -Aud $Ctx.Aud }
-        'manual' { Build-CisResult -Cis $Row.cis -Result 'manual' -Value 'not read (manual audit)' -Source $Row.cls }
-        { $_ -in 'oc-join', 'oc-bitlocker' } { Invoke-CisOcRow -Row $Row -Ctx $Ctx }
+    # A throw from one row's own read fails that row only, with a fixed value and never the exception text.
+    try {
+        $res = if ($Ctx['MdmFailed'] -and $Row.cls -in 'pm', 'pm-user', 'mdmkey') {
+            Build-CisResult -Cis $Row.cis -Result 'fail' -Value 'unreadable (enrollments)' -Source $Row.cls -ValueState 'absent'
+        } else {
+            switch ($Row.cls) {
+                'pm' { Invoke-CisPmRow -Row $Row -MdmIds $Ctx.MdmIds }
+                'pm-user' { Invoke-CisPmUserRow -Row $Row -MdmIds $Ctx.MdmIds }
+                'mdmkey' { Invoke-CisMdmKeyRow -Row $Row -MdmIds $Ctx.MdmIds }
+                { $_ -in 'hive', 'backing', 'svc' } { Invoke-CisRegClassRow -Row $Row }
+                { $_ -in 'secedit-priv', 'secedit-sys' } { Invoke-CisSeceditRow -Row $Row -Sec $Ctx.Sec }
+                'auditpol' { Invoke-CisAuditpolRow -Row $Row -Aud $Ctx.Aud }
+                'manual' { Build-CisResult -Cis $Row.cis -Result 'manual' -Value 'not read (manual audit)' -Source $Row.cls }
+                { $_ -in 'oc-join', 'oc-bitlocker' } { Invoke-CisOcRow -Row $Row -Ctx $Ctx }
+            }
+        }
+    } catch {
+        $res = Build-CisResult -Cis $Row.cis -Result 'fail' -Value 'unreadable (error)' -Source $Row.cls -ValueState 'absent'
     }
     if ($RedactPresence -contains $res.cis -and $res.value -notmatch '^unreadable') {
         $res.value = $(if ($res.value_state -in 'absent', 'not-installed') { 'absent' } else { 'present' })
@@ -850,8 +861,8 @@ function ConvertTo-CsvField {
 }
 
 function Format-PortalLine {
-    param([int]$Pass, [int]$Fail, [int]$Manual, [string[]]$FailIds = @(), [string]$Utc)
-    $head = "checked=$Utc $CisVersion rows=$($Pass + $Fail) pass=$Pass fail=$Fail manual=$Manual"
+    param([int]$Pass, [int]$Fail, [int]$Manual, [string[]]$FailIds = @(), [string]$Utc, [string]$Note = '')
+    $head = "checked=$Utc $CisVersion rows=$($Pass + $Fail) pass=$Pass fail=$Fail manual=$Manual$Note"
     $out = $head; $used = 0
     foreach ($id in @($FailIds)) {
         $more = @($FailIds).Count - $used - 1
@@ -899,6 +910,13 @@ function Get-CisErrorLine {
     return "checked=$Utc $CisVersion error=$Token"
 }
 
+# A shared read that throws must not end the run: its rows read the class's unreadable value and fail.
+# Only the refusal tokens in $Known still end it.
+function Invoke-CisSharedRead {
+    param([scriptblock]$Read, $Fallback, [string[]]$Known)
+    try { & $Read } catch { if ($Known -contains $_.Exception.Message) { throw }; $Fallback }
+}
+
 # Order: environment, parent folder check and create, re-check, file check, reads, CSV write, portal line.
 function Invoke-CisCheck {
     param([string]$Table = $RowData)
@@ -918,19 +936,33 @@ function Invoke-CisCheck {
         if ($fail) { Write-CisLine -Line (Get-CisErrorLine -Utc $utc -Token $fail); return 2 }
         $rows = @(ConvertFrom-CisRowTable -Text $Table)
         $cls = @($rows | ForEach-Object { $_.cls })
-        $ctx = @{ MdmIds = @(); Sec = $null; Aud = $null; Dsreg = $null; Bl = $null }
-        if ($cls -contains 'pm' -or $cls -contains 'pm-user' -or $cls -contains 'mdmkey') { $ctx.MdmIds = @(Get-MdmEnrollmentIds) }
-        if ($cls -contains 'secedit-priv' -or $cls -contains 'secedit-sys') { $ctx.Sec = Get-SeceditExport }
-        if ($cls -contains 'auditpol') { $ctx.Aud = Get-AuditpolTable }
-        if ($cls -contains 'oc-join') { $ctx.Dsreg = Get-DsregState }
-        if ($cls -contains 'oc-bitlocker') { $ctx.Bl = Get-BitLockerState }
+        $ctx = @{ MdmIds = @(); MdmFailed = $false; Sec = $null; Aud = $null; Dsreg = $null; Bl = $null }
+        if ($cls -contains 'pm' -or $cls -contains 'pm-user' -or $cls -contains 'mdmkey') {
+            # Never an empty list on failure: that would show every pm row as an ordinary "not set" fail.
+            try { $ctx.MdmIds = @(Get-MdmEnrollmentIds) } catch { if ($known -contains $_.Exception.Message) { throw }; $ctx.MdmFailed = $true }
+        }
+        if ($cls -contains 'secedit-priv' -or $cls -contains 'secedit-sys') {
+            $ctx.Sec = Invoke-CisSharedRead -Read { Get-SeceditExport } -Known $known -Fallback ([pscustomobject]@{ Ok = $false; Privileges = @{}; System = @{} })
+        }
+        if ($cls -contains 'auditpol') {
+            $ctx.Aud = Invoke-CisSharedRead -Read { Get-AuditpolTable } -Known $known -Fallback ([pscustomobject]@{ Locale = $false; Map = @{} })
+        }
+        if ($cls -contains 'oc-join') {
+            $ctx.Dsreg = Invoke-CisSharedRead -Read { Get-DsregState } -Known $known -Fallback ([pscustomobject]@{ AzureAdJoined = $null; DomainJoined = $null })
+        }
+        if ($cls -contains 'oc-bitlocker') {
+            $ctx.Bl = Invoke-CisSharedRead -Read { Get-BitLockerState } -Known $known -Fallback ([pscustomobject]@{ Found = $false; Status = 0; Method = 0; Types = @() })
+        }
         $results = @(foreach ($row in $rows) { Invoke-CisRow -Row $row -Ctx $ctx })
-        Write-CisCsvFile -Path $paths.Csv -Text (Format-CisCsv -Results $results -Utc $utc)
+        $csvText = Format-CisCsv -Results $results -Utc $utc
+        $note = ''
+        # shortcut: any IOException reads as locked, narrow to the sharing violation if the label ever misleads.
+        try { Write-CisCsvFile -Path $paths.Csv -Text $csvText } catch [System.IO.IOException] { $note = ' csv=locked' }
         $scored = @($results | Where-Object { $_.scored })
         $failIds = @($scored | Where-Object { $_.result -eq 'fail' } | ForEach-Object { $_.cis })
         $manual = @($results | Where-Object { $_.result -eq 'manual' }).Count
         $pass = @($scored | Where-Object { $_.result -eq 'pass' }).Count
-        Write-CisLine -Line (Format-PortalLine -Pass $pass -Fail $failIds.Count -Manual $manual -FailIds $failIds -Utc $utc)
+        Write-CisLine -Line (Format-PortalLine -Pass $pass -Fail $failIds.Count -Manual $manual -FailIds $failIds -Utc $utc -Note $note)
         return $(if ($failIds.Count -gt 0) { 1 } else { 0 })
     } catch {
         $m = $_.Exception.Message

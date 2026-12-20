@@ -1,3 +1,4 @@
+#Requires -PSEdition Desktop
 # Pester 5 tests for the report-only CIS check (recipe 27). Every device read and every write is mocked;
 # nothing here touches the real registry, a tool or the file system. The Offline-tagged block is added later.
 
@@ -213,12 +214,14 @@ Describe 'Invoke-CisCheck tracer' {
         $code | Should -Be 1
         $script:Lines[0] | Should -Match '^checked=\S+ v5\.0\.0 rows=1 pass=0 fail=1 manual=0 1\.1$'
     }
-    It 'prints the error line and returns 2 when a read throws' {
+    It 'marks the pm rows unreadable (enrollments) when the enrollment read throws, and still writes the CSV' {
         Mock Get-RegSubKeyNames { throw [System.IO.IOException]::new('x') }
         $code = Invoke-CisCheck -Table $script:PmTable
-        $code | Should -Be 2
-        $script:Lines[0] | Should -Match '^checked=\S+ v5\.0\.0 error=exception-IOException$'
-        Should -Invoke Write-CisCsvFile -Times 0 -Exactly
+        $code | Should -Be 1
+        $script:Lines[0] | Should -Match 'fail=1 manual=0 1\.1$'
+        $script:Lines[0] | Should -Not -Match 'error='
+        Should -Invoke Write-CisCsvFile -Times 1 -Exactly
+        ($script:Csv -split '\r?\n') | Should -Contain '1.1,fail,unreadable (enrollments),pm,n/a,n/a,absent,-'
     }
 }
 
@@ -839,10 +842,180 @@ Describe 'Full row table (D-01, D-08, D-14, D-18, D-21, D-40)' {
             foreach ($v in $c[4]) { Test-CisComparator -Cmp $row.cmp -Actual $v -Expected $row.exp | Should -BeFalse }
         }
     }
+    # WR-09 a: a backing row reads the Policies value, and only after the marker proves the MDM delivery.
+    It 'reads the backing value for a backing row: Policies 1 passes with marker mdm' {
+        $row = @($script:Full | Where-Object { $_.cis -eq '4.1.3.1' })[0]
+        $row.store | Should -Be 'backing'
+        $null = Initialize-PmFake -Marker upper -Value 0 -Area DeviceLock -Policy PreventEnablingLockScreenCamera
+        Add-FakeValue -Path 'HKLM\SOFTWARE\Policies\Microsoft\Windows\Personalization' -Name 'NoLockScreenCamera' -Value 1
+        $r = Invoke-CisPmRow -Row $row -MdmIds @(Get-MdmEnrollmentIds)
+        $r.result | Should -Be 'pass'
+        $r.value | Should -Be '1'
+        $r.marker | Should -Be 'mdm'
+    }
+    It 'fails a backing row on a Policies value of 0 even when the policy stores hold 1' {
+        $row = @($script:Full | Where-Object { $_.cis -eq '4.1.3.1' })[0]
+        $null = Initialize-PmFake -Marker upper -Value 1 -Area DeviceLock -Policy PreventEnablingLockScreenCamera
+        Add-FakeValue -Path 'HKLM\SOFTWARE\Policies\Microsoft\Windows\Personalization' -Name 'NoLockScreenCamera' -Value 0
+        $r = Invoke-CisPmRow -Row $row -MdmIds @(Get-MdmEnrollmentIds)
+        $r.result | Should -Be 'fail'
+        $r.value_state | Should -Be 'mismatch'
+    }
+    It 'fails a backing row with no marker even when the Policies value is 1' {
+        $row = @($script:Full | Where-Object { $_.cis -eq '4.1.3.1' })[0]
+        $null = Initialize-PmFake -Marker none -Value 1 -Area DeviceLock -Policy PreventEnablingLockScreenCamera
+        Add-FakeValue -Path 'HKLM\SOFTWARE\Policies\Microsoft\Windows\Personalization' -Name 'NoLockScreenCamera' -Value 1
+        $r = Invoke-CisPmRow -Row $row -MdmIds @(Get-MdmEnrollmentIds)
+        $r.result | Should -Be 'fail'
+        $r.marker | Should -Be 'none'
+    }
+    # WR-09 b: a ProviderSet row takes the marker from whichever provider holds the value.
+    It 'passes a ProviderSet row when an MDM-enrollment provider holds the value' {
+        $row = @($script:Full | Where-Object { $_.cis -eq '94.1' })[0]
+        $row.mk | Should -Be 'ProviderSet'
+        $null = Initialize-PmFake -Marker none -Value 0 -Area Wifi -Policy AllowAutoConnectToWiFiSenseHotspots
+        Add-FakeValue -Path 'HKLM\SOFTWARE\Microsoft\PolicyManager\current\device\Wifi' -Name 'AllowAutoConnectToWiFiSenseHotspots_ProviderSet' -Value 1
+        $r = Invoke-CisPmRow -Row $row -MdmIds @(Get-MdmEnrollmentIds)
+        $r.result | Should -Be 'pass'
+        $r.marker | Should -Be 'mdm'
+    }
+    It 'reports other-provider for a ProviderSet row when only a non-enrollment provider holds the value' {
+        $row = @($script:Full | Where-Object { $_.cis -eq '94.1' })[0]
+        $null = Initialize-PmFake -Marker none -Value 0 -Area Wifi -Policy AllowAutoConnectToWiFiSenseHotspots -ProviderId 'Other Server'
+        Add-FakeValue -Path 'HKLM\SOFTWARE\Microsoft\PolicyManager\current\device\Wifi' -Name 'AllowAutoConnectToWiFiSenseHotspots_ProviderSet' -Value 1
+        $r = Invoke-CisPmRow -Row $row -MdmIds @(Get-MdmEnrollmentIds)
+        $r.result | Should -Be 'fail'
+        $r.marker | Should -Be 'other-provider'
+    }
+    It 'reports none for a ProviderSet row when no provider holds the value' {
+        $row = @($script:Full | Where-Object { $_.cis -eq '94.1' })[0]
+        Add-FakeValue -Path ('HKLM\SOFTWARE\Microsoft\Enrollments\' + (Get-FakeGuid)) -Name 'ProviderID' -Value 'MS DM Server'
+        Add-FakeKey -Path ('HKLM\SOFTWARE\Microsoft\PolicyManager\Providers\' + (Get-FakeGuid))
+        Add-FakeValue -Path 'HKLM\SOFTWARE\Microsoft\PolicyManager\current\device\Wifi' -Name 'AllowAutoConnectToWiFiSenseHotspots_ProviderSet' -Value 1
+        $r = Invoke-CisPmRow -Row $row -MdmIds @(Get-MdmEnrollmentIds)
+        $r.result | Should -Be 'fail'
+        $r.marker | Should -Be 'none'
+    }
     It 'gives every secedit row of the real table a spec that parses' {
         foreach ($r in @($script:Full | Where-Object { $_.cls -eq 'secedit-priv' })) {
             { Test-CisSidSet -Entries @('S-1-5-32-544') -Spec $r.exp } | Should -Not -Throw
         }
+    }
+}
+
+Describe 'Read-error containment (WR-07)' {
+    BeforeAll {
+        $script:PlainRow = '7.1|L1|mdmkey|Both|-|-|-|HKLM\SOFTWARE\X\Y:Z|eq|1'
+        $script:Oc6Row = 'OC-6|OC|oc-bitlocker|Both|-|-|-|Win32_EncryptableVolume <SystemDrive>|incl|1,3'
+        function Initialize-SharedMocks {
+            Mock Get-SeceditExport { [pscustomobject]@{ Ok = $true; Privileges = @{}; System = @{} } }
+            Mock Get-AuditpolTable { [pscustomobject]@{ Locale = $true; Map = @{} } }
+            Mock Get-DsregState { [pscustomobject]@{ AzureAdJoined = $true; DomainJoined = $false } }
+            Mock Get-BitLockerState { [pscustomobject]@{ Found = $false; Status = 0; Method = 0; Types = @() } }
+        }
+    }
+    It 'keeps one row read error inside that row and still scores the others' {
+        Add-FakeValue -Path 'HKLM\SOFTWARE\X\Y' -Name 'Z' -Value 1
+        $null = Initialize-PmFake -Marker upper -Value 0
+        Mock Get-RegValue { throw [System.IO.IOException]::new('x') } -ParameterFilter { $Path -like '*PolicyManager\current*' }
+        $code = Invoke-CisCheck -Table ($script:PmTable + "`n" + $script:PlainRow)
+        $code | Should -Be 1
+        $script:Lines[0] | Should -Match 'rows=2 pass=1 fail=1 manual=0 1\.1$'
+        $script:Lines[0] | Should -Not -Match 'error='
+        Should -Invoke Write-CisCsvFile -Times 1 -Exactly
+        ($script:Csv -split '\r?\n') | Should -Contain '1.1,fail,unreadable (error),pm,n/a,n/a,absent,-'
+        ($script:Csv -split '\r?\n') | Should -Contain '7.1,pass,1,mdmkey,n/a,n/a,match,-'
+    }
+    It 'leaves the exit code alone when an unscored OC read throws' {
+        $null = Initialize-PmFake -Marker upper -Value 0
+        Mock Get-BitLockerState { throw [System.IO.IOException]::new('x') }
+        $code = Invoke-CisCheck -Table ($script:PmTable + "`n" + $script:Oc6Row)
+        $code | Should -Be 0
+        $script:Lines[0] | Should -Match 'rows=1 pass=1 fail=0 manual=0$'
+        ($script:Csv -split '\r?\n') | Should -Contain 'OC-6,fail,unreadable (bitlocker),oc-bitlocker,n/a,n/a,absent,-'
+    }
+    It 'gives the rows of a shared read that throws the existing unreadable value, and returns 1 not 2' {
+        Mock Get-SeceditExport { throw [System.IO.IOException]::new('x') }
+        Mock Get-AuditpolTable { throw [System.IO.IOException]::new('x') }
+        Mock Get-DsregState { throw [System.IO.IOException]::new('x') }
+        Mock Get-BitLockerState { [pscustomobject]@{ Found = $false; Status = 0; Method = 0; Types = @() } }
+        $code = Invoke-CisCheck -Table $script:FixtureTable
+        $code | Should -Be 1
+        $script:Lines[0] | Should -Not -Match 'error='
+        $csv = @($script:Csv -split '\r?\n')
+        ($csv | Where-Object { $_ -like '90.1,*' }) | Should -Match ',unreadable \(secedit\),'
+        ($csv | Where-Object { $_ -like '49.1,*' }) | Should -Match ',unreadable \(secedit\),'
+        ($csv | Where-Object { $_ -like '6.1,*' }) | Should -Match ',unreadable \(locale\),'
+        ($csv | Where-Object { $_ -like 'OC-4,*' }) | Should -Match ',unreadable \(dsreg\),'
+    }
+    It 'still ends the run with unsafe-secedit when the secedit read refuses' {
+        Initialize-SharedMocks
+        Mock Get-SeceditExport { throw [System.InvalidOperationException]::new('unsafe-secedit') }
+        $code = Invoke-CisCheck -Table $script:FixtureTable
+        $code | Should -Be 2
+        $script:Lines[0] | Should -Match 'error=unsafe-secedit$'
+        Should -Invoke Write-CisCsvFile -Times 0 -Exactly
+    }
+    It 'still ends the run for an exception outside every read' {
+        $null = Initialize-PmFake -Marker upper -Value 0
+        Mock Format-CisCsv { throw [System.IO.IOException]::new('x') }
+        $code = Invoke-CisCheck -Table $script:PmTable
+        $code | Should -Be 2
+        $script:Lines[0] | Should -Match 'error=exception-IOException$'
+        $script:Lines[0] | Should -Not -Match 'csv=locked'
+        Should -Invoke Write-CisCsvFile -Times 0 -Exactly
+    }
+}
+
+Describe 'Locked CSV (ponytail 2)' {
+    It 'adds csv=locked, keeps the exit code, and writes normally once the lock is gone' {
+        $null = Initialize-PmFake -Marker upper -Value 0
+        $script:CsvPath = Join-Path $TestDrive 'cis-l1-check.csv'
+        Mock Get-CisPaths { [pscustomobject]@{ Parent = $TestDrive; Csv = $script:CsvPath; Sub = (Join-Path $TestDrive 'secedit'); Inf = 'a'; Log = 'b' } }
+        Mock Write-CisCsvFile { & $script:RealWrite -Path $Path -Text $Text }
+        $hold = [IO.File]::Open($script:CsvPath, [IO.FileMode]::Create, [IO.FileAccess]::ReadWrite, [IO.FileShare]::None)
+        try {
+            $code = Invoke-CisCheck -Table $script:PmTable
+        } finally { $hold.Dispose() }
+        $code | Should -Be 0
+        $script:Lines[0] | Should -Match 'manual=0 csv=locked$'
+        $script:Lines.Clear()
+        $code2 = Invoke-CisCheck -Table $script:PmTable
+        $code2 | Should -Be 0
+        $script:Lines[0] | Should -Not -Match 'csv=locked'
+        ([IO.File]::ReadAllLines($script:CsvPath))[0] | Should -Be 'cis,result,value,source,pair_known,marker,value_state,flag'
+    }
+    It 'keeps the portal line within 2000 characters with the note and 400 failing numbers' {
+        $ids = 1..400 | ForEach-Object { '4.{0}.{1}' -f $_, ($_ % 9) }
+        $line = Format-PortalLine -Pass 0 -Fail 400 -Manual 0 -FailIds $ids -Utc '2026-01-01T00:00:00Z' -Note ' csv=locked'
+        $line.Length | Should -BeLessOrEqual 2000
+        $line | Should -Match ' csv=locked '
+        $line | Should -Match ' \+\d+ more$'
+    }
+}
+
+Describe 'Get-BitLockerState protector IDs (ponytail 1)' {
+    BeforeAll {
+        $script:Vol = [Microsoft.Management.Infrastructure.CimInstance]::new('Win32_EncryptableVolume', 'root/cimv2/Security/MicrosoftVolumeEncryption')
+    }
+    BeforeEach {
+        Mock Get-CimInstance { $script:Vol }
+        Mock Invoke-CimMethod { [pscustomobject]@{ ProtectionStatus = 1 } } -ParameterFilter { $MethodName -eq 'GetProtectionStatus' }
+        Mock Invoke-CimMethod { [pscustomobject]@{ EncryptionMethod = 7 } } -ParameterFilter { $MethodName -eq 'GetEncryptionMethod' }
+        Mock Invoke-CimMethod { [pscustomobject]@{ KeyProtectorType = 3 } } -ParameterFilter { $MethodName -eq 'GetKeyProtectorType' }
+    }
+    It 'drops a null protector ID before GetKeyProtectorType' {
+        Mock Invoke-CimMethod { [pscustomobject]@{ VolumeKeyProtectorID = $null } } -ParameterFilter { $MethodName -eq 'GetKeyProtectors' }
+        $s = Get-BitLockerState
+        $s.Found | Should -BeTrue
+        @($s.Types).Count | Should -Be 0
+        Should -Invoke Invoke-CimMethod -ParameterFilter { $MethodName -eq 'GetKeyProtectorType' } -Times 0 -Exactly
+    }
+    It 'keeps a real ID that sits next to a null one' {
+        Mock Invoke-CimMethod { [pscustomobject]@{ VolumeKeyProtectorID = @($null, 'k1') } } -ParameterFilter { $MethodName -eq 'GetKeyProtectors' }
+        $s = Get-BitLockerState
+        @($s.Types).Count | Should -Be 1
+        Should -Invoke Invoke-CimMethod -ParameterFilter { $MethodName -eq 'GetKeyProtectorType' } -Times 1 -Exactly
     }
 }
 
