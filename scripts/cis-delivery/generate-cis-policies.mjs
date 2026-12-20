@@ -204,7 +204,9 @@ export function deriveAll(rows, ledger, map, opts = {}) {
     const e = entry || {};
     const isPending = pending.some((p) => p.row.cis === row.cis);
     const ring = /^Update\//.test(row.pair);
-    const rule = ring ? null : valueRule(row, e);
+    let rule = ring ? null : valueRule(row, e);
+    // A backing-store row reads a registry value whose polarity can differ from the policy state, so it needs an explicit MAP value.
+    if (rule && !rule.gap && row.store === 'backing' && e.value === undefined) rule = { gap: 'backing-polarity-undecided' };
     let id = null;
     let src = null;
     if (ring) src = 'ring';
@@ -356,6 +358,13 @@ function selfTest() {
     assert.equal(r.out.filter((o) => /^SA-/.test(o.cis)).length, 11);
     assert.ok(r.skipped.some((x) => x.cis === '104.2' && x.reason === 'exception'));
     assert.ok(r.skipped.some((x) => x.cis === '82.10' && x.reason === 'exception'));
+  });
+  t('backing-store row: no MAP value is a counted gap, an explicit MAP value is used (polarity can differ from the registry value)', () => {
+    const row = rowOf('C.1', { store: 'backing' });
+    assert.equal(deriveAll([row], led('C.1'), {}).out[0].gap, 'backing-polarity-undecided');
+    const ok = deriveAll([row], led('C.1'), { rows: { 'C.1': { value: { choice: 0 } } } });
+    assert.equal(ok.out[0].gap, null);
+    assert.deepEqual(ok.out[0].rule, { choice: 0 });
   });
   t('no GUID shape in this source file', () => {
     const hex = (n) => `[0-9a-fA-F]{${n}}`;

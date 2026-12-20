@@ -1,5 +1,44 @@
 {
   "rows": {
+    "4.1.3.1": {
+      "value": {
+        "choice": 1
+      },
+      "reason": "backing-same-polarity"
+    },
+    "4.1.3.2": {
+      "value": {
+        "choice": 1
+      },
+      "reason": "backing-same-polarity"
+    },
+    "4.4.1": {
+      "value": {
+        "choice": 1
+      },
+      "reason": "backing-inverted"
+    },
+    "4.4.2": {
+      "gap": "smb1-driver-option-value"
+    },
+    "4.4.3": {
+      "value": {
+        "choice": 0
+      },
+      "reason": "backing-same-polarity"
+    },
+    "4.4.4": {
+      "value": {
+        "choice": 1
+      },
+      "reason": "backing-inverted"
+    },
+    "4.4.5": {
+      "value": {
+        "choice": 0
+      },
+      "reason": "backing-same-polarity"
+    },
     "4.5.1": {
       "value": {
         "choice": 0
@@ -8,6 +47,30 @@
       "idAlt": [
         "device_vendor_msft_policy_config_admx_mss_legacy_pol_mss_autoadminlogon"
       ]
+    },
+    "4.5.2": {
+      "value": {
+        "choice": 2
+      },
+      "reason": "backing-same-polarity"
+    },
+    "4.5.3": {
+      "value": {
+        "choice": 2
+      },
+      "reason": "backing-same-polarity"
+    },
+    "4.5.5": {
+      "value": {
+        "choice": 0
+      },
+      "reason": "backing-same-polarity"
+    },
+    "4.5.7": {
+      "value": {
+        "choice": 1
+      },
+      "reason": "backing-same-polarity"
     },
     "4.5.9": {
       "value": {
@@ -36,6 +99,12 @@
         "choice": 1
       },
       "reason": "admx-state"
+    },
+    "4.6.9.1": {
+      "value": {
+        "choice": 1
+      },
+      "reason": "backing-inverted"
     },
     "4.6.9.2": {
       "value": {
@@ -68,6 +137,12 @@
         }
       },
       "reason": "admx-state"
+    },
+    "4.6.18.2": {
+      "value": {
+        "choice": 1
+      },
+      "reason": "backing-same-polarity"
     },
     "4.7.1": {
       "value": {
@@ -135,6 +210,12 @@
       },
       "reason": "explicit-eq"
     },
+    "4.7.8": {
+      "value": {
+        "choice": 1
+      },
+      "reason": "backing-same-polarity"
+    },
     "4.7.9": {
       "value": {
         "choice": 1,
@@ -181,6 +262,12 @@
       },
       "reason": "admx-state"
     },
+    "4.10.5.2": {
+      "value": {
+        "choice": 1
+      },
+      "reason": "backing-same-polarity"
+    },
     "4.10.9.1.1": {
       "value": {
         "choice": 1,
@@ -211,6 +298,12 @@
       },
       "reason": "placeholder"
     },
+    "4.10.9.2": {
+      "value": {
+        "choice": 1
+      },
+      "reason": "backing-same-polarity"
+    },
     "4.10.13.1": {
       "value": {
         "choice": 1,
@@ -235,11 +328,29 @@
       "scope": "both",
       "id": "device_vendor_msft_policy_config_admx_icm_disablewebpnpdownload_2"
     },
+    "4.10.20.1.5": {
+      "value": {
+        "choice": 1
+      },
+      "reason": "backing-same-polarity"
+    },
+    "4.10.24.1": {
+      "value": {
+        "choice": 0
+      },
+      "reason": "backing-same-polarity"
+    },
     "4.10.26.1": {
       "value": {
         "choice": 1
       },
       "reason": "admx-state"
+    },
+    "4.10.26.2": {
+      "value": {
+        "choice": 1
+      },
+      "reason": "backing-same-polarity"
     },
     "4.10.26.3": {
       "value": {
@@ -249,7 +360,65 @@
       "status": "pending-d27"
     },
     "4.10.26.4": {
+      "value": {
+        "choice": 0
+      },
+      "reason": "backing-same-polarity",
       "status": "pending-d27"
+    },
+    "4.10.26.5": {
+      "value": {
+        "choice": 1
+      },
+      "reason": "backing-same-polarity"
+    },
+    "4.10.26.6": {
+      "value": {
+        "choice": 1
+      },
+      "reason": "backing-same-polarity"
+    },
+    "4.10.26.7": {
+      "value": {
+        "choice": 0
+      },
+      "reason": "backing-same-polarity"
+    },
+    "4.10.29.5.1": {
+      "value": {
+        "choice": 1
+      },
+      "reason": "backing-same-polarity"
+    },
+    "4.10.29.5.2": {
+      "value": {
+        "choice": 1
+      },
+      "reason": "backing-same-polarity"
+    },
+    "4.10.30.1": {
+      "value": {
+        "choice": 0
+      },
+      "reason": "backing-same-polarity"
+    },
+    "4.10.30.2": {
+      "value": {
+        "choice": 0
+      },
+      "reason": "backing-same-polarity"
+    },
+    "4.10.31.1": {
+      "value": {
+        "choice": 1
+      },
+      "reason": "backing-same-polarity"
+    },
+    "4.10.31.2": {
+      "value": {
+        "choice": 1
+      },
+      "reason": "backing-same-polarity"
     },
     "4.10.44.1.1": {
       "value": {
@@ -263,6 +432,12 @@
       },
       "reason": "admx-state"
     },
+    "4.11.3.1": {
+      "value": {
+        "choice": 1
+      },
+      "reason": "backing-same-polarity"
+    },
     "4.11.5.1": {
       "value": {
         "choice": 0
@@ -274,6 +449,12 @@
         "choice": 1
       },
       "reason": "smallest-including-list"
+    },
+    "4.11.6.1": {
+      "value": {
+        "choice": 1
+      },
+      "reason": "backing-same-polarity"
     },
     "4.11.6.2": {
       "value": {
@@ -515,11 +696,47 @@
       },
       "reason": "weakest-in-list"
     },
+    "4.11.8.1": {
+      "value": {
+        "choice": 1
+      },
+      "reason": "backing-same-polarity"
+    },
+    "4.11.8.2": {
+      "value": {
+        "choice": 0
+      },
+      "reason": "backing-same-polarity"
+    },
     "4.11.8.3": {
       "value": {
         "choice": 1
       },
       "reason": "admx-state"
+    },
+    "4.11.10.1": {
+      "value": {
+        "choice": 0
+      },
+      "reason": "backing-same-polarity"
+    },
+    "4.11.10.2": {
+      "value": {
+        "choice": 0
+      },
+      "reason": "backing-same-polarity"
+    },
+    "4.11.10.3": {
+      "value": {
+        "choice": 0
+      },
+      "reason": "backing-same-polarity"
+    },
+    "4.11.15.1.1": {
+      "value": {
+        "choice": 0
+      },
+      "reason": "backing-same-polarity"
     },
     "4.11.15.1.2": {
       "value": {
@@ -577,6 +794,18 @@
       },
       "reason": "admx-state"
     },
+    "4.11.18.2": {
+      "value": {
+        "choice": 0
+      },
+      "reason": "backing-same-polarity"
+    },
+    "4.11.18.3": {
+      "value": {
+        "choice": 0
+      },
+      "reason": "backing-same-polarity"
+    },
     "4.11.18.4": {
       "value": {
         "choice": 0
@@ -604,6 +833,24 @@
       "reason": "admx-state",
       "scope": "both",
       "id": "device_vendor_msft_policy_config_admx_terminalserver_ts_client_disable_password_saving_2"
+    },
+    "4.11.35.4.3.2": {
+      "value": {
+        "choice": 1
+      },
+      "reason": "backing-same-polarity"
+    },
+    "4.11.35.4.9.1": {
+      "value": {
+        "choice": 1
+      },
+      "reason": "backing-same-polarity"
+    },
+    "4.11.35.4.9.2": {
+      "value": {
+        "choice": 1
+      },
+      "reason": "backing-same-polarity"
     },
     "4.11.35.4.9.3": {
       "value": {
@@ -637,6 +884,12 @@
       },
       "reason": "admx-state"
     },
+    "4.11.36.1": {
+      "value": {
+        "choice": 1
+      },
+      "reason": "backing-same-polarity"
+    },
     "4.11.41.1": {
       "value": {
         "choice": 1
@@ -644,6 +897,54 @@
       "reason": "admx-state",
       "scope": "both",
       "id": "device_vendor_msft_policy_config_admx_windowsstore_disableosupgrade_2"
+    },
+    "4.11.49.1": {
+      "value": {
+        "choice": 0
+      },
+      "reason": "backing-same-polarity"
+    },
+    "4.11.49.2": {
+      "value": {
+        "choice": 0
+      },
+      "reason": "backing-inverted"
+    },
+    "4.11.54.1.1": {
+      "value": {
+        "choice": 0
+      },
+      "reason": "backing-same-polarity"
+    },
+    "4.11.54.1.2": {
+      "value": {
+        "choice": 0
+      },
+      "reason": "backing-same-polarity"
+    },
+    "4.11.54.1.3": {
+      "value": {
+        "choice": 1
+      },
+      "reason": "backing-inverted"
+    },
+    "4.11.54.2.1": {
+      "value": {
+        "choice": 0
+      },
+      "reason": "backing-same-polarity"
+    },
+    "4.11.54.2.3": {
+      "value": {
+        "choice": 0
+      },
+      "reason": "backing-same-polarity"
+    },
+    "4.11.54.2.4": {
+      "value": {
+        "choice": 1
+      },
+      "reason": "backing-same-polarity"
     },
     "6.1": {
       "key": "audit",
@@ -889,11 +1190,41 @@
       },
       "reason": "ne-nearest"
     },
+    "23.1": {
+      "value": {
+        "choice": 1
+      },
+      "reason": "backing-same-polarity"
+    },
+    "23.2": {
+      "value": {
+        "choice": 1
+      },
+      "reason": "backing-same-polarity"
+    },
+    "23.3": {
+      "value": {
+        "choice": 1
+      },
+      "reason": "backing-same-polarity"
+    },
     "23.4": {
       "value": {
         "choice": 1
       },
       "reason": "weakest-in-list"
+    },
+    "27.1": {
+      "value": {
+        "choice": 0
+      },
+      "reason": "backing-same-polarity"
+    },
+    "33.4": {
+      "value": {
+        "choice": 1
+      },
+      "reason": "backing-same-polarity"
     },
     "37.1": {
       "key": "firewall",
@@ -1079,11 +1410,89 @@
       },
       "reason": "boundary-of-range"
     },
+    "45.1": {
+      "value": {
+        "choice": 1
+      },
+      "reason": "backing-same-polarity"
+    },
+    "45.2": {
+      "value": {
+        "choice": 1
+      },
+      "reason": "backing-same-polarity"
+    },
+    "45.3": {
+      "value": {
+        "choice": 1
+      },
+      "reason": "backing-same-polarity"
+    },
     "45.4": {
       "value": {
         "int": 2000
       },
       "reason": "boundary-of-range"
+    },
+    "45.5": {
+      "value": {
+        "choice": 1
+      },
+      "reason": "backing-same-polarity"
+    },
+    "45.6": {
+      "value": {
+        "choice": 0
+      },
+      "reason": "backing-same-polarity"
+    },
+    "45.7": {
+      "value": {
+        "choice": 785
+      },
+      "reason": "backing-same-polarity"
+    },
+    "46.1": {
+      "value": {
+        "choice": 1
+      },
+      "reason": "backing-same-polarity"
+    },
+    "46.2": {
+      "value": {
+        "choice": 1
+      },
+      "reason": "backing-same-polarity"
+    },
+    "46.3": {
+      "value": {
+        "choice": 1
+      },
+      "reason": "backing-same-polarity"
+    },
+    "46.4": {
+      "value": {
+        "choice": 0
+      },
+      "reason": "backing-same-polarity"
+    },
+    "46.5": {
+      "value": {
+        "choice": 0
+      },
+      "reason": "backing-same-polarity"
+    },
+    "46.6": {
+      "value": {
+        "choice": 785
+      },
+      "reason": "backing-same-polarity"
+    },
+    "46.7": {
+      "value": {
+        "choice": 1
+      },
+      "reason": "backing-same-polarity"
     },
     "49.1": {
       "key": "security-options",
@@ -1092,6 +1501,12 @@
         "choice": 0
       },
       "reason": "explicit-eq"
+    },
+    "49.2": {
+      "value": {
+        "choice": 1
+      },
+      "reason": "backing-same-polarity"
     },
     "49.3": {
       "key": "security-options",
@@ -1108,6 +1523,12 @@
         "string": "<GUEST_ACCOUNT_NAME>"
       },
       "reason": "placeholder"
+    },
+    "49.6": {
+      "value": {
+        "choice": 1
+      },
+      "reason": "backing-same-polarity"
     },
     "49.8": {
       "value": {
@@ -1133,6 +1554,42 @@
       },
       "reason": "least-disruptive-in-list"
     },
+    "49.12": {
+      "value": {
+        "choice": 1
+      },
+      "reason": "backing-same-polarity"
+    },
+    "49.13": {
+      "value": {
+        "choice": 0
+      },
+      "reason": "backing-same-polarity"
+    },
+    "49.14": {
+      "value": {
+        "choice": 1
+      },
+      "reason": "backing-same-polarity"
+    },
+    "49.15": {
+      "value": {
+        "choice": 1
+      },
+      "reason": "backing-same-polarity"
+    },
+    "49.16": {
+      "value": {
+        "choice": 1
+      },
+      "reason": "backing-same-polarity"
+    },
+    "49.17": {
+      "value": {
+        "choice": 1
+      },
+      "reason": "backing-same-polarity"
+    },
     "49.18": {
       "value": {
         "choice": 1,
@@ -1143,17 +1600,155 @@
       },
       "reason": "explicit-eq"
     },
+    "49.19": {
+      "value": {
+        "choice": 1
+      },
+      "reason": "backing-same-polarity"
+    },
+    "49.20": {
+      "value": {
+        "choice": 0
+      },
+      "reason": "backing-same-polarity"
+    },
+    "49.21": {
+      "value": {
+        "choice": 5
+      },
+      "reason": "backing-same-polarity"
+    },
+    "49.22": {
+      "value": {
+        "choice": 537395200
+      },
+      "reason": "backing-same-polarity"
+    },
+    "49.23": {
+      "value": {
+        "choice": 537395200
+      },
+      "reason": "backing-same-polarity"
+    },
+    "49.24": {
+      "value": {
+        "choice": 2
+      },
+      "reason": "backing-same-polarity"
+    },
     "49.25": {
       "value": {
         "choice": 2
       },
       "reason": "least-disruptive-in-list"
     },
+    "49.26": {
+      "value": {
+        "choice": 0
+      },
+      "reason": "backing-same-polarity"
+    },
+    "49.27": {
+      "value": {
+        "choice": 1
+      },
+      "reason": "backing-same-polarity"
+    },
+    "49.28": {
+      "value": {
+        "choice": 1
+      },
+      "reason": "backing-same-polarity"
+    },
+    "49.29": {
+      "value": {
+        "choice": 1
+      },
+      "reason": "backing-same-polarity"
+    },
+    "49.30": {
+      "value": {
+        "choice": 1
+      },
+      "reason": "backing-same-polarity"
+    },
+    "49.31": {
+      "value": {
+        "choice": 1
+      },
+      "reason": "backing-same-polarity"
+    },
+    "49.32": {
+      "value": {
+        "choice": 1
+      },
+      "reason": "backing-same-polarity"
+    },
+    "50.1": {
+      "value": {
+        "choice": 1
+      },
+      "reason": "backing-same-polarity"
+    },
+    "55.6": {
+      "value": {
+        "choice": 0
+      },
+      "reason": "backing-same-polarity"
+    },
+    "55.7": {
+      "value": {
+        "choice": 0
+      },
+      "reason": "backing-same-polarity"
+    },
+    "69.2": {
+      "value": {
+        "choice": 0
+      },
+      "reason": "backing-same-polarity"
+    },
+    "77.1.1": {
+      "value": {
+        "choice": 1
+      },
+      "reason": "backing-same-polarity"
+    },
+    "77.1.2": {
+      "value": {
+        "choice": 1
+      },
+      "reason": "backing-same-polarity"
+    },
+    "77.1.3": {
+      "value": {
+        "choice": 1
+      },
+      "reason": "backing-same-polarity"
+    },
+    "77.1.4": {
+      "value": {
+        "choice": 1
+      },
+      "reason": "backing-same-polarity"
+    },
+    "80.1": {
+      "value": {
+        "choice": 0
+      },
+      "reason": "backing-same-polarity"
+    },
     "81.3": {
       "value": {
         "choice": 1
       },
       "reason": "weakest-in-list"
+    },
+    "81.6": {
+      "value": {
+        "choice": 1
+      },
+      "reason": "backing-same-polarity"
     },
     "82.3": {
       "value": {
@@ -1556,6 +2151,12 @@
         ]
       },
       "reason": "exact-list"
+    },
+    "91.1": {
+      "value": {
+        "choice": 1
+      },
+      "reason": "backing-same-polarity"
     },
     "99.2": {
       "value": {
