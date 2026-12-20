@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 // 161.22 research tool: read-only Wave 0 tenant reads (plan 161.22-03). GET only.
 //
-// Everything above the "node-only" marker line is paste-ready for a browser console or `browser_evaluate`: it holds no import
-// or export, uses only `fetch`, and uses `var` and function declarations so a second paste does not redeclare-error. The
-// orchestrator sets `globalThis.__cis161_tok` to the bearer token the page already holds, then calls the functions in the order
-// readGroup, readCatalog, saveCatalog, readLapsTenant, readOverlap, readRing, readAllDevicesCompliance, readPrintInventory.
+// The text between the "paste from here" and "paste to here" marker lines is the paste region. Paste it WHOLE, once, into
+// `browser_evaluate` (a function-wrapped paste is fine: it holds no shebang, import or export, uses only `fetch`, and ends by
+// registering every function on `globalThis.__cis161_fn`). Later calls use `window.__cis161_fn.<name>(...)`. Set
+// `globalThis.__cis161_tok` to the bearer token the page already holds first. Order: probeStatus, readPilotGroups, readGroup,
+// readCatalog, saveCatalog, readLapsTenant, readOverlap, readRing, readAllDevicesCompliance, readPrintInventory, tripwireTotals.
 //
 // Every read function returns counts, booleans and enum words only, never a name or an id, or `{ blocked: "401"|"403"|"throttled"|"<status>" }`
 // when a page fails, so a failure is never read as "none found". A response holding a tripwire key is dropped and counted.
@@ -14,6 +15,7 @@
 //   node 161.22-tenant-read.mjs --self-test       mocked-Graph self-test; prints "tenant-read self-test: <k> passed, <n> failed"
 //   node 161.22-tenant-read.mjs --check <file>    counts-only check of the saved catalog read against the trimmed key list
 
+// ---- paste from here ----
 var CIS_BASE = 'https://graph.microsoft.com/beta/';
 // Tripwire keys (161.19-01 "Reads"): a body holding any of them is discarded in-page.
 var CIS_TRIP = ['preSharedKey', 'trustedRootCertificate', 'payload', 'passphrase', 'deviceAccountPassword', 'scriptContent',
@@ -23,7 +25,7 @@ var CIS_KEYS = {
   top: ['definitions', 'templates', 'missing'],
   def: ['id', '@odata.type', 'valueType', 'min', 'max', 'options', 'childIds'],
   opt: ['itemId', 'optionValue', 'displayName', 'childIds'],
-  tpl: ['id', 'templateFamily', 'templateSubtype', 'settings'],
+  tpl: ['id', 'templateFamily', 'templateSubtype', 'platforms', 'lifecycleState', 'version', 'settings'],
   tset: ['settingInstanceTemplateId', 'settingDefinitionId', 'valueTemplateIds'],
 };
 var CIS_META = ['id', 'displayName', 'description', 'createdDateTime', 'lastModifiedDateTime', 'version', 'roleScopeTagIds',
@@ -62,7 +64,7 @@ async function cisCall(url, opt) {
       }
       return { blocked: 'throttled' };
     }
-    if (res.status === 404 && opt.allow404) return { missing: true };
+    if (opt.missingOn && opt.missingOn.indexOf(String(res.status)) >= 0) return { missing: true };
     if (!res.ok) return { blocked: String(res.status) };
     globalThis.__cis161_reads++;
     if (opt.text) return { text: String(await res.text()).trim() };
@@ -93,6 +95,7 @@ async function cisChunks(list, size, fn) {
 function cisIds(arr) {
   return (Array.isArray(arr) ? arr : []).map((e) => (typeof e === 'string' ? e : e && (e.dependedOnBy || e.dependentOn))).filter(Boolean);
 }
+function cisE(id) { return encodeURIComponent(String(id)); }
 function cisUniq(a) { return a.filter((x, i) => a.indexOf(x) === i); }
 function cisTrimDef(d) {
   const o = { id: d.id, '@odata.type': d['@odata.type'] };
@@ -151,20 +154,50 @@ function cisReaches(assigns, groupIds) {
   }
   return hit;
 }
+// Keys outside the trimmed lists, counted over a catalog-read object.
+function cisOutside(o) {
+  let n = 0;
+  const bad = (obj, allowed) => { for (const k of Object.keys(obj || {})) if (allowed.indexOf(k) < 0) n++; };
+  bad(o, CIS_KEYS.top);
+  for (const d of Object.values(o.definitions || {})) {
+    bad(d, CIS_KEYS.def);
+    for (const p of (d.options || [])) bad(p, CIS_KEYS.opt);
+  }
+  for (const t of (o.templates || [])) {
+    bad(t, CIS_KEYS.tpl);
+    for (const x of (t.settings || [])) bad(x, CIS_KEYS.tset);
+  }
+  return n;
+}
 function cisPriv(key, value) { cisInit(); globalThis.__cis161_priv[key] = value; }
 
+// The status Graph gives a setting ID that cannot exist: run once before readCatalog; pass [status] as its second argument if it is not 404.
+async function probeStatus(id) {
+  const r = await cisCall(CIS_BASE + 'deviceManagement/configurationSettings/' + cisE(id || 'zz_not_a_real_setting_id'), { missingOn: ['400', '404'] });
+  return r.blocked ? { blocked: r.blocked } : r.missing ? { status: 'missing' } : { status: 'found' };
+}
+// Every group holding the pilot device (pilotDeviceId is the Entra directory object id). The ids go to privateNames('pilotGroups'): they are
+// the groupIds argument of readOverlap and readRing. Groups of the pilot user are not included.
+async function readPilotGroups(pilotDeviceId) {
+  const t0 = cisT0();
+  const r = await cisPaged(CIS_BASE + 'devices/' + cisE(pilotDeviceId) + '/transitiveMemberOf/microsoft.graph.group?$select=id&$top=999');
+  if (r.blocked) return { blocked: r.blocked };
+  cisPriv('pilotGroups', r.items.map((g) => g.id));
+  return { groups: r.items.length, tripped: cisT(t0) };
+}
 // RP-3: the build A group holds only the pilot.
 async function readGroup(groupId, pilotDeviceId) {
   const t0 = cisT0();
-  const r = await cisPaged(CIS_BASE + 'groups/' + groupId + '/members?$select=id&$top=999');
+  const r = await cisPaged(CIS_BASE + 'groups/' + cisE(groupId) + '/members?$select=id&$top=999');
   if (r.blocked) return { blocked: r.blocked };
   const ids = r.items.map((x) => x.id);
   return { members: ids.length, pilotOnly: ids.length === 1 && ids[0] === pilotDeviceId, tripped: cisT(t0) };
 }
 
 // RP-5, RP-7, Pitfall 2 and 4: every requested setting definition, the children and parents they name, and the template families.
-async function readCatalog(request) {
+async function readCatalog(request, missingStatuses) {
   const t0 = cisT0();
+  const missingOn = missingStatuses || ['404'];
   const requested = cisUniq(request.settings.map((s) => String(s).toLowerCase()));
   const defs = {};
   const queue = requested.slice();
@@ -172,7 +205,7 @@ async function readCatalog(request) {
   let reads = 0;
   while (queue.length) {
     const batch = queue.splice(0, 6);
-    const rs = await Promise.all(batch.map((id) => cisCall(CIS_BASE + 'deviceManagement/configurationSettings/' + id, { allow404: true })));
+    const rs = await Promise.all(batch.map((id) => cisCall(CIS_BASE + 'deviceManagement/configurationSettings/' + cisE(id), { missingOn: missingOn })));
     for (let i = 0; i < batch.length; i++) {
       const r = rs[i];
       if (r.blocked) return { blocked: r.blocked };
@@ -196,8 +229,11 @@ async function readCatalog(request) {
   const templates = [];
   const seenFam = new Set();
   let templateSettings = 0;
-  for (const t of list.items.filter((x) => want.indexOf(x.templateFamily) >= 0)) {
-    const s = await cisPaged(CIS_BASE + 'deviceManagement/configurationPolicyTemplates/' + t.id + '/settingTemplates?$expand=settingDefinitions&$top=1000');
+  // Only Windows templates that are not retired; the dropped count is returned so a family that lost templates is visible.
+  const inFam = list.items.filter((x) => want.indexOf(x.templateFamily) >= 0);
+  const keep = inFam.filter((x) => /^windows/i.test(x.platforms || 'windows') && (x.lifecycleState === undefined || x.lifecycleState === 'active'));
+  for (const t of keep) {
+    const s = await cisPaged(CIS_BASE + 'deviceManagement/configurationPolicyTemplates/' + cisE(t.id) + '/settingTemplates?$expand=settingDefinitions&$top=1000');
     if (s.blocked) return { blocked: s.blocked };
     const flat = [];
     for (const st of s.items) {
@@ -206,7 +242,7 @@ async function readCatalog(request) {
     }
     templateSettings += flat.length;
     seenFam.add(t.templateFamily);
-    templates.push({ id: t.id, templateFamily: t.templateFamily, templateSubtype: t.templateSubtype, settings: flat });
+    templates.push({ id: t.id, templateFamily: t.templateFamily, templateSubtype: t.templateSubtype, platforms: t.platforms, lifecycleState: t.lifecycleState, version: t.version, settings: flat });
   }
   const missingIds = requested.filter((id) => !defs[id]);
   globalThis.__cis161_22 = { definitions: defs, templates, missing: missingIds };
@@ -221,7 +257,7 @@ async function readCatalog(request) {
   const lockout = !lk ? 'absent' : (lk.childIds.length > 0 ? 'fields' : 'string');
   return {
     requested: requested.length, found: requested.length - missingIds.length, missing: missingIds.length, scopeDiffers,
-    definitions: Object.keys(defs).length, families: seenFam.size, templates: templates.length, templateSettings,
+    outside: cisOutside(globalThis.__cis161_22), definitions: Object.keys(defs).length, families: seenFam.size, templates: templates.length, templatesDropped: inFam.length - keep.length, templateSettings,
     rp7: { nodes: nodes.length, found: nodes.filter((id) => defs[id]).length, lockout }, tripped: cisT(t0),
   };
 }
@@ -241,21 +277,22 @@ function saveCatalog() {
 // Pitfall 8: Entra LAPS switch and any existing LAPS configuration policy.
 async function readLapsTenant() {
   const t0 = cisT0();
+  // A denied or throttled tenant-policy read degrades to entraLaps=unread (the owner reads it in the portal); the policy count goes on.
   const reg = await cisCall(CIS_BASE + 'policies/deviceRegistrationPolicy');
-  if (reg.blocked) return { blocked: reg.blocked };
   const lp = reg.body && reg.body.localAdminPassword;
   const entraLaps = lp && typeof lp.isEnabled === 'boolean' ? (lp.isEnabled ? 'on' : 'off') : 'unread';
+  const entraBlocked = reg.blocked || 'none';
   const pol = await cisPaged(CIS_BASE + 'deviceManagement/configurationPolicies?$select=id,name,templateReference&$top=100');
   if (pol.blocked) return { blocked: pol.blocked };
   const fam = pol.items.filter((p) => p.templateReference && p.templateReference.templateFamily === 'endpointSecurityAccountProtection');
-  const sets = await cisChunks(fam, 6, (p) => cisPaged(CIS_BASE + 'deviceManagement/configurationPolicies/' + p.id + '/settings?$top=1000'));
+  const sets = await cisChunks(fam, 6, (p) => cisPaged(CIS_BASE + 'deviceManagement/configurationPolicies/' + cisE(p.id) + '/settings?$top=1000'));
   const laps = [];
   for (let i = 0; i < fam.length; i++) {
     if (sets[i].blocked) return { blocked: sets[i].blocked };
     if (cisSettingIds(sets[i].items).some((id) => id.indexOf('laps') >= 0)) laps.push({ id: fam[i].id, name: fam[i].name });
   }
   cisPriv('laps', laps);
-  return { entraLaps, lapsPolicies: laps.length, tripped: cisT(t0) };
+  return { entraLaps, entraBlocked, lapsPolicies: laps.length, tripped: cisT(t0) };
 }
 
 // D-05: configuration policies reaching the pilot, their settings and how many of those the request plans to deliver.
@@ -264,13 +301,13 @@ async function readOverlap(groupIds, request) {
   const planned = new Set(request.settings.map((s) => String(s).toLowerCase()));
   const pol = await cisPaged(CIS_BASE + 'deviceManagement/configurationPolicies?$select=id,name&$top=100');
   if (pol.blocked) return { blocked: pol.blocked };
-  const as = await cisChunks(pol.items, 6, (p) => cisPaged(CIS_BASE + 'deviceManagement/configurationPolicies/' + p.id + '/assignments'));
+  const as = await cisChunks(pol.items, 6, (p) => cisPaged(CIS_BASE + 'deviceManagement/configurationPolicies/' + cisE(p.id) + '/assignments'));
   const hit = [];
   for (let i = 0; i < pol.items.length; i++) {
     if (as[i].blocked) return { blocked: as[i].blocked };
     if (cisReaches(as[i].items, groupIds)) hit.push(pol.items[i]);
   }
-  const ss = await cisChunks(hit, 6, (p) => cisPaged(CIS_BASE + 'deviceManagement/configurationPolicies/' + p.id + '/settings?$top=1000'));
+  const ss = await cisChunks(hit, 6, (p) => cisPaged(CIS_BASE + 'deviceManagement/configurationPolicies/' + cisE(p.id) + '/settings?$top=1000'));
   let settings = 0;
   let plannedOverlap = 0;
   for (const s of ss) {
@@ -288,7 +325,7 @@ async function readRing(groupIds) {
   const t0 = cisT0();
   const rings = await cisPaged(CIS_BASE + "deviceManagement/deviceConfigurations?$filter=isof('microsoft.graph.windowsUpdateForBusinessConfiguration')&$top=100");
   if (rings.blocked) return { blocked: rings.blocked };
-  const as = await cisChunks(rings.items, 6, (r) => cisPaged(CIS_BASE + 'deviceManagement/deviceConfigurations/' + r.id + '/assignments'));
+  const as = await cisChunks(rings.items, 6, (r) => cisPaged(CIS_BASE + 'deviceManagement/deviceConfigurations/' + cisE(r.id) + '/assignments'));
   const mine = [];
   for (let i = 0; i < rings.items.length; i++) {
     if (as[i].blocked) return { blocked: as[i].blocked };
@@ -300,6 +337,7 @@ async function readRing(groupIds) {
     let devicesReached = 0;
     let unknownTargets = 0;
     const seen = new Set();
+    const perGroup = [];
     for (const a of assigns) {
       const t = (a.target || {})['@odata.type'];
       if (t === '#microsoft.graph.allDevicesAssignmentTarget') {
@@ -308,9 +346,10 @@ async function readRing(groupIds) {
         devicesReached += Number(c.text) || 0;
       } else if (t === '#microsoft.graph.groupAssignmentTarget' && !seen.has(a.target.groupId)) {
         seen.add(a.target.groupId);
-        const c = await cisCall(CIS_BASE + 'groups/' + a.target.groupId + '/transitiveMembers/microsoft.graph.device/$count', { text: true, eventual: true });
+        const c = await cisCall(CIS_BASE + 'groups/' + cisE(a.target.groupId) + '/transitiveMembers/microsoft.graph.device/$count', { text: true, eventual: true });
         if (c.blocked) return { blocked: c.blocked };
         devicesReached += Number(c.text) || 0;
+        perGroup.push({ id: a.target.groupId, devices: Number(c.text) || 0 });
       } else if (t === '#microsoft.graph.allLicensedUsersAssignmentTarget') unknownTargets++;
     }
     const inst = ring.installationSchedule || {};
@@ -319,7 +358,7 @@ async function readRing(groupIds) {
       userPauseAccess: ring.userPauseAccess, scheduledInstallDay: inst.scheduledInstallDay || 'unset',
       scheduledMode: CIS_SCHEDULED.indexOf(ring.automaticUpdateMode) >= 0,
     });
-    cisPriv('ring', { id: ring.id, name: ring.displayName, groups: assigns.filter((a) => a.target && a.target.groupId).map((a) => a.target.groupId) });
+    cisPriv('ring', { id: ring.id, name: ring.displayName, groups: perGroup });
   }
   out.tripped = cisT(t0);
   return out;
@@ -331,7 +370,7 @@ async function readAllDevicesCompliance(planned) {
   const pol = await cisPaged(CIS_BASE + 'deviceManagement/deviceCompliancePolicies?$top=100');
   if (pol.blocked) return { blocked: pol.blocked };
   const win = pol.items.filter((p) => p['@odata.type'] === '#microsoft.graph.windows10CompliancePolicy');
-  const as = await cisChunks(win, 6, (p) => cisPaged(CIS_BASE + 'deviceManagement/deviceCompliancePolicies/' + p.id + '/assignments'));
+  const as = await cisChunks(win, 6, (p) => cisPaged(CIS_BASE + 'deviceManagement/deviceCompliancePolicies/' + cisE(p.id) + '/assignments'));
   let settings = 0;
   let conflicts = 0;
   let tightens = 0;
@@ -372,13 +411,17 @@ function tripwireTotals() { cisInit(); return { reads: globalThis.__cis161_reads
 // The only function that returns identifiers: the orchestrator copies them to the private ledger and never to a committed file.
 function privateNames(key) { cisInit(); return globalThis.__cis161_priv[key] || null; }
 
+globalThis.__cis161_fn = { cisCall, cisOutside, probeStatus, readPilotGroups, readGroup, readCatalog, saveCatalog, readLapsTenant, readOverlap,
+  readRing, readAllDevicesCompliance, readPrintInventory, tripwireTotals, privateNames, CIS_KEYS };
+// ---- paste to here ----
+
 // ---- node-only: self-test and check below this line; do not paste ----
 const argv = process.argv.slice(2);
 const SELF = new URL(import.meta.url);
 const { readFileSync } = await import('node:fs');
 const vm = await import('node:vm');
 const src = readFileSync(SELF, 'utf8');
-const pasteable = src.slice(0, src.indexOf('// ---- node-only'));
+const pasteable = src.slice(src.indexOf('// ---- paste from here ----'), src.indexOf('// ---- paste to here ----'));
 
 const GUID_RE = /[0-9a-fA-F]{8}-(?:[0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}/;
 function checkCatalog(o) {
@@ -400,7 +443,7 @@ function checkCatalog(o) {
   walkGuid(o);
   return { definitions: Object.keys(o.definitions || {}).length, templates: (o.templates || []).length, guids, outside };
 }
-const CIS_KEYS_NODE = vm.runInNewContext(pasteable + '\n;CIS_KEYS', { setTimeout });
+const CIS_KEYS_NODE = vm.runInNewContext('(function(){' + pasteable + '\nreturn CIS_KEYS;})()', { setTimeout });
 
 if (argv[0] === '--check') {
   const c = checkCatalog(JSON.parse(readFileSync(argv[1], 'utf8')));
@@ -438,7 +481,9 @@ function mkCtx(routes) {
     },
   };
   vm.createContext(ctx);
-  vm.runInContext(pasteable, ctx);
+  // The paste region runs inside a function body, as browser_evaluate would wrap it, then its registry is hoisted onto ctx.
+  vm.runInContext('(function(){' + pasteable + '\n})()', ctx);
+  Object.assign(ctx, ctx.__cis161_fn);
   ctx.__calls = calls;
   return ctx;
 }
@@ -474,7 +519,9 @@ function catalogRoutes(lockoutKind) {
     [/configurationSettings\/(.+)$/, (u) => { const id = u.split('configurationSettings/')[1]; return defs[id] ? J(200, defs[id]) : J(404, { error: 'nf' }); }],
     [/configurationPolicyTemplates\?/, () => J(200, { value: [
       { id: 'T-disk', templateFamily: 'famDisk', templateSubtype: 'diskEncryption' }, { id: 'T-fw', templateFamily: 'famFw', templateSubtype: 'firewall' },
-      { id: 'T-acct', templateFamily: 'famAcct', templateSubtype: 'laps' }, { id: 'T-other', templateFamily: 'famOther', templateSubtype: 'x' }] })],
+      { id: 'T-acct', templateFamily: 'famAcct', templateSubtype: 'laps' }, { id: 'T-other', templateFamily: 'famOther', templateSubtype: 'x' },
+      { id: 'T-old', templateFamily: 'famDisk', templateSubtype: 'diskEncryption', platforms: 'windows10', lifecycleState: 'deprecated' },
+      { id: 'T-mac', templateFamily: 'famFw', templateSubtype: 'firewall', platforms: 'macOS', lifecycleState: 'active' }] })],
     [/configurationPolicyTemplates\/T-[a-z]+\/settingTemplates/, (u) => J(200, { value: [{
       settingInstanceTemplate: { settingDefinitionId: 'td_1', settingInstanceTemplateId: 'ti_1', choiceSettingValueTemplate: { settingValueTemplateId: 'tv_1',
         children: [{ settingDefinitionId: 'td_2', settingInstanceTemplateId: 'ti_2', simpleSettingValueTemplate: { settingValueTemplateId: 'tv_2' } }] } },
@@ -616,6 +663,33 @@ await t('hygiene: no write method, no id-shaped output, strings over 24 characte
   outs.forEach(walk);
   eq(bad, [], 'long strings');
   eq(ctxs.every((c) => c.__calls.every((x) => x.method === 'GET')), true, 'only GET');
+});
+
+await t('templates: retired and non-Windows templates are dropped and counted; outside keys are 0', async () => {
+  const r = norm(await mkCtx(catalogRoutes('string')).readCatalog(REQ));
+  eq([r.templates, r.templatesDropped, r.outside], [3, 2, 0]);
+});
+await t('a 400 on a bogus ID is "missing" only when the orchestrator says so; probeStatus reports it', async () => {
+  const routes = [[/configurationSettings\/(zz_|a_bad)/, () => J(400, {})], [/configurationPolicyTemplates\?/, () => J(200, { value: [] })]];
+  eq(norm(await mkCtx(routes).probeStatus()), { status: 'missing' });
+  eq(norm(await mkCtx(routes).readCatalog({ settings: ['a_bad'], families: [] })), { blocked: '400' });
+  const r = norm(await mkCtx(routes).readCatalog({ settings: ['a_bad'], families: [] }, ['400', '404']));
+  eq([r.found, r.missing], [0, 1]);
+});
+await t('LAPS: a 403 on the Entra policy gives entraLaps=unread and the policy count still runs', async () => {
+  const ctx = mkCtx([
+    [/deviceRegistrationPolicy/, () => J(403, {})],
+    [/configurationPolicies\?/, () => J(200, { value: [{ id: 'a', name: 'n', templateReference: { templateFamily: 'endpointSecurityAccountProtection' } }] })],
+    [/configurationPolicies\/a\/settings/, () => J(200, { value: [{ settingInstance: { settingDefinitionId: 'device_vendor_msft_laps_policies_x' } }] })],
+  ]);
+  const r = norm(await ctx.readLapsTenant());
+  eq([r.entraLaps, r.entraBlocked, r.lapsPolicies], ['unread', '403', 1]);
+});
+await t('pilot groups: ids go to private names only, count returned; paste region holds no shebang, import or export', async () => {
+  const ctx = mkCtx([[/devices\/p1\/transitiveMemberOf/, () => J(200, { value: [{ id: 'gA' }, { id: 'gB' }] })]]);
+  const r = norm(await ctx.readPilotGroups('p1'));
+  eq([r, norm(ctx.privateNames('pilotGroups'))], [{ groups: 2, tripped: 0 }, ['gA', 'gB']]);
+  eq(/^#!|^\s*(import|export)\s/m.test(pasteable), false, 'paste region');
 });
 
 const passed = results.filter((r) => r[1]).length;
