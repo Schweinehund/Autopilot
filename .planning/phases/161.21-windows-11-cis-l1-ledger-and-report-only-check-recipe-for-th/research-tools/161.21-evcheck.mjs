@@ -63,6 +63,7 @@ const FORMS = [
   '^LEDGER TOTALS: documented=' + N + ' planned=' + N + ' checkOnly=' + N + ' ciso=' + N + ' exception=' + N + ' manual=' + N + ' deferred=' + N + ' total=' + N + ' scored=' + N + ' bOnly=' + N + ' oc=' + N + '$',
   // 161.21-06
   '^PROSE OVERLAP: shingles=' + N + ' ' + D + '$',
+  '^PROSE OVERLAP R26: base=' + N + ' now=' + N + ' delta=' + N + ' ' + D + '$',
   '^STYLE VERIFY: ' + alt(['run', 'not-run']) + ' defects=' + N + ' fixed=' + N + ' ' + D + '$',
   // 161.21-07
   '^RECIPE 26 FIX: pinsOld=' + N + ' rows=' + N + ' link27=' + YN + ' status=Draft ' + D + '$',
@@ -185,6 +186,8 @@ function selfTest() {
     scannedName('a.tsv') && scannedName('b.csv') && scannedName('c.ps1') && !scannedName('sources/c.ps1') && !scannedName('d.zip'));
   check('case 12: a store ruling line counts 0 outside and a changed field name counts 1',
     countOutside('STORE RULING: backingBefore=200 switched=20 admxKept=99 redirectKept=61 held=20 2026-12-19').outside === 0 && countOutside('STORE RULING: backingBefore=200 switched=20 kept=160 2026-12-19').outside === 1);
+  check('case 13: a recipe 26 overlap delta line counts 0 outside and a changed field name counts 1',
+    countOutside('PROSE OVERLAP R26: base=68 now=68 delta=0 2026-12-19').outside === 0 && countOutside('PROSE OVERLAP R26: base=68 now=68 2026-12-19').outside === 1);
   console.log('evcheck self-test: ' + pass + ' passed, ' + fail + ' failed');
   return fail === 0 ? 0 : 1;
 }
