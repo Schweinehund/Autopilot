@@ -1933,3 +1933,12 @@ Plans:
 
 Plans:
 - [ ] TBD (promote with /gsd-review-backlog when ready)
+
+### Phase 999.101: Post-build accuracy pass on the 161.21 check rows (BACKLOG)
+
+**Goal:** [Captured for future planning] From the 161.21 close reviews and the pilot rounds, settle at the post-build reading (design item 5): the 20 native rows held on the Group Policy store (45.1-45.7, 46.1-46.3, 46.5-46.7, 50.1, 77.1.1-77.1.4, 80.1, 91.1) and the 19 other rows switched to PolicyManager current; the 4 user-scope rows (no user store in any round); the weak reads 4.6.11.1 (one share, exact text) and 4.10.9.1.3 (any deny list passes); a range comparator for the 900-value lists in 49.8 and 107.6; empty banner text writing present (49.9, 49.10); OC-6 failing TPM plus PIN; the auditpol error labelled as locale; the intake missing the unhyphenated 48-digit shape; eq-or-absent behaving as eq on the 82.x rows (documented); a user pre-creating the ProgramData folder stops the check (visible as unsafe-folder); the CSV is readable by local users (by design, revisit); recipe 27 prose for csv=locked and the per-row unreadable values added by quick 261219-ri9.
+**Requirements:** TBD
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (promote with /gsd-review-backlog when ready)
