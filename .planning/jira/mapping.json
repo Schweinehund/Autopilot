@@ -1211,7 +1211,7 @@
         },
         "161.21": {
           "issueKey": "RTS-1074",
-          "status": "todo",
+          "status": "done",
           "name": "Windows 11 CIS L1 ledger and report-only check recipe for the build groups"
         }
       },
