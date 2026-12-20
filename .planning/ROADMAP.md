@@ -1924,3 +1924,12 @@ Plans:
 
 Plans:
 - [ ] TBD (promote with /gsd-review-backlog when ready)
+
+### Phase 999.100: Harden the 161.21 check's static guards and tools (BACKLOG)
+
+**Goal:** [Captured for future planning] From the 161.21 close reviews (REVIEW WR-01, WR-02, WR-10, WR-11; SECURITY F-1, F-3, F-4; ponytail debt): rewrite V-161.21-WRITES and NOSECRETS as allowlists (listed commands and .NET members only, only the four CIM read methods, no redirection), since seven probe write or key-read forms pass today; exclude the Offline Pester block by default or tag-gate it; make the prose-overlap tool span line wraps and tell attributed Microsoft Learn quotes from CIS prose (recipe 26 carries a standing 68-shingle baseline from 161.19); note the low hardlink case. Wiring the leaf into CI stays with Phase 167.
+**Requirements:** TBD
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (promote with /gsd-review-backlog when ready)
