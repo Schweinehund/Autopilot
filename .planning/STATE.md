@@ -5,16 +5,16 @@ milestone_name: phase summary (Phases 160-167) — IN PROGRESS
 current_phase: "161.20"
 current_phase_name: "macOS baseline gap build: iCloud Analytics off, Mac App Store off, Location Services on (recipe 22), plus decision-memo outcomes and CIS report on the build groups"
 status: executing
-stopped_at: Completed 161.22-01-PLAN.md
-last_updated: "2026-12-20T14:25:35.543Z"
+stopped_at: Completed 161.22-02-PLAN.md
+last_updated: "2026-12-20T14:47:34.719Z"
 last_activity: 2026-12-18
 last_activity_desc: Phase 161.20 execution started
-state_head: 58e0cc4f4e31ee0c960ff7f7bd1aaba07bd2f588
+state_head: f785a44af05bd79c3cdfc569b8b8855c0a8c049b
 progress:
   total_phases: 30
   completed_phases: 3
   total_plans: 175
-  completed_plans: 153
+  completed_plans: 154
   percent: 10
 ---
 
@@ -232,6 +232,7 @@ Previous activity: 2026-11-25 - recipe 18 owner pilot Steps 1-6 and Verification
 | Phase 161.20 P01 | 16 min | 3 tasks | 5 files |
 | Phase 161.20 P02 | 8 min | 2 tasks | 5 files |
 | Phase 161.22 P01 | 30 min | 2 tasks | 4 files |
+| Phase 161.22 P02 | 40 min | 2 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -362,6 +363,9 @@ Previous activity: 2026-11-25 - recipe 18 owner pilot Steps 1-6 and Verification
 - [Phase 161.20]: D-27 expected failing set re-derived unchanged from 161.16 D-31: rows 19 and 88 fail, rows 18 and 43 excluded, no exception row
 - [Phase 161.20]: Item 5 (personal Apple Account block) parked as ROADMAP backlog 999.97 under D-33; no tenant, Mac or docs change in 161.20-01
 - [Phase 161.20]: Claim ledger for 161.20 holds 26 rows (11 Apple, 2 mSCP, 13 Microsoft) proven against saved bytes; the App Store key block is byte-equal at the older Apple commit the recipes cite, so recipes keep that citation
+- [Phase 161.22]: 161.22-02: Backing-store rows need an explicit MAP value; the registry value and policy state can have opposite polarity (5 inverted, 4.4.2 named gap)
+- [Phase 161.22]: 161.22-02: D-27 rows 4.10.26.3 and 4.10.26.4 are held unless --d27 deliver, with their IDs kept in the catalog request
+- [Phase 161.22]: 161.22-02: Child settings of a parent choice are bound in 161.22-04 against the fixture; plan 03 expands childIds and dependedOnBy
 
 ### Pending Todos
 
@@ -706,8 +710,8 @@ docs/android-lifecycle/01-android-prerequisites.md
 
 ## Session Continuity
 
-Last session: 2026-12-20T14:25:21.049Z
-Stopped at: Completed 161.22-01-PLAN.md
+Last session: 2026-12-20T14:47:20.910Z
+Stopped at: Completed 161.22-02-PLAN.md
 Resume file: None
 
 Next action: `/gsd-execute-phase 161` (resumes 161-04 at Task 2; safe-resume gate will flag the three Task 1 commits)
