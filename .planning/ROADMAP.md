@@ -1942,3 +1942,12 @@ Plans:
 
 Plans:
 - [ ] TBD (promote with /gsd-review-backlog when ready)
+
+### Phase 999.102: Owner and CISO rulings owed from phase 161.21 (BACKLOG)
+
+**Goal:** [Captured for future planning] Rulings the phase closed without (D-12): which recipe (05, 09 or 10) owns build A's update ring and whether 104.3-104.5 need a recipe step (review M7, M40); the check-only versus planned-route split for six recovery rows and 4.6.9.3 (M16, M43); whether failing check-only rows block full compliance (M17); the 6 decision-pending-CISO rows, OC-1 and the 82.13 class-ruling override; a second reader for the 31 adversarial-review fixes in recipe 27; the owner's merge of the decisions-applied workbook copy into the master; an admin confirmation of the pilot user's Remediations licence (E7 not on Microsoft's list).
+**Requirements:** TBD
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (promote with /gsd-review-backlog when ready)
