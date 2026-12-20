@@ -5,16 +5,16 @@ milestone_name: phase summary (Phases 160-167) — IN PROGRESS
 current_phase: "161.20"
 current_phase_name: "macOS baseline gap build: iCloud Analytics off, Mac App Store off, Location Services on (recipe 22), plus decision-memo outcomes and CIS report on the build groups"
 status: executing
-stopped_at: Completed 161.20-02-PLAN.md
-last_updated: "2026-12-20T03:30:43.064Z"
+stopped_at: Completed 161.22-01-PLAN.md
+last_updated: "2026-12-20T14:25:35.543Z"
 last_activity: 2026-12-18
 last_activity_desc: Phase 161.20 execution started
-state_head: 0a36f5bf794db66eadeeda12eabe2e012938a5fc
+state_head: 58e0cc4f4e31ee0c960ff7f7bd1aaba07bd2f588
 progress:
   total_phases: 30
   completed_phases: 3
-  total_plans: 160
-  completed_plans: 152
+  total_plans: 175
+  completed_plans: 153
   percent: 10
 ---
 
@@ -231,6 +231,7 @@ Previous activity: 2026-11-25 - recipe 18 owner pilot Steps 1-6 and Verification
 | Phase 161.19 P08 | one session | 2 tasks | 3 files |
 | Phase 161.20 P01 | 16 min | 3 tasks | 5 files |
 | Phase 161.20 P02 | 8 min | 2 tasks | 5 files |
+| Phase 161.22 P01 | 30 min | 2 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -705,8 +706,8 @@ docs/android-lifecycle/01-android-prerequisites.md
 
 ## Session Continuity
 
-Last session: 2026-12-18T08:21:54.269Z
-Stopped at: Completed 161.20-02-PLAN.md
+Last session: 2026-12-20T14:25:21.049Z
+Stopped at: Completed 161.22-01-PLAN.md
 Resume file: None
 
 Next action: `/gsd-execute-phase 161` (resumes 161-04 at Task 2; safe-resume gate will flag the three Task 1 commits)
