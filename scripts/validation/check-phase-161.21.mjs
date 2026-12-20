@@ -36,6 +36,8 @@
 //   V-161.21-WIRING     every relative link of recipe 27 resolves with its fragment, and the Steps link the script and the manifest
 //   V-161.21-PINS       recipes 26 and 27 cite v5.0.0; recipe 26 holds no 5.0.1, links recipe 27's ledger and carries no UEFI-lock
 //                       value on row 23.3; recipe 27 names 5.0.1 only in its Unsupported callouts and Summary for the CISO
+//   V-161.21-PILOT     every scored Pilot cell holds one dated pre-build pass or fail with a reason from the closed set, the Manual cells
+//                       are unchanged, OC-4 to OC-8 carry the same date, and the Verification [PILOT] paragraph states the cells' counts
 //   The ledger checks read recipe 27, the manifest and the script only. SCRIPTROWS also compares the ledger's Read, Expected and
 //   Scope cells with the script's table byte for byte, and NOSECRETS scans recipe 27 with a row-pinned GUID allowance.
 //
@@ -784,6 +786,69 @@ const check = (id, desc, fn) => CHECKS.push({ name: id + ': ' + desc, fn });
 const ok = (detail) => ({ pass: true, detail });
 const bad = (problems) => ({ pass: false, detail: problems.join('; ') });
 
+// The pre-build reading (161.21-09): every scored row's Pilot cell holds one dated reading, the Manual cells are unchanged, OC-4
+// to OC-8 carry the same date, and the Verification [PILOT] paragraph states the cells' own counts.
+const PILOT_CELL = /^pre-build (\d{4}-\d{2}-\d{2}): (pass|fail)(?: \((not set|not installed|no user policy store|unreadable|set-by-non-MDM|possible-default)\))?(?:; .+)?$/;
+const PILOT_OC = /^pre-build (\d{4}-\d{2}-\d{2}): (?:pass|fail|yes|no|unread)(?:; .+)?$/;
+export function pilotProblems(text) {
+  const P = [];
+  const T = ledgerTables(text);
+  if (!T.led) return { problems: ['the Rule Ledger section is missing'] };
+  const dates = new Set();
+  let scored = 0, pass = 0, fail = 0, bOnly = 0, nonMdm = 0, dflt = 0, badCell = 0, badReason = 0, manualBad = 0;
+  for (const t of T.main) for (const c of t.rows) {
+    if (c.length !== MAIN_HEAD.length) continue;
+    if (unwrap(c[6]) === 'manual-audit') { if (c[9] !== 'not read (manual audit)') manualBad++; continue; }
+    scored++;
+    const m = c[9].match(PILOT_CELL);
+    if (!m) { badCell++; continue; }
+    dates.add(m[1]);
+    if (m[2] === 'pass') pass++; else fail++;
+    if (c[8] === 'B only') bOnly++;
+    if (m[3] === 'set-by-non-MDM') nonMdm++;
+    if (m[3] === 'possible-default') dflt++;
+    // a class flag belongs to a pass and every other closed reason to a fail; a fail with another value holds no reason
+    const flagged = m[3] === 'set-by-non-MDM' || m[3] === 'possible-default';
+    if ((m[2] === 'pass' && m[3] && !flagged) || (m[2] === 'fail' && flagged)) badReason++;
+  }
+  if (badCell) P.push(badCell + ' scored Pilot cell(s) are not a dated pre-build pass or fail with a closed reason');
+  if (badReason) P.push(badReason + ' scored Pilot cell(s) carry a reason that does not belong to their result');
+  if (manualBad) P.push(manualBad + ' Manual Pilot cell(s) changed');
+  const oc = T.ocT[0] ? T.ocT[0].rows : [];
+  for (const id of ['OC-4', 'OC-5', 'OC-6', 'OC-7', 'OC-8']) {
+    const c = oc.find((r) => r[0] === id);
+    const m = c && c[7] ? c[7].match(PILOT_OC) : null;
+    if (!m) P.push(id + ' Pilot cell is not a dated pre-build reading'); else dates.add(m[1]);
+  }
+  for (const id of ['OC-1', 'OC-2', 'OC-3']) {
+    const c = oc.find((r) => r[0] === id);
+    if (!c || /^pre-build/.test(c[7])) P.push(id + ' Pilot cell changed');
+  }
+  if (dates.size !== 1) P.push('the pre-build cells hold ' + dates.size + ' dates, not one');
+  if (scored === 0) P.push('no scored row');
+  const lines = text.split(/\r?\n/);
+  const a = lines.indexOf('## Verification');
+  let b = lines.findIndex((l, i) => i > a && /^## /.test(l));
+  if (b < 0) b = lines.length;
+  const paras = a < 0 ? [] : lines.slice(a + 1, b).filter((l) => l.startsWith('**[PILOT]** '));
+  if (paras.length !== 1) P.push('the Verification section holds ' + paras.length + ' [PILOT] paragraph(s), not one');
+  else {
+    const p = paras[0];
+    const get = (re) => { const m = p.match(re); return m ? m.slice(1) : null; };
+    const cnt = get(/Of the (\d+) scored rows, (\d+) read pass and (\d+) read fail, and (\d+) of them are scoped B only/);
+    const cls = get(/(\d+) set-by-non-MDM and (\d+) possible-default/);
+    const dt = get(/^\*\*\[PILOT\]\*\* On (\d{4}-\d{2}-\d{2})/);
+    const bd = get(/Windows build (\d+\.\d+)/);
+    if (!cnt) P.push('the [PILOT] paragraph does not state the scored, pass, fail and B only counts in the fixed form');
+    else if (cnt.map(Number).join() !== [scored, pass, fail, bOnly].join()) P.push('the [PILOT] counts ' + cnt.join('/') + ' differ from the cells ' + [scored, pass, fail, bOnly].join('/'));
+    if (!cls) P.push('the [PILOT] paragraph does not state the class-ruled pass counts');
+    else if (cls.map(Number).join() !== [nonMdm, dflt].join()) P.push('the [PILOT] class-ruled counts differ from the cells');
+    if (!dt || (dates.size === 1 && !dates.has(dt[0]))) P.push('the [PILOT] paragraph date is missing or differs from the cells');
+    if (!bd) P.push('the [PILOT] paragraph names no Windows build');
+  }
+  return { problems: P, scored, pass, fail, bOnly };
+}
+
 // A synthetic recipe body whose links all resolve: the Steps link the script and the manifest by their real paths.
 const WIRE_OK = '# T\n\n## Steps\n\n[s](../../' + SCRIPT + ') and [m](../../' + MANIFEST + ') and [r](25-windows-11-autopilot-build.md#step-3-create-the-deployment-profile) and [self](#steps).\n\n## Next\n\n';
 
@@ -976,6 +1041,35 @@ check('V-161.21-FIXTURES', 'the manifest helper and the row-table helper fire on
     ['a 5.0.1 in recipe 27 outside the two sections fires PINS', pinsProblems(PIN26, PIN27 + '## Steps\n\nversion 5.0.1\n').join('; '), (p) => p.includes('outside')],
     ['a 5.0.1 in recipe 27 inside the callouts stays silent for PINS', pinsProblems(PIN26, PIN27.replace('## Rule Ledger', 'v5.0.1\n\n## Rule Ledger')).join('; '), (p) => p === ''],
   );
+  // Pilot fixtures: a five-row ledger (four scored, one Manual) with the eight owner controls and a [PILOT] paragraph.
+  const pcell = (cell, d = 'manual-audit') => '| ' + [1, '1.1', 'L1', 'S (`p`)', '`eq 1`', '`R`', '`' + d + '`', 'x', 'Both', cell, '-'].join(' | ') + ' |';
+  const PD = 'pre-build 2026-12-19';
+  const pocRow = (id, cell) => '| ' + [id, 'C', '`eq 1`', '`R`', '`planned-route`', 'x', 'Both', cell, '-'].join(' | ') + ' |';
+  const pocCells = { 'OC-1': 'not read', 'OC-2': 'not read (build B)', 'OC-3': 'not read', 'OC-4': PD + ': pass', 'OC-5': PD + ': fail', 'OC-6': PD + ': pass; escrow metadata yes', 'OC-7': PD + ': no', 'OC-8': PD + ': yes' };
+  const ppara = '**[PILOT]** On 2026-12-19 the check read Windows build 26200.1. Of the 4 scored rows, 2 read pass and 2 read fail, and 0 of them are scoped B only. The class-ruled passes are 0 set-by-non-MDM and 1 possible-default.';
+  const pilotOf = (o = {}) => [
+    '# T', '', '## Rule Ledger', '', '### Section 1 (5 rows)', '', mainHead, o.a ?? pcell(PD + ': pass', 'planned-route'), o.b ?? pcell(PD + ': pass (possible-default)', 'planned-route'),
+    o.c ?? pcell(PD + ': fail (not set)', 'planned-route'), o.d ?? pcell(PD + ': fail', 'planned-route'), o.m ?? pcell('not read (manual audit)'), '',
+    '## Owner Controls', '', '| ' + OC_HEAD.join(' | ') + ' |\n|' + '---|'.repeat(OC_HEAD.length), ...OC_IDS.map((id) => pocRow(id, (o.oc && o.oc[id]) ?? pocCells[id])), '',
+    '## Verification', '', o.para ?? ppara, '', '## Rollback/Recovery', '', 'x', '',
+  ].join('\n');
+  const pl = (o) => pilotProblems(pilotOf(o)).problems.join('; ');
+  cases.push(
+    ['a clean pre-build ledger stays silent for PILOT', pl(), (p) => p === ''],
+    ['a scored cell still reading not yet read fires PILOT', pl({ a: pcell('not yet read', 'planned-route') }), (p) => p.includes('not a dated pre-build')],
+    ['a reason outside the closed set fires PILOT', pl({ c: pcell(PD + ': fail (mismatch)', 'planned-route') }), (p) => p.includes('not a dated pre-build')],
+    ['a fail with a class flag fires PILOT', pl({ c: pcell(PD + ': fail (possible-default)', 'planned-route') }), (p) => p.includes('does not belong')],
+    ['a pass with the not set reason fires PILOT', pl({ a: pcell(PD + ': pass (not set)', 'planned-route') }), (p) => p.includes('does not belong')],
+    ['a second pre-build date fires PILOT', pl({ c: pcell('pre-build 2026-12-20: fail (not set)', 'planned-route') }), (p) => p.includes('dates, not one')],
+    ['a changed Manual cell fires PILOT', pl({ m: pcell(PD + ': pass') }), (p) => p.includes('Manual Pilot cell')],
+    ['an OC-6 cell without a reading fires PILOT', pl({ oc: { 'OC-6': 'not yet read' } }), (p) => p.includes('OC-6')],
+    ['an OC-1 cell with a reading fires PILOT', pl({ oc: { 'OC-1': PD + ': no' } }), (p) => p.includes('OC-1')],
+    ['a [PILOT] pass count that differs from the cells fires PILOT', pl({ para: ppara.replace('2 read pass', '3 read pass') }), (p) => p.includes('differ from the cells')],
+    ['a [PILOT] class count that differs from the cells fires PILOT', pl({ para: ppara.replace('0 set-by-non-MDM and 1', '1 set-by-non-MDM and 1') }), (p) => p.includes('class-ruled counts')],
+    ['a [PILOT] date that differs from the cells fires PILOT', pl({ para: ppara.replace('On 2026-12-19', 'On 2026-12-18') }), (p) => p.includes('date')],
+    ['no [PILOT] paragraph fires PILOT', pl({ para: 'None.' }), (p) => p.includes('not one')],
+    ['a [PILOT] paragraph without a build fires PILOT', pl({ para: ppara.replace('Windows build 26200.1', 'a build') }), (p) => p.includes('Windows build')],
+  );
   const problems = cases.filter(([, p, test]) => !test(p)).map(([name]) => 'fixture failed: ' + name);
   if (cisCompare('4.10.2', '4.9.1') <= 0 || cisCompare('4.9', '4.9.1') >= 0) problems.push('cisCompare is not an integer segment compare');
   return problems.length ? bad(problems) : ok(cases.length + ' fixture cases behave as specified');
@@ -1098,6 +1192,14 @@ check('V-161.21-WIRING', 'every relative link of recipe 27 resolves with its fra
 check('V-161.21-PINS', 'recipes 26 and 27 cite v5.0.0, recipe 26 holds no 5.0.1 and links recipe 27, row 23.3 holds no UEFI-lock value, and recipe 27 names 5.0.1 only in its callouts and CISO summary', () => {
   const p = pinsProblems(readRaw(RECIPE26), readRaw(RECIPE));
   return p.length ? bad(p) : ok('both recipes cite 5.0.0; recipe 26 links the ledger and holds no 5.0.1');
+});
+
+// ── V-161.21-PILOT ────────────────────────────────────────────────────────────────────────────
+check('V-161.21-PILOT', 'every scored Pilot cell holds one dated pre-build pass or fail with a closed reason, the Manual cells are unchanged, OC-4 to OC-8 carry the date, and the Verification [PILOT] paragraph states the cells\' counts', () => {
+  const text = readRaw(RECIPE);
+  if (text === null) return bad([RECIPE + ' missing']);
+  const r = pilotProblems(text);
+  return r.problems.length ? bad(r.problems) : ok(r.scored + ' scored Pilot cells: ' + r.pass + ' pass, ' + r.fail + ' fail, ' + r.bOnly + ' scoped B only; the [PILOT] paragraph agrees');
 });
 
 // ── Run ───────────────────────────────────────────────────────────────────────────────────────
