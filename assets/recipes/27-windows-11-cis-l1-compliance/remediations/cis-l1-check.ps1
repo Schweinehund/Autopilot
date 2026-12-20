@@ -40,7 +40,7 @@ cis|prof|cls|scope|pair|mk|store|read|cmp|exp
 4.5.5|L1|pm|Both|MSSLegacy/AllowICMPRedirectsToOverrideOSPFGeneratedRoutes|WinningProvider|backing|HKLM\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters:EnableICMPRedirect|eq|0
 4.5.7|L1|pm|Both|MSSLegacy/AllowTheComputerToIgnoreNetBIOSNameReleaseRequestsExceptFromWINSServers|WinningProvider|backing|HKLM\SYSTEM\CurrentControlSet\Services\NetBT\Parameters:NoNameReleaseOnDemand|eq|1
 4.5.9|L1|pm|Both|ADMX_MSS-legacy/Pol_MSS_SafeDllSearchMode|WinningProvider|backing|HKLM\SYSTEM\CurrentControlSet\Control\Session Manager:SafeDllSearchMode|eq|1
-4.5.12|L1|pm|Both|ADMX_MSS-legacy/Pol_MSS_WarningLevel|WinningProvider|backing|HKLM\SYSTEM\CurrentControlSet\Services\Eventlog\Security:WarningLevel|eq|90
+4.5.12|L1|pm|Both|ADMX_MSS-legacy/Pol_MSS_WarningLevel|WinningProvider|backing|HKLM\SYSTEM\CurrentControlSet\Services\Eventlog\Security:WarningLevel|le|90
 4.6.4.1|L1|pm|Both|ADMX_DnsClient/Turn_Off_Multicast|WinningProvider|backing|HKLM\SOFTWARE\Policies\Microsoft\Windows NT\DNSClient:EnableMulticast|eq|0
 4.6.9.1|L1|pm|Both|Connectivity/ProhibitInstallationAndConfigurationOfNetworkBridge|WinningProvider|backing|HKLM\SOFTWARE\Policies\Microsoft\Windows\NetworkConnections:NC_AllowNetBridge_NLA|eq|0
 4.6.9.2|L1|pm|Both|ADMX_NetworkConnections/NC_ShowSharedAccessUI|WinningProvider|backing|HKLM\SOFTWARE\Policies\Microsoft\Windows\NetworkConnections:NC_ShowSharedAccessUI|eq|0
@@ -200,14 +200,14 @@ cis|prof|cls|scope|pair|mk|store|read|cmp|exp
 37.4|L1|mdmkey|Both|-|-|-|HKLM\SYSTEM\CurrentControlSet\Services\SharedAccess\Parameters\FirewallPolicy\Mdm\DomainProfile\Logging:LogDroppedPackets|eq|1
 37.5|L1|mdmkey|Both|-|-|-|HKLM\SYSTEM\CurrentControlSet\Services\SharedAccess\Parameters\FirewallPolicy\Mdm\DomainProfile\Logging:LogSuccessfulConnections|eq|1
 37.6|L1|mdmkey|Both|-|-|-|HKLM\SYSTEM\CurrentControlSet\Services\SharedAccess\Parameters\FirewallPolicy\Mdm\DomainProfile\Logging:LogFilePath|present|-
-37.7|L1|mdmkey|Both|-|-|-|HKLM\SYSTEM\CurrentControlSet\Services\SharedAccess\Parameters\FirewallPolicy\Mdm\DomainProfile\Logging:LogFileSize|eq|16384
+37.7|L1|mdmkey|Both|-|-|-|HKLM\SYSTEM\CurrentControlSet\Services\SharedAccess\Parameters\FirewallPolicy\Mdm\DomainProfile\Logging:LogFileSize|ge|16384
 37.8|L1|mdmkey|Both|-|-|-|HKLM\SYSTEM\CurrentControlSet\Services\SharedAccess\Parameters\FirewallPolicy\Mdm\StandardProfile:EnableFirewall|eq|1
 37.9|L1|mdmkey|Both|-|-|-|HKLM\SYSTEM\CurrentControlSet\Services\SharedAccess\Parameters\FirewallPolicy\Mdm\StandardProfile:DefaultInboundAction|eq|1
 37.10|L1|mdmkey|Both|-|-|-|HKLM\SYSTEM\CurrentControlSet\Services\SharedAccess\Parameters\FirewallPolicy\Mdm\StandardProfile:DisableNotifications|eq|1
 37.11|L1|mdmkey|Both|-|-|-|HKLM\SYSTEM\CurrentControlSet\Services\SharedAccess\Parameters\FirewallPolicy\Mdm\StandardProfile\Logging:LogSuccessfulConnections|eq|1
 37.12|L1|mdmkey|Both|-|-|-|HKLM\SYSTEM\CurrentControlSet\Services\SharedAccess\Parameters\FirewallPolicy\Mdm\StandardProfile\Logging:LogDroppedPackets|eq|1
 37.13|L1|mdmkey|Both|-|-|-|HKLM\SYSTEM\CurrentControlSet\Services\SharedAccess\Parameters\FirewallPolicy\Mdm\StandardProfile\Logging:LogFilePath|present|-
-37.14|L1|mdmkey|Both|-|-|-|HKLM\SYSTEM\CurrentControlSet\Services\SharedAccess\Parameters\FirewallPolicy\Mdm\StandardProfile\Logging:LogFileSize|eq|16384
+37.14|L1|mdmkey|Both|-|-|-|HKLM\SYSTEM\CurrentControlSet\Services\SharedAccess\Parameters\FirewallPolicy\Mdm\StandardProfile\Logging:LogFileSize|ge|16384
 37.15|L1|mdmkey|Both|-|-|-|HKLM\SYSTEM\CurrentControlSet\Services\SharedAccess\Parameters\FirewallPolicy\Mdm\PublicProfile:EnableFirewall|eq|1
 37.16|L1|mdmkey|Both|-|-|-|HKLM\SYSTEM\CurrentControlSet\Services\SharedAccess\Parameters\FirewallPolicy\Mdm\PublicProfile:AllowLocalIPsecPolicyMerge|eq|0
 37.17|L1|mdmkey|Both|-|-|-|HKLM\SYSTEM\CurrentControlSet\Services\SharedAccess\Parameters\FirewallPolicy\Mdm\PublicProfile:AllowLocalPolicyMerge|eq|0
@@ -216,7 +216,7 @@ cis|prof|cls|scope|pair|mk|store|read|cmp|exp
 37.20|L1|mdmkey|Both|-|-|-|HKLM\SYSTEM\CurrentControlSet\Services\SharedAccess\Parameters\FirewallPolicy\Mdm\PublicProfile\Logging:LogDroppedPackets|eq|1
 37.21|L1|mdmkey|Both|-|-|-|HKLM\SYSTEM\CurrentControlSet\Services\SharedAccess\Parameters\FirewallPolicy\Mdm\PublicProfile\Logging:LogSuccessfulConnections|eq|1
 37.22|L1|mdmkey|Both|-|-|-|HKLM\SYSTEM\CurrentControlSet\Services\SharedAccess\Parameters\FirewallPolicy\Mdm\PublicProfile\Logging:LogFilePath|present|-
-37.23|L1|mdmkey|Both|-|-|-|HKLM\SYSTEM\CurrentControlSet\Services\SharedAccess\Parameters\FirewallPolicy\Mdm\PublicProfile\Logging:LogFileSize|eq|16384
+37.23|L1|mdmkey|Both|-|-|-|HKLM\SYSTEM\CurrentControlSet\Services\SharedAccess\Parameters\FirewallPolicy\Mdm\PublicProfile\Logging:LogFileSize|ge|16384
 45.1|L1|pm|Both|LanmanServer/AuditClientDoesNotSupportEncryption|WinningProvider|backing|HKLM\SOFTWARE\Policies\Microsoft\Windows\LanmanServer:AuditClientDoesNotSupportEncryption|eq|1
 45.2|L1|pm|Both|LanmanServer/AuditClientDoesNotSupportSigning|WinningProvider|backing|HKLM\SOFTWARE\Policies\Microsoft\Windows\LanmanServer:AuditClientDoesNotSupportSigning|eq|1
 45.3|L1|pm|Both|LanmanServer/AuditInsecureGuestLogon|WinningProvider|backing|HKLM\SOFTWARE\Policies\Microsoft\Windows\LanmanServer:AuditInsecureGuestLogon|eq|1
@@ -356,9 +356,9 @@ cis|prof|cls|scope|pair|mk|store|read|cmp|exp
 106.2.1.3|L1|manual|Both|-|-|-|-|eq|Require
 106.2.1.4|L1|manual|Both|-|-|-|-|eq|Require
 107.1|L1|mdmkey|Both|-|-|-|HKLM\SOFTWARE\Microsoft\Policies\LAPS:BackupDirectory|eq|1
-107.2|L1|mdmkey|Both|-|-|-|HKLM\SOFTWARE\Microsoft\Policies\LAPS:PasswordAgeDays|eq|30
+107.2|L1|mdmkey|Both|-|-|-|HKLM\SOFTWARE\Microsoft\Policies\LAPS:PasswordAgeDays|le|30
 107.3|L1|mdmkey|Both|-|-|-|HKLM\SOFTWARE\Microsoft\Policies\LAPS:PasswordComplexity|in|4,6,7,8
-107.4|L1|mdmkey|Both|-|-|-|HKLM\SOFTWARE\Microsoft\Policies\LAPS:PasswordLength|eq|15
+107.4|L1|mdmkey|Both|-|-|-|HKLM\SOFTWARE\Microsoft\Policies\LAPS:PasswordLength|ge|15
 107.5|L1|mdmkey|Both|-|-|-|HKLM\SOFTWARE\Microsoft\Policies\LAPS:PostAuthenticationActions|in|3,5
 107.6|L1|mdmkey|Both|-|-|-|HKLM\SOFTWARE\Microsoft\Policies\LAPS:PostAuthenticationResetDelay|in|1,2,3,4,5,6,7,8
 OC-4|OC|oc-join|Both|-|-|-|dsregcmd /status|eq|aadj=yes dj=no
@@ -436,9 +436,18 @@ function Test-CisComparator {
     switch ($Cmp) {
         'present' { return ($a -ne '') }
         { $_ -in 'eq', 'eq-or-absent' } { return (Compare-CisValue -Actual $a -Expected $Expected) -eq 0 }
-        'ne' { return (Compare-CisValue -Actual $a -Expected $Expected) -ne 0 }
-        'ge' { return (Compare-CisValue -Actual $a -Expected $Expected) -ge 0 }
-        'le' { return (Compare-CisValue -Actual $a -Expected $Expected) -le 0 }
+        'ne' {
+            $y = 0L
+            if (-not [long]::TryParse($Expected, [ref]$y)) { return (Compare-CisValue -Actual $a -Expected $Expected) -ne 0 }
+            $x = 0L
+            return ([long]::TryParse($a, [ref]$x) -and $x -ne $y)
+        }
+        { $_ -in 'ge', 'le' } {
+            # A bound only holds for integers: a value that does not parse fails closed.
+            $x = 0L; $y = 0L
+            if (-not ([long]::TryParse($a, [ref]$x) -and [long]::TryParse($Expected, [ref]$y))) { return $false }
+            return $(if ($Cmp -eq 'ge') { $x -ge $y } else { $x -le $y })
+        }
         'in' {
             foreach ($e in $Expected.Split(',')) { if ((Compare-CisValue -Actual $a -Expected $e.Trim()) -eq 0) { return $true } }
             return $false
@@ -448,7 +457,7 @@ function Test-CisComparator {
     }
 }
 
-# Numeric when both sides parse as integers, ordinal (case-insensitive) otherwise.
+# Used by eq, in and text ne: numeric when both sides parse as integers, ordinal (case-insensitive) otherwise.
 function Compare-CisValue {
     param([string]$Actual, [string]$Expected)
     $x = 0L; $y = 0L

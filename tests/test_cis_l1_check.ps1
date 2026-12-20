@@ -131,6 +131,23 @@ Describe 'Comparator' {
         Test-CisComparator -Cmp 'present' -Actual 'x' -Expected '-' | Should -BeTrue
         Test-CisComparator -Cmp 'present' -Actual '' -Expected '-' | Should -BeFalse
     }
+    It 'fails ge and le on a value that is not an integer' {
+        Test-CisComparator -Cmp 'ge' -Actual 'x' -Expected '32768' | Should -BeFalse
+        Test-CisComparator -Cmp 'le' -Actual ([byte[]](0, 128, 0, 0)) -Expected '90' | Should -BeFalse
+    }
+    It 'still compares a numeric string as a number' {
+        Test-CisComparator -Cmp 'ge' -Actual '40000' -Expected '32768' | Should -BeTrue
+        Test-CisComparator -Cmp 'le' -Actual '9' -Expected '10' | Should -BeTrue
+    }
+    It 'fails ne on a non-integer when Expected is numeric' {
+        Test-CisComparator -Cmp 'ne' -Actual 'x' -Expected '5' | Should -BeFalse
+        Test-CisComparator -Cmp 'ne' -Actual 4 -Expected '5' | Should -BeTrue
+        Test-CisComparator -Cmp 'ne' -Actual 5 -Expected '5' | Should -BeFalse
+    }
+    It 'keeps the case-insensitive string compare for ne when Expected is text' {
+        Test-CisComparator -Cmp 'ne' -Actual 'RenamedAdmin' -Expected 'Administrator' | Should -BeTrue
+        Test-CisComparator -Cmp 'ne' -Actual 'administrator' -Expected 'Administrator' | Should -BeFalse
+    }
 }
 
 Describe 'PolicyManager proof (D-39, D-43)' {
@@ -803,6 +820,23 @@ Describe 'Full row table (D-01, D-08, D-14, D-18, D-21, D-40)' {
             $r.result | Should -Be 'pass'
             $r.marker | Should -Be 'mdm'
             $r.value_state | Should -Be 'match'
+        }
+    }
+    It 'bounds six rows with le or ge: stricter and the bound itself pass, a looser value fails' {
+        $cases = @(
+            @('4.5.12', 'le', '90', @(80, 90), @(95)),
+            @('37.7', 'ge', '16384', @(32768, 16384), @(8192)),
+            @('37.14', 'ge', '16384', @(32768, 16384), @(8192)),
+            @('37.23', 'ge', '16384', @(32768, 16384), @(8192)),
+            @('107.2', 'le', '30', @(14, 30), @(31)),
+            @('107.4', 'ge', '15', @(20, 15), @(14))
+        )
+        foreach ($c in $cases) {
+            $row = @($script:Full | Where-Object { $_.cis -eq $c[0] })[0]
+            $row.cmp | Should -Be $c[1]
+            $row.exp | Should -Be $c[2]
+            foreach ($v in $c[3]) { Test-CisComparator -Cmp $row.cmp -Actual $v -Expected $row.exp | Should -BeTrue }
+            foreach ($v in $c[4]) { Test-CisComparator -Cmp $row.cmp -Actual $v -Expected $row.exp | Should -BeFalse }
         }
     }
     It 'gives every secedit row of the real table a spec that parses' {

@@ -269,7 +269,7 @@ const GUID_RE = /[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-
 // Orchestrator ruling: Microsoft's public power-setting subgroup GUID is part of the read path of exactly these two rows.
 const POWER_GUID = '0e796bdb-100d-47d6-a2d5-f7d2daa51f51';
 const POWER_ROWS = new Set(['4.10.29.5.1', '4.10.29.5.2']);
-const KEY_CALLS = ['GetKeyProtectorNumericalPassword', 'Get-BitLockerVolume', 'manage-bde'];
+const KEY_CALLS = ['GetKeyProtectorNumericalPassword', 'Get-BitLockerVolume', 'manage-bde', '.RecoveryPassword'];
 
 // files: [{ rel, text, kind }] with kind 'script' or 'other'. Returns problems as counts and relative paths only.
 export function secretProblems(files, audit = new Set()) {
@@ -913,6 +913,8 @@ check('V-161.21-FIXTURES', 'the manifest helper and the row-table helper fire on
     ['a 48-digit shape built from pieces fires NOSECRETS', sp2('$k = "' + Array(8).fill('123456').join('-') + '"\n'), (p) => p.includes('recovery-key')],
     ['an e-mail shape fires NOSECRETS', sp2('$m = "' + ['someone', 'example.com'].join('@') + '"\n'), (p) => p.includes('e-mail')],
     ['a key-material call fires NOSECRETS', sp2('Get-BitLockerVolume\n'), (p) => p.includes('key-material')],
+    ['a .RecoveryPassword read fires NOSECRETS', sp2('$k = $v.RecoveryPassword\n'), (p) => p.includes('key-material')],
+    ['an FVE RecoveryPassword value name in the row table is silent', sp2('', audRow + '\n4.11.7.2.3|L1|pm|Both|A/B|WinningProvider|backing|HKLM\\S\\FVE:OSRecoveryPassword|eq|1'), (p) => p === ''],
     ['the power-setting GUID on its own row is silent', sp2('', audRow + '\n4.10.29.5.1|L1|pm|Both|A/B|WinningProvider|backing|HKLM\\S\\' + POWER_GUID + ':V|eq|1'), (p) => p === ''],
     ['the power-setting GUID on any other row fires NOSECRETS', sp2('', audRow + '\n4.10.29.5.9|L1|pm|Both|A/B|WinningProvider|backing|HKLM\\S\\' + POWER_GUID + ':V|eq|1'), (p) => p.includes('outside the auditpol rows')],
     ['another GUID on a power-setting row fires NOSECRETS', sp2('', audRow + '\n4.10.29.5.1|L1|pm|Both|A/B|WinningProvider|backing|HKLM\\S\\' + guid + ':V|eq|1'), (p) => p.includes('outside the auditpol rows')],
