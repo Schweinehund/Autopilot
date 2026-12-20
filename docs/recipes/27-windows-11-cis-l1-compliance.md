@@ -948,19 +948,28 @@ Remove-Item -LiteralPath $p -Recurse -Force
 
 ## Summary for the CISO
 
-This draft is ready to forward. Its pre-build line holds the one reading taken so far, and it stays as written until design item 5 delivers the settings and the check reads them again.
+This summary is ready to forward. It holds the one reading taken so far, before any CIS setting reached a device, and it waits for no ruling: the check reads every row as written while you decide.
 
-**What was read.** A report-only check reads a build A device against version 5.0.0 of the CIS benchmark for Intune on Windows 11. The ledger takes its 419 rows from the owner's licensed copy of the v5.0.0 PDF, and it takes its conflict notes from the owner's baseline workbook. The check scores 329 Automated Level 1 and BitLocker rows, doesn't read 7 manual rows, and defers 83 Level 2 rows. It changes no setting.
+**What was read.** A report-only check reads a build A device against version 5.0.0 of the CIS benchmark for Intune on Windows 11, and it changes no setting. The ledger takes its 419 rows from the owner's licensed copy of the v5.0.0 PDF and its conflict notes from the owner's baseline workbook. The check scores 329 Automated Level 1 and BitLocker rows, doesn't read 7 manual rows and defers 83 Level 2 rows.
 
-**Totals.** 4 rows have a documented route, 311 have a planned route, 8 are check-only, 6 wait on a decision, 0 are exceptions, 7 are manual and 83 are deferred. Eight owner controls sit outside these totals.
+**Totals and the pre-build reading.** 4 rows have a documented route, 311 have a planned route, 8 are check-only, 6 wait on a decision, 0 are exceptions, 7 are manual and 83 are deferred. On 2026-12-19, on Windows build 26200.7922, 41 of the 329 scored rows read pass and 288 read fail. Nothing delivers most of these settings yet, so the failures are expected. The positive-control gate passed, which shows that the check recognizes a setting that Intune delivered. Twenty native rows read the policy's backing registry location, and they stay unproven until the first reading after design item 5.
 
-**Pre-build reading:** 41 of the 329 scored rows read pass and 288 read fail on 2026-12-19, on Windows build 26200.7922. The check ran on the build A pilot before any CIS setting reached it.
+**Decisions waiting on you.** Six scored rows and one owner control wait on a ruling, and each blocks full compliance until you rule. [Decisions Pending the CISO](#decisions-pending-the-ciso) gives the options and a recommended default for each.
 
-**Open decisions.** Four decisions wait on a ruling, and the check doesn't wait for them. They cover the four print driver rows against the three print models, row 104.2 against the zero-day ring deferral, row 82.10 and the Windows Subsystem for Linux, and the Defender Antivirus benchmark line on build A, where SentinelOne is the equivalent control and design item 6 settles it. [Decisions Pending the CISO](#decisions-pending-the-ciso) has the options.
+- Rows 4.7.8 (`eq 1`), 4.7.10 (`eq 0`), 4.7.11 (`eq 0`) and 4.10.20.1.2 (`eq 1`), Scope Both: the build lets standard users add printers under the print-server and serverless-service models, and the direct-IP model installs a local driver.
+- Row 104.2 (`ge 180`), Scope Both: recipe 09 sets the ring's feature update deferral to 0, and one ring can't hold both values.
+- Row 82.10 (`eq-or-absent 4`), Scope Both: the build must first confirm that no developer or AI workload needs the Windows Subsystem for Linux.
+- OC-1, Scope Both: the Defender Antivirus benchmark line conflicts with SentinelOne on build A, and design item 6 settles it.
 
-**Class rulings.** Three classes hold reads that can't prove a setting was set: policy hive (no row today), service Start (row 82.13) and backing registry (no row today). The CSV flags each pass in these classes, and you can override any row: score it on the value in effect, or mark it `manual-audit`.
+**Owner controls.** The eight sit outside the totals. The pilot read OC-4 as pass, OC-5 as fail and OC-6 as pass with escrow metadata present. The read-only Graph read found no one-day grace (OC-7) and Company Portal assigned to build A, with the Store block not read (OC-8). OC-1 to OC-3 are not read.
 
-**Full compliance.** Full CIS compliance at v5.0.0 means that every scored row reads pass on a build A device or carries an exception that you ruled. Any row that waits on a decision blocks it. Version 5.0.1 is reviewed only after that.
+**Class rulings.** Three classes hold reads that can't prove a setting was set. Name any row to move it to `manual-audit`, which stops the check reading it, or to `decision-pending-CISO`, which blocks full compliance until you rule.
+
+- policy hive: no row today. Name any row you want moved.
+- service Start: row 82.13. Name the row, or leave it to score on the value in effect.
+- backing registry: no row today. Name any row you want moved.
+
+**Full compliance.** Full CIS compliance at v5.0.0 means that every scored row reads pass on a build A device or carries an exception that you ruled, and any `decision-pending-CISO` row blocks it. Version 5.0.1 is reviewed only after that.
 
 ## See Also
 
