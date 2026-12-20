@@ -647,6 +647,7 @@ No open blockers. v1.22 shipped clean: 39/39 Validated, 6/6 phases verified, mil
 | 261217-mah | 161.19 review fixes: WR-01..07 and IN-01..04 in recipes 25 and 26 and the filename-map canary comment; all 11 dispositions fixed | 2026-12-17 | 20d4fb40 | [261217-mah-161-19-review-fixes-for-recipes-25-and-2](./quick/261217-mah-161-19-review-fixes-for-recipes-25-and-2/) |
 | 261217-rfi | Fix 161.19 re-review findings WR-06 and IN-05 in recipes 25 and 26 | 2026-12-17 | bf8f6be3 | [261217-rfi-fix-161-19-re-review-findings-wr-06-and-](./quick/261217-rfi-fix-161-19-re-review-findings-wr-06-and-/) |
 | 261218-woj | 161.20 ponytail fixes before plan 08: Recovery Lock hand-read with sudo, lsOwner accepts unread, backlog 999.99 SUMMARY recount; gates equal, needle scan hits=0 | 2026-12-18 | ca54dfc8 | [261218-woj-ponytail-fixes-161-20-sudo-reclock-and-l](./quick/261218-woj-ponytail-fixes-161-20-sudo-reclock-and-l/) |
+| 261219-ri9 | 161.21 close fixes to the report-only CIS check (WR-03, WR-06, WR-07, WR-09, ponytail 1-3, SECURITY F-2) | 2026-12-19 | a92caf8f | [261219-ri9-phase-161-21-close-fixes-to-the-report-o](./quick/261219-ri9-phase-161-21-close-fixes-to-the-report-o/) |
 
 ### Roadmap Evolution
 
