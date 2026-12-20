@@ -809,7 +809,7 @@ Plans:
 The discussion pins the benchmark version, because the workbook and the owner's PDF say v5.0.0 while recipe 26 cites v5.0.1 from Tenable's audit file. No CIS policy is created or assigned in this phase: the settings catalog delivery is design item 5. The recipe cites recommendations by number and value, never by CIS prose. Tenant names, group IDs, and the workbook's row IDs and policy names stay in the private ledger, never in the repo. Inserted 2026-12-17 by owner ruling, one phase at a time. The design and owner rulings 1-10 are in `.planning/specs/2026-12-15-windows-11-autopilot-cis-l1-design.md` (item 4 of its proposed shape, with its 2026-12-17 scope note), and the phase discussion reads it as its starting context.
 **Requirements**: WIN-15, WIN-16, WIN-17, WIN-18
 **Depends on:** Phase 161.19 (the Hello rows recorded as CISO exceptions), Phase 161.18 (the build A pilot)
-**Plans:** 9/12 plans executed
+**Plans:** 10/12 plans executed
 
 Plans:
 **Wave 1**
@@ -840,7 +840,7 @@ Plans:
 - [x] 161.21-08-PLAN.md — Upload: script hash, tenant read batch, owner go-ahead, then the detection-only Remediation assigned to build A
 
 **Wave 10** *(blocked on Wave 9 completion)*
-- [ ] 161.21-09-PLAN.md — Pre-build pilot rounds with count-only CSV intake, positive-control gate and triage, then freeze and Pilot cells
+- [x] 161.21-09-PLAN.md — Pre-build pilot rounds with count-only CSV intake, positive-control gate and triage, then freeze and Pilot cells
 
 **Wave 11** *(blocked on Wave 10 completion)*
 - [ ] 161.21-10-PLAN.md — CISO summary and ring routes from the pilot reading, decisions-applied workbook copy, fact-check judge and adversarial review
