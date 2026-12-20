@@ -1,5 +1,1799 @@
 {
-  "rows": {},
-  "include": [],
-  "exclude": {}
+  "rows": {
+    "4.5.1": {
+      "value": {
+        "choice": 0
+      },
+      "reason": "admx-state",
+      "idAlt": [
+        "device_vendor_msft_policy_config_admx_mss_legacy_pol_mss_autoadminlogon"
+      ]
+    },
+    "4.5.9": {
+      "value": {
+        "choice": 1
+      },
+      "reason": "admx-state",
+      "idAlt": [
+        "device_vendor_msft_policy_config_admx_mss_legacy_pol_mss_safedllsearchmode"
+      ]
+    },
+    "4.5.12": {
+      "value": {
+        "choice": 1,
+        "child": {
+          "ref": "4.5.12",
+          "value": 90
+        }
+      },
+      "reason": "admx-state",
+      "idAlt": [
+        "device_vendor_msft_policy_config_admx_mss_legacy_pol_mss_warninglevel"
+      ]
+    },
+    "4.6.4.1": {
+      "value": {
+        "choice": 1
+      },
+      "reason": "admx-state"
+    },
+    "4.6.9.2": {
+      "value": {
+        "choice": 1
+      },
+      "reason": "admx-state"
+    },
+    "4.6.9.3": {
+      "value": {
+        "choice": 1
+      },
+      "reason": "admx-state"
+    },
+    "4.6.11.1": {
+      "value": {
+        "choice": 1,
+        "child": {
+          "ref": "4.6.11.1",
+          "string": "RequireMutualAuthentication=1, RequireIntegrity=1, RequirePrivacy=1"
+        }
+      },
+      "reason": "explicit-eq"
+    },
+    "4.6.18.1": {
+      "value": {
+        "choice": 1,
+        "child": {
+          "ref": "4.6.18.1",
+          "value": 3
+        }
+      },
+      "reason": "admx-state"
+    },
+    "4.7.1": {
+      "value": {
+        "choice": 0
+      },
+      "reason": "admx-state"
+    },
+    "4.7.2": {
+      "value": {
+        "choice": 1,
+        "child": {
+          "ref": "4.7.2",
+          "value": 1
+        }
+      },
+      "reason": "explicit-eq"
+    },
+    "4.7.3": {
+      "value": {
+        "choice": 1,
+        "child": {
+          "ref": "4.7.3",
+          "value": 0
+        }
+      },
+      "reason": "explicit-eq"
+    },
+    "4.7.4": {
+      "value": {
+        "choice": 1,
+        "child": {
+          "ref": "4.7.4",
+          "value": 0
+        }
+      },
+      "reason": "explicit-eq"
+    },
+    "4.7.5": {
+      "value": {
+        "choice": 1,
+        "child": {
+          "ref": "4.7.5",
+          "value": 0
+        }
+      },
+      "reason": "any-member-compliant"
+    },
+    "4.7.6": {
+      "value": {
+        "choice": 1,
+        "child": {
+          "ref": "4.7.6",
+          "value": 5
+        }
+      },
+      "reason": "explicit-eq"
+    },
+    "4.7.7": {
+      "value": {
+        "choice": 1,
+        "child": {
+          "ref": "4.7.7",
+          "value": 0
+        }
+      },
+      "reason": "explicit-eq"
+    },
+    "4.7.9": {
+      "value": {
+        "choice": 1,
+        "child": {
+          "ref": "4.7.9",
+          "value": 1
+        }
+      },
+      "reason": "explicit-eq"
+    },
+    "4.7.10": {
+      "value": {
+        "choice": 1,
+        "child": {
+          "ref": "4.7.10",
+          "value": 0
+        }
+      },
+      "reason": "explicit-eq"
+    },
+    "4.7.11": {
+      "value": {
+        "choice": 1,
+        "child": {
+          "ref": "4.7.11",
+          "value": 0
+        }
+      },
+      "reason": "explicit-eq"
+    },
+    "4.10.4.1": {
+      "value": {
+        "choice": 1
+      },
+      "reason": "admx-state"
+    },
+    "4.10.5.1": {
+      "value": {
+        "choice": 1,
+        "child": {
+          "ref": "4.10.5.1",
+          "value": 0
+        }
+      },
+      "reason": "admx-state"
+    },
+    "4.10.9.1.1": {
+      "value": {
+        "choice": 1,
+        "child": {
+          "ref": "4.10.9.1.1",
+          "value": 1
+        }
+      },
+      "reason": "explicit-eq"
+    },
+    "4.10.9.1.2": {
+      "value": {
+        "choice": 1,
+        "child": {
+          "ref": "4.10.9.1.2",
+          "value": 1
+        }
+      },
+      "reason": "explicit-eq"
+    },
+    "4.10.9.1.3": {
+      "value": {
+        "choice": 1,
+        "child": {
+          "ref": "4.10.9.1.3",
+          "string": "<DEVICE_SETUP_CLASS_LIST>"
+        }
+      },
+      "reason": "placeholder"
+    },
+    "4.10.13.1": {
+      "value": {
+        "choice": 1,
+        "child": {
+          "ref": "4.10.13.1",
+          "value": 3
+        }
+      },
+      "reason": "explicit-eq"
+    },
+    "4.10.19.1": {
+      "value": {
+        "choice": 0
+      },
+      "reason": "admx-state"
+    },
+    "4.10.20.1.2": {
+      "value": {
+        "choice": 1
+      },
+      "reason": "admx-state",
+      "scope": "both",
+      "id": "device_vendor_msft_policy_config_admx_icm_disablewebpnpdownload_2"
+    },
+    "4.10.26.1": {
+      "value": {
+        "choice": 1
+      },
+      "reason": "admx-state"
+    },
+    "4.10.26.3": {
+      "value": {
+        "choice": 1
+      },
+      "reason": "admx-state",
+      "status": "pending-d27"
+    },
+    "4.10.26.4": {
+      "status": "pending-d27"
+    },
+    "4.10.44.1.1": {
+      "value": {
+        "choice": 1
+      },
+      "reason": "admx-state"
+    },
+    "4.10.44.1.2": {
+      "value": {
+        "choice": 0
+      },
+      "reason": "admx-state"
+    },
+    "4.11.5.1": {
+      "value": {
+        "choice": 0
+      },
+      "reason": "smallest-including-list"
+    },
+    "4.11.5.2": {
+      "value": {
+        "choice": 1
+      },
+      "reason": "smallest-including-list"
+    },
+    "4.11.6.2": {
+      "value": {
+        "choice": 1,
+        "child": {
+          "ref": "4.11.6.2",
+          "value": 1
+        }
+      },
+      "reason": "explicit-eq"
+    },
+    "4.11.6.3": {
+      "value": {
+        "choice": 1,
+        "child": {
+          "ref": "4.11.6.3",
+          "value": 255
+        }
+      },
+      "reason": "explicit-eq"
+    },
+    "4.11.7.1.1": {
+      "value": {
+        "choice": 1,
+        "child": {
+          "ref": "4.11.7.1.1",
+          "value": 1
+        }
+      },
+      "reason": "explicit-eq"
+    },
+    "4.11.7.1.2": {
+      "value": {
+        "choice": 1,
+        "child": {
+          "ref": "4.11.7.1.2",
+          "value": 2
+        }
+      },
+      "reason": "explicit-eq"
+    },
+    "4.11.7.1.3": {
+      "value": {
+        "choice": 1,
+        "child": {
+          "ref": "4.11.7.1.3",
+          "value": 2
+        }
+      },
+      "reason": "explicit-eq"
+    },
+    "4.11.7.1.4": {
+      "value": {
+        "choice": 1,
+        "child": {
+          "ref": "4.11.7.1.4",
+          "value": 1
+        }
+      },
+      "reason": "explicit-eq"
+    },
+    "4.11.7.1.5": {
+      "value": {
+        "choice": 1,
+        "child": {
+          "ref": "4.11.7.1.5",
+          "value": 1
+        }
+      },
+      "reason": "explicit-eq"
+    },
+    "4.11.7.1.6": {
+      "value": {
+        "choice": 1,
+        "child": {
+          "ref": "4.11.7.1.6",
+          "value": 0
+        }
+      },
+      "reason": "explicit-eq"
+    },
+    "4.11.7.1.7": {
+      "value": {
+        "choice": 1,
+        "child": {
+          "ref": "4.11.7.1.7",
+          "value": 1
+        }
+      },
+      "reason": "explicit-eq"
+    },
+    "4.11.7.1.8": {
+      "value": {
+        "choice": 1,
+        "child": {
+          "ref": "4.11.7.1.8",
+          "value": 0
+        }
+      },
+      "reason": "explicit-eq"
+    },
+    "4.11.7.2.1": {
+      "value": {
+        "choice": 1,
+        "child": {
+          "ref": "4.11.7.2.1",
+          "value": 1
+        }
+      },
+      "reason": "explicit-eq"
+    },
+    "4.11.7.2.2": {
+      "value": {
+        "choice": 1,
+        "child": {
+          "ref": "4.11.7.2.2",
+          "value": 0
+        }
+      },
+      "reason": "explicit-eq"
+    },
+    "4.11.7.2.3": {
+      "value": {
+        "choice": 1,
+        "child": {
+          "ref": "4.11.7.2.3",
+          "value": 1
+        }
+      },
+      "reason": "explicit-eq"
+    },
+    "4.11.7.2.4": {
+      "value": {
+        "choice": 1,
+        "child": {
+          "ref": "4.11.7.2.4",
+          "value": 0
+        }
+      },
+      "reason": "explicit-eq"
+    },
+    "4.11.7.2.5": {
+      "value": {
+        "choice": 1,
+        "child": {
+          "ref": "4.11.7.2.5",
+          "value": 1
+        }
+      },
+      "reason": "explicit-eq"
+    },
+    "4.11.7.2.6": {
+      "value": {
+        "choice": 1,
+        "child": {
+          "ref": "4.11.7.2.6",
+          "value": 1
+        }
+      },
+      "reason": "explicit-eq"
+    },
+    "4.11.7.2.7": {
+      "value": {
+        "choice": 1,
+        "child": {
+          "ref": "4.11.7.2.7",
+          "value": 1
+        }
+      },
+      "reason": "explicit-eq"
+    },
+    "4.11.7.2.8": {
+      "value": {
+        "choice": 1,
+        "child": {
+          "ref": "4.11.7.2.8",
+          "value": 1
+        }
+      },
+      "reason": "explicit-eq"
+    },
+    "4.11.7.2.9": {
+      "value": {
+        "choice": 1,
+        "child": {
+          "ref": "4.11.7.2.9",
+          "value": 2
+        }
+      },
+      "reason": "weakest-in-list"
+    },
+    "4.11.7.3.1": {
+      "value": {
+        "choice": 1,
+        "child": {
+          "ref": "4.11.7.3.1",
+          "value": 1
+        }
+      },
+      "reason": "explicit-eq"
+    },
+    "4.11.7.3.2": {
+      "value": {
+        "choice": 1,
+        "child": {
+          "ref": "4.11.7.3.2",
+          "value": 0
+        }
+      },
+      "reason": "explicit-eq"
+    },
+    "4.11.7.4": {
+      "value": {
+        "choice": 1,
+        "child": {
+          "ref": "4.11.7.4",
+          "value": 6
+        }
+      },
+      "reason": "weakest-in-list"
+    },
+    "4.11.7.5": {
+      "value": {
+        "choice": 1,
+        "child": {
+          "ref": "4.11.7.5",
+          "value": 6
+        }
+      },
+      "reason": "weakest-in-list"
+    },
+    "4.11.7.6": {
+      "value": {
+        "choice": 1,
+        "child": {
+          "ref": "4.11.7.6",
+          "value": 6
+        }
+      },
+      "reason": "weakest-in-list"
+    },
+    "4.11.8.3": {
+      "value": {
+        "choice": 1
+      },
+      "reason": "admx-state"
+    },
+    "4.11.15.1.2": {
+      "value": {
+        "int": 32768
+      },
+      "reason": "boundary-of-range"
+    },
+    "4.11.15.2.1": {
+      "value": {
+        "choice": 0
+      },
+      "reason": "admx-state"
+    },
+    "4.11.15.2.2": {
+      "value": {
+        "int": 196608
+      },
+      "reason": "boundary-of-range"
+    },
+    "4.11.15.3.1": {
+      "value": {
+        "choice": 0
+      },
+      "reason": "admx-state"
+    },
+    "4.11.15.3.2": {
+      "value": {
+        "choice": 1,
+        "child": {
+          "ref": "4.11.15.3.2",
+          "value": 32768
+        }
+      },
+      "reason": "admx-state"
+    },
+    "4.11.15.4.1": {
+      "value": {
+        "choice": 0
+      },
+      "reason": "admx-state"
+    },
+    "4.11.15.4.2": {
+      "value": {
+        "int": 32768
+      },
+      "reason": "boundary-of-range"
+    },
+    "4.11.18.1": {
+      "value": {
+        "choice": 1,
+        "child": {
+          "ref": "4.11.18.1",
+          "option": "block"
+        }
+      },
+      "reason": "admx-state"
+    },
+    "4.11.18.4": {
+      "value": {
+        "choice": 0
+      },
+      "reason": "admx-state",
+      "scope": "both",
+      "id": "device_vendor_msft_policy_config_admx_windowsexplorer_shellprotocolprotectedmodetitle_2"
+    },
+    "4.11.27.1": {
+      "value": {
+        "choice": 1
+      },
+      "reason": "admx-state"
+    },
+    "4.11.30.1": {
+      "value": {
+        "choice": 1
+      },
+      "reason": "admx-state"
+    },
+    "4.11.35.3.2": {
+      "value": {
+        "choice": 1
+      },
+      "reason": "admx-state",
+      "scope": "both",
+      "id": "device_vendor_msft_policy_config_admx_terminalserver_ts_client_disable_password_saving_2"
+    },
+    "4.11.35.4.9.3": {
+      "value": {
+        "choice": 1,
+        "child": {
+          "ref": "4.11.35.4.9.3",
+          "value": 2
+        }
+      },
+      "reason": "admx-state"
+    },
+    "4.11.35.4.9.4": {
+      "value": {
+        "choice": 1
+      },
+      "reason": "admx-state"
+    },
+    "4.11.35.4.9.5": {
+      "value": {
+        "choice": 1,
+        "child": {
+          "ref": "4.11.35.4.9.5",
+          "value": 3
+        }
+      },
+      "reason": "explicit-eq"
+    },
+    "4.11.35.4.11.1": {
+      "value": {
+        "choice": 0
+      },
+      "reason": "admx-state"
+    },
+    "4.11.41.1": {
+      "value": {
+        "choice": 1
+      },
+      "reason": "admx-state",
+      "scope": "both",
+      "id": "device_vendor_msft_policy_config_admx_windowsstore_disableosupgrade_2"
+    },
+    "6.1": {
+      "key": "audit",
+      "id": "device_vendor_msft_policy_config_audit_accountlogon_auditcredentialvalidation",
+      "value": {
+        "choice": 3
+      },
+      "reason": "explicit-eq"
+    },
+    "6.2": {
+      "key": "audit",
+      "id": "device_vendor_msft_policy_config_audit_logonlogoff_auditaccountlockout",
+      "value": {
+        "choice": 2
+      },
+      "reason": "smallest-including-list"
+    },
+    "6.3": {
+      "key": "audit",
+      "id": "device_vendor_msft_policy_config_audit_logonlogoff_auditgroupmembership",
+      "value": {
+        "choice": 1
+      },
+      "reason": "smallest-including-list"
+    },
+    "6.4": {
+      "key": "audit",
+      "id": "device_vendor_msft_policy_config_audit_logonlogoff_auditlogoff",
+      "value": {
+        "choice": 1
+      },
+      "reason": "smallest-including-list"
+    },
+    "6.5": {
+      "key": "audit",
+      "id": "device_vendor_msft_policy_config_audit_logonlogoff_auditlogon",
+      "value": {
+        "choice": 3
+      },
+      "reason": "explicit-eq"
+    },
+    "6.6": {
+      "key": "audit",
+      "id": "device_vendor_msft_policy_config_audit_accountmanagement_auditapplicationgroupmanagement",
+      "value": {
+        "choice": 3
+      },
+      "reason": "explicit-eq"
+    },
+    "6.7": {
+      "key": "audit",
+      "id": "device_vendor_msft_policy_config_audit_policychange_auditauthenticationpolicychange",
+      "value": {
+        "choice": 1
+      },
+      "reason": "smallest-including-list"
+    },
+    "6.8": {
+      "key": "audit",
+      "id": "device_vendor_msft_policy_config_audit_policychange_auditauthorizationpolicychange",
+      "value": {
+        "choice": 1
+      },
+      "reason": "smallest-including-list"
+    },
+    "6.9": {
+      "key": "audit",
+      "id": "device_vendor_msft_policy_config_audit_policychange_auditauditpolicychange",
+      "value": {
+        "choice": 1
+      },
+      "reason": "smallest-including-list"
+    },
+    "6.10": {
+      "key": "audit",
+      "id": "device_vendor_msft_policy_config_audit_objectaccess_auditfileshare",
+      "value": {
+        "choice": 3
+      },
+      "reason": "explicit-eq"
+    },
+    "6.11": {
+      "key": "audit",
+      "id": "device_vendor_msft_policy_config_audit_logonlogoff_auditotherlogonlogoffevents",
+      "value": {
+        "choice": 3
+      },
+      "reason": "explicit-eq"
+    },
+    "6.12": {
+      "key": "audit",
+      "id": "device_vendor_msft_policy_config_audit_accountmanagement_auditsecuritygroupmanagement",
+      "value": {
+        "choice": 1
+      },
+      "reason": "smallest-including-list"
+    },
+    "6.13": {
+      "key": "audit",
+      "id": "device_vendor_msft_policy_config_audit_system_auditsecuritysystemextension",
+      "value": {
+        "choice": 1
+      },
+      "reason": "smallest-including-list"
+    },
+    "6.14": {
+      "key": "audit",
+      "id": "device_vendor_msft_policy_config_audit_logonlogoff_auditspeciallogon",
+      "value": {
+        "choice": 1
+      },
+      "reason": "smallest-including-list"
+    },
+    "6.15": {
+      "key": "audit",
+      "id": "device_vendor_msft_policy_config_audit_accountmanagement_audituseraccountmanagement",
+      "value": {
+        "choice": 3
+      },
+      "reason": "explicit-eq"
+    },
+    "6.16": {
+      "key": "audit",
+      "id": "device_vendor_msft_policy_config_audit_detailedtracking_auditpnpactivity",
+      "value": {
+        "choice": 1
+      },
+      "reason": "smallest-including-list"
+    },
+    "6.17": {
+      "key": "audit",
+      "id": "device_vendor_msft_policy_config_audit_detailedtracking_auditprocesscreation",
+      "value": {
+        "choice": 1
+      },
+      "reason": "smallest-including-list"
+    },
+    "6.18": {
+      "key": "audit",
+      "id": "device_vendor_msft_policy_config_audit_objectaccess_auditdetailedfileshare",
+      "value": {
+        "choice": 2
+      },
+      "reason": "smallest-including-list"
+    },
+    "6.19": {
+      "key": "audit",
+      "id": "device_vendor_msft_policy_config_audit_objectaccess_auditotherobjectaccessevents",
+      "value": {
+        "choice": 3
+      },
+      "reason": "explicit-eq"
+    },
+    "6.20": {
+      "key": "audit",
+      "id": "device_vendor_msft_policy_config_audit_objectaccess_auditremovablestorage",
+      "value": {
+        "choice": 3
+      },
+      "reason": "explicit-eq"
+    },
+    "6.21": {
+      "key": "audit",
+      "id": "device_vendor_msft_policy_config_audit_policychange_auditmpssvcrulelevelpolicychange",
+      "value": {
+        "choice": 3
+      },
+      "reason": "explicit-eq"
+    },
+    "6.22": {
+      "key": "audit",
+      "id": "device_vendor_msft_policy_config_audit_policychange_auditotherpolicychangeevents",
+      "value": {
+        "choice": 2
+      },
+      "reason": "smallest-including-list"
+    },
+    "6.23": {
+      "key": "audit",
+      "id": "device_vendor_msft_policy_config_audit_privilegeuse_auditsensitiveprivilegeuse",
+      "value": {
+        "choice": 1
+      },
+      "reason": "smallest-including-list"
+    },
+    "6.24": {
+      "key": "audit",
+      "id": "device_vendor_msft_policy_config_audit_system_auditipsecdriver",
+      "value": {
+        "choice": 3
+      },
+      "reason": "explicit-eq"
+    },
+    "6.25": {
+      "key": "audit",
+      "id": "device_vendor_msft_policy_config_audit_system_auditothersystemevents",
+      "value": {
+        "choice": 3
+      },
+      "reason": "explicit-eq"
+    },
+    "6.26": {
+      "key": "audit",
+      "id": "device_vendor_msft_policy_config_audit_system_auditsecuritystatechange",
+      "value": {
+        "choice": 1
+      },
+      "reason": "smallest-including-list"
+    },
+    "6.27": {
+      "key": "audit",
+      "id": "device_vendor_msft_policy_config_audit_system_auditsystemintegrity",
+      "value": {
+        "choice": 3
+      },
+      "reason": "explicit-eq"
+    },
+    "15.1": {
+      "key": "system-csp",
+      "id": "device_vendor_msft_dmclient_provider_configrefresh_enabled",
+      "idAlt": [
+        "device_vendor_msft_dmclient_provider_providerid_configrefresh_enabled"
+      ],
+      "value": {
+        "choice": 1
+      },
+      "reason": "explicit-eq"
+    },
+    "15.2": {
+      "key": "system-csp",
+      "id": "device_vendor_msft_dmclient_provider_configrefresh_cadence",
+      "idAlt": [
+        "device_vendor_msft_dmclient_provider_providerid_configrefresh_cadence"
+      ],
+      "value": {
+        "int": 90
+      },
+      "reason": "boundary-of-range"
+    },
+    "22.1": {
+      "value": {
+        "choice": 1
+      },
+      "reason": "ne-nearest"
+    },
+    "23.4": {
+      "value": {
+        "choice": 1
+      },
+      "reason": "weakest-in-list"
+    },
+    "37.1": {
+      "key": "firewall",
+      "id": "vendor_msft_firewall_mdmstore_domainprofile_enablefirewall",
+      "value": {
+        "choice": "true"
+      },
+      "reason": "explicit-eq"
+    },
+    "37.2": {
+      "key": "firewall",
+      "id": "vendor_msft_firewall_mdmstore_domainprofile_defaultinboundaction",
+      "value": {
+        "choice": 1
+      },
+      "reason": "explicit-eq"
+    },
+    "37.3": {
+      "key": "firewall",
+      "id": "vendor_msft_firewall_mdmstore_domainprofile_disableinboundnotifications",
+      "value": {
+        "choice": "true"
+      },
+      "reason": "explicit-eq"
+    },
+    "37.4": {
+      "key": "firewall",
+      "id": "vendor_msft_firewall_mdmstore_domainprofile_enablelogdroppedpackets",
+      "value": {
+        "choice": "true"
+      },
+      "reason": "explicit-eq"
+    },
+    "37.5": {
+      "key": "firewall",
+      "id": "vendor_msft_firewall_mdmstore_domainprofile_enablelogsuccessconnections",
+      "value": {
+        "choice": "true"
+      },
+      "reason": "explicit-eq"
+    },
+    "37.6": {
+      "key": "firewall",
+      "id": "vendor_msft_firewall_mdmstore_domainprofile_logfilepath",
+      "value": {
+        "string": "%SystemRoot%\\System32\\logfiles\\firewall\\domainfw.log"
+      },
+      "reason": "present-default-path"
+    },
+    "37.7": {
+      "key": "firewall",
+      "id": "vendor_msft_firewall_mdmstore_domainprofile_logmaxfilesize",
+      "value": {
+        "int": 16384
+      },
+      "reason": "boundary-of-range"
+    },
+    "37.8": {
+      "key": "firewall",
+      "id": "vendor_msft_firewall_mdmstore_privateprofile_enablefirewall",
+      "value": {
+        "choice": "true"
+      },
+      "reason": "explicit-eq"
+    },
+    "37.9": {
+      "key": "firewall",
+      "id": "vendor_msft_firewall_mdmstore_privateprofile_defaultinboundaction",
+      "value": {
+        "choice": 1
+      },
+      "reason": "explicit-eq"
+    },
+    "37.10": {
+      "key": "firewall",
+      "id": "vendor_msft_firewall_mdmstore_privateprofile_disableinboundnotifications",
+      "value": {
+        "choice": "true"
+      },
+      "reason": "explicit-eq"
+    },
+    "37.11": {
+      "key": "firewall",
+      "id": "vendor_msft_firewall_mdmstore_privateprofile_enablelogsuccessconnections",
+      "value": {
+        "choice": "true"
+      },
+      "reason": "explicit-eq"
+    },
+    "37.12": {
+      "key": "firewall",
+      "id": "vendor_msft_firewall_mdmstore_privateprofile_enablelogdroppedpackets",
+      "value": {
+        "choice": "true"
+      },
+      "reason": "explicit-eq"
+    },
+    "37.13": {
+      "key": "firewall",
+      "id": "vendor_msft_firewall_mdmstore_privateprofile_logfilepath",
+      "value": {
+        "string": "%SystemRoot%\\System32\\logfiles\\firewall\\privatefw.log"
+      },
+      "reason": "present-default-path"
+    },
+    "37.14": {
+      "key": "firewall",
+      "id": "vendor_msft_firewall_mdmstore_privateprofile_logmaxfilesize",
+      "value": {
+        "int": 16384
+      },
+      "reason": "boundary-of-range"
+    },
+    "37.15": {
+      "key": "firewall",
+      "id": "vendor_msft_firewall_mdmstore_publicprofile_enablefirewall",
+      "value": {
+        "choice": "true"
+      },
+      "reason": "explicit-eq"
+    },
+    "37.16": {
+      "key": "firewall",
+      "id": "vendor_msft_firewall_mdmstore_publicprofile_allowlocalipsecpolicymerge",
+      "value": {
+        "choice": "false"
+      },
+      "reason": "explicit-eq"
+    },
+    "37.17": {
+      "key": "firewall",
+      "id": "vendor_msft_firewall_mdmstore_publicprofile_allowlocalpolicymerge",
+      "value": {
+        "choice": "false"
+      },
+      "reason": "explicit-eq"
+    },
+    "37.18": {
+      "key": "firewall",
+      "id": "vendor_msft_firewall_mdmstore_publicprofile_defaultinboundaction",
+      "value": {
+        "choice": 1
+      },
+      "reason": "explicit-eq"
+    },
+    "37.19": {
+      "key": "firewall",
+      "id": "vendor_msft_firewall_mdmstore_publicprofile_disableinboundnotifications",
+      "value": {
+        "choice": "true"
+      },
+      "reason": "explicit-eq"
+    },
+    "37.20": {
+      "key": "firewall",
+      "id": "vendor_msft_firewall_mdmstore_publicprofile_enablelogdroppedpackets",
+      "value": {
+        "choice": "true"
+      },
+      "reason": "explicit-eq"
+    },
+    "37.21": {
+      "key": "firewall",
+      "id": "vendor_msft_firewall_mdmstore_publicprofile_enablelogsuccessconnections",
+      "value": {
+        "choice": "true"
+      },
+      "reason": "explicit-eq"
+    },
+    "37.22": {
+      "key": "firewall",
+      "id": "vendor_msft_firewall_mdmstore_publicprofile_logfilepath",
+      "value": {
+        "string": "%SystemRoot%\\System32\\logfiles\\firewall\\publicfw.log"
+      },
+      "reason": "present-default-path"
+    },
+    "37.23": {
+      "key": "firewall",
+      "id": "vendor_msft_firewall_mdmstore_publicprofile_logmaxfilesize",
+      "value": {
+        "int": 16384
+      },
+      "reason": "boundary-of-range"
+    },
+    "45.4": {
+      "value": {
+        "int": 2000
+      },
+      "reason": "boundary-of-range"
+    },
+    "49.1": {
+      "key": "security-options",
+      "id": "device_vendor_msft_policy_config_localpoliciessecurityoptions_accounts_enableguestaccountstatus",
+      "value": {
+        "choice": 0
+      },
+      "reason": "explicit-eq"
+    },
+    "49.3": {
+      "key": "security-options",
+      "id": "device_vendor_msft_policy_config_localpoliciessecurityoptions_accounts_renameadministratoraccount",
+      "value": {
+        "string": "<ADMIN_ACCOUNT_NAME>"
+      },
+      "reason": "placeholder"
+    },
+    "49.4": {
+      "key": "security-options",
+      "id": "device_vendor_msft_policy_config_localpoliciessecurityoptions_accounts_renameguestaccount",
+      "value": {
+        "string": "<GUEST_ACCOUNT_NAME>"
+      },
+      "reason": "placeholder"
+    },
+    "49.8": {
+      "value": {
+        "int": 900
+      },
+      "reason": "boundary-of-range"
+    },
+    "49.9": {
+      "value": {
+        "string": "<LOGON_BANNER_TEXT>"
+      },
+      "reason": "placeholder"
+    },
+    "49.10": {
+      "value": {
+        "string": "<LOGON_BANNER_TITLE>"
+      },
+      "reason": "placeholder"
+    },
+    "49.11": {
+      "value": {
+        "choice": 1
+      },
+      "reason": "least-disruptive-in-list"
+    },
+    "49.18": {
+      "value": {
+        "choice": 1,
+        "child": {
+          "ref": "49.18",
+          "string": "O:BAG:BAD:(A;;RC;;;BA)"
+        }
+      },
+      "reason": "explicit-eq"
+    },
+    "49.25": {
+      "value": {
+        "choice": 2
+      },
+      "reason": "least-disruptive-in-list"
+    },
+    "81.3": {
+      "value": {
+        "choice": 1
+      },
+      "reason": "weakest-in-list"
+    },
+    "82.3": {
+      "value": {
+        "choice": 4
+      },
+      "reason": "explicit-eq"
+    },
+    "82.7": {
+      "value": {
+        "choice": 4
+      },
+      "reason": "explicit-eq"
+    },
+    "82.8": {
+      "value": {
+        "choice": 4
+      },
+      "reason": "explicit-eq"
+    },
+    "82.11": {
+      "value": {
+        "choice": 4
+      },
+      "reason": "explicit-eq"
+    },
+    "82.13": {
+      "key": "services",
+      "gap": "no-csp-route"
+    },
+    "82.24": {
+      "value": {
+        "choice": 4
+      },
+      "reason": "explicit-eq"
+    },
+    "82.26": {
+      "value": {
+        "choice": 4
+      },
+      "reason": "explicit-eq"
+    },
+    "82.29": {
+      "value": {
+        "choice": 4
+      },
+      "reason": "explicit-eq"
+    },
+    "82.32": {
+      "value": {
+        "choice": 4
+      },
+      "reason": "explicit-eq"
+    },
+    "82.36": {
+      "value": {
+        "choice": 4
+      },
+      "reason": "explicit-eq"
+    },
+    "90.1": {
+      "key": "user-rights",
+      "id": "device_vendor_msft_policy_config_userrights_accesscredentialmanagerastrustedcaller",
+      "value": {
+        "strings": []
+      },
+      "reason": "exact-list"
+    },
+    "90.2": {
+      "key": "user-rights",
+      "id": "device_vendor_msft_policy_config_userrights_accessfromnetwork",
+      "value": {
+        "strings": [
+          "*S-1-5-32-544",
+          "*S-1-5-32-555"
+        ]
+      },
+      "reason": "exact-list"
+    },
+    "90.3": {
+      "key": "user-rights",
+      "id": "device_vendor_msft_policy_config_userrights_actaspartoftheoperatingsystem",
+      "value": {
+        "strings": []
+      },
+      "reason": "exact-list"
+    },
+    "90.4": {
+      "key": "user-rights",
+      "id": "device_vendor_msft_policy_config_userrights_allowlocallogon",
+      "value": {
+        "strings": [
+          "*S-1-5-32-544",
+          "*S-1-5-32-545"
+        ]
+      },
+      "reason": "exact-list"
+    },
+    "90.5": {
+      "key": "user-rights",
+      "id": "device_vendor_msft_policy_config_userrights_backupfilesanddirectories",
+      "value": {
+        "strings": [
+          "*S-1-5-32-544"
+        ]
+      },
+      "reason": "exact-list"
+    },
+    "90.6": {
+      "key": "user-rights",
+      "id": "device_vendor_msft_policy_config_userrights_changesystemtime",
+      "value": {
+        "strings": [
+          "*S-1-5-32-544",
+          "*S-1-5-19"
+        ]
+      },
+      "reason": "exact-list"
+    },
+    "90.7": {
+      "key": "user-rights",
+      "id": "device_vendor_msft_policy_config_userrights_createglobalobjects",
+      "value": {
+        "strings": [
+          "*S-1-5-32-544",
+          "*S-1-5-19",
+          "*S-1-5-20",
+          "*S-1-5-6"
+        ]
+      },
+      "reason": "exact-list"
+    },
+    "90.8": {
+      "key": "user-rights",
+      "id": "device_vendor_msft_policy_config_userrights_createpagefile",
+      "value": {
+        "strings": [
+          "*S-1-5-32-544"
+        ]
+      },
+      "reason": "exact-list"
+    },
+    "90.9": {
+      "key": "user-rights",
+      "id": "device_vendor_msft_policy_config_userrights_createpermanentsharedobjects",
+      "value": {
+        "strings": []
+      },
+      "reason": "exact-list"
+    },
+    "90.10": {
+      "key": "user-rights",
+      "id": "device_vendor_msft_policy_config_userrights_createsymboliclinks",
+      "value": {
+        "strings": [
+          "*S-1-5-32-544"
+        ]
+      },
+      "reason": "optional-member-omitted"
+    },
+    "90.11": {
+      "key": "user-rights",
+      "id": "device_vendor_msft_policy_config_userrights_createtoken",
+      "value": {
+        "strings": []
+      },
+      "reason": "exact-list"
+    },
+    "90.12": {
+      "key": "user-rights",
+      "id": "device_vendor_msft_policy_config_userrights_debugprograms",
+      "value": {
+        "strings": [
+          "*S-1-5-32-544"
+        ]
+      },
+      "reason": "exact-list"
+    },
+    "90.13": {
+      "key": "user-rights",
+      "id": "device_vendor_msft_policy_config_userrights_denyaccessfromnetwork",
+      "value": {
+        "strings": [
+          "*S-1-5-32-546",
+          "*S-1-5-113"
+        ]
+      },
+      "reason": "exact-list"
+    },
+    "90.14": {
+      "key": "user-rights",
+      "id": "device_vendor_msft_policy_config_userrights_denylocallogon",
+      "value": {
+        "strings": [
+          "*S-1-5-32-546"
+        ]
+      },
+      "reason": "exact-list"
+    },
+    "90.15": {
+      "key": "user-rights",
+      "id": "device_vendor_msft_policy_config_userrights_denylogonasbatchjob",
+      "value": {
+        "strings": [
+          "*S-1-5-32-546"
+        ]
+      },
+      "reason": "exact-list"
+    },
+    "90.16": {
+      "key": "user-rights",
+      "id": "device_vendor_msft_policy_config_userrights_denylogonasservice",
+      "value": {
+        "strings": [
+          "*S-1-5-32-546"
+        ]
+      },
+      "reason": "exact-list"
+    },
+    "90.17": {
+      "key": "user-rights",
+      "id": "device_vendor_msft_policy_config_userrights_denyremotedesktopserviceslogon",
+      "value": {
+        "strings": [
+          "*S-1-5-32-546",
+          "*S-1-5-113"
+        ]
+      },
+      "reason": "exact-list"
+    },
+    "90.18": {
+      "key": "user-rights",
+      "id": "device_vendor_msft_policy_config_userrights_enabledelegation",
+      "value": {
+        "strings": []
+      },
+      "reason": "exact-list"
+    },
+    "90.19": {
+      "key": "user-rights",
+      "id": "device_vendor_msft_policy_config_userrights_generatesecurityaudits",
+      "value": {
+        "strings": [
+          "*S-1-5-19",
+          "*S-1-5-20",
+          "*S-1-5-99-216390572-1995538116-3857911515-2404958512-2623887229"
+        ]
+      },
+      "reason": "exact-list"
+    },
+    "90.20": {
+      "key": "user-rights",
+      "id": "device_vendor_msft_policy_config_userrights_impersonateclient",
+      "value": {
+        "strings": [
+          "*S-1-5-32-544",
+          "*S-1-5-19",
+          "*S-1-5-20",
+          "*S-1-5-6",
+          "*S-1-5-99-216390572-1995538116-3857911515-2404958512-2623887229"
+        ]
+      },
+      "reason": "exact-list"
+    },
+    "90.21": {
+      "key": "user-rights",
+      "id": "device_vendor_msft_policy_config_userrights_increaseschedulingpriority",
+      "value": {
+        "strings": [
+          "*S-1-5-32-544",
+          "*S-1-5-90-0"
+        ]
+      },
+      "reason": "exact-list"
+    },
+    "90.22": {
+      "key": "user-rights",
+      "id": "device_vendor_msft_policy_config_userrights_loadunloaddevicedrivers",
+      "value": {
+        "strings": [
+          "*S-1-5-32-544"
+        ]
+      },
+      "reason": "exact-list"
+    },
+    "90.23": {
+      "key": "user-rights",
+      "id": "device_vendor_msft_policy_config_userrights_lockmemory",
+      "value": {
+        "strings": []
+      },
+      "reason": "exact-list"
+    },
+    "90.25": {
+      "key": "user-rights",
+      "id": "device_vendor_msft_policy_config_userrights_manageauditingandsecuritylog",
+      "value": {
+        "strings": [
+          "*S-1-5-32-544"
+        ]
+      },
+      "reason": "exact-list"
+    },
+    "90.26": {
+      "key": "user-rights",
+      "id": "device_vendor_msft_policy_config_userrights_managevolume",
+      "value": {
+        "strings": [
+          "*S-1-5-32-544"
+        ]
+      },
+      "reason": "exact-list"
+    },
+    "90.27": {
+      "key": "user-rights",
+      "id": "device_vendor_msft_policy_config_userrights_modifyfirmwareenvironment",
+      "value": {
+        "strings": [
+          "*S-1-5-32-544"
+        ]
+      },
+      "reason": "exact-list"
+    },
+    "90.28": {
+      "key": "user-rights",
+      "id": "device_vendor_msft_policy_config_userrights_modifyobjectlabel",
+      "value": {
+        "strings": []
+      },
+      "reason": "exact-list"
+    },
+    "90.29": {
+      "key": "user-rights",
+      "id": "device_vendor_msft_policy_config_userrights_profilesingleprocess",
+      "value": {
+        "strings": [
+          "*S-1-5-32-544"
+        ]
+      },
+      "reason": "exact-list"
+    },
+    "90.30": {
+      "key": "user-rights",
+      "id": "device_vendor_msft_policy_config_userrights_profilesystemperformance",
+      "value": {
+        "strings": [
+          "*S-1-5-32-544",
+          "*S-1-5-80-3139157870-2983391045-3678747466-658725712-1809340420"
+        ]
+      },
+      "reason": "exact-list"
+    },
+    "90.31": {
+      "key": "user-rights",
+      "id": "device_vendor_msft_policy_config_userrights_remoteshutdown",
+      "value": {
+        "strings": [
+          "*S-1-5-32-544"
+        ]
+      },
+      "reason": "exact-list"
+    },
+    "90.32": {
+      "key": "user-rights",
+      "id": "device_vendor_msft_policy_config_userrights_replaceprocessleveltoken",
+      "value": {
+        "strings": [
+          "*S-1-5-19",
+          "*S-1-5-20"
+        ]
+      },
+      "reason": "exact-list"
+    },
+    "90.33": {
+      "key": "user-rights",
+      "id": "device_vendor_msft_policy_config_userrights_restorefilesanddirectories",
+      "value": {
+        "strings": [
+          "*S-1-5-32-544"
+        ]
+      },
+      "reason": "exact-list"
+    },
+    "90.34": {
+      "key": "user-rights",
+      "id": "device_vendor_msft_policy_config_userrights_shutdownsystem",
+      "value": {
+        "strings": [
+          "*S-1-5-32-544",
+          "*S-1-5-32-545"
+        ]
+      },
+      "reason": "exact-list"
+    },
+    "90.35": {
+      "key": "user-rights",
+      "id": "device_vendor_msft_policy_config_userrights_takeownership",
+      "value": {
+        "strings": [
+          "*S-1-5-32-544"
+        ]
+      },
+      "reason": "exact-list"
+    },
+    "99.2": {
+      "value": {
+        "choice": 1
+      },
+      "reason": "weakest-in-list"
+    },
+    "105.1": {
+      "value": {
+        "choice": 1
+      },
+      "reason": "weakest-in-list"
+    },
+    "107.1": {
+      "key": "laps",
+      "id": "device_vendor_msft_laps_policies_backupdirectory",
+      "value": {
+        "choice": 1
+      },
+      "reason": "explicit-eq"
+    },
+    "107.2": {
+      "key": "laps",
+      "id": "device_vendor_msft_laps_policies_passwordagedays",
+      "value": {
+        "int": 30
+      },
+      "reason": "boundary-of-range"
+    },
+    "107.3": {
+      "key": "laps",
+      "id": "device_vendor_msft_laps_policies_passwordcomplexity",
+      "value": {
+        "choice": 4
+      },
+      "reason": "weakest-in-list"
+    },
+    "107.4": {
+      "key": "laps",
+      "id": "device_vendor_msft_laps_policies_passwordlength",
+      "value": {
+        "int": 15
+      },
+      "reason": "boundary-of-range"
+    },
+    "107.5": {
+      "key": "laps",
+      "id": "device_vendor_msft_laps_policies_postauthenticationactions",
+      "value": {
+        "choice": 3
+      },
+      "reason": "least-disruptive-in-list"
+    },
+    "107.6": {
+      "key": "laps",
+      "id": "device_vendor_msft_laps_policies_postauthenticationresetdelay",
+      "value": {
+        "int": 8
+      },
+      "reason": "boundary-of-range"
+    },
+    "OC-8": {
+      "synthetic": true,
+      "cls": "pm",
+      "pair": "ADMX_WindowsStore/RemoveWindowsStore_2",
+      "cmp": "eq",
+      "exp": "1",
+      "key": "store-apps",
+      "value": {
+        "choice": 1
+      },
+      "reason": "admx-state"
+    },
+    "SA-1.1.1": {
+      "synthetic": true,
+      "cls": "pm",
+      "pair": "-",
+      "cmp": "eq",
+      "exp": "24",
+      "key": "account-policy",
+      "id": "device_vendor_msft_policy_config_devicelock_passwordhistorysize",
+      "value": {
+        "int": 24
+      },
+      "reason": "explicit-eq"
+    },
+    "SA-1.1.2": {
+      "synthetic": true,
+      "cls": "pm",
+      "pair": "-",
+      "cmp": "eq",
+      "exp": "365",
+      "key": "account-policy",
+      "id": "device_vendor_msft_policy_config_devicelock_maximumpasswordage",
+      "value": {
+        "int": 365
+      },
+      "reason": "explicit-eq"
+    },
+    "SA-1.1.3": {
+      "synthetic": true,
+      "cls": "pm",
+      "pair": "-",
+      "cmp": "eq",
+      "exp": "1",
+      "key": "account-policy",
+      "id": "device_vendor_msft_policy_config_devicelock_minimumpasswordage",
+      "value": {
+        "int": 1
+      },
+      "reason": "explicit-eq"
+    },
+    "SA-1.1.4": {
+      "synthetic": true,
+      "cls": "pm",
+      "pair": "-",
+      "cmp": "eq",
+      "exp": "14",
+      "key": "account-policy",
+      "id": "device_vendor_msft_policy_config_devicelock_minimumpasswordlength",
+      "value": {
+        "int": 14
+      },
+      "reason": "explicit-eq"
+    },
+    "SA-1.1.5": {
+      "synthetic": true,
+      "cls": "pm",
+      "pair": "-",
+      "cmp": "eq",
+      "exp": "1",
+      "key": "account-policy",
+      "id": "device_vendor_msft_policy_config_devicelock_passwordcomplexity",
+      "value": {
+        "choice": 1
+      },
+      "reason": "explicit-eq"
+    },
+    "SA-1.1.6": {
+      "synthetic": true,
+      "cls": "pm",
+      "pair": "-",
+      "cmp": "eq",
+      "exp": "1",
+      "key": "account-policy",
+      "id": "device_vendor_msft_policy_config_devicelock_relaxminimumpasswordlengthlimits",
+      "value": {
+        "choice": 1
+      },
+      "reason": "explicit-eq"
+    },
+    "SA-1.1.7": {
+      "synthetic": true,
+      "cls": "pm",
+      "pair": "-",
+      "cmp": "eq",
+      "exp": "0",
+      "key": "account-policy",
+      "id": "device_vendor_msft_policy_config_devicelock_cleartextpassword",
+      "value": {
+        "choice": 0
+      },
+      "reason": "explicit-eq"
+    },
+    "SA-1.2.1": {
+      "synthetic": true,
+      "cls": "pm",
+      "pair": "-",
+      "cmp": "eq",
+      "exp": "15",
+      "key": "account-policy",
+      "id": "device_vendor_msft_policy_config_devicelock_accountlockoutpolicy",
+      "value": {
+        "string": "AccountLockoutDuration:15, AccountLockoutThreshold:5, ResetAccountLockoutCounterAfter:15"
+      },
+      "reason": "stand-alone-value"
+    },
+    "SA-1.2.2": {
+      "synthetic": true,
+      "cls": "pm",
+      "pair": "-",
+      "cmp": "eq",
+      "exp": "5",
+      "key": "account-policy",
+      "id": "device_vendor_msft_policy_config_devicelock_accountlockoutpolicy",
+      "value": {
+        "string": "AccountLockoutDuration:15, AccountLockoutThreshold:5, ResetAccountLockoutCounterAfter:15"
+      },
+      "reason": "stand-alone-value"
+    },
+    "SA-1.2.3": {
+      "synthetic": true,
+      "cls": "pm",
+      "pair": "-",
+      "cmp": "eq",
+      "exp": "1",
+      "key": "account-policy",
+      "id": "device_vendor_msft_policy_config_devicelock_allowadministratorlockout",
+      "value": {
+        "choice": 1
+      },
+      "reason": "explicit-eq"
+    },
+    "SA-1.2.4": {
+      "synthetic": true,
+      "cls": "pm",
+      "pair": "-",
+      "cmp": "eq",
+      "exp": "15",
+      "key": "account-policy",
+      "id": "device_vendor_msft_policy_config_devicelock_accountlockoutpolicy",
+      "value": {
+        "string": "AccountLockoutDuration:15, AccountLockoutThreshold:5, ResetAccountLockoutCounterAfter:15"
+      },
+      "reason": "stand-alone-value"
+    }
+  },
+  "include": [
+    "4.7.8",
+    "4.7.10",
+    "4.7.11",
+    "4.10.20.1.2",
+    "4.11.7.1.5",
+    "4.11.7.1.6",
+    "4.11.7.1.8",
+    "4.11.7.2.5",
+    "4.11.7.2.6",
+    "4.11.7.2.8",
+    "OC-5",
+    "OC-8"
+  ],
+  "exclude": {
+    "98.1": "owned-26",
+    "98.2": "owned-26",
+    "98.3": "owned-26",
+    "98.4": "owned-26",
+    "104.2": "exception",
+    "82.10": "exception"
+  },
+  "owned_25_rows": []
 }
