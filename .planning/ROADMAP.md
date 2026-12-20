@@ -80,6 +80,7 @@ Full per-phase goals, dependencies, requirements and success criteria are in `##
 - [x] **Phase 161.19: Windows 11 Windows Hello for Business with cloud Kerberos trust recipe for the build groups** (INSERTED) — Third phase of the Windows 11 track: a build-group Windows Hello for Business policy (not the tenant-wide setting), the Active Directory Kerberos server object for cloud Kerberos trust (created by a domain admin), the first-sign-in behaviour on the pilot, and the CIS L1 conflicts recorded as CISO exceptions (completed 2026-12-17)
 - [ ] **Phase 161.20: macOS baseline gap build: iCloud Analytics off, Mac App Store off, Location Services on (recipe 22), plus decision-memo outcomes and CIS report on the build groups**
 - [x] **Phase 161.21: Windows 11 CIS L1 ledger and report-only check recipe for the build groups** (INSERTED) — Fourth phase of the Windows 11 track: a per-recommendation ledger of the CIS Microsoft Intune for Windows 11 benchmark widened to every row of the owner baseline workbook's Windows worksheet (L1 and BitLocker scored, L2 recorded as deferred, owner controls with no CIS row), and a report-only PowerShell check read on the build A pilot (completed 2026-12-19)
+- [ ] **Phase 161.22: Windows 11 CIS L1 settings catalog delivery and compliance policy for build A** (INSERTED) — Fifth phase of the Windows 11 track: deliver the CIS L1 settings and a compliance policy to build A, then re-read the device against the 161.21 ledger
 - [ ] **Phase 162: Riders — Glossary & DEFER-121-07-A Cleanup** — Add kiosk-class glossary terms and close the recurring `DEFER-121-07-A` open-item resurfacing
 - [ ] **Phase 163: STORIS ClickOnce Investigation** — Investigate the per-user ClickOnce install on the pilot device and record the outcome (positive or documented negative) in RE-237
 - [ ] **Phase 164: L2 Kiosk Block-Dialog Triage Runbook** — Ship and wire the numbered L2 runbook that triages the kiosk block-dialog symptom
@@ -847,6 +848,16 @@ Plans:
 
 **Wave 12** *(blocked on Wave 11 completion)*
 - [x] 161.21-11-PLAN.md — Close gates, docs scope, needle scans over the index and outgoing range, and the STATE carry-forwards
+
+### Phase 161.22: Windows 11 CIS L1 settings catalog delivery and compliance policy for build A (INSERTED)
+
+**Goal:** The fifth Windows 11 phase delivers the CIS L1 settings to build A, the Windows counterpart of recipes 21 and 24 (design item 5). Settings catalog policies on the build A group set the ledger's 311 `planned-route` rows from Phase 161.21 (recipe 27), including BitLocker with the recovery key escrowed to Entra ID before encryption, Windows LAPS, firewall, printer-driver delivery that keeps all three print models working, the Microsoft Store block (D-29) and the CIS password and lockout values. A build A Windows compliance policy with a one-day grace period is created, and the recipe names the Conditional Access policy that would require it, for whoever holds that access (owner ruling 8). Each delivered row flips from `planned-route` to `documented-route`, and the ledger gains the Projected column 161.21 deferred. The existing detection-only Remediation re-reads the pilot with no new upload, which is the post-build reading owed by backlog 999.101 (the 20 held rows, the switched rows, the 4 user rows, OC-6 and the weak reads). The CIS Defender Antivirus rows stay with design item 6 (SentinelOne on build A). The owed rulings in backlog 999.102 (the CISO rows, OC-1, 82.13, the update-ring owner for rows 104.3-104.5, the check-only split and the licence confirmation) are settled in the discussion or carried. Every tenant write follows the ledger first, owner GO, write, read-back order; tenant names, group IDs and policy IDs stay in the private ledger, and the recipe cites recommendations by number and value, never by CIS prose. Inserted 2026-12-20 by owner request. The design is `.planning/specs/2026-12-15-windows-11-autopilot-cis-l1-design.md`, item 5.
+**Requirements**: TBD
+**Depends on:** Phase 161.21 (the ledger and the report-only check), Phase 161.18 (the build A pilot)
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (run /gsd-plan-phase 161.22 to break down)
 
 ### Phase 162: Riders — Glossary & DEFER-121-07-A Cleanup
 
