@@ -1,0 +1,51 @@
+3 | UNSUPPORTED | "devices with virtualization-based security can't enforce them" | no checklist item | No ledger quote holds this Windows limit, and the sentence has no `[PILOT]` or reasoning label.
+
+4 | INVERTED | "the build A pilot has read the check once" | checklist 15 | Contradicts Document B, which holds three CSV INTAKE rounds. The sentence matches the checklist's wording but not the evidence lines.
+
+6 | INVERTED | "The build A pilot read this ledger once on 2026-12-19" | checklist 15 | The stated number of readings falls short of the CSV INTAKE rounds logged for that date.
+
+10 | STRENGTHENED | "Microsoft says the device is MDM enrolled in Intune and runs Windows Enterprise, Professional or Education edition" | no checklist item | The source gives this as one of two alternative conditions. The entry states it as the only one and drops the co-managed alternative.
+
+16 | INVERTED | "no script in this repository changes a setting" | no checklist item | Broader than its source: the evidence covers this recipe's one package, not every script in the repository.
+
+20 | INVERTED | "because the one reading so far came before any CIS setting reached the device" | checklist 15 | The stated number of readings falls short of the CSV INTAKE rounds in Document B.
+
+76 | UNSUPPORTED | "Windows keeps a delivery marker for each policy that Intune sets" | no checklist item | No ledger quote supports the marker's behavior, including its removal with the policy, and neither claim is labeled.
+
+79 | UNSUPPORTED | "because the export has no not-set state" | no checklist item | A Windows statement with no ledger quote and no label.
+
+80 | UNSUPPORTED | "because they have no not-set state either" | no checklist item | A Windows statement with no ledger quote and no label.
+
+99 | UNSUPPORTED | "`Start` value to be 4, which turns it off, or absent" | no checklist item | No ledger quote supports the effect of the value. The entry also describes a service value, while the ledger row reads a policy store.
+
+104 | UNSUPPORTED | "because a third-party antivirus that Security Center lists meets them" | no checklist item | A product-behavior statement with no ledger quote or evidence line, and no label.
+
+112 | UNSUPPORTED | "The row has no effect on an Entra joined device" | no checklist item | A Windows statement with no ledger quote and no label. The evidence shows a reading, not a lack of effect.
+
+113 | UNSUPPORTED | "The row has no effect on an Entra joined device" | no checklist item | Same reason as entry 112.
+
+125 | UNSUPPORTED | "A third-party antivirus that Security Center lists meets the row" | no checklist item | Same unsupported statement as entry 104.
+
+126 | UNSUPPORTED | "A third-party antivirus that Security Center lists meets the row" | no checklist item | Same unsupported statement as entry 104.
+
+141 | UNSUPPORTED | "Microsoft's example recommends No for this setting" | no checklist item | The chosen setting matches the evidence line, but no ledger quote or excerpt holds this recommendation.
+
+147 | MARKER | "On the build A pilot the on-demand action worked for a package with no remediation script" | checklist 14 | Stated as observed with no date or label. The evidence lines show CSV intakes but do not record that an on-demand action produced them.
+
+148 | UNSUPPORTED | "Each device also shows the run under **Monitor** > **Remediations**. The portal shows one output line" | no checklist item | No excerpt holds the device status or monitor locations. The flat output claim is also stronger than the recipe's later `[PILOT]` tag on the output column.
+
+165 | INVERTED | "The build A pilot has run the check once, before the build" | checklist 15 | Contradicts the three CSV INTAKE rounds and the rounds described later in the same section.
+
+166 | MARKER | "**[PILOT]** **The script's hash.**" | no checklist item | The section says a tagged item is unread, but the WRITE REMEDIATION and RE-UPLOAD lines hold dated hash matches. Only the portal export part remains unread.
+
+167 | MARKER | "**[PILOT]** **The detection-only settings.**" | no checklist item | The section says a tagged item is unread, but the WRITE REMEDIATION line holds a dated read-back of these settings.
+
+168 | MARKER | "**[PILOT]** **Build A only.**" | no checklist item | The section says a tagged item is unread, but the ASSIGN REMEDIATION line holds a dated reading of the target and schedule. Only the group membership part has no evidence line.
+
+178 | UNSUPPORTED | "The package and its run history." | no checklist item | An Intune deletion effect with no ledger quote, evidence line or label.
+
+190 | INVERTED | "It holds the one reading taken so far" | checklist 15 | The stated number of readings falls short of the CSV INTAKE rounds in Document B.
+
+193 | CHECKLIST | "Six scored rows and one owner control wait on a ruling, and each blocks full compliance until you rule" | checklist 9 | Adds a block that the Score line does not: the owner control sits outside the score, and full compliance is defined over scored rows.
+
+TOTALS: entries=210 supported=185 not_supported=25

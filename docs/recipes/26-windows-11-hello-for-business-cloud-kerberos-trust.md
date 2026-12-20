@@ -4,7 +4,7 @@ status: Draft
 owner: Intune Admin Lead
 doc_type: Guide
 platform: Windows
-last_verified: 2026-12-17
+last_verified: 2026-12-18
 review_by: 2027-03-17
 applies_to: Microsoft Entra joined Windows 11 build devices that sign in with Windows Hello for Business and reach on-premises Active Directory resources through cloud Kerberos trust
 audience: admin

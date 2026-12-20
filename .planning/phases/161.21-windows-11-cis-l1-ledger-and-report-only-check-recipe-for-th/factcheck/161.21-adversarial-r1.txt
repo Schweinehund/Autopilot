@@ -1,0 +1,76 @@
+# Adversarial review: recipes 27 and 26
+
+The review confirmed 36 findings: 12 Medium, 22 Low and 2 Info, with none Critical or High. The Finders raised 45 distinct issues, the Adversary disproved 1 and narrowed 14, and the Referee rejected 9. Nothing was changed, written or run.
+
+I read only the start of the packet myself; subagents did the rest of the reading, including the evidence lines, the decisions and the script. The row comparison was done by reading the two tables side by side, not by a script.
+
+## Hunt list results
+
+| Hunt item | Result |
+|---|---|
+| Claims beyond the evidence | Findings M6, M8, M9, M41 |
+| Tenant values and identifiers | None stated directly. M12 is a partial disclosure by inference. The GUIDs and SIDs found are public Microsoft constants. |
+| CIS benchmark text | None recognised, but nobody could compare against the licensed PDF |
+| Read and Expected cells against the script | No disagreement in the 336 CIS rows or the 3 owner controls the script reads. M2 is about how the script treats an absent value. |
+| Counts | All agree, except the CSV row count in M1 |
+| Anchors and links | All resolve |
+| Microsoft attributions | Direct quotes match their excerpts. M14 has no source, and M15 omits a permission its source requires. |
+| Summary for the CISO | Claims no ruling, adds no checkpoint, and names no workbook file or row identifier. M4, M5, M11 and M17 concern its accuracy. |
+
+## Questions for the orchestrator
+
+These would reopen a locked decision if you changed more than the wording:
+
+- **M12 (D-26):** is it acceptable to publish a result beside a public operator for the withheld rows?
+- **M7 and M40 (D-11):** does the rule for moving the 104.x rows to `documented-route` still work?
+- **M16 and M43 (D-07, D-15):** is the split between `check-only` and `planned-route` right for these rows?
+- **M17 (D-15, D-38):** how should `check-only` rows count toward full compliance?
+- **M33 (D-40):** the override is locked, so only its stated effects need work.
+- **M2 (D-19, D-39):** the scoring is locked, so this is a text fix only.
+
+The evidence is mixed on M4, M6 and M43. For M6, the wording may be the phase's own premise. For M27, the phase validator parses the tag on line 911, so change both together.
+
+## Confirmed findings
+
+R27 is recipe 27, R26 is recipe 26, and PS is the check script.
+
+| ID | Severity | Quoted text | Relation-only reason |
+|---|---|---|---|
+| M12 | Medium | "the committed record is the result alone" (R27:887) | Contradicts line 911, which also commits a presence state. Result, state and operator together narrow the withheld value. |
+| M2 | Medium | "`Start` value to be 4, which turns it off, or absent" (R27:762) | Disagrees with the script, which fails an absent value on all ten policy-class `eq-or-absent` rows. This row also reads the policy store, not the service value. |
+| M3 | Medium | "delete it as Rung 3 of Rollback/Recovery describes" (R27:941) | One listed cause is a link at the folder, and the Rung 3 code stops on exactly that state. |
+| M13 | Medium | "Three signs mean a wrong read." (R27:891) | Omits the script's `unreadable (...)` outputs, which fail rows without showing any of the three signs. |
+| M10 | Medium | "read the CSV's `flag` and `marker` columns before you count it" (R27:907) | The script leaves both columns uninformative for security-export and audit rows, which are 34 of the 41 passes. |
+| M11 | Medium | "Three classes hold reads that can't prove a setting was set." (R27:966) | Understates the limit at lines 716-717, where other classes also score the value in effect. |
+| M6 | Medium | "before any CIS setting reached a device" (R27:951; also 19, 23, 48, 911) | Stronger than the ledger, where the four 98 rows have a documented route and pass, and two 104 rows pass on a delivery marker. |
+| M1 | Medium | "Confirm that the CSV holds 339 rows" (R27:909) | The script writes three more `info` rows (PS:876-881), so the file holds 342 data rows. The column table omits them. |
+| M18 | Medium | "Enforcing it before recovery information is stored could stall silent encryption." (R27:185; also 801) | The row expects the off state, so meeting it doesn't enforce what the note warns about. The note fits the sibling row at line 193. |
+| M14 | Medium | "Microsoft's example recommends No for this setting" (R27:846) | Attributed to Microsoft, but no excerpt holds it. The research notes call it the default, which is a different claim. |
+| M15 | Medium | "the **Run remediation** permission under Remote tasks" (R27:31) | Weaker than its source excerpt, which requires a second permission during the preview. |
+| M19 | Medium | "recovery information goes to Entra ID, so no AD DS store exists" (R27:184; also 185-195, 800-805) | Justifies six N/A rulings but rests on a workbook note, with no Microsoft excerpt and no reasoning or `[PILOT]` tag. |
+| M7 | Low | "nothing here sets the value yet" (R27:53) | Conflicts with line 908, which says the build already delivers the 104 rows, and two of them pass. |
+| M8 | Low | "because the update ring hadn't reached the device yet" (R27:911) | Omits that the evidence shows no ring assigned to build A until one was added during the test. |
+| M17 | Low | "Six scored rows and one owner control wait on a ruling, and each blocks full compliance" (R27:957) | Doesn't disclose that the eight scored `check-only` rows also fail and block the line 62 definition. |
+| M16 | Low | "nothing sets the value, and the check only reads it" (R27:54) | Six recovery rows share their policies with siblings marked `planned-route`, so delivering those may set them too. |
+| M33 | Low | "with the effect that the check stops reading it" (R27:730; also 966) | Omits that the override needs a change to the frozen script, alters the scored count and departs from the line 57 definition. |
+| M5 | Low | "Name any row to move it to `manual-audit`" (R27:966) | Offers a different set of override choices than line 730. |
+| M4 | Low | "one owner control wait on a ruling, and each blocks full compliance" (R27:957) | Owner controls sit outside the score that defines full compliance (lines 62 and 693). |
+| M41 | Low | "which the script now reads from the right place" (R27:911) | Stronger than its evidence, because only one of the 20 switched rows has passed with a marker. |
+| M40 | Low | "documented-route only after a read-back shows a recipe 05, 09 or 10 ring" (R27:570; also 568, 571, 572) | No step found in those recipes sets the values for 104.3 to 104.5, so a read-back alone wouldn't meet line 52. |
+| M9 | Low | "has run the check once, before the build" (R27:901; also 19, 23) | Disagrees with the three dated CSV intakes and with the rounds described at line 911. |
+| M20 | Low | "The four rows stay `planned-route`" (R27:744) | All four rows are `decision-pending-CISO` in the ledger, so they would become `planned-route`. |
+| M23 | Low | "pre-build 2026-12-19: fail" (R27:701) | The marker evidence implies a not-set reading, but the cell omits the reason that other cells give. |
+| M22 | Low | "The check reads protection status and protector types only." (R27:702) | Disagrees with the script, which also reads the encryption method and writes it to the CSV (PS:704, 721). |
+| M25 | Low | "a pass needs three facts" (R27:710) | The script requires a fourth condition (PS:511), which lines 891 and 946 rely on. |
+| M24 | Low | "read `present` or `absent` only" (R27:876) | The script exempts unreadable results (PS:818), and the ledger cells use different terms than lines 815-816. |
+| M44 | Low | "Reads the NETLOGON value only." (R27:116) | Doesn't warn that the script compares the whole string, so a different order or spacing would fail. |
+| M35 | Low | "Security decides this value." (R27:220) | The row is missing from the Security-input group at lines 813-816 and from the pending decisions. |
+| M43 | Low | "Require domain users to elevate when setting a network's location" (R27:115; also 118) | Treated differently from the two domain-dependent rows marked `check-only`, with no note to explain it. |
+| M26 | Low | "no script in this repository changes a setting" (R27:41) | Too broad, because recipe 06's assets include scripts that write settings. |
+| M30 | Low | "open an elevated PowerShell and run these lines" (R27:925) | Names no route to elevation, although recipe 26 says the build gives its user no elevated prompt. |
+| M27 | Low | "**[PILOT]** **The script's hash.**" (R27:903; also 904, 905, 911) | The tag marks items as unread, but the evidence answers most of items 1 to 3, and line 911 is itself an observation. |
+| M28 | Low | "last_verified: 2026-12-18" (R27:7; also R26:7) | Earlier than the pilot reading this recipe reports. Recipe 26's date is likewise earlier than its own re-read. |
+| M31 | Info | "then open the package and select **Device status**" (R27:862) | No excerpt supports the step, and it carries neither of the tags that line 822 calls for. |
+| M36 | Info | "The pilot resolves it." (R27:145) | The pilot has read the row as not set, which didn't resolve the weak read. |
+
+Referee confirmed 36 findings
