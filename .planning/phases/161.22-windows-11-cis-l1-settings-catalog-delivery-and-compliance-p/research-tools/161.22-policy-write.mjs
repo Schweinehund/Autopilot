@@ -180,6 +180,14 @@ function stashBody(key, bodyText, values) {
   ciswInit().bodies[key] = body;
   return { filled: Object.keys(values || {}).length, top: Array.isArray(body.settings) ? body.settings.length : 0 };
 }
+// An empty value list is never posted: a top-level setting with nothing to fill (no print server named) is dropped from the stashed body
+// before the create, and the read-back then compares against the trimmed body.
+function dropSetting(key, definitionId) {
+  const b = ciswInit().bodies[key];
+  const before = b.settings.length;
+  b.settings = b.settings.filter((x) => String(x.settingInstance.settingDefinitionId).toLowerCase() !== String(definitionId).toLowerCase());
+  return { dropped: before - b.settings.length };
+}
 function setBuildA(groupId) { ciswInit().buildA = String(groupId); return { set: true }; }
 
 // ---- find, create, read back ----
@@ -330,7 +338,7 @@ function tripwireTotals() { ciswInit(); return { reads: globalThis.__cis161_read
 // The only function that returns identifiers: the orchestrator copies them to the private ledger and never to a committed file.
 function privateNames(key) { const s = ciswInit(); return key === 'ids' ? Object.assign({}, s.ids) : key === 'errors' ? s.errors.slice() : null; }
 
-globalThis.__cis161w_fn = { fillPlaceholders, stashPart, stashBody, setBuildA, findObject, createPolicy, readBackPolicy, assignPolicy, readAssignments,
+globalThis.__cis161w_fn = { fillPlaceholders, stashPart, stashBody, dropSetting, setBuildA, findObject, createPolicy, readBackPolicy, assignPolicy, readAssignments,
   createCompliance, readBackCompliance, assignCompliance, readRingProps, patchRing, createCustomProfile, readBackCustomProfile,
   clearAssignments, deletePolicy, tripwireTotals, privateNames, ciswCall };
 // ---- paste to here ----
@@ -450,6 +458,14 @@ await t('stash: a body sent in pieces equals the same body sent whole', async ()
   c.F.stashBody('k', null, VALUES);
   const whole = mkCtx(graph()); whole.F.stashBody('k', text, VALUES);
   eq(norm(c.__cis161w.bodies.k), norm(whole.__cis161w.bodies.k));
+});
+await t('drop: a top-level setting is removed from the stashed body, and the read-back then matches the tenant without it', async () => {
+  const c = mkCtx(graph({ mut: (b) => { b.pop(); } }));
+  c.F.stashBody('k', JSON.stringify(BODY()), VALUES);
+  eq(norm(c.F.dropSetting('k', 'DEV_G')), { dropped: 1 });
+  eq(norm(c.F.dropSetting('k', 'nothing')), { dropped: 0 });
+  await c.F.createPolicy('k', 'k');
+  eq(norm(await c.F.readBackPolicy('k', 'k')).match, true);
 });
 await t('fill: an unused value is refused', async () => {
   const c = mkCtx(graph());
