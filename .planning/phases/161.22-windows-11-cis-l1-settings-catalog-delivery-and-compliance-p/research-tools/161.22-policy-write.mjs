@@ -11,6 +11,7 @@
 //   const F = globalThis.__cis161w_fn;
 //   F.setBuildA('<build A group id from the private ledger>');   // the ONLY group any assignment may name
 //   F.stashBody('<key>', '<committed body text>', { POLICY_NAME_X: '<private value>' });   // fill + parse; returns counts
+//     (a body too large for one call: F.stashPart('<key>', '<piece>') in order, then F.stashBody('<key>', null, values))
 // Then, per policy key (all arguments may be the key itself): createPolicy, readBackPolicy, assignPolicy, readAssignments.
 // Compliance, ring and custom-profile functions follow the same shape. A reload is recovered with findObject(kind, key), which
 // re-registers an object's id by its (filled) name so nothing is created twice. privateNames('ids') is the one call that
@@ -146,7 +147,16 @@ function fillPlaceholders(bodyText, values) {
 }
 // Fill, parse and keep the body in the page under `key`, so later calls name the key and the large text is pasted once.
 // A value that is an ARRAY expands the collection element that holds its placeholder into one element per entry (a device class list).
+// A body too large for one call is sent with stashPart(key, piece) in order, then stashBody(key, null, values).
+function stashPart(key, piece) {
+  const st = ciswInit();
+  st.parts = st.parts || {};
+  st.parts[key] = (st.parts[key] || '') + String(piece);
+  return { chars: st.parts[key].length };
+}
 function stashBody(key, bodyText, values) {
+  const st = ciswInit();
+  if (bodyText === null || bodyText === undefined) { bodyText = (st.parts || {})[key]; if (st.parts) delete st.parts[key]; }
   const arrays = {};
   const rest = {};
   Object.keys(values || {}).forEach((k) => { if (Array.isArray(values[k])) arrays[k] = values[k]; else rest[k] = values[k]; });
@@ -320,7 +330,7 @@ function tripwireTotals() { ciswInit(); return { reads: globalThis.__cis161_read
 // The only function that returns identifiers: the orchestrator copies them to the private ledger and never to a committed file.
 function privateNames(key) { const s = ciswInit(); return key === 'ids' ? Object.assign({}, s.ids) : key === 'errors' ? s.errors.slice() : null; }
 
-globalThis.__cis161w_fn = { fillPlaceholders, stashBody, setBuildA, findObject, createPolicy, readBackPolicy, assignPolicy, readAssignments,
+globalThis.__cis161w_fn = { fillPlaceholders, stashPart, stashBody, setBuildA, findObject, createPolicy, readBackPolicy, assignPolicy, readAssignments,
   createCompliance, readBackCompliance, assignCompliance, readRingProps, patchRing, createCustomProfile, readBackCustomProfile,
   clearAssignments, deletePolicy, tripwireTotals, privateNames, ciswCall };
 // ---- paste to here ----
@@ -432,6 +442,14 @@ await t('stash: an array value expands its collection element; a non-string valu
   let e1 = ''; try { c.F.stashBody('k', JSON.stringify(BODY()), Object.assign({ LIST: ['p'] }, VALUES)); } catch (x) { e1 = x.message; }
   let e2 = ''; try { c.F.fillPlaceholders(JSON.stringify(BODY()), { POLICY_NAME_X: ['a'] }); } catch (x) { e2 = x.message; }
   eq([e1, e2], ['array value unused: 1', 'value type: 13']);
+});
+await t('stash: a body sent in pieces equals the same body sent whole', async () => {
+  const c = mkCtx(graph());
+  const text = JSON.stringify(BODY());
+  c.F.stashPart('k', text.slice(0, 40)); c.F.stashPart('k', text.slice(40));
+  c.F.stashBody('k', null, VALUES);
+  const whole = mkCtx(graph()); whole.F.stashBody('k', text, VALUES);
+  eq(norm(c.__cis161w.bodies.k), norm(whole.__cis161w.bodies.k));
 });
 await t('fill: an unused value is refused', async () => {
   const c = mkCtx(graph());
