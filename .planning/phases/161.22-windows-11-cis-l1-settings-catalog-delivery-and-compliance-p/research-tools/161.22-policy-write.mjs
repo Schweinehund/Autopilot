@@ -124,6 +124,7 @@ function ciswGroupOk(groupId) { const b = ciswInit().buildA; return !!b && group
 // Replaces every <NAME> from `values` (JSON-escaped, so a quote in a value cannot break the body). Throws on a placeholder left or a value unused.
 function fillPlaceholders(bodyText, values) {
   const used = {};
+  Object.keys(values || {}).forEach((k) => { if (typeof values[k] !== 'string' && typeof values[k] !== 'number') throw new Error('value type: ' + k.length); });
   const text = String(bodyText).replace(/<([A-Z][A-Z0-9_]*)>/g, (m, n) => {
     if (!Object.prototype.hasOwnProperty.call(values || {}, n)) return m;
     used[n] = true;
@@ -136,8 +137,28 @@ function fillPlaceholders(bodyText, values) {
   return text;
 }
 // Fill, parse and keep the body in the page under `key`, so later calls name the key and the large text is pasted once.
+// A value that is an ARRAY expands the collection element that holds its placeholder into one element per entry (a device class list).
 function stashBody(key, bodyText, values) {
-  const body = JSON.parse(fillPlaceholders(bodyText, values));
+  const arrays = {};
+  const rest = {};
+  Object.keys(values || {}).forEach((k) => { if (Array.isArray(values[k])) arrays[k] = values[k]; else rest[k] = values[k]; });
+  const raw = JSON.parse(String(bodyText));
+  let n = 0;
+  (function expand(o) {
+    if (Array.isArray(o)) { o.forEach(expand); return; }
+    if (!o || typeof o !== 'object') return;
+    if (Array.isArray(o.simpleSettingCollectionValue)) {
+      o.simpleSettingCollectionValue = [].concat(...o.simpleSettingCollectionValue.map((e) => {
+        const m = /^<([A-Z][A-Z0-9_]*)>$/.exec(String(e.value));
+        if (!m || !arrays[m[1]]) return [e];
+        n++;
+        return arrays[m[1]].map((v) => Object.assign({}, e, { value: String(v) }));
+      }));
+    }
+    Object.keys(o).forEach((k) => expand(o[k]));
+  })(raw);
+  if (n !== Object.keys(arrays).length) throw new Error('array value unused: ' + (Object.keys(arrays).length - n));
+  const body = JSON.parse(fillPlaceholders(JSON.stringify(raw), rest));
   ciswInit().bodies[key] = body;
   return { filled: Object.keys(values || {}).length, top: Array.isArray(body.settings) ? body.settings.length : 0 };
 }
@@ -389,6 +410,16 @@ await t('fill: a body with one placeholder left is refused', async () => {
   const c = mkCtx(graph());
   let e = ''; try { c.F.fillPlaceholders(JSON.stringify(BODY()) + '"<OTHER_NAME>"', VALUES); } catch (x) { e = x.message; }
   eq(e, 'placeholder left: 1');
+});
+await t('stash: an array value expands its collection element; a non-string value or an unused array is refused', async () => {
+  const c = mkCtx(graph());
+  const b = BODY(); b.settings[2].settingInstance.simpleSettingCollectionValue = [{ value: '<LIST>' }];
+  const r = norm(c.F.stashBody('k', JSON.stringify(b), Object.assign({ LIST: ['p', 'q', 'r'] }, VALUES)));
+  eq(r.top, 4);
+  eq(norm(c.__cis161w.bodies.k.settings[2].settingInstance.simpleSettingCollectionValue.map((e) => e.value)), ['p', 'q', 'r']);
+  let e1 = ''; try { c.F.stashBody('k', JSON.stringify(BODY()), Object.assign({ LIST: ['p'] }, VALUES)); } catch (x) { e1 = x.message; }
+  let e2 = ''; try { c.F.fillPlaceholders(JSON.stringify(BODY()), { POLICY_NAME_X: ['a'] }); } catch (x) { e2 = x.message; }
+  eq([e1, e2], ['array value unused: 1', 'value type: 13']);
 });
 await t('fill: an unused value is refused', async () => {
   const c = mkCtx(graph());
