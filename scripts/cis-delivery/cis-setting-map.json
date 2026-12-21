@@ -43,20 +43,25 @@
       "value": {
         "choice": 0
       },
-      "reason": "admx-state",
-      "idAlt": [
-        "device_vendor_msft_policy_config_admx_mss_legacy_pol_mss_autoadminlogon"
-      ]
+      "reason": "admx-state"
     },
     "4.5.2": {
       "value": {
-        "choice": 2
+        "choice": 1,
+        "child": {
+          "ref": "4.5.2",
+          "value": 2
+        }
       },
       "reason": "backing-same-polarity"
     },
     "4.5.3": {
       "value": {
-        "choice": 2
+        "choice": 1,
+        "child": {
+          "ref": "4.5.3",
+          "value": 2
+        }
       },
       "reason": "backing-same-polarity"
     },
@@ -76,10 +81,7 @@
       "value": {
         "choice": 1
       },
-      "reason": "admx-state",
-      "idAlt": [
-        "device_vendor_msft_policy_config_admx_mss_legacy_pol_mss_safedllsearchmode"
-      ]
+      "reason": "admx-state"
     },
     "4.5.12": {
       "value": {
@@ -89,10 +91,7 @@
           "value": 90
         }
       },
-      "reason": "admx-state",
-      "idAlt": [
-        "device_vendor_msft_policy_config_admx_mss_legacy_pol_mss_warninglevel"
-      ]
+      "reason": "admx-state"
     },
     "4.6.4.1": {
       "value": {
@@ -168,7 +167,8 @@
           "value": 0
         }
       },
-      "reason": "explicit-eq"
+      "reason": "explicit-eq",
+      "childKey": "rpcconnectionprotocol_enum"
     },
     "4.7.4": {
       "value": {
@@ -178,7 +178,8 @@
           "value": 0
         }
       },
-      "reason": "explicit-eq"
+      "reason": "explicit-eq",
+      "childKey": "rpcconnectionauthentication_enum"
     },
     "4.7.5": {
       "value": {
@@ -188,7 +189,8 @@
           "value": 0
         }
       },
-      "reason": "any-member-compliant"
+      "reason": "any-member-compliant",
+      "childKey": "rpcauthenticationprotocol_enum"
     },
     "4.7.6": {
       "value": {
@@ -198,7 +200,8 @@
           "value": 5
         }
       },
-      "reason": "explicit-eq"
+      "reason": "explicit-eq",
+      "childKey": "rpclistenerprotocols_enum"
     },
     "4.7.7": {
       "value": {
@@ -234,7 +237,8 @@
           "value": 0
         }
       },
-      "reason": "explicit-eq"
+      "reason": "explicit-eq",
+      "childKey": "pointandprint_nowarningnoelevationoninstall_enum"
     },
     "4.7.11": {
       "value": {
@@ -244,7 +248,8 @@
           "value": 0
         }
       },
-      "reason": "explicit-eq"
+      "reason": "explicit-eq",
+      "childKey": "pointandprint_nowarningnoelevationonupdate_enum"
     },
     "4.10.4.1": {
       "value": {
@@ -276,7 +281,8 @@
           "value": 1
         }
       },
-      "reason": "explicit-eq"
+      "reason": "explicit-eq",
+      "childKey": "-"
     },
     "4.10.9.1.2": {
       "value": {
@@ -286,7 +292,8 @@
           "value": 1
         }
       },
-      "reason": "explicit-eq"
+      "reason": "explicit-eq",
+      "childKey": "deviceinstall_classes_deny_retroactive"
     },
     "4.10.9.1.3": {
       "value": {
@@ -296,7 +303,8 @@
           "string": "<DEVICE_SETUP_CLASS_LIST>"
         }
       },
-      "reason": "placeholder"
+      "reason": "placeholder",
+      "childKey": "deviceinstall_classes_deny_list"
     },
     "4.10.9.2": {
       "value": {
@@ -484,7 +492,8 @@
           "value": 1
         }
       },
-      "reason": "explicit-eq"
+      "reason": "explicit-eq",
+      "childKey": "-"
     },
     "4.11.7.1.2": {
       "value": {
@@ -494,7 +503,8 @@
           "value": 2
         }
       },
-      "reason": "explicit-eq"
+      "reason": "explicit-eq",
+      "childKey": "fdvrecoverykeyusagedropdown_name"
     },
     "4.11.7.1.3": {
       "value": {
@@ -504,7 +514,8 @@
           "value": 2
         }
       },
-      "reason": "explicit-eq"
+      "reason": "explicit-eq",
+      "childKey": "fdvrecoverypasswordusagedropdown_name"
     },
     "4.11.7.1.4": {
       "value": {
@@ -514,7 +525,8 @@
           "value": 1
         }
       },
-      "reason": "explicit-eq"
+      "reason": "explicit-eq",
+      "childKey": "fdvallowdra_name"
     },
     "4.11.7.1.5": {
       "value": {
@@ -524,7 +536,8 @@
           "value": 1
         }
       },
-      "reason": "explicit-eq"
+      "reason": "explicit-eq",
+      "childKey": "fdvactivedirectorybackupdropdown_name"
     },
     "4.11.7.1.6": {
       "value": {
@@ -534,7 +547,8 @@
           "value": 0
         }
       },
-      "reason": "explicit-eq"
+      "reason": "explicit-eq",
+      "childKey": "fdvrequireactivedirectorybackup_name"
     },
     "4.11.7.1.7": {
       "value": {
@@ -544,7 +558,8 @@
           "value": 1
         }
       },
-      "reason": "explicit-eq"
+      "reason": "explicit-eq",
+      "childKey": "fdvhiderecoverypage_name"
     },
     "4.11.7.1.8": {
       "value": {
@@ -554,7 +569,8 @@
           "value": 0
         }
       },
-      "reason": "explicit-eq"
+      "reason": "explicit-eq",
+      "childKey": "fdvactivedirectorybackup_name"
     },
     "4.11.7.2.1": {
       "value": {
@@ -564,7 +580,8 @@
           "value": 1
         }
       },
-      "reason": "explicit-eq"
+      "reason": "explicit-eq",
+      "childKey": "-"
     },
     "4.11.7.2.2": {
       "value": {
@@ -574,7 +591,8 @@
           "value": 0
         }
       },
-      "reason": "explicit-eq"
+      "reason": "explicit-eq",
+      "childKey": "osrecoverykeyusagedropdown_name"
     },
     "4.11.7.2.3": {
       "value": {
@@ -584,7 +602,8 @@
           "value": 1
         }
       },
-      "reason": "explicit-eq"
+      "reason": "explicit-eq",
+      "childKey": "osrecoverypasswordusagedropdown_name"
     },
     "4.11.7.2.4": {
       "value": {
@@ -594,7 +613,8 @@
           "value": 0
         }
       },
-      "reason": "explicit-eq"
+      "reason": "explicit-eq",
+      "childKey": "osallowdra_name"
     },
     "4.11.7.2.5": {
       "value": {
@@ -604,7 +624,8 @@
           "value": 1
         }
       },
-      "reason": "explicit-eq"
+      "reason": "explicit-eq",
+      "childKey": "osactivedirectorybackupdropdown_name"
     },
     "4.11.7.2.6": {
       "value": {
@@ -614,7 +635,8 @@
           "value": 1
         }
       },
-      "reason": "explicit-eq"
+      "reason": "explicit-eq",
+      "childKey": "osrequireactivedirectorybackup_name"
     },
     "4.11.7.2.7": {
       "value": {
@@ -624,7 +646,8 @@
           "value": 1
         }
       },
-      "reason": "explicit-eq"
+      "reason": "explicit-eq",
+      "childKey": "oshiderecoverypage_name"
     },
     "4.11.7.2.8": {
       "value": {
@@ -634,7 +657,8 @@
           "value": 1
         }
       },
-      "reason": "explicit-eq"
+      "reason": "explicit-eq",
+      "childKey": "osactivedirectorybackup_name"
     },
     "4.11.7.2.9": {
       "value": {
@@ -654,7 +678,8 @@
           "value": 1
         }
       },
-      "reason": "explicit-eq"
+      "reason": "explicit-eq",
+      "childKey": "-"
     },
     "4.11.7.3.2": {
       "value": {
@@ -674,7 +699,8 @@
           "value": 6
         }
       },
-      "reason": "weakest-in-list"
+      "reason": "weakest-in-list",
+      "childKey": "encryptionmethodwithxtsfdvdropdown_name"
     },
     "4.11.7.5": {
       "value": {
@@ -684,7 +710,8 @@
           "value": 6
         }
       },
-      "reason": "weakest-in-list"
+      "reason": "weakest-in-list",
+      "childKey": "encryptionmethodwithxtsosdropdown_name"
     },
     "4.11.7.6": {
       "value": {
@@ -694,7 +721,8 @@
           "value": 6
         }
       },
-      "reason": "weakest-in-list"
+      "reason": "weakest-in-list",
+      "childKey": "encryptionmethodwithxtsrdvdropdown_name"
     },
     "4.11.8.1": {
       "value": {
@@ -740,7 +768,11 @@
     },
     "4.11.15.1.2": {
       "value": {
-        "int": 32768
+        "choice": 1,
+        "child": {
+          "ref": "4.11.15.1.2",
+          "value": 32768
+        }
       },
       "reason": "boundary-of-range"
     },
@@ -752,7 +784,11 @@
     },
     "4.11.15.2.2": {
       "value": {
-        "int": 196608
+        "choice": 1,
+        "child": {
+          "ref": "4.11.15.2.2",
+          "value": 32768
+        }
       },
       "reason": "boundary-of-range"
     },
@@ -780,7 +816,11 @@
     },
     "4.11.15.4.2": {
       "value": {
-        "int": 32768
+        "choice": 1,
+        "child": {
+          "ref": "4.11.15.4.2",
+          "value": 32768
+        }
       },
       "reason": "boundary-of-range"
     },
@@ -956,7 +996,7 @@
     },
     "6.2": {
       "key": "audit",
-      "id": "device_vendor_msft_policy_config_audit_logonlogoff_auditaccountlockout",
+      "id": "device_vendor_msft_policy_config_audit_accountlogonlogoff_auditaccountlockout",
       "value": {
         "choice": 2
       },
@@ -964,7 +1004,7 @@
     },
     "6.3": {
       "key": "audit",
-      "id": "device_vendor_msft_policy_config_audit_logonlogoff_auditgroupmembership",
+      "id": "device_vendor_msft_policy_config_audit_accountlogonlogoff_auditgroupmembership",
       "value": {
         "choice": 1
       },
@@ -972,7 +1012,7 @@
     },
     "6.4": {
       "key": "audit",
-      "id": "device_vendor_msft_policy_config_audit_logonlogoff_auditlogoff",
+      "id": "device_vendor_msft_policy_config_audit_accountlogonlogoff_auditlogoff",
       "value": {
         "choice": 1
       },
@@ -980,7 +1020,7 @@
     },
     "6.5": {
       "key": "audit",
-      "id": "device_vendor_msft_policy_config_audit_logonlogoff_auditlogon",
+      "id": "device_vendor_msft_policy_config_audit_accountlogonlogoff_auditlogon",
       "value": {
         "choice": 3
       },
@@ -1012,7 +1052,7 @@
     },
     "6.9": {
       "key": "audit",
-      "id": "device_vendor_msft_policy_config_audit_policychange_auditauditpolicychange",
+      "id": "device_vendor_msft_policy_config_audit_policychange_auditpolicychange",
       "value": {
         "choice": 1
       },
@@ -1028,7 +1068,7 @@
     },
     "6.11": {
       "key": "audit",
-      "id": "device_vendor_msft_policy_config_audit_logonlogoff_auditotherlogonlogoffevents",
+      "id": "device_vendor_msft_policy_config_audit_accountlogonlogoff_auditotherlogonlogoffevents",
       "value": {
         "choice": 3
       },
@@ -1052,7 +1092,7 @@
     },
     "6.14": {
       "key": "audit",
-      "id": "device_vendor_msft_policy_config_audit_logonlogoff_auditspeciallogon",
+      "id": "device_vendor_msft_policy_config_audit_accountlogonlogoff_auditspeciallogon",
       "value": {
         "choice": 1
       },
@@ -1164,21 +1204,15 @@
     },
     "15.1": {
       "key": "system-csp",
-      "id": "device_vendor_msft_dmclient_provider_configrefresh_enabled",
-      "idAlt": [
-        "device_vendor_msft_dmclient_provider_providerid_configrefresh_enabled"
-      ],
+      "id": "device_vendor_msft_dmclient_provider_{providerid}_configrefresh_enabled",
       "value": {
-        "choice": 1
+        "choice": "true"
       },
       "reason": "explicit-eq"
     },
     "15.2": {
       "key": "system-csp",
-      "id": "device_vendor_msft_dmclient_provider_configrefresh_cadence",
-      "idAlt": [
-        "device_vendor_msft_dmclient_provider_providerid_configrefresh_cadence"
-      ],
+      "id": "device_vendor_msft_dmclient_provider_{providerid}_configrefresh_cadence",
       "value": {
         "int": 90
       },
@@ -1531,10 +1565,7 @@
       "reason": "backing-same-polarity"
     },
     "49.8": {
-      "value": {
-        "int": 900
-      },
-      "reason": "boundary-of-range"
+      "gap": "no-value-child-in-read"
     },
     "49.9": {
       "value": {
@@ -1592,11 +1623,7 @@
     },
     "49.18": {
       "value": {
-        "choice": 1,
-        "child": {
-          "ref": "49.18",
-          "string": "O:BAG:BAD:(A;;RC;;;BA)"
-        }
+        "string": "O:BAG:BAD:(A;;RC;;;BA)"
       },
       "reason": "explicit-eq"
     },
@@ -1751,62 +1778,44 @@
       "reason": "backing-same-polarity"
     },
     "82.3": {
-      "value": {
-        "choice": 4
-      },
-      "reason": "explicit-eq"
+      "key": "services",
+      "gap": "rp5-no-catalog-node"
     },
     "82.7": {
-      "value": {
-        "choice": 4
-      },
-      "reason": "explicit-eq"
+      "key": "services",
+      "gap": "rp5-no-catalog-node"
     },
     "82.8": {
-      "value": {
-        "choice": 4
-      },
-      "reason": "explicit-eq"
+      "key": "services",
+      "gap": "rp5-no-catalog-node"
     },
     "82.11": {
-      "value": {
-        "choice": 4
-      },
-      "reason": "explicit-eq"
+      "key": "services",
+      "gap": "rp5-no-catalog-node"
     },
     "82.13": {
       "key": "services",
       "gap": "no-csp-route"
     },
     "82.24": {
-      "value": {
-        "choice": 4
-      },
-      "reason": "explicit-eq"
+      "key": "services",
+      "gap": "rp5-no-catalog-node"
     },
     "82.26": {
-      "value": {
-        "choice": 4
-      },
-      "reason": "explicit-eq"
+      "key": "services",
+      "gap": "rp5-no-catalog-node"
     },
     "82.29": {
-      "value": {
-        "choice": 4
-      },
-      "reason": "explicit-eq"
+      "key": "services",
+      "gap": "rp5-no-catalog-node"
     },
     "82.32": {
-      "value": {
-        "choice": 4
-      },
-      "reason": "explicit-eq"
+      "key": "services",
+      "gap": "rp5-no-catalog-node"
     },
     "82.36": {
-      "value": {
-        "choice": 4
-      },
-      "reason": "explicit-eq"
+      "key": "services",
+      "gap": "rp5-no-catalog-node"
     },
     "90.1": {
       "key": "user-rights",
@@ -2133,7 +2142,7 @@
     },
     "90.34": {
       "key": "user-rights",
-      "id": "device_vendor_msft_policy_config_userrights_shutdownsystem",
+      "id": "device_vendor_msft_policy_config_userrights_shutdownthesystem",
       "value": {
         "strings": [
           "*S-1-5-32-544",
@@ -2180,7 +2189,7 @@
     },
     "107.2": {
       "key": "laps",
-      "id": "device_vendor_msft_laps_policies_passwordagedays",
+      "id": "device_vendor_msft_laps_policies_passwordagedays_aad",
       "value": {
         "int": 30
       },
@@ -2291,7 +2300,7 @@
       "key": "account-policy",
       "id": "device_vendor_msft_policy_config_devicelock_passwordcomplexity",
       "value": {
-        "choice": 1
+        "int": 1
       },
       "reason": "explicit-eq"
     },
@@ -2317,7 +2326,7 @@
       "key": "account-policy",
       "id": "device_vendor_msft_policy_config_devicelock_cleartextpassword",
       "value": {
-        "choice": 0
+        "int": 0
       },
       "reason": "explicit-eq"
     },
@@ -2356,7 +2365,7 @@
       "key": "account-policy",
       "id": "device_vendor_msft_policy_config_devicelock_allowadministratorlockout",
       "value": {
-        "choice": 1
+        "int": 1
       },
       "reason": "explicit-eq"
     },
@@ -2372,6 +2381,32 @@
         "string": "AccountLockoutDuration:15, AccountLockoutThreshold:5, ResetAccountLockoutCounterAfter:15"
       },
       "reason": "stand-alone-value"
+    },
+    "33.2": {
+      "value": {
+        "int": 0
+      },
+      "reason": "explicit-eq"
+    },
+    "82.20": {
+      "key": "services",
+      "gap": "rp5-no-catalog-node"
+    },
+    "82.22": {
+      "key": "services",
+      "gap": "rp5-no-catalog-node"
+    },
+    "82.27": {
+      "key": "services",
+      "gap": "rp5-no-catalog-node"
+    },
+    "82.28": {
+      "key": "services",
+      "gap": "rp5-no-catalog-node"
+    },
+    "82.33": {
+      "key": "services",
+      "gap": "rp5-no-catalog-node"
     }
   },
   "include": [
@@ -2396,5 +2431,42 @@
     "104.2": "exception",
     "82.10": "exception"
   },
-  "owned_25_rows": []
+  "owned_25_rows": [],
+  "d27": "deliver",
+  "held": {
+    "laps": "entra-laps-off"
+  },
+  "extras": [
+    {
+      "key": "laps",
+      "id": "device_vendor_msft_laps_policies_automaticaccountmanagementenabled",
+      "choice": "true",
+      "children": [
+        {
+          "id": "device_vendor_msft_laps_policies_automaticaccountmanagementtarget",
+          "choice": 1
+        },
+        {
+          "id": "device_vendor_msft_laps_policies_automaticaccountmanagementnameorprefix",
+          "string": "<LAPS_ACCOUNT_NAME>"
+        },
+        {
+          "id": "device_vendor_msft_laps_policies_automaticaccountmanagementenableaccount",
+          "choice": "true"
+        },
+        {
+          "id": "device_vendor_msft_laps_policies_automaticaccountmanagementrandomizename",
+          "choice": "false"
+        }
+      ]
+    }
+  ],
+  "groups": {
+    "device_vendor_msft_dmclient_provider_{providerid}": [
+      {
+        "id": "device_vendor_msft_dmclient_provider_{providerid}_providerid",
+        "string": "MS DM Server"
+      }
+    ]
+  }
 }

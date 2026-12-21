@@ -3,7 +3,7 @@
 // Reads the check script's row table and recipe 27's ledger, selects the rows this phase delivers, and derives a
 // policy key, a candidate settingDefinitionId and a value rule for each. Holds no tenant value, no CIS benchmark
 // text and no GUID, and prints counts only. Node built-ins only.
-// Modes: --self-test | --derive [--d27 deliver]   (--emit is added in 161.22-04)
+// Modes: --self-test | --derive | --build-fixture <read.json>... | --emit [--check] [--keys a,b] [--compliance-av drop]
 // shortcut: derived IDs are candidates; nothing is written until the catalog read (161.22-03) confirms each one,
 // and 161.22-04 resolves child settings of a parent choice against that fixture.
 import fs from 'node:fs';
@@ -30,13 +30,15 @@ const FAMILIES = [
 // The legacy Exchange ActiveSync-engine DeviceLock nodes depend on DevicePasswordEnabled and touch the Hello PIN (D-32).
 const LEGACY_DEVICELOCK = /devicelock_(devicepasswordhistory|mindevicepasswordlength|maxdevicepasswordfailedattempts|allowsimpledevicepassword|devicepasswordenabled|alphanumericdevicepasswordrequired|mindevicepasswordcomplexcharacters|maxinactivitytimedevicelock|devicepasswordexpiration)/;
 // A string in MAP must be one of these public classes; any other text could be organization text (D-06).
-const PUBLIC_STRING = [
+export const PUBLIC_STRING = [
   /^<[A-Z][A-Z0-9_]*>$/, // angle-caps placeholder
   /^\d+$/, // numeric string
   /^\*?S-1-(1-0|5-\d+(-\d+){0,5})$/, // well-known SID (domain SIDs are refused below)
   /^%[A-Za-z]+%(\\[A-Za-z0-9_.-]+)+$/, // environment-variable path
   /^O:[A-Z]+G:[A-Z]+D:\([A-Z0-9;]*\)$/, // SDDL constant
   /^AccountLockoutDuration:\d+, AccountLockoutThreshold:\d+, ResetAccountLockoutCounterAfter:\d+$/, // DeviceLock CSP format
+  /^MS DM Server$/, // the Intune DMClient provider ID
+  /^\\\\\*\\(NETLOGON|SYSVOL)$/, // hardened-UNC path keys
   /^Require(MutualAuthentication|Integrity|Privacy)=[01](, Require(MutualAuthentication|Integrity|Privacy)=[01])*$/,
 ];
 const DOMAIN_SID = /^\*?S-1-5-21-/;
@@ -238,6 +240,330 @@ export function deriveAll(rows, ledger, map, opts = {}) {
 const today = () => new Date().toISOString().slice(0, 10);
 const readJson = (p) => JSON.parse(fs.readFileSync(p, 'utf8'));
 
+// ---------------------------------------------------------------------------------------------------------------------
+// Emit (161.22-04): bind the derived rows to the committed catalog fixture and write the policy bodies, the compliance
+// body, the ring PATCH body and the row map. build() is pure; --emit writes, --check only compares (nothing is written
+// when a row cannot be bound).
+// ---------------------------------------------------------------------------------------------------------------------
+PATHS.fixture = path.join(HERE, 'catalog-fixture.json');
+PATHS.pol = path.join(ROOT, 'assets/recipes/28-windows-11-cis-l1-delivery/policies');
+export const DEF_FIELDS = ['id', '@odata.type', 'valueType', 'min', 'max', 'options', 'childIds'];
+export const TPL_FIELDS = ['id', 'templateFamily', 'platforms', 'lifecycleState', 'version', 'settings'];
+export const ROWMAP_HEADER = 'cis\tpolicy\tsetting\tscope\tkind\tsource';
+const FAM_OF_KEY = { bitlocker: 'endpointSecurityDiskEncryption', firewall: 'endpointSecurityFirewall', laps: 'endpointSecurityAccountProtection' };
+// shortcut: `technologies` is not in the trimmed catalog read, so these are the values Microsoft's own exports show; unproven until 161.22-06's read-back.
+const TECH = { endpointSecurityDiskEncryption: 'mdm', endpointSecurityFirewall: 'mdm,microsoftSense', endpointSecurityAccountProtection: 'mdm' };
+const HARDENED_PATHS = ['\\\\*\\NETLOGON', '\\\\*\\SYSVOL']; // the two paths the hardened-UNC benchmark row names
+const ZERO_GUID = ['00000000', '0000', '0000', '0000', '000000000000'].join('-');
+const M = '#microsoft.graph.deviceManagementConfiguration';
+const defType = (d) => d['@odata.type'].replace(M, '').replace(/Definition$/, '');
+const optOf = (d, v) => (d.options || []).find((o) => String(o.optionValue).toLowerCase() === String(v).toLowerCase());
+const cisKey = (c) => { const m = c.match(/^([A-Za-z]+-)?(.*)$/); return [m[1] || '', ...m[2].split('.').map(Number)]; };
+export const cisCmp = (a, b) => {
+  const x = cisKey(a); const y = cisKey(b);
+  if (x[0] !== y[0]) return x[0] < y[0] ? -1 : 1;
+  for (let i = 1; i < Math.max(x.length, y.length); i++) { if ((x[i] ?? -1) !== (y[i] ?? -1)) return (x[i] ?? -1) - (y[i] ?? -1); }
+  return 0;
+};
+
+export function parentIndex(defs) {
+  const parent = {};
+  for (const d of Object.values(defs)) {
+    for (const c of d.childIds || []) parent[c] = { p: d.id, opt: null };
+    for (const o of d.options || []) for (const c of o.childIds || []) parent[c] = { p: d.id, opt: o.itemId };
+  }
+  return parent;
+}
+
+// Every ID the emit may resolve: the request plus the extras. The fixture keeps these, their ancestors and everything below them.
+export function neededIds(request, map) {
+  return [...new Set([...request, ...(map.extras || []).flatMap((e) => [e.id, ...(e.children || []).map((c) => c.id)])])];
+}
+
+export function trimFixture(defs, templates, seed) {
+  const parent = parentIndex(defs);
+  const keep = new Set();
+  const down = (id) => {
+    if (keep.has(id) || !defs[id]) return;
+    keep.add(id);
+    for (const c of defs[id].childIds || []) down(c);
+    for (const o of defs[id].options || []) for (const c of o.childIds || []) down(c);
+  };
+  for (const id of seed) {
+    if (!defs[id]) continue;
+    let cur = id;
+    while (parent[cur]) cur = parent[cur].p;
+    down(cur);
+  }
+  const settings = {};
+  for (const id of [...keep].sort()) {
+    const d = defs[id];
+    settings[id] = Object.fromEntries(DEF_FIELDS.filter((f) => d[f] !== undefined).map((f) => [f, d[f]]));
+  }
+  const tpl = templates.map((t) => Object.fromEntries(TPL_FIELDS.filter((f) => t[f] !== undefined).map((f) => [f, t[f]]))).sort((a, b) => (a.id < b.id ? -1 : 1));
+  return { settings, templates: tpl };
+}
+
+function bindFail(cis, msg) { throw new Error(`${cis}: ${msg}`); }
+
+// Sets a scalar value on a node, checking it against the catalog definition.
+function setScalar(n, rule, cis) {
+  const t = defType(n.d);
+  if (rule.choice !== undefined) {
+    if (t !== 'ChoiceSetting') bindFail(cis, `choice rule on a ${t} (${n.id})`);
+    const o = optOf(n.d, rule.choice);
+    if (!o) bindFail(cis, `option ${rule.choice} is not an option of ${n.id}`);
+    if (n.opt && n.opt !== o) bindFail(cis, `two rows choose different options of ${n.id}`);
+    n.opt = o;
+  } else if (rule.int !== undefined) {
+    if (t !== 'SimpleSetting' || !/Integer/.test(n.d.valueType || '')) bindFail(cis, `int rule on a ${t} (${n.id})`);
+    if ((n.d.min !== undefined && rule.int < n.d.min) || (n.d.max !== undefined && rule.int > n.d.max)) bindFail(cis, `${rule.int} is outside ${n.d.min}..${n.d.max} for ${n.id}`);
+    if (n.int !== null && n.int !== rule.int) bindFail(cis, `two rows set different values on ${n.id}`);
+    n.int = rule.int;
+  } else if (rule.string !== undefined) {
+    if (t === 'SimpleSettingCollection') n.strs = [rule.string];
+    else if (t === 'SimpleSetting' && /String/.test(n.d.valueType || '')) n.str = rule.string;
+    else bindFail(cis, `string rule on a ${t} (${n.id})`);
+  } else if (Array.isArray(rule.strings)) {
+    if (t !== 'SimpleSettingCollection') bindFail(cis, `list rule on a ${t} (${n.id})`);
+    n.strs = rule.strings;
+  } else bindFail(cis, `no value rule for ${n.id}`);
+}
+
+const kindOf = (n) => ({ ChoiceSetting: 'choice', SimpleSettingCollection: 'collection', SettingGroupCollection: 'group' }[defType(n.d)] || (/Integer/.test(n.d.valueType || '') ? 'int' : 'string'));
+
+// Builds { files, rows, counts } from the derived rows. Throws (writes nothing) when a row cannot be bound.
+export function build(fx, derived, map, opts = {}) {
+  const parent = parentIndex(fx.settings);
+  const nodes = new Map();
+  const held = map.held || {};
+  const node = (id, cis) => {
+    let n = nodes.get(id);
+    if (!n) {
+      const d = fx.settings[id];
+      if (!d) bindFail(cis, `setting ID not in the catalog fixture: ${id}`);
+      n = { id, d, key: null, opt: null, int: null, str: null, strs: null, group: null, kids: new Map() };
+      nodes.set(id, n);
+    }
+    return n;
+  };
+  const rowsOut = [];
+  for (const o of derived.out) {
+    if (o.pending || o.gap) continue;
+    if (o.src === 'ring') continue;
+    const cands = [o.id, ...o.variants].filter((x) => x && fx.settings[x]);
+    if (!cands.length) bindFail(o.cis, `setting ID not in the catalog fixture: ${o.id}`);
+    const id = cands.find((x) => /^(device|vendor)_/.test(x)) || cands[0];
+    const n = node(id, o.cis);
+    n.key = n.key || o.key;
+    if (n.key !== o.key) bindFail(o.cis, `${id} is placed in two policies (${n.key}, ${o.key})`);
+    const rule = o.rule;
+    const entry = (map.rows || {})[o.cis] || {};
+    let set = n;
+    if (rule.child) {
+      setScalar(n, { choice: rule.choice }, o.cis);
+      const ck = entry.childKey;
+      if (ck !== '-') {
+        const cid = ck ? `${id}_${ck}` : (n.opt.childIds.length === 1 ? n.opt.childIds[0] : null);
+        if (!cid) bindFail(o.cis, `${id} has ${n.opt.childIds.length} children in the chosen option; the MAP row needs a childKey`);
+        if (!n.opt.childIds.includes(cid)) bindFail(o.cis, `${cid} is not a child of the chosen option of ${id}`);
+        const kid = node(cid, o.cis);
+        kid.key = n.key;
+        const c = rule.child;
+        const kt = defType(kid.d);
+        if (kt === 'SettingGroupCollection') { kid.group = HARDENED_PATHS.map((k) => ({ key: k, value: c.string })); for (const g of kid.d.childIds) node(g, o.cis).key = n.key; }
+        else if (kt === 'ChoiceSetting') setScalar(kid, { choice: c.option !== undefined ? c.option : c.value }, o.cis);
+        else setScalar(kid, c.string !== undefined ? { string: c.string } : { int: c.value }, o.cis);
+        n.kids.set(cid, kid);
+        set = kid;
+      }
+    } else {
+      setScalar(n, rule, o.cis);
+    }
+    rowsOut.push({ cis: o.cis, node: set, src: o.src });
+  }
+  for (const e of map.extras || []) {
+    const n = node(e.id, 'extras');
+    n.key = e.key;
+    setScalar(n, { choice: e.choice }, 'extras');
+    for (const c of e.children || []) {
+      const kid = node(c.id, 'extras');
+      kid.key = e.key;
+      setScalar(kid, c.string !== undefined ? { string: c.string } : { choice: c.choice }, 'extras');
+      n.kids.set(c.id, kid);
+    }
+  }
+  // attach rows whose definition is a child of another definition (firewall profile settings, the LAPS age, a BitLocker child)
+  for (const n of [...nodes.values()]) {
+    const p = parent[n.id];
+    if (!p) continue;
+    let pn = nodes.get(p.p);
+    if (!pn && p.opt === null && defType(fx.settings[p.p]) === 'SettingGroupCollection') {
+      pn = node(p.p, n.id);
+      pn.key = n.key;
+      pn.fixed = ((map.groups || {})[p.p] || []).map((f) => ({ id: f.id, string: f.string }));
+    }
+    if (!pn) bindFail(n.id, `its parent ${p.p} is not delivered, so the child cannot be placed`);
+    if (pn.key !== n.key) bindFail(n.id, `parent and child sit in different policies (${pn.key}, ${n.key})`);
+    pn.kids.set(n.id, n);
+    n.attached = true;
+  }
+  for (const n of nodes.values()) {
+    if (!n.kids.size) continue;
+    const t = defType(n.d);
+    if (t === 'ChoiceSetting') {
+      if (!n.opt) bindFail(n.id, 'has child settings but no chosen option');
+      for (const k of n.kids.keys()) if (!n.opt.childIds.includes(k)) bindFail(n.id, `child ${k} is not under the chosen option`);
+    }
+  }
+  // roots by policy key
+  const roots = {};
+  for (const n of nodes.values()) if (!n.attached && !parent[n.id]) (roots[n.key] = roots[n.key] || []).push(n);
+  // a child that is itself a root candidate through a parent-with-child rule is attached via kids; drop those from the roots
+  const childSet = new Set([...nodes.values()].flatMap((n) => [...n.kids.keys()]));
+  for (const k of Object.keys(roots)) roots[k] = roots[k].filter((n) => !childSet.has(n.id));
+  const movedToCsp = [];
+  const tplOf = {};
+  for (const key of Object.keys(FAM_OF_KEY)) {
+    const rs = roots[key] || [];
+    if (!rs.length) continue;
+    const cands = fx.templates.filter((t) => t.templateFamily === FAM_OF_KEY[key] && t.platforms === 'windows10' && t.lifecycleState === 'active');
+    const cover = (t) => rs.filter((r) => t.settings.some((s) => s.settingDefinitionId === r.id)).length;
+    cands.sort((a, b) => cover(b) - cover(a) || b.settings.length - a.settings.length || (a.id < b.id ? -1 : 1));
+    const t = cands[0];
+    if (!t || cover(t) === 0) bindFail(key, 'no endpoint security template holds any of its settings');
+    const missing = rs.filter((r) => !t.settings.some((s) => s.settingDefinitionId === r.id));
+    if (missing.length && key !== 'bitlocker') bindFail(key, `the template lacks ${missing.length} top-level setting(s), e.g. ${missing[0].id}`);
+    for (const r of missing) {
+      const mark = (x) => { x.key = 'system-csp'; for (const k of x.kids.values()) mark(k); };
+      mark(r);
+      movedToCsp.push(r.id);
+      roots['system-csp'] = [...(roots['system-csp'] || []), r];
+    }
+    roots[key] = rs.filter((r) => !missing.includes(r));
+    tplOf[key] = t;
+  }
+  const T = M;
+  const vref = (tset) => (tset && tset.valueTemplateIds && tset.valueTemplateIds[0] ? { settingValueTemplateId: tset.valueTemplateIds[0], useTemplateDefault: false } : null);
+  const inst = (n, tset) => {
+    const base = { settingDefinitionId: n.id, settingInstanceTemplateReference: tset ? { settingInstanceTemplateId: tset.settingInstanceTemplateId } : null };
+    const vr = vref(tset);
+    const kids = (list) => list.map((c) => inst(c, null));
+    const t = defType(n.d);
+    if (t === 'ChoiceSetting') {
+      const order = n.opt.childIds || [];
+      const ch = order.filter((c) => n.kids.has(c)).map((c) => n.kids.get(c));
+      return { '@odata.type': `${T}ChoiceSettingInstance`, ...base, choiceSettingValue: { '@odata.type': `${T}ChoiceSettingValue`, value: n.opt.itemId, settingValueTemplateReference: vr, children: kids(ch) } };
+    }
+    if (t === 'SimpleSettingCollection') return { '@odata.type': `${T}SimpleSettingCollectionInstance`, ...base, simpleSettingCollectionValue: n.strs.map((s) => ({ '@odata.type': `${T}StringSettingValue`, value: s, settingValueTemplateReference: null })) };
+    if (t === 'SettingGroupCollection' && !n.group) {
+      const simple = (id, v) => ({ '@odata.type': `${T}SimpleSettingInstance`, settingDefinitionId: id, settingInstanceTemplateReference: null, simpleSettingValue: { '@odata.type': `${T}StringSettingValue`, value: v, settingValueTemplateReference: null } });
+      const ch = [...(n.fixed || []).map((f) => simple(f.id, f.string)), ...n.d.childIds.filter((c) => n.kids.has(c)).map((c) => inst(n.kids.get(c), null))];
+      return { '@odata.type': `${T}GroupSettingCollectionInstance`, ...base, groupSettingCollectionValue: [{ '@odata.type': `${T}GroupSettingValue`, settingValueTemplateReference: null, children: ch }] };
+    }
+    if (t === 'SettingGroupCollection') {
+      const [kd, vd] = n.d.childIds;
+      const simple = (id, v) => ({ '@odata.type': `${T}SimpleSettingInstance`, settingDefinitionId: id, settingInstanceTemplateReference: null, simpleSettingValue: { '@odata.type': `${T}StringSettingValue`, value: v, settingValueTemplateReference: null } });
+      return { '@odata.type': `${T}GroupSettingCollectionInstance`, ...base, groupSettingCollectionValue: n.group.map((g) => ({ '@odata.type': `${T}GroupSettingValue`, settingValueTemplateReference: null, children: [simple(kd, g.key), simple(vd, g.value)] })) };
+    }
+    const isInt = /Integer/.test(n.d.valueType || '');
+    return { '@odata.type': `${T}SimpleSettingInstance`, ...base, simpleSettingValue: { '@odata.type': `${T}${isInt ? 'Integer' : 'String'}SettingValue`, value: isInt ? n.int : n.str, settingValueTemplateReference: vr } };
+  };
+  const files = {};
+  const counts = { policies: 0, settings: 0 };
+  for (const key of ['audit', 'system-csp', 'system-admx', 'store-apps', 'firewall', 'bitlocker', 'laps', 'account-policy', 'user-rights', 'security-options', 'services', 'printing']) {
+    const rs = (roots[key] || []).slice().sort((a, b) => (a.id < b.id ? -1 : 1));
+    if (!rs.length) { if (key === 'services' || key === 'laps') bindFail(key, 'no settings'); else bindFail(key, 'no settings'); }
+    const t = tplOf[key];
+    const settings = rs.map((r) => ({ '@odata.type': `${T}Setting`, settingInstance: inst(r, t ? t.settings.find((s) => s.settingDefinitionId === r.id) : null) }));
+    const body = buildPolicy(key, settings, t ? { templateId: t.id, templateFamily: t.templateFamily } : null);
+    if (t) body.technologies = TECH[t.templateFamily];
+    files[`${key}.json`] = body;
+    counts.policies++;
+    counts.settings += settings.length;
+  }
+  const av = opts.complianceAv !== 'drop';
+  files['compliance.json'] = {
+    '@odata.type': '#microsoft.graph.windows10CompliancePolicy', displayName: '<POLICY_NAME_COMPLIANCE>', description: '',
+    bitLockerEnabled: true, secureBootEnabled: true, codeIntegrityEnabled: true, tpmRequired: true, activeFirewallRequired: true,
+    ...(av ? { antivirusRequired: true, antiSpywareRequired: true } : {}),
+    osMinimumVersion: '<MIN_OS_VERSION>',
+    scheduledActionsForRule: [{ ruleName: null, scheduledActionConfigurations: [{ actionType: 'block', gracePeriodHours: 24, notificationTemplateId: ZERO_GUID, notificationMessageCCList: [] }] }],
+  };
+  files['ring.json'] = { '@odata.type': '#microsoft.graph.windowsUpdateForBusinessConfiguration', prereleaseFeatures: 'notAllowed', userPauseAccess: 'disabled' };
+  // row map: every delivered row once; held keys (the owner's hold) and gaps carry no row
+  const placeOf = (n) => n.key;
+  const ringProp = { '104.1': 'automaticUpdateMode', '104.3': 'prereleaseFeatures', '104.4': 'installationSchedule', '104.5': 'userPauseAccess' };
+  const rm = rowsOut.filter((r) => !held[placeOf(r.node)]).map((r) => ({ cis: r.cis, policy: placeOf(r.node), setting: r.node.id, scope: /^user_/.test(r.node.id) ? 'user' : 'device', kind: kindOf(r.node), source: r.src }));
+  for (const o of derived.out) if (o.src === 'ring' && !o.pending) rm.push({ cis: o.cis, policy: 'ring', setting: `ring:${ringProp[o.cis]}`, scope: 'device', kind: 'ring', source: 'map' });
+  rm.sort((a, b) => (a.policy < b.policy ? -1 : a.policy > b.policy ? 1 : cisCmp(a.cis, b.cis)));
+  files['row-policy-map.tsv'] = `${ROWMAP_HEADER}\n${rm.map((r) => [r.cis, r.policy, r.setting, r.scope, r.kind, r.source].join('\t')).join('\n')}\n`;
+  const text = Object.values(files).map((f) => (typeof f === 'string' ? f : JSON.stringify(f))).join('\n');
+  const ph = new Set(text.match(/<[A-Z][A-Z0-9_]*>/g) || []);
+  return { files, rows: rm, counts: { ...counts, rows: rm.length, ring: rm.filter((r) => r.policy === 'ring').length, gaps: derived.out.filter((o) => !o.pending && o.gap).length, placeholders: ph.size, movedToCsp: movedToCsp.length } };
+}
+
+const stringify = (f) => (typeof f === 'string' ? f : `${JSON.stringify(f, null, 2)}\n`);
+
+function loadDerived(argv) {
+  const { rows, md, map } = loadReal();
+  const d27 = argv.includes('--d27') ? argv[argv.indexOf('--d27') + 1] : (map.d27 || 'hold');
+  const derived = deriveAll(rows, parseLedger(md), map, { d27 });
+  return { derived, map };
+}
+
+function runBuildFixture(argv) {
+  const files = argv.filter((a) => !a.startsWith('--'));
+  if (!files.length) { console.error('usage: --build-fixture <catalog-read.json> [more reads]'); process.exit(2); }
+  const { derived, map } = loadDerived(argv);
+  const defs = {};
+  const templates = [];
+  for (const f of files) {
+    const j = readJson(f);
+    Object.assign(defs, j.definitions || {});
+    for (const t of j.templates || []) if (!templates.some((x) => x.id === t.id)) templates.push(t);
+  }
+  const fx = trimFixture(defs, templates, neededIds(derived.request, map));
+  const text = `${JSON.stringify(fx, null, 2)}\n`;
+  const hex = (n) => `[0-9a-f]{${n}}`;
+  const guids = (text.match(new RegExp([hex(8), hex(4), hex(4), hex(4), hex(12)].join('-'), 'g')) || []).length;
+  const outside = Object.values(fx.settings).reduce((a, d) => a + Object.keys(d).filter((k) => !DEF_FIELDS.includes(k)).length, 0)
+    + fx.templates.reduce((a, t) => a + Object.keys(t).filter((k) => !TPL_FIELDS.includes(k)).length, 0);
+  const mail = (text.match(/[\w.+-]+@[\w-]+\.[\w.-]+/g) || []).length;
+  if (outside || mail) { console.error(`FIXTURE refused: outside=${outside} mail=${mail}`); process.exit(1); }
+  fs.writeFileSync(PATHS.fixture, text);
+  console.log(`FIXTURE: settings=${Object.keys(fx.settings).length} templates=${fx.templates.length} guids=${guids} owned=0 ${today()}`);
+}
+
+function runEmit(argv) {
+  const check = argv.includes('--check');
+  const keys = argv.includes('--keys') ? argv[argv.indexOf('--keys') + 1].split(',') : null;
+  const { derived, map } = loadDerived(argv);
+  if (derived.problems.length) { for (const p of derived.problems) console.error(`REFUSED: ${p}`); process.exit(1); }
+  const fx = readJson(PATHS.fixture);
+  let r;
+  try { r = build(fx, derived, map, { complianceAv: argv.includes('--compliance-av') ? argv[argv.indexOf('--compliance-av') + 1] : 'keep' }); } catch (e) { console.error(`REFUSED: ${e.message}`); process.exit(1); }
+  const names = Object.keys(r.files).filter((n) => !keys || keys.includes(n.replace(/\.json$/, '')) || (n === 'row-policy-map.tsv'));
+  let content = (n) => stringify(r.files[n]);
+  if (keys) {
+    const lines = r.files['row-policy-map.tsv'].split('\n');
+    const keep = [lines[0], ...lines.slice(1).filter((l) => l && keys.includes(l.split('\t')[1]))];
+    content = (n) => (n === 'row-policy-map.tsv' ? `${keep.join('\n')}\n` : stringify(r.files[n]));
+  }
+  fs.mkdirSync(PATHS.pol, { recursive: true });
+  const diffs = names.filter((n) => !fs.existsSync(path.join(PATHS.pol, n)) || fs.readFileSync(path.join(PATHS.pol, n), 'utf8') !== content(n));
+  if (check) {
+    if (diffs.length) { console.error(`generate-cis-policies check: ${diffs.length} file(s) differ: ${diffs.join(', ')}`); process.exit(1); }
+    console.log(`generate-cis-policies check: ${names.length} file(s) identical`);
+    return;
+  }
+  for (const n of names) fs.writeFileSync(path.join(PATHS.pol, n), content(n));
+  const c = r.counts;
+  console.log(`GEN EMIT: policies=${c.policies} settings=${c.settings} rows=${c.rows} ring=${c.ring} gaps=${c.gaps} placeholders=${c.placeholders} ${today()}`);
+  console.log(`wrote ${names.length} file(s)${keys ? ` (keys ${keys.join(',')})` : ''}; ${diffs.length} changed; ${c.movedToCsp} top-level setting(s) moved from bitlocker to system-csp`);
+}
+
+
 function loadReal() {
   return {
     rows: parseRowTable(fs.readFileSync(PATHS.script, 'utf8')),
@@ -248,7 +574,7 @@ function loadReal() {
 
 function runDerive(argv) {
   const { rows, md, map } = loadReal();
-  const d27 = argv.includes('--d27') ? argv[argv.indexOf('--d27') + 1] : 'hold';
+  const d27 = argv.includes('--d27') ? argv[argv.indexOf('--d27') + 1] : (map.d27 || 'hold');
   const r = deriveAll(rows, parseLedger(md), map, { d27 });
   if (r.problems.length) {
     for (const p of r.problems) console.error(`REFUSED: ${p}`);
@@ -385,5 +711,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const argv = process.argv.slice(2);
   if (argv.includes('--self-test')) selfTest();
   else if (argv.includes('--derive')) runDerive(argv);
+  else if (argv.includes('--build-fixture')) runBuildFixture(argv);
+  else if (argv.includes('--emit')) runEmit(argv);
   else { console.error('usage: generate-cis-policies.mjs --self-test | --derive [--d27 deliver]'); process.exit(2); }
 }
