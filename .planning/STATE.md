@@ -5,16 +5,16 @@ milestone_name: phase summary (Phases 160-167) — IN PROGRESS
 current_phase: "161.20"
 current_phase_name: "macOS baseline gap build: iCloud Analytics off, Mac App Store off, Location Services on (recipe 22), plus decision-memo outcomes and CIS report on the build groups"
 status: executing
-stopped_at: Completed 161.22-03-PLAN.md
-last_updated: "2026-12-21T15:02:23.642Z"
+stopped_at: Completed 161.22-04-PLAN.md
+last_updated: "2026-12-21T15:29:25.910Z"
 last_activity: 2026-12-18
 last_activity_desc: Phase 161.20 execution started
-state_head: cdf28dd1611e1953307dc747dbe3b9d3294b9914
+state_head: d3be2bc51661afd2dea7592fc4e0028636448b30
 progress:
   total_phases: 30
   completed_phases: 3
   total_plans: 175
-  completed_plans: 155
+  completed_plans: 156
   percent: 10
 ---
 
@@ -234,6 +234,7 @@ Previous activity: 2026-11-25 - recipe 18 owner pilot Steps 1-6 and Verification
 | Phase 161.22 P01 | 30 min | 2 tasks | 4 files |
 | Phase 161.22 P02 | 40 min | 2 tasks | 4 files |
 | Phase 161.22 P03 | 75min | 3 tasks | 2 files |
+| Phase 161.22 P04 | 3h | 3 tasks | 21 files |
 
 ## Accumulated Context
 
@@ -368,6 +369,8 @@ Previous activity: 2026-11-25 - recipe 18 owner pilot Steps 1-6 and Verification
 - [Phase 161.22]: 161.22-02: D-27 rows 4.10.26.3 and 4.10.26.4 are held unless --d27 deliver, with their IDs kept in the catalog request
 - [Phase 161.22]: 161.22-02: Child settings of a parent choice are bound in 161.22-04 against the fixture; plan 03 expands childIds and dependedOnBy
 - [Phase 161.22]: 161.22-03: RP-5 gap-named after catalog-name remap (16 rows stay gaps), D-27 deliver 4.10.26.3/4, A11 not-needed; Entra LAPS off so the build A LAPS policy and Windows LAPS rows are HELD as a named blocker (admin ask: enable Entra LAPS)
+- [Phase 161.22]: 161.22-04: laps.json is generated but held (Entra LAPS off); no row-map line for 107.x, so recipe 27 projects those rows from their pre-build cell
+- [Phase 161.22]: 161.22-04: row 49.8 is a named gap (no value child in the catalog read); delivered rows 313, gaps 17
 
 ### Pending Todos
 
@@ -713,8 +716,8 @@ docs/android-lifecycle/01-android-prerequisites.md
 
 ## Session Continuity
 
-Last session: 2026-12-21T15:01:45.637Z
-Stopped at: Completed 161.22-03-PLAN.md
+Last session: 2026-12-21T15:28:37.363Z
+Stopped at: Completed 161.22-04-PLAN.md
 Resume file: None
 
 Next action: `/gsd-execute-phase 161` (resumes 161-04 at Task 2; safe-resume gate will flag the three Task 1 commits)
