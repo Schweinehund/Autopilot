@@ -854,7 +854,7 @@ Plans:
 **Goal:** The fifth Windows 11 phase delivers the CIS L1 settings to build A, the Windows counterpart of recipes 21 and 24 (design item 5). Settings catalog policies on the build A group set the ledger's 311 `planned-route` rows from Phase 161.21 (recipe 27), including BitLocker with the recovery key escrowed to Entra ID before encryption, Windows LAPS, firewall, printer-driver delivery that keeps all three print models working, the Microsoft Store block (D-29) and the CIS password and lockout values. A build A Windows compliance policy with a one-day grace period is created, and the recipe names the Conditional Access policy that would require it, for whoever holds that access (owner ruling 8). Each delivered row flips from `planned-route` to `documented-route`, and the ledger gains the Projected column 161.21 deferred. The existing detection-only Remediation re-reads the pilot with no new upload, which is the post-build reading owed by backlog 999.101 (the 20 held rows, the switched rows, the 4 user rows, OC-6 and the weak reads). The CIS Defender Antivirus rows stay with design item 6 (SentinelOne on build A). The owed rulings in backlog 999.102 (the CISO rows, OC-1, 82.13, the update-ring owner for rows 104.3-104.5, the check-only split and the licence confirmation) are settled in the discussion or carried. Every tenant write follows the ledger first, owner GO, write, read-back order; tenant names, group IDs and policy IDs stay in the private ledger, and the recipe cites recommendations by number and value, never by CIS prose. Inserted 2026-12-20 by owner request. The design is `.planning/specs/2026-12-15-windows-11-autopilot-cis-l1-design.md`, item 5.
 **Requirements**: WIN-19, WIN-20, WIN-21, WIN-22, WIN-23, WIN-24, WIN-25, WIN-26
 **Depends on:** Phase 161.21 (the ledger and the report-only check), Phase 161.18 (the build A pilot)
-**Plans:** 5/15 plans executed
+**Plans:** 6/15 plans executed
 
 Plans:
 - [x] 161.22-01-PLAN.md — Conventions and marker vocabulary, the false needle neutralized, evidence check, WIN-19 to WIN-26 and the '161.22' scope notes
@@ -862,7 +862,7 @@ Plans:
 - [x] 161.22-03-PLAN.md — Wave 0 read-only owner session (catalog, templates, group, LAPS, overlap, ring, All Devices compliance, print) and its rulings
 - [x] 161.22-04-PLAN.md — Committed catalog fixture, every policy, compliance and ring body emitted, phase leaf (WIN-19)
 - [x] 161.22-05-PLAN.md — Recipe 27 before delivery: Projected column, ruled exceptions and dispositions, Stand-alone account-policy owner controls
-- [ ] 161.22-06-PLAN.md — Wave 1 writes under the owner's go-ahead, build A only, in-place read and the Store check (WIN-20)
+- [x] 161.22-06-PLAN.md — Wave 1 writes under the owner's go-ahead, build A only, in-place read and the Store check (WIN-20)
 - [ ] 161.22-07-PLAN.md — Wave 2 writes (account policy, user rights, security options, services, printing) and the in-place read (WIN-21)
 - [ ] 161.22-08-PLAN.md — Print routes, one printer per model tested on the pilot, ruled print exceptions (WIN-22)
 - [ ] 161.22-09-PLAN.md — Compliance policy, the All Devices policy ruling and the update-ring rows (WIN-23)

@@ -5,16 +5,16 @@ milestone_name: phase summary (Phases 160-167) — IN PROGRESS
 current_phase: "161.20"
 current_phase_name: "macOS baseline gap build: iCloud Analytics off, Mac App Store off, Location Services on (recipe 22), plus decision-memo outcomes and CIS report on the build groups"
 status: executing
-stopped_at: Completed 161.22-05-PLAN.md
-last_updated: "2026-12-21T15:43:55.452Z"
+stopped_at: Completed 161.22-06-PLAN.md
+last_updated: "2026-12-21T23:17:52.959Z"
 last_activity: 2026-12-18
 last_activity_desc: Phase 161.20 execution started
-state_head: c4df1e15b3f4c71af4f94aa4d6d4c2135c38ea66
+state_head: 25efc1f01fb931ce89f97807fa37fed662f653e3
 progress:
   total_phases: 30
   completed_phases: 3
   total_plans: 175
-  completed_plans: 157
+  completed_plans: 158
   percent: 10
 ---
 
@@ -236,6 +236,7 @@ Previous activity: 2026-11-25 - recipe 18 owner pilot Steps 1-6 and Verification
 | Phase 161.22 P03 | 75min | 3 tasks | 2 files |
 | Phase 161.22 P04 | 3h | 3 tasks | 21 files |
 | Phase 161.22 P05 | 12 min | 3 tasks | 5 files |
+| Phase 161.22 P06 | 7h31m | 3 tasks | 12 files |
 
 ## Accumulated Context
 
@@ -372,6 +373,7 @@ Previous activity: 2026-11-25 - recipe 18 owner pilot Steps 1-6 and Verification
 - [Phase 161.22]: 161.22-03: RP-5 gap-named after catalog-name remap (16 rows stay gaps), D-27 deliver 4.10.26.3/4, A11 not-needed; Entra LAPS off so the build A LAPS policy and Windows LAPS rows are HELD as a named blocker (admin ask: enable Entra LAPS)
 - [Phase 161.22]: 161.22-04: laps.json is generated but held (Entra LAPS off); no row-map line for 107.x, so recipe 27 projects those rows from their pre-build cell
 - [Phase 161.22]: 161.22-04: row 49.8 is a named gap (no value child in the catalog read); delivered rows 313, gaps 17
+- [Phase 161.22]: Wave 1 shipped as six policies; the LAPS policy is held by owner ruling and WIN-20 completes with the 107.x rows as a named owner-held blocker
 
 ### Pending Todos
 
@@ -717,8 +719,8 @@ docs/android-lifecycle/01-android-prerequisites.md
 
 ## Session Continuity
 
-Last session: 2026-12-21T15:43:41.019Z
-Stopped at: Completed 161.22-05-PLAN.md
+Last session: 2026-12-21T23:17:37.994Z
+Stopped at: Completed 161.22-06-PLAN.md
 Resume file: None
 
 Next action: `/gsd-execute-phase 161` (resumes 161-04 at Task 2; safe-resume gate will flag the three Task 1 commits)
