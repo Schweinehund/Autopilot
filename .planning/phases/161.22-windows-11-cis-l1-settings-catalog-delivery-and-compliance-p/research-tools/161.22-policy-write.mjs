@@ -1,0 +1,562 @@
+#!/usr/bin/env node
+// 161.22 research tool: in-page tenant WRITE and read-back functions (plan 161.22-06). Reused by 07, 08, 09 and 11.
+//
+// The text between the "paste from here" and "paste to here" marker lines is the paste region. Paste it WHOLE, once, into
+// `browser_evaluate` in the owner's signed-in Intune tab (a function-wrapped paste is fine: no shebang, import or export,
+// only `fetch`, and it ends by registering every function on `globalThis.__cis161w_fn`). Every name is prefixed `cisw` so it
+// can sit beside the read module (161.22-tenant-read.mjs) in the same page; both share the TRIPWIRE counters.
+//
+// Setup, in this order, once per page load (a reload clears everything, and every step below is safe to repeat):
+//   globalThis.__cis161_tok = '<bearer token the page already holds>';
+//   const F = globalThis.__cis161w_fn;
+//   F.setBuildA('<build A group id from the private ledger>');   // the ONLY group any assignment may name
+//   F.stashBody('<key>', '<committed body text>', { POLICY_NAME_X: '<private value>' });   // fill + parse; returns counts
+// Then, per policy key (all arguments may be the key itself): createPolicy, readBackPolicy, assignPolicy, readAssignments.
+// Compliance, ring and custom-profile functions follow the same shape. A reload is recovered with findObject(kind, key), which
+// re-registers an object's id by its (filled) name so nothing is created twice. privateNames('ids') is the one call that
+// returns identifiers; the orchestrator copies them to the private ledger and never to a committed file.
+//
+// Every function returns counts, booleans and enum words (no string over 24 characters but enum words), or
+// `{ blocked: "401"|"403"|"throttled"|"network"|"endpoint"|"<status>" }`. A write goes only to the endpoints in CISW_ALLOW,
+// and an assignment only ever names the build A group set by setBuildA. A 400 on a create returns `{ route: "portal", status: 400 }`.
+//
+// Usage (Node):
+//   node 161.22-policy-write.mjs --self-test    mocked-Graph self-test; prints "policy-write self-test: <k> passed, <n> failed"
+
+// ---- paste from here ----
+var CISW_BASE = 'https://graph.microsoft.com/beta/';
+// Tripwire keys (161.19-01 "Reads"): a body holding any of them is discarded in-page. omaSettings is allowed only on a custom-profile read-back.
+var CISW_TRIP = ['preSharedKey', 'trustedRootCertificate', 'payload', 'passphrase', 'deviceAccountPassword', 'scriptContent',
+  'detectionScriptContent', 'remediationScriptContent', 'omaSettings'];
+// The whole write surface. Anything not matched is refused before fetch is called.
+var CISW_ALLOW = [
+  ['GET', /^deviceManagement\/(configurationPolicies|deviceCompliancePolicies|deviceConfigurations)(\?[^#]*)?$/],
+  ['POST', /^deviceManagement\/(configurationPolicies|deviceCompliancePolicies|deviceConfigurations)$/],
+  ['GET', /^deviceManagement\/configurationPolicies\/[^/?]+\/(settings|assignments)(\?[^#]*)?$/],
+  ['GET', /^deviceManagement\/deviceCompliancePolicies\/[^/?]+(\/assignments)?(\?[^#]*)?$/],
+  ['GET', /^deviceManagement\/deviceConfigurations\/[^/?]+(\?[^#]*)?$/],
+  ['POST', /^deviceManagement\/(configurationPolicies|deviceCompliancePolicies)\/[^/?]+\/assign$/],
+  ['PATCH', /^deviceManagement\/deviceConfigurations\/[^/?]+$/],
+  ['DELETE', /^deviceManagement\/(configurationPolicies|deviceCompliancePolicies|deviceConfigurations)\/[^/?]+$/],
+];
+var CISW_KIND = {
+  policy: { path: 'deviceManagement/configurationPolicies', name: 'name' },
+  compliance: { path: 'deviceManagement/deviceCompliancePolicies', name: 'displayName' },
+  profile: { path: 'deviceManagement/deviceConfigurations', name: 'displayName' },
+};
+var CISW_RING_TYPE = '#microsoft.graph.windowsUpdateForBusinessConfiguration';
+
+function ciswInit() {
+  const g = globalThis;
+  g.__cis161_reads = g.__cis161_reads || 0;
+  g.__cis161_tripped = g.__cis161_tripped || 0;
+  g.__cis161w = g.__cis161w || { ids: {}, bodies: {}, buildA: null, writes: 0 };
+  return g.__cis161w;
+}
+function ciswE(id) { return encodeURIComponent(String(id)); }
+function ciswSleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
+function ciswTripped(o, allow) {
+  if (o === null || typeof o !== 'object') return false;
+  if (Array.isArray(o)) return o.some((x) => ciswTripped(x, allow));
+  return Object.keys(o).some((k) => (CISW_TRIP.indexOf(k) >= 0 && (allow || []).indexOf(k) < 0) || ciswTripped(o[k], allow));
+}
+function ciswAllowed(method, path) { return CISW_ALLOW.some((a) => a[0] === method && a[1].test(path)); }
+
+// One call. `path` is relative to CISW_BASE. 429 is retried once after Retry-After (capped at 30 s). A GET is retried on a network
+// failure; a write never is (a replay would be a second write: the caller re-runs and the name check finds what landed).
+// Returns { body } | { ok } (no content) | { dropped } | { blocked }.
+async function ciswCall(method, path, payload, opt) {
+  opt = opt || {};
+  const st = ciswInit();
+  if (!ciswAllowed(method, path)) return { blocked: 'endpoint' };
+  const headers = { Accept: 'application/json' };
+  if (globalThis.__cis161_tok) headers.Authorization = 'Bearer ' + globalThis.__cis161_tok;
+  const init = { method, headers };
+  if (payload !== undefined) { headers['Content-Type'] = 'application/json'; init.body = JSON.stringify(payload); }
+  let throttled = false;
+  for (let attempt = 0; attempt < 4; attempt++) {
+    let res;
+    try { res = await fetch(CISW_BASE + path, init); } catch (e) {
+      if (method !== 'GET' || attempt === 3) return { blocked: 'network' };
+      await ciswSleep(400 * Math.pow(2, attempt));
+      continue;
+    }
+    if (res.status === 429) {
+      if (!throttled) {
+        throttled = true;
+        const ra = Number(res.headers && res.headers.get ? res.headers.get('Retry-After') : 0);
+        await ciswSleep(Math.min(isFinite(ra) && ra > 0 ? ra * 1000 : 2000, 30000));
+        continue;
+      }
+      return { blocked: 'throttled' };
+    }
+    if (!res.ok) return { blocked: String(res.status) };
+    if (method === 'GET') globalThis.__cis161_reads++; else st.writes++;
+    if (res.status === 204) return { ok: true };
+    let body = null;
+    try { body = await res.json(); } catch (e) { return { ok: true }; }
+    if (ciswTripped(body, opt.allow)) { globalThis.__cis161_tripped++; return { dropped: true }; }
+    return { body };
+  }
+  return { blocked: 'throttled' };
+}
+// A collection read that follows @odata.nextLink (only links under CISW_BASE are followed).
+async function ciswPaged(path, opt) {
+  const items = [];
+  let next = path;
+  while (next) {
+    const r = await ciswCall('GET', next, undefined, opt);
+    if (r.blocked) return { blocked: r.blocked };
+    if (r.dropped) return { blocked: 'tripwire' };
+    for (const x of ((r.body && r.body.value) || [])) items.push(x);
+    const nl = r.body && r.body['@odata.nextLink'];
+    next = nl && String(nl).indexOf(CISW_BASE) === 0 ? String(nl).slice(CISW_BASE.length) : null;
+  }
+  return { items };
+}
+
+// A body or id argument may be the stash key the object was registered under.
+function ciswBody(x) { return typeof x === 'string' ? ciswInit().bodies[x] : x; }
+function ciswId(x) { const ids = ciswInit().ids; return ids[x] || x; }
+function ciswGroupOk(groupId) { const b = ciswInit().buildA; return !!b && groupId === b; }
+
+// ---- placeholders ----
+// Replaces every <NAME> from `values` (JSON-escaped, so a quote in a value cannot break the body). Throws on a placeholder left or a value unused.
+function fillPlaceholders(bodyText, values) {
+  const used = {};
+  const text = String(bodyText).replace(/<([A-Z][A-Z0-9_]*)>/g, (m, n) => {
+    if (!Object.prototype.hasOwnProperty.call(values || {}, n)) return m;
+    used[n] = true;
+    return JSON.stringify(String(values[n])).slice(1, -1);
+  });
+  const left = text.match(/<[A-Z][A-Z0-9_]*>/g);
+  if (left) throw new Error('placeholder left: ' + left.length);
+  const unused = Object.keys(values || {}).filter((k) => !used[k]);
+  if (unused.length) throw new Error('value unused: ' + unused.length);
+  return text;
+}
+// Fill, parse and keep the body in the page under `key`, so later calls name the key and the large text is pasted once.
+function stashBody(key, bodyText, values) {
+  const body = JSON.parse(fillPlaceholders(bodyText, values));
+  ciswInit().bodies[key] = body;
+  return { filled: Object.keys(values || {}).length, top: Array.isArray(body.settings) ? body.settings.length : 0 };
+}
+function setBuildA(groupId) { ciswInit().buildA = String(groupId); return { set: true }; }
+
+// ---- find, create, read back ----
+// Registers the id of an object with this name under `key` (a page reload clears the stash). Returns how many objects carry the name.
+async function findObject(kind, key, nameOrBody) {
+  const k = CISW_KIND[kind];
+  const body = ciswBody(nameOrBody) || nameOrBody; // a stash key, a body object, or a bare name
+  const name = typeof body === 'string' ? body : body[k.name];
+  const r = await ciswPaged(k.path + '?$select=id,' + k.name + '&$top=100');
+  if (r.blocked) return { blocked: r.blocked };
+  const hit = r.items.filter((x) => x[k.name] === name);
+  if (hit.length === 1) ciswInit().ids[key] = hit[0].id;
+  return { found: hit.length };
+}
+async function ciswCreate(kind, body, key) {
+  const k = CISW_KIND[kind];
+  body = ciswBody(body);
+  const f = await findObject(kind, key, body);
+  if (f.blocked) return { blocked: f.blocked };
+  if (f.found > 1) return { blocked: 'duplicate' };
+  if (f.found === 1) return { route: 'graph', ok: true, existed: true };
+  const r = await ciswCall('POST', k.path, body);
+  if (r.blocked === '400') return { route: 'portal', status: 400 };
+  if (r.blocked) return { blocked: r.blocked };
+  if (r.dropped || !r.body || !r.body.id) return { blocked: 'noid' };
+  ciswInit().ids[key] = r.body.id;
+  return { route: 'graph', ok: true, existed: false };
+}
+function createPolicy(body, key) { return ciswCreate('policy', body, key); }
+function createCompliance(body, key) { return ciswCreate('compliance', body, key); }
+function createCustomProfile(body, key) { return ciswCreate('profile', body, key); }
+
+// A settings tree -> multiset of 'definition=value' lines (children included, collections one line per element, lower case).
+function ciswFlatten(node, out) {
+  if (Array.isArray(node)) { node.forEach((n) => ciswFlatten(n, out)); return out; }
+  if (!node || typeof node !== 'object') return out;
+  if (node.settingInstance) return ciswFlatten(node.settingInstance, out);
+  if (typeof node.settingDefinitionId === 'string') {
+    const d = node.settingDefinitionId.toLowerCase();
+    if (node.choiceSettingValue) {
+      out.push(d + '=' + String(node.choiceSettingValue.value).toLowerCase());
+      ciswFlatten(node.choiceSettingValue.children, out);
+    } else if (node.simpleSettingValue) out.push(d + '=' + String(node.simpleSettingValue.value));
+    else if (node.simpleSettingCollectionValue) out.push(d + '=' + node.simpleSettingCollectionValue.map((v) => String(v.value)).sort().join('|'));
+    else if (node.groupSettingCollectionValue) {
+      node.groupSettingCollectionValue.forEach((g) => { out.push(d + '=group'); ciswFlatten(g.children, out); });
+    } else if (node.groupSettingValue) { out.push(d + '=group'); ciswFlatten(node.groupSettingValue.children, out); }
+    else out.push(d + '=');
+  }
+  return out;
+}
+function ciswDiff(want, got) {
+  const left = {};
+  got.forEach((l) => { left[l] = (left[l] || 0) + 1; });
+  let missing = 0;
+  want.forEach((l) => { if (left[l]) left[l]--; else missing++; });
+  const extra = Object.keys(left).reduce((n, l) => n + left[l], 0);
+  return { missing, extra };
+}
+// RP-1: the tenant's settings against the committed body, setting by setting, children included. Counts only.
+async function readBackPolicy(id, body) {
+  body = ciswBody(body);
+  const r = await ciswPaged('deviceManagement/configurationPolicies/' + ciswE(ciswId(id)) + '/settings?$top=1000');
+  if (r.blocked) return { blocked: r.blocked };
+  const d = ciswDiff(ciswFlatten(body.settings, []), ciswFlatten(r.items, []));
+  return { settings: r.items.length, match: d.missing === 0 && d.extra === 0 && r.items.length === body.settings.length, mismatch: d.missing + d.extra, missing: d.missing, extra: d.extra };
+}
+// Scalar properties and the one-block-action schedule of a compliance body against the tenant object.
+async function readBackCompliance(id, body) {
+  body = ciswBody(body);
+  const r = await ciswCall('GET', 'deviceManagement/deviceCompliancePolicies/' + ciswE(ciswId(id)) + '?$expand=scheduledActionsForRule($expand=scheduledActionConfigurations)');
+  if (r.blocked) return { blocked: r.blocked };
+  if (r.dropped) return { blocked: 'tripwire' };
+  const scalar = Object.keys(body).filter((k) => k !== '@odata.type' && typeof body[k] !== 'object');
+  let mismatch = scalar.filter((k) => JSON.stringify(r.body[k]) !== JSON.stringify(body[k])).length;
+  const acts = (o) => [].concat(...((o.scheduledActionsForRule || []).map((s) => (s.scheduledActionConfigurations || []).map((c) => c.actionType + ':' + c.gracePeriodHours)))).sort().join(',');
+  if (acts(r.body) !== acts(body)) mismatch++;
+  return { props: scalar.length, match: mismatch === 0, mismatch };
+}
+// The A11 fallback: a custom profile's own omaSettings (no secret lives there) against the body, by URI and value.
+async function readBackCustomProfile(id, body) {
+  body = ciswBody(body);
+  const r = await ciswCall('GET', 'deviceManagement/deviceConfigurations/' + ciswE(ciswId(id)), undefined, { allow: ['omaSettings'] });
+  if (r.blocked) return { blocked: r.blocked };
+  const line = (o) => String(o.omaUri) + '=' + String(o.value);
+  const d = ciswDiff((body.omaSettings || []).map(line), (r.body.omaSettings || []).map(line));
+  return { settings: (r.body.omaSettings || []).length, match: d.missing === 0 && d.extra === 0, mismatch: d.missing + d.extra };
+}
+
+// ---- assignment: one group target, the build A group, nothing else ----
+function ciswTarget(groupId) { return { '@odata.type': '#microsoft.graph.groupAssignmentTarget', groupId }; }
+async function ciswAssign(kind, id, groupId) {
+  if (!ciswGroupOk(groupId)) return { refused: 'group' };
+  const r = await ciswCall('POST', CISW_KIND[kind].path + '/' + ciswE(ciswId(id)) + '/assign', { assignments: [{ target: ciswTarget(groupId) }] });
+  return r.blocked ? { blocked: r.blocked } : { ok: true };
+}
+function assignPolicy(id, groupId) { return ciswAssign('policy', id, groupId); }
+function assignCompliance(id, groupId) { return ciswAssign('compliance', id, groupId); }
+// T-161.22-22: how many targets the object carries and whether the one target is the build A group.
+async function readAssignments(id, groupId, kind) {
+  const p = CISW_KIND[kind || 'policy'].path + '/' + ciswE(ciswId(id)) + '/assignments';
+  const r = await ciswPaged(p);
+  if (r.blocked) return { blocked: r.blocked };
+  const t = r.items.map((a) => a.target || {});
+  return { targets: t.length, buildAOnly: t.length === 1 && t[0]['@odata.type'] === '#microsoft.graph.groupAssignmentTarget' && t[0].groupId === groupId };
+}
+
+// ---- the update ring (161.22-09): a PATCH with @odata.type and only the changed properties, read back in the same call ----
+async function readRingProps(id, keys) {
+  const r = await ciswCall('GET', 'deviceManagement/deviceConfigurations/' + ciswE(id));
+  if (r.blocked) return { blocked: r.blocked };
+  if (r.dropped) return { blocked: 'tripwire' };
+  const values = {};
+  keys.forEach((k) => { const v = r.body[k]; values[k] = v !== null && typeof v === 'object' ? 'object' : v; });
+  return { n: Object.keys(r.body).length, values };
+}
+async function patchRing(id, body) {
+  const keys = Object.keys(body || {}).filter((k) => k !== '@odata.type');
+  if (!body || body['@odata.type'] !== CISW_RING_TYPE || keys.length === 0) return { refused: 'body' };
+  const w = await ciswCall('PATCH', 'deviceManagement/deviceConfigurations/' + ciswE(id), body);
+  if (w.blocked) return { blocked: w.blocked };
+  const r = await ciswCall('GET', 'deviceManagement/deviceConfigurations/' + ciswE(id));
+  if (r.blocked) return { blocked: r.blocked };
+  if (r.dropped) return { blocked: 'tripwire' };
+  const mismatch = keys.filter((k) => JSON.stringify(r.body[k]) !== JSON.stringify(body[k])).length;
+  return { changed: keys.length, match: mismatch === 0, mismatch };
+}
+
+// ---- rollback: only an object this page created or found by name in this load (call findObject after a reload) ----
+async function clearAssignments(kind, id) {
+  if (kind === 'profile') return { refused: 'kind' };
+  const r = await ciswCall('POST', CISW_KIND[kind].path + '/' + ciswE(id) + '/assign', { assignments: [] });
+  return r.blocked ? { blocked: r.blocked } : { ok: true };
+}
+async function deletePolicy(kind, id) {
+  const known = Object.keys(ciswInit().ids).some((k) => ciswInit().ids[k] === id);
+  if (!known || !CISW_KIND[kind]) return { refused: 'unrecorded' };
+  const r = await ciswCall('DELETE', CISW_KIND[kind].path + '/' + ciswE(id));
+  return r.blocked ? { blocked: r.blocked } : { ok: true };
+}
+
+// The EV TRIPWIRE line: reads made and responses dropped since the page loaded either module (the counters are shared).
+function tripwireTotals() { ciswInit(); return { reads: globalThis.__cis161_reads, tripped: globalThis.__cis161_tripped, writes: globalThis.__cis161w.writes }; }
+// The only function that returns identifiers: the orchestrator copies them to the private ledger and never to a committed file.
+function privateNames(key) { const s = ciswInit(); return key === 'ids' ? Object.assign({}, s.ids) : null; }
+
+globalThis.__cis161w_fn = { fillPlaceholders, stashBody, setBuildA, findObject, createPolicy, readBackPolicy, assignPolicy, readAssignments,
+  createCompliance, readBackCompliance, assignCompliance, readRingProps, patchRing, createCustomProfile, readBackCustomProfile,
+  clearAssignments, deletePolicy, tripwireTotals, privateNames, ciswCall };
+// ---- paste to here ----
+
+// ---- node-only: self-test below this line; do not paste ----
+const argv = process.argv.slice(2);
+if (argv[0] !== '--self-test') {
+  console.log('usage: node 161.22-policy-write.mjs --self-test');
+  process.exit(2);
+}
+const { readFileSync } = await import('node:fs');
+const vm = await import('node:vm');
+const src = readFileSync(new URL(import.meta.url), 'utf8');
+const pasteable = src.slice(src.indexOf('// ---- paste from here ----'), src.indexOf('// ---- paste to here ----'));
+
+const J = (status, body, headers) => ({ status, body, headers });
+// A mocked Graph: `handler(method, path, body, state)` answers; every call is logged.
+function mkCtx(handler) {
+  const calls = [];
+  const state = { policies: {}, assigns: {}, n: 0 };
+  const ctx = {
+    setTimeout, Promise, JSON, Object, Array, String, Number, Math, RegExp, isFinite, Date,
+    fetch: async (url, init) => {
+      const path = url.slice('https://graph.microsoft.com/beta/'.length);
+      const method = (init && init.method) || 'GET';
+      calls.push({ method, path, body: init && init.body ? JSON.parse(init.body) : undefined });
+      const r = handler(method, path, init && init.body ? JSON.parse(init.body) : undefined, state) || J(404, {});
+      const h = r.headers || {};
+      return { status: r.status, ok: r.status >= 200 && r.status < 300, headers: { get: (k) => (k in h ? h[k] : null) },
+        json: async () => JSON.parse(JSON.stringify(r.body === undefined ? {} : r.body)) };
+    },
+  };
+  vm.createContext(ctx);
+  vm.runInContext('(function(){' + pasteable + '\n})()', ctx);
+  ctx.F = ctx.__cis161w_fn;
+  ctx.__calls = calls;
+  ctx.__state = state;
+  return ctx;
+}
+const norm = (x) => JSON.parse(JSON.stringify(x));
+const results = [];
+async function t(name, fn) {
+  try { await fn(); results.push([name, true]); } catch (e) { results.push([name, false, String(e && e.message)]); }
+}
+function eq(a, b, what) {
+  if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error((what || 'value') + ': got ' + JSON.stringify(a) + ' want ' + JSON.stringify(b));
+}
+
+// A settings-catalog body shaped like the committed ones: a choice with a child, a collection, a group collection.
+const choice = (id, v, children) => ({ '@odata.type': '#microsoft.graph.deviceManagementConfigurationSetting', settingInstance: {
+  '@odata.type': '#microsoft.graph.deviceManagementConfigurationChoiceSettingInstance', settingDefinitionId: id,
+  choiceSettingValue: { value: v, children: children || [] } } });
+const simple = (id, v) => ({ '@odata.type': '#microsoft.graph.deviceManagementConfigurationSetting', settingInstance: {
+  '@odata.type': '#microsoft.graph.deviceManagementConfigurationSimpleSettingInstance', settingDefinitionId: id, simpleSettingValue: { value: v } } });
+const BODY = () => ({ name: '<POLICY_NAME_X>', description: '', platforms: 'windows10', technologies: 'mdm', roleScopeTagIds: ['0'], settings: [
+  choice('dev_a', 'dev_a_1', [simple('dev_a_child', 5).settingInstance]),
+  simple('dev_b', 'text'),
+  { settingInstance: { settingDefinitionId: 'dev_c', simpleSettingCollectionValue: [{ value: 'z' }, { value: 'y' }] } },
+  { settingInstance: { settingDefinitionId: 'dev_g', groupSettingCollectionValue: [{ children: [simple('dev_g_k', 1).settingInstance] }] } },
+] });
+const BUILD_A = 'ga-1';
+// Graph's answer to a settings read of the same tree: the instances carry extra fields and the collection order differs.
+const tenantSettings = (mut) => {
+  const b = BODY().settings;
+  b[2].settingInstance.simpleSettingCollectionValue.reverse();
+  if (mut) mut(b);
+  return b.map((s, i) => ({ id: String(i), settingInstance: Object.assign({ settingInstanceTemplateReference: null }, s.settingInstance) }));
+};
+function graph(opts) {
+  opts = opts || {};
+  return (m, p, body, st) => {
+    if (m === 'GET' && /^deviceManagement\/configurationPolicies\?/.test(p)) return J(200, { value: Object.values(st.policies) });
+    if (m === 'POST' && p === 'deviceManagement/configurationPolicies') {
+      if (opts.create400) return J(400, { error: 'bad' });
+      const id = 'id-' + (++st.n);
+      st.policies[id] = { id, name: body.name };
+      return J(201, { id, name: body.name });
+    }
+    let x = /^deviceManagement\/configurationPolicies\/([^/?]+)\/settings/.exec(p);
+    if (m === 'GET' && x) return J(200, { value: tenantSettings(opts.mut) });
+    x = /^deviceManagement\/configurationPolicies\/([^/?]+)\/assign$/.exec(p);
+    if (m === 'POST' && x) { st.assigns[x[1]] = body.assignments; return J(204, undefined); }
+    x = /^deviceManagement\/configurationPolicies\/([^/?]+)\/assignments/.exec(p);
+    if (m === 'GET' && x) return J(200, { value: (opts.assigns || st.assigns[x[1]] || []) });
+    x = /^deviceManagement\/configurationPolicies\/([^/?]+)$/.exec(p);
+    if (m === 'DELETE' && x) { delete st.policies[x[1]]; return J(204, undefined); }
+    return null;
+  };
+}
+const VALUES = { POLICY_NAME_X: 'Name "quoted" \\ back' };
+
+await t('fill: every placeholder replaced, value JSON-escaped, no placeholder left', async () => {
+  const c = mkCtx(graph());
+  const text = c.F.fillPlaceholders(JSON.stringify(BODY()), VALUES);
+  eq(/<[A-Z_]+>/.test(text), false, 'left');
+  eq(JSON.parse(text).name, VALUES.POLICY_NAME_X, 'round trip');
+});
+await t('fill: a body with one placeholder left is refused', async () => {
+  const c = mkCtx(graph());
+  let e = ''; try { c.F.fillPlaceholders(JSON.stringify(BODY()) + '"<OTHER_NAME>"', VALUES); } catch (x) { e = x.message; }
+  eq(e, 'placeholder left: 1');
+});
+await t('fill: an unused value is refused', async () => {
+  const c = mkCtx(graph());
+  let e = ''; try { c.F.fillPlaceholders(JSON.stringify(BODY()), Object.assign({ EXTRA_VALUE: 'x' }, VALUES)); } catch (x) { e = x.message; }
+  eq(e, 'value unused: 1');
+});
+await t('create: a clean create returns no id; the id is in privateNames only; the writes counter moves', async () => {
+  const c = mkCtx(graph());
+  c.F.stashBody('k', JSON.stringify(BODY()), VALUES);
+  const r = norm(await c.F.createPolicy('k', 'k'));
+  eq(r, { route: 'graph', ok: true, existed: false });
+  eq(Object.keys(c.F.privateNames('ids')), ['k']);
+  eq(norm(c.F.tripwireTotals()).writes, 1, 'writes');
+});
+await t('create: a second create of the same name finds it and posts nothing', async () => {
+  const c = mkCtx(graph());
+  c.F.stashBody('k', JSON.stringify(BODY()), VALUES);
+  await c.F.createPolicy('k', 'k');
+  const r = norm(await c.F.createPolicy('k', 'k'));
+  eq([r.existed, c.__calls.filter((x) => x.method === 'POST').length], [true, 1]);
+});
+await t('create: HTTP 400 returns the portal route and registers no id', async () => {
+  const c = mkCtx(graph({ create400: true }));
+  c.F.stashBody('k', JSON.stringify(BODY()), VALUES);
+  eq(norm(await c.F.createPolicy('k', 'k')), { route: 'portal', status: 400 });
+  eq(Object.keys(c.F.privateNames('ids')), []);
+});
+await t('create: 403 is blocked, never read as a portal route', async () => {
+  const c = mkCtx((m, p) => (m === 'GET' ? J(200, { value: [] }) : J(403, {})));
+  c.F.stashBody('k', JSON.stringify(BODY()), VALUES);
+  eq(norm(await c.F.createPolicy('k', 'k')), { blocked: '403' });
+});
+await t('read back: a matching tree (extra fields, reordered collection) matches', async () => {
+  const c = mkCtx(graph());
+  c.F.stashBody('k', JSON.stringify(BODY()), VALUES);
+  await c.F.createPolicy('k', 'k');
+  const r = norm(await c.F.readBackPolicy('k', 'k'));
+  eq([r.settings, r.match, r.mismatch], [4, true, 0]);
+});
+await t('read back: one changed value and one child dropped are detected', async () => {
+  const c = mkCtx(graph({ mut: (b) => { b[1].settingInstance.simpleSettingValue.value = 'other'; b[0].settingInstance.choiceSettingValue.children = []; } }));
+  c.F.stashBody('k', JSON.stringify(BODY()), VALUES);
+  await c.F.createPolicy('k', 'k');
+  const r = norm(await c.F.readBackPolicy('k', 'k'));
+  eq([r.match, r.missing, r.extra, r.mismatch], [false, 2, 1, 3]);
+});
+await t('assign: exactly one group target, the build A group; a different group is refused before any call', async () => {
+  const c = mkCtx(graph());
+  c.F.setBuildA(BUILD_A);
+  c.F.stashBody('k', JSON.stringify(BODY()), VALUES);
+  await c.F.createPolicy('k', 'k');
+  const n = c.__calls.length;
+  eq(norm(await c.F.assignPolicy('k', 'ga-other')), { refused: 'group' });
+  eq(c.__calls.length, n, 'no call for a refused group');
+  eq(norm(await c.F.assignPolicy('k', BUILD_A)), { ok: true });
+  const post = c.__calls[c.__calls.length - 1];
+  eq(post.body, { assignments: [{ target: { '@odata.type': '#microsoft.graph.groupAssignmentTarget', groupId: BUILD_A } }] }, 'assign body');
+});
+await t('assign: refused when no build A group was set', async () => {
+  const c = mkCtx(graph());
+  eq(norm(await c.F.assignPolicy('x', BUILD_A)), { refused: 'group' });
+});
+await t('assignments: one build A target reads buildAOnly=true; a second target or All Devices reads false', async () => {
+  const gt = (g) => ({ target: { '@odata.type': '#microsoft.graph.groupAssignmentTarget', groupId: g } });
+  const one = norm(await mkCtx(graph({ assigns: [gt(BUILD_A)] })).F.readAssignments('p', BUILD_A));
+  const two = norm(await mkCtx(graph({ assigns: [gt(BUILD_A), gt('gb')] })).F.readAssignments('p', BUILD_A));
+  const all = norm(await mkCtx(graph({ assigns: [{ target: { '@odata.type': '#microsoft.graph.allDevicesAssignmentTarget' } }] })).F.readAssignments('p', BUILD_A));
+  eq([one, two, all], [{ targets: 1, buildAOnly: true }, { targets: 2, buildAOnly: false }, { targets: 1, buildAOnly: false }]);
+});
+await t('compliance: create, read back (scalars and the one block action) and assign', async () => {
+  const body = { '@odata.type': '#microsoft.graph.windows10CompliancePolicy', displayName: 'cp', bitLockerEnabled: true, osMinimumVersion: '10.0',
+    scheduledActionsForRule: [{ ruleName: null, scheduledActionConfigurations: [{ actionType: 'block', gracePeriodHours: 24 }] }] };
+  const h = (m, p, b, st) => {
+    if (m === 'GET' && /deviceCompliancePolicies\?/.test(p)) return J(200, { value: [] });
+    if (m === 'POST' && p === 'deviceManagement/deviceCompliancePolicies') return J(201, { id: 'c1' });
+    if (m === 'GET' && /deviceCompliancePolicies\/c1\?/.test(p)) return J(200, Object.assign({}, body, { id: 'c1' }));
+    if (m === 'POST' && /deviceCompliancePolicies\/c1\/assign$/.test(p)) { st.last = b; return J(204, undefined); }
+    return null;
+  };
+  const c = mkCtx(h);
+  c.F.setBuildA(BUILD_A);
+  eq(norm(await c.F.createCompliance(body, 'c')), { route: 'graph', ok: true, existed: false });
+  eq(norm(await c.F.readBackCompliance('c', body)), { props: 3, match: true, mismatch: 0 });
+  eq(norm(await c.F.readBackCompliance('c', Object.assign({}, body, { osMinimumVersion: '11' }))).mismatch, 1, 'one scalar differs');
+  eq(norm(await c.F.assignCompliance('c', BUILD_A)), { ok: true });
+  eq(c.__state.last.assignments.length, 1, 'one target');
+});
+await t('ring: PATCH carries only the given properties; a body without @odata.type or without a property is refused', async () => {
+  const ring = { '@odata.type': '#microsoft.graph.windowsUpdateForBusinessConfiguration', prereleaseFeatures: 'notAllowed' };
+  const h = (m, p, b, st) => {
+    if (m === 'PATCH') { st.patched = b; return J(200, {}); }
+    if (m === 'GET') return J(200, { id: 'r1', prereleaseFeatures: 'notAllowed', userPauseAccess: 'disabled' });
+    return null;
+  };
+  const c = mkCtx(h);
+  eq(norm(await c.F.patchRing('r1', ring)), { changed: 1, match: true, mismatch: 0 });
+  eq(c.__state.patched, ring, 'PATCH body');
+  eq(norm(await c.F.patchRing('r1', { prereleaseFeatures: 'x' })), { refused: 'body' });
+  eq(norm(await c.F.patchRing('r1', { '@odata.type': ring['@odata.type'] })), { refused: 'body' });
+  eq(norm(await c.F.readRingProps('r1', ['userPauseAccess'])).values, { userPauseAccess: 'disabled' });
+});
+await t('custom profile: omaSettings are read back by URI and value (the one place the tripwire key is allowed)', async () => {
+  const oma = [{ omaUri: './a', value: '1' }, { omaUri: './b', value: '2' }];
+  const body = { displayName: 'cp', omaSettings: oma };
+  const h = (m, p) => (m === 'GET' && /deviceConfigurations\?/.test(p) ? J(200, { value: [] }) : m === 'POST' ? J(201, { id: 'o1' })
+    : m === 'GET' ? J(200, { id: 'o1', omaSettings: [oma[0], { omaUri: './b', value: '3' }] }) : null);
+  const c = mkCtx(h);
+  await c.F.createCustomProfile(body, 'o');
+  eq(norm(await c.F.readBackCustomProfile('o', body)), { settings: 2, match: false, mismatch: 2 });
+  eq(norm(c.F.tripwireTotals()).tripped, 0, 'not tripped');
+});
+await t('write surface: an endpoint outside the allow list is refused with no fetch', async () => {
+  const c = mkCtx(graph());
+  for (const [m, p] of [['POST', 'deviceManagement/managedDevices/x/wipe'], ['PATCH', 'deviceManagement/configurationPolicies/x'],
+    ['POST', 'groups'], ['DELETE', 'groups/x'], ['POST', 'deviceManagement/deviceCompliancePolicies/x/assign/y'], ['PUT', 'deviceManagement/configurationPolicies/x']]) {
+    eq(norm(await c.F.ciswCall(m, p, {})), { blocked: 'endpoint' }, m + ' ' + p);
+  }
+  eq(c.__calls.length, 0, 'fetch never called');
+});
+await t('tripwire: a response holding a secret key is dropped and counted', async () => {
+  const c = mkCtx((m, p) => (m === 'GET' ? J(200, { value: [{ id: 'a', name: 'n', preSharedKey: 'x' }] }) : null));
+  const r = norm(await c.F.findObject('policy', 'k', 'n'));
+  eq(r, { blocked: 'tripwire' });
+  eq(norm(c.F.tripwireTotals()).tripped, 1);
+});
+await t('rollback: clear assignments then delete works for a registered id; an unrecorded id is refused', async () => {
+  const c = mkCtx(graph());
+  c.F.stashBody('k', JSON.stringify(BODY()), VALUES);
+  await c.F.createPolicy('k', 'k');
+  const id = c.F.privateNames('ids').k;
+  eq(norm(await c.F.deletePolicy('policy', 'id-999')), { refused: 'unrecorded' });
+  eq(norm(await c.F.clearAssignments('policy', id)), { ok: true });
+  eq(c.__calls[c.__calls.length - 1].body, { assignments: [] }, 'empty assign');
+  eq(norm(await c.F.deletePolicy('policy', id)), { ok: true });
+  eq(Object.keys(c.__state.policies), [], 'deleted');
+});
+await t('throttle: one 429 is retried after Retry-After; a second returns throttled; a write is not replayed on a network error', async () => {
+  let n = 0;
+  const c = mkCtx((m) => (m === 'GET' ? (++n === 1 ? J(429, {}, { 'Retry-After': '0' }) : J(200, { value: [] })) : null));
+  eq(norm(await c.F.findObject('policy', 'k', 'zz')), { found: 0 });
+  const c2 = mkCtx(() => J(429, {}, { 'Retry-After': '0' }));
+  eq(norm(await c2.F.findObject('policy', 'k', 'zz')), { blocked: 'throttled' });
+  const c3 = mkCtx(graph());
+  let posts = 0;
+  c3.fetch = async (u, i) => { if (i.method === 'POST') { posts++; throw new Error('net'); } return { status: 200, ok: true, headers: { get: () => null }, json: async () => ({ value: [] }) }; };
+  vm.runInContext('1', c3);
+  const r = norm(await vm.runInContext('(function(){ return globalThis.__cis161w_fn.ciswCall("POST","deviceManagement/configurationPolicies",{}); })()', c3));
+  eq([r, posts], [{ blocked: 'network' }, 1]);
+});
+await t('returns: no string longer than 24 characters except enum words, across the create, read, assign and rollback results', async () => {
+  const c = mkCtx(graph());
+  c.F.setBuildA(BUILD_A);
+  c.F.stashBody('k', JSON.stringify(BODY()), VALUES);
+  const all = [await c.F.createPolicy('k', 'k'), await c.F.readBackPolicy('k', 'k'), await c.F.assignPolicy('k', BUILD_A),
+    await c.F.readAssignments('k', BUILD_A), await c.F.findObject('policy', 'k', 'k'), c.F.tripwireTotals(), c.F.stashBody('k2', JSON.stringify(BODY()), VALUES)];
+  const strs = [];
+  (function w(o) { if (typeof o === 'string') strs.push(o); else if (o && typeof o === 'object') Object.values(o).forEach(w); })(norm(all));
+  eq(strs.filter((s) => s.length > 24), [], 'long strings');
+  eq(JSON.stringify(norm(all)).includes('id-1'), false, 'no object id returned');
+});
+await t('paste region holds no shebang, import or export, no GUID and no tenant literal', async () => {
+  eq(/^#!|^\s*(import|export)\s/m.test(pasteable), false, 'paste region');
+  eq(/[0-9a-fA-F]{8}-(?:[0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}/.test(src), false, 'guid');
+  eq(/[A-Za-z0-9._-]+@[A-Za-z0-9-]+\.[A-Za-z]{2,}/.test(src), false, 'mail');
+});
+
+const passed = results.filter((r) => r[1]).length;
+const failed = results.length - passed;
+for (const r of results) if (!r[1]) console.error('FAIL: ' + r[0] + ' -- ' + r[2]);
+console.log('policy-write self-test: ' + passed + ' passed, ' + failed + ' failed');
+process.exit(failed === 0 ? 0 : 1);
