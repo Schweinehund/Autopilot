@@ -14,7 +14,8 @@
 // Then, per policy key (all arguments may be the key itself): createPolicy, readBackPolicy, assignPolicy, readAssignments.
 // Compliance, ring and custom-profile functions follow the same shape. A reload is recovered with findObject(kind, key), which
 // re-registers an object's id by its (filled) name so nothing is created twice. privateNames('ids') is the one call that
-// returns identifiers; the orchestrator copies them to the private ledger and never to a committed file.
+// returns identifiers; the orchestrator copies them to the private ledger and never to a committed file. privateNames('errors') holds the
+// code and message of every refused call (a 400 on a create is read there before the portal route is taken), also never committed.
 //
 // Every function returns counts, booleans and enum words (no string over 24 characters but enum words), or
 // `{ blocked: "401"|"403"|"throttled"|"network"|"endpoint"|"<status>" }`. A write goes only to the endpoints in CISW_ALLOW,
@@ -50,7 +51,7 @@ function ciswInit() {
   const g = globalThis;
   g.__cis161_reads = g.__cis161_reads || 0;
   g.__cis161_tripped = g.__cis161_tripped || 0;
-  g.__cis161w = g.__cis161w || { ids: {}, bodies: {}, buildA: null, writes: 0 };
+  g.__cis161w = g.__cis161w || { ids: {}, bodies: {}, buildA: null, writes: 0, errors: [] };
   return g.__cis161w;
 }
 function ciswE(id) { return encodeURIComponent(String(id)); }
@@ -90,7 +91,11 @@ async function ciswCall(method, path, payload, opt) {
       }
       return { blocked: 'throttled' };
     }
-    if (!res.ok) return { blocked: String(res.status) };
+    if (!res.ok) {
+      // The error body (code and message) is kept privately for the orchestrator (privateNames('errors')), never returned.
+      try { const e = await res.json(); st.errors.push({ method, status: res.status, code: e && e.error && e.error.code, message: e && e.error && e.error.message }); } catch (x) { /* no body */ }
+      return { blocked: String(res.status) };
+    }
     if (method === 'GET') globalThis.__cis161_reads++; else st.writes++;
     if (res.status === 204) return { ok: true };
     let body = null;
@@ -118,6 +123,9 @@ async function ciswPaged(path, opt) {
 // A body or id argument may be the stash key the object was registered under.
 function ciswBody(x) { return typeof x === 'string' ? ciswInit().bodies[x] : x; }
 function ciswId(x) { const ids = ciswInit().ids; return ids[x] || x; }
+// An id the registry holds (created or found by name in this page load), or null. /assign replaces a whole assignment list, so a write
+// to an object this page never registered could strip another policy's assignments: assign, clear and delete refuse it.
+function ciswKnown(x) { const ids = ciswInit().ids; return ids[x] || (Object.keys(ids).some((k) => ids[k] === x) ? x : null); }
 function ciswGroupOk(groupId) { const b = ciswInit().buildA; return !!b && groupId === b; }
 
 // ---- placeholders ----
@@ -255,7 +263,9 @@ async function readBackCustomProfile(id, body) {
 function ciswTarget(groupId) { return { '@odata.type': '#microsoft.graph.groupAssignmentTarget', groupId }; }
 async function ciswAssign(kind, id, groupId) {
   if (!ciswGroupOk(groupId)) return { refused: 'group' };
-  const r = await ciswCall('POST', CISW_KIND[kind].path + '/' + ciswE(ciswId(id)) + '/assign', { assignments: [{ target: ciswTarget(groupId) }] });
+  const known = ciswKnown(id);
+  if (!known) return { refused: 'unrecorded' };
+  const r = await ciswCall('POST', CISW_KIND[kind].path + '/' + ciswE(known) + '/assign', { assignments: [{ target: ciswTarget(groupId) }] });
   return r.blocked ? { blocked: r.blocked } : { ok: true };
 }
 function assignPolicy(id, groupId) { return ciswAssign('policy', id, groupId); }
@@ -293,20 +303,22 @@ async function patchRing(id, body) {
 // ---- rollback: only an object this page created or found by name in this load (call findObject after a reload) ----
 async function clearAssignments(kind, id) {
   if (kind === 'profile') return { refused: 'kind' };
-  const r = await ciswCall('POST', CISW_KIND[kind].path + '/' + ciswE(id) + '/assign', { assignments: [] });
+  const known = ciswKnown(id);
+  if (!known) return { refused: 'unrecorded' };
+  const r = await ciswCall('POST', CISW_KIND[kind].path + '/' + ciswE(known) + '/assign', { assignments: [] });
   return r.blocked ? { blocked: r.blocked } : { ok: true };
 }
 async function deletePolicy(kind, id) {
-  const known = Object.keys(ciswInit().ids).some((k) => ciswInit().ids[k] === id);
+  const known = ciswKnown(id);
   if (!known || !CISW_KIND[kind]) return { refused: 'unrecorded' };
-  const r = await ciswCall('DELETE', CISW_KIND[kind].path + '/' + ciswE(id));
+  const r = await ciswCall('DELETE', CISW_KIND[kind].path + '/' + ciswE(known));
   return r.blocked ? { blocked: r.blocked } : { ok: true };
 }
 
 // The EV TRIPWIRE line: reads made and responses dropped since the page loaded either module (the counters are shared).
 function tripwireTotals() { ciswInit(); return { reads: globalThis.__cis161_reads, tripped: globalThis.__cis161_tripped, writes: globalThis.__cis161w.writes }; }
 // The only function that returns identifiers: the orchestrator copies them to the private ledger and never to a committed file.
-function privateNames(key) { const s = ciswInit(); return key === 'ids' ? Object.assign({}, s.ids) : null; }
+function privateNames(key) { const s = ciswInit(); return key === 'ids' ? Object.assign({}, s.ids) : key === 'errors' ? s.errors.slice() : null; }
 
 globalThis.__cis161w_fn = { fillPlaceholders, stashBody, setBuildA, findObject, createPolicy, readBackPolicy, assignPolicy, readAssignments,
   createCompliance, readBackCompliance, assignCompliance, readRingProps, patchRing, createCustomProfile, readBackCustomProfile,
@@ -477,6 +489,22 @@ await t('assign: exactly one group target, the build A group; a different group 
   eq(norm(await c.F.assignPolicy('k', BUILD_A)), { ok: true });
   const post = c.__calls[c.__calls.length - 1];
   eq(post.body, { assignments: [{ target: { '@odata.type': '#microsoft.graph.groupAssignmentTarget', groupId: BUILD_A } }] }, 'assign body');
+});
+await t('assign, clear and delete: an id the page never registered is refused before any call', async () => {
+  const c = mkCtx(graph());
+  c.F.setBuildA(BUILD_A);
+  const n = c.__calls.length;
+  eq([norm(await c.F.assignPolicy('id-foreign', BUILD_A)), norm(await c.F.assignCompliance('id-foreign', BUILD_A)),
+    norm(await c.F.clearAssignments('policy', 'id-foreign')), norm(await c.F.deletePolicy('policy', 'id-foreign'))],
+  [{ refused: 'unrecorded' }, { refused: 'unrecorded' }, { refused: 'unrecorded' }, { refused: 'unrecorded' }]);
+  eq(c.__calls.length, n, 'no call');
+});
+await t('error body: a 400 on a create keeps its code and message privately, and returns neither', async () => {
+  const c = mkCtx((m, p) => (m === 'GET' ? J(200, { value: [] }) : J(400, { error: { code: 'BadRequest', message: 'setting x is invalid' } })));
+  c.F.stashBody('k', JSON.stringify(BODY()), VALUES);
+  const r = norm(await c.F.createPolicy('k', 'k'));
+  eq(r, { route: 'portal', status: 400 });
+  eq(norm(c.F.privateNames('errors')), [{ method: 'POST', status: 400, code: 'BadRequest', message: 'setting x is invalid' }]);
 });
 await t('assign: refused when no build A group was set', async () => {
   const c = mkCtx(graph());
