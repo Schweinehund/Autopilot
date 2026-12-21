@@ -28,7 +28,7 @@ const FAMILIES = [
   { name: 'Account protection (Windows LAPS)', templateFamily: 'endpointSecurityAccountProtection' },
 ];
 // The legacy Exchange ActiveSync-engine DeviceLock nodes depend on DevicePasswordEnabled and touch the Hello PIN (D-32).
-const LEGACY_DEVICELOCK = /devicelock_(devicepasswordhistory|mindevicepasswordlength|maxdevicepasswordfailedattempts|allowsimpledevicepassword|devicepasswordenabled|alphanumericdevicepasswordrequired|mindevicepasswordcomplexcharacters|maxinactivitytimedevicelock|devicepasswordexpiration)/;
+export const LEGACY_DEVICELOCK = /devicelock_(devicepasswordhistory|mindevicepasswordlength|maxdevicepasswordfailedattempts|allowsimpledevicepassword|devicepasswordenabled|alphanumericdevicepasswordrequired|mindevicepasswordcomplexcharacters|maxinactivitytimedevicelock|devicepasswordexpiration)/;
 // A string in MAP must be one of these public classes; any other text could be organization text (D-06).
 export const PUBLIC_STRING = [
   /^<[A-Z][A-Z0-9_]*>$/, // angle-caps placeholder
@@ -41,7 +41,7 @@ export const PUBLIC_STRING = [
   /^\\\\\*\\(NETLOGON|SYSVOL)$/, // hardened-UNC path keys
   /^Require(MutualAuthentication|Integrity|Privacy)=[01](, Require(MutualAuthentication|Integrity|Privacy)=[01])*$/,
 ];
-const DOMAIN_SID = /^\*?S-1-5-21-/;
+export const DOMAIN_SID = /^\*?S-1-5-21-/;
 
 export function parseRowTable(ps1Text) {
   const m = ps1Text.replace(/\r/g, '').match(/\$RowData = @'\n([\s\S]*?)\n'@/);
@@ -114,7 +114,23 @@ export function areaKey(pair) {
   return area.startsWith('ADMX_') ? 'system-admx' : 'system-csp';
 }
 
+// A numeric value (an int rule, or the value of a child setting) must satisfy the row's own comparator and number.
+export function floorProblem(row, rule) {
+  const v = rule && rule.int !== undefined ? rule.int : (rule && rule.child && typeof rule.child.value === 'number' ? rule.child.value : null);
+  if (v === null || row.pair === '-') return null;
+  const nums = String(row.exp).split(',').map(Number);
+  const n = nums[0];
+  if (nums.some(Number.isNaN)) return null;
+  const okc = { ge: v >= n, gt: v > n, le: v <= n, lt: v < n, eq: v === n, ne: v !== n, in: nums.includes(v) }[row.cmp];
+  return okc === false ? `${row.cis}: value ${v} breaks the row's own rule (${row.cmp} ${String(row.exp).slice(0, 20)})` : null;
+}
+
 export function valueRule(row, entry) {
+  // A boundary-of-range value is the ledger's own number, never a number typed into MAP (a Security log floor once took the Application one).
+  if (entry && entry.reason === 'boundary-of-range' && entry.value !== undefined && (row.cmp === 'ge' || row.cmp === 'le') && /^\d+$/.test(row.exp)) {
+    const n = Number(row.exp);
+    return entry.value.child ? { ...entry.value, child: { ...entry.value.child, value: n } } : { ...entry.value, int: n };
+  }
   if (entry && entry.value !== undefined) return entry.value;
   if (entry && entry.gap) return { gap: entry.gap };
   if (/^ADMX_/.test(row.pair)) return { gap: 'admx-state-undecided' };
@@ -219,6 +235,7 @@ export function deriveAll(rows, ledger, map, opts = {}) {
     if (key && !KEYS.includes(key)) problems.push(`${row.cis}: unknown policy key ${key}`);
     if (id && LEGACY_DEVICELOCK.test(id)) problems.push(`${row.cis}: legacy DeviceLock node ${id}`);
     if (rule && !rule.gap) for (const p of checkRule(rule)) problems.push(`${row.cis}: ${p}`);
+    if (rule && !rule.gap) { const fp = floorProblem(row, rule); if (fp) problems.push(fp); }
     if (id && key && !isPending) {
       if (owner.has(id) && owner.get(id) !== key) problems.push(`${row.cis}: ${id} sits in two policies (${owner.get(id)}, ${key})`);
       owner.set(id, key);
@@ -691,6 +708,67 @@ function selfTest() {
     const ok = deriveAll([row], led('C.1'), { rows: { 'C.1': { value: { choice: 0 } } } });
     assert.equal(ok.out[0].gap, null);
     assert.deepEqual(ok.out[0].rule, { choice: 0 });
+  });
+  const emitted = () => { const { derived, map } = loadDerived([]); const fx = readJson(PATHS.fixture); return { derived, map, fx, r: build(fx, derived, map) }; };
+  t('emit: a fixture that lacks one selected ID throws naming the CIS number, so nothing is written', () => {
+    const { derived, map, fx } = emitted();
+    const cut = { ...fx, settings: { ...fx.settings } };
+    delete cut.settings.device_vendor_msft_policy_config_devicelock_preventenablinglockscreencamera;
+    assert.throws(() => build(cut, derived, map), /4\.1\.3\.1: setting ID not in the catalog fixture/);
+  });
+  t('D-17, D-32: no emitted file holds an Update CSP setting ID or a legacy DeviceLock node', () => {
+    const text = Object.values(emitted().r.files).map(stringify).join('\n').toLowerCase();
+    assert.equal(/_policy_config_update_/.test(text), false);
+    assert.equal(LEGACY_DEVICELOCK.test(text), false);
+  });
+  t('D-05: a setting ID appears in at most one emitted file', () => {
+    const seen = new Map();
+    for (const [name, body] of Object.entries(emitted().r.files)) {
+      if (!name.endsWith('.json') || !body.settings) continue;
+      for (const id of new Set(JSON.stringify(body).match(/"settingDefinitionId":"[^"]+"/g))) {
+        assert.equal(seen.has(id) && seen.get(id) !== name, false, id);
+        seen.set(id, name);
+      }
+    }
+  });
+  t('D-21: the compliance body has one block action with a 24-hour grace and no password or Defender property; --compliance-av drop removes antivirus', () => {
+    const { derived, map, fx, r } = emitted();
+    const c = r.files['compliance.json'];
+    const acts = c.scheduledActionsForRule.flatMap((x) => x.scheduledActionConfigurations);
+    assert.equal(acts.length, 1);
+    assert.deepEqual([acts[0].actionType, acts[0].gracePeriodHours], ['block', 24]);
+    assert.equal(Object.keys(c).some((k) => /^password|defender|rtp|signatureOutOfDate|deviceThreat/i.test(k)), false);
+    const d = build(fx, derived, map, { complianceAv: 'drop' }).files['compliance.json'];
+    assert.equal('antivirusRequired' in d || 'antiSpywareRequired' in d, false);
+  });
+  t('D-17: the ring body carries the ring type and only the two properties rows 104.3 and 104.5 need', () => {
+    const ring = emitted().r.files['ring.json'];
+    assert.deepEqual(Object.keys(ring), ['@odata.type', 'prereleaseFeatures', 'userPauseAccess']);
+    assert.equal(ring['@odata.type'], '#microsoft.graph.windowsUpdateForBusinessConfiguration');
+  });
+  t('RP-5: the named gaps are exactly the ruled rows plus 49.8, and none is in the row map', () => {
+    const { derived, r } = emitted();
+    const gaps = derived.out.filter((o) => !o.pending && o.gap).map((o) => o.cis).sort(cisCmp);
+    const ruled = '4.4.2,82.3,82.7,82.8,82.11,82.13,82.20,82.22,82.24,82.26,82.27,82.28,82.29,82.32,82.33,82.36,49.8'.split(',').sort(cisCmp);
+    assert.deepEqual(gaps, ruled);
+    assert.equal(r.rows.some((x) => gaps.includes(x.cis)), false);
+  });
+  t('LAPS hold: the laps body exists, and no 107.x row is in the row map', () => {
+    const { r } = emitted();
+    assert.ok(r.files['laps.json'].settings.length > 0);
+    assert.equal(r.rows.some((x) => /^107\./.test(x.cis) || x.policy === 'laps'), false);
+  });
+  t('Pitfall 4: 4.10.20.1.2 and 4.11.35.3.2 take the user-scope ID, 4.11.18.4 and 4.11.41.1 the device-scope one', () => {
+    const scope = Object.fromEntries(emitted().r.rows.map((x) => [x.cis, x.scope]));
+    assert.deepEqual(['4.10.20.1.2', '4.11.35.3.2', '4.11.18.4', '4.11.41.1'].map((c) => scope[c]), ['user', 'user', 'device', 'device']);
+  });
+  t('Rule 1: no emitted numeric value breaks its row (the Security log floor is 196608, the others 32768)', () => {
+    const { derived } = emitted();
+    for (const o of derived.out) { if (o.gap || o.pending || !o.rule) continue; const row = realRows.find((x) => x.cis === o.cis); if (row) assert.equal(floorProblem(row, o.rule), null, o.cis); }
+    const val = (c) => derived.out.find((o) => o.cis === c).rule.child.value;
+    assert.equal(val('4.11.15.2.2'), 196608);
+    assert.deepEqual(['4.11.15.1.2', '4.11.15.3.2', '4.11.15.4.2'].map(val), [32768, 32768, 32768]);
+    assert.equal(floorProblem({ cis: 'X', pair: 'A/B', cmp: 'ge', exp: '196608' }, { choice: 1, child: { value: 32768 } }) !== null, true);
   });
   t('no GUID shape in this source file', () => {
     const hex = (n) => `[0-9a-fA-F]{${n}}`;

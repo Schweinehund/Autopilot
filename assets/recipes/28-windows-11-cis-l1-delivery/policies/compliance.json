@@ -1,0 +1,26 @@
+{
+  "@odata.type": "#microsoft.graph.windows10CompliancePolicy",
+  "displayName": "<POLICY_NAME_COMPLIANCE>",
+  "description": "",
+  "bitLockerEnabled": true,
+  "secureBootEnabled": true,
+  "codeIntegrityEnabled": true,
+  "tpmRequired": true,
+  "activeFirewallRequired": true,
+  "antivirusRequired": true,
+  "antiSpywareRequired": true,
+  "osMinimumVersion": "<MIN_OS_VERSION>",
+  "scheduledActionsForRule": [
+    {
+      "ruleName": null,
+      "scheduledActionConfigurations": [
+        {
+          "actionType": "block",
+          "gracePeriodHours": 24,
+          "notificationTemplateId": "00000000-0000-0000-0000-000000000000",
+          "notificationMessageCCList": []
+        }
+      ]
+    }
+  ]
+}

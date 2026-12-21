@@ -787,7 +787,7 @@
         "choice": 1,
         "child": {
           "ref": "4.11.15.2.2",
-          "value": 32768
+          "value": 196608
         }
       },
       "reason": "boundary-of-range"
