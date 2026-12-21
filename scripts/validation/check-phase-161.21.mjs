@@ -26,8 +26,8 @@
 //                       characters, the fifteen H2s once each in order
 //   V-161.21-REGISTRY   the RE-264 registry and filename-map rows verbatim and Draft, equal row counts, both canaries
 //   V-161.21-LEDGER     recipe 27: every manifest row once, in order, with its # and profile; L2 rows only in the one L2 table;
-//                       the closed disposition list; section headings with counts; owner controls OC-1 to OC-8
-//   V-161.21-TOTALS     the Totals, Score, B only, Manual and Owner controls lines equal the tables and the manifest
+//                       the closed disposition list; the closed Projected set; section headings with counts; owner controls OC-1 to OC-8
+//   V-161.21-TOTALS     the Totals (with its projected pass count), Score, B only, Manual and Owner controls lines equal the tables and the manifest
 //   V-161.21-ROUTES     the Route cell form per disposition; rows 98.1 to 98.4 link recipe 26 Step 5; read-back in Notes for a recipe 05, 09 or 10 route
 //   V-161.21-NOPROSE    no Ensure-quote title shape in recipe 27, the script, the tests or the manifest; no line of recipe 27
 //                       opens with a benchmark section label (Rationale, Audit, Remediation, Impact, Default Value, Profile Applicability)
@@ -571,9 +571,11 @@ export function totalsProblems(text, man) {
   for (const t of T.main) for (const c of t.rows) if (c.length === MAIN_HEAD.length) got[unwrap(c[6])] = (got[unwrap(c[6])] || 0) + 1;
   for (const t of T.l2) for (const c of t.rows) if (c.length === L2_HEAD.length) got[unwrap(c[3])] = (got[unwrap(c[3])] || 0) + 1;
   const sum = Object.values(got).reduce((a, b) => a + b, 0);
+  const scoredRows = man.filter((m) => m.profile !== 'L2' && m.kind === 'A').length;
+  const projPass = T.main.reduce((n, t) => n + t.rows.filter((c) => c.length === MAIN_HEAD.length && c[10] === 'pass').length, 0);
   const tl = one('**Totals:**');
   if (tl) {
-    const want = '**Totals:** ' + DISPS.map((d) => '`' + d + '` ' + got[d]).join(', ') + ', ' + man.length + ' rows.';
+    const want = '**Totals:** ' + DISPS.map((d) => '`' + d + '` ' + got[d]).join(', ') + ', ' + man.length + ' rows; projected pass ' + projPass + ' of ' + scoredRows + ' scored rows.';
     if (tl !== want) P.push('the Totals line differs from the ledger tables');
   }
   if (sum !== man.length) P.push('the dispositions sum to ' + sum + ', the manifest has ' + man.length);
@@ -961,7 +963,7 @@ check('V-161.21-FIXTURES', 'the manifest helper and the row-table helper fire on
   const mainHead = '| ' + MAIN_HEAD.join(' | ') + ' |\n|' + '---|'.repeat(MAIN_HEAD.length);
   const ocRow = (id) => '| ' + [id, 'C', '`eq 1`', '`R`', '`planned-route`', 'design item 5', 'Both', 'not yet read', '-'].join(' | ') + ' |';
   const scoreLine = '**Score:** pass or fail over the 3 rows. Full CIS compliance means every scored row reads pass on a build A device or carries an exception, and any `decision-pending-CISO` row blocks it.';
-  const totalsLine = '**Totals:** `documented-route` 1, `planned-route` 2, `check-only` 0, `decision-pending-CISO` 0, `exception` 0, `manual-audit` 1, `deferred-L2` 1, 5 rows.';
+  const totalsLine = '**Totals:** `documented-route` 1, `planned-route` 2, `check-only` 0, `decision-pending-CISO` 0, `exception` 0, `manual-audit` 1, `deferred-L2` 1, 5 rows; projected pass 3 of 3 scored rows.';
   const L2ROW = '| 4 | 5.1 | S (`p`) | `deferred-L2` | n/a | - |';
   const ledgerOf = (o = {}) => [
     '# T', '', '## Rule Ledger', '', 'Intro.', '', o.totals ?? totalsLine, '', o.score ?? scoreLine, '', o.bOnly ?? '**B only:** 0 CIS rows.', '', o.manual ?? '**Manual:** 1 rows, not scored.', '', '**Owner controls:** 8, outside the CIS totals.', '',
@@ -1000,6 +1002,8 @@ check('V-161.21-FIXTURES', 'the manifest helper and the row-table helper fire on
     ['a Projected value other than n/a on an L2 row fires LEDGER', lg({ l2: L2ROW.replace('| n/a |', '| pass |') }), (p) => p.includes('Projected cell')],
     ['a clean ledger stays silent for TOTALS', tt(), (p) => p === ''],
     ['a wrong Totals count fires TOTALS', tt({ totals: totalsLine.replace('`planned-route` 2', '`planned-route` 3') }), (p) => p.includes('Totals line')],
+    ['a wrong projected pass count fires TOTALS', tt({ totals: totalsLine.replace('projected pass 3', 'projected pass 2') }), (p) => p.includes('Totals line')],
+    ['a Totals line without the projected pass count fires TOTALS', tt({ totals: totalsLine.replace('; projected pass 3 of 3 scored rows.', '.') }), (p) => p.includes('Totals line')],
     ['a Score line without the scored count fires TOTALS', tt({ score: scoreLine.replace('3 rows', '4 rows') }), (p) => p.includes('does not state 3')],
     ['a Score line without the blocker rule fires TOTALS', tt({ score: scoreLine.replace('any `decision-pending-CISO` row blocks it', 'none') }), (p) => p.includes('blocker rule')],
     ['a second Score line fires TOTALS', totalsProblems(ledgerOf().replace('**B only:**', scoreLine + '\n\n**B only:**'), lm).problems.join('; '), (p) => p.includes('line(s), not one')],

@@ -76,7 +76,7 @@ export function parseLedger(mdText) {
 }
 
 export function ledgerTotal(mdText) {
-  const m = mdText.match(/\*\*Totals:\*\*[^\n]*?(\d+) rows\./);
+  const m = mdText.match(/\*\*Totals:\*\*[^\n]*?(\d+) rows[.;]/);
   return m ? Number(m[1]) : NaN;
 }
 
