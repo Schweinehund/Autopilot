@@ -419,6 +419,7 @@ export function build(fx, derived, map, opts = {}) {
       pn = node(p.p, n.id);
       pn.key = n.key;
       pn.fixed = ((map.groups || {})[p.p] || []).map((f) => ({ id: f.id, string: f.string }));
+      for (const f of pn.fixed) if (!fx.settings[f.id]) bindFail(n.id, `fixed group child not in the catalog fixture: ${f.id}`);
     }
     if (!pn) bindFail(n.id, `its parent ${p.p} is not delivered, so the child cannot be placed`);
     if (pn.key !== n.key) bindFail(n.id, `parent and child sit in different policies (${pn.key}, ${n.key})`);
@@ -499,6 +500,8 @@ export function build(fx, derived, map, opts = {}) {
     counts.policies++;
     counts.settings += settings.length;
   }
+  const audit = auditBodies(files, fx, map);
+  if (audit.length) bindFail('audit', audit.slice(0, 5).join('; '));
   const av = opts.complianceAv !== 'drop';
   files['compliance.json'] = {
     '@odata.type': '#microsoft.graph.windows10CompliancePolicy', displayName: '<POLICY_NAME_COMPLIANCE>', description: '',
@@ -518,6 +521,41 @@ export function build(fx, derived, map, opts = {}) {
   const text = Object.values(files).map((f) => (typeof f === 'string' ? f : JSON.stringify(f))).join('\n');
   const ph = new Set(text.match(/<[A-Z][A-Z0-9_]*>/g) || []);
   return { files, rows: rm, counts: { ...counts, rows: rm.length, ring: rm.filter((r) => r.policy === 'ring').length, gaps: derived.out.filter((o) => !o.pending && o.gap).length, placeholders: ph.size, movedToCsp: movedToCsp.length } };
+}
+
+// Checks every emitted body against the fixture (a Graph create reports one fault at a time, so the whole class is caught here):
+// (1) every definition is in the fixture; (2) every chosen option is an option of its definition; (3) every child the chosen option lists
+// but the body leaves out is registered in MAP omittedChildren (status proven-optional or unread), and no registration is stale.
+export function auditBodies(files, fx, map) {
+  const problems = [];
+  const reg = new Map((map.omittedChildren || []).map((e) => [`${e.parent}|${e.option}`, e]));
+  const seen = new Set();
+  for (const [name, body] of Object.entries(files)) {
+    if (!/\.json$/.test(name) || !Array.isArray(body.settings)) continue;
+    (function walk(n) {
+      if (Array.isArray(n)) { n.forEach(walk); return; }
+      if (!n || typeof n !== 'object') return;
+      const id = n.settingDefinitionId;
+      if (id) {
+        const d = fx.settings[id];
+        if (!d) problems.push(`${name}: ${id} is not in the fixture`);
+        else if (n.choiceSettingValue) {
+          const o = (d.options || []).find((x) => x.itemId === n.choiceSettingValue.value);
+          if (!o) problems.push(`${name}: ${n.choiceSettingValue.value} is not an option of ${id}`);
+          else {
+            const have = new Set((n.choiceSettingValue.children || []).map((c) => c.settingDefinitionId));
+            const miss = o.childIds.filter((c) => !have.has(c));
+            const e = reg.get(`${id}|${o.itemId}`);
+            if (miss.length && !e) problems.push(`${name}: ${o.itemId} omits ${miss.length} child(ren) not registered in omittedChildren`);
+            if (miss.length && e) { seen.add(`${id}|${o.itemId}`); if (miss.slice().sort().join() !== e.children.slice().sort().join()) problems.push(`${name}: omittedChildren for ${o.itemId} differs from the omitted set`); }
+          }
+        }
+      }
+      Object.values(n).forEach(walk);
+    })(body.settings);
+  }
+  for (const k of reg.keys()) if (!seen.has(k)) problems.push(`omittedChildren entry is stale: ${k}`);
+  return problems;
 }
 
 const stringify = (f) => (typeof f === 'string' ? f : `${JSON.stringify(f, null, 2)}\n`);
@@ -715,6 +753,35 @@ function selfTest() {
     const cut = { ...fx, settings: { ...fx.settings } };
     delete cut.settings.device_vendor_msft_policy_config_devicelock_preventenablinglockscreencamera;
     assert.throws(() => build(cut, derived, map), /4\.1\.3\.1: setting ID not in the catalog fixture/);
+  });
+  t('audit: every definition of every body is in the fixture, every option is real, and every omitted child is registered', () => {
+    const { r, fx, map } = emitted();
+    assert.deepEqual(auditBodies(r.files, fx, map), []);
+    assert.equal(Object.values(r.files).map(stringify).join('').includes('_providerid'), false, 'the DMClient provider child is not in the catalog');
+  });
+  t('audit: a definition not in the fixture, an unregistered omitted child and a stale registration are each caught', () => {
+    const { r, fx, map } = emitted();
+    const csp = JSON.parse(JSON.stringify(r.files['system-csp.json']));
+    csp.settings.push({ settingInstance: { settingDefinitionId: 'device_vendor_msft_not_in_fixture', simpleSettingValue: { value: 1 } } });
+    assert.ok(auditBodies({ ...r.files, 'system-csp.json': csp }, fx, map).some((p) => /not in the fixture/.test(p)));
+    const noReg = { ...map, omittedChildren: map.omittedChildren.filter((e) => e.status !== 'unread') };
+    assert.ok(auditBodies(r.files, fx, noReg).some((p) => /not registered/.test(p)));
+    const stale = { ...map, omittedChildren: [...map.omittedChildren, { parent: 'x', option: 'x_1', children: [], status: 'unread' }] };
+    assert.ok(auditBodies(r.files, fx, stale).some((p) => /stale/.test(p)));
+  });
+  t('audit: a required child a row leaves out is caught as omitted, and the RPC clients restriction carries its list child', () => {
+    const { r, fx, map } = emitted();
+    const rpc = 'device_vendor_msft_policy_config_remoteprocedurecall_restrictunauthenticatedrpcclients';
+    const csp = JSON.parse(JSON.stringify(r.files['system-csp.json']));
+    const inst = csp.settings.map((x) => x.settingInstance).find((x) => x.settingDefinitionId === rpc);
+    assert.equal(inst.choiceSettingValue.children.length, 1);
+    inst.choiceSettingValue.children = [];
+    assert.ok(auditBodies({ ...r.files, 'system-csp.json': csp }, fx, map).some((p) => /omits 1 child/.test(p)));
+  });
+  t('a fixed group child absent from the fixture refuses the build', () => {
+    const { derived, map, fx } = emitted();
+    const bad = { ...map, groups: { 'device_vendor_msft_dmclient_provider_{providerid}': [{ id: 'device_vendor_msft_dmclient_provider_{providerid}_providerid', string: 'x' }] } };
+    assert.throws(() => build(fx, derived, bad), /fixed group child not in the catalog fixture/);
   });
   t('D-17, D-32: no emitted file holds an Update CSP setting ID or a legacy DeviceLock node', () => {
     const text = Object.values(emitted().r.files).map(stringify).join('\n').toLowerCase();

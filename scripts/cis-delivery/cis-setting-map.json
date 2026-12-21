@@ -424,7 +424,11 @@
     },
     "4.10.31.2": {
       "value": {
-        "choice": 1
+        "choice": 1,
+        "child": {
+          "ref": "4.10.31.2",
+          "value": 1
+        }
       },
       "reason": "backing-same-polarity"
     },
@@ -2476,12 +2480,70 @@
       ]
     }
   ],
-  "groups": {
-    "device_vendor_msft_dmclient_provider_{providerid}": [
-      {
-        "id": "device_vendor_msft_dmclient_provider_{providerid}_providerid",
-        "string": "MS DM Server"
-      }
-    ]
-  }
+  "groups": {},
+  "omittedChildren": [
+    {
+      "parent": "vendor_msft_firewall_mdmstore_domainprofile_enablefirewall",
+      "option": "vendor_msft_firewall_mdmstore_domainprofile_enablefirewall_true",
+      "children": [
+        "vendor_msft_firewall_mdmstore_domainprofile_allowlocalipsecpolicymerge",
+        "vendor_msft_firewall_mdmstore_domainprofile_allowlocalpolicymerge",
+        "vendor_msft_firewall_mdmstore_domainprofile_authappsallowuserprefmerge",
+        "vendor_msft_firewall_mdmstore_domainprofile_defaultoutboundaction",
+        "vendor_msft_firewall_mdmstore_domainprofile_disablestealthmode",
+        "vendor_msft_firewall_mdmstore_domainprofile_disablestealthmodeipsecsecuredpacketexemption",
+        "vendor_msft_firewall_mdmstore_domainprofile_disableunicastresponsestomulticastbroadcast",
+        "vendor_msft_firewall_mdmstore_domainprofile_enablelogignoredrules",
+        "vendor_msft_firewall_mdmstore_domainprofile_globalportsallowuserprefmerge",
+        "vendor_msft_firewall_mdmstore_domainprofile_shielded"
+      ],
+      "status": "proven-optional",
+      "note": "Graph accepted the create and the read-back matched on 2026-12-21"
+    },
+    {
+      "parent": "vendor_msft_firewall_mdmstore_privateprofile_enablefirewall",
+      "option": "vendor_msft_firewall_mdmstore_privateprofile_enablefirewall_true",
+      "children": [
+        "vendor_msft_firewall_mdmstore_privateprofile_allowlocalipsecpolicymerge",
+        "vendor_msft_firewall_mdmstore_privateprofile_allowlocalpolicymerge",
+        "vendor_msft_firewall_mdmstore_privateprofile_authappsallowuserprefmerge",
+        "vendor_msft_firewall_mdmstore_privateprofile_defaultoutboundaction",
+        "vendor_msft_firewall_mdmstore_privateprofile_disablestealthmode",
+        "vendor_msft_firewall_mdmstore_privateprofile_disablestealthmodeipsecsecuredpacketexemption",
+        "vendor_msft_firewall_mdmstore_privateprofile_disableunicastresponsestomulticastbroadcast",
+        "vendor_msft_firewall_mdmstore_privateprofile_enablelogignoredrules",
+        "vendor_msft_firewall_mdmstore_privateprofile_globalportsallowuserprefmerge",
+        "vendor_msft_firewall_mdmstore_privateprofile_shielded"
+      ],
+      "status": "proven-optional",
+      "note": "Graph accepted the create and the read-back matched on 2026-12-21"
+    },
+    {
+      "parent": "vendor_msft_firewall_mdmstore_publicprofile_enablefirewall",
+      "option": "vendor_msft_firewall_mdmstore_publicprofile_enablefirewall_true",
+      "children": [
+        "vendor_msft_firewall_mdmstore_publicprofile_authappsallowuserprefmerge",
+        "vendor_msft_firewall_mdmstore_publicprofile_defaultoutboundaction",
+        "vendor_msft_firewall_mdmstore_publicprofile_disablestealthmode",
+        "vendor_msft_firewall_mdmstore_publicprofile_disablestealthmodeipsecsecuredpacketexemption",
+        "vendor_msft_firewall_mdmstore_publicprofile_disableunicastresponsestomulticastbroadcast",
+        "vendor_msft_firewall_mdmstore_publicprofile_enablelogignoredrules",
+        "vendor_msft_firewall_mdmstore_publicprofile_globalportsallowuserprefmerge",
+        "vendor_msft_firewall_mdmstore_publicprofile_shielded"
+      ],
+      "status": "proven-optional",
+      "note": "Graph accepted the create and the read-back matched on 2026-12-21"
+    },
+    {
+      "parent": "device_vendor_msft_policy_config_printers_pointandprintrestrictions",
+      "option": "device_vendor_msft_policy_config_printers_pointandprintrestrictions_1",
+      "children": [
+        "device_vendor_msft_policy_config_printers_pointandprintrestrictions_pointandprint_trustedforest_chk",
+        "device_vendor_msft_policy_config_printers_pointandprintrestrictions_pointandprint_trustedservers_chk",
+        "device_vendor_msft_policy_config_printers_pointandprintrestrictions_pointandprint_trustedservers_edit"
+      ],
+      "status": "unread",
+      "note": "required flags not read; plan 07 checks before the wave 2 write"
+    }
+  ]
 }
