@@ -473,7 +473,10 @@ export function build(fx, derived, map, opts = {}) {
       const ch = order.filter((c) => n.kids.has(c)).map((c) => n.kids.get(c));
       return { '@odata.type': `${T}ChoiceSettingInstance`, ...base, choiceSettingValue: { '@odata.type': `${T}ChoiceSettingValue`, value: n.opt.itemId, settingValueTemplateReference: vr, children: kids(ch) } };
     }
-    if (t === 'SimpleSettingCollection') return { '@odata.type': `${T}SimpleSettingCollectionInstance`, ...base, simpleSettingCollectionValue: n.strs.map((s) => ({ '@odata.type': `${T}StringSettingValue`, value: s, settingValueTemplateReference: null })) };
+    // Graph refuses an empty collection ("should not be empty", read 2026-12-21). The Policy CSP says empty input means no accounts hold the
+    // right ("No One"), so an empty list is sent as one empty-string element, which joins to the same empty CSP value. An omitted setting would
+    // leave the right unset, not "No One".
+    if (t === 'SimpleSettingCollection') return { '@odata.type': `${T}SimpleSettingCollectionInstance`, ...base, simpleSettingCollectionValue: (n.strs.length ? n.strs : ['']).map((s) => ({ '@odata.type': `${T}StringSettingValue`, value: s, settingValueTemplateReference: null })) };
     if (t === 'SettingGroupCollection' && !n.group) {
       const simple = (id, v) => ({ '@odata.type': `${T}SimpleSettingInstance`, settingDefinitionId: id, settingInstanceTemplateReference: null, simpleSettingValue: { '@odata.type': `${T}StringSettingValue`, value: v, settingValueTemplateReference: null } });
       const ch = [...(n.fixed || []).map((f) => simple(f.id, f.string)), ...n.d.childIds.filter((c) => n.kids.has(c)).map((c) => inst(n.kids.get(c), null))];
@@ -551,6 +554,7 @@ export function auditBodies(files, fx, map) {
           }
         }
       }
+      if (Array.isArray(n.simpleSettingCollectionValue) && n.simpleSettingCollectionValue.length === 0) problems.push(`${name}: ${id} has an empty collection (Graph refuses it)`);
       Object.values(n).forEach(walk);
     })(body.settings);
   }
@@ -774,6 +778,15 @@ function selfTest() {
     assert.ok(auditBodies(r.files, fx, noReg).some((p) => /not registered/.test(p)));
     const stale = { ...map, omittedChildren: [...map.omittedChildren, { parent: 'x', option: 'x_1', children: [], status: 'unread' }] };
     assert.ok(auditBodies(r.files, fx, stale).some((p) => /stale/.test(p)));
+  });
+  t('audit: an empty collection is refused, and a "No One" right is emitted as one empty-string element', () => {
+    const { r, fx, map } = emitted();
+    assert.deepEqual(auditBodies(r.files, fx, map), []);
+    const ur = JSON.parse(JSON.stringify(r.files['user-rights.json']));
+    const noOne = ur.settings.map((x) => x.settingInstance).filter((x) => x.simpleSettingCollectionValue.length === 1 && x.simpleSettingCollectionValue[0].value === '');
+    assert.equal(noOne.length, 7);
+    noOne[0].simpleSettingCollectionValue = [];
+    assert.ok(auditBodies({ ...r.files, 'user-rights.json': ur }, fx, map).some((p) => /empty collection/.test(p)));
   });
   t('audit: a required child a row leaves out is caught as omitted, and the RPC clients restriction carries its list child', () => {
     const { r, fx, map } = emitted();

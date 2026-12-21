@@ -143,7 +143,10 @@ export function bodyProblems(files, fx) {
         if (/Integer/.test(d.valueType || '')) { if (typeof v !== 'number') P.push(name + ': non-numeric value on ' + id); }
         else if (!stringOk(v)) P.push(name + ': string value on ' + id + ' is not a number, option, well-known SID or placeholder');
       } else if (inst.simpleSettingCollectionValue) {
-        for (const x of inst.simpleSettingCollectionValue) if (!stringOk(x.value)) P.push(name + ': collection string on ' + id + ' is not a well-known SID or placeholder');
+        const cv = inst.simpleSettingCollectionValue;
+        if (!cv.length) P.push(name + ': empty collection on ' + id + ' (Graph refuses it)');
+        // One empty-string element is the "No One" form (the Policy CSP reads empty input as no accounts).
+        for (const x of cv) if (!(cv.length === 1 && x.value === '') && !stringOk(x.value)) P.push(name + ': collection string on ' + id + ' is not a well-known SID or placeholder');
       }
     }
   }

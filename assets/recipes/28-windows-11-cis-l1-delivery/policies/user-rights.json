@@ -13,7 +13,13 @@
         "@odata.type": "#microsoft.graph.deviceManagementConfigurationSimpleSettingCollectionInstance",
         "settingDefinitionId": "device_vendor_msft_policy_config_userrights_accesscredentialmanagerastrustedcaller",
         "settingInstanceTemplateReference": null,
-        "simpleSettingCollectionValue": []
+        "simpleSettingCollectionValue": [
+          {
+            "@odata.type": "#microsoft.graph.deviceManagementConfigurationStringSettingValue",
+            "value": "",
+            "settingValueTemplateReference": null
+          }
+        ]
       }
     },
     {
@@ -42,7 +48,13 @@
         "@odata.type": "#microsoft.graph.deviceManagementConfigurationSimpleSettingCollectionInstance",
         "settingDefinitionId": "device_vendor_msft_policy_config_userrights_actaspartoftheoperatingsystem",
         "settingInstanceTemplateReference": null,
-        "simpleSettingCollectionValue": []
+        "simpleSettingCollectionValue": [
+          {
+            "@odata.type": "#microsoft.graph.deviceManagementConfigurationStringSettingValue",
+            "value": "",
+            "settingValueTemplateReference": null
+          }
+        ]
       }
     },
     {
@@ -151,7 +163,13 @@
         "@odata.type": "#microsoft.graph.deviceManagementConfigurationSimpleSettingCollectionInstance",
         "settingDefinitionId": "device_vendor_msft_policy_config_userrights_createpermanentsharedobjects",
         "settingInstanceTemplateReference": null,
-        "simpleSettingCollectionValue": []
+        "simpleSettingCollectionValue": [
+          {
+            "@odata.type": "#microsoft.graph.deviceManagementConfigurationStringSettingValue",
+            "value": "",
+            "settingValueTemplateReference": null
+          }
+        ]
       }
     },
     {
@@ -175,7 +193,13 @@
         "@odata.type": "#microsoft.graph.deviceManagementConfigurationSimpleSettingCollectionInstance",
         "settingDefinitionId": "device_vendor_msft_policy_config_userrights_createtoken",
         "settingInstanceTemplateReference": null,
-        "simpleSettingCollectionValue": []
+        "simpleSettingCollectionValue": [
+          {
+            "@odata.type": "#microsoft.graph.deviceManagementConfigurationStringSettingValue",
+            "value": "",
+            "settingValueTemplateReference": null
+          }
+        ]
       }
     },
     {
@@ -284,7 +308,13 @@
         "@odata.type": "#microsoft.graph.deviceManagementConfigurationSimpleSettingCollectionInstance",
         "settingDefinitionId": "device_vendor_msft_policy_config_userrights_enabledelegation",
         "settingInstanceTemplateReference": null,
-        "simpleSettingCollectionValue": []
+        "simpleSettingCollectionValue": [
+          {
+            "@odata.type": "#microsoft.graph.deviceManagementConfigurationStringSettingValue",
+            "value": "",
+            "settingValueTemplateReference": null
+          }
+        ]
       }
     },
     {
@@ -388,7 +418,13 @@
         "@odata.type": "#microsoft.graph.deviceManagementConfigurationSimpleSettingCollectionInstance",
         "settingDefinitionId": "device_vendor_msft_policy_config_userrights_lockmemory",
         "settingInstanceTemplateReference": null,
-        "simpleSettingCollectionValue": []
+        "simpleSettingCollectionValue": [
+          {
+            "@odata.type": "#microsoft.graph.deviceManagementConfigurationStringSettingValue",
+            "value": "",
+            "settingValueTemplateReference": null
+          }
+        ]
       }
     },
     {
@@ -442,7 +478,13 @@
         "@odata.type": "#microsoft.graph.deviceManagementConfigurationSimpleSettingCollectionInstance",
         "settingDefinitionId": "device_vendor_msft_policy_config_userrights_modifyobjectlabel",
         "settingInstanceTemplateReference": null,
-        "simpleSettingCollectionValue": []
+        "simpleSettingCollectionValue": [
+          {
+            "@odata.type": "#microsoft.graph.deviceManagementConfigurationStringSettingValue",
+            "value": "",
+            "settingValueTemplateReference": null
+          }
+        ]
       }
     },
     {
