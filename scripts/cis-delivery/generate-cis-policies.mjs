@@ -759,12 +759,18 @@ function selfTest() {
     assert.deepEqual(auditBodies(r.files, fx, map), []);
     assert.equal(Object.values(r.files).map(stringify).join('').includes('_providerid'), false, 'the DMClient provider child is not in the catalog');
   });
+  t('audit: no omitted child is left unread, and Point and Print restrictions carries all five required children (read 2026-12-21)', () => {
+    const { r, map } = emitted();
+    assert.deepEqual(map.omittedChildren.filter((e) => e.status !== 'proven-optional').map((e) => e.option), []);
+    const p = r.files['printing.json'].settings.map((x) => x.settingInstance).find((x) => /printers_pointandprintrestrictions$/.test(x.settingDefinitionId));
+    assert.equal(p.choiceSettingValue.children.length, 5);
+  });
   t('audit: a definition not in the fixture, an unregistered omitted child and a stale registration are each caught', () => {
     const { r, fx, map } = emitted();
     const csp = JSON.parse(JSON.stringify(r.files['system-csp.json']));
     csp.settings.push({ settingInstance: { settingDefinitionId: 'device_vendor_msft_not_in_fixture', simpleSettingValue: { value: 1 } } });
     assert.ok(auditBodies({ ...r.files, 'system-csp.json': csp }, fx, map).some((p) => /not in the fixture/.test(p)));
-    const noReg = { ...map, omittedChildren: map.omittedChildren.filter((e) => e.status !== 'unread') };
+    const noReg = { ...map, omittedChildren: map.omittedChildren.slice(1) };
     assert.ok(auditBodies(r.files, fx, noReg).some((p) => /not registered/.test(p)));
     const stale = { ...map, omittedChildren: [...map.omittedChildren, { parent: 'x', option: 'x_1', children: [], status: 'unread' }] };
     assert.ok(auditBodies(r.files, fx, stale).some((p) => /stale/.test(p)));

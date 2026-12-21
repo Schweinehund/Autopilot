@@ -2447,6 +2447,25 @@
   "extras": [
     {
       "key": "printing",
+      "id": "device_vendor_msft_policy_config_printers_pointandprintrestrictions",
+      "choice": 1,
+      "children": [
+        {
+          "id": "device_vendor_msft_policy_config_printers_pointandprintrestrictions_pointandprint_trustedservers_chk",
+          "choice": 0
+        },
+        {
+          "id": "device_vendor_msft_policy_config_printers_pointandprintrestrictions_pointandprint_trustedservers_edit",
+          "string": "<PRINT_TRUSTED_SERVERS>"
+        },
+        {
+          "id": "device_vendor_msft_policy_config_printers_pointandprintrestrictions_pointandprint_trustedforest_chk",
+          "choice": 0
+        }
+      ]
+    },
+    {
+      "key": "printing",
       "id": "device_vendor_msft_policy_config_admx_printing_packagepointandprintserverlist_win7",
       "choice": 1,
       "children": [
@@ -2533,17 +2552,6 @@
       ],
       "status": "proven-optional",
       "note": "Graph accepted the create and the read-back matched on 2026-12-21"
-    },
-    {
-      "parent": "device_vendor_msft_policy_config_printers_pointandprintrestrictions",
-      "option": "device_vendor_msft_policy_config_printers_pointandprintrestrictions_1",
-      "children": [
-        "device_vendor_msft_policy_config_printers_pointandprintrestrictions_pointandprint_trustedforest_chk",
-        "device_vendor_msft_policy_config_printers_pointandprintrestrictions_pointandprint_trustedservers_chk",
-        "device_vendor_msft_policy_config_printers_pointandprintrestrictions_pointandprint_trustedservers_edit"
-      ],
-      "status": "unread",
-      "note": "required flags not read; plan 07 checks before the wave 2 write"
     }
   ]
 }
