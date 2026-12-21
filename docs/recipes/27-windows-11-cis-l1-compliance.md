@@ -35,7 +35,7 @@ The score covers the 329 Automated Level 1 and BitLocker rows. A reading taken b
 
 | Feature | Why it's unsupported / what breaks | Do this instead |
 |---|---|---|
-| **The Stand-alone benchmark PDF** | The Stand-alone benchmark numbers its rows by Group Policy path, so it gives a setting a different number than this ledger does. It can't confirm any row number here, and it isn't a source for this recipe (measured against the owner's copies, not a CIS statement). | Use the Intune benchmark v5.0.0 only, as the ledger does. |
+| **The Stand-alone benchmark PDF** | The Stand-alone benchmark numbers its rows by Group Policy path, so it gives a setting a different number than this ledger does. It can't confirm any row number here. It is the source for the eleven account policy values in [Account policies from the Stand-alone benchmark](#account-policies-from-the-stand-alone-benchmark), by the owner's ruling, and for nothing else (measured against the owner's copies, not a CIS statement). | Use the Intune benchmark v5.0.0 for every ledger row, as the ledger does. |
 | **Moving to v5.0.1** | Every row, the manifest and the script cite v5.0.0 numbers, so a version move is a row-by-row comparison. | Review v5.0.1 only after every scored row reads pass on a build A device or carries a CISO ruling, as the Score line defines. |
 | **A compliance policy that gates on the report** | A reading before the build fails most rows, so a policy on the report would mark every build device noncompliant (reasoning, not a Microsoft statement). No compliance policy gates on the report. | Read the portal line and the CSV (Steps 4 and 5). |
 | **A remediation script** | This recipe attaches none. The package is detection-only, and this recipe ships no script that changes a setting. | Design item 5 delivers the settings through policy, and the check reads the result. |
@@ -702,6 +702,26 @@ This section holds eight controls that the owner adds to the benchmark. They hav
 | OC-6 | BitLocker recovery key escrow | `incl 1,3` | `Win32_EncryptableVolume <SystemDrive>` | `planned-route` | design item 5 | Both | pre-build 2026-12-19: pass; escrow metadata yes | The check reads protection status, encryption method and protector types only. A read-only Graph read gets escrow as key metadata only. |
 | OC-7 | One-day compliance grace | `-` | `Graph read` | `planned-route` | design item 5 | Both | pre-build 2026-12-19: no | A read-only Graph read. |
 | OC-8 | Company Portal-only installs with the Microsoft Store app blocked | `-` | `Graph read` | `planned-route` | design item 5 | Both | pre-build 2026-12-19: yes; Company Portal assigned, Store block not read | A read-only Graph read. |
+
+### Account policies from the Stand-alone benchmark
+
+These eleven values come from section 1 of the CIS Windows 11 Stand-alone v5.0.0 benchmark, by the owner's ruling. They sit outside the CIS totals because the pin stays the Intune benchmark, and an admin reads them manually and records them in recipe 28 unless a later re-upload of the check adds them.
+
+| ID | Control | Expected | Read | Disposition | Route | Scope | Pilot | Notes |
+|---|---|---|---|---|---|---|---|---|
+| SA-1.1.1 | Enforce password history | `ge 24` | `secedit [System Access] PasswordHistorySize` | `planned-route` | design item 5 | Both | not read | Read store to confirm at the reading of record. |
+| SA-1.1.2 | Maximum password age | `le 365` | `secedit [System Access] MaximumPasswordAge` | `planned-route` | design item 5 | Both | not read | The value is not 0. Read store to confirm at the reading of record. |
+| SA-1.1.3 | Minimum password age | `ge 1` | `secedit [System Access] MinimumPasswordAge` | `planned-route` | design item 5 | Both | not read | Read store to confirm at the reading of record. |
+| SA-1.1.4 | Minimum password length | `ge 14` | `secedit [System Access] MinimumPasswordLength` | `planned-route` | design item 5 | Both | not read | Read store to confirm at the reading of record. |
+| SA-1.1.5 | Password must meet complexity requirements | `eq 1` | `secedit [System Access] PasswordComplexity` | `planned-route` | design item 5 | Both | not read | Read store to confirm at the reading of record. |
+| SA-1.1.6 | Relax minimum password length limits | `eq 1` | `HKLM\SYSTEM\CurrentControlSet\Control\SAM:RelaxMinimumPasswordLengthLimits` | `planned-route` | design item 5 | Both | not read | Read store to confirm at the reading of record. |
+| SA-1.1.7 | Store passwords using reversible encryption | `eq 0` | `secedit [System Access] ClearTextPassword` | `planned-route` | design item 5 | Both | not read | Read store to confirm at the reading of record. |
+| SA-1.2.1 | Account lockout duration | `ge 15` | `secedit [System Access] LockoutDuration` | `planned-route` | design item 5 | Both | not read | Read store to confirm at the reading of record. |
+| SA-1.2.2 | Account lockout threshold | `le 5` | `secedit [System Access] LockoutBadCount` | `planned-route` | design item 5 | Both | not read | The value is not 0. Read store to confirm at the reading of record. |
+| SA-1.2.3 | Allow Administrator account lockout | `eq 1` | `secedit [System Access] AllowAdministratorLockout` | `planned-route` | design item 5 | Both | not read | Read store to confirm at the reading of record. |
+| SA-1.2.4 | Reset account lockout counter after | `ge 15` | `secedit [System Access] ResetLockoutCount` | `planned-route` | design item 5 | Both | not read | Read store to confirm at the reading of record. |
+
+**Account policy controls:** 11, outside the CIS totals.
 
 ## Read-Class Rulings
 

@@ -27,6 +27,8 @@
 //   V-161.21-REGISTRY   the RE-264 registry and filename-map rows verbatim and Draft, equal row counts, both canaries
 //   V-161.21-LEDGER     recipe 27: every manifest row once, in order, with its # and profile; L2 rows only in the one L2 table;
 //                       the closed disposition list; the closed Projected set; section headings with counts; owner controls OC-1 to OC-8
+//   V-161.21-ACCOUNT    recipe 27: the eleven Stand-alone account policy owner controls SA-1.1.1 to SA-1.2.4 once each in order under their own
+//                       subheading, the OC header, a closed disposition, a Pilot cell and the count line
 //   V-161.21-TOTALS     the Totals (with its projected pass count), Score, B only, Manual and Owner controls lines equal the tables and the manifest
 //   V-161.21-ROUTES     the Route cell form per disposition; rows 98.1 to 98.4 link recipe 26 Step 5; read-back in Notes for a recipe 05, 09 or 10 route
 //   V-161.21-NOPROSE    no Ensure-quote title shape in recipe 27, the script, the tests or the manifest; no line of recipe 27
@@ -422,6 +424,9 @@ const L2_HEAD = ['#', 'CIS', 'Setting', 'Disposition', 'Projected', 'Notes'];
 const OC_HEAD = ['ID', 'Control', 'Expected', 'Read', 'Disposition', 'Route', 'Scope', 'Pilot', 'Notes'];
 const DISPS = ['documented-route', 'planned-route', 'check-only', 'decision-pending-CISO', 'exception', 'manual-audit', 'deferred-L2'];
 const OC_IDS = Array.from({ length: 8 }, (_, i) => 'OC-' + (i + 1));
+// The eleven Stand-alone account policy values: owner controls in their own table under their own subheading, outside the CIS totals.
+const SA_IDS = ['SA-1.1.1', 'SA-1.1.2', 'SA-1.1.3', 'SA-1.1.4', 'SA-1.1.5', 'SA-1.1.6', 'SA-1.1.7', 'SA-1.2.1', 'SA-1.2.2', 'SA-1.2.3', 'SA-1.2.4'];
+const ACCT_HEADING = '### Account policies from the Stand-alone benchmark';
 const SUB_TOP = '4'; // the one section the ledger splits into numbered sub-sections
 const R26_ROUTE = '[recipe 26 Step 5](26-windows-11-hello-for-business-cloud-kerberos-trust.md#step-5-create-the-windows-hello-for-business-policy)';
 const R25_ROUTE = '[recipe 25 Step 3](25-windows-11-autopilot-build.md#step-3-create-the-deployment-profile)';
@@ -472,7 +477,7 @@ function ledgerTables(text) {
     led, oc,
     main: led ? led.tables.filter((t) => sameCells(t.head, MAIN_HEAD)) : [],
     l2: led ? led.tables.filter((t) => sameCells(t.head, L2_HEAD)) : [],
-    ocT: oc ? oc.tables.filter((t) => sameCells(t.head, OC_HEAD)) : [],
+    ocT: oc ? oc.tables.filter((t) => sameCells(t.head, OC_HEAD) && t.heading !== ACCT_HEADING) : [],
   };
 }
 
@@ -557,6 +562,30 @@ export function ledgerProblems(text, man) {
   }
   for (const w of FORBIDDEN) if (text.includes(w)) P.push('the text "' + w + '" appears');
   return P;
+}
+
+// The Stand-alone account policy owner controls (D-32): the subheading once, the OC header, SA-1.1.1 to SA-1.2.4 in order, each
+// disposition in the closed set, each Pilot cell not read or a dated pre-build or post-build reading, and the count line.
+export function accountProblems(text) {
+  const P = [];
+  const oc = h2Tables(text, 'Owner Controls');
+  if (!oc) return { problems: ['the Owner Controls section is missing'], rows: 0 };
+  const n = oc.lines.filter((l) => l === ACCT_HEADING).length;
+  if (n !== 1) P.push('the account policies subheading occurs ' + n + ' times, not once');
+  const ts = oc.tables.filter((t) => t.heading === ACCT_HEADING);
+  if (ts.length !== 1) P.push(ts.length + ' table(s) under the account policies subheading, not one');
+  let rows = 0;
+  if (ts.length === 1) {
+    const t = ts[0];
+    rows = t.rows.length;
+    if (!sameCells(t.head, OC_HEAD)) P.push('the account policies table header differs from the owner controls header');
+    if (t.rows.map((c) => c[0]).join(' ') !== SA_IDS.join(' ')) P.push('the account policy rows are not ' + SA_IDS[0] + ' to ' + SA_IDS[SA_IDS.length - 1] + ' once each in order');
+    const bad = t.rows.filter((c) => c.length !== OC_HEAD.length || !DISPS.includes(unwrap(c[4])) || !(c[7] === 'not read' || /^(?:pre|post)-build \d{4}-\d{2}-\d{2}: .+$/.test(c[7]))).length;
+    if (bad) P.push('account policies: ' + bad + ' row(s) with a wrong shape, disposition or Pilot cell');
+  }
+  const cl = oc.lines.filter((l) => l.startsWith('**Account policy controls:**'));
+  if (cl.length !== 1 || cl[0] !== '**Account policy controls:** ' + rows + ', outside the CIS totals.') P.push('the Account policy controls line is missing, repeated or differs from the ' + rows + ' rows');
+  return { problems: P, rows };
 }
 
 // Totals, Score, B only, Manual and Owner controls lines against the tables and the manifest.
@@ -1067,6 +1096,13 @@ check('V-161.21-FIXTURES', 'the manifest helper and the row-table helper fire on
     '## Owner Controls', '', '| ' + OC_HEAD.join(' | ') + ' |\n|' + '---|'.repeat(OC_HEAD.length), ...OC_IDS.map((id) => pocRow(id, (o.oc && o.oc[id]) ?? pocCells[id])), '',
     '## Verification', '', o.para ?? ppara, '', '## Rollback/Recovery', '', 'x', '',
   ].join('\n');
+  const saRow = (id, cells = {}) => '| ' + [id, 'C', '`eq 1`', '`R`', cells.d ?? '`planned-route`', 'design item 5', 'Both', cells.p ?? 'not read', '-'].join(' | ') + ' |';
+  const acctOf = (o = {}) => [
+    '# T', '', '## Owner Controls', '', '| ' + OC_HEAD.join(' | ') + ' |\n|' + '---|'.repeat(OC_HEAD.length), ...OC_IDS.map(ocRow), '',
+    o.heading ?? ACCT_HEADING, '', o.head ?? '| ' + OC_HEAD.join(' | ') + ' |', '|' + '---|'.repeat(OC_HEAD.length), ...(o.ids ?? SA_IDS).map((id, i) => saRow(id, i === 0 ? (o.first ?? {}) : {})), '',
+    o.count ?? '**Account policy controls:** 11, outside the CIS totals.', '', '## Read-Class Rulings', '',
+  ].join('\n');
+  const ap = (o) => accountProblems(acctOf(o)).problems.join('; ');
   const pl = (o) => pilotProblems(pilotOf(o)).problems.join('; ');
   cases.push(
     ['a clean pre-build ledger stays silent for PILOT', pl(), (p) => p === ''],
@@ -1083,6 +1119,17 @@ check('V-161.21-FIXTURES', 'the manifest helper and the row-table helper fire on
     ['a [PILOT] date that differs from the cells fires PILOT', pl({ para: ppara.replace('On 2026-12-19', 'On 2026-12-18') }), (p) => p.includes('date')],
     ['no [PILOT] paragraph fires PILOT', pl({ para: 'None.' }), (p) => p.includes('not one')],
     ['a [PILOT] paragraph without a build fires PILOT', pl({ para: ppara.replace('Windows build 26200.1', 'a build') }), (p) => p.includes('Windows build')],
+  );
+  cases.push(
+    ['a clean account policy table stays silent for ACCOUNT', ap(), (p) => p === ''],
+    ['a missing subheading fires ACCOUNT', ap({ heading: '### Something else' }), (p) => p.includes('subheading occurs 0')],
+    ['a missing control fires ACCOUNT', ap({ ids: SA_IDS.slice(0, 10), count: '**Account policy controls:** 10, outside the CIS totals.' }), (p) => p.includes('once each in order')],
+    ['a wrong header fires ACCOUNT', ap({ head: '| ID | Control | Expected | Read | Disposition | Route | Scope | Pilot |' }), (p) => p.includes('header differs')],
+    ['a disposition outside the set fires ACCOUNT', ap({ first: { d: '`default-state`' } }), (p) => p.includes('disposition')],
+    ['a Pilot cell outside the forms fires ACCOUNT', ap({ first: { p: 'not yet read' } }), (p) => p.includes('Pilot cell')],
+    ['a post-build Pilot cell stays silent for ACCOUNT', ap({ first: { p: 'post-build 2026-12-22: pass' } }), (p) => p === ''],
+    ['a wrong count line fires ACCOUNT', ap({ count: '**Account policy controls:** 12, outside the CIS totals.' }), (p) => p.includes('Account policy controls line')],
+    ['an account policy table in the Owner Controls section stays silent for LEDGER', ledgerProblems(ledgerOf().replace('## Decisions Pending the CISO', ACCT_HEADING + '\n\n| ' + OC_HEAD.join(' | ') + ' |\n|' + '---|'.repeat(OC_HEAD.length) + '\n' + saRow('SA-1.1.1') + '\n\n## Decisions Pending the CISO'), lm).join('; '), (p) => p === ''],
   );
   const problems = cases.filter(([, p, test]) => !test(p)).map(([name]) => 'fixture failed: ' + name);
   if (cisCompare('4.10.2', '4.9.1') <= 0 || cisCompare('4.9', '4.9.1') >= 0) problems.push('cisCompare is not an integer segment compare');
@@ -1157,6 +1204,14 @@ check('V-161.21-LEDGER', 'recipe 27 holds every manifest row once, in manifest o
   const problems = ledgerProblems(text, m);
   const T = ledgerTables(text);
   return problems.length ? bad(problems) : ok(m.length + ' manifest rows once each across ' + T.main.length + ' section tables and the L2 table; ' + T.ocT[0].rows.length + ' owner controls');
+});
+
+// ── V-161.21-ACCOUNT ─────────────────────────────────────────────────────────────────────────
+check('V-161.21-ACCOUNT', 'recipe 27 holds the eleven Stand-alone account policy owner controls SA-1.1.1 to SA-1.2.4 once each in order, under their own subheading, with a closed disposition, a Pilot cell and a count line', () => {
+  const text = readRaw(RECIPE);
+  if (text === null) return bad([RECIPE + ' missing']);
+  const r = accountProblems(text);
+  return r.problems.length ? bad(r.problems) : ok(r.rows + ' account policy controls');
 });
 
 // ── V-161.21-TOTALS ───────────────────────────────────────────────────────────────────────────
