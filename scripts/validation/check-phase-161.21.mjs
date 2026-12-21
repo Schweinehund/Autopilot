@@ -286,7 +286,7 @@ export function secretProblems(files, audit = new Set()) {
         const found = line.match(GUID_RE) || [];
         if (!found.length) continue;
         const c = splitRow(line);
-        const tableRow = c.length === 11;
+        const tableRow = c.length === MAIN_HEAD.length;
         const aud = tableRow ? (c[5].match(/^`auditpol \{([0-9A-Fa-f-]{36})\}`$/) || [])[1] : undefined;
         stray += found.filter((g) => !(aud && aud.toLowerCase() === g.toLowerCase() && audit.has(g.toLowerCase())) && !(tableRow && POWER_ROWS.has(c[1]) && g.toLowerCase() === POWER_GUID)).length;
       }
@@ -417,8 +417,8 @@ export function registryProblems(reg, map, mapSrc, bundleSrc) {
 }
 
 // ── Ledger helpers ────────────────────────────────────────────────────────────────────────────
-const MAIN_HEAD = ['#', 'CIS', 'Profile', 'Setting', 'Expected', 'Read', 'Disposition', 'Route', 'Scope', 'Pilot', 'Notes'];
-const L2_HEAD = ['#', 'CIS', 'Setting', 'Disposition', 'Notes'];
+const MAIN_HEAD = ['#', 'CIS', 'Profile', 'Setting', 'Expected', 'Read', 'Disposition', 'Route', 'Scope', 'Pilot', 'Projected', 'Notes'];
+const L2_HEAD = ['#', 'CIS', 'Setting', 'Disposition', 'Projected', 'Notes'];
 const OC_HEAD = ['ID', 'Control', 'Expected', 'Read', 'Disposition', 'Route', 'Scope', 'Pilot', 'Notes'];
 const DISPS = ['documented-route', 'planned-route', 'check-only', 'decision-pending-CISO', 'exception', 'manual-audit', 'deferred-L2'];
 const OC_IDS = Array.from({ length: 8 }, (_, i) => 'OC-' + (i + 1));
@@ -426,7 +426,8 @@ const SUB_TOP = '4'; // the one section the ledger splits into numbered sub-sect
 const R26_ROUTE = '[recipe 26 Step 5](26-windows-11-hello-for-business-cloud-kerberos-trust.md#step-5-create-the-windows-hello-for-business-policy)';
 const R25_ROUTE = '[recipe 25 Step 3](25-windows-11-autopilot-build.md#step-3-create-the-deployment-profile)';
 const CISO_ROUTE = '[Decisions Pending the CISO](#decisions-pending-the-ciso)';
-const FORBIDDEN = ['Projected', 'default-state', "Ensure '"];
+const PROJECTED = ['pass', 'fail (exception)', 'fail (pending)', 'n/a'];
+const FORBIDDEN = ['default-state', "Ensure '"];
 const WIN_DOC = /^\[recipe (05|09|10)\b[^\]]*\]\([^)\s]+\)$/;
 
 // Cells of one table line, trimmed; [] for a line that is not a table row.
@@ -489,7 +490,7 @@ export function ledgerProblems(text, man) {
   if (T.l2.length === 1 && T.l2[0].heading !== l2Heading) P.push('the L2 table is not under "' + l2Heading + '"');
   const seen = new Map();
   const count = (name, n) => { if (n) P.push(name + ': ' + n + ' row(s)'); };
-  let shape = 0, unknown = 0, pos = 0, prof = 0, wrongTable = 0, disp = 0, manual = 0, scope = 0;
+  let shape = 0, unknown = 0, pos = 0, prof = 0, wrongTable = 0, disp = 0, manual = 0, scope = 0, proj = 0;
   for (const t of T.main) for (const c of t.rows) {
     if (c.length !== MAIN_HEAD.length) { shape++; continue; }
     const m = idx.get(c[1]);
@@ -502,6 +503,7 @@ export function ledgerProblems(text, man) {
     if (c[6] !== '`' + d + '`' || !DISPS.includes(d) || d === 'deferred-L2') disp++;
     if ((m.kind === 'M') !== (d === 'manual-audit')) manual++;
     if (!SCOPES.includes(c[8])) scope++;
+    if (!PROJECTED.includes(c[10])) proj++;
   }
   let l2bad = 0;
   for (const t of T.l2) for (const c of t.rows) {
@@ -512,10 +514,12 @@ export function ledgerProblems(text, man) {
     if (Number(c[0]) !== m.i + 1) pos++;
     if (m.profile !== 'L2') wrongTable++;
     if (c[3] !== '`deferred-L2`') l2bad++;
+    if (c[4] !== 'n/a') proj++;
   }
   count('shape', shape); count('unknown number', unknown); count('position', pos); count('profile', prof);
   count('wrong table', wrongTable); count('disposition outside the six or not backticked', disp);
   count('manual disposition does not follow the manifest', manual); count('scope', scope); count('L2 disposition', l2bad);
+  count('Projected cell outside the closed set (main rows: pass, fail (exception), fail (pending), n/a; L2 rows: n/a)', proj);
   const dup = [...seen.values()].filter((n) => n > 1).length;
   const miss = man.filter((m) => !seen.has(m.cis)).length;
   if (dup) P.push('duplicate: ' + dup + ' number(s) appear more than once');
@@ -614,7 +618,7 @@ export function routesProblems(text, man) {
     else if (d === 'exception') { /* the CISO rules the route text; none is pinned */ }
     else bad.push(id + ': ' + d + ' has no Route form');
   };
-  for (const t of T.main) for (const c of t.rows) if (c.length === MAIN_HEAD.length) form(c[1], unwrap(c[6]), c[7], c[10]);
+  for (const t of T.main) for (const c of t.rows) if (c.length === MAIN_HEAD.length) form(c[1], unwrap(c[6]), c[7], c[11]);
   for (const t of T.ocT) for (const c of t.rows) if (c.length === OC_HEAD.length) form(c[0], unwrap(c[4]), c[5], c[8]);
   const w = ['98.1', '98.2', '98.3', '98.4'];
   const mainRows = new Map(T.main.flatMap((t) => t.rows.map((c) => [c[1], c])));
@@ -953,18 +957,19 @@ check('V-161.21-FIXTURES', 'the manifest helper and the row-table helper fire on
   );
   // Ledger fixtures: a five-row manifest (one section split into two, one Manual row, one L2 row) and an eight-row owner table.
   const lm = parseManifest(head + '1.1,L1,A\n4.1.1,L1,A\n4.2.1,L1,M\n5.1,L2,A\n98.1,L1,A\n').rows;
-  const mrow = (n, cis, prof, d, route, notes = '-', scope = 'Both') => '| ' + [n, cis, prof, 'S (`p`)', '`eq 1`', '`HKLM\\X\\Y:Z`', '`' + d + '`', route, scope, 'not yet read', notes].join(' | ') + ' |';
+  const mrow = (n, cis, prof, d, route, notes = '-', scope = 'Both') => '| ' + [n, cis, prof, 'S (`p`)', '`eq 1`', '`HKLM\\X\\Y:Z`', '`' + d + '`', route, scope, 'not yet read', d === 'manual-audit' ? 'n/a' : 'pass', notes].join(' | ') + ' |';
   const mainHead = '| ' + MAIN_HEAD.join(' | ') + ' |\n|' + '---|'.repeat(MAIN_HEAD.length);
   const ocRow = (id) => '| ' + [id, 'C', '`eq 1`', '`R`', '`planned-route`', 'design item 5', 'Both', 'not yet read', '-'].join(' | ') + ' |';
   const scoreLine = '**Score:** pass or fail over the 3 rows. Full CIS compliance means every scored row reads pass on a build A device or carries an exception, and any `decision-pending-CISO` row blocks it.';
   const totalsLine = '**Totals:** `documented-route` 1, `planned-route` 2, `check-only` 0, `decision-pending-CISO` 0, `exception` 0, `manual-audit` 1, `deferred-L2` 1, 5 rows.';
+  const L2ROW = '| 4 | 5.1 | S (`p`) | `deferred-L2` | n/a | - |';
   const ledgerOf = (o = {}) => [
     '# T', '', '## Rule Ledger', '', 'Intro.', '', o.totals ?? totalsLine, '', o.score ?? scoreLine, '', o.bOnly ?? '**B only:** 0 CIS rows.', '', o.manual ?? '**Manual:** 1 rows, not scored.', '', '**Owner controls:** 8, outside the CIS totals.', '',
     '### Section 1 (1 row)', '', mainHead, o.r1 ?? mrow(1, '1.1', 'L1', 'planned-route', 'design item 5'), '',
     '### Section 4 (2 rows)', '', '#### Section 4.1 (1 row)', '', mainHead, o.r2 ?? mrow(2, '4.1.1', 'L1', 'check-only', '-').replace('check-only', 'planned-route').replace('| - |', '| design item 5 |'), '',
     '#### Section 4.2 (1 row)', '', mainHead, o.r3 ?? mrow(3, '4.2.1', 'L1', 'manual-audit', 'manual audit').replace('`HKLM\\X\\Y:Z`', '`-`'), '',
     '### Section 98 (1 row)', '', mainHead, o.r98 ?? mrow(5, '98.1', 'L1', 'documented-route', R26_ROUTE), '',
-    o.l2Head ?? '### Level 2 rows (1, deferred)', '', '| ' + L2_HEAD.join(' | ') + ' |\n|---|---|---|---|---|', o.l2 ?? '| 4 | 5.1 | S (`p`) | `deferred-L2` | - |', '',
+    o.l2Head ?? '### Level 2 rows (1, deferred)', '', '| ' + L2_HEAD.join(' | ') + ' |\n|' + '---|'.repeat(L2_HEAD.length), o.l2 ?? L2ROW, '',
     '## Owner Controls', '', '| ' + OC_HEAD.join(' | ') + ' |\n|' + '---|'.repeat(OC_HEAD.length), ...(o.oc ?? OC_IDS).map(ocRow), '',
     '## Decisions Pending the CISO', '', 'None.', '',
   ].join('\n');
@@ -976,7 +981,7 @@ check('V-161.21-FIXTURES', 'the manifest helper and the row-table helper fire on
     ...['OC-4', 'OC-5', 'OC-6'].map((cis) => ({ cis, cmp: 'eq', exp: '1', read: 'R', cls: 'oc-join', scope: 'Both' }))];
   const ls = (o) => ledgerScriptProblems(ledgerOf(o), scriptRowsFx).problems.join('; ');
   const sl = (text, audit = new Set([guid.toLowerCase()])) => secretProblems([{ rel: 'r.md', text, kind: 'ledger' }], audit).join('; ');
-  const audCells = (read, cis = '6.1') => '| ' + [9, cis, 'L1', 'S (`p`)', '`eq 1`', read, '`planned-route`', 'design item 5', 'Both', 'not yet read', '-'].join(' | ') + ' |';
+  const audCells = (read, cis = '6.1') => '| ' + [9, cis, 'L1', 'S (`p`)', '`eq 1`', read, '`planned-route`', 'design item 5', 'Both', 'not yet read', 'pass', '-'].join(' | ') + ' |';
   cases.push(
     ['a clean ledger stays silent for LEDGER', lg(), (p) => p === ''],
     ['a duplicate row fires LEDGER', lg({ r3: mrow(3, '4.2.1', 'L1', 'manual-audit', 'manual audit') + '\n' + mrow(3, '4.2.1', 'L1', 'manual-audit', 'manual audit') }), (p) => p.includes('appear more than once')],
@@ -987,9 +992,12 @@ check('V-161.21-FIXTURES', 'the manifest helper and the row-table helper fire on
     ['a fifth disposition word fires LEDGER', lg({ r1: mrow(1, '1.1', 'L1', 'default-state', 'design item 5') }), (p) => p.includes('disposition outside')],
     ['a Manual row that is not manual-audit fires LEDGER', lg({ r3: mrow(3, '4.2.1', 'L1', 'planned-route', 'design item 5') }), (p) => p.includes('manual disposition')],
     ['a wrong section count fires LEDGER', ledgerProblems(ledgerOf().replace('### Section 4 (2 rows)', '### Section 4 (3 rows)'), lm).join('; '), (p) => p.includes('headings')],
-    ['a second L2 header fires LEDGER', lg({ l2: '| 4 | 5.1 | S (`p`) | `deferred-L2` | - |\n\n| ' + L2_HEAD.join(' | ') + ' |\n|---|---|---|---|---|' }), (p) => p.includes('L2 table header')],
+    ['a second L2 header fires LEDGER', lg({ l2: L2ROW + '\n\n| ' + L2_HEAD.join(' | ') + ' |\n|' + '---|'.repeat(L2_HEAD.length) }), (p) => p.includes('L2 table header')],
     ['a missing owner control fires LEDGER', lg({ oc: OC_IDS.slice(0, 7) }), (p) => p.includes('Owner Controls rows')],
-    ['the word Projected fires LEDGER', ledgerProblems(ledgerOf().replace('Intro.', 'Projected pass.'), lm).join('; '), (p) => p.includes('Projected')],
+    ['the word default-state fires LEDGER', ledgerProblems(ledgerOf().replace('Intro.', 'default-state pass.'), lm).join('; '), (p) => p.includes('default-state')],
+    ['a bad Projected value on a main row fires LEDGER', lg({ r1: mrow(1, '1.1', 'L1', 'planned-route', 'design item 5').replace('| pass |', '| maybe |') }), (p) => p.includes('Projected cell')],
+    ['a missing Projected cell on a main row fires LEDGER', lg({ r1: mrow(1, '1.1', 'L1', 'planned-route', 'design item 5').replace('| pass |', '|') }), (p) => p.includes('shape')],
+    ['a Projected value other than n/a on an L2 row fires LEDGER', lg({ l2: L2ROW.replace('| n/a |', '| pass |') }), (p) => p.includes('Projected cell')],
     ['a clean ledger stays silent for TOTALS', tt(), (p) => p === ''],
     ['a wrong Totals count fires TOTALS', tt({ totals: totalsLine.replace('`planned-route` 2', '`planned-route` 3') }), (p) => p.includes('Totals line')],
     ['a Score line without the scored count fires TOTALS', tt({ score: scoreLine.replace('3 rows', '4 rows') }), (p) => p.includes('does not state 3')],
@@ -1044,7 +1052,7 @@ check('V-161.21-FIXTURES', 'the manifest helper and the row-table helper fire on
     ['a 5.0.1 in recipe 27 inside the callouts stays silent for PINS', pinsProblems(PIN26, PIN27.replace('## Rule Ledger', 'v5.0.1\n\n## Rule Ledger')).join('; '), (p) => p === ''],
   );
   // Pilot fixtures: a five-row ledger (four scored, one Manual) with the eight owner controls and a [PILOT] paragraph.
-  const pcell = (cell, d = 'manual-audit') => '| ' + [1, '1.1', 'L1', 'S (`p`)', '`eq 1`', '`R`', '`' + d + '`', 'x', 'Both', cell, '-'].join(' | ') + ' |';
+  const pcell = (cell, d = 'manual-audit') => '| ' + [1, '1.1', 'L1', 'S (`p`)', '`eq 1`', '`R`', '`' + d + '`', 'x', 'Both', cell, d === 'manual-audit' ? 'n/a' : 'pass', '-'].join(' | ') + ' |';
   const PD = 'pre-build 2026-12-19';
   const pocRow = (id, cell) => '| ' + [id, 'C', '`eq 1`', '`R`', '`planned-route`', 'x', 'Both', cell, '-'].join(' | ') + ' |';
   const pocCells = { 'OC-1': 'not read', 'OC-2': 'not read (build B)', 'OC-3': 'not read', 'OC-4': PD + ': pass', 'OC-5': PD + ': fail', 'OC-6': PD + ': pass; escrow metadata yes', 'OC-7': PD + ': no', 'OC-8': PD + ': yes' };
