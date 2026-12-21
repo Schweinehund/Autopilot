@@ -54,10 +54,18 @@ async function cisCall(url, opt) {
   const headers = { Accept: 'application/json' };
   if (globalThis.__cis161_tok) headers.Authorization = 'Bearer ' + globalThis.__cis161_tok;
   if (opt.eventual) headers.ConsistencyLevel = 'eventual';
-  for (let attempt = 0; attempt < 2; attempt++) {
-    const res = await fetch(url, { method: 'GET', headers });
+  let throttled = false;
+  for (let attempt = 0; attempt < 4; attempt++) {
+    let res;
+    try { res = await fetch(url, { method: 'GET', headers }); } catch (e) {
+      // A network failure (Failed to fetch, dropped under load) is retried with backoff, then reported as blocked, never thrown.
+      if (attempt === 3) return { blocked: 'network' };
+      await cisSleep(400 * Math.pow(2, attempt));
+      continue;
+    }
     if (res.status === 429) {
-      if (attempt === 0) {
+      if (!throttled) {
+        throttled = true;
         const ra = Number(res.headers && res.headers.get ? res.headers.get('Retry-After') : 0);
         await cisSleep(Math.min(isFinite(ra) && ra > 0 ? ra * 1000 : 2000, 30000));
         continue;
@@ -96,6 +104,12 @@ function cisIds(arr) {
   return (Array.isArray(arr) ? arr : []).map((e) => (typeof e === 'string' ? e : e && (e.dependedOnBy || e.dependentOn))).filter(Boolean);
 }
 function cisE(id) { return encodeURIComponent(String(id)); }
+// A collection's size through ?$count=true&$top=1 and @odata.count (the text-mode /$count form answers 415).
+async function cisCount(path) {
+  const r = await cisCall(CIS_BASE + path + '?$count=true&$top=1&$select=id', { eventual: true });
+  if (r.blocked) return { blocked: r.blocked };
+  return { n: r.body && typeof r.body['@odata.count'] === 'number' ? r.body['@odata.count'] : 0 };
+}
 function cisUniq(a) { return a.filter((x, i) => a.indexOf(x) === i); }
 function cisTrimDef(d) {
   const o = { id: d.id, '@odata.type': d['@odata.type'] };
@@ -323,8 +337,17 @@ async function readOverlap(groupIds, request) {
 // D-17, D-33: the update ring(s) reaching the pilot, the settings an edit would change and the devices an edit would reach.
 async function readRing(groupIds) {
   const t0 = cisT0();
-  const rings = await cisPaged(CIS_BASE + "deviceManagement/deviceConfigurations?$filter=isof('microsoft.graph.windowsUpdateForBusinessConfiguration')&$top=100");
-  if (rings.blocked) return { blocked: rings.blocked };
+  // Graph answers 415 to an isof() filter here: list every configuration by id only (so no omaSettings body is read), filter by type
+  // client-side, then GET each ring on its own.
+  const all = await cisPaged(CIS_BASE + 'deviceManagement/deviceConfigurations?$select=id,displayName&$top=100');
+  if (all.blocked) return { blocked: all.blocked };
+  const ids = all.items.filter((r) => r['@odata.type'] === '#microsoft.graph.windowsUpdateForBusinessConfiguration');
+  const got = await cisChunks(ids, 6, (r) => cisCall(CIS_BASE + 'deviceManagement/deviceConfigurations/' + cisE(r.id)));
+  const rings = { items: [] };
+  for (const g of got) {
+    if (g.blocked) return { blocked: g.blocked };
+    if (g.body) rings.items.push(g.body);
+  }
   const as = await cisChunks(rings.items, 6, (r) => cisPaged(CIS_BASE + 'deviceManagement/deviceConfigurations/' + cisE(r.id) + '/assignments'));
   const mine = [];
   for (let i = 0; i < rings.items.length; i++) {
@@ -341,15 +364,15 @@ async function readRing(groupIds) {
     for (const a of assigns) {
       const t = (a.target || {})['@odata.type'];
       if (t === '#microsoft.graph.allDevicesAssignmentTarget') {
-        const c = await cisCall(CIS_BASE + 'deviceManagement/managedDevices/$count', { text: true, eventual: true });
+        const c = await cisCount('deviceManagement/managedDevices');
         if (c.blocked) return { blocked: c.blocked };
-        devicesReached += Number(c.text) || 0;
+        devicesReached += c.n;
       } else if (t === '#microsoft.graph.groupAssignmentTarget' && !seen.has(a.target.groupId)) {
         seen.add(a.target.groupId);
-        const c = await cisCall(CIS_BASE + 'groups/' + cisE(a.target.groupId) + '/transitiveMembers/microsoft.graph.device/$count', { text: true, eventual: true });
+        const c = await cisCount('groups/' + cisE(a.target.groupId) + '/transitiveMembers/microsoft.graph.device');
         if (c.blocked) return { blocked: c.blocked };
-        devicesReached += Number(c.text) || 0;
-        perGroup.push({ id: a.target.groupId, devices: Number(c.text) || 0 });
+        devicesReached += c.n;
+        perGroup.push({ id: a.target.groupId, devices: c.n });
       } else if (t === '#microsoft.graph.allLicensedUsersAssignmentTarget') unknownTargets++;
     }
     const inst = ring.installationSchedule || {};
@@ -583,14 +606,22 @@ await t('ring assigned to two groups sums device counts; scheduled mode and enum
     userPauseAccess: 'enabled', installationSchedule: { scheduledInstallDay: 'everyday' } };
   const other = { id: 'r2', displayName: 'Other', automaticUpdateMode: 'userDefined' };
   const ctx = mkCtx([
-    [/deviceConfigurations\?/, () => J(200, { value: [ring, other] })],
+    [/deviceConfigurations\?/, () => J(200, { value: [{ id: 'r1', '@odata.type': '#microsoft.graph.windowsUpdateForBusinessConfiguration' }, { id: 'r2', '@odata.type': '#microsoft.graph.windowsUpdateForBusinessConfiguration' }, { id: 'x1', '@odata.type': '#microsoft.graph.windows10CustomConfiguration' }] })],
+    [/deviceConfigurations\/r1$/, () => J(200, ring)],
+    [/deviceConfigurations\/r2$/, () => J(200, other)],
     [/deviceConfigurations\/r1\/assignments/, () => J(200, { value: [{ target: { '@odata.type': '#microsoft.graph.groupAssignmentTarget', groupId: 'gA' } }, { target: { '@odata.type': '#microsoft.graph.groupAssignmentTarget', groupId: 'gB' } }] })],
     [/deviceConfigurations\/r2\/assignments/, () => J(200, { value: [{ target: { '@odata.type': '#microsoft.graph.groupAssignmentTarget', groupId: 'gZ' } }] })],
-    [/groups\/gA\/transitiveMembers/, () => ({ status: 200, text: '2' })],
-    [/groups\/gB\/transitiveMembers/, () => ({ status: 200, text: '5' })],
+    [/groups\/gA\/transitiveMembers/, () => J(200, { '@odata.count': 2, value: [] })],
+    [/groups\/gB\/transitiveMembers/, () => J(200, { '@odata.count': 5, value: [] })],
   ]);
   const r = norm(await ctx.readRing(['gA']));
   eq([r.rings, r.toBuildA, r.devicesReached, r.scheduledMode, r.scheduledInstallDay, r.automaticUpdateMode, r.userPauseAccess], [2, 1, 7, true, 'everyday', 'autoInstallAndRebootAtScheduledTime', 'enabled'], 'ring');
+});
+await t('a network failure is retried, then reported as blocked and never thrown', async () => {
+  const once = mkCtx([[/groups\/g1\/members/, (u, st) => { st.n = (st.n || 0) + 1; if (st.n === 1) throw new TypeError('Failed to fetch'); return J(200, { value: [{ id: 'p1' }] }); }]]);
+  eq(norm(await once.readGroup('g1', 'p1')).members, 1, 'retried');
+  const dead = mkCtx([[/groups\/g1\/members/, () => { throw new TypeError('Failed to fetch'); }]]);
+  eq(norm(await dead.readGroup('g1', 'p1')), { blocked: 'network' });
 });
 await t('LAPS: Entra switch and policies counted by settings, not names', async () => {
   const ctx = mkCtx([
