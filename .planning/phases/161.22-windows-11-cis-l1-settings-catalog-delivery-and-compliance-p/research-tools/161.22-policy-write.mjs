@@ -24,6 +24,8 @@
 //
 // Usage (Node):
 //   node 161.22-policy-write.mjs --self-test    mocked-Graph self-test; prints "policy-write self-test: <k> passed, <n> failed"
+//   node 161.22-policy-write.mjs --dry-fill <file>   fills a committed body with synthetic values (no tenant call) and prints
+//                                                    "dry-fill: placeholders=<n> leftover=0 json=ok"; exit 1 otherwise
 
 // ---- paste from here ----
 var CISW_BASE = 'https://graph.microsoft.com/beta/';
@@ -345,8 +347,8 @@ globalThis.__cis161w_fn = { fillPlaceholders, stashPart, stashBody, dropSetting,
 
 // ---- node-only: self-test below this line; do not paste ----
 const argv = process.argv.slice(2);
-if (argv[0] !== '--self-test') {
-  console.log('usage: node 161.22-policy-write.mjs --self-test');
+if (argv[0] !== '--self-test' && !(argv[0] === '--dry-fill' && argv[1])) {
+  console.log('usage: node 161.22-policy-write.mjs --self-test | --dry-fill <file>');
   process.exit(2);
 }
 const { readFileSync } = await import('node:fs');
@@ -379,6 +381,26 @@ function mkCtx(handler) {
   return ctx;
 }
 const norm = (x) => JSON.parse(JSON.stringify(x));
+// Fills every placeholder in a committed body with a synthetic value, runs the real fillPlaceholders, and parses the result.
+// Throws on a leftover placeholder, an unused value or text that is not JSON. `synth` builds a value from a placeholder name.
+function dryFill(text, synth) {
+  const names = Array.from(new Set(text.match(/<[A-Z][A-Z0-9_]*>/g) || [])).map((m) => m.slice(1, -1));
+  const values = {};
+  names.forEach((n) => { values[n] = synth ? synth(n) : 'X'.repeat(n.length); });
+  const filled = mkCtx(() => null).F.fillPlaceholders(text, values);
+  JSON.parse(filled);
+  return { placeholders: names.length, leftover: (filled.match(/<[A-Z][A-Z0-9_]*>/g) || []).length };
+}
+if (argv[0] === '--dry-fill') {
+  try {
+    const r = dryFill(readFileSync(argv[1], 'utf8'));
+    console.log('dry-fill: placeholders=' + r.placeholders + ' leftover=' + r.leftover + ' json=ok');
+    process.exit(0);
+  } catch (e) {
+    console.error('dry-fill: failed (' + String(e && e.message).slice(0, 60) + ')');
+    process.exit(1);
+  }
+}
 const results = [];
 async function t(name, fn) {
   try { await fn(); results.push([name, true]); } catch (e) { results.push([name, false, String(e && e.message)]); }
@@ -646,6 +668,15 @@ await t('paste region holds no shebang, import or export, no GUID and no tenant 
   eq(/^#!|^\s*(import|export)\s/m.test(pasteable), false, 'paste region');
   eq(/[0-9a-fA-F]{8}-(?:[0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}/.test(src), false, 'guid');
   eq(/[A-Za-z0-9._-]+@[A-Za-z0-9-]+\.[A-Za-z]{2,}/.test(src), false, 'mail');
+});
+
+await t('dry-fill: a filled body that is not JSON fails, and a quote in a synthetic value inside a string is escaped', async () => {
+  let e = ''; try { dryFill('{"a": <BARE_VALUE>}'); } catch (x) { e = x.name; }
+  eq(e, 'SyntaxError', 'not json');
+  eq(dryFill('{"a": "<QUOTED_VALUE>", "b": "<QUOTED_VALUE>"}', () => 'q"x'), { placeholders: 1, leftover: 0 });
+});
+await t('dry-fill: a body with no placeholder reports zero', async () => {
+  eq(dryFill('{"a": 1}'), { placeholders: 0, leftover: 0 });
 });
 
 const passed = results.filter((r) => r[1]).length;
