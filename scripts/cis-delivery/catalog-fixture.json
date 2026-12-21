@@ -1463,6 +1463,33 @@
       ],
       "childIds": []
     },
+    "device_vendor_msft_policy_config_admx_printing_packagepointandprintserverlist_win7": {
+      "id": "device_vendor_msft_policy_config_admx_printing_packagepointandprintserverlist_win7",
+      "@odata.type": "#microsoft.graph.deviceManagementConfigurationChoiceSettingDefinition",
+      "options": [
+        {
+          "itemId": "device_vendor_msft_policy_config_admx_printing_packagepointandprintserverlist_win7_0",
+          "optionValue": 0,
+          "displayName": "Disabled",
+          "childIds": []
+        },
+        {
+          "itemId": "device_vendor_msft_policy_config_admx_printing_packagepointandprintserverlist_win7_1",
+          "optionValue": 1,
+          "displayName": "Enabled",
+          "childIds": [
+            "device_vendor_msft_policy_config_admx_printing_packagepointandprintserverlist_win7_packagepointandprintserverlist_edit"
+          ]
+        }
+      ],
+      "childIds": []
+    },
+    "device_vendor_msft_policy_config_admx_printing_packagepointandprintserverlist_win7_packagepointandprintserverlist_edit": {
+      "id": "device_vendor_msft_policy_config_admx_printing_packagepointandprintserverlist_win7_packagepointandprintserverlist_edit",
+      "@odata.type": "#microsoft.graph.deviceManagementConfigurationSimpleSettingCollectionDefinition",
+      "valueType": "#microsoft.graph.deviceManagementConfigurationStringSettingValueDefinition",
+      "childIds": []
+    },
     "device_vendor_msft_policy_config_admx_terminalserver_ts_security_layer_policy": {
       "id": "device_vendor_msft_policy_config_admx_terminalserver_ts_security_layer_policy",
       "@odata.type": "#microsoft.graph.deviceManagementConfigurationChoiceSettingDefinition",
@@ -3942,23 +3969,12 @@
       ],
       "childIds": []
     },
-    "device_vendor_msft_policy_config_localpoliciessecurityoptions_interactivelogon_machineinactivitylimit": {
-      "id": "device_vendor_msft_policy_config_localpoliciessecurityoptions_interactivelogon_machineinactivitylimit",
-      "@odata.type": "#microsoft.graph.deviceManagementConfigurationChoiceSettingDefinition",
-      "options": [
-        {
-          "itemId": "device_vendor_msft_policy_config_localpoliciessecurityoptions_interactivelogon_machineinactivitylimit_0",
-          "optionValue": 0,
-          "displayName": "Disabled",
-          "childIds": []
-        },
-        {
-          "itemId": "device_vendor_msft_policy_config_localpoliciessecurityoptions_interactivelogon_machineinactivitylimit_1",
-          "optionValue": 1,
-          "displayName": "Enabled (session will lock after amount of inactive time exceeds the inactivity limit)",
-          "childIds": []
-        }
-      ],
+    "device_vendor_msft_policy_config_localpoliciessecurityoptions_interactivelogon_machineinactivitylimit_v2": {
+      "id": "device_vendor_msft_policy_config_localpoliciessecurityoptions_interactivelogon_machineinactivitylimit_v2",
+      "@odata.type": "#microsoft.graph.deviceManagementConfigurationSimpleSettingDefinition",
+      "valueType": "#microsoft.graph.deviceManagementConfigurationIntegerSettingValueDefinition",
+      "min": 0,
+      "max": 599940,
       "childIds": []
     },
     "device_vendor_msft_policy_config_localpoliciessecurityoptions_interactivelogon_messagetextforusersattemptingtologon": {

@@ -1565,7 +1565,11 @@
       "reason": "backing-same-polarity"
     },
     "49.8": {
-      "gap": "no-value-child-in-read"
+      "id": "device_vendor_msft_policy_config_localpoliciessecurityoptions_interactivelogon_machineinactivitylimit_v2",
+      "value": {
+        "int": 900
+      },
+      "reason": "explicit-eq"
     },
     "49.9": {
       "value": {
@@ -2437,6 +2441,17 @@
     "laps": "entra-laps-off"
   },
   "extras": [
+    {
+      "key": "printing",
+      "id": "device_vendor_msft_policy_config_admx_printing_packagepointandprintserverlist_win7",
+      "choice": 1,
+      "children": [
+        {
+          "id": "device_vendor_msft_policy_config_admx_printing_packagepointandprintserverlist_win7_packagepointandprintserverlist_edit",
+          "string": "<PRINT_SERVER_LIST>"
+        }
+      ]
+    },
     {
       "key": "laps",
       "id": "device_vendor_msft_laps_policies_automaticaccountmanagementenabled",

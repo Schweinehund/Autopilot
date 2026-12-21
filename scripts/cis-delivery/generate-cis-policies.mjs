@@ -746,12 +746,23 @@ function selfTest() {
     assert.deepEqual(Object.keys(ring), ['@odata.type', 'prereleaseFeatures', 'userPauseAccess']);
     assert.equal(ring['@odata.type'], '#microsoft.graph.windowsUpdateForBusinessConfiguration');
   });
-  t('RP-5: the named gaps are exactly the ruled rows plus 49.8, and none is in the row map', () => {
+  t('RP-5: the named gaps are exactly the ruled rows, and none is in the row map', () => {
     const { derived, r } = emitted();
     const gaps = derived.out.filter((o) => !o.pending && o.gap).map((o) => o.cis).sort(cisCmp);
-    const ruled = '4.4.2,82.3,82.7,82.8,82.11,82.13,82.20,82.22,82.24,82.26,82.27,82.28,82.29,82.32,82.33,82.36,49.8'.split(',').sort(cisCmp);
+    const ruled = '4.4.2,82.3,82.7,82.8,82.11,82.13,82.20,82.22,82.24,82.26,82.27,82.28,82.29,82.32,82.33,82.36'.split(',').sort(cisCmp);
     assert.deepEqual(gaps, ruled);
     assert.equal(r.rows.some((x) => gaps.includes(x.cis)), false);
+  });
+  t('row 49.8 binds the v2 integer node at 900 seconds; the approved-server list is a printing extra with a placeholder, in no row', () => {
+    const { r } = emitted();
+    const leaves = [];
+    (function w(n) { if (Array.isArray(n)) n.forEach(w); else if (n && typeof n === 'object') { if (n.settingDefinitionId) leaves.push(n); Object.values(n).forEach(w); } })(r.files['security-options.json'].settings);
+    const v2 = leaves.find((x) => /machineinactivitylimit_v2$/.test(x.settingDefinitionId));
+    assert.equal(v2.simpleSettingValue.value, 900);
+    assert.equal(r.rows.find((x) => x.cis === '49.8').policy, 'security-options');
+    const pr = JSON.stringify(r.files['printing.json']);
+    assert.ok(pr.includes('packagepointandprintserverlist_win7_1') && pr.includes('<PRINT_SERVER_LIST>'));
+    assert.equal(r.rows.some((x) => /packagepointandprint/.test(x.setting || '')), false);
   });
   t('LAPS hold: the laps body exists, and no 107.x row is in the row map', () => {
     const { r } = emitted();
