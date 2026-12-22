@@ -431,6 +431,10 @@ const SUB_TOP = '4'; // the one section the ledger splits into numbered sub-sect
 const R26_ROUTE = '[recipe 26 Step 5](26-windows-11-hello-for-business-cloud-kerberos-trust.md#step-5-create-the-windows-hello-for-business-policy)';
 const R25_ROUTE = '[recipe 25 Step 3](25-windows-11-autopilot-build.md#step-3-create-the-deployment-profile)';
 const CISO_ROUTE = '[Decisions Pending the CISO](#decisions-pending-the-ciso)';
+// 161.22-13: a delivered row links the recipe 28 step that sets it; the step number and the anchor's number agree.
+const RECIPE28 = 'docs/recipes/28-windows-11-cis-l1-delivery.md';
+const R28_ROUTE = /^\[recipe 28 Step (\d+)\]\(28-windows-11-cis-l1-delivery\.md#(step-\1-[a-z0-9-]+)\)$/;
+const stepAnchors = (r28) => new Set((r28 ?? '').split('\n').filter((l) => /^### Step \d+: /.test(l)).map((l) => githubSlug(l.slice(4).trim())));
 const PROJECTED = ['pass', 'fail (exception)', 'fail (pending)', 'n/a'];
 const FORBIDDEN = ['default-state', "Ensure '"];
 const WIN_DOC = /^\[recipe (05|09|10)\b[^\]]*\]\([^)\s]+\)$/;
@@ -630,7 +634,8 @@ export function totalsProblems(text, man) {
 }
 
 // Route cell form per disposition. Link targets are resolved by the nav-hub link check, so this reads only the ledger.
-export function routesProblems(text, man) {
+export function routesProblems(text, man, r28 = readRaw(RECIPE28)) {
+  const anchors = stepAnchors(r28);
   const P = [];
   const T = ledgerTables(text);
   if (!T.led) return { problems: ['the Rule Ledger section is missing'], rows: 0 };
@@ -639,7 +644,11 @@ export function routesProblems(text, man) {
   let n = 0;
   const form = (id, d, route, notes) => {
     n++;
-    if (d === 'documented-route') { if (route !== R26_ROUTE && !(id.startsWith('OC-') && route === R25_ROUTE)) bad.push(id + ': documented-route without its recipe link'); }
+    if (d === 'documented-route') {
+      const m = route.match(R28_ROUTE);
+      if (m) { if (!anchors.has(m[2])) bad.push(id + ': recipe 28 has no step heading for #' + m[2]); }
+      else if (route !== R26_ROUTE && !(id.startsWith('OC-') && route === R25_ROUTE)) bad.push(id + ': documented-route without its recipe link');
+    }
     else if (d === 'planned-route') {
       if (WIN_DOC.test(route)) { if (!notes.includes('read-back')) bad.push(id + ': a recipe 05, 09 or 10 route without the word read-back in Notes'); }
       else if (route !== 'design item 5') bad.push(id + ': planned-route without design item 5');
@@ -1006,7 +1015,9 @@ check('V-161.21-FIXTURES', 'the manifest helper and the row-table helper fire on
   ].join('\n');
   const lg = (o) => ledgerProblems(ledgerOf(o), lm).join('; ');
   const tt = (o) => totalsProblems(ledgerOf(o), lm).problems.join('; ');
-  const rtp = (o) => routesProblems(ledgerOf(o), lm).problems.join('; ');
+  const S28 = '### Step 3: Create the thing\n';
+  const r28Link = '[recipe 28 Step 3](28-windows-11-cis-l1-delivery.md#step-3-create-the-thing)';
+  const rtp = (o) => routesProblems(ledgerOf(o), lm, S28).problems.join('; ');
   const scriptRowsFx = [{ cis: '1.1', cmp: 'eq', exp: '1', read: 'HKLM\\X\\Y:Z', cls: 'mdmkey', scope: 'Both' }, { cis: '4.1.1', cmp: 'eq', exp: '1', read: 'HKLM\\X\\Y:Z', cls: 'mdmkey', scope: 'Both' },
     { cis: '4.2.1', cmp: 'eq', exp: '1', read: '-', cls: 'manual', scope: 'Both' }, { cis: '98.1', cmp: 'eq', exp: '1', read: 'HKLM\\X\\Y:Z', cls: 'mdmkey', scope: 'Both' },
     ...['OC-4', 'OC-5', 'OC-6'].map((cis) => ({ cis, cmp: 'eq', exp: '1', read: 'R', cls: 'oc-join', scope: 'Both' }))];
@@ -1039,6 +1050,8 @@ check('V-161.21-FIXTURES', 'the manifest helper and the row-table helper fire on
     ['a wrong B only count fires TOTALS', tt({ bOnly: '**B only:** 2 CIS rows.' }), (p) => p.includes('B only line')],
     ['a wrong Manual line fires TOTALS', tt({ manual: '**Manual:** 7 rows, not scored.' }), (p) => p.includes('Manual line')],
     ['a clean ledger stays silent for ROUTES', rtp(), (p) => p === ''],
+    ['a recipe 28 route with an existing step anchor stays silent', rtp({ r1: mrow(1, '1.1', 'L1', 'documented-route', r28Link) }), (p) => p === ''],
+    ['a recipe 28 route with a missing anchor fires ROUTES', rtp({ r1: mrow(1, '1.1', 'L1', 'documented-route', r28Link.replace('the-thing', 'nothing')) }), (p) => p.includes('1.1: recipe 28 has no step heading')],
     ['98.1 off its recipe 26 link fires ROUTES', rtp({ r98: mrow(5, '98.1', 'L1', 'planned-route', 'design item 5') }), (p) => p.includes('98.1')],
     ['a planned route to recipe 09 without read-back fires ROUTES', rtp({ r1: mrow(1, '1.1', 'L1', 'planned-route', '[recipe 09 Step 6](09-x.md#s)') }), (p) => p.includes('read-back')],
     ['a planned route to recipe 09 with read-back stays silent', rtp({ r1: mrow(1, '1.1', 'L1', 'planned-route', '[recipe 09 Step 6](09-x.md#s)', 'Apply after a read-back.') }), (p) => p === ''],
@@ -1226,7 +1239,7 @@ check('V-161.21-TOTALS', 'recipe 27 states Totals, Score, B only, Manual and Own
 });
 
 // ── V-161.21-ROUTES ───────────────────────────────────────────────────────────────────────────
-check('V-161.21-ROUTES', 'every Route cell has the form its disposition allows, rows 98.1 to 98.4 link recipe 26 Step 5, and a recipe 05, 09 or 10 route carries the word read-back in Notes', () => {
+check('V-161.21-ROUTES', 'every Route cell has the form its disposition allows, every recipe 28 link lands on a step heading, rows 98.1 to 98.4 link recipe 26 Step 5, and a recipe 05, 09 or 10 route carries the word read-back in Notes', () => {
   const text = readRaw(RECIPE);
   const man = readRaw(MANIFEST);
   if (text === null) return bad([RECIPE + ' missing']);

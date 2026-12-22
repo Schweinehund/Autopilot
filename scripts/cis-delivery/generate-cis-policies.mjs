@@ -68,7 +68,7 @@ export function parseLedger(mdText) {
       const c = l.split(/(?<!\\)\|/).slice(1, -1).map((s) => s.trim().replace(/`/g, ''));
       if (c.length !== hdr.length) throw new Error(`ledger row has ${c.length} cells: ${c[0]}`);
       const o = Object.fromEntries(hdr.map((h, i) => [h, c[i]]));
-      out[o.CIS] = { cis: o.CIS, setting: o.Setting, expected: o.Expected, disposition: o.Disposition };
+      out[o.CIS] = { cis: o.CIS, setting: o.Setting, expected: o.Expected, disposition: o.Disposition, route: o.Route };
     } else if (hdr && !/^\|/.test(l)) {
       hdr = null;
     }
@@ -212,7 +212,9 @@ export function deriveAll(rows, ledger, map, opts = {}) {
   for (const row of all) {
     const e = mrows[row.cis];
     if (exclude[row.cis]) { skipped.push({ cis: row.cis, reason: exclude[row.cis] }); continue; }
-    const planned = ledger[row.cis] && ledger[row.cis].disposition === 'planned-route';
+    // A delivered row reads documented-route to recipe 28 (161.22-13) and stays selected, so the committed bodies regenerate.
+    const l = ledger[row.cis];
+    const planned = l && (l.disposition === 'planned-route' || (l.disposition === 'documented-route' && /^\[recipe 28 Step /.test(l.route)));
     const isPending = e && e.status === 'pending-d27';
     if (isPending && opts.d27 !== 'deliver') { pending.push({ row, entry: e }); continue; }
     if (!(planned || include.has(row.cis) || (e && e.synthetic) || isPending)) continue;
@@ -743,6 +745,11 @@ function selfTest() {
     const r = deriveAll([rowOf('98.1')], { '98.1': { disposition: 'planned-route' } }, { exclude: { '98.1': 'owned-26' } });
     assert.deepEqual(r.skipped, [{ cis: '98.1', reason: 'owned-26' }]);
     assert.equal(r.counts.planned, 0);
+  });
+  t('161.22-13: a documented-route row to recipe 28 stays selected, one to another recipe does not', () => {
+    const doc = (route) => ({ '1.1': { disposition: 'documented-route', route } });
+    assert.equal(deriveAll([rowOf('1.1')], doc('[recipe 28 Step 1](x.md#y)'), {}).counts.planned, 1);
+    assert.equal(deriveAll([rowOf('1.1')], doc('[recipe 26 Step 5](x.md#y)'), {}).counts.planned, 0);
   });
   t('D-17: an Update/ row goes to the ring and gets no setting ID', () => {
     const r = deriveAll([rowOf('104.5', { pair: 'Update/SetDisablePauseUXAccess' })], led('104.5'), {});

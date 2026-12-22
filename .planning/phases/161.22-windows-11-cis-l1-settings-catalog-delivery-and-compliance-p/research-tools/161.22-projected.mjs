@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // 161.22-05 PROJ: writes and checks the Projected cell of recipe 27 from ROWMAP, ring.json and each row's disposition (D-12).
 //   --write       insert or update the Projected cell on every main and L2 row (header and separator rows too)
+//   --flip        161.22-13: every planned-route main row that recipe 28 delivers becomes documented-route with its step link
 //   --check       write nothing; print the PROJECTED line; exit 1 if any cell differs from the rule or is missing
 //   --self-test   synthetic rows for each branch of the rule, a header insert and an idempotent second write
 // Rule (161.22-05-PLAN.md "Projected rule"): documented-route -> pass; planned-route with a ROWMAP row on device scope -> pass;
@@ -15,6 +16,8 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(here, '../../../..');
 const R27 = path.join(ROOT, 'docs/recipes/27-windows-11-cis-l1-compliance.md');
 const POL = path.join(ROOT, 'assets/recipes/28-windows-11-cis-l1-delivery/policies');
+const R28 = path.join(ROOT, 'docs/recipes/28-windows-11-cis-l1-delivery.md');
+const slug = (s) => s.toLowerCase().replace(/[^a-z0-9 _-]/g, '').replace(/ /g, '-'); // same rule as LEAF22's WIRING
 const DEVICE_STORE = /HKLM|HKEY_LOCAL_MACHINE/i;
 const PILOT_PASS = /^pre-build \d{4}-\d{2}-\d{2}: pass\b/;
 const unwrap = (s) => (s || '').replace(/^`|`$/g, '');
@@ -73,6 +76,44 @@ export function project(md, rowmap, hasSchedule) {
   return { text: out.join('\n'), cells };
 }
 
+// policy key -> the one recipe 28 step whose body links policies/<key>.json, with the CIS numbers in that step's table.
+export function stepMap(r28) {
+  const out = new Map();
+  let step = null;
+  for (const line of r28.replace(/\r/g, '').split('\n')) {
+    const h = line.match(/^### (Step (\d+): .*)$/);
+    if (h) { step = { n: h[2], anchor: slug(h[1]), cis: new Set() }; continue; }
+    if (/^#{1,2} /.test(line)) step = null;
+    if (!step) continue;
+    for (const m of line.matchAll(/\/policies\/([a-z0-9-]+)\.json\)/g)) {
+      if (out.has(m[1]) && out.get(m[1]) !== step) throw new Error('two steps link policy ' + m[1]);
+      out.set(m[1], step);
+    }
+    const row = line.match(/^\| (\d[\d.]*) \|/);
+    if (row) step.cis.add(row[1]);
+  }
+  return out;
+}
+
+// Disposition and Route of every delivered main row. laps is committed but not deployed (999.107), and 104.4 needs a schedule.
+export function flip(md, rowmap, steps, hasSchedule) {
+  let head = null, n = 0;
+  const text = md.split('\n').map((line) => {
+    if (!line.startsWith('|')) { head = null; return line; }
+    const p = pipes(line);
+    const c = cellsOf(line, p);
+    if (!head) { head = c; return line; }
+    const d = head.indexOf('Disposition'), r = head.indexOf('Route'), cis = c[head.indexOf('CIS')];
+    const map = rowmap.get(cis);
+    if (head[1] !== 'CIS' || r !== d + 1 || c[d] !== '`planned-route`' || !map || map.policy === 'laps' || (cis === '104.4' && !hasSchedule)) return line;
+    const step = steps.get(map.policy);
+    if (!step || !step.cis.has(cis)) throw new Error(cis + ': no recipe 28 step table for policy ' + map.policy + ' holds it');
+    n++;
+    return line.slice(0, p[d] + 1) + ' `documented-route` | [recipe 28 Step ' + step.n + '](28-windows-11-cis-l1-delivery.md#' + step.anchor + ') ' + line.slice(p[r + 1]);
+  }).join('\n');
+  return { text, n };
+}
+
 export function tally(cells) {
   const t = { pass: 0, exception: 0, pending: 0, na: 0, passMain: 0, mainRows: 0 };
   for (const { val, main } of cells) {
@@ -128,6 +169,19 @@ function selfTest() {
   const c = project(a.text.replace('| pass | - |', '| fail (pending) | - |'), rm, false);
   t('a wrong cell is rewritten', c.text, a.text);
   t('tally', JSON.stringify(tally(a.cells)), JSON.stringify({ pass: 1, exception: 0, pending: 0, na: 2, passMain: 1, mainRows: 2 }));
+  const steps = stepMap(['## Steps', '### Step 1: Create the audit policy', '- [a](../../x/policies/audit.json)', '| 1.1 | s | v |', '| 9.9 | s | v |',
+    '### Step 2: Ring', '[r](../../x/policies/ring.json)', '| 104.4 | s | v |', '## Verification', '[r](../../x/policies/audit.json)'].join('\n'));
+  t('step anchor and rows', steps.get('audit').anchor + ' ' + [...steps.get('audit').cis].join(), 'step-1-create-the-audit-policy 1.1,9.9');
+  const fmd = ['| # | CIS | Disposition | Route | Notes |', '|---|---|---|---|---|', '| 1 | 1.1 | `planned-route` | design item 5 | - |',
+    '| 2 | 9.9 | `exception` | [r](#x) | - |', '| 3 | 104.4 | `planned-route` | design item 5 | - |', '| 4 | 7.7 | `planned-route` | design item 5 | - |'].join('\n');
+  const frm = new Map([['1.1', { policy: 'audit' }], ['9.9', { policy: 'audit' }], ['104.4', { policy: 'ring' }]]);
+  const f = flip(fmd, frm, steps, false);
+  t('flip one row', f.n + ' ' + f.text.split('\n')[2], '1 | 1 | 1.1 | `documented-route` | [recipe 28 Step 1](28-windows-11-cis-l1-delivery.md#step-1-create-the-audit-policy) | - |');
+  t('exception, undelivered ring row and unmapped row kept', f.text.split('\n').slice(3).join(), fmd.split('\n').slice(3).join());
+  t('flip is idempotent', JSON.stringify(flip(f.text, frm, steps, false)), JSON.stringify({ text: f.text, n: 0 }));
+  let threw = '';
+  try { flip(fmd, new Map([['1.1', { policy: 'ring' }]]), steps, false); } catch (e) { threw = e.message.slice(0, 3); }
+  t('a row outside its step table throws', threw, '1.1');
   console.log('projected self-test: ' + pass + ' passed, ' + fail + ' failed');
   process.exit(fail ? 1 : 0);
 }
@@ -135,8 +189,14 @@ function selfTest() {
 function main() {
   const mode = process.argv[2];
   if (mode === '--self-test') return selfTest();
-  if (mode !== '--write' && mode !== '--check') { console.error('usage: 161.22-projected.mjs --write | --check | --self-test'); process.exit(2); }
+  if (mode !== '--write' && mode !== '--check' && mode !== '--flip') { console.error('usage: 161.22-projected.mjs --write | --check | --flip | --self-test'); process.exit(2); }
   const md = fs.readFileSync(R27, 'utf8');
+  if (mode === '--flip') {
+    const f = flip(md, loadRowmap(), stepMap(fs.readFileSync(R28, 'utf8')), loadSchedule());
+    if (f.text !== md) fs.writeFileSync(R27, f.text);
+    console.log('flipped rows ' + f.n);
+    return;
+  }
   const { text, cells } = project(md, loadRowmap(), loadSchedule());
   const t = tally(cells);
   const d = new Date().toISOString().slice(0, 10);
