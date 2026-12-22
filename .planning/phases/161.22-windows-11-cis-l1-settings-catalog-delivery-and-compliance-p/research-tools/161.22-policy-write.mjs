@@ -334,6 +334,8 @@ function ciswHasGroup(items, groupId) {
   return items.some((a) => a.target && a.target['@odata.type'] === '#microsoft.graph.groupAssignmentTarget' && a.target.groupId === groupId);
 }
 async function readAppAssignments(appId, groupId) {
+  // After an add was sent, only guardAppSet reads the app: a fresh read here would replace the baseline the guard compares against.
+  if ((ciswInit().appTried || {})[appId]) return { refused: 'added' };
   const r = await ciswPaged(ciswAppPath(appId));
   if (r.blocked) return { blocked: r.blocked };
   const sets = globalThis.__cis161_22_set = globalThis.__cis161_22_set || {};
@@ -347,10 +349,12 @@ async function addAppAssignment(appId, groupId, intent) {
   const saved = (globalThis.__cis161_22_set || {})[appId];
   if (!saved) return { refused: 'unread' };
   if (ciswHasGroup(saved.map((s) => JSON.parse(s)), groupId)) return { existing: true };
+  const st = ciswInit();
+  st.appTried = st.appTried || {};
+  st.appTried[appId] = true;
   const r = await ciswCall('POST', ciswAppPath(appId), { '@odata.type': '#microsoft.graph.mobileAppAssignment', intent,
     target: ciswTarget(groupId) });
   if (r.blocked) return { blocked: r.blocked };
-  const st = ciswInit();
   st.appAssign = st.appAssign || {};
   if (r.body && r.body.id) st.appAssign[appId] = r.body.id; // private: the rollback deletes this one id
   return { ok: true };
@@ -845,6 +849,8 @@ await t('app: two existing targets plus build A reads added=1, othersUnchanged=t
   eq(posts.map((x) => x.method + ' ' + x.path), ['POST deviceAppManagement/mobileApps/app-1/assignments'], 'one POST');
   eq(posts[0].body, { '@odata.type': '#microsoft.graph.mobileAppAssignment', intent: 'required', target: gt(BUILD_A) }, 'body');
   eq(Object.keys(c.F.privateNames('apps')), ['app-1'], 'rollback id kept privately');
+  eq(norm(await c.F.readAppAssignments('app-1', BUILD_A)), { refused: 'added' }, 'no baseline overwrite after an add');
+  eq(norm(await c.F.guardAppSet('app-1', BUILD_A)).othersUnchanged, true, 'baseline kept');
 });
 await t('app: an existing target that vanished after the add reads othersUnchanged=false', async () => {
   const c = mkCtx(app(TWO, { vanish: true }));
