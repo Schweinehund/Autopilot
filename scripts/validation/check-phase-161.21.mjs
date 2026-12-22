@@ -41,7 +41,7 @@
 //   V-161.21-PILOT     every scored Pilot cell holds one dated pre-build pass or fail with a reason from the closed set, the Manual cells
 //                       are unchanged, OC-4 to OC-8 carry the same date, and the Verification [PILOT] paragraph states the cells' counts
 //   V-161.21-POSTBUILD  every scored Pilot cell carries one post-build segment under one date (the Manual cells none), and OC-4 to
-//                       OC-8 and the account policy rows carry the post-build reading
+//                       OC-8 and the account policy rows carry the post-build reading; the post-build paragraph states the counts
 //   The ledger checks read recipe 27, the manifest and the script only. SCRIPTROWS also compares the ledger's Read, Expected and
 //   Scope cells with the script's table byte for byte, and NOSECRETS scans recipe 27 with a row-pinned GUID allowance.
 //
@@ -933,6 +933,16 @@ export function postBuildProblems(text) {
   if (sa.some((m) => !m)) P.push(sa.filter((m) => !m).length + ' account policy Pilot cell(s) are not one post-build reading');
   sa.filter(Boolean).forEach((m) => dates.add(m[1]));
   if (dates.size !== 1) P.push('the post-build cells hold ' + dates.size + ' dates, not one');
+  // The Verification paragraph states the cells' own date and counts.
+  const paras = text.split(/\r?\n/).filter((l) => l.startsWith('**Post-build reading.** '));
+  if (paras.length !== 1) P.push('the recipe holds ' + paras.length + ' post-build paragraph(s), not one');
+  else {
+    const get = (re) => (paras[0].match(re) || []).slice(1);
+    if (get(/Of the \d+ scored rows, (\d+) read pass and (\d+) read fail/).join() !== [pass, fail].join()) P.push('the post-build paragraph counts differ from the cells');
+    if (get(/(\d+) set-by-non-MDM and (\d+) possible-default/).join() !== [nonMdm, dflt].join()) P.push('the post-build paragraph class-ruled counts differ from the cells');
+    if (!dates.has(get(/On (\d{4}-\d{2}-\d{2})/)[0])) P.push('the post-build paragraph date differs from the cells');
+    if (!get(/Windows build (\d+\.\d+)/).length) P.push('the post-build paragraph names no Windows build');
+  }
   return { problems: P, pass, fail, nonMdm, dflt };
 }
 
@@ -1191,11 +1201,12 @@ check('V-161.21-FIXTURES', 'the manifest helper and the row-table helper fire on
   );
   // Post-build fixtures: the pilot ledger with a post-build segment on its four scored rows, OC-4 to OC-8 and the SA rows.
   const PB = '; post-build 2026-12-22: ';
+  const PPOST = '**Post-build reading.** On 2026-12-22 the check read Windows build 26300.1. Of the 4 scored rows, 2 read pass and 2 read fail. The class-ruled passes are 0 set-by-non-MDM and 1 possible-default.';
   const postOf = (o = {}) => pilotOf({
     a: pcell(PD + ': pass' + PB + 'pass', 'planned-route'), b: pcell(PD + ': pass' + PB + 'pass (possible-default)', 'planned-route'),
     c: o.c ?? pcell(PD + ': fail' + PB + 'fail (not set)', 'planned-route'), d: pcell(PD + ': fail' + PB + 'fail', 'planned-route'), m: o.m,
     oc: Object.fromEntries(['OC-4', 'OC-5', 'OC-6', 'OC-7', 'OC-8'].map((id) => [id, (o.oc && o.oc[id]) ?? pocCells[id] + PB + 'yes'])),
-  }).replace('## Verification', ACCT_HEADING + '\n\n| ' + OC_HEAD.join(' | ') + ' |\n|' + '---|'.repeat(OC_HEAD.length) + '\n' + saRow('SA-1.1.1', { p: o.sa ?? PB.slice(2) + 'pass' }) + '\n\n## Verification');
+  }).replace('## Rollback/Recovery', (o.para ?? PPOST) + '\n\n## Rollback/Recovery').replace('## Verification', ACCT_HEADING + '\n\n| ' + OC_HEAD.join(' | ') + ' |\n|' + '---|'.repeat(OC_HEAD.length) + '\n' + saRow('SA-1.1.1', { p: o.sa ?? PB.slice(2) + 'pass' }) + '\n\n## Verification');
   const pb = (o) => postBuildProblems(postOf(o)).problems.join('; ');
   cases.push(
     ['a clean post-build ledger stays silent for POSTBUILD', pb(), (p) => p === ''],
@@ -1205,6 +1216,8 @@ check('V-161.21-FIXTURES', 'the manifest helper and the row-table helper fire on
     ['a second post-build date fires POSTBUILD', pb({ c: pcell(PD + ': fail; post-build 2026-12-23: fail', 'planned-route') }), (p) => p.includes('dates, not one')],
     ['a Manual cell with a post-build segment fires POSTBUILD', pb({ m: pcell('not read (manual audit)' + PB + 'pass') }), (p) => p.includes('Manual Pilot cell')],
     ['an OC-8 cell without a post-build reading fires POSTBUILD', pb({ oc: { 'OC-8': PD + ': yes' } }), (p) => p.includes('OC-8')],
+    ['a post-build pass count that differs from the cells fires POSTBUILD', pb({ para: PPOST.replace('2 read pass', '3 read pass') }), (p) => p.includes('paragraph counts')],
+    ['no post-build paragraph fires POSTBUILD', pb({ para: 'None.' }), (p) => p.includes('not one')],
     ['an SA cell still not read fires POSTBUILD', pb({ sa: 'not read' }), (p) => p.includes('account policy Pilot')],
   );
   const problems = cases.filter(([, p, test]) => !test(p)).map(([name]) => 'fixture failed: ' + name);
@@ -1348,7 +1361,7 @@ check('V-161.21-PILOT', 'every scored Pilot cell holds one dated pre-build pass 
 });
 
 // ── V-161.21-POSTBUILD ────────────────────────────────────────────────────────────────────────
-check('V-161.21-POSTBUILD', "every scored Pilot cell carries exactly one post-build segment under one date, the Manual cells carry none, and OC-4 to OC-8 and the account policy rows carry the reading", () => {
+check('V-161.21-POSTBUILD', "every scored Pilot cell carries exactly one post-build segment under one date, the Manual cells carry none, OC-4 to OC-8 and the account policy rows carry the reading, and the post-build paragraph states the cells' counts", () => {
   const text = readRaw(RECIPE);
   if (text === null) return bad([RECIPE + ' missing']);
   const r = postBuildProblems(text);
