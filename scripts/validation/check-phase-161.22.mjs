@@ -23,11 +23,14 @@
 //   V-161.22-REGEN      the generator's --emit --check reads the committed files back byte for byte
 //   V-161.22-REGISTRY   the RE-265 registry and filename-map rows verbatim and Draft, equal row counts, both canaries
 //   V-161.22-FRONTMATTER recipe 28: nine keys in order, Draft, banner, H1, the nine H2s in order, at most one short blockquote
+//   V-161.22-STEPS      every row-map row once in recipe 28's step tables, and the report-only hand-off with placeholders
+//   V-161.22-NOPROSE    no GUID, e-mail or recommendation fragment; every angle-bracket token a placeholder
+//   V-161.22-WIRING     every relative link and fragment of recipe 28 resolves
 //
 // Usage: node scripts/validation/check-phase-161.22.mjs [--verbose]
 // Exit code: 0 if every check passes; 1 if any FAIL.
 
-import { readFileSync, existsSync, readdirSync } from 'node:fs';
+import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
@@ -284,6 +287,89 @@ export function frontmatterProblems(text) {
   return P;
 }
 
+// Every row-map row once in the step tables with the same setting ID; no Update CSP ID but row 104.3's; the hand-off.
+export function stepsProblems(text, tsv) {
+  const P = [];
+  const lines = text.split('\n');
+  const mask = fenceMask(lines);
+  const seen = new Map();
+  let inSteps = false, inTable = false, inCa = false, ca = '';
+  lines.forEach((l, i) => {
+    if (mask[i]) return;
+    if (/^## /.test(l)) inSteps = l === '## Steps';
+    if (/^##/.test(l)) inCa = /^### .*Conditional Access/.test(l);
+    if (inCa) ca += l + '\n';
+    if (!inSteps) return;
+    if (l === '| CIS | Setting | Value |') { inTable = true; return; }
+    if (!l.startsWith('|')) { inTable = false; return; }
+    if (!inTable || /^\|[-| ]+\|$/.test(l)) return;
+    const m = l.match(/^\| ([^|]+?) \| `([^`]+)` \| \S/);
+    if (!m) { P.push('steps: a table line without a CIS number, setting ID and value at line ' + (i + 1)); return; }
+    if (seen.has(m[1])) P.push('steps: ' + m[1] + ' appears twice');
+    seen.set(m[1], m[2]);
+  });
+  const want = new Map(tsv.split('\n').slice(1).filter(Boolean).map((l) => { const f = l.split('\t'); return [f[0], f[2]]; }));
+  for (const [cis, id] of want) if (seen.get(cis) !== id) P.push('steps: ' + cis + (seen.has(cis) ? ' has another setting ID' : ' is in no table'));
+  for (const [cis, id] of seen) {
+    if (!want.has(cis)) P.push('steps: ' + cis + ' is not in the row map');
+    if (/_policy_config_update_/.test(id) && id !== UPDATE_IN_CSP) P.push('steps: Update CSP setting ID for ' + cis);
+  }
+  if (!ca) P.push('no Conditional Access hand-off section');
+  else {
+    if (!/Report-only/i.test(ca)) P.push('the hand-off does not say report-only');
+    if (!/\x60<[A-Z_]+>\x60/.test(ca)) P.push('the hand-off holds no placeholder');
+  }
+  return P;
+}
+
+// Counts only, never the matched text.
+export function noproseProblems(text) {
+  const P = [];
+  const guids = (text.match(GUID) || []).length;
+  if (guids) P.push(guids + ' GUID shape(s)');
+  const mails = (text.match(MAIL) || []).length;
+  if (mails) P.push(mails + ' e-mail shape(s)');
+  if (text.includes('Ensure ' + "'")) P.push('a benchmark recommendation fragment');
+  const tokens = (text.match(/<[^<>\n]*>/g) || []).filter((t) => !/^<[A-Z_]+>$/.test(t)).length;
+  if (tokens) P.push(tokens + ' angle-bracket token(s) that are not placeholders');
+  return P;
+}
+
+const githubSlug = (s) => s.toLowerCase().replace(/[^a-z0-9 _-]/g, '').replace(/ /g, '-');
+function anchorSet(content) {
+  const set = new Set();
+  const lines = content.split('\n');
+  const mask = fenceMask(lines);
+  const seen = new Map();
+  lines.forEach((l, i) => {
+    if (mask[i]) return;
+    for (const m of l.matchAll(/<a\s+id\s*=\s*"([a-zA-Z0-9_-]+)"\s*>\s*<\/a>/g)) set.add(m[1]);
+    const h = l.match(/^#{1,6}\s+(.*)$/);
+    if (!h) return;
+    const base = githubSlug(h[1].replace(/\*\*/g, '').replace(/\x60/g, '').trim());
+    const c = seen.get(base) ?? 0;
+    seen.set(base, c + 1);
+    set.add(c === 0 ? base : base + '-' + c);
+  });
+  return set;
+}
+// Every relative link resolves to a file with the exact letter case, and its fragment to an anchor. Fences and code spans are skipped.
+export function wiringProblems(surface, text) {
+  const P = [];
+  const lines = text.split('\n');
+  const mask = fenceMask(lines);
+  const clean = lines.map((l, i) => (mask[i] ? '' : l.replace(/\x60[^\x60\n]*\x60/g, ''))).join('\n');
+  for (const [, target] of clean.matchAll(/\]\(([^)\s]+)\)/g)) {
+    if (/^[a-z][a-z0-9+.-]*:/i.test(target)) continue;
+    const [file, frag] = target.split('#');
+    const abs = file === '' ? resolve(ROOT, surface) : resolve(ROOT, dirname(surface), file);
+    const parts = abs.slice(ROOT.length + 1).split(/[\\/]/);
+    const exact = existsSync(abs) && statSync(abs).isFile() && parts.every((x, i) => readdirSync(join(ROOT, ...parts.slice(0, i))).includes(x));
+    if (!exact || (frag && !anchorSet(file === '' ? text : decode(readFileSync(abs))).has(frag))) P.push('link ' + target + ' does not resolve');
+  }
+  return P;
+}
+
 function polFiles() {
   const dir = join(ROOT, POL);
   if (!existsSync(dir)) return null;
@@ -351,6 +437,12 @@ const FIXTURE_CASES = () => {
   const doc = '---\n' + FM_KEYS.map((k) => k + ': ' + fmv[k]).join('\n') + '\n---\n\n**Platform:** Windows · **Doc Type:** Guide · **Doc ID:** ' + DOC_ID + ' · **Status:** Draft\n\n# ' + TITLE + '\n\n' + H2S.map((h) => '## ' + h + '\n\ntext\n').join('\n');
   out.push(['frontmatter check is silent on a clean recipe', () => frontmatterProblems(doc).length === 0]);
   out.push(['frontmatter check fires on Approved, a missing H2 and two blockquotes', () => frontmatterProblems(doc.replace('status: Draft', 'status: Approved')).length > 0 && frontmatterProblems(doc.replace('## Verification', '## Checks')).length > 0 && frontmatterProblems(doc + '\n> a\n\n> b\n').length > 0]);
+  const tsv = ROWMAP_HEADER + '\n1.1\taudit\tc_d\tdevice\tstring\tmap\n';
+  const rdoc = '## Steps\n\n| CIS | Setting | Value |\n|---|---|---|\n| 1.1 | \x60c_d\x60 | 1 |\n\n### Step 2: Hand off the Conditional Access specification\n\nReport-only, \x60<BREAK_GLASS_ACCOUNTS>\x60\n';
+  out.push(['steps check is silent on a clean recipe', () => stepsProblems(rdoc, tsv).length === 0]);
+  out.push(['steps check fires on a missing row, a repeated row, a wrong ID, an Update CSP ID and a hand-off that is not report-only', () => stepsProblems(rdoc.replace('| 1.1 |', '| 9.9 |'), tsv).some((p) => /no table/.test(p)) && stepsProblems(rdoc.replace('| 1 |\n', '| 1 |\n| 1.1 | \x60c_d\x60 | 1 |\n'), tsv).some((p) => /twice/.test(p)) && stepsProblems(rdoc.replace('\x60c_d\x60', '\x60a_b\x60'), tsv).some((p) => /another/.test(p)) && stepsProblems(rdoc.replace('\x60c_d\x60', '\x60x_policy_config_update_y\x60'), tsv).some((p) => /Update CSP/.test(p)) && stepsProblems(rdoc.replace('Report-only', 'On'), tsv).some((p) => /report-only/.test(p))]);
+  out.push(['no-prose check is silent on placeholders and fires on a GUID, an e-mail, a fragment and another token', () => noproseProblems('<BUILD_A_GROUP> text').length === 0 && noproseProblems([hex8(), 'aaaa', 'bbbb', 'cccc', 'dddddddddddd'].join('-') + ' a@b.co ' + 'Ensure ' + "'x' <br>").length === 4]);
+  out.push(['wiring check resolves a real link and fires on a dead file, a dead fragment and a wrong case', () => wiringProblems(RECIPE, '[a](27-windows-11-cis-l1-compliance.md#rule-ledger) [b](#x)\n\n## X\n').length === 0 && ['99-none.md', '27-windows-11-cis-l1-compliance.md#no-such', '27-Windows-11-cis-l1-compliance.md'].every((t) => wiringProblems(RECIPE, '[x](' + t + ')\n').length === 1)]);
   return out;
 };
 function hex8() { return 'ab' + 'cd'.repeat(3); }
@@ -425,6 +517,28 @@ check('V-161.22-FRONTMATTER', 'recipe 28 has the nine frontmatter keys in order,
   if (text === null) return bad([RECIPE + ' missing']);
   const p = frontmatterProblems(text);
   return p.length ? bad(p) : ok('recipe 28 shape holds');
+});
+
+check('V-161.22-STEPS', 'every row-map row is in one step table with its setting ID, no other Update CSP ID appears, and the Conditional Access hand-off is report-only with placeholders', () => {
+  const text = readRaw(RECIPE);
+  const tsv = readRaw(POL + '/row-policy-map.tsv');
+  if (text === null || tsv === null) return bad(['recipe 28 or the row map is missing']);
+  const p = stepsProblems(text, tsv);
+  return p.length ? bad(p.slice(0, 8)) : ok((tsv.split('\n').length - 2) + ' rows in the step tables');
+});
+
+check('V-161.22-NOPROSE', 'recipe 28 holds no GUID shape, e-mail shape or recommendation fragment, and every angle-bracket token is a placeholder', () => {
+  const text = readRaw(RECIPE);
+  if (text === null) return bad([RECIPE + ' missing']);
+  const p = noproseProblems(text);
+  return p.length ? bad(p) : ok('0 hits');
+});
+
+check('V-161.22-WIRING', 'every relative link of recipe 28 resolves with its fragment', () => {
+  const text = readRaw(RECIPE);
+  if (text === null) return bad([RECIPE + ' missing']);
+  const p = wiringProblems(RECIPE, text);
+  return p.length ? bad(p.slice(0, 8)) : ok('all relative links resolve');
 });
 
 // ── Run ──────────────────────────────────────────────────────────────
