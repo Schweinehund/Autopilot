@@ -792,7 +792,7 @@ function selfTest() {
       ['user_vendor_msft_policy_config_admx_windowsexplorer_shellprotocolprotectedmodetitle_1',
         'device_vendor_msft_policy_config_admx_windowsexplorer_shellprotocolprotectedmodetitle_2']);
   });
-  t('real inputs: no safety problem, four ring rows, eleven SA rows, 104.2 and 82.10 skipped as exceptions', () => {
+  t('real inputs: no safety problem, four ring rows, eleven SA rows, 104.2, 82.10 and 49.26 skipped as exceptions', () => {
     const map = readJson(PATHS.map);
     const r = deriveAll(realRows, parseLedger(md), map);
     assert.deepEqual(r.problems, []);
@@ -800,6 +800,8 @@ function selfTest() {
     assert.equal(r.out.filter((o) => /^SA-/.test(o.cis)).length, 11);
     assert.ok(r.skipped.some((x) => x.cis === '104.2' && x.reason === 'exception'));
     assert.ok(r.skipped.some((x) => x.cis === '82.10' && x.reason === 'exception'));
+    assert.ok(r.skipped.some((x) => x.cis === '49.26' && x.reason === 'exception'));
+    assert.equal(loadDerived([]).map.extras.find((e) => e.id.endsWith('_behavioroftheelevationpromptforstandardusers')).choice, 1);
   });
   t('backing-store row: no MAP value is a counted gap, an explicit MAP value is used (polarity can differ from the registry value)', () => {
     const row = rowOf('C.1', { store: 'backing' });

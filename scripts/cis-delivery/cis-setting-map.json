@@ -1677,12 +1677,6 @@
       },
       "reason": "least-disruptive-in-list"
     },
-    "49.26": {
-      "value": {
-        "choice": 0
-      },
-      "reason": "backing-same-polarity"
-    },
     "49.27": {
       "value": {
         "choice": 1
@@ -2437,7 +2431,8 @@
     "98.3": "owned-26",
     "98.4": "owned-26",
     "104.2": "exception",
-    "82.10": "exception"
+    "82.10": "exception",
+    "49.26": "exception"
   },
   "owned_25_rows": [],
   "d27": "deliver",
@@ -2445,6 +2440,11 @@
     "laps": "entra-laps-off"
   },
   "extras": [
+    {
+      "key": "security-options",
+      "id": "device_vendor_msft_policy_config_localpoliciessecurityoptions_useraccountcontrol_behavioroftheelevationpromptforstandardusers",
+      "choice": 1
+    },
     {
       "key": "printing",
       "id": "device_vendor_msft_policy_config_printers_pointandprintrestrictions",

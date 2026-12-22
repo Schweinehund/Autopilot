@@ -57,7 +57,7 @@ The ledger uses seven dispositions:
 - `manual-audit`: the benchmark lists the row as a manual check, so an admin audits it and the check doesn't read it.
 - `deferred-L2`: the row belongs to Level 2, so it isn't scored and the check doesn't read it.
 
-**Totals:** `documented-route` 4, `planned-route` 316, `check-only` 7, `decision-pending-CISO` 0, `exception` 2, `manual-audit` 7, `deferred-L2` 83, 419 rows; projected pass 299 of 329 scored rows.
+**Totals:** `documented-route` 4, `planned-route` 315, `check-only` 7, `decision-pending-CISO` 0, `exception` 3, `manual-audit` 7, `deferred-L2` 83, 419 rows; projected pass 298 of 329 scored rows.
 
 **Score:** pass or fail over the 329 Automated L1 and BL rows, which include every `decision-pending-CISO` row and every `exception` row. Full CIS compliance at v5.0.0 means that every scored row reads pass on a build A device or carries a ruled `exception`, and any `decision-pending-CISO` row blocks it.
 
@@ -398,7 +398,7 @@ This table lists 27 rows of Section 6, and the Totals line counts each one.
 | 271 | 49.23 | L1 | NetworkSecurity_MinimumSessionSecurityForNTLMSSPBasedServers (`LocalPoliciesSecurityOptions/NetworkSecurity_MinimumSessionSecurityForNTLMSSPBasedServers`) | `eq 537395200` | `HKLM\SYSTEM\CurrentControlSet\Control\Lsa\MSV1_0:NTLMMinServerSec` | `planned-route` | design item 5 | Both | pre-build 2026-12-19: fail (not set) | pass | - |
 | 272 | 49.24 | L1 | NetworkSecurity_RestrictNTLM_AuditIncomingNTLMTraffic (`LocalPoliciesSecurityOptions/NetworkSecurity_RestrictNTLM_AuditIncomingNTLMTraffic`) | `eq 2` | `HKLM\SYSTEM\CurrentControlSet\Control\Lsa\MSV1_0:AuditReceivingNTLMTraffic` | `planned-route` | design item 5 | Both | pre-build 2026-12-19: fail (not set) | pass | - |
 | 273 | 49.25 | L1 | UserAccountControl_BehaviorOfTheElevationPromptForAdministrators (`LocalPoliciesSecurityOptions/UserAccountControl_BehaviorOfTheElevationPromptForAdministrators`) | `in 1,2` | `HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System:ConsentPromptBehaviorAdmin` | `planned-route` | design item 5 | Both | pre-build 2026-12-19: fail (not set) | pass | - |
-| 274 | 49.26 | L1 | UserAccountControl_BehaviorOfTheElevationPromptForStandardUsers (`LocalPoliciesSecurityOptions/UserAccountControl_BehaviorOfTheElevationPromptForStandardUsers`) | `eq 0` | `HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System:ConsentPromptBehaviorUser` | `planned-route` | design item 5 | Both | pre-build 2026-12-19: fail (not set) | pass | - |
+| 274 | 49.26 | L1 | UserAccountControl_BehaviorOfTheElevationPromptForStandardUsers (`LocalPoliciesSecurityOptions/UserAccountControl_BehaviorOfTheElevationPromptForStandardUsers`) | `eq 0` | `HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System:ConsentPromptBehaviorUser` | `exception` | [Exceptions register](#exceptions-and-deviations) | Both | pre-build 2026-12-19: fail (not set) | fail (exception) | Owner-ruled exception: Windows asks a standard user for administrator credentials on the secure desktop (value 1), and the check keeps reading the row as failing. |
 | 275 | 49.27 | L1 | UserAccountControl_DetectApplicationInstallationsAndPromptForElevation (`LocalPoliciesSecurityOptions/UserAccountControl_DetectApplicationInstallationsAndPromptForElevation`) | `eq 1` | `HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System:EnableInstallerDetection` | `planned-route` | design item 5 | Both | pre-build 2026-12-19: fail (not set) | pass | - |
 | 276 | 49.28 | L1 | UserAccountControl_OnlyElevateUIAccessApplicationsThatAreInstalledInSecureLocations (`LocalPoliciesSecurityOptions/UserAccountControl_OnlyElevateUIAccessApplicationsThatAreInstalledInSecureLocations`) | `eq 1` | `HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System:EnableSecureUIAPaths` | `planned-route` | design item 5 | Both | pre-build 2026-12-19: fail (not set) | pass | - |
 | 277 | 49.29 | L1 | UserAccountControl_UseAdminApprovalMode (`LocalPoliciesSecurityOptions/UserAccountControl_UseAdminApprovalMode`) | `eq 1` | `HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System:FilterAdministratorToken` | `planned-route` | design item 5 | Both | pre-build 2026-12-19: fail (not set) | pass | - |
@@ -767,7 +767,7 @@ Build A runs SentinelOne as its endpoint control, so the owner's Defender Antivi
 
 ## Exceptions and Deviations
 
-This register lists each row that the build deliberately doesn't meet, or that needs no ruling, as of the date in this recipe's frontmatter. The owner ruled each exception, and the CISO can reverse any of them. The Totals line counts 2 exceptions, and no scored row waits on a decision.
+This register lists each row that the build deliberately doesn't meet, or that needs no ruling, as of the date in this recipe's frontmatter. The owner ruled each exception, and the CISO can reverse any of them. The Totals line counts 3 exceptions, and no scored row waits on a decision.
 
 **Needs a decision**
 
@@ -775,12 +775,13 @@ Only OC-1 is open. It sits in [Decisions Pending the CISO](#decisions-pending-th
 
 **Exceptions register**
 
-The owner ruled these two rows an exception, and the check keeps reading them as failing. Testing the three print models on the pilot may add rows.
+The owner ruled these three rows an exception, and the check keeps reading them as failing. Testing the three print models on the pilot may add rows.
 
 | # | Rule | CIS | Reason | Owner | Date | How to reverse |
 |---|---|---|---|---|---|---|
 | 402 | `Update/DeferFeatureUpdatesPeriodInDays` | 104.2 | Recipe 09's zero-day feature update deferral stands, and an update ring takes a deferral of 0 to 30 days, so no ring can hold the benchmark's `ge 180`. | the owner | 2026-12-20 | The CISO rules for a 180-day deferral through a route other than the ring, recipe 09 changes, and row 104.2 becomes `planned-route`. |
 | 323 | `SystemServices/ConfigureLxssManagerServiceStartupMode` | 82.10 | The Windows Subsystem for Linux stays available because a developer or AI workload may need it. | the owner | 2026-12-20 | The owner confirms that no workload needs it, row 82.10 becomes `planned-route`, and design item 5 delivers the value. |
+| 274 | `LocalPoliciesSecurityOptions/UserAccountControl_BehaviorOfTheElevationPromptForStandardUsers` | 49.26 | Support staff need to elevate with an administrator account inside a standard user's session, and the benchmark's `eq 0` denies every such request. Design item 5 delivers 1, which asks for credentials on the secure desktop. | the owner | 2026-12-22 | The owner or the CISO rules that support staff sign in directly with an administrator account, row 49.26 becomes `planned-route`, and design item 5 delivers 0. |
 
 **No decision needed**
 
@@ -937,13 +938,13 @@ This summary is ready to forward. It holds the pilot's reading of 2026-12-19, ta
 
 **What was read.** A report-only check reads a build A device against version 5.0.0 of the CIS benchmark for Intune on Windows 11, and it changes no setting. The ledger takes its 419 rows from the owner's licensed copy of the v5.0.0 PDF and its conflict notes from the owner's baseline workbook. The check scores 329 Automated Level 1 and BitLocker rows, doesn't read 7 manual rows and defers 83 Level 2 rows.
 
-**Totals and the pre-build reading.** 4 rows have a documented route, 316 have a planned route, 7 are check-only, 0 wait on a decision, 2 are exceptions, 7 are manual and 83 are deferred. On 2026-12-19, on Windows build 26200.7922, 41 of the 329 scored rows read pass and 288 read fail. Nothing delivers most of these settings yet, so the failures are expected. The positive-control gate passed, which shows that the check recognizes a setting that Intune delivered. Twenty native rows read the policy's backing registry location, and they stay unproven until the first reading after design item 5.
+**Totals and the pre-build reading.** 4 rows have a documented route, 315 have a planned route, 7 are check-only, 0 wait on a decision, 3 are exceptions, 7 are manual and 83 are deferred. On 2026-12-19, on Windows build 26200.7922, 41 of the 329 scored rows read pass and 288 read fail. Nothing delivers most of these settings yet, so the failures are expected. The positive-control gate passed, which shows that the check recognizes a setting that Intune delivered. Twenty native rows read the policy's backing registry location, and they stay unproven until the first reading after design item 5.
 
 **Decisions waiting on you.** No scored row blocks full compliance, and one owner control, OC-1, waits on a ruling. The check reads it as written. [Decisions Pending the CISO](#decisions-pending-the-ciso) gives the options and a recommended default.
 
 - OC-1, Scope Both: the Defender Antivirus benchmark line conflicts with SentinelOne on build A, and design item 6 settles it.
 
-**Exceptions the owner ruled.** Rows 104.2 (`ge 180`) and 82.10 (`eq-or-absent 4`) are exceptions: recipe 09 sets the ring's feature update deferral to 0, and a workload may need the Windows Subsystem for Linux. You can reverse either one. The [Exceptions register](#exceptions-and-deviations) gives the reason, the owner, the date and the way to reverse each.
+**Exceptions the owner ruled.** Rows 104.2 (`ge 180`), 82.10 (`eq-or-absent 4`) and 49.26 (`eq 0`) are exceptions: recipe 09 sets the ring's feature update deferral to 0, a workload may need the Windows Subsystem for Linux, and support staff need to elevate inside a standard user's session. You can reverse any of them. The [Exceptions register](#exceptions-and-deviations) gives the reason, the owner, the date and the way to reverse each.
 
 **Owner controls.** The eight sit outside the totals. The pilot read OC-4 as pass, OC-5 as fail and OC-6 as pass with escrow metadata present. The read-only Graph read found no one-day grace (OC-7) and Company Portal assigned to build A, with the Store block not read (OC-8). OC-1 to OC-3 are not read.
 
