@@ -13,9 +13,11 @@
 //   F.stashBody('<key>', '<committed body text>', { POLICY_NAME_X: '<private value>' });   // fill + parse; returns counts
 //     (a body too large for one call: F.stashPart('<key>', '<piece>') in order, then F.stashBody('<key>', null, values))
 // Then, per policy key (all arguments may be the key itself): createPolicy, readBackPolicy, assignPolicy, readAssignments.
+// A full-body update of a registered policy: findObject('policy', key, key), then updatePolicy(key, key) (PUT + read-back).
+// An app's print route: readAppAssignments(appId, groupId), addAppAssignment(appId, groupId), guardAppSet(appId, groupId).
 // Compliance, ring and custom-profile functions follow the same shape. A reload is recovered with findObject(kind, key), which
-// re-registers an object's id by its (filled) name so nothing is created twice. privateNames('ids') is the one call that
-// returns identifiers; the orchestrator copies them to the private ledger and never to a committed file. privateNames('errors') holds the
+// re-registers an object's id by its (filled) name so nothing is created twice. privateNames('ids') (and 'apps', the created app
+// assignment ids) is the one call that returns identifiers; the orchestrator copies them to the private ledger and never to a committed file. privateNames('errors') holds the
 // code and message of every refused call (a 400 on a create is read there before the portal route is taken), also never committed.
 //
 // Every function returns counts, booleans and enum words (no string over 24 characters but enum words), or
@@ -42,6 +44,11 @@ var CISW_ALLOW = [
   ['POST', /^deviceManagement\/(configurationPolicies|deviceCompliancePolicies)\/[^/?]+\/assign$/],
   ['PATCH', /^deviceManagement\/deviceConfigurations\/[^/?]+$/],
   ['DELETE', /^deviceManagement\/(configurationPolicies|deviceCompliancePolicies|deviceConfigurations)\/[^/?]+$/],
+  // 161.22-08: the full-body policy update, and an app's assignments collection (one assignment per POST). The app action
+  // that replaces the whole assignment set is deliberately absent.
+  ['PUT', /^deviceManagement\/configurationPolicies\/[^/?]+$/],
+  ['GET', /^deviceAppManagement\/mobileApps\/[^/?]+\/assignments(\?[^#]*)?$/],
+  ['POST', /^deviceAppManagement\/mobileApps\/[^/?]+\/assignments$/],
 ];
 var CISW_KIND = {
   policy: { path: 'deviceManagement/configurationPolicies', name: 'name' },
@@ -302,6 +309,65 @@ async function readAssignments(id, groupId, kind) {
   return { targets: t.length, buildAOnly: t.length === 1 && t[0]['@odata.type'] === '#microsoft.graph.groupAssignmentTarget' && t[0].groupId === groupId };
 }
 
+// ---- full-body policy update (161.22-08): PUT replaces the policy, settings included, so a setting left out of the body is
+// removed. Only a registered id (createPolicy or findObject in this page load), then the read-back in the same call. ----
+async function updatePolicy(id, body) {
+  body = ciswBody(body);
+  const known = ciswKnown(id);
+  if (!known) return { refused: 'unrecorded' };
+  if (!body || !Array.isArray(body.settings) || body.settings.length === 0) return { refused: 'body' };
+  const w = await ciswCall('PUT', 'deviceManagement/configurationPolicies/' + ciswE(known), body);
+  if (w.blocked) return { blocked: w.blocked };
+  const r = await readBackPolicy(known, body);
+  return r.blocked ? { updated: true, blocked: r.blocked } : Object.assign({ updated: true, sent: body.settings.length }, r);
+}
+
+// ---- app assignments (161.22-08, T-161.22-32): read the set, add ONE build A assignment through the assignments collection,
+// then prove the rest of the set is unchanged. The saved set lives in the page only (it holds other groups' ids). ----
+function ciswCanon(o) {
+  if (Array.isArray(o)) return '[' + o.map(ciswCanon).join(',') + ']';
+  if (o && typeof o === 'object') return '{' + Object.keys(o).sort().map((k) => JSON.stringify(k) + ':' + ciswCanon(o[k])).join(',') + '}';
+  return JSON.stringify(o);
+}
+function ciswAppPath(appId) { return 'deviceAppManagement/mobileApps/' + ciswE(appId) + '/assignments'; }
+function ciswHasGroup(items, groupId) {
+  return items.some((a) => a.target && a.target['@odata.type'] === '#microsoft.graph.groupAssignmentTarget' && a.target.groupId === groupId);
+}
+async function readAppAssignments(appId, groupId) {
+  const r = await ciswPaged(ciswAppPath(appId));
+  if (r.blocked) return { blocked: r.blocked };
+  const sets = globalThis.__cis161_22_set = globalThis.__cis161_22_set || {};
+  sets[appId] = r.items.map(ciswCanon);
+  return { targets: r.items.length, hasBuildA: ciswHasGroup(r.items, groupId) };
+}
+async function addAppAssignment(appId, groupId, intent) {
+  intent = intent || 'required';
+  if (!ciswGroupOk(groupId)) return { refused: 'group' };
+  if (intent !== 'required') return { refused: 'intent' };
+  const saved = (globalThis.__cis161_22_set || {})[appId];
+  if (!saved) return { refused: 'unread' };
+  if (ciswHasGroup(saved.map((s) => JSON.parse(s)), groupId)) return { existing: true };
+  const r = await ciswCall('POST', ciswAppPath(appId), { '@odata.type': '#microsoft.graph.mobileAppAssignment', intent,
+    target: ciswTarget(groupId) });
+  if (r.blocked) return { blocked: r.blocked };
+  const st = ciswInit();
+  st.appAssign = st.appAssign || {};
+  if (r.body && r.body.id) st.appAssign[appId] = r.body.id; // private: the rollback deletes this one id
+  return { ok: true };
+}
+async function guardAppSet(appId, groupId) {
+  const saved = (globalThis.__cis161_22_set || {})[appId];
+  if (!saved) return { refused: 'unread' };
+  const r = await ciswPaged(ciswAppPath(appId));
+  if (r.blocked) return { blocked: r.blocked };
+  const left = {};
+  saved.forEach((s) => { left[s] = (left[s] || 0) + 1; });
+  const added = [];
+  r.items.forEach((a) => { const s = ciswCanon(a); if (left[s]) left[s]--; else added.push(a); });
+  const vanished = Object.keys(left).reduce((n, s) => n + left[s], 0);
+  return { added: added.length, othersUnchanged: vanished === 0, buildAAdded: added.length === 1 && ciswHasGroup(added, groupId) };
+}
+
 // ---- the update ring (161.22-09): a PATCH with @odata.type and only the changed properties, read back in the same call ----
 async function readRingProps(id, keys) {
   const r = await ciswCall('GET', 'deviceManagement/deviceConfigurations/' + ciswE(id));
@@ -341,11 +407,11 @@ async function deletePolicy(kind, id) {
 // The EV TRIPWIRE line: reads made and responses dropped since the page loaded either module (the counters are shared).
 function tripwireTotals() { ciswInit(); return { reads: globalThis.__cis161_reads, tripped: globalThis.__cis161_tripped, writes: globalThis.__cis161w.writes }; }
 // The only function that returns identifiers: the orchestrator copies them to the private ledger and never to a committed file.
-function privateNames(key) { const s = ciswInit(); return key === 'ids' ? Object.assign({}, s.ids) : key === 'errors' ? s.errors.slice() : null; }
+function privateNames(key) { const s = ciswInit(); return key === 'ids' ? Object.assign({}, s.ids) : key === 'errors' ? s.errors.slice() : key === 'apps' ? Object.assign({}, s.appAssign) : null; }
 
 globalThis.__cis161w_fn = { fillPlaceholders, stashPart, stashBody, dropSetting, setBuildA, findObject, createPolicy, readBackPolicy, assignPolicy, readAssignments,
   createCompliance, readBackCompliance, assignCompliance, readRingProps, patchRing, createCustomProfile, readBackCustomProfile,
-  clearAssignments, deletePolicy, tripwireTotals, privateNames, ciswCall };
+  clearAssignments, deletePolicy, tripwireTotals, privateNames, ciswCall, updatePolicy, readAppAssignments, addAppAssignment, guardAppSet };
 // ---- paste to here ----
 
 // ---- node-only: self-test below this line; do not paste ----
@@ -621,7 +687,8 @@ await t('custom profile: omaSettings are read back by URI and value (the one pla
 await t('write surface: an endpoint outside the allow list is refused with no fetch', async () => {
   const c = mkCtx(graph());
   for (const [m, p] of [['POST', 'deviceManagement/managedDevices/x/wipe'], ['PATCH', 'deviceManagement/configurationPolicies/x'],
-    ['POST', 'groups'], ['DELETE', 'groups/x'], ['POST', 'deviceManagement/deviceCompliancePolicies/x/assign/y'], ['PUT', 'deviceManagement/configurationPolicies/x']]) {
+    ['POST', 'groups'], ['DELETE', 'groups/x'], ['POST', 'deviceManagement/deviceCompliancePolicies/x/assign/y'], ['PUT', 'deviceManagement/deviceCompliancePolicies/x'],
+    ['POST', 'deviceAppManagement/mobileApps/x/' + 'assign'], ['DELETE', 'deviceAppManagement/mobileApps/x/assignments/y'], ['PATCH', 'deviceAppManagement/mobileApps/x']]) {
     eq(norm(await c.F.ciswCall(m, p, {})), { blocked: 'endpoint' }, m + ' ' + p);
   }
   eq(c.__calls.length, 0, 'fetch never called');
@@ -685,6 +752,139 @@ await t('read-back: a choice collection compares by value, so a changed group ch
   const bad = mkCtx(graph({ mut: (b) => { b.length = 0; b.push(mk('dev_cc_b')); } }));
   for (const c of [ok, bad]) { c.F.stashBody('k', JSON.stringify(Object.assign(BODY(), body)), VALUES); await c.F.createPolicy('k', 'k'); }
   eq([norm(await ok.F.readBackPolicy('k', 'k')).match, norm(await bad.F.readBackPolicy('k', 'k')).match], [true, false]);
+});
+// ---- 161.22-08: full-body update and app assignments ----
+// A stateful policy store: POST keeps the settings, PUT replaces them (or, with merge, keeps old settings the body left out).
+function store(opts) {
+  opts = opts || {};
+  return (m, p, body, st) => {
+    if (m === 'GET' && /^deviceManagement\/configurationPolicies\?/.test(p)) return J(200, { value: Object.values(st.policies).map((x) => ({ id: x.id, name: x.name })) });
+    if (m === 'POST' && p === 'deviceManagement/configurationPolicies') {
+      const id = 'id-' + (++st.n);
+      st.policies[id] = { id, name: body.name, settings: norm(body.settings) };
+      return J(201, { id, name: body.name });
+    }
+    let x = /^deviceManagement\/configurationPolicies\/([^/?]+)$/.exec(p);
+    if (m === 'PUT' && x) {
+      const old = st.policies[x[1]].settings;
+      const ids = body.settings.map((s) => s.settingInstance.settingDefinitionId);
+      st.policies[x[1]].settings = (opts.merge ? old.filter((s) => ids.indexOf(s.settingInstance.settingDefinitionId) < 0) : []).concat(norm(body.settings));
+      st.puts = (st.puts || 0) + 1;
+      return J(204, undefined);
+    }
+    x = /^deviceManagement\/configurationPolicies\/([^/?]+)\/settings/.exec(p);
+    if (m === 'GET' && x) {
+      const b = norm(st.policies[x[1]].settings);
+      if (opts.mut) opts.mut(b);
+      return J(200, { value: b.map((s, i) => ({ id: String(i), settingInstance: Object.assign({ settingInstanceTemplateReference: null }, s.settingInstance) })) });
+    }
+    x = /^deviceManagement\/configurationPolicies\/([^/?]+)\/assignments/.exec(p);
+    if (m === 'GET' && x) return J(200, { value: st.assigns[x[1]] || [] });
+    return null;
+  };
+}
+// The tenant holds the 4-setting body; the committed body has shrunk to 3 (a setting moved to check-only).
+async function shrinkCase(opts) {
+  const c = mkCtx(store(opts));
+  c.F.stashBody('old', JSON.stringify(BODY()), VALUES);
+  await c.F.createPolicy('old', 'k');
+  const smaller = BODY(); smaller.settings.splice(1, 1);
+  c.F.stashBody('k', JSON.stringify(smaller), VALUES);
+  eq(norm(await c.F.findObject('policy', 'k', 'k')), { found: 1 }, 'registered by name');
+  return { c, r: norm(await c.F.updatePolicy('k', 'k')) };
+}
+await t('update: a body that shrank from 4 to 3 settings is sent whole by PUT, and the read-back holds exactly the 3', async () => {
+  const { c, r } = await shrinkCase();
+  const put = c.__calls.filter((x) => x.method === 'PUT');
+  eq([put.length, put[0].path, put[0].body.settings.length], [1, 'deviceManagement/configurationPolicies/id-1', 3], 'one full PUT');
+  eq(r, { updated: true, sent: 3, settings: 3, match: true, mismatch: 0, missing: 0, extra: 0 });
+});
+await t('update: a tenant that kept the removed setting (merge, not replace) reads extra=1 and match=false', async () => {
+  const { r } = await shrinkCase({ merge: true });
+  eq([r.updated, r.settings, r.match, r.extra, r.missing], [true, 4, false, 1, 0]);
+});
+await t('update: a read-back with a changed value after the PUT is a mismatch', async () => {
+  const { r } = await shrinkCase({ mut: (b) => { b[1].settingInstance.simpleSettingCollectionValue = [{ value: 'z' }]; } });
+  eq([r.match, r.mismatch > 0], [false, true]);
+});
+await t('update: an unregistered id or a body with no settings is refused before any call; a 403 on the PUT is blocked', async () => {
+  const c = mkCtx(store());
+  c.F.stashBody('k', JSON.stringify(BODY()), VALUES);
+  eq(norm(await c.F.updatePolicy('id-foreign', 'k')), { refused: 'unrecorded' });
+  await c.F.createPolicy('k', 'k');
+  const n = c.__calls.length;
+  eq(norm(await c.F.updatePolicy('k', Object.assign(BODY(), { settings: [] }))), { refused: 'body' });
+  eq(c.__calls.length, n, 'no call');
+  const d = mkCtx((m, p) => (m === 'GET' ? J(200, { value: [{ id: 'id-1', name: VALUES.POLICY_NAME_X }] }) : J(403, {})));
+  d.F.stashBody('k', JSON.stringify(BODY()), VALUES);
+  await d.F.findObject('policy', 'k', 'k');
+  eq(norm(await d.F.updatePolicy('k', 'k')), { blocked: '403' });
+});
+
+// A mocked app: GET/POST on its assignments collection. `vanish` drops an existing assignment on the next read.
+const gt = (g) => ({ '@odata.type': '#microsoft.graph.groupAssignmentTarget', groupId: g });
+function app(existing, opts) {
+  opts = opts || {};
+  return (m, p, body, st) => {
+    st.app = st.app || norm(existing);
+    const x = /^deviceAppManagement\/mobileApps\/([^/?]+)\/assignments$/.exec(p);
+    if (!x) return null;
+    if (m === 'GET') { if (opts.vanish && st.posted) st.app = st.app.slice(1); return J(200, { value: st.app }); }
+    if (m === 'POST') { st.posted = body; const a = Object.assign({ id: 'as-' + st.app.length }, body); st.app = st.app.concat([a]); return J(201, a); }
+    return null;
+  };
+}
+const TWO = [{ id: 'as-0', intent: 'required', target: gt('g-prod'), settings: null }, { id: 'as-1', intent: 'available', target: { '@odata.type': '#microsoft.graph.allLicensedUsersAssignmentTarget' }, settings: null }];
+await t('app: two existing targets plus build A reads added=1, othersUnchanged=true; one POST to the assignments collection', async () => {
+  const c = mkCtx(app(TWO));
+  c.F.setBuildA(BUILD_A);
+  eq(norm(await c.F.readAppAssignments('app-1', BUILD_A)), { targets: 2, hasBuildA: false });
+  eq(norm(await c.F.addAppAssignment('app-1', BUILD_A)), { ok: true });
+  eq(norm(await c.F.guardAppSet('app-1', BUILD_A)), { added: 1, othersUnchanged: true, buildAAdded: true });
+  const posts = c.__calls.filter((x) => x.method !== 'GET');
+  eq(posts.map((x) => x.method + ' ' + x.path), ['POST deviceAppManagement/mobileApps/app-1/assignments'], 'one POST');
+  eq(posts[0].body, { '@odata.type': '#microsoft.graph.mobileAppAssignment', intent: 'required', target: gt(BUILD_A) }, 'body');
+  eq(Object.keys(c.F.privateNames('apps')), ['app-1'], 'rollback id kept privately');
+});
+await t('app: an existing target that vanished after the add reads othersUnchanged=false', async () => {
+  const c = mkCtx(app(TWO, { vanish: true }));
+  c.F.setBuildA(BUILD_A);
+  await c.F.readAppAssignments('app-1', BUILD_A);
+  await c.F.addAppAssignment('app-1', BUILD_A);
+  eq(norm(await c.F.guardAppSet('app-1', BUILD_A)), { added: 1, othersUnchanged: false, buildAAdded: true });
+});
+await t('app: build A already assigned reads existing with no POST; an unread app, another group or another intent is refused', async () => {
+  const c = mkCtx(app(TWO.concat([{ id: 'as-2', intent: 'required', target: gt(BUILD_A) }])));
+  c.F.setBuildA(BUILD_A);
+  eq(norm(await c.F.addAppAssignment('app-1', BUILD_A)), { refused: 'unread' });
+  eq(norm(await c.F.guardAppSet('app-1', BUILD_A)), { refused: 'unread' });
+  eq(norm(await c.F.readAppAssignments('app-1', BUILD_A)), { targets: 3, hasBuildA: true });
+  eq([norm(await c.F.addAppAssignment('app-1', BUILD_A)), norm(await c.F.addAppAssignment('app-1', 'g-prod')),
+    norm(await c.F.addAppAssignment('app-1', BUILD_A, 'available'))], [{ existing: true }, { refused: 'group' }, { refused: 'intent' }]);
+  eq(c.__calls.filter((x) => x.method !== 'GET').length, 0, 'no write');
+});
+await t('app: an exclusion of build A is not read as an existing assignment', async () => {
+  const c = mkCtx(app([{ id: 'as-0', intent: 'required', target: { '@odata.type': '#microsoft.graph.exclusionGroupAssignmentTarget', groupId: BUILD_A } }]));
+  c.F.setBuildA(BUILD_A);
+  eq(norm(await c.F.readAppAssignments('app-1', BUILD_A)), { targets: 1, hasBuildA: false });
+  eq(norm(await c.F.addAppAssignment('app-1', BUILD_A)), { ok: true });
+});
+await t('app: the set-replacing assign action is never referenced and is refused by the write surface', async () => {
+  const srcs = [c0().F.readAppAssignments, c0().F.addAppAssignment, c0().F.guardAppSet].map(String).join('\n') + pasteable.slice(pasteable.indexOf('function ciswAppPath'), pasteable.indexOf('function ciswHasGroup'));
+  eq(/\/assign(?!ments)/.test(srcs), false, 'assign action in app function sources');
+  eq(/mobileApps[^\n]*\/assign(?!ments)/.test(pasteable), false, 'assign action in the paste region');
+  eq(norm(await c0().F.ciswCall('POST', 'deviceAppManagement/mobileApps/x/' + 'assign', {})), { blocked: 'endpoint' });
+});
+function c0() { return mkCtx(() => null); }
+await t('returns: the update and app results carry no long string and no id', async () => {
+  const { r } = await shrinkCase();
+  const c = mkCtx(app(TWO));
+  c.F.setBuildA(BUILD_A);
+  const all = [r, await c.F.readAppAssignments('app-1', BUILD_A), await c.F.addAppAssignment('app-1', BUILD_A), await c.F.guardAppSet('app-1', BUILD_A)];
+  const strs = [];
+  (function w(o) { if (typeof o === 'string') strs.push(o); else if (o && typeof o === 'object') Object.values(o).forEach(w); })(norm(all));
+  eq(strs.filter((s) => s.length > 24), [], 'long strings');
+  eq(/id-1|as-|app-1|g-prod|ga-1/.test(JSON.stringify(norm(all))), false, 'no id returned');
 });
 await t('dry-fill: a body with no placeholder reports zero', async () => {
   eq(dryFill('{"a": 1}'), { placeholders: 0, leftover: 0 });
