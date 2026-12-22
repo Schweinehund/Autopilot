@@ -86,6 +86,8 @@ const FORMS = [
   '^RULING D27: rows=' + LIST + ' choice=' + alt(['deliver', 'exception', 'check-only']) + ' ' + D + '$',
   '^RULING D21: ' + alt(['keep-av', 'drop-av']) + ' ' + D + '$',
   '^RULING 104\\.4: ' + alt(['scheduled-mode', 'gap-named', 'exception']) + ' ' + D + '$',
+  // 161.22-10 amendment 2026-12-22: the owner ruled row 49.26 an exception while plan 10 ran.
+  '^RULING 49\\.26: exception ' + D + '$',
   '^RULING PRINT: exceptions=' + LIST + ' ' + D + '$',
   // 161.22-08 amendment 2026-12-22: the owner carried two print routes to backlog and deferred the print test.
   '^RULING PRINT-ROUTES: server=' + alt(['delivered', 'carried']) + ' directip=' + alt(['delivered', 'carried']) + ' serverless=' + alt(['delivered', 'carried']) + ' tests=' + alt(['run', 'deferred']) + ' ' + D + '$',
@@ -217,6 +219,8 @@ function selfTest() {
   check('case 14: a held LAPS account is accepted, and a held reading with fields or an unknown word is rejected',
     countOutside('LAPS ACCOUNT: held 2026-12-22').outside === 0 &&
     countOutside('LAPS ACCOUNT: held rotatedAfterUse=pending 2026-12-22\nLAPS ACCOUNT: skipped 2026-12-22').outside === 2);
+  check('case 15: the 49.26 exception ruling is accepted and another choice is rejected',
+    countOutside('RULING 49.26: exception 2026-12-22').outside === 0 && countOutside('RULING 49.26: deliver 2026-12-22').outside === 1);
   // the walk itself: a GUID shape in a synthetic .tsv, .ps1 and .csv counts once each; the all-zero constant and sources/ stay outside.
   const tmp = mkdtempSync(join(tmpdir(), 'evcheck-'));
   try {
