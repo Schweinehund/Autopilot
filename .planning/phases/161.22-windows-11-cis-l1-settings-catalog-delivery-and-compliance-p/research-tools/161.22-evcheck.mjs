@@ -122,6 +122,8 @@ const FORMS = [
   '^COMPARE PROJECTED: round=' + N + ' match=' + N + ' mismatch=' + N + ' mismatchRows=' + LIST + ' ' + D + '$',
   '^ACCOUNT POLICY READ: values=' + N + ' match=' + N + ' keysConfirmed=' + N + ' ' + D + '$',
   '^LAPS ACCOUNT: lockedOut=' + YN + ' rotatedAfterUse=' + alt(['yes', 'no', 'pending']) + ' ' + D + '$',
+  // 161.22-10 amendment 2026-12-22: the owner holds LAPS, so no managed account exists to read.
+  '^LAPS ACCOUNT: held ' + D + '$',
   '^COMPLIANCE STATE: ' + alt(['compliant', 'noncompliant', 'unread']) + ' ' + D + '$',
   '^SCRIPT HASH: ' + H + ' ' + D + '$',
   '^RE-UPLOAD: round=' + N + ' hashMatch=' + YN + ' ' + D + '$',
@@ -212,6 +214,9 @@ function selfTest() {
   check('case 13: a deferred print test and the print-routes ruling are accepted and a stranger value is rejected',
     countOutside('PRINT TEST: model=server result=unread 2026-12-22\nRULING PRINT-ROUTES: server=carried directip=carried serverless=delivered tests=deferred 2026-12-22').outside === 0 &&
     countOutside('RULING PRINT-ROUTES: server=dropped directip=carried serverless=delivered tests=deferred 2026-12-22\nPRINT TEST: model=server result=maybe 2026-12-22').outside === 2);
+  check('case 14: a held LAPS account is accepted, and a held reading with fields or an unknown word is rejected',
+    countOutside('LAPS ACCOUNT: held 2026-12-22').outside === 0 &&
+    countOutside('LAPS ACCOUNT: held rotatedAfterUse=pending 2026-12-22\nLAPS ACCOUNT: skipped 2026-12-22').outside === 2);
   // the walk itself: a GUID shape in a synthetic .tsv, .ps1 and .csv counts once each; the all-zero constant and sources/ stay outside.
   const tmp = mkdtempSync(join(tmpdir(), 'evcheck-'));
   try {
