@@ -2021,3 +2021,12 @@ Plans:
 
 Plans:
 - [ ] TBD (promote with /gsd-review-backlog when ready)
+
+### Phase 999.108: Find the cause of the tenant-wide Windows firewall compliance error (BACKLOG)
+
+**Goal:** [Captured for future planning] Carried from Phase 161.22. The firewall compliance setting reads an error (0x87D101F4) in one entry of each of the two compliance policies that the build A pilot gets, and it still did on 2026-12-22 after a reboot and a sync. The pilot's overall state is compliant, and its three local firewall profiles read enabled at the 161.22-10 reading. Other Windows devices in the tenant also show an error for the same setting, so it isn't specific to build A or to the phase's policies. Their error codes were not read, and the cause is unknown. Start with the error codes on other affected devices, the Windows Security Center service state and the registered security products, then check VPN clients.
+**Requirements:** TBD
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (promote with /gsd-review-backlog when ready)
