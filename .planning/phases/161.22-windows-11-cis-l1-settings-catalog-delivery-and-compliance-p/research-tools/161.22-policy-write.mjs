@@ -232,6 +232,9 @@ function ciswFlatten(node, out) {
     if (node.choiceSettingValue) {
       out.push(d + '=' + String(node.choiceSettingValue.value).toLowerCase());
       ciswFlatten(node.choiceSettingValue.children, out);
+    } else if (node.choiceSettingCollectionValue) {
+      out.push(d + '=' + node.choiceSettingCollectionValue.map((v) => String(v.value).toLowerCase()).sort().join('|'));
+      node.choiceSettingCollectionValue.forEach((v) => ciswFlatten(v.children, out));
     } else if (node.simpleSettingValue) out.push(d + '=' + String(node.simpleSettingValue.value));
     else if (node.simpleSettingCollectionValue) out.push(d + '=' + node.simpleSettingCollectionValue.map((v) => String(v.value)).sort().join('|'));
     else if (node.groupSettingCollectionValue) {
@@ -674,6 +677,14 @@ await t('dry-fill: a filled body that is not JSON fails, and a quote in a synthe
   let e = ''; try { dryFill('{"a": <BARE_VALUE>}'); } catch (x) { e = x.name; }
   eq(e, 'SyntaxError', 'not json');
   eq(dryFill('{"a": "<QUOTED_VALUE>", "b": "<QUOTED_VALUE>"}', () => 'q"x'), { placeholders: 1, leftover: 0 });
+});
+await t('read-back: a choice collection compares by value, so a changed group choice is a mismatch', async () => {
+  const mk = (v) => ({ settingInstance: { settingDefinitionId: 'dev_cc', choiceSettingCollectionValue: [{ value: v, children: [] }] } });
+  const body = { name: '<POLICY_NAME_X>', settings: [mk('dev_cc_a')] };
+  const ok = mkCtx(graph({ mut: (b) => { b.length = 0; b.push(mk('dev_cc_a')); } }));
+  const bad = mkCtx(graph({ mut: (b) => { b.length = 0; b.push(mk('dev_cc_b')); } }));
+  for (const c of [ok, bad]) { c.F.stashBody('k', JSON.stringify(Object.assign(BODY(), body)), VALUES); await c.F.createPolicy('k', 'k'); }
+  eq([norm(await ok.F.readBackPolicy('k', 'k')).match, norm(await bad.F.readBackPolicy('k', 'k')).match], [true, false]);
 });
 await t('dry-fill: a body with no placeholder reports zero', async () => {
   eq(dryFill('{"a": 1}'), { placeholders: 0, leftover: 0 });

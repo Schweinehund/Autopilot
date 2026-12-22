@@ -264,6 +264,7 @@ const readJson = (p) => JSON.parse(fs.readFileSync(p, 'utf8'));
 // ---------------------------------------------------------------------------------------------------------------------
 PATHS.fixture = path.join(HERE, 'catalog-fixture.json');
 PATHS.pol = path.join(ROOT, 'assets/recipes/28-windows-11-cis-l1-delivery/policies');
+PATHS.owner = path.join(ROOT, 'assets/recipes/28-windows-11-cis-l1-delivery/owner-policies');
 export const DEF_FIELDS = ['id', '@odata.type', 'valueType', 'min', 'max', 'options', 'childIds'];
 export const TPL_FIELDS = ['id', 'templateFamily', 'platforms', 'lifecycleState', 'version', 'settings'];
 export const ROWMAP_HEADER = 'cis\tpolicy\tsetting\tscope\tkind\tsource';
@@ -292,9 +293,14 @@ export function parentIndex(defs) {
   return parent;
 }
 
-// Every ID the emit may resolve: the request plus the extras. The fixture keeps these, their ancestors and everything below them.
+// The owner-requested local administrators policy (161.22-07) is not a CIS row, so it is bound here, not through the row map.
+const LU = 'device_vendor_msft_policy_config_localusersandgroups_configure';
+export const LOCAL_ADMINS_IDS = [LU, `${LU}_groupconfiguration_accessgroup`, `${LU}_groupconfiguration_accessgroup_desc`,
+  `${LU}_groupconfiguration_accessgroup_action`, `${LU}_groupconfiguration_accessgroup_userselectiontype`, `${LU}_groupconfiguration_accessgroup_users`];
+
+// Every ID the emit may resolve: the request, the extras and the local administrators tree. The fixture keeps these, their ancestors and everything below them.
 export function neededIds(request, map) {
-  return [...new Set([...request, ...(map.extras || []).flatMap((e) => [e.id, ...(e.children || []).map((c) => c.id)])])];
+  return [...new Set([...request, ...LOCAL_ADMINS_IDS, ...(map.extras || []).flatMap((e) => [e.id, ...(e.children || []).map((c) => c.id)])])];
 }
 
 export function trimFixture(defs, templates, seed) {
@@ -503,7 +509,9 @@ export function build(fx, derived, map, opts = {}) {
     counts.policies++;
     counts.settings += settings.length;
   }
-  const audit = auditBodies(files, fx, map);
+  const owner = { 'local-admins.json': localAdminsBody(fx) };
+  owner['local-admins.json'].technologies = TECH.endpointSecurityAccountProtection;
+  const audit = auditBodies({ ...files, ...owner }, fx, map);
   if (audit.length) bindFail('audit', audit.slice(0, 5).join('; '));
   const av = opts.complianceAv !== 'drop';
   files['compliance.json'] = {
@@ -523,7 +531,31 @@ export function build(fx, derived, map, opts = {}) {
   files['row-policy-map.tsv'] = `${ROWMAP_HEADER}\n${rm.map((r) => [r.cis, r.policy, r.setting, r.scope, r.kind, r.source].join('\t')).join('\n')}\n`;
   const text = Object.values(files).map((f) => (typeof f === 'string' ? f : JSON.stringify(f))).join('\n');
   const ph = new Set(text.match(/<[A-Z][A-Z0-9_]*>/g) || []);
-  return { files, rows: rm, counts: { ...counts, rows: rm.length, ring: rm.filter((r) => r.policy === 'ring').length, gaps: derived.out.filter((o) => !o.pending && o.gap).length, placeholders: ph.size, movedToCsp: movedToCsp.length } };
+  return { files, owner, rows: rm, counts: { ...counts, rows: rm.length, ring: rm.filter((r) => r.policy === 'ring').length, gaps: derived.out.filter((o) => !o.pending && o.gap).length, placeholders: ph.size, movedToCsp: movedToCsp.length } };
+}
+
+// Local user group membership (Account protection template): add the group to Administrators, add/update, never replace.
+// The group SID is a placeholder filled in the page from the private ledger; no group name or SID is committed.
+export function localAdminsBody(fx) {
+  for (const id of LOCAL_ADMINS_IDS) resolve(id, fx);
+  const [cfg, ag, desc, action, sel, users] = LOCAL_ADMINS_IDS;
+  const opt = (d, suffix) => {
+    const o = (fx.settings[d].options || []).find((x) => x.itemId === `${d}_${suffix}`);
+    if (!o) throw new Error(`${d}: no option ${suffix} in the fixture`);
+    return o.itemId;
+  };
+  const tpl = fx.templates.find((x) => x.templateFamily === 'endpointSecurityAccountProtection' && x.settings.some((y) => y.settingDefinitionId === cfg));
+  if (!tpl) throw new Error('no Account protection template holds the local user group membership setting');
+  const ts = (id) => tpl.settings.find((y) => y.settingDefinitionId === id);
+  const base = (id) => ({ settingDefinitionId: id, settingInstanceTemplateReference: ts(id) ? { settingInstanceTemplateId: ts(id).settingInstanceTemplateId } : null });
+  const vr = (id) => (ts(id) && ts(id).valueTemplateIds[0] ? { settingValueTemplateId: ts(id).valueTemplateIds[0], useTemplateDefault: false } : null);
+  const choice = (id, v, children) => ({ '@odata.type': `${M}ChoiceSettingInstance`, ...base(id), choiceSettingValue: { '@odata.type': `${M}ChoiceSettingValue`, value: v, settingValueTemplateReference: vr(id), children: children || [] } });
+  const group = (id, children) => ({ '@odata.type': `${M}GroupSettingCollectionInstance`, ...base(id), groupSettingCollectionValue: [{ '@odata.type': `${M}GroupSettingValue`, settingValueTemplateReference: vr(id), children }] });
+  const sidList = { '@odata.type': `${M}SimpleSettingCollectionInstance`, ...base(users), simpleSettingCollectionValue: [{ '@odata.type': `${M}StringSettingValue`, value: '<LOCAL_ADMIN_GROUP_SID>', settingValueTemplateReference: null }] };
+  const descInst = { '@odata.type': `${M}ChoiceSettingCollectionInstance`, ...base(desc), choiceSettingCollectionValue: [{ '@odata.type': `${M}ChoiceSettingValue`, value: opt(desc, 'administrators'), settingValueTemplateReference: vr(desc), children: [] }] };
+  const inner = group(ag, [descInst, choice(action, opt(action, 'add_update')), choice(sel, opt(sel, 'users'), [sidList])]);
+  return buildPolicy('local-admins', [{ '@odata.type': `${M}Setting`, settingInstance: group(cfg, [inner]) }],
+    { templateId: tpl.id, templateFamily: tpl.templateFamily });
 }
 
 // Checks every emitted body against the fixture (a Graph create reports one fault at a time, so the whole class is caught here):
@@ -610,13 +642,17 @@ function runEmit(argv) {
     content = (n) => (n === 'row-policy-map.tsv' ? `${keep.join('\n')}\n` : stringify(r.files[n]));
   }
   fs.mkdirSync(PATHS.pol, { recursive: true });
-  const diffs = names.filter((n) => !fs.existsSync(path.join(PATHS.pol, n)) || fs.readFileSync(path.join(PATHS.pol, n), 'utf8') !== content(n));
+  const ownerNames = keys ? [] : Object.keys(r.owner);
+  const differs = (dir, n, text) => !fs.existsSync(path.join(dir, n)) || fs.readFileSync(path.join(dir, n), 'utf8') !== text;
+  const diffs = [...names.filter((n) => differs(PATHS.pol, n, content(n))), ...ownerNames.filter((n) => differs(PATHS.owner, n, stringify(r.owner[n])))];
   if (check) {
     if (diffs.length) { console.error(`generate-cis-policies check: ${diffs.length} file(s) differ: ${diffs.join(', ')}`); process.exit(1); }
-    console.log(`generate-cis-policies check: ${names.length} file(s) identical`);
+    console.log(`generate-cis-policies check: ${names.length + ownerNames.length} file(s) identical`);
     return;
   }
   for (const n of names) fs.writeFileSync(path.join(PATHS.pol, n), content(n));
+  if (ownerNames.length) fs.mkdirSync(PATHS.owner, { recursive: true });
+  for (const n of ownerNames) fs.writeFileSync(path.join(PATHS.owner, n), stringify(r.owner[n]));
   const c = r.counts;
   console.log(`GEN EMIT: policies=${c.policies} settings=${c.settings} rows=${c.rows} ring=${c.ring} gaps=${c.gaps} placeholders=${c.placeholders} ${today()}`);
   console.log(`wrote ${names.length} file(s)${keys ? ` (keys ${keys.join(',')})` : ''}; ${diffs.length} changed; ${c.movedToCsp} top-level setting(s) moved from bitlocker to system-csp`);
@@ -787,6 +823,21 @@ function selfTest() {
     assert.equal(noOne.length, 7);
     noOne[0].simpleSettingCollectionValue = [];
     assert.ok(auditBodies({ ...r.files, 'user-rights.json': ur }, fx, map).some((p) => /empty collection/.test(p)));
+  });
+  t('owner request: the local administrators body adds (not replaces) a placeholder SID to Administrators, passes the audit and holds no other literal', () => {
+    const { r, fx, map } = emitted();
+    const body = r.owner['local-admins.json'];
+    assert.deepEqual(auditBodies({ ...r.files, ...r.owner }, fx, map), []);
+    const text = JSON.stringify(body);
+    assert.deepEqual([...new Set(text.match(/<[A-Z][A-Z0-9_]*>/g))].sort(), ['<LOCAL_ADMIN_GROUP_SID>', '<POLICY_NAME_LOCAL_ADMINS>']);
+    assert.ok(text.includes('accessgroup_action_add_update') && !text.includes('add_restrict') && !text.includes('remove_update'));
+    assert.ok(text.includes('accessgroup_desc_administrators') && text.includes('userselectiontype_users'));
+    assert.equal(/S-1-12-1|S-1-5-21|AzureAD/i.test(text), false);
+    const noTpl = { ...fx, templates: fx.templates.filter((x) => !x.settings.some((y) => y.settingDefinitionId === LOCAL_ADMINS_IDS[0])) };
+    assert.throws(() => localAdminsBody(noTpl), /no Account protection template/);
+    const noDef = { ...fx, settings: { ...fx.settings } };
+    delete noDef.settings[LOCAL_ADMINS_IDS[5]];
+    assert.throws(() => localAdminsBody(noDef), /not in the catalog fixture/);
   });
   t('audit: a required child a row leaves out is caught as omitted, and the RPC clients restriction carries its list child', () => {
     const { r, fx, map } = emitted();

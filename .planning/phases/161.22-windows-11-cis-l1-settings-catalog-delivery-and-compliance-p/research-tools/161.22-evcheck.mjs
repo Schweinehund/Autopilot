@@ -34,8 +34,8 @@ const YN = alt(['yes', 'no']);
 const ITEM = '(?:\\d+(?:\\.\\d+)*|OC-\\d+|SA-\\d+\\.\\d+\\.\\d+)';
 const LIST = '(?:-|' + ITEM + '(?:,' + ITEM + ')*)'; // <list>
 const KEY = alt(['audit', 'system-csp', 'system-admx', 'store-apps', 'firewall', 'bitlocker', 'laps', 'account-policy', 'user-rights',
-  'security-options', 'services', 'printing', 'account-lockout-custom', 'compliance', 'alldevices-compliance', 'ring']); // <key>
-const SCOPE = alt(['WAVE1', 'WAVE2', 'PRINT', 'COMPLIANCE', 'RING', 'D22', 'FIX', 'WIPE', 'REUPLOAD', 'TRIAGE']); // <scope>
+  'security-options', 'services', 'printing', 'account-lockout-custom', 'local-admins', 'compliance', 'alldevices-compliance', 'ring']); // <key>
+const SCOPE = alt(['WAVE1', 'WAVE2', 'PRINT', 'COMPLIANCE', 'RING', 'D22', 'FIX', 'WIPE', 'REUPLOAD', 'TRIAGE', 'LOCALADMIN']); // <scope>
 const RUN = alt(['WAVE1', 'WAVE2', 'PRINT', 'RECORD']); // <run>
 const G = alt(['BEFORE', 'REQS', 'PRE', 'POST', 'CLOSE']);
 const NSW = alt(['WINDOWS', 'MACOS']);
@@ -205,7 +205,8 @@ function selfTest() {
     countOutside('free ' + 'text here SUPERSEDED 2026-12-20').outside === 0 && countOutside('free ' + 'text here').outside === 1);
   check('case 10: list, key and leaves forms accept their members and reject a stranger',
     countOutside('RULING RP5: rows=4.11.7.2.6,OC-8,SA-1.1.1 choice=mixed 2026-12-20\nWRITE audit: route=graph readback=match settings=3 2026-12-20\nGATE leaves161 BEFORE: leaves161: files=20 pass=19 fail=1 skipped=0 failing=check-phase-161.12').outside === 0 &&
-    countOutside('WRITE ' + 'tenant-x: route=graph readback=match settings=3 2026-12-20').outside === 1);
+    countOutside('WRITE ' + 'tenant-x: route=graph readback=match settings=3 2026-12-20').outside === 1 &&
+    countOutside('WRITE local-admins: route=graph readback=match settings=1 2026-12-22\nCHECKPOINT LOCALADMIN: GO 2026-12-22').outside === 0);
   // the walk itself: a GUID shape in a synthetic .tsv, .ps1 and .csv counts once each; the all-zero constant and sources/ stay outside.
   const tmp = mkdtempSync(join(tmpdir(), 'evcheck-'));
   try {

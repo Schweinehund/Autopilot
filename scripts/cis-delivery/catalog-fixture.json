@@ -4540,6 +4540,119 @@
       ],
       "childIds": []
     },
+    "device_vendor_msft_policy_config_localusersandgroups_configure": {
+      "id": "device_vendor_msft_policy_config_localusersandgroups_configure",
+      "@odata.type": "#microsoft.graph.deviceManagementConfigurationSettingGroupCollectionDefinition",
+      "childIds": [
+        "device_vendor_msft_policy_config_localusersandgroups_configure_groupconfiguration_accessgroup"
+      ]
+    },
+    "device_vendor_msft_policy_config_localusersandgroups_configure_groupconfiguration_accessgroup": {
+      "id": "device_vendor_msft_policy_config_localusersandgroups_configure_groupconfiguration_accessgroup",
+      "@odata.type": "#microsoft.graph.deviceManagementConfigurationSettingGroupCollectionDefinition",
+      "childIds": [
+        "device_vendor_msft_policy_config_localusersandgroups_configure_groupconfiguration_accessgroup_desc",
+        "device_vendor_msft_policy_config_localusersandgroups_configure_groupconfiguration_accessgroup_action",
+        "device_vendor_msft_policy_config_localusersandgroups_configure_groupconfiguration_accessgroup_userselectiontype"
+      ]
+    },
+    "device_vendor_msft_policy_config_localusersandgroups_configure_groupconfiguration_accessgroup_action": {
+      "id": "device_vendor_msft_policy_config_localusersandgroups_configure_groupconfiguration_accessgroup_action",
+      "@odata.type": "#microsoft.graph.deviceManagementConfigurationChoiceSettingDefinition",
+      "options": [
+        {
+          "itemId": "device_vendor_msft_policy_config_localusersandgroups_configure_groupconfiguration_accessgroup_action_add_update",
+          "optionValue": "AddUpdate",
+          "displayName": "Add (Update)",
+          "childIds": []
+        },
+        {
+          "itemId": "device_vendor_msft_policy_config_localusersandgroups_configure_groupconfiguration_accessgroup_action_remove_update",
+          "optionValue": "RemoveUpdate",
+          "displayName": "Remove (Update)",
+          "childIds": []
+        },
+        {
+          "itemId": "device_vendor_msft_policy_config_localusersandgroups_configure_groupconfiguration_accessgroup_action_add_restrict",
+          "optionValue": "AddRestrict",
+          "displayName": "Add (Replace)",
+          "childIds": []
+        }
+      ],
+      "childIds": []
+    },
+    "device_vendor_msft_policy_config_localusersandgroups_configure_groupconfiguration_accessgroup_desc": {
+      "id": "device_vendor_msft_policy_config_localusersandgroups_configure_groupconfiguration_accessgroup_desc",
+      "@odata.type": "#microsoft.graph.deviceManagementConfigurationChoiceSettingCollectionDefinition",
+      "options": [
+        {
+          "itemId": "device_vendor_msft_policy_config_localusersandgroups_configure_groupconfiguration_accessgroup_desc_administrators",
+          "optionValue": "S-1-5-32-544",
+          "displayName": "Administrators",
+          "childIds": []
+        },
+        {
+          "itemId": "device_vendor_msft_policy_config_localusersandgroups_configure_groupconfiguration_accessgroup_desc_users",
+          "optionValue": "S-1-5-32-545",
+          "displayName": "Users",
+          "childIds": []
+        },
+        {
+          "itemId": "device_vendor_msft_policy_config_localusersandgroups_configure_groupconfiguration_accessgroup_desc_guests",
+          "optionValue": "S-1-5-32-546",
+          "displayName": "Guests",
+          "childIds": []
+        },
+        {
+          "itemId": "device_vendor_msft_policy_config_localusersandgroups_configure_groupconfiguration_accessgroup_desc_powerusers",
+          "optionValue": "S-1-5-32-547",
+          "displayName": "Power Users",
+          "childIds": []
+        },
+        {
+          "itemId": "device_vendor_msft_policy_config_localusersandgroups_configure_groupconfiguration_accessgroup_desc_remotedesktopusers",
+          "optionValue": "S-1-5-32-555",
+          "displayName": "Remote Desktop Users",
+          "childIds": []
+        },
+        {
+          "itemId": "device_vendor_msft_policy_config_localusersandgroups_configure_groupconfiguration_accessgroup_desc_remotemanagementusers",
+          "optionValue": "S-1-5-32-580",
+          "displayName": "Remote Management Users",
+          "childIds": []
+        }
+      ],
+      "childIds": []
+    },
+    "device_vendor_msft_policy_config_localusersandgroups_configure_groupconfiguration_accessgroup_users": {
+      "id": "device_vendor_msft_policy_config_localusersandgroups_configure_groupconfiguration_accessgroup_users",
+      "@odata.type": "#microsoft.graph.deviceManagementConfigurationSimpleSettingCollectionDefinition",
+      "valueType": "#microsoft.graph.deviceManagementConfigurationStringSettingValueDefinition",
+      "childIds": []
+    },
+    "device_vendor_msft_policy_config_localusersandgroups_configure_groupconfiguration_accessgroup_userselectiontype": {
+      "id": "device_vendor_msft_policy_config_localusersandgroups_configure_groupconfiguration_accessgroup_userselectiontype",
+      "@odata.type": "#microsoft.graph.deviceManagementConfigurationChoiceSettingDefinition",
+      "options": [
+        {
+          "itemId": "device_vendor_msft_policy_config_localusersandgroups_configure_groupconfiguration_accessgroup_userselectiontype_users",
+          "optionValue": "users",
+          "displayName": "Users/Groups",
+          "childIds": [
+            "device_vendor_msft_policy_config_localusersandgroups_configure_groupconfiguration_accessgroup_users"
+          ]
+        },
+        {
+          "itemId": "device_vendor_msft_policy_config_localusersandgroups_configure_groupconfiguration_accessgroup_userselectiontype_manual",
+          "optionValue": "manual",
+          "displayName": "Manual",
+          "childIds": [
+            "device_vendor_msft_policy_config_localusersandgroups_configure_groupconfiguration_accessgroup_users"
+          ]
+        }
+      ],
+      "childIds": []
+    },
     "device_vendor_msft_policy_config_mssecurityguide_applyuacrestrictionstolocalaccountsonnetworklogon": {
       "id": "device_vendor_msft_policy_config_mssecurityguide_applyuacrestrictionstolocalaccountsonnetworklogon",
       "@odata.type": "#microsoft.graph.deviceManagementConfigurationChoiceSettingDefinition",

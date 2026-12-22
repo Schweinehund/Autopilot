@@ -1,0 +1,117 @@
+{
+  "name": "<POLICY_NAME_LOCAL_ADMINS>",
+  "description": "",
+  "platforms": "windows10",
+  "technologies": "mdm",
+  "roleScopeTagIds": [
+    "0"
+  ],
+  "templateReference": {
+    "templateId": "22968f54-45fa-486c-848e-f8224aa69772_1",
+    "templateFamily": "endpointSecurityAccountProtection"
+  },
+  "settings": [
+    {
+      "@odata.type": "#microsoft.graph.deviceManagementConfigurationSetting",
+      "settingInstance": {
+        "@odata.type": "#microsoft.graph.deviceManagementConfigurationGroupSettingCollectionInstance",
+        "settingDefinitionId": "device_vendor_msft_policy_config_localusersandgroups_configure",
+        "settingInstanceTemplateReference": {
+          "settingInstanceTemplateId": "de06bec1-4852-48a0-9799-cf7b85992d45"
+        },
+        "groupSettingCollectionValue": [
+          {
+            "@odata.type": "#microsoft.graph.deviceManagementConfigurationGroupSettingValue",
+            "settingValueTemplateReference": {
+              "settingValueTemplateId": "6d3adca8-fc8d-4cb2-877f-654726fb0263",
+              "useTemplateDefault": false
+            },
+            "children": [
+              {
+                "@odata.type": "#microsoft.graph.deviceManagementConfigurationGroupSettingCollectionInstance",
+                "settingDefinitionId": "device_vendor_msft_policy_config_localusersandgroups_configure_groupconfiguration_accessgroup",
+                "settingInstanceTemplateReference": {
+                  "settingInstanceTemplateId": "76fa254e-cbdb-4718-8bdd-cd41e57caa02"
+                },
+                "groupSettingCollectionValue": [
+                  {
+                    "@odata.type": "#microsoft.graph.deviceManagementConfigurationGroupSettingValue",
+                    "settingValueTemplateReference": {
+                      "settingValueTemplateId": "48eac46e-f5b3-4415-bc1f-bd0de4cc6eff",
+                      "useTemplateDefault": false
+                    },
+                    "children": [
+                      {
+                        "@odata.type": "#microsoft.graph.deviceManagementConfigurationChoiceSettingCollectionInstance",
+                        "settingDefinitionId": "device_vendor_msft_policy_config_localusersandgroups_configure_groupconfiguration_accessgroup_desc",
+                        "settingInstanceTemplateReference": {
+                          "settingInstanceTemplateId": "6c7f2209-31aa-4853-a49f-985264ce91ef"
+                        },
+                        "choiceSettingCollectionValue": [
+                          {
+                            "@odata.type": "#microsoft.graph.deviceManagementConfigurationChoiceSettingValue",
+                            "value": "device_vendor_msft_policy_config_localusersandgroups_configure_groupconfiguration_accessgroup_desc_administrators",
+                            "settingValueTemplateReference": {
+                              "settingValueTemplateId": "fb113ce4-e778-4fe2-a138-4106d2918259",
+                              "useTemplateDefault": false
+                            },
+                            "children": []
+                          }
+                        ]
+                      },
+                      {
+                        "@odata.type": "#microsoft.graph.deviceManagementConfigurationChoiceSettingInstance",
+                        "settingDefinitionId": "device_vendor_msft_policy_config_localusersandgroups_configure_groupconfiguration_accessgroup_action",
+                        "settingInstanceTemplateReference": {
+                          "settingInstanceTemplateId": "6c55c2ff-5ff9-4b08-a9b9-3fd2e2ce8405"
+                        },
+                        "choiceSettingValue": {
+                          "@odata.type": "#microsoft.graph.deviceManagementConfigurationChoiceSettingValue",
+                          "value": "device_vendor_msft_policy_config_localusersandgroups_configure_groupconfiguration_accessgroup_action_add_update",
+                          "settingValueTemplateReference": {
+                            "settingValueTemplateId": "85c598ae-56d1-4715-b0c0-85bdadaec38d",
+                            "useTemplateDefault": false
+                          },
+                          "children": []
+                        }
+                      },
+                      {
+                        "@odata.type": "#microsoft.graph.deviceManagementConfigurationChoiceSettingInstance",
+                        "settingDefinitionId": "device_vendor_msft_policy_config_localusersandgroups_configure_groupconfiguration_accessgroup_userselectiontype",
+                        "settingInstanceTemplateReference": {
+                          "settingInstanceTemplateId": "6f8c9cb0-3085-4476-ba18-6be49c87a1e6"
+                        },
+                        "choiceSettingValue": {
+                          "@odata.type": "#microsoft.graph.deviceManagementConfigurationChoiceSettingValue",
+                          "value": "device_vendor_msft_policy_config_localusersandgroups_configure_groupconfiguration_accessgroup_userselectiontype_users",
+                          "settingValueTemplateReference": {
+                            "settingValueTemplateId": "02908882-5aee-491c-a356-5833fe55ab93",
+                            "useTemplateDefault": false
+                          },
+                          "children": [
+                            {
+                              "@odata.type": "#microsoft.graph.deviceManagementConfigurationSimpleSettingCollectionInstance",
+                              "settingDefinitionId": "device_vendor_msft_policy_config_localusersandgroups_configure_groupconfiguration_accessgroup_users",
+                              "settingInstanceTemplateReference": null,
+                              "simpleSettingCollectionValue": [
+                                {
+                                  "@odata.type": "#microsoft.graph.deviceManagementConfigurationStringSettingValue",
+                                  "value": "<LOCAL_ADMIN_GROUP_SID>",
+                                  "settingValueTemplateReference": null
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
