@@ -11,21 +11,6 @@
       "@odata.type": "#microsoft.graph.deviceManagementConfigurationSetting",
       "settingInstance": {
         "@odata.type": "#microsoft.graph.deviceManagementConfigurationSimpleSettingCollectionInstance",
-        "settingDefinitionId": "device_vendor_msft_policy_config_userrights_accesscredentialmanagerastrustedcaller",
-        "settingInstanceTemplateReference": null,
-        "simpleSettingCollectionValue": [
-          {
-            "@odata.type": "#microsoft.graph.deviceManagementConfigurationStringSettingValue",
-            "value": "",
-            "settingValueTemplateReference": null
-          }
-        ]
-      }
-    },
-    {
-      "@odata.type": "#microsoft.graph.deviceManagementConfigurationSetting",
-      "settingInstance": {
-        "@odata.type": "#microsoft.graph.deviceManagementConfigurationSimpleSettingCollectionInstance",
         "settingDefinitionId": "device_vendor_msft_policy_config_userrights_accessfromnetwork",
         "settingInstanceTemplateReference": null,
         "simpleSettingCollectionValue": [
@@ -37,21 +22,6 @@
           {
             "@odata.type": "#microsoft.graph.deviceManagementConfigurationStringSettingValue",
             "value": "*S-1-5-32-555",
-            "settingValueTemplateReference": null
-          }
-        ]
-      }
-    },
-    {
-      "@odata.type": "#microsoft.graph.deviceManagementConfigurationSetting",
-      "settingInstance": {
-        "@odata.type": "#microsoft.graph.deviceManagementConfigurationSimpleSettingCollectionInstance",
-        "settingDefinitionId": "device_vendor_msft_policy_config_userrights_actaspartoftheoperatingsystem",
-        "settingInstanceTemplateReference": null,
-        "simpleSettingCollectionValue": [
-          {
-            "@odata.type": "#microsoft.graph.deviceManagementConfigurationStringSettingValue",
-            "value": "",
             "settingValueTemplateReference": null
           }
         ]
@@ -161,42 +131,12 @@
       "@odata.type": "#microsoft.graph.deviceManagementConfigurationSetting",
       "settingInstance": {
         "@odata.type": "#microsoft.graph.deviceManagementConfigurationSimpleSettingCollectionInstance",
-        "settingDefinitionId": "device_vendor_msft_policy_config_userrights_createpermanentsharedobjects",
-        "settingInstanceTemplateReference": null,
-        "simpleSettingCollectionValue": [
-          {
-            "@odata.type": "#microsoft.graph.deviceManagementConfigurationStringSettingValue",
-            "value": "",
-            "settingValueTemplateReference": null
-          }
-        ]
-      }
-    },
-    {
-      "@odata.type": "#microsoft.graph.deviceManagementConfigurationSetting",
-      "settingInstance": {
-        "@odata.type": "#microsoft.graph.deviceManagementConfigurationSimpleSettingCollectionInstance",
         "settingDefinitionId": "device_vendor_msft_policy_config_userrights_createsymboliclinks",
         "settingInstanceTemplateReference": null,
         "simpleSettingCollectionValue": [
           {
             "@odata.type": "#microsoft.graph.deviceManagementConfigurationStringSettingValue",
             "value": "*S-1-5-32-544",
-            "settingValueTemplateReference": null
-          }
-        ]
-      }
-    },
-    {
-      "@odata.type": "#microsoft.graph.deviceManagementConfigurationSetting",
-      "settingInstance": {
-        "@odata.type": "#microsoft.graph.deviceManagementConfigurationSimpleSettingCollectionInstance",
-        "settingDefinitionId": "device_vendor_msft_policy_config_userrights_createtoken",
-        "settingInstanceTemplateReference": null,
-        "simpleSettingCollectionValue": [
-          {
-            "@odata.type": "#microsoft.graph.deviceManagementConfigurationStringSettingValue",
-            "value": "",
             "settingValueTemplateReference": null
           }
         ]
@@ -306,21 +246,6 @@
       "@odata.type": "#microsoft.graph.deviceManagementConfigurationSetting",
       "settingInstance": {
         "@odata.type": "#microsoft.graph.deviceManagementConfigurationSimpleSettingCollectionInstance",
-        "settingDefinitionId": "device_vendor_msft_policy_config_userrights_enabledelegation",
-        "settingInstanceTemplateReference": null,
-        "simpleSettingCollectionValue": [
-          {
-            "@odata.type": "#microsoft.graph.deviceManagementConfigurationStringSettingValue",
-            "value": "",
-            "settingValueTemplateReference": null
-          }
-        ]
-      }
-    },
-    {
-      "@odata.type": "#microsoft.graph.deviceManagementConfigurationSetting",
-      "settingInstance": {
-        "@odata.type": "#microsoft.graph.deviceManagementConfigurationSimpleSettingCollectionInstance",
         "settingDefinitionId": "device_vendor_msft_policy_config_userrights_generatesecurityaudits",
         "settingInstanceTemplateReference": null,
         "simpleSettingCollectionValue": [
@@ -416,21 +341,6 @@
       "@odata.type": "#microsoft.graph.deviceManagementConfigurationSetting",
       "settingInstance": {
         "@odata.type": "#microsoft.graph.deviceManagementConfigurationSimpleSettingCollectionInstance",
-        "settingDefinitionId": "device_vendor_msft_policy_config_userrights_lockmemory",
-        "settingInstanceTemplateReference": null,
-        "simpleSettingCollectionValue": [
-          {
-            "@odata.type": "#microsoft.graph.deviceManagementConfigurationStringSettingValue",
-            "value": "",
-            "settingValueTemplateReference": null
-          }
-        ]
-      }
-    },
-    {
-      "@odata.type": "#microsoft.graph.deviceManagementConfigurationSetting",
-      "settingInstance": {
-        "@odata.type": "#microsoft.graph.deviceManagementConfigurationSimpleSettingCollectionInstance",
         "settingDefinitionId": "device_vendor_msft_policy_config_userrights_manageauditingandsecuritylog",
         "settingInstanceTemplateReference": null,
         "simpleSettingCollectionValue": [
@@ -467,21 +377,6 @@
           {
             "@odata.type": "#microsoft.graph.deviceManagementConfigurationStringSettingValue",
             "value": "*S-1-5-32-544",
-            "settingValueTemplateReference": null
-          }
-        ]
-      }
-    },
-    {
-      "@odata.type": "#microsoft.graph.deviceManagementConfigurationSetting",
-      "settingInstance": {
-        "@odata.type": "#microsoft.graph.deviceManagementConfigurationSimpleSettingCollectionInstance",
-        "settingDefinitionId": "device_vendor_msft_policy_config_userrights_modifyobjectlabel",
-        "settingInstanceTemplateReference": null,
-        "simpleSettingCollectionValue": [
-          {
-            "@odata.type": "#microsoft.graph.deviceManagementConfigurationStringSettingValue",
-            "value": "",
             "settingValueTemplateReference": null
           }
         ]
