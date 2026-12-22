@@ -5,6 +5,7 @@
 //        node 161.22-csv-intake.mjs --self-test
 // Exit: 0 read, 1 structural fault, 2 leak shape found (prints only `csv-intake: leak=<n>`).
 // The printed lines end with today's UTC date, so each can be appended to the EVIDENCE file as it stands.
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -13,6 +14,7 @@ import { fileURLToPath } from 'node:url';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '../../../..');
 const SCRIPT = path.join(ROOT, 'assets/recipes/27-windows-11-cis-l1-compliance/remediations/cis-l1-check.ps1');
+const R27 = path.join(ROOT, 'docs/recipes/27-windows-11-cis-l1-compliance.md');
 const ROWMAP = path.join(ROOT, 'assets/recipes/28-windows-11-cis-l1-delivery/policies/row-policy-map.tsv');
 const PRIV = path.join(os.homedir(), '.claude', 'private-161.22', 'pilot');
 const COLS = ['cis', 'result', 'value', 'source', 'pair_known', 'marker', 'value_state', 'flag'];
@@ -50,6 +52,20 @@ export function readRowMap(file = ROWMAP) {
   const L = fs.readFileSync(file, 'utf8').replace(/\r/g, '').split('\n').filter(Boolean);
   if (L[0].split('\t')[0] !== 'cis' || L[0].split('\t')[1] !== 'policy') throw new Error('row map header');
   return Object.fromEntries(L.slice(1).map((l) => { const f = l.split('\t'); return [f[0], f[1]]; }));
+}
+
+// Recipe 27's main ledger tables, columns by header name: { cis -> Projected cell }.
+export function readProjected(md = fs.readFileSync(R27, 'utf8')) {
+  const out = new Map();
+  let head = null;
+  for (const line of md.replace(/\r/g, '').split('\n')) {
+    if (!line.startsWith('|')) { head = null; continue; }
+    const c = line.split(/(?<!\\)\|/).slice(1, -1).map((x) => x.trim());
+    if (!head) { head = c; continue; }
+    if (/^-+$/.test(c[0]) || !['CIS', 'Pilot', 'Projected'].every((h) => head.includes(h))) continue;
+    out.set(c[head.indexOf('CIS')], c[head.indexOf('Projected')]);
+  }
+  return out;
 }
 
 function parseCsv(t) {
@@ -112,14 +128,24 @@ export function analyzeInplace(text, table, rowmap, wave, date = today()) {
   };
 }
 
-// --record: the reading of record. 161.22-10 adds the Projected comparison after this line.
-export function analyzeRecord(text, table, round, date = today()) {
+// The CSV result each Projected cell expects; n/a expects none.
+const EXPECT = { pass: 'pass', 'fail (exception)': 'fail', 'fail (pending)': 'fail', 'n/a': null };
+
+// --record: the reading of record, its row-by-row comparison with Projected (D-12) and the hash of the check that made it.
+export function analyzeRecord(text, table, round, projected = readProjected(), date = today()) {
   const p = parse(text, table);
   if (p.rc) return p;
   const sc = p.recs.filter((r, i) => table[i].prof !== 'OC' && table[i].cls !== 'manual');
+  // A scored row with no Projected cell, or an unknown cell, is a fault: a broken recipe parse must never read as mismatch=0.
+  if (sc.some((r) => !projected.has(r.cis)) || [...projected.values()].some((v) => !Object.hasOwn(EXPECT, v))) return { rc: 1, out: ['csv-intake: structural=projected'] };
+  const result = new Map(p.recs.map((r) => [r.cis, r.result]));
+  const rows = [...projected].filter(([cis, v]) => v !== 'n/a' || ['pass', 'fail'].includes(result.get(cis)));
+  const mismatch = rows.filter(([cis, v]) => result.get(cis) !== EXPECT[v]).map(([cis]) => cis);
   return {
     rc: 0,
-    out: [`READING OF RECORD: round=${round} rows=${sc.length} pass=${sc.filter((r) => r.result === 'pass').length} fail=${sc.filter((r) => r.result === 'fail').length} manual=${p.recs.filter((r) => r.result === 'manual').length} build=${p.build} ${date}`],
+    out: [`READING OF RECORD: round=${round} rows=${sc.length} pass=${sc.filter((r) => r.result === 'pass').length} fail=${sc.filter((r) => r.result === 'fail').length} manual=${p.recs.filter((r) => r.result === 'manual').length} build=${p.build} ${date}`,
+      `COMPARE PROJECTED: round=${round} match=${rows.length - mismatch.length} mismatch=${mismatch.length} mismatchRows=${mismatch.join(',') || '-'} ${date}`,
+      `SCRIPT HASH: ${createHash('sha256').update(fs.readFileSync(SCRIPT)).digest('hex')} ${date}`],
   };
 }
 
@@ -159,7 +185,23 @@ function selfTest() {
   t('wave 2 read lists both failing rows', inp(synth((r) => { by(r, w1row).result = 'fail'; by(r, w2only).result = 'fail'; }), 2).out[1].split(': ')[1].split(',').sort().join() === [w1row, w2only].sort().join());
   t('unknown wave: structural', inp(synth(), 'x').out[0] === 'csv-intake: structural=wave');
 
-  const rec = analyzeRecord(synth((r) => { by(r, w1row).result = 'fail'; }), table, 3, D);
+  // A synthetic recipe table, so later edits of recipe 27's cells do not touch these cases; the column order differs on purpose.
+  const proj = (over = {}, drop) => readProjected(['| # | CIS | Projected | Notes | Pilot |', '|---|---|---|---|---|',
+    ...table.filter((x) => x.prof !== 'OC' && x.cis !== drop).map((x, i) => `| ${i + 1} | ${x.cis} | ${over[x.cis] || (x.cls === 'manual' ? 'n/a' : 'pass')} | a \\| b | - |`)].join('\n'));
+  const cmp = (over, mut) => analyzeRecord(synth(mut), table, 1, proj(over), D).out[1];
+  const failRow = (r) => { by(r, w1row).result = 'fail'; };
+  t('compare: all match', cmp({}) === `COMPARE PROJECTED: round=1 match=${scored} mismatch=0 mismatchRows=- ${D}`);
+  t('compare: a pass projected fail (pending) is a mismatch', cmp({ [w1row]: 'fail (pending)' }) === `COMPARE PROJECTED: round=1 match=${scored - 1} mismatch=1 mismatchRows=${w1row} ${D}`);
+  t('compare: a fail projected pass is a mismatch', cmp({}, failRow) === `COMPARE PROJECTED: round=1 match=${scored - 1} mismatch=1 mismatchRows=${w1row} ${D}`);
+  t('compare: an exception row reading fail is a match', cmp({ [w1row]: 'fail (exception)' }, failRow) === `COMPARE PROJECTED: round=1 match=${scored} mismatch=0 mismatchRows=- ${D}`);
+  const man = table.find((x) => x.cls === 'manual').cis;
+  t('compare: a manual row is a mismatch only when Projected is not n/a', cmp({ [man]: 'pass' }).includes(` mismatch=1 mismatchRows=${man} `));
+  t('compare: a scored row projected n/a is a mismatch', cmp({ [w1row]: 'n/a' }).includes(` mismatch=1 mismatchRows=${w1row} `));
+  const noProj = [proj({}, w1row), new Map(), proj({ [w1row]: 'maybe' })].map((m) => analyzeRecord(synth(), table, 1, m, D));
+  t('compare: a missing row, an empty parse and an unknown cell are structural', noProj.every((r) => r.rc === 1 && r.out.join() === 'csv-intake: structural=projected'));
+  t('compare: recipe 27 itself parses with a cell for every scored row', analyzeRecord(synth(), table, 1, undefined, D).rc === 0);
+
+  const rec = analyzeRecord(synth(failRow), table, 3, proj(), D);
   t('record line: rounds, counts, manual and build', rec.rc === 0 && rec.out[0] === `READING OF RECORD: round=3 rows=${scored} pass=${scored - 1} fail=1 manual=${table.filter((x) => x.cls === 'manual').length} build=26100.1742 ${D}`);
 
   const guid = [hex(8), hex(4), hex(4), hex(4), hex(12)].join('-');
@@ -173,7 +215,7 @@ function selfTest() {
     const r = inp(synth((x) => { by(x, '1.1').value = v; }));
     t(`leak ${k}: exit 2, count only`, r.rc === 2 && r.out.length === 1 && r.out[0] === 'csv-intake: leak=1');
   }
-  t('leak in a record read: exit 2 too', analyzeRecord(synth((x) => { by(x, '1.1').value = leaks.guid; }), table, 1, D).rc === 2);
+  t('leak in a record read: exit 2 too', analyzeRecord(synth((x) => { by(x, '1.1').value = leaks.guid; }), table, 1, proj(), D).rc === 2);
 
   const missing = synth().split('\r\n'); missing.splice(10, 1);
   t('missing row: structural', inp(missing.join('\r\n')).out[0] === 'csv-intake: structural=row-count' && inp(missing.join('\r\n')).rc === 1);
