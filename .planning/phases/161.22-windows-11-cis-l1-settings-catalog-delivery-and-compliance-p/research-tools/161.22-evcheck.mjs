@@ -87,6 +87,8 @@ const FORMS = [
   '^RULING D21: ' + alt(['keep-av', 'drop-av']) + ' ' + D + '$',
   '^RULING 104\\.4: ' + alt(['scheduled-mode', 'gap-named', 'exception']) + ' ' + D + '$',
   '^RULING PRINT: exceptions=' + LIST + ' ' + D + '$',
+  // 161.22-08 amendment 2026-12-22: the owner carried two print routes to backlog and deferred the print test.
+  '^RULING PRINT-ROUTES: server=' + alt(['delivered', 'carried']) + ' directip=' + alt(['delivered', 'carried']) + ' serverless=' + alt(['delivered', 'carried']) + ' tests=' + alt(['run', 'deferred']) + ' ' + D + '$',
   '^RULING TRIAGE: cis=' + LIST + ' kind=' + alt(['delivery-fix', 'check-read-fix', 'ciso', 'carried']) + ' ' + D + '$',
   // recipe 27 (05, 08, 09, 13)
   '^LEDGER TOTALS: documented=' + N + ' planned=' + N + ' checkOnly=' + N + ' ciso=' + N + ' exception=' + N + ' manual=' + N + ' deferred=' + N + ' total=' + N + ' scored=' + N + ' projectedPass=' + N + '$',
@@ -106,7 +108,7 @@ const FORMS = [
   '^INPLACE READ: wave=' + alt(['1', '2', 'print']) + ' rows=' + N + ' pass=' + N + ' fail=' + N + ' delivered=' + N + ' deliveredPass=' + N + ' ' + D + '$',
   '^RP-4 READ: companyPortal=' + alt(['opens', 'fails']) + ' storeAppInstall=' + alt(['ok', 'fails', 'not-tested']) + ' ' + D + '$',
   '^PRINT ROUTE ' + alt(['server', 'directip', 'serverless']) + ': ' + alt(['assigned', 'created', 'existing', 'none']) + ' ' + D + '$',
-  '^PRINT TEST: model=' + alt(['server', 'directip', 'serverless']) + ' result=' + alt(['works', 'fails']) + ' ' + D + '$',
+  '^PRINT TEST: model=' + alt(['server', 'directip', 'serverless']) + ' result=' + alt(['works', 'fails', 'unread']) + ' ' + D + '$',
   '^PRINT SYSTEM: serverlessServiceSystem=' + alt(['yes', 'no', 'unread']) + ' ' + D + '$',
   '^RING EDIT: changed=' + N + ' readback=' + alt(['match', 'mismatch']) + ' devicesReached=' + N + ' mode=' + alt(['kept', 'scheduled']) + ' ' + D + '$',
   // pilot runs and reading of record (06 to 11)
@@ -207,6 +209,9 @@ function selfTest() {
     countOutside('RULING RP5: rows=4.11.7.2.6,OC-8,SA-1.1.1 choice=mixed 2026-12-20\nWRITE audit: route=graph readback=match settings=3 2026-12-20\nGATE leaves161 BEFORE: leaves161: files=20 pass=19 fail=1 skipped=0 failing=check-phase-161.12').outside === 0 &&
     countOutside('WRITE ' + 'tenant-x: route=graph readback=match settings=3 2026-12-20').outside === 1 &&
     countOutside('WRITE local-admins: route=graph readback=match settings=1 2026-12-22\nCHECKPOINT LOCALADMIN: GO 2026-12-22').outside === 0);
+  check('case 13: a deferred print test and the print-routes ruling are accepted and a stranger value is rejected',
+    countOutside('PRINT TEST: model=server result=unread 2026-12-22\nRULING PRINT-ROUTES: server=carried directip=carried serverless=delivered tests=deferred 2026-12-22').outside === 0 &&
+    countOutside('RULING PRINT-ROUTES: server=dropped directip=carried serverless=delivered tests=deferred 2026-12-22\nPRINT TEST: model=server result=maybe 2026-12-22').outside === 2);
   // the walk itself: a GUID shape in a synthetic .tsv, .ps1 and .csv counts once each; the all-zero constant and sources/ stay outside.
   const tmp = mkdtempSync(join(tmpdir(), 'evcheck-'));
   try {
