@@ -5,16 +5,16 @@ milestone_name: phase summary (Phases 160-167) — IN PROGRESS
 current_phase: "161.20"
 current_phase_name: "macOS baseline gap build: iCloud Analytics off, Mac App Store off, Location Services on (recipe 22), plus decision-memo outcomes and CIS report on the build groups"
 status: executing
-stopped_at: Completed 161.22-11-PLAN.md
-last_updated: "2026-12-22T22:40:18.093Z"
+stopped_at: Completed 161.22-12-PLAN.md
+last_updated: "2026-12-22T23:13:21.170Z"
 last_activity: 2026-12-18
 last_activity_desc: Phase 161.20 execution started
-state_head: 9053f4015d24749085284ca06ac4ea4b54371c36
+state_head: 72b43878f22d9ff21ae901816926233f49c78b54
 progress:
   total_phases: 30
   completed_phases: 3
   total_plans: 175
-  completed_plans: 164
+  completed_plans: 165
   percent: 10
 ---
 
@@ -242,6 +242,7 @@ Previous activity: 2026-11-25 - recipe 18 owner pilot Steps 1-6 and Verification
 | Phase 161.22 P09 | 39min | 3 tasks | 8 files |
 | Phase 161.22 P10 | 13h50m | 3 tasks | 14 files |
 | Phase 161.22 P11 | 4h4m | 3 tasks | 23 files |
+| Phase 161.22 P12 | 23min | 3 tasks | 7 files |
 
 ## Accumulated Context
 
@@ -394,6 +395,8 @@ Previous activity: 2026-11-25 - recipe 18 owner pilot Steps 1-6 and Verification
 - [Phase 161.22]: 161.22-11: owner accepted the triage worklist 2026-12-22; 104.3 is delivered by system-csp, and the check script d77eceec was re-uploaded on the owner's GO; round 2 reads 304 pass, 25 fail, 0 mismatches with Projected
 - [Phase 161.22]: 161.22-11: delegated dispositions 2026-12-22, not the owner's words: the BitLocker cipher proof and backup order are accepted as read; the firewall compliance error (cause unknown, also on other Windows devices in the tenant) is carried to backlog 999.108
 - [Phase 161.22]: 161.22-11: backlog 999.101 has 33 rows settled and 17 carried; row 15.2 passes with no value only while 15.1 passes (inferred from the documented default)
+- [Phase 161.22]: Recipe 28 writes Microsoft Learn links without en-us, because the locale form matched eight-word runs in the benchmark text
+- [Phase 161.22]: Recipe 28 describes the local administrators policy in Prerequisites and gives it no step
 
 ### Pending Todos
 
@@ -739,8 +742,8 @@ docs/android-lifecycle/01-android-prerequisites.md
 
 ## Session Continuity
 
-Last session: 2026-12-22T22:40:03.013Z
-Stopped at: Completed 161.22-11-PLAN.md
+Last session: 2026-12-22T23:13:05.581Z
+Stopped at: Completed 161.22-12-PLAN.md
 Resume file: None
 
 Next action: `/gsd-execute-phase 161` (resumes 161-04 at Task 2; safe-resume gate will flag the three Task 1 commits)

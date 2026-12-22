@@ -854,7 +854,7 @@ Plans:
 **Goal:** The fifth Windows 11 phase delivers the CIS L1 settings to build A, the Windows counterpart of recipes 21 and 24 (design item 5). Settings catalog policies on the build A group set the ledger's 311 `planned-route` rows from Phase 161.21 (recipe 27), including BitLocker with the recovery key escrowed to Entra ID before encryption, Windows LAPS, firewall, printer-driver delivery that keeps all three print models working, the Microsoft Store block (D-29) and the CIS password and lockout values. A build A Windows compliance policy with a one-day grace period is created, and the recipe names the Conditional Access policy that would require it, for whoever holds that access (owner ruling 8). Each delivered row flips from `planned-route` to `documented-route`, and the ledger gains the Projected column 161.21 deferred. The existing detection-only Remediation re-reads the pilot with no new upload, which is the post-build reading owed by backlog 999.101 (the 20 held rows, the switched rows, the 4 user rows, OC-6 and the weak reads). The CIS Defender Antivirus rows stay with design item 6 (SentinelOne on build A). The owed rulings in backlog 999.102 (the CISO rows, OC-1, 82.13, the update-ring owner for rows 104.3-104.5, the check-only split and the licence confirmation) are settled in the discussion or carried. Every tenant write follows the ledger first, owner GO, write, read-back order; tenant names, group IDs and policy IDs stay in the private ledger, and the recipe cites recommendations by number and value, never by CIS prose. Inserted 2026-12-20 by owner request. The design is `.planning/specs/2026-12-15-windows-11-autopilot-cis-l1-design.md`, item 5. **[AMENDMENT 2026-12-22, owner ruling]** Only the serverless print route reaches build A in this phase; the print-server and direct-IP routes and the per-model print test are carried to backlog 999.103, so this phase does not prove that all three print models work. **[AMENDMENT 2026-12-22]** Windows LAPS isn't deployed (owner ruling; backlog 999.107), and the pilot didn't show the key backup before encryption (CONTEXT D-31).
 **Requirements**: WIN-19, WIN-20, WIN-21, WIN-22, WIN-23, WIN-24, WIN-25, WIN-26
 **Depends on:** Phase 161.21 (the ledger and the report-only check), Phase 161.18 (the build A pilot)
-**Plans:** 11/15 plans executed
+**Plans:** 12/15 plans executed
 
 Plans:
 - [x] 161.22-01-PLAN.md — Conventions and marker vocabulary, the false needle neutralized, evidence check, WIN-19 to WIN-26 and the '161.22' scope notes
@@ -868,7 +868,7 @@ Plans:
 - [x] 161.22-09-PLAN.md — Compliance policy, the All Devices policy ruling and the update-ring rows (WIN-23)
 - [x] 161.22-10-PLAN.md — Wipe, Autopilot and the reading of record in D-31's order, compared with Projected
 - [x] 161.22-11-PLAN.md — Triage of every mismatch, ruled fixes, final reading round, 999.101 settled or carried (WIN-24)
-- [ ] 161.22-12-PLAN.md — Recipe 28 registered and written, with the Conditional Access hand-off and a verified style pass
+- [x] 161.22-12-PLAN.md — Recipe 28 registered and written, with the Conditional Access hand-off and a verified style pass
 - [ ] 161.22-13-PLAN.md — Recipe 27 after the reading: flips to recipe 28, post-build cells, refreshed prose (WIN-25)
 - [ ] 161.22-14-PLAN.md — Fresh-process fact-check judge and adversarial review, every finding closed (WIN-26)
 - [ ] 161.22-15-PLAN.md — Close gates, backlog 999.101 and 999.102, STATE carry-forwards, needle scans over the outgoing range
