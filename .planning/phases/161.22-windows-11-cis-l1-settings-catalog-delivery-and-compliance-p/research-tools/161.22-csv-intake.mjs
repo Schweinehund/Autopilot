@@ -3,6 +3,7 @@
 // Usage: node 161.22-csv-intake.mjs --inplace <1|2|print> <csv under $HOME/.claude/private-161.22/pilot/>
 //        node 161.22-csv-intake.mjs --record <round> <csv under $HOME/.claude/private-161.22/pilot/>
 //        node 161.22-csv-intake.mjs --rows <comma-separated CIS numbers> <csv under $HOME/.claude/private-161.22/pilot/>
+//        node 161.22-csv-intake.mjs --post-build <round> <csv under $HOME/.claude/private-161.22/pilot/> [--write]
 //        node 161.22-csv-intake.mjs --self-test
 // Exit: 0 read, 1 structural fault, 2 leak shape found (prints only `csv-intake: leak=<n>`).
 // The printed lines end with today's UTC date, so each can be appended to the EVIDENCE file as it stands.
@@ -102,11 +103,12 @@ function parse(text, table) {
   if (info.map((r) => r[0]).join() !== '_version,_checked,_build' || info.some((r) => r[1] !== 'info')) return fault('info-rows');
   const build = info[2][2];
   if (!/^\d+\.\d+$/.test(build)) return fault('build');
+  const checked = (info[1][2].match(/^(\d{4}-\d{2}-\d{2})T/) || [])[1];
   const recs = data.slice(3).map((r) => Object.fromEntries(COLS.map((c, i) => [c, r[i]])));
   if (recs.some((r, i) => r.cis !== table[i].cis)) return fault('row-order');
   for (const k of Object.keys(ENUM)) if (recs.some((r) => !ENUM[k].includes(r[k]))) return fault('enum');
   if (recs.some((r, i) => !(table[i].cls === 'manual' ? ['manual'] : ['pass', 'fail']).includes(r.result))) return fault('result');
-  return { rc: 0, recs, build };
+  return { rc: 0, recs, build, checked };
 }
 
 const today = () => new Date().toISOString().slice(0, 10);
@@ -167,6 +169,46 @@ export function analyzeRows(text, table, list) {
     out: [`rows: pass=${show(pick('pass'))} fail=${show(pick('fail'))} absent=${show(absent)}`,
       `failStates: ${Object.entries(states).map(([k, l]) => `${k}=${l.join(',')}`).join(' ') || '-'}`],
   };
+}
+
+// The 161.21 reason of one reading, from checked columns only: a class flag for a pass, a closed word for a fail.
+function reason(r) {
+  if (r.result === 'pass') return r.flag === '-' ? '' : r.flag;
+  if (r.value === 'not set') return 'not set';
+  if (r.value_state === 'not-installed') return 'not installed';
+  return ['no user policy store', 'unreadable'].find((w) => r.value.startsWith(w)) || '';
+}
+
+// --post-build: appends `; post-build <reading date>: <pass|fail>[ (reason)]` to every scored main row's Pilot cell and to
+// OC-4 to OC-6, replacing an older segment. No value of the CSV reaches the recipe.
+export function postBuild(text, table, md, date = today()) {
+  const p = parse(text, table);
+  if (p.rc) return p;
+  if (!p.checked) return { rc: 1, out: ['csv-intake: structural=checked-date'] };
+  const by = new Map(p.recs.map((r) => [r.cis, r]));
+  let head = null, scored = 0, filled = 0;
+  const n = { pass: 0, fail: 0 };
+  const out = md.split('\n').map((line) => {
+    if (!line.startsWith('|')) { head = null; return line; }
+    const parts = line.split(/(?<!\\)\|/);
+    const c = parts.slice(1, -1).map((x) => x.trim());
+    if (!head) { head = c; return line; }
+    const i = head.indexOf('Pilot');
+    if (i < 0) return line;
+    const main = head.includes('CIS');
+    const id = c[head.indexOf(main ? 'CIS' : 'ID')];
+    if (main ? !c[i].startsWith('pre-build ') : !['OC-4', 'OC-5', 'OC-6'].includes(id)) return line;
+    if (main) scored++;
+    const r = by.get(id);
+    if (!r || !['pass', 'fail'].includes(r.result)) return line;
+    if (main) { filled++; n[r.result]++; }
+    const why = reason(r);
+    const base = c[i].replace(/; post-build \d{4}-\d{2}-\d{2}: (?:pass|fail)(?: \([^)]*\))?/, '');
+    parts[i + 1] = ` ${base}; post-build ${p.checked}: ${r.result}${why ? ` (${why})` : ''} `;
+    return parts.join('|');
+  }).join('\n');
+  if (!scored || filled !== scored) return { rc: 1, out: ['csv-intake: structural=pilot-row'] };
+  return { rc: 0, text: out, out: [`POST-BUILD CELLS: scored=${scored} filled=${filled} ${date}`, `postBuild: pass=${n.pass} fail=${n.fail} reading=${p.checked}`] };
 }
 
 function selfTest() {
@@ -248,6 +290,19 @@ function selfTest() {
   t('bad enum: structural', inp(synth((r) => { by(r, w1row).marker = 'maybe'; })).out[0] === 'csv-intake: structural=enum');
   t('manual row reading pass: structural', inp(synth((r) => { r.find((x, i) => table[i].cls === 'manual').result = 'pass'; })).out[0] === 'csv-intake: structural=result');
 
+  const [c1, c2, c3] = table.filter((x) => x.prof !== 'OC' && x.cls !== 'manual').map((x) => x.cis);
+  const pmd = ['| # | CIS | Pilot | Projected |', '|---|---|---|---|', ...[c1, c2, c3].map((c, i) => `| ${i} | ${c} | pre-build 2026-01-01: fail | pass |`), '',
+    '| ID | Pilot |', '|---|---|', '| OC-4 | pre-build 2026-01-01: pass; escrow yes |', '| OC-1 | not read |'].join('\n');
+  const pcsv = synth((r) => { by(r, c2).result = 'fail'; by(r, c2).value = 'not set'; by(r, c2).value_state = 'absent'; by(r, c3).flag = 'possible-default'; });
+  const w = postBuild(pcsv, table, pmd, D);
+  const cell = (x, i) => x.split('\n')[i].split('|').at(-3).trim();
+  t('post-build: a clean write with reasons, the reading date from _checked', w.rc === 0 && w.out[0] === `POST-BUILD CELLS: scored=3 filled=3 ${D}`
+    && w.text.includes(`pre-build 2026-01-01: fail; post-build 2026-12-19: pass |`) && cell(w.text, 3) === 'pre-build 2026-01-01: fail; post-build 2026-12-19: fail (not set)'
+    && cell(w.text, 4) === 'pre-build 2026-01-01: fail; post-build 2026-12-19: pass (possible-default)' && w.text.includes('pass; escrow yes; post-build 2026-12-19: pass |') && w.text.includes('| OC-1 | not read |'));
+  t('post-build: a second write changes nothing', postBuild(pcsv, table, w.text, D).text === w.text);
+  const pl = postBuild(synth((x) => { by(x, c1).value = ['S', '1', '5', '21', '7'].join('-'); }), table, pmd, D);
+  t('post-build: a leak shape refuses and writes nothing', pl.rc === 2 && pl.text === undefined && pl.out.join() === 'csv-intake: leak=1');
+
   console.log(`csv-intake self-test: ${ok} passed, ${bad.length} failed`);
   if (bad.length) console.log(`failed: ${bad.join('; ')}`);
   return bad.length ? 1 : 0;
@@ -258,16 +313,18 @@ if (argv.includes('--self-test')) process.exit(selfTest());
 const mode = argv[0];
 const arg = argv[1];
 const file = argv[2];
-if (!['--inplace', '--record', '--rows'].includes(mode) || !arg || !file) {
-  console.log('csv-intake: usage --inplace <1|2|print> <csv> | --record <round> <csv> | --rows <list> <csv>');
+if (!['--inplace', '--record', '--rows', '--post-build'].includes(mode) || !arg || !file) {
+  console.log('csv-intake: usage --inplace <1|2|print> <csv> | --record <round> <csv> | --rows <list> <csv> | --post-build <round> <csv> [--write]');
   process.exit(1);
 }
-if (mode === '--record' && !/^\d+$/.test(arg)) { console.log('csv-intake: structural=round'); process.exit(1); }
+if ((mode === '--record' || mode === '--post-build') && !/^\d+$/.test(arg)) { console.log('csv-intake: structural=round'); process.exit(1); }
 const abs = path.resolve(file);
 if (!abs.startsWith(PRIV + path.sep)) { console.log('csv-intake: structural=path-outside-private'); process.exit(1); }
 let text;
 try { text = fs.readFileSync(abs, 'utf8'); } catch { console.log('csv-intake: structural=unreadable-file'); process.exit(1); }
-const r = mode === '--inplace' ? analyzeInplace(text, readTable(), readRowMap(), arg)
+const r = mode === '--post-build' ? postBuild(text, readTable(), fs.readFileSync(R27, 'utf8'))
+  : mode === '--inplace' ? analyzeInplace(text, readTable(), readRowMap(), arg)
   : mode === '--rows' ? analyzeRows(text, readTable(), arg.split(',')) : analyzeRecord(text, readTable(), arg);
+if (r.rc === 0 && mode === '--post-build' && argv.includes('--write')) fs.writeFileSync(R27, r.text);
 console.log(r.out.join('\n'));
 process.exit(r.rc);

@@ -40,6 +40,8 @@
 //                       value on row 23.3; recipe 27 names 5.0.1 only in its Unsupported callouts and Summary for the CISO
 //   V-161.21-PILOT     every scored Pilot cell holds one dated pre-build pass or fail with a reason from the closed set, the Manual cells
 //                       are unchanged, OC-4 to OC-8 carry the same date, and the Verification [PILOT] paragraph states the cells' counts
+//   V-161.21-POSTBUILD  every scored Pilot cell carries one post-build segment under one date (the Manual cells none), and OC-4 to
+//                       OC-8 and the account policy rows carry the post-build reading
 //   The ledger checks read recipe 27, the manifest and the script only. SCRIPTROWS also compares the ledger's Read, Expected and
 //   Scope cells with the script's table byte for byte, and NOSECRETS scans recipe 27 with a row-pinned GUID allowance.
 //
@@ -570,8 +572,9 @@ export function ledgerProblems(text, man) {
 
 // The Stand-alone account policy owner controls (D-32): the subheading once, the OC header, SA-1.1.1 to SA-1.2.4 in order, each
 // disposition in the closed set, each Pilot cell not read or a dated pre-build or post-build reading, and the count line.
-export function accountProblems(text) {
+export function accountProblems(text, r28 = readRaw(RECIPE28)) {
   const P = [];
+  const anchors = stepAnchors(r28);
   const oc = h2Tables(text, 'Owner Controls');
   if (!oc) return { problems: ['the Owner Controls section is missing'], rows: 0 };
   const n = oc.lines.filter((l) => l === ACCT_HEADING).length;
@@ -586,6 +589,8 @@ export function accountProblems(text) {
     if (t.rows.map((c) => c[0]).join(' ') !== SA_IDS.join(' ')) P.push('the account policy rows are not ' + SA_IDS[0] + ' to ' + SA_IDS[SA_IDS.length - 1] + ' once each in order');
     const bad = t.rows.filter((c) => c.length !== OC_HEAD.length || !DISPS.includes(unwrap(c[4])) || !(c[7] === 'not read' || /^(?:pre|post)-build \d{4}-\d{2}-\d{2}: .+$/.test(c[7]))).length;
     if (bad) P.push('account policies: ' + bad + ' row(s) with a wrong shape, disposition or Pilot cell');
+    const unrouted = t.rows.filter((c) => unwrap(c[4]) === 'documented-route' && !anchors.has((c[5]?.match(R28_ROUTE) || [])[2])).length;
+    if (unrouted) P.push('account policies: ' + unrouted + ' documented-route row(s) without a recipe 28 step that exists');
   }
   const cl = oc.lines.filter((l) => l.startsWith('**Account policy controls:**'));
   if (cl.length !== 1 || cl[0] !== '**Account policy controls:** ' + rows + ', outside the CIS totals.') P.push('the Account policy controls line is missing, repeated or differs from the ' + rows + ' rows');
@@ -893,6 +898,44 @@ export function pilotProblems(text) {
   return { problems: P, scored, pass, fail, bOnly };
 }
 
+// The post-build reading (161.22-13): every scored row's Pilot cell carries exactly one post-build segment under the same
+// reason rule as the pre-build one, one date across all cells, none on a Manual row; OC-4 to OC-8 and the SA rows carry it too.
+const POST_SEG = /^; post-build (\d{4}-\d{2}-\d{2}): (pass|fail)(?: \((not set|not installed|no user policy store|unreadable|set-by-non-MDM|possible-default)\))?$/;
+export function postBuildProblems(text) {
+  const T = ledgerTables(text);
+  if (!T.led) return { problems: ['the Rule Ledger section is missing'] };
+  const P = [];
+  const dates = new Set();
+  const segs = (cell) => (cell || '').match(/; post-build [^;]*/g) || [];
+  let pass = 0, fail = 0, nonMdm = 0, dflt = 0, off = 0, manual = 0;
+  for (const t of T.main) for (const c of t.rows) {
+    if (c.length !== MAIN_HEAD.length) continue;
+    const s = segs(c[9]);
+    if (unwrap(c[6]) === 'manual-audit') { if (s.length) manual++; continue; }
+    const m = s.length === 1 ? s[0].match(POST_SEG) : null;
+    const flagged = m && (m[3] === 'set-by-non-MDM' || m[3] === 'possible-default');
+    if (!m || (m[2] === 'pass' && m[3] && !flagged) || (m[2] === 'fail' && flagged)) { off++; continue; }
+    dates.add(m[1]);
+    if (m[2] === 'pass') pass++; else fail++;
+    if (m[3] === 'set-by-non-MDM') nonMdm++;
+    if (m[3] === 'possible-default') dflt++;
+  }
+  if (off) P.push(off + ' scored Pilot cell(s) do not carry exactly one well-formed post-build segment');
+  if (manual) P.push(manual + ' Manual Pilot cell(s) carry a post-build segment');
+  const oc = T.ocT[0] ? T.ocT[0].rows : [];
+  for (const id of ['OC-4', 'OC-5', 'OC-6', 'OC-7', 'OC-8']) {
+    const s = segs((oc.find((r) => r[0] === id) || [])[7]);
+    const m = s.length === 1 ? s[0].match(/^; post-build (\d{4}-\d{2}-\d{2}): (?:pass|fail|yes|no|unread)$/) : null;
+    if (!m) P.push(id + ' Pilot cell does not carry one post-build reading'); else dates.add(m[1]);
+  }
+  const acct = h2Tables(text, 'Owner Controls')?.tables.find((t) => t.heading === ACCT_HEADING);
+  const sa = (acct ? acct.rows : []).map((c) => (c[7] || '').match(/^post-build (\d{4}-\d{2}-\d{2}): (?:pass|fail)$/));
+  if (sa.some((m) => !m)) P.push(sa.filter((m) => !m).length + ' account policy Pilot cell(s) are not one post-build reading');
+  sa.filter(Boolean).forEach((m) => dates.add(m[1]));
+  if (dates.size !== 1) P.push('the post-build cells hold ' + dates.size + ' dates, not one');
+  return { problems: P, pass, fail, nonMdm, dflt };
+}
+
 // A synthetic recipe body whose links all resolve: the Steps link the script and the manifest by their real paths.
 const WIRE_OK = '# T\n\n## Steps\n\n[s](../../' + SCRIPT + ') and [m](../../' + MANIFEST + ') and [r](25-windows-11-autopilot-build.md#step-3-create-the-deployment-profile) and [self](#steps).\n\n## Next\n\n';
 
@@ -1109,13 +1152,13 @@ check('V-161.21-FIXTURES', 'the manifest helper and the row-table helper fire on
     '## Owner Controls', '', '| ' + OC_HEAD.join(' | ') + ' |\n|' + '---|'.repeat(OC_HEAD.length), ...OC_IDS.map((id) => pocRow(id, (o.oc && o.oc[id]) ?? pocCells[id])), '',
     '## Verification', '', o.para ?? ppara, '', '## Rollback/Recovery', '', 'x', '',
   ].join('\n');
-  const saRow = (id, cells = {}) => '| ' + [id, 'C', '`eq 1`', '`R`', cells.d ?? '`planned-route`', 'design item 5', 'Both', cells.p ?? 'not read', '-'].join(' | ') + ' |';
+  const saRow = (id, cells = {}) => '| ' + [id, 'C', '`eq 1`', '`R`', cells.d ?? '`planned-route`', cells.r ?? 'design item 5', 'Both', cells.p ?? 'not read', '-'].join(' | ') + ' |';
   const acctOf = (o = {}) => [
     '# T', '', '## Owner Controls', '', '| ' + OC_HEAD.join(' | ') + ' |\n|' + '---|'.repeat(OC_HEAD.length), ...OC_IDS.map(ocRow), '',
     o.heading ?? ACCT_HEADING, '', o.head ?? '| ' + OC_HEAD.join(' | ') + ' |', '|' + '---|'.repeat(OC_HEAD.length), ...(o.ids ?? SA_IDS).map((id, i) => saRow(id, i === 0 ? (o.first ?? {}) : {})), '',
     o.count ?? '**Account policy controls:** 11, outside the CIS totals.', '', '## Read-Class Rulings', '',
   ].join('\n');
-  const ap = (o) => accountProblems(acctOf(o)).problems.join('; ');
+  const ap = (o) => accountProblems(acctOf(o), S28).problems.join('; ');
   const pl = (o) => pilotProblems(pilotOf(o)).problems.join('; ');
   cases.push(
     ['a clean pre-build ledger stays silent for PILOT', pl(), (p) => p === ''],
@@ -1141,8 +1184,28 @@ check('V-161.21-FIXTURES', 'the manifest helper and the row-table helper fire on
     ['a disposition outside the set fires ACCOUNT', ap({ first: { d: '`default-state`' } }), (p) => p.includes('disposition')],
     ['a Pilot cell outside the forms fires ACCOUNT', ap({ first: { p: 'not yet read' } }), (p) => p.includes('Pilot cell')],
     ['a post-build Pilot cell stays silent for ACCOUNT', ap({ first: { p: 'post-build 2026-12-22: pass' } }), (p) => p === ''],
+    ['a documented-route account row to an existing step stays silent', ap({ first: { d: '`documented-route`', r: r28Link } }), (p) => p === ''],
+    ['a documented-route account row to a missing step fires ACCOUNT', ap({ first: { d: '`documented-route`', r: r28Link.replace('the-thing', 'nothing') } }), (p) => p.includes('without a recipe 28 step')],
     ['a wrong count line fires ACCOUNT', ap({ count: '**Account policy controls:** 12, outside the CIS totals.' }), (p) => p.includes('Account policy controls line')],
     ['an account policy table in the Owner Controls section stays silent for LEDGER', ledgerProblems(ledgerOf().replace('## Decisions Pending the CISO', ACCT_HEADING + '\n\n| ' + OC_HEAD.join(' | ') + ' |\n|' + '---|'.repeat(OC_HEAD.length) + '\n' + saRow('SA-1.1.1') + '\n\n## Decisions Pending the CISO'), lm).join('; '), (p) => p === ''],
+  );
+  // Post-build fixtures: the pilot ledger with a post-build segment on its four scored rows, OC-4 to OC-8 and the SA rows.
+  const PB = '; post-build 2026-12-22: ';
+  const postOf = (o = {}) => pilotOf({
+    a: pcell(PD + ': pass' + PB + 'pass', 'planned-route'), b: pcell(PD + ': pass' + PB + 'pass (possible-default)', 'planned-route'),
+    c: o.c ?? pcell(PD + ': fail' + PB + 'fail (not set)', 'planned-route'), d: pcell(PD + ': fail' + PB + 'fail', 'planned-route'), m: o.m,
+    oc: Object.fromEntries(['OC-4', 'OC-5', 'OC-6', 'OC-7', 'OC-8'].map((id) => [id, (o.oc && o.oc[id]) ?? pocCells[id] + PB + 'yes'])),
+  }).replace('## Verification', ACCT_HEADING + '\n\n| ' + OC_HEAD.join(' | ') + ' |\n|' + '---|'.repeat(OC_HEAD.length) + '\n' + saRow('SA-1.1.1', { p: o.sa ?? PB.slice(2) + 'pass' }) + '\n\n## Verification');
+  const pb = (o) => postBuildProblems(postOf(o)).problems.join('; ');
+  cases.push(
+    ['a clean post-build ledger stays silent for POSTBUILD', pb(), (p) => p === ''],
+    ['a scored cell without a post-build segment fires POSTBUILD', pb({ c: pcell(PD + ': fail', 'planned-route') }), (p) => p.includes('exactly one')],
+    ['two post-build segments fire POSTBUILD', pb({ c: pcell(PD + ': fail' + PB + 'fail' + PB + 'pass', 'planned-route') }), (p) => p.includes('exactly one')],
+    ['a pass with the not set reason fires POSTBUILD', pb({ c: pcell(PD + ': fail' + PB + 'pass (not set)', 'planned-route') }), (p) => p.includes('exactly one')],
+    ['a second post-build date fires POSTBUILD', pb({ c: pcell(PD + ': fail; post-build 2026-12-23: fail', 'planned-route') }), (p) => p.includes('dates, not one')],
+    ['a Manual cell with a post-build segment fires POSTBUILD', pb({ m: pcell('not read (manual audit)' + PB + 'pass') }), (p) => p.includes('Manual Pilot cell')],
+    ['an OC-8 cell without a post-build reading fires POSTBUILD', pb({ oc: { 'OC-8': PD + ': yes' } }), (p) => p.includes('OC-8')],
+    ['an SA cell still not read fires POSTBUILD', pb({ sa: 'not read' }), (p) => p.includes('account policy Pilot')],
   );
   const problems = cases.filter(([, p, test]) => !test(p)).map(([name]) => 'fixture failed: ' + name);
   if (cisCompare('4.10.2', '4.9.1') <= 0 || cisCompare('4.9', '4.9.1') >= 0) problems.push('cisCompare is not an integer segment compare');
@@ -1282,6 +1345,14 @@ check('V-161.21-PILOT', 'every scored Pilot cell holds one dated pre-build pass 
   if (text === null) return bad([RECIPE + ' missing']);
   const r = pilotProblems(text);
   return r.problems.length ? bad(r.problems) : ok(r.scored + ' scored Pilot cells: ' + r.pass + ' pass, ' + r.fail + ' fail, ' + r.bOnly + ' scoped B only; the [PILOT] paragraph agrees');
+});
+
+// ── V-161.21-POSTBUILD ────────────────────────────────────────────────────────────────────────
+check('V-161.21-POSTBUILD', "every scored Pilot cell carries exactly one post-build segment under one date, the Manual cells carry none, and OC-4 to OC-8 and the account policy rows carry the reading", () => {
+  const text = readRaw(RECIPE);
+  if (text === null) return bad([RECIPE + ' missing']);
+  const r = postBuildProblems(text);
+  return r.problems.length ? bad(r.problems) : ok('post-build: ' + r.pass + ' pass, ' + r.fail + ' fail; ' + r.nonMdm + ' set-by-non-MDM and ' + r.dflt + ' possible-default');
 });
 
 // ── Run ───────────────────────────────────────────────────────────────────────────────────────
