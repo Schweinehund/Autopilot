@@ -334,6 +334,20 @@ async function readOverlap(groupIds, request) {
   return { policies: hit.length, settings, plannedOverlap, tripped: cisT(t0) };
 }
 
+// The devices a group assignment reaches: its device members, and the Windows managed devices of its user members (both transitive).
+async function cisGroupDevices(groupId) {
+  const list = (type, sel) => cisPaged(CIS_BASE + 'groups/' + cisE(groupId) + '/transitiveMembers/microsoft.graph.' + type + '?$count=true&$select=' + sel + '&$top=100', { eventual: true });
+  const d = await list('device', 'id,deviceId');
+  if (d.blocked) return { blocked: d.blocked };
+  const u = await list('user', 'id');
+  if (u.blocked) return { blocked: u.blocked };
+  const md = await cisChunks(u.items, 6, (x) => cisPaged(CIS_BASE + 'users/' + cisE(x.id) + '/managedDevices?$select=id,azureADDeviceId,operatingSystem'));
+  const bad = md.find((m) => m.blocked);
+  if (bad) return { blocked: bad.blocked };
+  const win = [].concat(...md.map((m) => m.items)).filter((m) => /^windows/i.test(m.operatingSystem || ''));
+  return { users: u.items.length, ids: cisUniq(d.items.map((x) => x.deviceId || x.id).concat(win.map((m) => m.azureADDeviceId || m.id))) };
+}
+
 // D-17, D-33: the update ring(s) reaching the pilot, the settings an edit would change and the devices an edit would reach.
 async function readRing(groupIds) {
   const t0 = cisT0();
@@ -358,6 +372,7 @@ async function readRing(groupIds) {
   if (mine.length === 1) {
     const { ring, assigns } = mine[0];
     let devicesReached = 0;
+    const devs = new Set(); // Entra device ids, so a device reached through two groups or through its user counts once
     let unknownTargets = 0;
     const seen = new Set();
     const perGroup = [];
@@ -369,12 +384,13 @@ async function readRing(groupIds) {
         devicesReached += c.n;
       } else if (t === '#microsoft.graph.groupAssignmentTarget' && !seen.has(a.target.groupId)) {
         seen.add(a.target.groupId);
-        const c = await cisCount('groups/' + cisE(a.target.groupId) + '/transitiveMembers/microsoft.graph.device');
-        if (c.blocked) return { blocked: c.blocked };
-        devicesReached += c.n;
-        perGroup.push({ id: a.target.groupId, devices: c.n });
+        const g = await cisGroupDevices(a.target.groupId);
+        if (g.blocked) return { blocked: g.blocked };
+        g.ids.forEach((d) => devs.add(d));
+        perGroup.push({ id: a.target.groupId, devices: g.ids.length, users: g.users });
       } else if (t === '#microsoft.graph.allLicensedUsersAssignmentTarget') unknownTargets++;
     }
+    devicesReached += devs.size;
     const inst = ring.installationSchedule || {};
     Object.assign(out, {
       devicesReached, unknownTargets, automaticUpdateMode: ring.automaticUpdateMode, prereleaseFeatures: ring.prereleaseFeatures,
@@ -601,21 +617,27 @@ await t('a tripwire key drops the response and is counted', async () => {
   const r = norm(await ctx.readGroup('g1', 'p1'));
   eq([r.members, r.tripped, norm(ctx.tripwireTotals()).tripped], [0, 1, 1]);
 });
-await t('ring assigned to two groups sums device counts; scheduled mode and enums', async () => {
+await t('ring reach: device members plus the Windows devices of user members, each device once; a blocked user read is reported; scheduled mode and enums', async () => {
   const ring = { id: 'r1', displayName: 'Ring', '@odata.type': '#t.wufb', automaticUpdateMode: 'autoInstallAndRebootAtScheduledTime', prereleaseFeatures: 'notAllowed',
     userPauseAccess: 'enabled', installationSchedule: { scheduledInstallDay: 'everyday' } };
   const other = { id: 'r2', displayName: 'Other', automaticUpdateMode: 'userDefined' };
+  let deny = false;
   const ctx = mkCtx([
     [/deviceConfigurations\?/, () => J(200, { value: [{ id: 'r1', '@odata.type': '#microsoft.graph.windowsUpdateForBusinessConfiguration' }, { id: 'r2', '@odata.type': '#microsoft.graph.windowsUpdateForBusinessConfiguration' }, { id: 'x1', '@odata.type': '#microsoft.graph.windows10CustomConfiguration' }] })],
     [/deviceConfigurations\/r1$/, () => J(200, ring)],
     [/deviceConfigurations\/r2$/, () => J(200, other)],
     [/deviceConfigurations\/r1\/assignments/, () => J(200, { value: [{ target: { '@odata.type': '#microsoft.graph.groupAssignmentTarget', groupId: 'gA' } }, { target: { '@odata.type': '#microsoft.graph.groupAssignmentTarget', groupId: 'gB' } }] })],
     [/deviceConfigurations\/r2\/assignments/, () => J(200, { value: [{ target: { '@odata.type': '#microsoft.graph.groupAssignmentTarget', groupId: 'gZ' } }] })],
-    [/groups\/gA\/transitiveMembers/, () => J(200, { '@odata.count': 2, value: [] })],
-    [/groups\/gB\/transitiveMembers/, () => J(200, { '@odata.count': 5, value: [] })],
+    [/groups\/gA\/transitiveMembers\/microsoft\.graph\.device/, () => J(200, { value: [{ id: 'o1', deviceId: 'd1' }, { id: 'o2', deviceId: 'd2' }] })],
+    [/groups\/gB\/transitiveMembers\/microsoft\.graph\.user/, () => J(200, { value: [{ id: 'u1' }, { id: 'u2' }] })],
+    [/groups\/g[AB]\/transitiveMembers/, () => J(200, { value: [] })],
+    [/users\/u1\/managedDevices/, () => J(200, { value: [{ id: 'm1', azureADDeviceId: 'd1', operatingSystem: 'Windows' }, { id: 'm3', azureADDeviceId: 'd3', operatingSystem: 'Windows' }] })],
+    [/users\/u2\/managedDevices/, () => (deny ? J(403, {}) : J(200, { value: [{ id: 'm4', azureADDeviceId: 'd4', operatingSystem: 'Windows' }, { id: 'm5', azureADDeviceId: 'd5', operatingSystem: 'iOS' }] }))],
   ]);
   const r = norm(await ctx.readRing(['gA']));
-  eq([r.rings, r.toBuildA, r.devicesReached, r.scheduledMode, r.scheduledInstallDay, r.automaticUpdateMode, r.userPauseAccess], [2, 1, 7, true, 'everyday', 'autoInstallAndRebootAtScheduledTime', 'enabled'], 'ring');
+  eq([r.rings, r.toBuildA, r.devicesReached, r.scheduledMode, r.scheduledInstallDay, r.automaticUpdateMode, r.userPauseAccess], [2, 1, 4, true, 'everyday', 'autoInstallAndRebootAtScheduledTime', 'enabled'], 'ring');
+  deny = true;
+  eq(norm(await ctx.readRing(['gA'])), { blocked: '403' }, 'an unread user is never a silent 0');
 });
 await t('a network failure is retried, then reported as blocked and never thrown', async () => {
   const once = mkCtx([[/groups\/g1\/members/, (u, st) => { st.n = (st.n || 0) + 1; if (st.n === 1) throw new TypeError('Failed to fetch'); return J(200, { value: [{ id: 'p1' }] }); }]]);
