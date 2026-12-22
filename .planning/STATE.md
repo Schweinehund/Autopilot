@@ -5,16 +5,16 @@ milestone_name: phase summary (Phases 160-167) — IN PROGRESS
 current_phase: "161.20"
 current_phase_name: "macOS baseline gap build: iCloud Analytics off, Mac App Store off, Location Services on (recipe 22), plus decision-memo outcomes and CIS report on the build groups"
 status: executing
-stopped_at: Completed 161.22-06-PLAN.md
-last_updated: "2026-12-21T23:17:52.959Z"
+stopped_at: Completed 161.22-07-PLAN.md
+last_updated: "2026-12-22T02:27:35.682Z"
 last_activity: 2026-12-18
 last_activity_desc: Phase 161.20 execution started
-state_head: 25efc1f01fb931ce89f97807fa37fed662f653e3
+state_head: 1a02ab72efbc8d427e2231470f4cd1e9497f5409
 progress:
   total_phases: 30
   completed_phases: 3
   total_plans: 175
-  completed_plans: 158
+  completed_plans: 159
   percent: 10
 ---
 
@@ -237,6 +237,7 @@ Previous activity: 2026-11-25 - recipe 18 owner pilot Steps 1-6 and Verification
 | Phase 161.22 P04 | 3h | 3 tasks | 21 files |
 | Phase 161.22 P05 | 12 min | 3 tasks | 5 files |
 | Phase 161.22 P06 | 7h31m | 3 tasks | 12 files |
+| Phase 161.22 P07 | 3h4m | 3 tasks | 10 files |
 
 ## Accumulated Context
 
@@ -374,6 +375,9 @@ Previous activity: 2026-11-25 - recipe 18 owner pilot Steps 1-6 and Verification
 - [Phase 161.22]: 161.22-04: laps.json is generated but held (Entra LAPS off); no row-map line for 107.x, so recipe 27 projects those rows from their pre-build cell
 - [Phase 161.22]: 161.22-04: row 49.8 is a named gap (no value child in the catalog read); delivered rows 313, gaps 17
 - [Phase 161.22]: Wave 1 shipped as six policies; the LAPS policy is held by owner ruling and WIN-20 completes with the 107.x rows as a named owner-held blocker
+- [Phase 161.22]: 161.22-07: rows 90.1, 90.3, 90.9, 90.11, 90.18, 90.23 and 90.28 (No One user rights) are check-only under RP-5 after a device 65000; user-rights body 34 to 27 settings, planned-route 316, check-only 7, projected pass stays 299
+- [Phase 161.22]: 161.22-07 OPEN: the live user-rights policy still holds 34 settings; update it to the committed 27-setting body with a read-back under an owner GO at the 161.22-08 checkpoint (updatePolicy in 08 Task 1), before the 161.22-10 policy-status gate
+- [Phase 161.22]: 161.22-07: owner rulings 2026-12-21: the fingerprint sign-in symptom is CIS 49.6, accepted as expected; the local administrators policy (scope LOCALADMIN) written to build A only; LAPS stays held
 
 ### Pending Todos
 
@@ -719,8 +723,8 @@ docs/android-lifecycle/01-android-prerequisites.md
 
 ## Session Continuity
 
-Last session: 2026-12-21T23:17:37.994Z
-Stopped at: Completed 161.22-06-PLAN.md
+Last session: 2026-12-22T02:27:19.984Z
+Stopped at: Completed 161.22-07-PLAN.md
 Resume file: None
 
 Next action: `/gsd-execute-phase 161` (resumes 161-04 at Task 2; safe-resume gate will flag the three Task 1 commits)
