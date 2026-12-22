@@ -4,7 +4,7 @@
 //   --check       write nothing; print the PROJECTED line; exit 1 if any cell differs from the rule or is missing
 //   --self-test   synthetic rows for each branch of the rule, a header insert and an idempotent second write
 // Rule (161.22-05-PLAN.md "Projected rule"): documented-route -> pass; planned-route with a ROWMAP row on device scope -> pass;
-// on user scope -> fail (pending) when the Read cell names a device store, else pass; row 104.4 -> pass only when ring.json
+// on user scope -> fail (pending) when the Read cell names a device store, else pass (the per-user store under HKLM, a {SID} path, is a user store); row 104.4 -> pass only when ring.json
 // carries installationSchedule; planned-route with no ROWMAP row and check-only -> pass when the Pilot cell reads pass;
 // exception -> fail (exception); decision-pending-CISO -> fail (pending); manual-audit and deferred-L2 -> n/a.
 import fs from 'node:fs';
@@ -30,7 +30,7 @@ export function rule({ disp, cis, pilot, read, map, hasSchedule }) {
   if (cis === '104.4') return hasSchedule ? 'pass' : 'fail (pending)';
   if (disp === 'documented-route') return 'pass';
   if (disp === 'planned-route' && map) {
-    if (map.scope === 'user') return DEVICE_STORE.test(read) ? 'fail (pending)' : 'pass';
+    if (map.scope === 'user') return DEVICE_STORE.test(read) && !read.includes('{SID}') ? 'fail (pending)' : 'pass';
     return 'pass';
   }
   return PILOT_PASS.test(pilot) ? 'pass' : 'fail (pending)';
@@ -97,6 +97,7 @@ function selfTest() {
   t('planned device map', rule({ ...base, disp: 'planned-route', map: { scope: 'device' } }), 'pass');
   t('planned user map, device store', rule({ ...base, disp: 'planned-route', map: { scope: 'user' } }), 'fail (pending)');
   t('planned user map, user store', rule({ ...base, disp: 'planned-route', map: { scope: 'user' }, read: 'HKCU\\X' }), 'pass');
+  t('planned user map, per-user store under HKLM', rule({ ...base, disp: 'planned-route', map: { scope: 'user' }, read: 'HKLM\\P\\{SID}\\A:B' }), 'pass');
   t('104.4 without schedule', rule({ ...base, cis: '104.4', disp: 'planned-route', map: { scope: 'device' } }), 'fail (pending)');
   t('104.4 with schedule', rule({ ...base, cis: '104.4', disp: 'planned-route', map: { scope: 'device' }, hasSchedule: true }), 'pass');
   t('planned no map, pilot pass', rule({ ...base, disp: 'planned-route', pilot: 'pre-build 2026-12-19: pass (possible-default)' }), 'pass');
