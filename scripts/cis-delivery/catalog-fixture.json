@@ -6086,6 +6086,37 @@
       ],
       "childIds": []
     },
+    "device_vendor_msft_policy_config_update_managepreviewbuilds": {
+      "id": "device_vendor_msft_policy_config_update_managepreviewbuilds",
+      "@odata.type": "#microsoft.graph.deviceManagementConfigurationChoiceSettingDefinition",
+      "options": [
+        {
+          "itemId": "device_vendor_msft_policy_config_update_managepreviewbuilds_0",
+          "optionValue": 0,
+          "displayName": "Disable Preview builds",
+          "childIds": []
+        },
+        {
+          "itemId": "device_vendor_msft_policy_config_update_managepreviewbuilds_1",
+          "optionValue": 1,
+          "displayName": "Disable Preview builds once the next release is public",
+          "childIds": []
+        },
+        {
+          "itemId": "device_vendor_msft_policy_config_update_managepreviewbuilds_2",
+          "optionValue": 2,
+          "displayName": "Enable Preview builds",
+          "childIds": []
+        },
+        {
+          "itemId": "device_vendor_msft_policy_config_update_managepreviewbuilds_3",
+          "optionValue": 3,
+          "displayName": "Preview builds is left to user selection",
+          "childIds": []
+        }
+      ],
+      "childIds": []
+    },
     "device_vendor_msft_policy_config_userrights_accesscredentialmanagerastrustedcaller": {
       "id": "device_vendor_msft_policy_config_userrights_accesscredentialmanagerastrustedcaller",
       "@odata.type": "#microsoft.graph.deviceManagementConfigurationSimpleSettingCollectionDefinition",

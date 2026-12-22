@@ -14,7 +14,7 @@
 //   V-161.22-FIXTURE    the committed catalog fixture holds only the trimmed fields, lower-case unique IDs and a family per template
 //   V-161.22-POLICIES   every policy body parses, uses LF only, has a placeholder name, the windows10 platform and a non-empty
 //                       settings array; every setting ID and choice value exists in the fixture; no ID sits in two files; no
-//                       Update CSP ID or legacy DeviceLock node; every string is a number, an option, a well-known SID or a
+//                       Update CSP ID (row 104.3's node excepted, D-17 amendment) or legacy DeviceLock node; every string is a number, an option, a well-known SID or a
 //                       placeholder; the compliance body has one 24-hour block action
 //   V-161.22-NOSECRETS  no e-mail shape, no domain-shaped SID and no GUID outside the fixture and the all-zero constant, counts only
 //   V-161.22-ROWMAP     the row map: exact header, every row once, closed policy keys, every setting in its policy body, every body
@@ -29,7 +29,7 @@ import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import process from 'node:process';
-import { PUBLIC_STRING, DOMAIN_SID, LEGACY_DEVICELOCK, DEF_FIELDS, TPL_FIELDS, ROWMAP_HEADER } from '../cis-delivery/generate-cis-policies.mjs';
+import { PUBLIC_STRING, DOMAIN_SID, LEGACY_DEVICELOCK, UPDATE_IN_CSP, DEF_FIELDS, TPL_FIELDS, ROWMAP_HEADER } from '../cis-delivery/generate-cis-policies.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const VERBOSE = process.argv.slice(2).includes('--verbose');
@@ -129,7 +129,7 @@ export function bodyProblems(files, fx) {
     for (const { id, inst, inGroup } of instances(b)) {
       const d = fx.settings[id] || (listed.has(id) ? {} : null);
       if (!d) { P.push(name + ': setting ID not in the fixture: ' + id); continue; }
-      if (/_policy_config_update_/.test(id)) P.push(name + ': Update CSP setting ID ' + id);
+      if (/_policy_config_update_/.test(id) && id !== UPDATE_IN_CSP) P.push(name + ': Update CSP setting ID ' + id);
       if (legacy.test(id)) P.push(name + ': legacy DeviceLock node ' + id);
       if (!inGroup && !inst.settingInstanceTemplateReference && false) P.push('unreachable');
       const top = instances(b).find((x) => x.id === id);
@@ -248,6 +248,7 @@ const FIXTURE_CASES = () => {
   out.push(['policy check fires on a free-text string', () => bodyProblems({ ...files, 'audit.json': body('<POLICY_NAME_AUDIT>', [sm('c_d', ['Welcome', 'to', 'the', 'site'].join(' '))]) }, fx).some((p) => /string value/.test(p))]);
   out.push(['policy check fires on a domain-shaped SID in a string', () => bodyProblems({ ...files, 'audit.json': body('<POLICY_NAME_AUDIT>', [sm('c_d', ['*S-1-5', '21', '1', '2', '3'].join('-'))]) }, fx).some((p) => /string value/.test(p))]);
   out.push(['policy check fires on an Update CSP setting ID', () => bodyProblems({ ...files, 'audit.json': body('<POLICY_NAME_AUDIT>', [sm('device_vendor_msft_policy_config_update_x', 1)]) }, { ...fx, settings: { ...fx.settings, device_vendor_msft_policy_config_update_x: fx.settings.c_d } }).some((p) => /Update CSP/.test(p))]);
+  out.push(['policy check allows the one Update CSP ID row 104.3 needs', () => !bodyProblems({ ...files, 'audit.json': body('<POLICY_NAME_AUDIT>', [sm(UPDATE_IN_CSP, 1)]) }, { ...fx, settings: { ...fx.settings, [UPDATE_IN_CSP]: fx.settings.c_d } }).some((p) => /Update CSP/.test(p))]);
   out.push(['policy check fires on a legacy DeviceLock node', () => { const id = 'device_vendor_msft_policy_config_devicelock_' + ['min', 'device', 'password', 'length'].join(''); return bodyProblems({ ...files, 'audit.json': body('<POLICY_NAME_AUDIT>', [sm(id, 1)]) }, { ...fx, settings: { ...fx.settings, [id]: fx.settings.c_d } }).some((p) => /legacy/.test(p)); }]);
   out.push(['policy check fires on a compliance body with two actions', () => bodyProblems(withFile('compliance.json', { scheduledActionsForRule: [{ scheduledActionConfigurations: [{ actionType: 'block', gracePeriodHours: 24 }, { actionType: 'block', gracePeriodHours: 24 }] }] }), fx).some((p) => /exactly one block/.test(p))]);
   out.push(['shape check fires on an empty settings array and a carriage return', () => policyShapeProblems({ 'x.json': JSON.stringify({ name: '<POLICY_NAME_X>', platforms: 'windows10', settings: [] }) }).length > 0 && policyShapeProblems({ 'x.json': '{\r\n}' }).some((p) => /carriage/.test(p))]);

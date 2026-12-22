@@ -98,7 +98,6 @@ SA-1.2.4	account-policy	device_vendor_msft_policy_config_devicelock_accountlocko
 4.7.11	printing	device_vendor_msft_policy_config_printers_pointandprintrestrictions_pointandprint_nowarningnoelevationonupdate_enum	device	choice	pair
 4.10.20.1.2	printing	user_vendor_msft_policy_config_admx_icm_disablewebpnpdownload_1	user	choice	map
 104.1	ring	ring:automaticUpdateMode	device	ring	map
-104.3	ring	ring:prereleaseFeatures	device	ring	map
 104.4	ring	ring:installationSchedule	device	ring	map
 104.5	ring	ring:userPauseAccess	device	ring	map
 4.4.1	security-options	device_vendor_msft_policy_config_mssecurityguide_applyuacrestrictionstolocalaccountsonnetworklogon	device	choice	pair
@@ -276,6 +275,7 @@ OC-8	store-apps	device_vendor_msft_policy_config_admx_windowsstore_removewindows
 99.2	system-csp	device_vendor_msft_policy_config_windowsinkworkspace_allowwindowsinkworkspace	device	choice	pair
 102.1	system-csp	device_vendor_msft_policy_config_windowssandbox_allowclipboardredirection	device	choice	pair
 102.2	system-csp	device_vendor_msft_policy_config_windowssandbox_allownetworking	device	choice	pair
+104.3	system-csp	device_vendor_msft_policy_config_update_managepreviewbuilds	device	choice	map
 105.1	system-csp	device_vendor_msft_policy_config_wirelessdisplay_requirepinforpairing	device	choice	pair
 OC-5	system-csp	device_vendor_msft_policy_config_system_allowlocation	device	choice	pair
 90.2	user-rights	device_vendor_msft_policy_config_userrights_accessfromnetwork	device	collection	map

@@ -2409,6 +2409,14 @@
     "82.33": {
       "key": "services",
       "gap": "rp5-no-catalog-node"
+    },
+    "104.3": {
+      "key": "system-csp",
+      "id": "device_vendor_msft_policy_config_update_managepreviewbuilds",
+      "value": {
+        "choice": 0
+      },
+      "reason": "triage-d10"
     }
   },
   "include": [

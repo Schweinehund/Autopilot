@@ -100,6 +100,8 @@ export function scopeVariants(pair) {
 const SECURITY_OPTIONS = new Set(['LocalPoliciesSecurityOptions', 'LanmanServer', 'LanmanWorkstation', 'MSSecurityGuide',
   'MSSLegacy', 'ADMX_MSS-legacy', 'LocalSecurityAuthority', 'DeviceGuard', 'VirtualizationBasedTechnology',
   'CredentialsDelegation', 'ADMX_CredSsp', 'CredentialsUI', 'ADMX_CredUI', 'CredentialProviders', 'WindowsLogon']);
+// D-17 amendment 2026-12-22: row 104.3 only. The ring left this node unset on the pilot, so the settings catalog delivers it.
+export const UPDATE_IN_CSP = 'device_vendor_msft_policy_config_update_managepreviewbuilds';
 const STORE = new Set(['ApplicationManagement', 'DesktopAppInstaller', 'ADMX_WindowsStore']);
 const PRINTING = new Set(['Printers', 'ADMX_Printing', 'ADMX_Printing2', 'ADMX_ICM']);
 
@@ -222,7 +224,7 @@ export function deriveAll(rows, ledger, map, opts = {}) {
   for (const { row, entry } of [...selected, ...pending]) {
     const e = entry || {};
     const isPending = pending.some((p) => p.row.cis === row.cis);
-    const ring = /^Update\//.test(row.pair);
+    const ring = /^Update\//.test(row.pair) && e.id !== UPDATE_IN_CSP;
     let rule = ring ? null : valueRule(row, e);
     // A backing-store row reads a registry value whose polarity can differ from the policy state, so it needs an explicit MAP value.
     if (rule && !rule.gap && row.store === 'backing' && e.value === undefined) rule = { gap: 'backing-polarity-undecided' };
@@ -245,7 +247,7 @@ export function deriveAll(rows, ledger, map, opts = {}) {
   }
   const live = out.filter((o) => !o.pending);
   const request = [...new Set(out.flatMap((o) => [o.id, ...o.variants]).filter(Boolean))].sort();
-  const bad = request.filter((x) => /_update_/.test(x) || x !== x.toLowerCase());
+  const bad = request.filter((x) => (/_update_/.test(x) && x !== UPDATE_IN_CSP) || x !== x.toLowerCase());
   for (const b of bad) problems.push(`request holds an Update CSP or upper-case ID: ${b}`);
   return {
     problems, out, request, skipped,
@@ -545,7 +547,7 @@ export function build(fx, derived, map, opts = {}) {
   files['ring.json'] = ringBody(opts);
   // row map: every delivered row once; held keys (the owner's hold) and gaps carry no row
   const placeOf = (n) => n.key;
-  const ringProp = { '104.1': 'automaticUpdateMode', '104.3': 'prereleaseFeatures', '104.4': 'installationSchedule', '104.5': 'userPauseAccess' };
+  const ringProp = { '104.1': 'automaticUpdateMode', '104.4': 'installationSchedule', '104.5': 'userPauseAccess' };
   const rm = rowsOut.filter((r) => !held[placeOf(r.node)]).map((r) => ({ cis: r.cis, policy: placeOf(r.node), setting: r.node.id, scope: /^user_/.test(r.node.id) ? 'user' : 'device', kind: kindOf(r.node), source: r.src }));
   for (const o of derived.out) if (o.src === 'ring' && !o.pending) rm.push({ cis: o.cis, policy: 'ring', setting: `ring:${ringProp[o.cis]}`, scope: 'device', kind: 'ring', source: 'map' });
   rm.sort((a, b) => (a.policy < b.policy ? -1 : a.policy > b.policy ? 1 : cisCmp(a.cis, b.cis)));
@@ -743,11 +745,18 @@ function selfTest() {
     assert.equal(r.counts.planned, 0);
   });
   t('D-17: an Update/ row goes to the ring and gets no setting ID', () => {
-    const r = deriveAll([rowOf('104.3', { pair: 'Update/ManagePreviewBuilds' })], led('104.3'), {});
+    const r = deriveAll([rowOf('104.5', { pair: 'Update/SetDisablePauseUXAccess' })], led('104.5'), {});
     assert.equal(r.out[0].key, 'ring');
     assert.equal(r.out[0].id, null);
     assert.equal(r.request.length, 0);
     assert.equal(r.counts.ring, 1);
+  });
+  t('D-17 amendment: only the ManagePreviewBuilds node may leave the ring; any other Update node named in MAP stays on it', () => {
+    const go = (cis, pair, id) => deriveAll([rowOf(cis, { pair })], led(cis), { rows: { [cis]: { key: 'system-csp', id, value: { choice: 0 } } } });
+    const a = go('104.3', 'Update/ManagePreviewBuilds', UPDATE_IN_CSP);
+    assert.deepEqual([a.out[0].key, a.out[0].id, a.counts.ring, a.problems.length], ['system-csp', UPDATE_IN_CSP, 0, 0]);
+    const b = go('104.5', 'Update/SetDisablePauseUXAccess', 'device_vendor_msft_policy_config_update_setdisablepauseuxaccess');
+    assert.deepEqual([b.out[0].key, b.out[0].id, b.counts.ring], ['ring', null, 1]);
   });
   t('D-32: a legacy DeviceLock node is refused', () => {
     const legacy = `devicelock_${['min', 'device', 'password', 'length'].join('')}`;
@@ -792,11 +801,11 @@ function selfTest() {
       ['user_vendor_msft_policy_config_admx_windowsexplorer_shellprotocolprotectedmodetitle_1',
         'device_vendor_msft_policy_config_admx_windowsexplorer_shellprotocolprotectedmodetitle_2']);
   });
-  t('real inputs: no safety problem, four ring rows, eleven SA rows, 104.2, 82.10 and 49.26 skipped as exceptions', () => {
+  t('real inputs: no safety problem, three ring rows, eleven SA rows, 104.2, 82.10 and 49.26 skipped as exceptions', () => {
     const map = readJson(PATHS.map);
     const r = deriveAll(realRows, parseLedger(md), map);
     assert.deepEqual(r.problems, []);
-    assert.equal(r.counts.ring, 4);
+    assert.equal(r.counts.ring, 3);
     assert.equal(r.out.filter((o) => /^SA-/.test(o.cis)).length, 11);
     assert.ok(r.skipped.some((x) => x.cis === '104.2' && x.reason === 'exception'));
     assert.ok(r.skipped.some((x) => x.cis === '82.10' && x.reason === 'exception'));
@@ -876,9 +885,9 @@ function selfTest() {
     const bad = { ...map, groups: { 'device_vendor_msft_dmclient_provider_{providerid}': [{ id: 'device_vendor_msft_dmclient_provider_{providerid}_providerid', string: 'x' }] } };
     assert.throws(() => build(fx, derived, bad), /fixed group child not in the catalog fixture/);
   });
-  t('D-17, D-32: no emitted file holds an Update CSP setting ID or a legacy DeviceLock node', () => {
+  t('D-17, D-32: the only Update CSP setting ID emitted is ManagePreviewBuilds, set to 0, and no legacy DeviceLock node is', () => {
     const text = Object.values(emitted().r.files).map(stringify).join('\n').toLowerCase();
-    assert.equal(/_policy_config_update_/.test(text), false);
+    assert.deepEqual(text.match(/[a-z_]*_policy_config_update_[a-z0-9_]*/g).sort(), [UPDATE_IN_CSP, UPDATE_IN_CSP, `${UPDATE_IN_CSP}_0`]); // the body's definition and value, and the row map
     assert.equal(LEGACY_DEVICELOCK.test(text), false);
   });
   t('D-05: a setting ID appears in at most one emitted file', () => {
@@ -901,7 +910,7 @@ function selfTest() {
     const d = build(fx, derived, map, { complianceAv: 'drop' }).files['compliance.json'];
     assert.equal('antivirusRequired' in d || 'antiSpywareRequired' in d, false);
   });
-  t('D-17: the ring body carries the ring type and only the two properties rows 104.3 and 104.5 need', () => {
+  t('D-17: the ring body carries the ring type and only its two properties (the pre-release one stays as written, though row 104.3 left the ring)', () => {
     const ring = emitted().r.files['ring.json'];
     assert.deepEqual(Object.keys(ring), ['@odata.type', 'prereleaseFeatures', 'userPauseAccess']);
     assert.equal(ring['@odata.type'], '#microsoft.graph.windowsUpdateForBusinessConfiguration');
@@ -915,14 +924,14 @@ function selfTest() {
     for (const m of ['userDefined', 'other']) assert.throws(() => ringBody({ ringMode: m }), /ring-mode/);
     assert.throws(() => ringBody(emitOpts(['--emit', '--ring-mode'], {})), /ring-mode/);
   });
-  t('D-33: no ruling puts a property outside the closed set in the ring body, and every property has its ring row', () => {
+  t('D-33: no ruling puts a property outside the closed set in the ring body, and every property but the kept pre-release one has its ring row', () => {
     const { derived, map, fx } = emitted();
     const bodies = [{}, ...RING_MODES.map((ringMode) => ({ ringMode })), ...RING_SCHEDULED.map((ringMode) => ({ ringMode, ringSchedule: 'everyday' }))];
     for (const o of bodies) {
       const x = build(fx, derived, map, o);
       const rows = x.rows.filter((q) => q.policy === 'ring').map((q) => q.setting);
       const props = Object.keys(x.files['ring.json']).filter((k) => k !== '@odata.type');
-      assert.equal(props.every((k) => ['automaticUpdateMode', 'installationSchedule', 'prereleaseFeatures', 'userPauseAccess'].includes(k) && rows.includes(`ring:${k}`)), true);
+      assert.equal(props.every((k) => ['automaticUpdateMode', 'installationSchedule', 'prereleaseFeatures', 'userPauseAccess'].includes(k) && (k === 'prereleaseFeatures' || rows.includes(`ring:${k}`))), true);
       assert.equal(props.length, 2 + Object.keys(o).length);
       if (o.ringSchedule) assert.deepEqual(x.files['ring.json'].installationSchedule, { '@odata.type': '#microsoft.graph.windowsUpdateScheduledInstall', scheduledInstallDay: 'everyday' });
     }
