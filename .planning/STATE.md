@@ -5,16 +5,16 @@ milestone_name: phase summary (Phases 160-167) — IN PROGRESS
 current_phase: "161.20"
 current_phase_name: "macOS baseline gap build: iCloud Analytics off, Mac App Store off, Location Services on (recipe 22), plus decision-memo outcomes and CIS report on the build groups"
 status: executing
-stopped_at: Completed 161.22-08-PLAN.md
-last_updated: "2026-12-22T03:24:28.993Z"
+stopped_at: Completed 161.22-09-PLAN.md
+last_updated: "2026-12-22T04:11:12.720Z"
 last_activity: 2026-12-18
 last_activity_desc: Phase 161.20 execution started
-state_head: 50d01c01d43a65ca55c700bad04a1344aeaaf7a6
+state_head: 6c6d060f5ce8975bdd7c636cc5eb53644e82c706
 progress:
   total_phases: 30
   completed_phases: 3
   total_plans: 175
-  completed_plans: 160
+  completed_plans: 161
   percent: 10
 ---
 
@@ -239,6 +239,7 @@ Previous activity: 2026-11-25 - recipe 18 owner pilot Steps 1-6 and Verification
 | Phase 161.22 P06 | 7h31m | 3 tasks | 12 files |
 | Phase 161.22 P07 | 3h4m | 3 tasks | 10 files |
 | Phase 161.22 P08 | 47min | 2 tasks | 10 files |
+| Phase 161.22 P09 | 39min | 3 tasks | 8 files |
 
 ## Accumulated Context
 
@@ -382,6 +383,9 @@ Previous activity: 2026-11-25 - recipe 18 owner pilot Steps 1-6 and Verification
 - [Phase 161.22]: Owner ruling 2026-12-22: printer testing deferred until the rest of the build is done; print-server and direct-IP routes, the per-model print test and print exception rulings carried to backlog 999.103
 - [Phase 161.22]: Serverless print client assigned to build A only; its service runs as LocalSystem; no print exception ruled, rows 4.7.8, 4.7.10, 4.7.11 and 4.10.20.1.2 stay planned-route
 - [Phase 161.22]: Live user-rights policy updated to the committed 27-setting body, read back as a match, build A only
+- [Phase 161.22]: 161.22-09: delegated auto-picks 2026-12-22 (adversarial review): D21 keep-av, D22 live-with, 104.4 gap-named; the SentinelOne registration in Security Center stays open for design item 6
+- [Phase 161.22]: 161.22-09: owner GO 2026-12-22: compliance policy on build A only (minimum build 10.0.26100.0, 24-hour grace) and the ring PATCH, install mode kept; both read back as a match
+- [Phase 161.22]: 161.22-09: the All Devices compliance policy also carries three SentinelOne checks, so it blocks build A until SentinelOne is on it; owner GO 2026-12-22 assigned the existing SentinelOne app to build A as required (design item 6 pulled forward in part); install, Security Center registration and compliance are unread
 
 ### Pending Todos
 
@@ -727,8 +731,8 @@ docs/android-lifecycle/01-android-prerequisites.md
 
 ## Session Continuity
 
-Last session: 2026-12-22T03:24:13.737Z
-Stopped at: Completed 161.22-08-PLAN.md
+Last session: 2026-12-22T04:08:57.605Z
+Stopped at: Completed 161.22-09-PLAN.md
 Resume file: None
 
 Next action: `/gsd-execute-phase 161` (resumes 161-04 at Task 2; safe-resume gate will flag the three Task 1 commits)
