@@ -1985,3 +1985,12 @@ Plans:
 
 Plans:
 - [ ] TBD (promote with /gsd-review-backlog when ready)
+
+### Phase 999.104: Windows Autopilot stops with 8018000a after an Intune wipe of a build A device (BACKLOG)
+
+**Goal:** [Captured for future planning] From Phase 161.22 plan 10 (2026-12-22): after an Intune wipe of the build A pilot that succeeded, Windows Autopilot stopped once with 8018000a (device already enrolled). The owner disabled the device in My Account and retried, and setup completed. Whether the disable or the retry fixed it isn't proven. Afterwards the device had one Intune record and the same Entra object, enabled and still in the build A group. Recipe 25 Step 8 doesn't cover this error, and `docs/error-codes/01-mdm-enrollment.md` gives a different remedy (retire and delete a stale Intune record, then retry). Find the cause and the smallest working fix, add it to recipe 25 Step 8, and reconcile it with the error-code row. In the same edit, update Step 8's paragraph on the 161.19 wipe failure, because a later Intune wipe of the same pilot worked; the cause of that failure stays unknown.
+**Requirements:** TBD
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (promote with /gsd-review-backlog when ready)
