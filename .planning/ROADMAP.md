@@ -864,7 +864,7 @@ Plans:
 - [x] 161.22-05-PLAN.md — Recipe 27 before delivery: Projected column, ruled exceptions and dispositions, Stand-alone account-policy owner controls
 - [x] 161.22-06-PLAN.md — Wave 1 writes under the owner's go-ahead, build A only, in-place read and the Store check (WIN-20)
 - [x] 161.22-07-PLAN.md — Wave 2 writes (account policy, user rights, security options, services, printing) and the in-place read (WIN-21)
-- [x] 161.22-08-PLAN.md — Print routes, one printer per model tested on the pilot, ruled print exceptions (WIN-22)
+- [x] 161.22-08-PLAN.md — Print routes, one printer per model tested on the pilot, ruled print exceptions (WIN-22) [amended 2026-12-22, owner ruling: serverless route only; the other two routes, the print test and any ruling carried to backlog 999.103]
 - [ ] 161.22-09-PLAN.md — Compliance policy, the All Devices policy ruling and the update-ring rows (WIN-23)
 - [ ] 161.22-10-PLAN.md — Wipe, Autopilot and the reading of record in D-31's order, compared with Projected
 - [ ] 161.22-11-PLAN.md — Triage of every mismatch, ruled fixes, final reading round, 999.101 settled or carried (WIN-24)
