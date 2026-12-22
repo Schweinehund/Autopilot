@@ -422,7 +422,8 @@ async function readAllDevicesCompliance(planned) {
     who.push({ id: win[i].id, name: win[i].displayName });
     for (const k of Object.keys(win[i])) {
       const v = win[i][k];
-      if (CIS_META.indexOf(k) >= 0 || v === null || v === false || typeof v === 'object') continue;
+      // A custom compliance script counts by presence, never by content. shortcut: other object-valued properties are still skipped, add one here when a policy uses it.
+      if (CIS_META.indexOf(k) >= 0 || v === null || v === false || (typeof v === 'object' && k !== 'deviceCompliancePolicyScript')) continue;
       settings++;
       if (Object.prototype.hasOwnProperty.call(planned, k)) {
         if (planned[k] !== v) { conflicts++; conflictKeys.push(k); }
@@ -678,6 +679,18 @@ await t('All Devices compliance: conflicts and tightens by property, no names re
   const r = norm(await ctx.readAllDevicesCompliance({ bitLockerEnabled: true, secureBootEnabled: false, osMinimumVersion: '10.0.2' }));
   eq([r.settings, r.conflicts, r.tightens], [4, 2, 1]);
   eq(norm(ctx.privateNames('alldevices')).conflictKeys, ['secureBootEnabled', 'osMinimumVersion'], 'private keys');
+});
+await t('All Devices compliance: a custom compliance script is one tighten by presence, null is none, and its content is not kept', async () => {
+  const run = async (script) => {
+    const ctx = mkCtx([
+      [/deviceCompliancePolicies\?/, () => J(200, { value: [{ '@odata.type': '#microsoft.graph.windows10CompliancePolicy', id: 'c1', displayName: 'Pol', bitLockerEnabled: true, deviceCompliancePolicyScript: script }] })],
+      [/deviceCompliancePolicies\/c1\/assignments/, () => J(200, { value: [{ target: { '@odata.type': '#microsoft.graph.allDevicesAssignmentTarget' } }] })],
+    ]);
+    const r = norm(await ctx.readAllDevicesCompliance({ bitLockerEnabled: true }));
+    return [r.settings, r.conflicts, r.tightens, JSON.stringify([r, norm(ctx.privateNames('alldevices'))]).includes('RULES')];
+  };
+  eq(await run({ deviceComplianceScriptId: 's1', rulesContent: 'RULES' }), [2, 0, 1, false]);
+  eq(await run(null), [1, 0, 0, false]);
 });
 await t('print inventory: patterns, win32 and msi only, serverless flag', async () => {
   const ctx = mkCtx([[/mobileApps\?/, () => J(200, { value: [
