@@ -18,7 +18,7 @@ audience: admin
 
 Following this recipe yields a ledger of every row in version 5.0.0 of the CIS benchmark for Intune on Windows 11, each with one disposition that says where the row's setting comes from or why it doesn't, and a report-only check that reads a build A device and changes no setting on it. [Recipe 28](28-windows-11-cis-l1-delivery.md) delivers the settings. On 2026-12-22, on the build A pilot that was wiped and set up again with those policies assigned, 304 of the 329 scored rows read pass and 25 read fail. The recipe stays Draft.
 
-The score covers the 329 Automated Level 1 and BitLocker rows. The reading of 2026-12-19, taken before the delivery, passed 41 of them, and it's the baseline that the delivery started from. The script's read locations changed after the delivery, so the two readings come from different versions of the script.
+The score covers the 329 Automated Level 1 and BitLocker rows. The reading of 2026-12-19, taken before the delivery, passed 41 of them, and it's the baseline that the delivery started from. The script's read locations were corrected after the delivery, so the two readings come from different versions of the script.
 
 > Recipe 28 delivers the settings, and on 2026-12-22 the pilot passed 304 of 329 scored rows. The other 25 are exceptions or rows not delivered. This recipe is Draft.
 
