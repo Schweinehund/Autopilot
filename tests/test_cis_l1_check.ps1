@@ -811,19 +811,121 @@ Describe 'Full row table (D-01, D-08, D-14, D-18, D-21, D-40)' {
         (Invoke-CisRow -Row $row -Ctx @{ Bl = $ok }).result | Should -Be 'pass'
         $no = [pscustomobject]@{ Found = $true; Status = 1; Method = 7; Types = @(3) }
         (Invoke-CisRow -Row $row -Ctx @{ Bl = $no }).result | Should -Be 'fail'
+        # D-30: a TPM plus PIN protector (type 4) meets the TPM part; the recovery password is still needed.
+        $pin = [pscustomobject]@{ Found = $true; Status = 1; Method = 7; Types = @(3, 4) }
+        (Invoke-CisRow -Row $row -Ctx @{ Bl = $pin }).result | Should -Be 'pass'
+        $pinOnly = [pscustomobject]@{ Found = $true; Status = 1; Method = 7; Types = @(4) }
+        (Invoke-CisRow -Row $row -Ctx @{ Bl = $pinOnly }).result | Should -Be 'fail'
     }
     # D-41, pilot round 2: a native Policy CSP policy is delivered to PolicyManager current, never to the Policies hive.
-    It 'passes real native rows 104.5 and 82.37 on a value only in the current store, with nothing in the Policies hive' {
-        foreach ($c in @(@('104.5', 'Update', 'SetDisablePauseUXAccess', 1), @('82.37', 'SystemServices', 'ConfigureXboxAccessoryManagementServiceStartupMode', 4))) {
+    It 'passes real native row 104.5 on a value only in the current store, with nothing in the Policies hive' {
+        $row = @($script:Full | Where-Object { $_.cis -eq '104.5' })[0]
+        $row.store | Should -Be 'current'
+        $null = Initialize-PmFake -Marker upper -Value 1 -Area Update -Policy SetDisablePauseUXAccess
+        $r = Invoke-CisPmRow -Row $row -MdmIds @(Get-MdmEnrollmentIds)
+        $r.result | Should -Be 'pass'
+        $r.marker | Should -Be 'mdm'
+        $r.value_state | Should -Be 'match'
+    }
+    # Build A reading 1: the service policies leave only the marker in the current store and the value in the provider store.
+    It 'reads every system-service policy row from the provider store and never from the current store' {
+        $rows = @($script:Full | Where-Object { $_.pair -like 'SystemServices/*' })
+        $rows.Count | Should -Be 19
+        foreach ($row in $rows) {
+            $policy = ($row.pair -split '/')[1]
+            $current = 'software\microsoft\policymanager\current\device\systemservices|' + $policy.ToLowerInvariant()
             $script:Reg = @{}; $script:Children = @{}
-            $row = @($script:Full | Where-Object { $_.cis -eq $c[0] })[0]
-            $row.store | Should -Be 'current'
-            $null = Initialize-PmFake -Marker upper -Value $c[3] -Area $c[1] -Policy $c[2]
-            $r = Invoke-CisPmRow -Row $row -MdmIds @(Get-MdmEnrollmentIds)
-            $r.result | Should -Be 'pass'
-            $r.marker | Should -Be 'mdm'
-            $r.value_state | Should -Be 'match'
+            $null = Initialize-PmFake -Marker upper -Value 4 -Area SystemServices -Policy $policy
+            $script:Reg.ContainsKey($current) | Should -BeTrue
+            $script:Reg.Remove($current)
+            (Invoke-CisPmRow -Row $row -MdmIds @(Get-MdmEnrollmentIds)).result | Should -Be 'pass' -Because $row.cis
+            $script:Reg[$current] = 4
+            foreach ($k in @($script:Reg.Keys | Where-Object { $_ -like '*\providers\*' })) { $script:Reg.Remove($k) }
+            (Invoke-CisPmRow -Row $row -MdmIds @(Get-MdmEnrollmentIds)).value_state | Should -Be 'absent' -Because $row.cis
         }
+    }
+    It 'reads the policy key under its real name, with the space, for five backing rows' {
+        $cases = @(
+            @('4.6.9.1', 'Windows\Network Connections', 'NC_AllowNetBridge_NLA', 0),
+            @('4.6.9.2', 'Windows\Network Connections', 'NC_ShowSharedAccessUI', 0),
+            @('4.6.9.3', 'Windows\Network Connections', 'NC_StdDomainUserSetLocation', 1),
+            @('4.10.9.2', 'Windows\Device Metadata', 'PreventDeviceMetadataFromNetwork', 1),
+            @('4.11.36.1', 'Internet Explorer\Feeds', 'DisableEnclosureDownload', 1)
+        )
+        foreach ($c in $cases) {
+            $row = @($script:Full | Where-Object { $_.cis -eq $c[0] })[0]
+            foreach ($spaced in $true, $false) {
+                $script:Reg = @{}; $script:Children = @{}
+                $null = Initialize-PmFake -Marker upper -Area ($row.pair -split '/')[0] -Policy ($row.pair -split '/')[1]
+                Add-FakeValue -Path ('HKLM\SOFTWARE\Policies\Microsoft\' + $(if ($spaced) { $c[1] } else { $c[1] -replace ' ', '' })) -Name $c[2] -Value $c[3]
+                (Invoke-CisPmRow -Row $row -MdmIds @(Get-MdmEnrollmentIds)).result | Should -Be $(if ($spaced) { 'pass' } else { 'fail' }) -Because $c[0]
+            }
+        }
+    }
+    It 'takes the marker of the device policy, whose name ends in _2, for rows 4.11.18.4 and 4.11.41.1' {
+        $cases = @(
+            @('4.11.18.4', 'ADMX_WindowsExplorer', 'ShellProtocolProtectedModeTitle', 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer', 'PreXPSP2ShellProtocolBehavior', 0),
+            @('4.11.41.1', 'ADMX_WindowsStore', 'DisableOSUpgrade', 'HKLM\SOFTWARE\Policies\Microsoft\WindowsStore', 'DisableOSUpgrade', 1)
+        )
+        foreach ($c in $cases) {
+            $row = @($script:Full | Where-Object { $_.cis -eq $c[0] })[0]
+            foreach ($n in 2, 1) {
+                $script:Reg = @{}; $script:Children = @{}
+                $null = Initialize-PmFake -Marker upper -Area $c[1] -Policy ('{0}_{1}' -f $c[2], $n)
+                Add-FakeValue -Path $c[3] -Name $c[4] -Value $c[5]
+                (Invoke-CisPmRow -Row $row -MdmIds @(Get-MdmEnrollmentIds)).result | Should -Be $(if ($n -eq 2) { 'pass' } else { 'fail' }) -Because $c[0]
+            }
+        }
+    }
+    It 'reads rows 4.10.20.1.2 and 4.11.35.3.2 per user, and one user without the value fails the row' {
+        foreach ($cis in '4.10.20.1.2', '4.11.35.3.2') {
+            $row = @($script:Full | Where-Object { $_.cis -eq $cis })[0]
+            $row.cls | Should -Be 'pm-user'
+            $area, $policy = $row.pair -split '/'
+            $script:Reg = @{}; $script:Children = @{}
+            $guid = Initialize-PmFake -Marker none -Area $area -Policy $policy
+            $sids = 1, 2 | ForEach-Object { 'S-1-5-21-{0}-{1}-{2}-100{3}' -f 111111111, 222222222, 333333333, $_ }
+            foreach ($sid in $sids) {
+                Add-FakeValue -Path "HKLM\SOFTWARE\Microsoft\PolicyManager\current\$sid\$area" -Name "${policy}_WinningProvider" -Value $guid
+                Add-FakeValue -Path "HKLM\SOFTWARE\Microsoft\PolicyManager\Providers\$guid\default\$sid\$area" -Name $policy -Value '<enabled/>'
+            }
+            $r = Invoke-CisRow -Row $row -Ctx @{ MdmIds = @(Get-MdmEnrollmentIds) }
+            $r.result | Should -Be 'pass' -Because $cis
+            $r.value | Should -Be 'users=2'
+            $script:Reg.Remove(("software\microsoft\policymanager\providers\$guid\default\$($sids[1])\$area|$policy").ToLowerInvariant())
+            $r = Invoke-CisRow -Row $row -Ctx @{ MdmIds = @(Get-MdmEnrollmentIds) }
+            $r.result | Should -Be 'fail' -Because $cis
+            $r.value_state | Should -Be 'absent'
+        }
+    }
+    # Inferred from the documented default of 90 minutes: absent passes only while row 15.1 passes.
+    It 'passes row 15.2 with no value only while row 15.1 passes on every enrollment' {
+        $enabledRow = @($script:Full | Where-Object { $_.cis -eq '15.1' })[0]
+        $row = @($script:Full | Where-Object { $_.cis -eq '15.2' })[0]
+        $g1 = Get-FakeGuid; $g2 = Get-FakeGuid -Hex8 '77777777'
+        $cases = @(
+            @{ e1 = 1; e2 = 1; c1 = $null; r = 'pass'; flag = 'possible-default' },
+            @{ e1 = 0; e2 = 0; c1 = $null; r = 'fail'; flag = '-' },
+            @{ e1 = $null; e2 = $null; c1 = $null; r = 'fail'; flag = '-' },
+            @{ e1 = 1; e2 = 0; c1 = $null; r = 'fail'; flag = '-' },
+            @{ e1 = 1; e2 = 1; c1 = 120; r = 'fail'; flag = '-' }
+        )
+        foreach ($c in $cases) {
+            $script:Reg = @{}; $script:Children = @{}
+            foreach ($g in $g1, $g2) { Add-FakeValue -Path "HKLM\SOFTWARE\Microsoft\Enrollments\$g" -Name 'ProviderID' -Value 'MS DM Server' }
+            if ($null -ne $c.e1) { Add-FakeValue -Path "HKLM\SOFTWARE\Microsoft\Enrollments\$g1\ConfigRefresh" -Name 'Enabled' -Value $c.e1 }
+            if ($null -ne $c.e2) { Add-FakeValue -Path "HKLM\SOFTWARE\Microsoft\Enrollments\$g2\ConfigRefresh" -Name 'Enabled' -Value $c.e2 }
+            if ($null -ne $c.c1) { Add-FakeValue -Path "HKLM\SOFTWARE\Microsoft\Enrollments\$g1\ConfigRefresh" -Name 'Cadence' -Value $c.c1 }
+            $ids = @(Get-MdmEnrollmentIds)
+            $r = Invoke-CisMdmKeyRow -Row $row -MdmIds $ids
+            $r.result | Should -Be $c.r
+            $r.flag | Should -Be $c.flag
+            if ($null -eq $c.c1) { (Invoke-CisMdmKeyRow -Row $enabledRow -MdmIds $ids).result | Should -Be $c.r }
+        }
+        foreach ($g in $g1, $g2) { Add-FakeValue -Path "HKLM\SOFTWARE\Microsoft\Enrollments\$g\ConfigRefresh" -Name 'Cadence' -Value 90 }
+        $r = Invoke-CisMdmKeyRow -Row $row -MdmIds @(Get-MdmEnrollmentIds)
+        $r.result | Should -Be 'pass'
+        $r.flag | Should -Be '-'
     }
     It 'bounds six rows with le or ge: stricter and the bound itself pass, a looser value fails' {
         $cases = @(
@@ -1032,7 +1134,7 @@ Describe 'Wave 0 offline (D-43)' -Tag Offline {
 
         # Services the dev machine (Windows 10, no OpenSSH server) does not carry, read from the service Start key. Each is
         # named on a Microsoft Learn page (SMB and OpenSSH guidance). The system-service rows read the PolicyManager
-        # current store since pilot round 2, so their service names no longer appear in the table.
+        # provider store, so their service names don't appear in the table.
         $script:Win11OnlyServices = @(
             'mrxsmb10'
             'sshd'

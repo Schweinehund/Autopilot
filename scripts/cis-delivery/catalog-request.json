@@ -276,8 +276,6 @@
     "user_vendor_msft_policy_config_admx_icm_disablewebpnpdownload_1",
     "user_vendor_msft_policy_config_admx_sharing_noinplacesharing",
     "user_vendor_msft_policy_config_admx_terminalserver_ts_client_disable_password_saving_1",
-    "user_vendor_msft_policy_config_admx_windowsexplorer_shellprotocolprotectedmodetitle_1",
-    "user_vendor_msft_policy_config_admx_windowsstore_disableosupgrade_1",
     "user_vendor_msft_policy_config_attachmentmanager_donotpreservezoneinformation",
     "user_vendor_msft_policy_config_attachmentmanager_notifyantivirusprograms",
     "user_vendor_msft_policy_config_experience_allowspotlightcollection",

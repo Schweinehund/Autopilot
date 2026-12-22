@@ -44,9 +44,9 @@ cis|prof|cls|scope|pair|mk|store|read|cmp|exp
 4.5.9|L1|pm|Both|ADMX_MSS-legacy/Pol_MSS_SafeDllSearchMode|WinningProvider|backing|HKLM\SYSTEM\CurrentControlSet\Control\Session Manager:SafeDllSearchMode|eq|1
 4.5.12|L1|pm|Both|ADMX_MSS-legacy/Pol_MSS_WarningLevel|WinningProvider|backing|HKLM\SYSTEM\CurrentControlSet\Services\Eventlog\Security:WarningLevel|le|90
 4.6.4.1|L1|pm|Both|ADMX_DnsClient/Turn_Off_Multicast|WinningProvider|backing|HKLM\SOFTWARE\Policies\Microsoft\Windows NT\DNSClient:EnableMulticast|eq|0
-4.6.9.1|L1|pm|Both|Connectivity/ProhibitInstallationAndConfigurationOfNetworkBridge|WinningProvider|backing|HKLM\SOFTWARE\Policies\Microsoft\Windows\NetworkConnections:NC_AllowNetBridge_NLA|eq|0
-4.6.9.2|L1|pm|Both|ADMX_NetworkConnections/NC_ShowSharedAccessUI|WinningProvider|backing|HKLM\SOFTWARE\Policies\Microsoft\Windows\NetworkConnections:NC_ShowSharedAccessUI|eq|0
-4.6.9.3|L1|pm|Both|ADMX_NetworkConnections/NC_StdDomainUserSetLocation|WinningProvider|backing|HKLM\SOFTWARE\Policies\Microsoft\Windows\NetworkConnections:NC_StdDomainUserSetLocation|eq|1
+4.6.9.1|L1|pm|Both|Connectivity/ProhibitInstallationAndConfigurationOfNetworkBridge|WinningProvider|backing|HKLM\SOFTWARE\Policies\Microsoft\Windows\Network Connections:NC_AllowNetBridge_NLA|eq|0
+4.6.9.2|L1|pm|Both|ADMX_NetworkConnections/NC_ShowSharedAccessUI|WinningProvider|backing|HKLM\SOFTWARE\Policies\Microsoft\Windows\Network Connections:NC_ShowSharedAccessUI|eq|0
+4.6.9.3|L1|pm|Both|ADMX_NetworkConnections/NC_StdDomainUserSetLocation|WinningProvider|backing|HKLM\SOFTWARE\Policies\Microsoft\Windows\Network Connections:NC_StdDomainUserSetLocation|eq|1
 4.6.11.1|L1|pm|Both|Connectivity/HardenedUNCPaths|WinningProvider|backing|HKLM\SOFTWARE\Policies\Microsoft\Windows\NetworkProvider\HardenedPaths:\\*\NETLOGON|eq|RequireMutualAuthentication=1, RequireIntegrity=1, RequirePrivacy=1
 4.6.18.1|L1|pm|Both|ADMX_WCM/WCM_MinimizeConnections|WinningProvider|backing|HKLM\SOFTWARE\Policies\Microsoft\Windows\WcmSvc\GroupPolicy:fMinimizeConnections|eq|3
 4.6.18.2|L1|pm|Both|WindowsConnectionManager/ProhitConnectionToNonDomainNetworksWhenConnectedToDomainAuthenticatedNetwork|WinningProvider|backing|HKLM\SOFTWARE\Policies\Microsoft\Windows\WcmSvc\GroupPolicy:fBlockNonDomain|eq|1
@@ -67,10 +67,10 @@ cis|prof|cls|scope|pair|mk|store|read|cmp|exp
 4.10.9.1.1|BL|pm|Both|DeviceInstallation/PreventInstallationOfMatchingDeviceSetupClasses|WinningProvider|backing|HKLM\SOFTWARE\Policies\Microsoft\Windows\DeviceInstall\Restrictions:DenyDeviceClasses|eq|1
 4.10.9.1.2|BL|pm|Both|DeviceInstallation/PreventInstallationOfMatchingDeviceSetupClasses|WinningProvider|backing|HKLM\SOFTWARE\Policies\Microsoft\Windows\DeviceInstall\Restrictions:DenyDeviceClassesRetroactive|eq|1
 4.10.9.1.3|BL|pm|Both|DeviceInstallation/PreventInstallationOfMatchingDeviceSetupClasses|WinningProvider|backing|HKLM\SOFTWARE\Policies\Microsoft\Windows\DeviceInstall\Restrictions\DenyDeviceClasses:1|present|-
-4.10.9.2|L1|pm|Both|DeviceInstallation/PreventDeviceMetadataFromNetwork|WinningProvider|backing|HKLM\SOFTWARE\Policies\Microsoft\Windows\DeviceMetadata:PreventDeviceMetadataFromNetwork|eq|1
+4.10.9.2|L1|pm|Both|DeviceInstallation/PreventDeviceMetadataFromNetwork|WinningProvider|backing|HKLM\SOFTWARE\Policies\Microsoft\Windows\Device Metadata:PreventDeviceMetadataFromNetwork|eq|1
 4.10.13.1|L1|pm|Both|System/BootStartDriverInitialization|WinningProvider|backing|HKLM\SYSTEM\CurrentControlSet\Policies\EarlyLaunch:DriverLoadPolicy|eq|3
 4.10.19.1|L1|pm|Both|ADMX_GroupPolicy/EnableCDP|WinningProvider|backing|HKLM\SOFTWARE\Policies\Microsoft\Windows\System:EnableCdp|eq|0
-4.10.20.1.2|L1|pm|Both|ADMX_ICM/DisableWebPnPDownload_1|WinningProvider|backing|HKLM\SOFTWARE\Policies\Microsoft\Windows NT\Printers:DisableWebPnPDownload|eq|1
+4.10.20.1.2|L1|pm-user|Both|ADMX_ICM/DisableWebPnPDownload_1|WinningProvider|providers|HKLM\SOFTWARE\Microsoft\PolicyManager\Providers\{MDM}\default\{SID}\ADMX_ICM:DisableWebPnPDownload_1|incl|enabled
 4.10.20.1.5|L1|pm|Both|Connectivity/DisableInternetDownloadForWebPublishingAndOnlineOrderingWizards|WinningProvider|backing|HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer:NoWebServices|eq|1
 4.10.24.1|L1|pm|Both|LocalSecurityAuthority/AllowCustomSSPsAPs|WinningProvider|backing|HKLM\SOFTWARE\Policies\Microsoft\Windows\System:AllowCustomSSPsAPs|eq|0
 4.10.26.1|L1|pm|Both|ADMX_Logon/BlockUserFromShowingAccountDetailsOnSignin|WinningProvider|backing|HKLM\SOFTWARE\Policies\Microsoft\Windows\System:BlockUserFromShowingAccountDetailsOnSignin|eq|1
@@ -133,10 +133,10 @@ cis|prof|cls|scope|pair|mk|store|read|cmp|exp
 4.11.18.1|L1|pm|Both|ADMX_WindowsExplorer/EnableSmartScreen|WinningProvider|providers|HKLM\SOFTWARE\Microsoft\PolicyManager\Providers\{MDM}\default\Device\ADMX_WindowsExplorer:EnableSmartScreen|incl|value="Block"
 4.11.18.2|L1|pm|Both|FileExplorer/TurnOffDataExecutionPreventionForExplorer|WinningProvider|backing|HKLM\SOFTWARE\Policies\Microsoft\Windows\Explorer:NoDataExecutionPrevention|eq|0
 4.11.18.3|L1|pm|Both|FileExplorer/TurnOffHeapTerminationOnCorruption|WinningProvider|backing|HKLM\SOFTWARE\Policies\Microsoft\Windows\Explorer:NoHeapTerminationOnCorruption|eq|0
-4.11.18.4|L1|pm|Both|ADMX_WindowsExplorer/ShellProtocolProtectedModeTitle_1|WinningProvider|backing|HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer:PreXPSP2ShellProtocolBehavior|eq|0
+4.11.18.4|L1|pm|Both|ADMX_WindowsExplorer/ShellProtocolProtectedModeTitle_2|WinningProvider|backing|HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer:PreXPSP2ShellProtocolBehavior|eq|0
 4.11.27.1|L1|pm|Both|ADMX_MSAPolicy/MicrosoftAccount_DisableUserAuth|WinningProvider|backing|HKLM\SOFTWARE\Policies\Microsoft\MicrosoftAccount:DisableUserAuth|eq|1
 4.11.30.1|L1|pm-user|Both|ADMX_Sharing/NoInplaceSharing|WinningProvider|providers|HKLM\SOFTWARE\Microsoft\PolicyManager\Providers\{MDM}\default\{SID}\ADMX_Sharing:NoInplaceSharing|incl|enabled
-4.11.35.3.2|L1|pm|Both|ADMX_TerminalServer/TS_CLIENT_DISABLE_PASSWORD_SAVING_1|WinningProvider|backing|HKLM\SOFTWARE\Policies\Microsoft\Windows NT\Terminal Services:DisablePasswordSaving|eq|1
+4.11.35.3.2|L1|pm-user|Both|ADMX_TerminalServer/TS_CLIENT_DISABLE_PASSWORD_SAVING_1|WinningProvider|providers|HKLM\SOFTWARE\Microsoft\PolicyManager\Providers\{MDM}\default\{SID}\ADMX_TerminalServer:TS_CLIENT_DISABLE_PASSWORD_SAVING_1|incl|enabled
 4.11.35.4.3.2|L1|pm|Both|RemoteDesktopServices/DoNotAllowDriveRedirection|WinningProvider|backing|HKLM\SOFTWARE\Policies\Microsoft\Windows NT\Terminal Services:fDisableCdm|eq|1
 4.11.35.4.9.1|L1|pm|Both|RemoteDesktopServices/PromptForPasswordUponConnection|WinningProvider|backing|HKLM\SOFTWARE\Policies\Microsoft\Windows NT\Terminal Services:fPromptForPassword|eq|1
 4.11.35.4.9.2|L1|pm|Both|RemoteDesktopServices/RequireSecureRPCCommunication|WinningProvider|backing|HKLM\SOFTWARE\Policies\Microsoft\Windows NT\Terminal Services:fEncryptRPCTraffic|eq|1
@@ -144,8 +144,8 @@ cis|prof|cls|scope|pair|mk|store|read|cmp|exp
 4.11.35.4.9.4|L1|pm|Both|ADMX_TerminalServer/TS_USER_AUTHENTICATION_POLICY|WinningProvider|backing|HKLM\SOFTWARE\Policies\Microsoft\Windows NT\Terminal Services:UserAuthentication|eq|1
 4.11.35.4.9.5|L1|pm|Both|RemoteDesktopServices/ClientConnectionEncryptionLevel|WinningProvider|backing|HKLM\SOFTWARE\Policies\Microsoft\Windows NT\Terminal Services:MinEncryptionLevel|eq|3
 4.11.35.4.11.1|L1|pm|Both|ADMX_TerminalServer/TS_TEMP_DELETE|WinningProvider|backing|HKLM\SOFTWARE\Policies\Microsoft\Windows NT\Terminal Services:DeleteTempDirsOnExit|eq|1
-4.11.36.1|L1|pm|Both|InternetExplorer/DisableEnclosureDownloading|WinningProvider|backing|HKLM\SOFTWARE\Policies\Microsoft\InternetExplorer\Feeds:DisableEnclosureDownload|eq|1
-4.11.41.1|L1|pm|Both|ADMX_WindowsStore/DisableOSUpgrade_1|WinningProvider|backing|HKLM\SOFTWARE\Policies\Microsoft\WindowsStore:DisableOSUpgrade|eq|1
+4.11.36.1|L1|pm|Both|InternetExplorer/DisableEnclosureDownloading|WinningProvider|backing|HKLM\SOFTWARE\Policies\Microsoft\Internet Explorer\Feeds:DisableEnclosureDownload|eq|1
+4.11.41.1|L1|pm|Both|ADMX_WindowsStore/DisableOSUpgrade_2|WinningProvider|backing|HKLM\SOFTWARE\Policies\Microsoft\WindowsStore:DisableOSUpgrade|eq|1
 4.11.49.1|L1|pm|Both|WindowsLogon/EnableMPRNotifications|WinningProvider|backing|HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System:EnableMPR|eq|0
 4.11.49.2|L1|pm|Both|WindowsLogon/AllowAutomaticRestartSignOn|WinningProvider|backing|HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System:DisableAutomaticRestartSignOn|eq|1
 4.11.54.1.1|L1|pm|Both|RemoteManagement/AllowBasicAuthentication_Client|WinningProvider|backing|HKLM\SOFTWARE\Policies\Microsoft\Windows\WinRM\Client:AllowBasic|eq|0
@@ -280,26 +280,26 @@ cis|prof|cls|scope|pair|mk|store|read|cmp|exp
 80.1|L1|pm|Both|Sudo/EnableSudo|WinningProvider|backing|HKLM\SOFTWARE\Policies\Microsoft\Windows\Sudo:Enabled|eq|0
 81.3|L1|pm|Both|System/AllowTelemetry|WinningProvider|backing|HKLM\SOFTWARE\Policies\Microsoft\Windows\DataCollection:AllowTelemetry_PolicyManager|in|0,1
 81.6|L1|pm|Both|System/EnableOneSettingsAuditing|WinningProvider|backing|HKLM\SOFTWARE\Policies\Microsoft\Windows\DataCollection:EnableOneSettingsAuditing|eq|1
-82.3|L1|pm|Both|SystemServices/ConfigureComputerBrowserServiceStartupMode|WinningProvider|current|HKLM\SOFTWARE\Microsoft\PolicyManager\current\device\SystemServices:ConfigureComputerBrowserServiceStartupMode|eq-or-absent|4
-82.7|L1|pm|Both|SystemServices/ConfigureIISAdminServiceStartupMode|WinningProvider|current|HKLM\SOFTWARE\Microsoft\PolicyManager\current\device\SystemServices:ConfigureIISAdminServiceStartupMode|eq-or-absent|4
-82.8|L1|pm|Both|SystemServices/ConfigureInfraredMonitorServiceStartupMode|WinningProvider|current|HKLM\SOFTWARE\Microsoft\PolicyManager\current\device\SystemServices:ConfigureInfraredMonitorServiceStartupMode|eq-or-absent|4
-82.10|L1|pm|Both|SystemServices/ConfigureLxssManagerServiceStartupMode|WinningProvider|current|HKLM\SOFTWARE\Microsoft\PolicyManager\current\device\SystemServices:ConfigureLxssManagerServiceStartupMode|eq-or-absent|4
-82.11|L1|pm|Both|SystemServices/ConfigureMicrosoftFTPServiceStartupMode|WinningProvider|current|HKLM\SOFTWARE\Microsoft\PolicyManager\current\device\SystemServices:ConfigureMicrosoftFTPServiceStartupMode|eq-or-absent|4
+82.3|L1|pm|Both|SystemServices/ConfigureComputerBrowserServiceStartupMode|WinningProvider|providers|HKLM\SOFTWARE\Microsoft\PolicyManager\Providers\{MDM}\default\Device\SystemServices:ConfigureComputerBrowserServiceStartupMode|eq-or-absent|4
+82.7|L1|pm|Both|SystemServices/ConfigureIISAdminServiceStartupMode|WinningProvider|providers|HKLM\SOFTWARE\Microsoft\PolicyManager\Providers\{MDM}\default\Device\SystemServices:ConfigureIISAdminServiceStartupMode|eq-or-absent|4
+82.8|L1|pm|Both|SystemServices/ConfigureInfraredMonitorServiceStartupMode|WinningProvider|providers|HKLM\SOFTWARE\Microsoft\PolicyManager\Providers\{MDM}\default\Device\SystemServices:ConfigureInfraredMonitorServiceStartupMode|eq-or-absent|4
+82.10|L1|pm|Both|SystemServices/ConfigureLxssManagerServiceStartupMode|WinningProvider|providers|HKLM\SOFTWARE\Microsoft\PolicyManager\Providers\{MDM}\default\Device\SystemServices:ConfigureLxssManagerServiceStartupMode|eq-or-absent|4
+82.11|L1|pm|Both|SystemServices/ConfigureMicrosoftFTPServiceStartupMode|WinningProvider|providers|HKLM\SOFTWARE\Microsoft\PolicyManager\Providers\{MDM}\default\Device\SystemServices:ConfigureMicrosoftFTPServiceStartupMode|eq-or-absent|4
 82.13|L1|svc|Both|-|-|-|HKLM\SYSTEM\CurrentControlSet\Services\sshd:Start|eq-or-absent|4
-82.20|L1|pm|Both|SystemServices/ConfigureRemoteProcedureCallLocatorServiceStartupMode|WinningProvider|current|HKLM\SOFTWARE\Microsoft\PolicyManager\current\device\SystemServices:ConfigureRemoteProcedureCallLocatorServiceStartupMode|eq|4
-82.22|L1|pm|Both|SystemServices/ConfigureRoutingAndRemoteAccessServiceStartupMode|WinningProvider|current|HKLM\SOFTWARE\Microsoft\PolicyManager\current\device\SystemServices:ConfigureRoutingAndRemoteAccessServiceStartupMode|eq|4
-82.24|L1|pm|Both|SystemServices/ConfigureSimpleTCPIPServicesStartupMode|WinningProvider|current|HKLM\SOFTWARE\Microsoft\PolicyManager\current\device\SystemServices:ConfigureSimpleTCPIPServicesStartupMode|eq-or-absent|4
-82.26|L1|pm|Both|SystemServices/ConfigureSpecialAdministrationConsoleHelperServiceStartupMode|WinningProvider|current|HKLM\SOFTWARE\Microsoft\PolicyManager\current\device\SystemServices:ConfigureSpecialAdministrationConsoleHelperServiceStartupMode|eq-or-absent|4
-82.27|L1|pm|Both|SystemServices/ConfigureSSDPDiscoveryServiceStartupMode|WinningProvider|current|HKLM\SOFTWARE\Microsoft\PolicyManager\current\device\SystemServices:ConfigureSSDPDiscoveryServiceStartupMode|eq|4
-82.28|L1|pm|Both|SystemServices/ConfigureUPnPDeviceHostServiceStartupMode|WinningProvider|current|HKLM\SOFTWARE\Microsoft\PolicyManager\current\device\SystemServices:ConfigureUPnPDeviceHostServiceStartupMode|eq|4
-82.29|L1|pm|Both|SystemServices/ConfigureWebManagementServiceStartupMode|WinningProvider|current|HKLM\SOFTWARE\Microsoft\PolicyManager\current\device\SystemServices:ConfigureWebManagementServiceStartupMode|eq-or-absent|4
-82.32|L1|pm|Both|SystemServices/ConfigureWindowsMediaPlayerNetworkSharingServiceStartupMode|WinningProvider|current|HKLM\SOFTWARE\Microsoft\PolicyManager\current\device\SystemServices:ConfigureWindowsMediaPlayerNetworkSharingServiceStartupMode|eq-or-absent|4
-82.33|L1|pm|Both|SystemServices/ConfigureWindowsMobileHotspotServiceStartupMode|WinningProvider|current|HKLM\SOFTWARE\Microsoft\PolicyManager\current\device\SystemServices:ConfigureWindowsMobileHotspotServiceStartupMode|eq|4
-82.36|L1|pm|Both|SystemServices/ConfigureWorldWideWebPublishingServiceStartupMode|WinningProvider|current|HKLM\SOFTWARE\Microsoft\PolicyManager\current\device\SystemServices:ConfigureWorldWideWebPublishingServiceStartupMode|eq-or-absent|4
-82.37|L1|pm|Both|SystemServices/ConfigureXboxAccessoryManagementServiceStartupMode|WinningProvider|current|HKLM\SOFTWARE\Microsoft\PolicyManager\current\device\SystemServices:ConfigureXboxAccessoryManagementServiceStartupMode|eq|4
-82.38|L1|pm|Both|SystemServices/ConfigureXboxLiveAuthManagerServiceStartupMode|WinningProvider|current|HKLM\SOFTWARE\Microsoft\PolicyManager\current\device\SystemServices:ConfigureXboxLiveAuthManagerServiceStartupMode|eq|4
-82.39|L1|pm|Both|SystemServices/ConfigureXboxLiveGameSaveServiceStartupMode|WinningProvider|current|HKLM\SOFTWARE\Microsoft\PolicyManager\current\device\SystemServices:ConfigureXboxLiveGameSaveServiceStartupMode|eq|4
-82.40|L1|pm|Both|SystemServices/ConfigureXboxLiveNetworkingServiceStartupMode|WinningProvider|current|HKLM\SOFTWARE\Microsoft\PolicyManager\current\device\SystemServices:ConfigureXboxLiveNetworkingServiceStartupMode|eq|4
+82.20|L1|pm|Both|SystemServices/ConfigureRemoteProcedureCallLocatorServiceStartupMode|WinningProvider|providers|HKLM\SOFTWARE\Microsoft\PolicyManager\Providers\{MDM}\default\Device\SystemServices:ConfigureRemoteProcedureCallLocatorServiceStartupMode|eq|4
+82.22|L1|pm|Both|SystemServices/ConfigureRoutingAndRemoteAccessServiceStartupMode|WinningProvider|providers|HKLM\SOFTWARE\Microsoft\PolicyManager\Providers\{MDM}\default\Device\SystemServices:ConfigureRoutingAndRemoteAccessServiceStartupMode|eq|4
+82.24|L1|pm|Both|SystemServices/ConfigureSimpleTCPIPServicesStartupMode|WinningProvider|providers|HKLM\SOFTWARE\Microsoft\PolicyManager\Providers\{MDM}\default\Device\SystemServices:ConfigureSimpleTCPIPServicesStartupMode|eq-or-absent|4
+82.26|L1|pm|Both|SystemServices/ConfigureSpecialAdministrationConsoleHelperServiceStartupMode|WinningProvider|providers|HKLM\SOFTWARE\Microsoft\PolicyManager\Providers\{MDM}\default\Device\SystemServices:ConfigureSpecialAdministrationConsoleHelperServiceStartupMode|eq-or-absent|4
+82.27|L1|pm|Both|SystemServices/ConfigureSSDPDiscoveryServiceStartupMode|WinningProvider|providers|HKLM\SOFTWARE\Microsoft\PolicyManager\Providers\{MDM}\default\Device\SystemServices:ConfigureSSDPDiscoveryServiceStartupMode|eq|4
+82.28|L1|pm|Both|SystemServices/ConfigureUPnPDeviceHostServiceStartupMode|WinningProvider|providers|HKLM\SOFTWARE\Microsoft\PolicyManager\Providers\{MDM}\default\Device\SystemServices:ConfigureUPnPDeviceHostServiceStartupMode|eq|4
+82.29|L1|pm|Both|SystemServices/ConfigureWebManagementServiceStartupMode|WinningProvider|providers|HKLM\SOFTWARE\Microsoft\PolicyManager\Providers\{MDM}\default\Device\SystemServices:ConfigureWebManagementServiceStartupMode|eq-or-absent|4
+82.32|L1|pm|Both|SystemServices/ConfigureWindowsMediaPlayerNetworkSharingServiceStartupMode|WinningProvider|providers|HKLM\SOFTWARE\Microsoft\PolicyManager\Providers\{MDM}\default\Device\SystemServices:ConfigureWindowsMediaPlayerNetworkSharingServiceStartupMode|eq-or-absent|4
+82.33|L1|pm|Both|SystemServices/ConfigureWindowsMobileHotspotServiceStartupMode|WinningProvider|providers|HKLM\SOFTWARE\Microsoft\PolicyManager\Providers\{MDM}\default\Device\SystemServices:ConfigureWindowsMobileHotspotServiceStartupMode|eq|4
+82.36|L1|pm|Both|SystemServices/ConfigureWorldWideWebPublishingServiceStartupMode|WinningProvider|providers|HKLM\SOFTWARE\Microsoft\PolicyManager\Providers\{MDM}\default\Device\SystemServices:ConfigureWorldWideWebPublishingServiceStartupMode|eq-or-absent|4
+82.37|L1|pm|Both|SystemServices/ConfigureXboxAccessoryManagementServiceStartupMode|WinningProvider|providers|HKLM\SOFTWARE\Microsoft\PolicyManager\Providers\{MDM}\default\Device\SystemServices:ConfigureXboxAccessoryManagementServiceStartupMode|eq|4
+82.38|L1|pm|Both|SystemServices/ConfigureXboxLiveAuthManagerServiceStartupMode|WinningProvider|providers|HKLM\SOFTWARE\Microsoft\PolicyManager\Providers\{MDM}\default\Device\SystemServices:ConfigureXboxLiveAuthManagerServiceStartupMode|eq|4
+82.39|L1|pm|Both|SystemServices/ConfigureXboxLiveGameSaveServiceStartupMode|WinningProvider|providers|HKLM\SOFTWARE\Microsoft\PolicyManager\Providers\{MDM}\default\Device\SystemServices:ConfigureXboxLiveGameSaveServiceStartupMode|eq|4
+82.40|L1|pm|Both|SystemServices/ConfigureXboxLiveNetworkingServiceStartupMode|WinningProvider|providers|HKLM\SOFTWARE\Microsoft\PolicyManager\Providers\{MDM}\default\Device\SystemServices:ConfigureXboxLiveNetworkingServiceStartupMode|eq|4
 90.1|L1|secedit-priv|Both|-|-|-|secedit [Privilege Rights] SeTrustedCredManAccessPrivilege|sids|-
 90.2|L1|secedit-priv|Both|-|-|-|secedit [Privilege Rights] SeNetworkLogonRight|sids|S-1-5-32-544,S-1-5-32-555
 90.3|L1|secedit-priv|Both|-|-|-|secedit [Privilege Rights] SeTcbPrivilege|sids|-
@@ -557,6 +557,14 @@ function Invoke-CisMdmKeyRow {
         $paths = @($p.Path)
     }
     if ($paths.Count -eq 0) { return Build-CisResult -Cis $Row.cis -Result 'fail' -Value 'not set' -Source $Row.cls -ValueState 'absent' }
+    # An absent 15.2 value counts as the documented default of 90 minutes only while 15.1 passes on every enrollment (inferred).
+    if ($Row.cis -eq '15.2') {
+        $enabled = @($paths | Where-Object { Test-CisComparator -Cmp 'eq' -Actual (Get-RegValue -Path $_ -Name 'Enabled') -Expected '1' })
+        $set = @($paths | Where-Object { $null -ne (Get-RegValue -Path $_ -Name $p.Name) })
+        if ($enabled.Count -eq $paths.Count -and $set.Count -eq 0) {
+            return Build-CisResult -Cis $Row.cis -Result 'pass' -Value 'not set' -Source $Row.cls -ValueState 'absent' -Flag 'possible-default'
+        }
+    }
     $first = $null
     foreach ($path in $paths) {
         $v = Get-RegValue -Path $path -Name $p.Name
@@ -731,7 +739,9 @@ function Invoke-CisOcRow {
     if (-not $b.Found) { return Build-CisResult -Cis $Row.cis -Result 'fail' -Value 'unreadable (bitlocker)' -Source $Row.cls -ValueState 'absent' }
     $text = "status=$($b.Status) method=$($b.Method) types=$((@($b.Types) | Sort-Object) -join '+')"
     $need = @($Row.exp.Split(',') | ForEach-Object { [int]$_.Trim() })
-    $ok = ($b.Status -eq 1 -and @($need | Where-Object { @($b.Types) -notcontains $_ }).Count -eq 0)
+    # A TPM plus PIN protector (type 4) replaces the TPM one (type 1), so it meets the TPM part of the expected list.
+    $have = @($b.Types) + @($b.Types | Where-Object { $_ -eq 4 } | ForEach-Object { 1 })
+    $ok = ($b.Status -eq 1 -and @($need | Where-Object { $have -notcontains $_ }).Count -eq 0)
     Build-CisResult -Cis $Row.cis -Result $(if ($ok) { 'pass' } else { 'fail' }) -Value $text -Source $Row.cls -ValueState $(if ($ok) { 'match' } else { 'mismatch' })
 }
 
