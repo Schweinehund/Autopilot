@@ -381,6 +381,11 @@ async function readRingProps(id, keys) {
   keys.forEach((k) => { const v = r.body[k]; values[k] = v !== null && typeof v === 'object' ? 'object' : v; });
   return { n: Object.keys(r.body).length, values };
 }
+// Every member the body names must match; members Graph adds to a nested object (a default install time) do not count.
+function ciswHolds(want, got) {
+  if (want === null || typeof want !== 'object') return JSON.stringify(want) === JSON.stringify(got);
+  return got !== null && typeof got === 'object' && Object.keys(want).every((k) => ciswHolds(want[k], got[k]));
+}
 async function patchRing(id, body) {
   const keys = Object.keys(body || {}).filter((k) => k !== '@odata.type');
   if (!body || body['@odata.type'] !== CISW_RING_TYPE || keys.length === 0) return { refused: 'body' };
@@ -389,7 +394,7 @@ async function patchRing(id, body) {
   const r = await ciswCall('GET', 'deviceManagement/deviceConfigurations/' + ciswE(id));
   if (r.blocked) return { blocked: r.blocked };
   if (r.dropped) return { blocked: 'tripwire' };
-  const mismatch = keys.filter((k) => JSON.stringify(r.body[k]) !== JSON.stringify(body[k])).length;
+  const mismatch = keys.filter((k) => !ciswHolds(body[k], r.body[k])).length;
   return { changed: keys.length, match: mismatch === 0, mismatch };
 }
 
@@ -677,6 +682,14 @@ await t('ring: PATCH carries only the given properties; a body without @odata.ty
   eq(norm(await c.F.patchRing('r1', { prereleaseFeatures: 'x' })), { refused: 'body' });
   eq(norm(await c.F.patchRing('r1', { '@odata.type': ring['@odata.type'] })), { refused: 'body' });
   eq(norm(await c.F.readRingProps('r1', ['userPauseAccess'])).values, { userPauseAccess: 'disabled' });
+});
+await t('ring: a nested schedule matches when Graph adds a default member or reorders it, and a different day is a mismatch', async () => {
+  const sched = { '@odata.type': '#microsoft.graph.windowsUpdateScheduledInstall', scheduledInstallDay: 'everyday' };
+  const ring = { '@odata.type': '#microsoft.graph.windowsUpdateForBusinessConfiguration', installationSchedule: sched };
+  const run = async (got) => norm(await mkCtx((m) => J(200, m === 'GET' ? { id: 'r1', installationSchedule: got } : {})).F.patchRing('r1', ring));
+  eq(await run({ scheduledInstallTime: '03:00:00', scheduledInstallDay: 'everyday', '@odata.type': sched['@odata.type'] }), { changed: 1, match: true, mismatch: 0 });
+  eq(await run(Object.assign({}, sched, { scheduledInstallDay: 'monday' })), { changed: 1, match: false, mismatch: 1 });
+  eq(await run(null), { changed: 1, match: false, mismatch: 1 });
 });
 await t('custom profile: omaSettings are read back by URI and value (the one place the tripwire key is allowed)', async () => {
   const oma = [{ omaUri: './a', value: '1' }, { omaUri: './b', value: '2' }];
