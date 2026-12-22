@@ -48,7 +48,7 @@ The baseline applies after setup, not during it. Microsoft states: "ESP doesn't 
 
 These scored rows aren't delivered and read as failing:
 
-- **4.4.2** and **82.3, 82.7, 82.8, 82.11, 82.20, 82.22, 82.24, 82.26 to 82.29, 82.32, 82.33, and 82.36.** No settings catalog, endpoint security, or update ring setting was found for them.
+- **4.4.2** and **82.3, 82.7, 82.8, 82.11, 82.20, 82.22, 82.24, 82.26 to 82.29, 82.32, 82.33, and 82.36.** This delivery found no settings catalog, endpoint security, or update ring setting for them.
 - **104.4.** The install day takes effect only under a scheduled install mode (Step 15).
 - **107.1 to 107.6.** The Windows LAPS policy isn't deployed (Step 7).
 
@@ -185,7 +185,7 @@ In each table, the Value column holds the value that the file sends. For a choic
 | 105.1 | `device_vendor_msft_policy_config_wirelessdisplay_requirepinforpairing` | `1` |
 | OC-5 | `device_vendor_msft_policy_config_system_allowlocation` | `2` |
 
-Row 104.3 is in this policy because the update ring's pre-release property left its node unset on the pilot. Microsoft states for the older node, `AllowBuildPreview`: "This policy is only supported up to Windows 10, Version 1703." ([System Policy CSP](https://learn.microsoft.com/windows/client-management/mdm/policy-csp-system), page date 2026-12-03).
+Row 104.3 is in this policy because the update ring's pre-release property left its node unset on the pilot. Microsoft states for the earlier node, `AllowBuildPreview`: "This policy is only supported up to Windows 10, Version 1703." ([System Policy CSP](https://learn.microsoft.com/windows/client-management/mdm/policy-csp-system), page date 2026-12-03).
 
 ### Step 3: Create the administrative templates policy
 
@@ -505,7 +505,7 @@ The file also sets the elevation prompt for standard users (row 49.26) to 1, whi
 
 Assign the client app of your serverless print service to `<BUILD_A_GROUP>` as required. Add the group to the app's assignments, and don't replace the assignments that the app already has. On the pilot, the client's service runs as LocalSystem.
 
-The serverless route is the only print route that this recipe delivers. Two more routes are carried to backlog 999.103, with a print test for each printer model: print servers on an approved list, and direct-IP printers whose drivers ship as Win32 apps. No print row is an exception.
+The serverless route is the only print route that this recipe delivers. Backlog 999.103 holds two more routes and a print test for each printer model. The routes are print servers on an approved list, and direct-IP printers whose drivers ship as Win32 apps. No print row is an exception.
 
 ### Step 14: Create the compliance policy
 
@@ -528,11 +528,11 @@ Send the file to `https://graph.microsoft.com/beta/deviceManagement/deviceCompli
 | `osMinimumVersion` | `<MIN_OS_VERSION>` |
 | Action for noncompliance | Mark the device noncompliant after 24 hours |
 
-The one-day grace is the owner control OC-7. The policy has no password setting, because Windows Hello for Business is the credential. It has no Defender-specific setting, because Defender isn't the build's antivirus. The two antivirus checks read Windows Security Center. The pilot reading didn't record which antivirus product is listed there, so confirm that yours is listed before you rely on the two checks.
+The one-day grace is the owner control OC-7. The policy has no password setting, because Windows Hello for Business is the credential. It has no Defender-specific setting, because Defender isn't the build's antivirus. The two antivirus checks read Windows Security Center. The pilot reading didn't record which antivirus product Security Center lists, so confirm that yours is listed before you rely on the two checks.
 
 Restart the device before you read its compliance. Microsoft states for **Require BitLocker**: "If using a device compliance policy in Intune, be aware that the state of this setting is only measured at boot time." ([Windows compliance settings](https://learn.microsoft.com/intune/device-security/compliance/ref-windows-settings), page date 2026-09-17).
 
-A compliance policy that's already assigned to **All devices** also applies to the build devices, and a device must pass both. On the pilot tenant, that policy reads `passwordRequired` false, `deviceThreatProtectionEnabled` false, an `osMinimumVersion` below the pilot's build, and a `deviceCompliancePolicyScript` with three SentinelOne checks. The script blocks a build device until SentinelOne is installed and running. This build doesn't edit that policy.
+A compliance policy that's already assigned to **All devices** also applies to the build devices, and a device must pass both. On the pilot tenant, that policy reads `passwordRequired` false, `deviceThreatProtectionEnabled` false, an `osMinimumVersion` lower than the pilot's build, and a `deviceCompliancePolicyScript` with three SentinelOne checks. The script blocks a build device until SentinelOne is installed and running. This build doesn't edit that policy.
 
 ### Step 15: Set the update ring
 
@@ -553,7 +553,7 @@ The file also sets `prereleaseFeatures` to `notAllowed`, which agrees with row 1
 
 ### Step 16: Take the reading
 
-Take the reading on a device that was set up after every object was assigned.
+Take the reading on a device that was set up after you assigned every object.
 
 1. Optional: at the first desktop, run the recipe 27 Remediation once. This snapshot shows what the background delivery hadn't yet applied, and it isn't scored. The pilot skipped it.
 2. Wait until every configuration policy reads **Succeeded** for the device. Read the per-device status through Graph, or use the device's status page in the admin center when Graph throttles.
@@ -576,7 +576,7 @@ This build creates no Conditional Access policy. Give the following specificatio
 | Grant | Require device to be marked as compliant |
 | Policy state | Report-only |
 
-Leave the policy in report-only until the sign-in logs show that no account that you need would be blocked.
+Leave the policy in report-only until the sign-in logs show that the policy wouldn't block any account that you need.
 
 ## Verification
 
@@ -621,7 +621,7 @@ The reading doesn't show the following:
 | A user rights list that's truly empty | Graph refuses the create with HTTP 400. | Leave the row out, as `user-rights.json` does. |
 | A user rights list that holds one empty string | The device reports error 65000 for the setting. | Leave the row out. |
 | Preview builds refused only on the ring | `ManagePreviewBuilds` stays unset. | Keep the setting in the system CSP policy. |
-| Cipher changed on a drive that's already encrypted | The drive keeps its old cipher. In its reference for the earlier BitLocker profile format, Microsoft states: "To apply this policy to a disk already encrypted, decrypt the drive and reapply the MDM policy." ([Disk encryption policy settings](https://learn.microsoft.com/intune/device-configuration/endpoint-security/ref-disk-encryption-settings), page date 2024-08-19) | Set the policy before the device encrypts, or decrypt and encrypt again. |
+| Cipher changed on a drive that's already encrypted | The drive keeps its previous cipher. In its reference for the earlier BitLocker profile format, Microsoft states: "To apply this policy to a disk already encrypted, decrypt the drive and reapply the MDM policy." ([Disk encryption policy settings](https://learn.microsoft.com/intune/device-configuration/endpoint-security/ref-disk-encryption-settings), page date 2024-08-19) | Set the policy before the device encrypts, or decrypt and encrypt again. |
 | Compliance read before a restart | BitLocker can read as noncompliant. | Restart the device, then sync. |
 | Autopilot after a wipe | Setup can stop with error 8018000a (device already enrolled). Seen once, cause not proven (backlog 999.104). | On the pilot, the device was disabled and setup retried. |
 
