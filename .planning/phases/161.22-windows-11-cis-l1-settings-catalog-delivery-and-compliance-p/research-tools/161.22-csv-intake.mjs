@@ -2,6 +2,7 @@
 // Count-only intake of the owner's pilot CSV (161.22-06, D-08, D-26). Prints CIS numbers and counts, never a value.
 // Usage: node 161.22-csv-intake.mjs --inplace <1|2|print> <csv under $HOME/.claude/private-161.22/pilot/>
 //        node 161.22-csv-intake.mjs --record <round> <csv under $HOME/.claude/private-161.22/pilot/>
+//        node 161.22-csv-intake.mjs --rows <comma-separated CIS numbers> <csv under $HOME/.claude/private-161.22/pilot/>
 //        node 161.22-csv-intake.mjs --self-test
 // Exit: 0 read, 1 structural fault, 2 leak shape found (prints only `csv-intake: leak=<n>`).
 // The printed lines end with today's UTC date, so each can be appended to the EVIDENCE file as it stands.
@@ -149,6 +150,25 @@ export function analyzeRecord(text, table, round, projected = readProjected(), d
   };
 }
 
+// --rows: how the named rows read. `absent` lists numbers with no pass or fail in the CSV (unknown or manual rows).
+// The second line groups the failing rows by pair_known/marker/value_state: marker=mdm with an absent value points at the
+// check's read location, marker=none at delivery or at the pair name. These are checked enum words, never the value column.
+export function analyzeRows(text, table, list) {
+  const p = parse(text, table);
+  if (p.rc) return p;
+  const by = new Map(p.recs.map((r) => [r.cis, r]));
+  const pick = (res) => list.filter((c) => by.get(c)?.result === res);
+  const states = {};
+  for (const c of pick('fail')) { const r = by.get(c); (states[`${r.pair_known}/${r.marker}/${r.value_state}`] ??= []).push(c); }
+  const absent = list.filter((c) => !['pass', 'fail'].includes(by.get(c)?.result));
+  const show = (l) => l.join(',') || '-';
+  return {
+    rc: 0,
+    out: [`rows: pass=${show(pick('pass'))} fail=${show(pick('fail'))} absent=${show(absent)}`,
+      `failStates: ${Object.entries(states).map(([k, l]) => `${k}=${l.join(',')}`).join(' ') || '-'}`],
+  };
+}
+
 function selfTest() {
   const table = readTable();
   const rowmap = readRowMap();
@@ -204,6 +224,9 @@ function selfTest() {
   const rec = analyzeRecord(synth(failRow), table, 3, proj(), D);
   t('record line: rounds, counts, manual and build', rec.rc === 0 && rec.out[0] === `READING OF RECORD: round=3 rows=${scored} pass=${scored - 1} fail=1 manual=${table.filter((x) => x.cls === 'manual').length} build=26100.1742 ${D}`);
 
+  const named = analyzeRows(synth((r) => { failRow(r); by(r, w1row).value_state = 'absent'; by(r, w1row).marker = 'mdm'; by(r, w1row).pair_known = 'yes'; }), table, [w2only, w1row, man, '999.9']);
+  t('rows: named rows by result, unknown and manual rows absent, fail states grouped', named.rc === 0 && named.out.join('\n') === `rows: pass=${w2only} fail=${w1row} absent=${man},999.9\nfailStates: yes/mdm/absent=${w1row}`);
+
   const guid = [hex(8), hex(4), hex(4), hex(4), hex(12)].join('-');
   const leaks = {
     guid: guid,
@@ -235,8 +258,8 @@ if (argv.includes('--self-test')) process.exit(selfTest());
 const mode = argv[0];
 const arg = argv[1];
 const file = argv[2];
-if (!['--inplace', '--record'].includes(mode) || !arg || !file) {
-  console.log('csv-intake: usage --inplace <1|2|print> <csv> | --record <round> <csv>');
+if (!['--inplace', '--record', '--rows'].includes(mode) || !arg || !file) {
+  console.log('csv-intake: usage --inplace <1|2|print> <csv> | --record <round> <csv> | --rows <list> <csv>');
   process.exit(1);
 }
 if (mode === '--record' && !/^\d+$/.test(arg)) { console.log('csv-intake: structural=round'); process.exit(1); }
@@ -244,6 +267,7 @@ const abs = path.resolve(file);
 if (!abs.startsWith(PRIV + path.sep)) { console.log('csv-intake: structural=path-outside-private'); process.exit(1); }
 let text;
 try { text = fs.readFileSync(abs, 'utf8'); } catch { console.log('csv-intake: structural=unreadable-file'); process.exit(1); }
-const r = mode === '--inplace' ? analyzeInplace(text, readTable(), readRowMap(), arg) : analyzeRecord(text, readTable(), arg);
+const r = mode === '--inplace' ? analyzeInplace(text, readTable(), readRowMap(), arg)
+  : mode === '--rows' ? analyzeRows(text, readTable(), arg.split(',')) : analyzeRecord(text, readTable(), arg);
 console.log(r.out.join('\n'));
 process.exit(r.rc);
