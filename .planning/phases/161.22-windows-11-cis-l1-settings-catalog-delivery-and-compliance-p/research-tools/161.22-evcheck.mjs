@@ -91,7 +91,8 @@ const FORMS = [
   '^RULING PRINT: exceptions=' + LIST + ' ' + D + '$',
   // 161.22-08 amendment 2026-12-22: the owner carried two print routes to backlog and deferred the print test.
   '^RULING PRINT-ROUTES: server=' + alt(['delivered', 'carried']) + ' directip=' + alt(['delivered', 'carried']) + ' serverless=' + alt(['delivered', 'carried']) + ' tests=' + alt(['run', 'deferred']) + ' ' + D + '$',
-  '^RULING TRIAGE: cis=' + LIST + ' kind=' + alt(['delivery-fix', 'check-read-fix', 'ciso', 'carried']) + ' ' + D + '$',
+  // 161.22-11 amendment 2026-12-22: projection-fix is a row the device passes and only recipe 27's Projected cell had wrong.
+  '^RULING TRIAGE: cis=' + LIST + ' kind=' + alt(['delivery-fix', 'check-read-fix', 'projection-fix', 'ciso', 'carried']) + ' ' + D + '$',
   // recipe 27 (05, 08, 09, 13)
   '^LEDGER TOTALS: documented=' + N + ' planned=' + N + ' checkOnly=' + N + ' ciso=' + N + ' exception=' + N + ' manual=' + N + ' deferred=' + N + ' total=' + N + ' scored=' + N + ' projectedPass=' + N + '$',
   '^PROJECTED: pass=' + N + ' exception=' + N + ' pending=' + N + ' na=' + N + ' ' + D + '$',
@@ -221,6 +222,8 @@ function selfTest() {
     countOutside('LAPS ACCOUNT: held rotatedAfterUse=pending 2026-12-22\nLAPS ACCOUNT: skipped 2026-12-22').outside === 2);
   check('case 15: the 49.26 exception ruling is accepted and another choice is rejected',
     countOutside('RULING 49.26: exception 2026-12-22').outside === 0 && countOutside('RULING 49.26: deliver 2026-12-22').outside === 1);
+  check('case 16: a projection-fix ruling is accepted and an unknown kind is rejected',
+    countOutside('RULING TRIAGE: cis=33.2 kind=projection-fix 2026-12-22').outside === 0 && countOutside('RULING TRIAGE: cis=33.2 kind=other-fix 2026-12-22').outside === 1);
   // the walk itself: a GUID shape in a synthetic .tsv, .ps1 and .csv counts once each; the all-zero constant and sources/ stay outside.
   const tmp = mkdtempSync(join(tmpdir(), 'evcheck-'));
   try {
