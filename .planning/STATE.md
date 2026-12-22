@@ -5,16 +5,16 @@ milestone_name: phase summary (Phases 160-167) — IN PROGRESS
 current_phase: "161.20"
 current_phase_name: "macOS baseline gap build: iCloud Analytics off, Mac App Store off, Location Services on (recipe 22), plus decision-memo outcomes and CIS report on the build groups"
 status: executing
-stopped_at: Completed 161.22-12-PLAN.md
-last_updated: "2026-12-22T23:13:21.170Z"
+stopped_at: Completed 161.22-13-PLAN.md
+last_updated: "2026-12-22T23:44:04.373Z"
 last_activity: 2026-12-18
 last_activity_desc: Phase 161.20 execution started
-state_head: 72b43878f22d9ff21ae901816926233f49c78b54
+state_head: 9868fbaadcfc85cf8d770f59083de311255ed4e3
 progress:
   total_phases: 30
   completed_phases: 3
   total_plans: 175
-  completed_plans: 165
+  completed_plans: 166
   percent: 10
 ---
 
@@ -243,6 +243,7 @@ Previous activity: 2026-11-25 - recipe 18 owner pilot Steps 1-6 and Verification
 | Phase 161.22 P10 | 13h50m | 3 tasks | 14 files |
 | Phase 161.22 P11 | 4h4m | 3 tasks | 23 files |
 | Phase 161.22 P12 | 23min | 3 tasks | 7 files |
+| Phase 161.22 P13 | 28min | 3 tasks | 6 files |
 
 ## Accumulated Context
 
@@ -397,6 +398,8 @@ Previous activity: 2026-11-25 - recipe 18 owner pilot Steps 1-6 and Verification
 - [Phase 161.22]: 161.22-11: backlog 999.101 has 33 rows settled and 17 carried; row 15.2 passes with no value only while 15.1 passes (inferred from the documented default)
 - [Phase 161.22]: Recipe 28 writes Microsoft Learn links without en-us, because the locale form matched eight-word runs in the benchmark text
 - [Phase 161.22]: Recipe 28 describes the local administrators policy in Prerequisites and gives it no step
+- [Phase 161.22]: Recipe 27's [PILOT] paragraph stays pinned to the pre-build cells; the post-build reading has its own pinned paragraph
+- [Phase 161.22]: OC-8 reads post-build yes with a note: Company Portal behaviour was observed before the wipe
 
 ### Pending Todos
 
@@ -742,8 +745,8 @@ docs/android-lifecycle/01-android-prerequisites.md
 
 ## Session Continuity
 
-Last session: 2026-12-22T23:13:05.581Z
-Stopped at: Completed 161.22-12-PLAN.md
+Last session: 2026-12-22T23:43:49.223Z
+Stopped at: Completed 161.22-13-PLAN.md
 Resume file: None
 
 Next action: `/gsd-execute-phase 161` (resumes 161-04 at Task 2; safe-resume gate will flag the three Task 1 commits)
