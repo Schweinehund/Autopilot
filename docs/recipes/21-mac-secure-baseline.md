@@ -4,8 +4,8 @@ status: Approved
 owner: Intune Admin Lead
 doc_type: Guide
 platform: macOS
-last_verified: 2026-12-14
-review_by: 2027-03-14
+last_verified: 2026-12-23
+review_by: 2027-03-23
 applies_to: ADE-enrolled, Intune-managed Macs on macOS 15, 26 or 27 that get a firewall, Gatekeeper, screen lock, login window, restrictions and external storage baseline from five Intune policy objects, a Screensaver Custom profile and, when the admin restricts Apple Intelligence and Siri, three declaration profiles, assigned to a baseline pilot group, then a baseline group
 audience: admin
 ---
@@ -440,6 +440,8 @@ Apple's declaration describes `allowAirPlayIncomingRequests` as "If `false`, the
 | `allowDiagnosticSubmission` | `false` | No: Apple's Mac restrictions table lists the Send diagnostic and usage data to Apple row as No, and the macOS block in the declaration carries no `supervised: true`. | None | Apple's declaration says "If `false`, the system prevents the device from automatically submitting diagnostic reports to Apple." and lists "macOS: introduced: '10.13'". Apple's table row reads "Send diagnostic and usage data to Apple macOS 10.13 No". The value follows mSCP's rule `system_settings_diagnostics_reports_disable`. |
 
 Each supervision cell above matches Apple's Mac restrictions table to the key by label and version (reasoning, not an Apple statement).
+
+CIS item 2.6.3.5 (Share iCloud Analytics) has no Apple setting and no mSCP rule, so this recipe builds nothing for it. The benchmark says the toggle appears only when a personal Apple Account is signed in, so a Mac with no personal Apple Account meets the item, and on a Mac where a user signs in with one, an admin reads the toggle by hand. **[PILOT]** On 2026-12-18 no personal Apple Account was signed in on the pilot Mac, and it showed no Share iCloud Analytics toggle.
 
 Apple's declaration says of seven of the ten legacy keys "Deprecated: use the declarative management `com.apple.configuration.intelligence.settings` configuration.", and the Siri key and the two external intelligence keys name `com.apple.configuration.siri.settings` and `com.apple.configuration.external-intelligence.settings`. Each of the three declarations lists "macOS: introduced: '26.4' allowed-enrollments: - supervised allowed-scopes: - system - user", so the replacements need a supervised Mac. This recipe keeps the legacy keys across the macOS 15 to 27 floor because the saved declaration lists no removed version for them (reasoning, not an Apple statement). Whether each key still takes effect on macOS 27, and what Siri does there, was open. **[PILOT]** On 2026-12-14, on a fresh macOS 27.2.1 install, the deprecated keys didn't arrive through the Restrictions object, and the intelligence and Siri declarations delivered the values, so the rules passed. Step 11 builds the declarative management configurations as the forward route.
 
