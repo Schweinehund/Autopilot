@@ -1,24 +1,24 @@
 ---
 doc_id: RE-259
-status: Draft
+status: Approved
 owner: Intune Admin Lead
 doc_type: Guide
 platform: macOS
-last_verified: 2026-12-02
-review_by: 2027-03-02
+last_verified: 2026-12-23
+review_by: 2027-03-23
 applies_to: ADE-enrolled, Intune-managed Macs on macOS 15, 26 or 27 that a root Intune shell script (a community method, unproven on those versions) aims to keep on the right time zone, or that take a fixed time zone from the Time Server payload, assigned to a location pilot group, then a location group
 audience: admin
 ---
 
-**Platform:** macOS · **Doc Type:** Guide · **Doc ID:** RE-259 · **Status:** Draft
+**Platform:** macOS · **Doc Type:** Guide · **Doc ID:** RE-259 · **Status:** Approved
 
 # Mac Location Services and Automatic Time Zone through Intune
 
 ## Summary
 
-Following this recipe yields ADE-enrolled, Intune-managed Macs on macOS 15, 26 or 27 whose time zone is right, because a root Intune shell script with a frequency turns on Location Services and "Set time zone automatically" through a community method, not a Microsoft or Apple statement, a custom attribute reports the state and the effective zone fleet-wide, the Time Server payload fixes one zone for single-zone fleets and Ethernet-only Macs instead, and the Location Services Setup Assistant pane stays shown, with the script assigned to `<LOCATION_PILOT_GROUP>` first and to `<LOCATION_GROUP>` only on macOS versions that pass the pilot test (this is the design's aim, not an observed result, because no pilot has run the recipe). No pilot has run this script. The method is unproven on macOS 15, 26 and 27. The time zone matters because [recipe 18](18-mac-ddm-software-updates.md) schedules its update enforcement in the local time of each Mac, and Apple's [Change Date & Time settings](https://support.apple.com/guide/mac-help/change-date-time-settings-mchlp1124/mac) page says "Location Services must be turned on in order to determine your current location." for the Mac to set its time zone from its location.
+Following this recipe yields ADE-enrolled, Intune-managed Macs on macOS 15, 26 or 27 whose time zone is right, because a root Intune shell script with a frequency turns on Location Services and "Set time zone automatically" through a community method, not a Microsoft or Apple statement, a custom attribute reports the state and the effective zone fleet-wide, the Time Server payload fixes one zone for single-zone fleets and Ethernet-only Macs instead, and the Location Services Setup Assistant pane stays shown, with the script assigned to `<LOCATION_PILOT_GROUP>` first and to `<LOCATION_GROUP>` only on macOS versions that pass the pilot test (this is the design's aim: one pilot Mac on macOS 27 passed the Step 8 test on 2026-12-19, and Step 8 lists what that pilot didn't read). The method is unproven on macOS 15 and 26. The time zone matters because [recipe 18](18-mac-ddm-software-updates.md) schedules its update enforcement in the local time of each Mac, and Apple's [Change Date & Time settings](https://support.apple.com/guide/mac-help/change-date-time-settings-mchlp1124/mac) page says "Location Services must be turned on in order to determine your current location." for the Mac to set its time zone from its location.
 
-> This recipe hasn't been pilot-tested on a device.
+> On 2026-12-19 one build-group Mac on macOS 27 passed the Step 8 pilot test; Ethernet-only Macs, macOS 15 and 26, and a Standard user's switches weren't read.
 
 ## Prerequisites
 
@@ -66,6 +66,8 @@ Steps 1 to 4 decide, inventory and prepare. Step 5 saves the script, Steps 6 and
 
 Give each group of Macs one route and never both. A fixed time zone presumably switches the automatic logic off `[ASSUMED]`. Apple's [Settings command page](https://github.com/apple/device-management/blob/9e7fdbe23990b2551c4b29b39bc8b0de956805eb/mdm/commands/settings.yaml) says "Otherwise, setting this value disables automatic time zone logic." for the Settings command's time zone value, which is a different control from the Time Server payload, so this recipe applies the sentence only by analogy.
 
+A payload that sets only the time server and no zone isn't the Time Server route, and it can sit beside the script route. The shared payload in [recipe 21 Step 8](21-mac-secure-baseline.md#step-8-build-macos-baseline---cis-preferences) is one: it carries `timeServer` and no `timeZone`. Step 8 records the pilot reading of a Mac that took both.
+
 > **Ask the admin:** Who signs off on turning Location Services on against a user's choice?
 
 | Option | When to choose | Recorded as |
@@ -74,6 +76,8 @@ Give each group of Macs one route and never both. A fixed time zone presumably s
 | Another owner signs off | Your organization already names another owner for device settings that touch personal data. | The role of that owner and the date. |
 
 Apple's [Allow apps to see the location of your Mac](https://support.apple.com/guide/mac-help/allow-apps-to-see-the-location-of-your-mac-mh35873/mac) page says "When you turn on Location Services, you allow apps and websites to gather and use information based on the current location of your Mac." It also says "When you use Siri Suggestions or Safari Suggestions, the location of your Mac at the time you submit a search query to Safari or Spotlight is sent to Apple to make suggestions more relevant and to improve other Apple products and services." Turning the main switch on can also give earlier app access back. A [Hexnode help page](https://www.hexnode.com/mobile-device-management/help/how-to-turn-on-location-services-on-mac/) (the saved copy shows no date) says "On restarting the device, Location Services will be enabled. It will not affect the existing location services setting of individual applications and services." and "That is, the apps/services whose checkboxes had previously been marked will be allowed access." This is a community report, not a Microsoft or Apple statement, and what a Mac on macOS 15, 26 or 27 does is `[PILOT]`. The Step 7 attribute also reports each Mac's time zone to Intune, which is coarse location data (reasoning, not a Microsoft or Apple statement), so the sign-off covers that report too.
+
+**[PILOT]** On 2026-12-18 the pilot's sign-off was the organization's direction to apply every CIS Level 1 setting, with no separate privacy review.
 
 > **Ask the admin:** Do any Macs in scope run Ethernet-only with Wi-Fi off?
 
@@ -178,7 +182,7 @@ How the change takes effect. The script runs `killall locationd` only when the L
 
 What the exit code means. The script reads every item back, value and owner, and exits 1 on any mismatch or failed owner change, so Intune retries. Microsoft says "Select how many times the script should run if it returns a non-zero exit code (zero means success)." and "A script run status of Failed indicates that the script returned a non-zero exit code or the script is malformed." The script echoes one line per action. The read-back reads the files the script wrote, so it can't show that macOS honors them.
 
-What the checks cover. The script passed `sh -n` and `bash -n`, and a run against stand-in commands in seven cases: everything on, everything off, a write that macOS ignores, `com.apple.timed.plist` owned by `root:wheel`, `com.apple.preferences.datetime.plist` owned by `root:wheel`, a failed owner change and a failed Location Services write. The check for this recipe in the repository reruns those cases every time it runs. No pilot has run the script on a Mac. The owner read `stat -f %Su:%Sg` is `[ASSUMED]`, and so is the way `defaults` adds `.plist` to a path that has no suffix.
+What the checks cover. The script passed `sh -n` and `bash -n`, and a run against stand-in commands in seven cases: everything on, everything off, a write that macOS ignores, `com.apple.timed.plist` owned by `root:wheel`, `com.apple.preferences.datetime.plist` owned by `root:wheel`, a failed owner change and a failed Location Services write. The check for this recipe in the repository reruns those cases every time it runs. One pilot Mac on macOS 27 ran the script on 2026-12-19, and Step 8 records that reading. The owner read `stat -f %Su:%Sg` is `[ASSUMED]`, and so is the way `defaults` adds `.plist` to a path that has no suffix.
 
 Microsoft's page says "Shell scripts begin with `#!` and are in a valid location such as `#!/bin/sh` or `#!/usr/bin/env zsh`." The script starts with `#!/bin/sh`.
 
@@ -243,6 +247,14 @@ The owner check for the Location Services file. If its owner reads `root:wheel` 
 
 Ethernet-only Macs. If any Mac in scope runs Ethernet-only, repeat the test with Wi-Fi off and record the result `[PILOT]`. The script doesn't power Wi-Fi on.
 
+**[PILOT]** On 2026-12-19 one Mac on macOS 27.2.1 ran this test with the script frequency set to every 1 day. Before the run, the owner of each file was recorded, Location Services and **Set time zone automatically using your current location** were turned off, and a wrong city was set by hand. Intune then reported the script and the custom attribute as Succeeded.
+
+**[PILOT]** On 2026-12-19 the Location Services toggle and **Set time zone automatically** read on, and the time zone corrected itself with nobody touching Date & Time, so the Mac passed. The custom attribute read `ls=1 tzauto=1 tztimed=1`. The Location Services file wasn't owned by root, and both `timed` files had the `_timed:_timed` owner.
+
+**[PILOT]** On 2026-12-19 the same Mac also took the shared payload in recipe 21 Step 8. Its forced `TMAutomaticTimeOnlyEnabled` key stayed set, and its time server stayed in place.
+
+Not read in that pilot: an Ethernet-only Mac `[PILOT]`, a Mac on macOS 15 `[PILOT]`, a Mac on macOS 26 `[PILOT]`, and whether a Standard user can turn either switch off `[PILOT]`.
+
 ### Step 9: Assign the location group only on versions that passed
 
 Before you assign `<LOCATION_GROUP>`, run the Step 8 test on a pilot Mac on each macOS version in your fleet. If it fails on a version, don't assign the script to Macs on that version. Use the Time Server route or report only. The Step 3 groups have no version filter, so add to `<LOCATION_GROUP>` only the Macs on a version that passed, and check that membership again after a Mac upgrades macOS (reasoning, not a Microsoft statement).
@@ -262,11 +274,11 @@ Use this route for a group of Macs that you chose in Step 1 for a fixed zone. Ap
 
 Deliver the payload through the Intune settings catalog if it exposes the Time Server payload, and otherwise through a custom profile. Both are `[PILOT]`, because no saved Microsoft page covers either, so this recipe gives no catalog path and no profile body. Apply the Step 2 inventory: Apple's file says "Removing the payload will not change the settings back to the prior settings.", and a profile that carries only `timeZone` might leave an existing `timeServer` as it is `[PILOT]`. So add `timeZone` to the existing Time Server profile, or copy its `timeServer` value into the new one (reasoning, not an Apple statement, because Apple's file says the last payload installed wins). Never assign this route and the Step 5 script to the same Mac (`[ASSUMED]`, by analogy with the Settings command sentence in Step 1).
 
-**CIS Level 1 note.** The CIS time server rule reads the payload's `timeServer` key and expects `time.apple.com` as its value. Set `timeServer` beside the zone in this same payload, because Apple's file lists `multiple: false` for the payload, which means one copy (reasoning, not an Apple statement). An organization time server makes [recipe 23](23-mac-cis-level-1-compliance.md) read that rule as failing, unless the mSCP baseline's value is tailored. Macs on the script route take no Time Server payload, so this note doesn't reach them, and they are a carve-out for a later phase.
+**CIS Level 1 note.** The CIS time server rule reads the payload's `timeServer` key and expects `time.apple.com` as its value. Set `timeServer` beside the zone in this same payload, because Apple's file lists `multiple: false` for the payload, which means one copy (reasoning, not an Apple statement). An organization time server makes [recipe 23](23-mac-cis-level-1-compliance.md) read that rule as failing, unless the mSCP baseline's value is tailored. Macs on the script route can take a payload of this type that carries only `timeServer`: recipe 21 Step 8 gives each Mac it reaches one, with no `timeZone` key (Step 1). Apple's file describes `timeServer` as "The NTP server to connect to. In macOS 10.13 and later, only one time server is supported." and `timeZone` as "The time zone path location string in `/usr/share/zoneinfo/`; for example, `America/Denver` or `Zulu`.", so a payload without `timeZone` sets no fixed zone (reasoning, not an Apple statement).
 
 ## What the User Sees
 
-Each item here is `[PILOT]` unless a saved source states it, because no pilot has run the recipe. The Setup Assistant shows the Location Services pane, and the user can still skip it. The script notification doesn't appear, because Step 6 hides it. The two switches, Location Services and **Set time zone automatically**, are expected to turn on, at once or after a restart `[PILOT]`.
+Each item here is `[PILOT]` unless a saved source states it, because one pilot Mac on macOS 27 read only some of them (Step 8). The Setup Assistant shows the Location Services pane, and the user can still skip it. The script notification doesn't appear, because Step 6 hides it. The two switches, Location Services and **Set time zone automatically**, are expected to turn on, at once or after a restart `[PILOT]`.
 
 On a script with a frequency, a user can turn Location Services off in System Settings (whether a Standard user can is `[PILOT]`). The script turns it back on at its next run, and it takes effect at the next restart at the latest `[PILOT]`. This isn't a lock.
 
@@ -280,6 +292,10 @@ Check one Mac per macOS version before you widen the assignment. Read the Intune
 - [ ] If the script never runs, check that the agent is installed at `/Library/Intune/Microsoft Intune Agent.app`, as Microsoft's page says.
 - [ ] Under **Devices** > **By platform** > **macOS** > **Organize devices** > **Custom attributes for macOS**, open the attribute. Microsoft says "The output echoed by the script is reported in the Result column." The Result reads `ls=1 tzauto=1 tztimed=1` and the expected zone. Here `tztimed=1` means that both `timed` items read 1 and both `timed` files have the `_timed:_timed` owner.
 - [ ] On the Mac, take the Step 8 command-line readings: the zone, `sudo defaults read` of each item and the owner of each file. They show what the script wrote, not that macOS honors it. The Step 8 pass condition is the test of that.
+
+**[PILOT]** On 2026-12-19 the pilot Mac on macOS 27 read Succeeded for the script and the custom attribute, and the attribute's Result read `ls=1 tzauto=1 tztimed=1`. Location Services and automatic time zone read on, and the zone corrected itself.
+
+Not read in that pilot: an Ethernet-only Mac `[PILOT]`, macOS 15 and 26 `[PILOT]`, and a Standard user turning a switch off `[PILOT]`.
 
 ## Rollback/Recovery
 
