@@ -1,0 +1,38 @@
+ITEM 9: HOLDS
+ITEM 11: HOLDS
+ITEM 16: BREAKS - one sentence names installed and running as the condition that ends the block, which falls short of the three checks in the D-22 annotation
+ITEM 17: HOLDS
+ITEM 18: HOLDS
+ITEM 19: HOLDS
+ITEM 20: HOLDS
+ITEM 21: BREAKS - two recipe 28 table rows say that the ring leaves the node unset without limiting it to the pilot
+ITEM 22: BREAKS - one sentence calls every listed SID well-known, and two table cells state the inferred account name as known
+ITEM 23: BREAKS - the Step 12 placeholder line tells the reader to fill both print placeholders with servers, but the pilot's write dropped one and sent the other empty
+ITEM 24: HOLDS
+ITEM 25: HOLDS
+ITEM 26: HOLDS
+
+6 | UNSUPPORTED | "A Graph client needs the `DeviceManagementConfiguration.ReadWrite.All` permission." | no checklist number | no quote or packet line holds the permission requirement
+10 | UNSUPPORTED | "The built-in Administrator is disabled, the baseline renames it" | 15 | no packet line holds the disabled state, or what the local administrators policy adds; the rename and the policy write are supported
+13 | UNSUPPORTED | "Intune can report a conflict." | no checklist number | vendor behavior with no quote or packet line, and not labeled reasoning
+15 | STRENGTHENED | "The one exception is `ManagePreviewBuilds`, which the ring leaves unset." | 21 | one pilot's reading is stated as general
+24 | UNSUPPORTED | "the device refused the policy form of an empty list" | 15 | the packet shows the smaller rewrite and the check-only count, but no line holds the refusal
+31 | UNSUPPORTED | "This action replaces the policy's whole assignment list." | no checklist number | vendor behavior with no quote or packet line, and not labeled reasoning
+74 | UNSUPPORTED | "The built-in Administrator is disabled and renamed." | 15 | the rename matches the committed body, but no packet line holds the disabled state
+79 | STRENGTHENED | "The values are well-known security identifiers." | 22 | covers every listed SID, which is stronger than the source for the service SID whose name was matched by inference
+80 | STRENGTHENED | "(restricted print spooler service)" | 22 | two cells state as known a name that the source marks as resting on a match
+94 | CHECKLIST | "`<PRINT_SERVER_LIST>` and `<PRINT_TRUSTED_SERVERS>`, your approved print servers" | 23 | contradicts the pilot's write, which dropped the first setting and filled the second empty, and doesn't tell the reader so
+107 | CHECKLIST | "The script blocks a build device until SentinelOne is installed and running." | 16 | names fewer conditions than the three checks that the source and the preceding sentence give
+149 | UNSUPPORTED | "Graph refuses the create with HTTP 400." | 15 | no packet line holds this response
+150 | UNSUPPORTED | "The device reports error 65000 for the setting." | 15 | no packet line holds this device error
+151 | STRENGTHENED | "`ManagePreviewBuilds` stays unset." | 21 | one pilot's reading is stated as general, with no pilot limit in the row
+181 | INVERTED | "the ledger holds it as `planned-route` until Security rules" | no checklist number | the Section 4.11 note for row 4.11.27.1 contradicts that row's own disposition and route cells
+201 | UNSUPPORTED | "Intune can't deliver an empty list, so nothing sets the row" | 15 | the check-only count matches the evidence, but no packet line holds the delivery limit or the dated ruling that the Section 90 notes cite
+214 | UNSUPPORTED | "A TPM plus PIN protector meets the TPM part of the expected value." | no checklist number | the packet holds a check-read fix for this control, but no line says what the fix accepts
+233 | INVERTED | "It doesn't hold up the check, which reads OC-1 as written" | 15 | contradicts the OC-1 row and the statement that OC-1 to OC-3 are not read
+237 | UNSUPPORTED | "an update ring takes a deferral of 0 to 30 days" | no checklist number | vendor limit with no quote or packet line; the exception ruling itself is supported
+245 | UNSUPPORTED | "a corrected script was uploaded into the same Remediation, and the read-back matched its hash" | 15 | the packet holds the check fixes and a second run, but no line holds the re-upload's hash read-back
+247 | UNSUPPORTED | "and after the re-upload of 2026-12-22" | 15 | same gap as entry 245: no packet line holds this hash read-back
+256 | INVERTED | "one owner control, OC-1, waits on a ruling. The check reads it as written." | 15 | contradicts the OC-1 row and the Owner controls paragraph, which say that it is not read
+
+TOTALS: entries=260 supported=238 not_supported=22

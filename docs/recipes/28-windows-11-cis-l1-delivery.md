@@ -20,17 +20,17 @@ Following this recipe yields a build device group that receives the rows of vers
 
 The baseline applies after setup, not during it. Microsoft states: "ESP doesn't track security policies, such as device restrictions, but these policies are installed in the background." ([Set up the Enrollment Status Page](https://learn.microsoft.com/intune/device-enrollment/windows/setup-status-page), page date 2026-11-10). The first desktop can therefore appear before the baseline is in place.
 
-> On the pilot, 304 of 329 scored rows pass and 25 fail as projected. Windows LAPS isn't deployed and printing isn't tested. This recipe is Draft.
+> On the pilot, 304 of 329 scored rows pass and 25 fail. Windows LAPS isn't deployed and printing isn't tested. This recipe is Draft.
 
 ## Prerequisites
 
 - **The build from [recipe 25](25-windows-11-autopilot-build.md)**, and the Windows Hello for Business policy from [recipe 26](26-windows-11-hello-for-business-cloud-kerberos-trust.md). The rows that those recipes already deliver stay with them.
 - **A device group, `<BUILD_A_GROUP>`, that holds only the devices that you mean to change.** Read its members before each assignment.
-- **An Intune role that can create configuration and compliance policies.** A Graph client needs the `DeviceManagementConfiguration.ReadWrite.All` permission.
+- **An Intune role that can create configuration and compliance policies and can assign apps.** A Graph client needs the `DeviceManagementConfiguration.ReadWrite.All` permission, and for Step 13 the `DeviceManagementApps.ReadWrite.All` permission.
 - **The update ring from [recipe 05](05-enterprise-update-plan.md)** on the build devices.
 - **The check from [recipe 27](27-windows-11-cis-l1-compliance.md#steps)**, installed as a Remediation, for the reading.
 - **The client app of your serverless print service**, already added to Intune.
-- **A local administrator account that a support person can use.** The built-in Administrator is disabled, the baseline renames it, and Windows LAPS isn't deployed. The pilot also has an owner-requested policy, [local-admins.json](../../assets/recipes/28-windows-11-cis-l1-delivery/owner-policies/local-admins.json), that adds one directory group to the local Administrators group. It delivers no benchmark row.
+- **A local administrator account that a support person can use.** The built-in Administrator is disabled, the baseline renames it, and Windows LAPS isn't deployed. The pilot also has an owner-requested policy, [local-admins.json](../../assets/recipes/28-windows-11-cis-l1-delivery/owner-policies/local-admins.json), that adds one directory group to the local Administrators group. It delivers no benchmark row. Rows 90.13 and 90.17 deny every local account sign-in over the network and through Remote Desktop, so plan to use this account at the device.
 - **Microsoft Entra LAPS turned on** before you deploy the Windows LAPS policy.
 - **A private place for your values.** Policy names, account names, the sign-in notice, server names and group IDs don't belong in a public repository.
 
@@ -40,7 +40,7 @@ The baseline applies after setup, not during it. Microsoft states: "ESP doesn't 
 |---|---|---|
 | Set one value in two policies | Intune can report a conflict. | Keep one owner for each setting, and leave the rows that recipe 25 or recipe 26 delivers in those recipes. |
 | Set the legacy password nodes, such as `DevicePasswordEnabled` or `MinDevicePasswordLength` | Those nodes describe the PIN or password, so they can change the Windows Hello PIN (reasoning from the CSP page's wording, not a Microsoft statement). | Use the account policy in Step 8. |
-| Put Update CSP settings in a settings catalog policy | The update ring writes the same nodes. | Use the ring in Step 15. The one exception is `ManagePreviewBuilds`, which the ring leaves unset. |
+| Put Update CSP settings in a settings catalog policy | The update ring writes the same nodes. | Use the ring in Step 15. The one exception is `ManagePreviewBuilds`, which the ring left unset on the pilot. |
 | Create a Conditional Access policy | The build creates none. | Hand the specification in Step 17 to the person who holds that access. |
 | Change the build Enrollment Status Page | The ESP doesn't track these policies. | Read the device after the policies report success (Step 16). |
 | Edit a compliance policy that reaches production devices | The edit reaches every device that the policy targets. | Keep the build's requirements in its own policy. |
@@ -185,6 +185,8 @@ In each table, the Value column holds the value that the file sends. For a choic
 | 105.1 | `device_vendor_msft_policy_config_wirelessdisplay_requirepinforpairing` | `1` |
 | OC-5 | `device_vendor_msft_policy_config_system_allowlocation` | `2` |
 
+The block on device setup classes is retroactive (row 4.10.9.1.2), so it can also block matching devices that are already installed (reading of the setting's name, not a Microsoft statement). Check each class in your list against the build hardware before you assign the policy.
+
 Row 104.3 is in this policy because the update ring's pre-release property left its node unset on the pilot. Microsoft states for the earlier node, `AllowBuildPreview`: "This policy is only supported up to Windows 10, Version 1703." ([System Policy CSP](https://learn.microsoft.com/windows/client-management/mdm/policy-csp-system), page date 2026-12-03).
 
 ### Step 3: Create the administrative templates policy
@@ -239,7 +241,9 @@ Row 104.3 is in this policy because the update ring's pre-release property left 
 | 55.7 | `device_vendor_msft_policy_config_applicationmanagement_msialwaysinstallwithelevatedprivileges` | Disabled (`0`) |
 | OC-8 | `device_vendor_msft_policy_config_admx_windowsstore_removewindowsstore_2` | Enabled (`1`) |
 
-After the policy applies, open Company Portal and install an assigned Store app. On the pilot, both worked.
+For row 55.4, `Allow` is the catalog's option name for value 1, which turns on the block of installs by non-administrators (reading of the setting's name, not a Microsoft statement).
+
+After the policy applies, open Company Portal and install an assigned Store app. On the pilot, both worked on 2026-12-21, before the wipe. The test wasn't repeated on the rebuilt device.
 
 ### Step 5: Create the firewall policy
 
@@ -309,9 +313,11 @@ After the policy applies, open Company Portal and install an assigned Store app.
 | 8.2 | `device_vendor_msft_bitlocker_allowwarningforotherdiskencryption` | Disabled (`0`) |
 | 8.3 | `device_vendor_msft_bitlocker_allowstandarduserencryption` | Enabled (`1`) |
 
+Row 4.11.7.3.1 denies write access to removable drives that BitLocker doesn't protect (reading of the registry value that the check reads, `RDVDenyWriteAccess`, not a Microsoft statement). Tell users before you assign the policy.
+
 ### Step 7: Keep the Windows LAPS policy for later
 
-The file [laps.json](../../assets/recipes/28-windows-11-cis-l1-delivery/policies/laps.json) is an endpoint security policy for Windows LAPS, from the Account protection template. It isn't deployed or read on the pilot, because Microsoft Entra LAPS is off (backlog 999.107). The file has the placeholders `<POLICY_NAME_LAPS>` and `<LAPS_ACCOUNT_NAME>`. Before you create the policy, turn on Microsoft Entra LAPS. Rows 107.1 to 107.6 stay failing until the policy is deployed.
+The file [laps.json](../../assets/recipes/28-windows-11-cis-l1-delivery/policies/laps.json) is an endpoint security policy for Windows LAPS, from the Account protection template. It isn't deployed or read on the pilot, because Microsoft Entra LAPS is off (backlog 999.107). The file has the placeholders `<POLICY_NAME_LAPS>` and `<LAPS_ACCOUNT_NAME>`. Before you create the policy, turn on Microsoft Entra LAPS. Rows 107.1 to 107.6 stay failing until the policy is deployed. For those rows, the file sets the backup directory to 1, the password age to 30 days, the complexity to 4, the length to 15, the action after sign-in to 3, and the delay before that action to 8. It also turns on automatic account management for a new account.
 
 ### Step 8: Create the account policy
 
@@ -347,7 +353,9 @@ Five failed sign-ins lock a local account for 15 minutes. Once the Windows LAPS 
 - Placeholders: the policy name only
 - Target: `<BUILD_A_GROUP>`
 
-The values are well-known security identifiers.
+The values are security identifiers. The name given for the `S-1-5-99` identifier is inferred, not read: its numbers match those of the `PrintSpoolerService` service identifier, which starts with `S-1-5-80`.
+
+Rows 90.13 and 90.17 deny every local account sign-in over the network and through Remote Desktop, including local administrator accounts.
 
 | CIS | Setting | Value |
 |---|---|---|
@@ -364,8 +372,8 @@ The values are well-known security identifiers.
 | 90.15 | `device_vendor_msft_policy_config_userrights_denylogonasbatchjob` | `*S-1-5-32-546` (Guests) |
 | 90.16 | `device_vendor_msft_policy_config_userrights_denylogonasservice` | `*S-1-5-32-546` (Guests) |
 | 90.17 | `device_vendor_msft_policy_config_userrights_denyremotedesktopserviceslogon` | `*S-1-5-32-546` (Guests), `*S-1-5-113` (Local account) |
-| 90.19 | `device_vendor_msft_policy_config_userrights_generatesecurityaudits` | `*S-1-5-19` (Local Service), `*S-1-5-20` (Network Service), `*S-1-5-99-216390572-1995538116-3857911515-2404958512-2623887229` (restricted print spooler service) |
-| 90.20 | `device_vendor_msft_policy_config_userrights_impersonateclient` | `*S-1-5-32-544` (Administrators), `*S-1-5-19` (Local Service), `*S-1-5-20` (Network Service), `*S-1-5-6` (Service), `*S-1-5-99-216390572-1995538116-3857911515-2404958512-2623887229` (restricted print spooler service) |
+| 90.19 | `device_vendor_msft_policy_config_userrights_generatesecurityaudits` | `*S-1-5-19` (Local Service), `*S-1-5-20` (Network Service), `*S-1-5-99-216390572-1995538116-3857911515-2404958512-2623887229` (restricted print spooler service, inferred) |
+| 90.20 | `device_vendor_msft_policy_config_userrights_impersonateclient` | `*S-1-5-32-544` (Administrators), `*S-1-5-19` (Local Service), `*S-1-5-20` (Network Service), `*S-1-5-6` (Service), `*S-1-5-99-216390572-1995538116-3857911515-2404958512-2623887229` (restricted print spooler service, inferred) |
 | 90.21 | `device_vendor_msft_policy_config_userrights_increaseschedulingpriority` | `*S-1-5-32-544` (Administrators), `*S-1-5-90-0` (Window Manager Group) |
 | 90.22 | `device_vendor_msft_policy_config_userrights_loadunloaddevicedrivers` | `*S-1-5-32-544` (Administrators) |
 | 90.25 | `device_vendor_msft_policy_config_userrights_manageauditingandsecuritylog` | `*S-1-5-32-544` (Administrators) |
@@ -465,6 +473,10 @@ The values are well-known security identifiers.
 
 The file also sets the elevation prompt for standard users (row 49.26) to 1, which asks for credentials on the secure desktop. That row is an exception, so it isn't in the table.
 
+Rows 23.2, 50.1, and 91.1 turn on their features with UEFI lock. Removing the policy or sending the disabled option might not turn them off. The catalog's option names say that the disabled option turns rows 23.2 and 91.1 off remotely if they were turned on without the lock. Decide how you'd clear a lock on a device before you assign this policy.
+
+Rows 45.7 and 46.6 set SMB 3.1.1 as the lowest dialect, and row 46.7 requires encryption, so a connection to a server or a peer that can't meet them can fail (reading of the values, not a Microsoft statement). Test your file shares before you widen the assignment.
+
 ### Step 11: Create the services policy
 
 - File: [services.json](../../assets/recipes/28-windows-11-cis-l1-delivery/policies/services.json)
@@ -483,7 +495,7 @@ The file also sets the elevation prompt for standard users (row 49.26) to 1, whi
 
 - File: [printing.json](../../assets/recipes/28-windows-11-cis-l1-delivery/policies/printing.json)
 - Type: settings catalog
-- Placeholders: the policy name, and `<PRINT_SERVER_LIST>` and `<PRINT_TRUSTED_SERVERS>`, your approved print servers
+- Placeholders: the policy name, and `<PRINT_SERVER_LIST>` and `<PRINT_TRUSTED_SERVERS>`, your approved print servers. With no print server, remove the setting whose ID ends in `packagepointandprintserverlist_win7`, and send an empty string for `<PRINT_TRUSTED_SERVERS>`, as the pilot did.
 - Target: `<BUILD_A_GROUP>`
 
 | CIS | Setting | Value |
@@ -532,7 +544,7 @@ The one-day grace is the owner control OC-7. The policy has no password setting,
 
 Restart the device before you read its compliance. Microsoft states for **Require BitLocker**: "If using a device compliance policy in Intune, be aware that the state of this setting is only measured at boot time." ([Windows compliance settings](https://learn.microsoft.com/intune/device-security/compliance/ref-windows-settings), page date 2026-09-17).
 
-A compliance policy that's already assigned to **All devices** also applies to the build devices, and a device must pass both. On the pilot tenant, that policy reads `passwordRequired` false, `deviceThreatProtectionEnabled` false, an `osMinimumVersion` lower than the pilot's build, and a `deviceCompliancePolicyScript` with three SentinelOne checks. The script blocks a build device until SentinelOne is installed and running. This build doesn't edit that policy.
+A compliance policy that's already assigned to **All devices** also applies to the build devices, and a device must pass both. On the pilot tenant, that policy reads `passwordRequired` false, `deviceThreatProtectionEnabled` false, an `osMinimumVersion` lower than the pilot's build, and a `deviceCompliancePolicyScript` with three SentinelOne checks. The script blocks a build device until SentinelOne is installed, its service is running, and it meets the script's minimum version. This build doesn't edit that policy.
 
 ### Step 15: Set the update ring
 
@@ -576,20 +588,22 @@ This build creates no Conditional Access policy. Give the following specificatio
 | Grant | Require device to be marked as compliant |
 | Policy state | Report-only |
 
+`<CA_EXCLUDED_APPS>` is the list of apps that a noncompliant device must still reach. Leave the exclusion out if there are none.
+
 Leave the policy in report-only until the sign-in logs show that the policy wouldn't block any account that you need.
 
 ## Verification
 
 The baseline lands in the background. Microsoft states: "ESP doesn't track security policies, such as device restrictions, but these policies are installed in the background." ([Set up the Enrollment Status Page](https://learn.microsoft.com/intune/device-enrollment/windows/setup-status-page), page date 2026-11-10). A user can reach the desktop before the settings apply.
 
-The pilot was wiped and set up again with Windows Autopilot, with every policy assigned. Row 104.3 was added to the system CSP policy and the check's reads were corrected after that, and the final reading was taken on the same device, on Windows build 26300.10251:
+The pilot was wiped and set up again with Windows Autopilot, with every policy except Windows LAPS assigned. After the rebuild, the elevation prompt value for row 49.26 was changed to 1. After the first reading, row 104.3 was added to the system CSP policy and the check's reads were corrected. The final reading was taken on the same device, on Windows build 26300.10251:
 
 | Reading | Result |
 |---|---|
-| Configuration policy status after the rebuild | 12 of 12 succeeded (11 CIS policies and the local administrators policy) |
+| Configuration policy status after the rebuild, read before row 104.3 was added | 12 of 12 succeeded (11 CIS policies and the local administrators policy) |
 | Scored rows | 304 of 329 pass, and 25 fail: 3 exceptions and 22 rows that aren't delivered |
 | Manual rows | 7, not read by the check |
-| Comparison with recipe 27's Projected column | 0 mismatches |
+| Comparison with recipe 27's Projected column | 0 mismatches, after the check's reads and some Projected cells were corrected from the first reading |
 | Account policy values | 11 of 11 match |
 | Compliance | Compliant |
 | Elevation from a standard user's session | Prompts for credentials and works |
@@ -603,12 +617,13 @@ The reading doesn't show the following:
 - **Why the firewall setting reads as an error in part of the compliance report.** One entry of each of the two compliance policies shows error 0x87D101F4 for that setting. The device reads compliant overall, and its three firewall profiles read enabled. Other Windows devices in the tenant also show an error for this setting. The cause is unknown (backlog 999.108).
 - **That any control works against an attack.** The check reads configured values.
 - **That a device class list or a sign-in notice is the right one.** Rows 4.10.9.1.3, 49.9, and 49.10 pass when any value is present.
-- **Anything about Windows LAPS or printing**, which aren't deployed or tested.
+- **Anything about Windows LAPS**, which isn't deployed.
+- **That printing works.** The printing policy is deployed and its rows pass, but no printer was tested.
 
 ## Rollback/Recovery
 
 1. Remove the policy's assignment, or remove one device from `<BUILD_A_GROUP>`.
-2. Sync the device and read it again. Don't assume that a setting returns to its Windows default when its policy goes away. Set the value that you want.
+2. Sync the device and read it again. Don't assume that a setting returns to its Windows default when its policy goes away. Set the value that you want. Rows 23.2, 50.1, and 91.1 are set with UEFI lock (Step 10), so a policy change might not turn them off.
 3. For the ring, send a `PATCH` request with the values that you recorded in Step 15.
 4. Removing the BitLocker policy doesn't decrypt the drive (reasoning, not a Microsoft statement). Decrypt the drive only as a separate, approved action.
 5. Remove the compliance policy's assignment to stop the build requirements. The **All devices** policy still applies.
@@ -620,7 +635,7 @@ The reading doesn't show the following:
 | Elevation prompt for standard users set to the benchmark value 0 | Elevation from a standard user's session is refused. Seen on the pilot. | Send 1, as the file does (exception for row 49.26). |
 | A user rights list that's truly empty | Graph refuses the create with HTTP 400. | Leave the row out, as `user-rights.json` does. |
 | A user rights list that holds one empty string | The device reports error 65000 for the setting. | Leave the row out. |
-| Preview builds refused only on the ring | `ManagePreviewBuilds` stays unset. | Keep the setting in the system CSP policy. |
+| Preview builds refused only on the ring | On the pilot, `ManagePreviewBuilds` stayed unset. | Keep the setting in the system CSP policy. |
 | Cipher changed on a drive that's already encrypted | The drive keeps its previous cipher. In its reference for the earlier BitLocker profile format, Microsoft states: "To apply this policy to a disk already encrypted, decrypt the drive and reapply the MDM policy." ([Disk encryption policy settings](https://learn.microsoft.com/intune/device-configuration/endpoint-security/ref-disk-encryption-settings), page date 2024-08-19) | Set the policy before the device encrypts, or decrypt and encrypt again. |
 | Compliance read before a restart | BitLocker can read as noncompliant. | Restart the device, then sync. |
 | Autopilot after a wipe | Setup can stop with error 8018000a (device already enrolled). Seen once, cause not proven (backlog 999.104). | On the pilot, the device was disabled and setup retried. |
@@ -635,7 +650,7 @@ The owner ruled three rows an exception. The [Exceptions register](27-windows-11
 | 82.10 | Keeps the Windows Subsystem for Linux service available. | [Exceptions register](27-windows-11-cis-l1-compliance.md#exceptions-and-deviations) |
 | 49.26 | Lets a standard user's session ask for administrator credentials on the secure desktop. | [Exceptions register](27-windows-11-cis-l1-compliance.md#exceptions-and-deviations) |
 
-No print row, ring row, or triage item is waiting for a CISO ruling from this delivery. The rows that aren't delivered are listed under [Unsupported and Anti-Feature Callouts](#unsupported-and-anti-feature-callouts). They fail as pending, not as exceptions.
+No print row, ring row, or triage item is waiting for a CISO ruling from this delivery. The rows that aren't delivered and read as failing are listed under [Unsupported and Anti-Feature Callouts](#unsupported-and-anti-feature-callouts). They fail as pending, not as exceptions.
 
 ## See Also
 
