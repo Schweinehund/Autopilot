@@ -4,8 +4,8 @@ status: Draft
 owner: Intune Admin Lead
 doc_type: Guide
 platform: macOS
-last_verified: 2026-11-18
-review_by: 2027-02-16
+last_verified: 2026-12-23
+review_by: 2027-03-23
 applies_to: Microsoft Entra tenants that manage Macs with Intune and use Platform SSO
 audience: admin
 ---
@@ -130,6 +130,10 @@ A compliance policy defines what a compliant Mac is. Microsoft warns that withou
    | 26 | Every Mac in your fleet registers during Setup Assistant on macOS 26 or later (path A2 in recipes 11 and 12). | `Minimum OS version` = `26`. Microsoft states that a device that doesn't meet the minimum OS version requirement is noncompliant. |
    | 15.3 | Your fleet includes Macs that use the registration-after-enrollment branch on macOS 15.3 or later (path A1). | `Minimum OS version` = `15.3`. Stated as reasoning, not as a Microsoft statement: Macs on macOS 15.3 or later meet this setting. |
 
+   To keep Macs below a major macOS version out of a baseline without changing this policy's grace period for its other settings, create a second compliance policy that holds only **Minimum OS version**, set to the version that the baseline needs. Set its **Mark device noncompliant** schedule (Step 6) to at least the group's **Delay in Days** from [recipe 18](18-mac-ddm-software-updates.md#step-3-choose-the-values), so that the update deadline comes before Intune marks the Mac (reasoning, not a Microsoft statement). Microsoft's [macOS compliance settings page](https://learn.microsoft.com/en-us/intune/device-security/compliance/ref-macos-settings) says "A device that doesn't meet the minimum OS version requirement is considered to be noncompliant." Each compliance policy carries its own actions for noncompliance (reasoning, not a Microsoft statement `[ASSUMED]`).
+
+   **[PILOT]** On 2026-12-19 a pilot group took a second policy with **Minimum OS version** set to `27` and no other setting, and a Mac on macOS 27 read compliant. No Mac in the pilot's groups ran macOS 26, so the state of a Mac below the minimum wasn't read.
+
 4. Leave every password setting out of this policy. Microsoft warns that requiring a password in a compliance policy automatically expires the existing password for all accounts on the device, including those created by LAPS and Platform SSO. The [Local Password Policy (Passcode)](../admin-setup-macos/03-configuration-profiles.md#local-password-policy-passcode) section of the configuration-profiles guide explains why the corpus leaves password expiration not configured. For CIS Level 1 password values on Secure Enclave Macs, see the [password-policy decision in recipe 23](23-mac-cis-level-1-compliance.md#password-policy).
 
 5. Assign the policy to a group that holds every Mac you want to reach resources. Step 5 sets what happens to a Mac that receives no compliance policy.
@@ -161,6 +165,8 @@ Each compliance policy includes **Mark device noncompliant** as a built-in defau
 3. Add the **Send email to end users** action and choose your template. Set its **Schedule (days after noncompliance)** to `0`. Microsoft expects compliance notification emails within 6 hours after a device is marked as noncompliant. Microsoft states that Intune uses the email address in the user's profile, not the user principal name (UPN), and that Intune doesn't send the notification if no email address is on file. This recipe hasn't been pilot-tested, so it doesn't state when the email arrives relative to the grace period.
 
 4. Change the **Mark device noncompliant** action's **Schedule (days after noncompliance)** to `1`. Microsoft states that the field accepts whole numbers and decimal values in 0.25 increments, and that changing the default schedule gives a user a grace period to remediate issues or become compliant without being marked noncompliant. The one-day value is this recipe's choice, not a Microsoft recommendation.
+
+   The second policy that holds only **Minimum OS version** (Step 4) carries its own schedule, and this policy's one-day schedule stays.
 
 5. Recipes 11 and 12 set FileVault **Defer** to Enabled, which Microsoft states is required for FileVault to apply successfully, and Microsoft describes standard FileVault encryption as user-interactive deployment with prompts and deferral options. Microsoft's FileVault page lists a user-experience setting named **Allow deferral until sign out**. Stated as reasoning, not as a Microsoft statement: a Mac built with **Defer** can stay unencrypted until its user signs out, so a user who doesn't sign out within the one-day grace period can be marked noncompliant and blocked at stage 3. A Mac that hasn't finished encrypting can also fall outside the encryption setting for a time, and the grace period can give it time before Intune marks it noncompliant (reasoning, not pilot-tested; how long encryption takes is not known). Set the grace period to match how long your users go between sign-outs, or build the Macs with **Force Enable in Setup Assistant**, the option in Step 6 of recipe [11](11-mac-platform-sso-secure-enclave-key.md#step-6-turn-on-filevault-and-escrow-the-recovery-key) and recipe [12](12-mac-platform-sso-password-sync.md#step-6-turn-on-filevault-and-escrow-the-recovery-key), which those recipes mark as not pilot-tested. This recipe hasn't been pilot-tested, so it doesn't state how long encryption takes or what a Mac in its grace period does under a compliant-device policy.
 

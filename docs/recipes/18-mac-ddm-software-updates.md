@@ -4,8 +4,8 @@ status: Approved
 owner: Intune Admin Lead
 doc_type: Guide
 platform: macOS
-last_verified: 2026-11-29
-review_by: 2027-02-27
+last_verified: 2026-12-23
+review_by: 2027-03-23
 applies_to: ADE-enrolled, Intune-managed Macs on macOS 14 or later that take Apple software updates through Intune's declarative Software Update policies
 audience: admin
 ---
@@ -92,6 +92,8 @@ Microsoft's update policies page (page date 2026-02-24) describes **Delay in Day
 |---|---|---|
 | Pilot group 3 days, broad group 10 days (this recipe's design default; no Microsoft or Apple source gives a value) | You want the pilot group to run an update for about a week before the broad group's deadline. | Delay in Days: 3 for `<PILOT_GROUP>` and 10 for `<BROAD_GROUP>`. |
 | Another pair of values | Your change calendar needs different windows. | Delay in Days: your values. |
+
+If a compliance policy marks Macs below a minimum macOS version as noncompliant, set its **Mark device noncompliant** schedule to at least the group's Delay in Days, so the update deadline comes first, as [recipe 13 Step 4](13-macos-zero-trust-compliant-device-access.md#step-4-create-the-macos-compliance-policy) describes (reasoning, not a Microsoft statement).
 
 Microsoft's page describes **Install Time** as "Specify the local device time for when updates are enforced." It says the setting "is configured using the 24-hour clock format where midnight is `00:00` and 11:59pm is `23:59`" and "Ensure that you include the leading 0 on single digit hours."
 
