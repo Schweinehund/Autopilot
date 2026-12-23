@@ -1216,7 +1216,7 @@
         },
         "161.22": {
           "issueKey": "RTS-1079",
-          "status": "todo",
+          "status": "done",
           "name": "Windows 11 CIS L1 settings catalog delivery and compliance policy for build A"
         }
       },
