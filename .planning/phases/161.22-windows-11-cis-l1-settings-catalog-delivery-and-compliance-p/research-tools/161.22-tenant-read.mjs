@@ -4,11 +4,11 @@
 // The text between the "paste from here" and "paste to here" marker lines is the paste region. Paste it WHOLE, once, into
 // `browser_evaluate` (a function-wrapped paste is fine: it holds no shebang, import or export, uses only `fetch`, and ends by
 // registering every function on `globalThis.__cis161_fn`). Later calls use `window.__cis161_fn.<name>(...)`. Set
-// `globalThis.__cis161_tok` to the bearer token the page already holds first. Order: probeStatus, readPilotGroups, readGroup,
+// `globalThis.__cis161_tok` to the bearer token the page already holds first. Order: readPilotGroups, readGroup,
 // readCatalog, saveCatalog, readLapsTenant, readOverlap, readRing, readAllDevicesCompliance, readPrintInventory, tripwireTotals.
 //
 // Every read function returns counts, booleans and enum words only, never a name or an id, or `{ blocked: "401"|"403"|"throttled"|"<status>" }`
-// when a page fails, so a failure is never read as "none found". A response holding a tripwire key is dropped and counted.
+// when a page fails, so a failure is never read as "none found". A response holding a tripwire key blocks the read and is counted.
 // The one exception is privateNames(key): the orchestrator calls it only to copy identifiers into the private ledger.
 //
 // Usage (Node):
@@ -47,7 +47,7 @@ function cisTripped(o) {
 }
 function cisSleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
 
-// One GET. 429 is retried once after Retry-After (capped at 30 s). Returns { body } | { text } | { missing } | { dropped } | { blocked }.
+// One GET. 429 is retried once after Retry-After (capped at 30 s). Returns { body } | { text } | { missing } | { blocked }.
 async function cisCall(url, opt) {
   opt = opt || {};
   cisInit();
@@ -76,22 +76,24 @@ async function cisCall(url, opt) {
     if (!res.ok) return { blocked: String(res.status) };
     globalThis.__cis161_reads++;
     if (opt.text) return { text: String(await res.text()).trim() };
-    const body = await res.json();
-    if (cisTripped(body)) { globalThis.__cis161_tripped++; return { dropped: true }; }
+    let body;
+    try { body = await res.json(); } catch (e) { return { blocked: 'unreadable' }; }
+    if (cisTripped(body)) { globalThis.__cis161_tripped++; return { blocked: 'tripwire' }; }
     return { body };
   }
   return { blocked: 'throttled' };
 }
-// A collection read that follows @odata.nextLink. A tripped page is dropped and the walk stops (counted in tripped).
+// A collection read that follows @odata.nextLink. A page it cannot read, or a link outside CIS_BASE (the token stays there), blocks.
 async function cisPaged(url, opt) {
   const items = [];
   let next = url;
   while (next) {
     const r = await cisCall(next, opt);
     if (r.blocked) return { blocked: r.blocked };
-    if (r.dropped) break;
-    for (const x of (r.body.value || [])) items.push(x);
+    if (!r.body || !Array.isArray(r.body.value)) return { blocked: 'unreadable' };
+    for (const x of r.body.value) items.push(x);
     next = r.body['@odata.nextLink'] || null;
+    if (next && String(next).indexOf(CIS_BASE) !== 0) return { blocked: 'nextlink' };
   }
   return { items };
 }
@@ -108,7 +110,8 @@ function cisE(id) { return encodeURIComponent(String(id)); }
 async function cisCount(path) {
   const r = await cisCall(CIS_BASE + path + '?$count=true&$top=1&$select=id', { eventual: true });
   if (r.blocked) return { blocked: r.blocked };
-  return { n: r.body && typeof r.body['@odata.count'] === 'number' ? r.body['@odata.count'] : 0 };
+  const n = r.body && r.body['@odata.count'];
+  return typeof n === 'number' ? { n } : { blocked: 'count' };
 }
 function cisUniq(a) { return a.filter((x, i) => a.indexOf(x) === i); }
 function cisTrimDef(d) {
@@ -185,11 +188,6 @@ function cisOutside(o) {
 }
 function cisPriv(key, value) { cisInit(); globalThis.__cis161_priv[key] = value; }
 
-// The status Graph gives a setting ID that cannot exist: run once before readCatalog; pass [status] as its second argument if it is not 404.
-async function probeStatus(id) {
-  const r = await cisCall(CIS_BASE + 'deviceManagement/configurationSettings/' + cisE(id || 'zz_not_a_real_setting_id'), { missingOn: ['400', '404'] });
-  return r.blocked ? { blocked: r.blocked } : r.missing ? { status: 'missing' } : { status: 'found' };
-}
 // Every group holding the pilot device (pilotDeviceId is the Entra directory object id). The ids go to privateNames('pilotGroups'): they are
 // the groupIds argument of readOverlap and readRing. Groups of the pilot user are not included.
 async function readPilotGroups(pilotDeviceId) {
@@ -209,9 +207,8 @@ async function readGroup(groupId, pilotDeviceId) {
 }
 
 // RP-5, RP-7, Pitfall 2 and 4: every requested setting definition, the children and parents they name, and the template families.
-async function readCatalog(request, missingStatuses) {
+async function readCatalog(request) {
   const t0 = cisT0();
-  const missingOn = missingStatuses || ['404'];
   const requested = cisUniq(request.settings.map((s) => String(s).toLowerCase()));
   const defs = {};
   const queue = requested.slice();
@@ -219,11 +216,11 @@ async function readCatalog(request, missingStatuses) {
   let reads = 0;
   while (queue.length) {
     const batch = queue.splice(0, 6);
-    const rs = await Promise.all(batch.map((id) => cisCall(CIS_BASE + 'deviceManagement/configurationSettings/' + cisE(id), { missingOn: missingOn })));
+    const rs = await Promise.all(batch.map((id) => cisCall(CIS_BASE + 'deviceManagement/configurationSettings/' + cisE(id), { missingOn: ['400', '404'] }))); // Graph answers 400 or 404 to an ID it does not hold
     for (let i = 0; i < batch.length; i++) {
       const r = rs[i];
       if (r.blocked) return { blocked: r.blocked };
-      if (r.missing || r.dropped) continue;
+      if (r.missing) continue;
       const d = r.body;
       const t = cisTrimDef(d);
       defs[String(d.id).toLowerCase()] = t;
@@ -451,7 +448,7 @@ function tripwireTotals() { cisInit(); return { reads: globalThis.__cis161_reads
 // The only function that returns identifiers: the orchestrator copies them to the private ledger and never to a committed file.
 function privateNames(key) { cisInit(); return globalThis.__cis161_priv[key] || null; }
 
-globalThis.__cis161_fn = { cisCall, cisOutside, probeStatus, readPilotGroups, readGroup, readCatalog, saveCatalog, readLapsTenant, readOverlap,
+globalThis.__cis161_fn = { cisCall, cisOutside, readPilotGroups, readGroup, readCatalog, saveCatalog, readLapsTenant, readOverlap,
   readRing, readAllDevicesCompliance, readPrintInventory, tripwireTotals, privateNames, CIS_KEYS };
 // ---- paste to here ----
 
@@ -513,7 +510,7 @@ function mkCtx(routes) {
           const h = r.headers || {};
           return {
             status: r.status, ok: r.status >= 200 && r.status < 300, headers: { get: (k) => (k in h ? h[k] : null) },
-            json: async () => JSON.parse(JSON.stringify(r.body === undefined ? {} : r.body)), text: async () => String(r.text !== undefined ? r.text : ''),
+            json: async () => { if (r.unreadable) throw new SyntaxError('unreadable'); return JSON.parse(JSON.stringify(r.body === undefined ? {} : r.body)); }, text: async () => String(r.text !== undefined ? r.text : ''),
           };
         }
       }
@@ -613,10 +610,10 @@ await t('nextLink is followed; pilotOnly is no when the group holds more', async
   const r = norm(await ctx.readGroup('g1', 'p1'));
   eq([r.members, r.pilotOnly], [3, false]);
 });
-await t('a tripwire key drops the response and is counted', async () => {
+await t('T6: a tripwire key blocks the read and is counted', async () => {
   const ctx = mkCtx([[/groups\/g1\/members/, () => J(200, { value: [{ id: 'p1', nested: { deep: [{ passphrase: 'x' }] } }] })]]);
-  const r = norm(await ctx.readGroup('g1', 'p1'));
-  eq([r.members, r.tripped, norm(ctx.tripwireTotals()).tripped], [0, 1, 1]);
+  eq(norm(await ctx.readGroup('g1', 'p1')), { blocked: 'tripwire' });
+  eq(norm(ctx.tripwireTotals()).tripped, 1);
 });
 await t('ring reach: device members plus the Windows devices of user members, each device once; a blocked user read is reported; scheduled mode and enums', async () => {
   const ring = { id: 'r1', displayName: 'Ring', '@odata.type': '#t.wufb', automaticUpdateMode: 'autoInstallAndRebootAtScheduledTime', prereleaseFeatures: 'notAllowed',
@@ -735,12 +732,29 @@ await t('templates: retired and non-Windows templates are dropped and counted; o
   const r = norm(await mkCtx(catalogRoutes('string')).readCatalog(REQ));
   eq([r.templates, r.templatesDropped, r.outside], [3, 2, 0]);
 });
-await t('a 400 on a bogus ID is "missing" only when the orchestrator says so; probeStatus reports it', async () => {
-  const routes = [[/configurationSettings\/(zz_|a_bad)/, () => J(400, {})], [/configurationPolicyTemplates\?/, () => J(200, { value: [] })]];
-  eq(norm(await mkCtx(routes).probeStatus()), { status: 'missing' });
-  eq(norm(await mkCtx(routes).readCatalog({ settings: ['a_bad'], families: [] })), { blocked: '400' });
-  const r = norm(await mkCtx(routes).readCatalog({ settings: ['a_bad'], families: [] }, ['400', '404']));
+await t('T8: a 400 on a catalog ID counts as missing with no extra argument; a 403 is still blocked', async () => {
+  const routes = (status) => [[/configurationSettings\/a_bad/, () => J(status, {})], [/configurationPolicyTemplates\?/, () => J(200, { value: [] })]];
+  const r = norm(await mkCtx(routes(400)).readCatalog({ settings: ['a_bad'], families: [] }));
   eq([r.found, r.missing], [0, 1]);
+  eq(norm(await mkCtx(routes(403)).readCatalog({ settings: ['a_bad'], families: [] })), { blocked: '403' });
+});
+await t('T6: an unreadable reply, a reply with no value array or a next link outside the base blocks the read', async () => {
+  for (const [reply, want] of [[{ status: 200, unreadable: true }, 'unreadable'], [J(200, {}), 'unreadable'],
+    [J(200, { value: [{ id: 'p1' }], '@odata.nextLink': 'https://elsewhere.example/beta/x' }), 'nextlink']]) {
+    const ctx = mkCtx([[/groups\/g1\/members/, () => reply], [/elsewhere/, () => J(200, { value: [] })]]);
+    eq(norm(await ctx.readGroup('g1', 'p1')), { blocked: want });
+    eq(ctx.__calls.length, 1, 'the token never follows the link');
+  }
+});
+await t('T6: a device count with no @odata.count blocks the ring read', async () => {
+  const id = { id: 'r1', '@odata.type': '#microsoft.graph.windowsUpdateForBusinessConfiguration' };
+  const ctx = mkCtx([
+    [/deviceConfigurations\?/, () => J(200, { value: [id] })],
+    [/deviceConfigurations\/r1$/, () => J(200, id)],
+    [/deviceConfigurations\/r1\/assignments/, () => J(200, { value: [{ target: { '@odata.type': '#microsoft.graph.allDevicesAssignmentTarget' } }] })],
+    [/managedDevices\?/, () => J(200, { value: [] })],
+  ]);
+  eq(norm(await ctx.readRing(['gA'])), { blocked: 'count' });
 });
 await t('LAPS: a 403 on the Entra policy gives entraLaps=unread and the policy count still runs', async () => {
   const ctx = mkCtx([

@@ -15,7 +15,7 @@
 // Then, per policy key (all arguments may be the key itself): createPolicy, readBackPolicy, assignPolicy, readAssignments.
 // A full-body update of a registered policy: findObject('policy', key, key), then updatePolicy(key, key) (PUT + read-back).
 // An app's print route: readAppAssignments(appId, groupId), addAppAssignment(appId, groupId), guardAppSet(appId, groupId).
-// Compliance, ring and custom-profile functions follow the same shape. A reload is recovered with findObject(kind, key), which
+// Compliance and ring functions follow the same shape. A reload is recovered with findObject(kind, key), which
 // re-registers an object's id by its (filled) name so nothing is created twice. privateNames('ids') (and 'apps', the created app
 // assignment ids) is the one call that returns identifiers; the orchestrator copies them to the private ledger and never to a committed file. privateNames('errors') holds the
 // code and message of every refused call (a 400 on a create is read there before the portal route is taken), also never committed.
@@ -31,19 +31,19 @@
 
 // ---- paste from here ----
 var CISW_BASE = 'https://graph.microsoft.com/beta/';
-// Tripwire keys (161.19-01 "Reads"): a body holding any of them is discarded in-page. omaSettings is allowed only on a custom-profile read-back.
+// Tripwire keys (161.19-01 "Reads"): a body holding any of them is discarded in-page.
 var CISW_TRIP = ['preSharedKey', 'trustedRootCertificate', 'payload', 'passphrase', 'deviceAccountPassword', 'scriptContent',
   'detectionScriptContent', 'remediationScriptContent', 'omaSettings'];
 // The whole write surface. Anything not matched is refused before fetch is called.
 var CISW_ALLOW = [
   ['GET', /^deviceManagement\/(configurationPolicies|deviceCompliancePolicies|deviceConfigurations)(\?[^#]*)?$/],
-  ['POST', /^deviceManagement\/(configurationPolicies|deviceCompliancePolicies|deviceConfigurations)$/],
+  ['POST', /^deviceManagement\/(configurationPolicies|deviceCompliancePolicies)$/],
   ['GET', /^deviceManagement\/configurationPolicies\/[^/?]+\/(settings|assignments)(\?[^#]*)?$/],
   ['GET', /^deviceManagement\/deviceCompliancePolicies\/[^/?]+(\/assignments)?(\?[^#]*)?$/],
   ['GET', /^deviceManagement\/deviceConfigurations\/[^/?]+(\?[^#]*)?$/],
   ['POST', /^deviceManagement\/(configurationPolicies|deviceCompliancePolicies)\/[^/?]+\/assign$/],
   ['PATCH', /^deviceManagement\/deviceConfigurations\/[^/?]+$/],
-  ['DELETE', /^deviceManagement\/(configurationPolicies|deviceCompliancePolicies|deviceConfigurations)\/[^/?]+$/],
+  ['DELETE', /^deviceManagement\/(configurationPolicies|deviceCompliancePolicies)\/[^/?]+$/],
   // 161.22-08: the full-body policy update, and an app's assignments collection (one assignment per POST). The app action
   // that replaces the whole assignment set is deliberately absent.
   ['PUT', /^deviceManagement\/configurationPolicies\/[^/?]+$/],
@@ -66,18 +66,17 @@ function ciswInit() {
 }
 function ciswE(id) { return encodeURIComponent(String(id)); }
 function ciswSleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
-function ciswTripped(o, allow) {
+function ciswTripped(o) {
   if (o === null || typeof o !== 'object') return false;
-  if (Array.isArray(o)) return o.some((x) => ciswTripped(x, allow));
-  return Object.keys(o).some((k) => (CISW_TRIP.indexOf(k) >= 0 && (allow || []).indexOf(k) < 0) || ciswTripped(o[k], allow));
+  if (Array.isArray(o)) return o.some(ciswTripped);
+  return Object.keys(o).some((k) => CISW_TRIP.indexOf(k) >= 0 || ciswTripped(o[k]));
 }
 function ciswAllowed(method, path) { return CISW_ALLOW.some((a) => a[0] === method && a[1].test(path)); }
 
 // One call. `path` is relative to CISW_BASE. 429 is retried once after Retry-After (capped at 30 s). A GET is retried on a network
 // failure; a write never is (a replay would be a second write: the caller re-runs and the name check finds what landed).
-// Returns { body } | { ok } (no content) | { dropped } | { blocked }.
-async function ciswCall(method, path, payload, opt) {
-  opt = opt || {};
+// Returns { body } | { ok } (no content, or a write whose reply cannot be read) | { dropped } | { blocked }.
+async function ciswCall(method, path, payload) {
   const st = ciswInit();
   if (!ciswAllowed(method, path)) return { blocked: 'endpoint' };
   const headers = { Accept: 'application/json' };
@@ -109,23 +108,25 @@ async function ciswCall(method, path, payload, opt) {
     if (method === 'GET') globalThis.__cis161_reads++; else st.writes++;
     if (res.status === 204) return { ok: true };
     let body = null;
-    try { body = await res.json(); } catch (e) { return { ok: true }; }
-    if (ciswTripped(body, opt.allow)) { globalThis.__cis161_tripped++; return { dropped: true }; }
+    try { body = await res.json(); } catch (e) { return method === 'GET' ? { blocked: 'unreadable' } : { ok: true }; }
+    if (ciswTripped(body)) { globalThis.__cis161_tripped++; return { dropped: true }; }
     return { body };
   }
   return { blocked: 'throttled' };
 }
-// A collection read that follows @odata.nextLink (only links under CISW_BASE are followed).
-async function ciswPaged(path, opt) {
+// A collection read that follows @odata.nextLink. A page it cannot read, or a link outside CISW_BASE, blocks: never "none found".
+async function ciswPaged(path) {
   const items = [];
   let next = path;
   while (next) {
-    const r = await ciswCall('GET', next, undefined, opt);
+    const r = await ciswCall('GET', next);
     if (r.blocked) return { blocked: r.blocked };
     if (r.dropped) return { blocked: 'tripwire' };
-    for (const x of ((r.body && r.body.value) || [])) items.push(x);
-    const nl = r.body && r.body['@odata.nextLink'];
-    next = nl && String(nl).indexOf(CISW_BASE) === 0 ? String(nl).slice(CISW_BASE.length) : null;
+    if (!r.body || !Array.isArray(r.body.value)) return { blocked: 'unreadable' };
+    for (const x of r.body.value) items.push(x);
+    const nl = r.body['@odata.nextLink'];
+    if (nl && String(nl).indexOf(CISW_BASE) !== 0) return { blocked: 'nextlink' };
+    next = nl ? String(nl).slice(CISW_BASE.length) : null;
   }
   return { items };
 }
@@ -200,16 +201,21 @@ function dropSetting(key, definitionId) {
 function setBuildA(groupId) { ciswInit().buildA = String(groupId); return { set: true }; }
 
 // ---- find, create, read back ----
-// Registers the id of an object with this name under `key` (a page reload clears the stash). Returns how many objects carry the name.
-async function findObject(kind, key, nameOrBody) {
+// The ids of the objects of this kind that carry `name`.
+async function ciswNamed(kind, name) {
   const k = CISW_KIND[kind];
-  const body = ciswBody(nameOrBody) || nameOrBody; // a stash key, a body object, or a bare name
-  const name = typeof body === 'string' ? body : body[k.name];
   const r = await ciswPaged(k.path + '?$select=id,' + k.name + '&$top=100');
   if (r.blocked) return { blocked: r.blocked };
-  const hit = r.items.filter((x) => x[k.name] === name);
-  if (hit.length === 1) ciswInit().ids[key] = hit[0].id;
-  return { found: hit.length };
+  return { ids: r.items.filter((x) => x[k.name] === name).map((x) => x.id) };
+}
+// Registers the id of an object with this name under `key` (a page reload clears the stash). Returns how many objects carry the name.
+async function findObject(kind, key, nameOrBody) {
+  delete ciswInit().ids[key]; // a lookup that does not find exactly one leaves no id behind
+  const body = ciswBody(nameOrBody) || nameOrBody; // a stash key, a body object, or a bare name
+  const n = await ciswNamed(kind, typeof body === 'string' ? body : body[CISW_KIND[kind].name]);
+  if (n.blocked) return n;
+  if (n.ids.length === 1) ciswInit().ids[key] = n.ids[0];
+  return { found: n.ids.length };
 }
 async function ciswCreate(kind, body, key) {
   const k = CISW_KIND[kind];
@@ -227,7 +233,6 @@ async function ciswCreate(kind, body, key) {
 }
 function createPolicy(body, key) { return ciswCreate('policy', body, key); }
 function createCompliance(body, key) { return ciswCreate('compliance', body, key); }
-function createCustomProfile(body, key) { return ciswCreate('profile', body, key); }
 
 // A settings tree -> multiset of 'definition=value' lines (children included, collections one line per element, lower case).
 function ciswFlatten(node, out) {
@@ -279,22 +284,20 @@ async function readBackCompliance(id, body) {
   if (acts(r.body) !== acts(body)) mismatch++;
   return { props: scalar.length, match: mismatch === 0, mismatch };
 }
-// The A11 fallback: a custom profile's own omaSettings (no secret lives there) against the body, by URI and value.
-async function readBackCustomProfile(id, body) {
-  body = ciswBody(body);
-  const r = await ciswCall('GET', 'deviceManagement/deviceConfigurations/' + ciswE(ciswId(id)), undefined, { allow: ['omaSettings'] });
-  if (r.blocked) return { blocked: r.blocked };
-  const line = (o) => String(o.omaUri) + '=' + String(o.value);
-  const d = ciswDiff((body.omaSettings || []).map(line), (r.body.omaSettings || []).map(line));
-  return { settings: (r.body.omaSettings || []).length, match: d.missing === 0 && d.extra === 0, mismatch: d.missing + d.extra };
-}
-
 // ---- assignment: one group target, the build A group, nothing else ----
 function ciswTarget(groupId) { return { '@odata.type': '#microsoft.graph.groupAssignmentTarget', groupId }; }
+// /assign replaces the whole list: null only when every current target of the object is the build A group.
+async function ciswForeign(kind, known) {
+  const r = await ciswPaged(CISW_KIND[kind].path + '/' + ciswE(known) + '/assignments');
+  if (r.blocked) return { blocked: r.blocked };
+  return r.items.every((a) => ciswHasGroup([a], ciswInit().buildA)) ? null : { refused: 'other-targets' };
+}
 async function ciswAssign(kind, id, groupId) {
   if (!ciswGroupOk(groupId)) return { refused: 'group' };
   const known = ciswKnown(id);
   if (!known) return { refused: 'unrecorded' };
+  const no = await ciswForeign(kind, known);
+  if (no) return no;
   const r = await ciswCall('POST', CISW_KIND[kind].path + '/' + ciswE(known) + '/assign', { assignments: [{ target: ciswTarget(groupId) }] });
   return r.blocked ? { blocked: r.blocked } : { ok: true };
 }
@@ -316,6 +319,10 @@ async function updatePolicy(id, body) {
   const known = ciswKnown(id);
   if (!known) return { refused: 'unrecorded' };
   if (!body || !Array.isArray(body.settings) || body.settings.length === 0) return { refused: 'body' };
+  // The body must name the policy being written, and only that one. So a rename is refused: rename in the portal, then findObject, then updatePolicy.
+  const n = await ciswNamed('policy', body.name);
+  if (n.blocked) return n;
+  if (n.ids.length !== 1 || n.ids[0] !== known) return { refused: 'name' };
   const w = await ciswCall('PUT', 'deviceManagement/configurationPolicies/' + ciswE(known), body);
   if (w.blocked) return { blocked: w.blocked };
   const r = await readBackPolicy(known, body);
@@ -333,6 +340,8 @@ function ciswAppPath(appId) { return 'deviceAppManagement/mobileApps/' + ciswE(a
 function ciswHasGroup(items, groupId) {
   return items.some((a) => a.target && a.target['@odata.type'] === '#microsoft.graph.groupAssignmentTarget' && a.target.groupId === groupId);
 }
+// Only a required assignment delivers the app: uninstall or available on the same group does not count.
+function ciswRequired(items, groupId) { return ciswHasGroup(items.filter((a) => a.intent === 'required'), groupId); }
 async function readAppAssignments(appId, groupId) {
   // After an add was sent, only guardAppSet reads the app: a fresh read here would replace the baseline the guard compares against.
   if ((ciswInit().appTried || {})[appId]) return { refused: 'added' };
@@ -340,7 +349,7 @@ async function readAppAssignments(appId, groupId) {
   if (r.blocked) return { blocked: r.blocked };
   const sets = globalThis.__cis161_22_set = globalThis.__cis161_22_set || {};
   sets[appId] = r.items.map(ciswCanon);
-  return { targets: r.items.length, hasBuildA: ciswHasGroup(r.items, groupId) };
+  return { targets: r.items.length, hasBuildA: ciswRequired(r.items, groupId) };
 }
 async function addAppAssignment(appId, groupId, intent) {
   intent = intent || 'required';
@@ -348,7 +357,9 @@ async function addAppAssignment(appId, groupId, intent) {
   if (intent !== 'required') return { refused: 'intent' };
   const saved = (globalThis.__cis161_22_set || {})[appId];
   if (!saved) return { refused: 'unread' };
-  if (ciswHasGroup(saved.map((s) => JSON.parse(s)), groupId)) return { existing: true };
+  const have = saved.map((s) => JSON.parse(s));
+  if (ciswRequired(have, groupId)) return { existing: true };
+  if (ciswHasGroup(have, groupId)) return { refused: 'other-intent' };
   const st = ciswInit();
   st.appTried = st.appTried || {};
   st.appTried[appId] = true;
@@ -369,7 +380,7 @@ async function guardAppSet(appId, groupId) {
   const added = [];
   r.items.forEach((a) => { const s = ciswCanon(a); if (left[s]) left[s]--; else added.push(a); });
   const vanished = Object.keys(left).reduce((n, s) => n + left[s], 0);
-  return { added: added.length, othersUnchanged: vanished === 0, buildAAdded: added.length === 1 && ciswHasGroup(added, groupId) };
+  return { added: added.length, othersUnchanged: vanished === 0, buildAAdded: added.length === 1 && ciswRequired(added, groupId) };
 }
 
 // ---- the update ring (161.22-09): a PATCH with @odata.type and only the changed properties, read back in the same call ----
@@ -389,9 +400,11 @@ function ciswHolds(want, got) {
 async function patchRing(id, body) {
   const keys = Object.keys(body || {}).filter((k) => k !== '@odata.type');
   if (!body || body['@odata.type'] !== CISW_RING_TYPE || keys.length === 0) return { refused: 'body' };
-  const w = await ciswCall('PATCH', 'deviceManagement/deviceConfigurations/' + ciswE(id), body);
+  const known = ciswKnown(id); // register the ring first: findObject('profile', key, name)
+  if (!known) return { refused: 'unrecorded' };
+  const w = await ciswCall('PATCH', 'deviceManagement/deviceConfigurations/' + ciswE(known), body);
   if (w.blocked) return { blocked: w.blocked };
-  const r = await ciswCall('GET', 'deviceManagement/deviceConfigurations/' + ciswE(id));
+  const r = await ciswCall('GET', 'deviceManagement/deviceConfigurations/' + ciswE(known));
   if (r.blocked) return { blocked: r.blocked };
   if (r.dropped) return { blocked: 'tripwire' };
   const mismatch = keys.filter((k) => !ciswHolds(body[k], r.body[k])).length;
@@ -403,6 +416,8 @@ async function clearAssignments(kind, id) {
   if (kind === 'profile') return { refused: 'kind' };
   const known = ciswKnown(id);
   if (!known) return { refused: 'unrecorded' };
+  const no = await ciswForeign(kind, known);
+  if (no) return no;
   const r = await ciswCall('POST', CISW_KIND[kind].path + '/' + ciswE(known) + '/assign', { assignments: [] });
   return r.blocked ? { blocked: r.blocked } : { ok: true };
 }
@@ -419,7 +434,7 @@ function tripwireTotals() { ciswInit(); return { reads: globalThis.__cis161_read
 function privateNames(key) { const s = ciswInit(); return key === 'ids' ? Object.assign({}, s.ids) : key === 'errors' ? s.errors.slice() : key === 'apps' ? Object.assign({}, s.appAssign) : null; }
 
 globalThis.__cis161w_fn = { fillPlaceholders, stashPart, stashBody, dropSetting, setBuildA, findObject, createPolicy, readBackPolicy, assignPolicy, readAssignments,
-  createCompliance, readBackCompliance, assignCompliance, readRingProps, patchRing, createCustomProfile, readBackCustomProfile,
+  createCompliance, readBackCompliance, assignCompliance, readRingProps, patchRing,
   clearAssignments, deletePolicy, tripwireTotals, privateNames, ciswCall, updatePolicy, readAppAssignments, addAppAssignment, guardAppSet };
 // ---- paste to here ----
 
@@ -448,7 +463,7 @@ function mkCtx(handler) {
       const r = handler(method, path, init && init.body ? JSON.parse(init.body) : undefined, state) || J(404, {});
       const h = r.headers || {};
       return { status: r.status, ok: r.status >= 200 && r.status < 300, headers: { get: (k) => (k in h ? h[k] : null) },
-        json: async () => JSON.parse(JSON.stringify(r.body === undefined ? {} : r.body)) };
+        json: async () => { if (r.unreadable) throw new SyntaxError('unreadable'); return JSON.parse(JSON.stringify(r.body === undefined ? {} : r.body)); } };
     },
   };
   vm.createContext(ctx);
@@ -500,6 +515,7 @@ const BODY = () => ({ name: '<POLICY_NAME_X>', description: '', platforms: 'wind
   { settingInstance: { settingDefinitionId: 'dev_g', groupSettingCollectionValue: [{ children: [simple('dev_g_k', 1).settingInstance] }] } },
 ] });
 const BUILD_A = 'ga-1';
+const RING_LIST = { value: [{ id: 'r1', displayName: 'ring' }] };
 // Graph's answer to a settings read of the same tree: the instances carry extra fields and the collection order differs.
 const tenantSettings = (mut) => {
   const b = BODY().settings;
@@ -658,6 +674,7 @@ await t('compliance: create, read back (scalars and the one block action) and as
     if (m === 'GET' && /deviceCompliancePolicies\?/.test(p)) return J(200, { value: [] });
     if (m === 'POST' && p === 'deviceManagement/deviceCompliancePolicies') return J(201, { id: 'c1' });
     if (m === 'GET' && /deviceCompliancePolicies\/c1\?/.test(p)) return J(200, Object.assign({}, body, { id: 'c1' }));
+    if (m === 'GET' && /deviceCompliancePolicies\/c1\/assignments/.test(p)) return J(200, { value: [] });
     if (m === 'POST' && /deviceCompliancePolicies\/c1\/assign$/.test(p)) { st.last = b; return J(204, undefined); }
     return null;
   };
@@ -672,11 +689,13 @@ await t('compliance: create, read back (scalars and the one block action) and as
 await t('ring: PATCH carries only the given properties; a body without @odata.type or without a property is refused', async () => {
   const ring = { '@odata.type': '#microsoft.graph.windowsUpdateForBusinessConfiguration', prereleaseFeatures: 'notAllowed' };
   const h = (m, p, b, st) => {
+    if (m === 'GET' && /deviceConfigurations\?/.test(p)) return J(200, RING_LIST);
     if (m === 'PATCH') { st.patched = b; return J(200, {}); }
     if (m === 'GET') return J(200, { id: 'r1', prereleaseFeatures: 'notAllowed', userPauseAccess: 'disabled' });
     return null;
   };
   const c = mkCtx(h);
+  await c.F.findObject('profile', 'r1', 'ring');
   eq(norm(await c.F.patchRing('r1', ring)), { changed: 1, match: true, mismatch: 0 });
   eq(c.__state.patched, ring, 'PATCH body');
   eq(norm(await c.F.patchRing('r1', { prereleaseFeatures: 'x' })), { refused: 'body' });
@@ -686,26 +705,21 @@ await t('ring: PATCH carries only the given properties; a body without @odata.ty
 await t('ring: a nested schedule matches when Graph adds a default member or reorders it, and a different day is a mismatch', async () => {
   const sched = { '@odata.type': '#microsoft.graph.windowsUpdateScheduledInstall', scheduledInstallDay: 'everyday' };
   const ring = { '@odata.type': '#microsoft.graph.windowsUpdateForBusinessConfiguration', installationSchedule: sched };
-  const run = async (got) => norm(await mkCtx((m) => J(200, m === 'GET' ? { id: 'r1', installationSchedule: got } : {})).F.patchRing('r1', ring));
+  const run = async (got) => {
+    const c = mkCtx((m, p) => J(200, /deviceConfigurations\?/.test(p) ? RING_LIST : m === 'GET' ? { id: 'r1', installationSchedule: got } : {}));
+    await c.F.findObject('profile', 'r1', 'ring');
+    return norm(await c.F.patchRing('r1', ring));
+  };
   eq(await run({ scheduledInstallTime: '03:00:00', scheduledInstallDay: 'everyday', '@odata.type': sched['@odata.type'] }), { changed: 1, match: true, mismatch: 0 });
   eq(await run(Object.assign({}, sched, { scheduledInstallDay: 'monday' })), { changed: 1, match: false, mismatch: 1 });
   eq(await run(null), { changed: 1, match: false, mismatch: 1 });
-});
-await t('custom profile: omaSettings are read back by URI and value (the one place the tripwire key is allowed)', async () => {
-  const oma = [{ omaUri: './a', value: '1' }, { omaUri: './b', value: '2' }];
-  const body = { displayName: 'cp', omaSettings: oma };
-  const h = (m, p) => (m === 'GET' && /deviceConfigurations\?/.test(p) ? J(200, { value: [] }) : m === 'POST' ? J(201, { id: 'o1' })
-    : m === 'GET' ? J(200, { id: 'o1', omaSettings: [oma[0], { omaUri: './b', value: '3' }] }) : null);
-  const c = mkCtx(h);
-  await c.F.createCustomProfile(body, 'o');
-  eq(norm(await c.F.readBackCustomProfile('o', body)), { settings: 2, match: false, mismatch: 2 });
-  eq(norm(c.F.tripwireTotals()).tripped, 0, 'not tripped');
 });
 await t('write surface: an endpoint outside the allow list is refused with no fetch', async () => {
   const c = mkCtx(graph());
   for (const [m, p] of [['POST', 'deviceManagement/managedDevices/x/wipe'], ['PATCH', 'deviceManagement/configurationPolicies/x'],
     ['POST', 'groups'], ['DELETE', 'groups/x'], ['POST', 'deviceManagement/deviceCompliancePolicies/x/assign/y'], ['PUT', 'deviceManagement/deviceCompliancePolicies/x'],
-    ['POST', 'deviceAppManagement/mobileApps/x/' + 'assign'], ['DELETE', 'deviceAppManagement/mobileApps/x/assignments/y'], ['PATCH', 'deviceAppManagement/mobileApps/x']]) {
+    ['POST', 'deviceAppManagement/mobileApps/x/' + 'assign'], ['DELETE', 'deviceAppManagement/mobileApps/x/assignments/y'], ['PATCH', 'deviceAppManagement/mobileApps/x'],
+    ['POST', 'deviceManagement/deviceConfigurations'], ['DELETE', 'deviceManagement/deviceConfigurations/x']]) {
     eq(norm(await c.F.ciswCall(m, p, {})), { blocked: 'endpoint' }, m + ' ' + p);
   }
   eq(c.__calls.length, 0, 'fetch never called');
@@ -907,6 +921,81 @@ await t('returns: the update and app results carry no long string and no id', as
 });
 await t('dry-fill: a body with no placeholder reports zero', async () => {
   eq(dryFill('{"a": 1}'), { placeholders: 0, leftover: 0 });
+});
+
+// ---- refuse what was not verified (261222-tl3) ----
+const asg = (g) => ({ target: { '@odata.type': '#microsoft.graph.groupAssignmentTarget', groupId: g } });
+const posts = (c) => c.__calls.filter((x) => x.method !== 'GET').length;
+// Creates policy 'k', then answers its assignments read with `reply` and runs `act`. Returns [result, writes made by act].
+async function onAssigned(reply, act) {
+  const base = graph();
+  const c = mkCtx((m, p, b, st) => (m === 'GET' && /\/assignments/.test(p) ? reply : base(m, p, b, st)));
+  c.F.setBuildA(BUILD_A);
+  c.F.stashBody('k', JSON.stringify(BODY()), VALUES);
+  await c.F.createPolicy('k', 'k');
+  const n = posts(c);
+  return [norm(await act(c.F)), posts(c) - n];
+}
+const FOREIGN = [J(200, { value: [asg('gb')] }), J(200, { value: [asg(BUILD_A), asg('gb')] }),
+  J(200, { value: [{ target: { '@odata.type': '#microsoft.graph.allDevicesAssignmentTarget' } }] })];
+await t('T1: assign reads the assignments first and refuses any other target or a blocked read, with no POST', async () => {
+  const act = (F) => F.assignPolicy('k', BUILD_A);
+  for (const reply of FOREIGN) eq(await onAssigned(reply, act), [{ refused: 'other-targets' }, 0]);
+  eq(await onAssigned(J(403, {}), act), [{ blocked: '403' }, 0]);
+  eq(await onAssigned(J(200, { value: [asg(BUILD_A)] }), act), [{ ok: true }, 1], 'build A alone is re-assigned');
+});
+await t('T1: clearing assignments reads them first and refuses any other target or a blocked read, with no POST', async () => {
+  const act = (F) => F.clearAssignments('policy', 'k');
+  for (const reply of FOREIGN) eq(await onAssigned(reply, act), [{ refused: 'other-targets' }, 0]);
+  eq(await onAssigned(J(403, {}), act), [{ blocked: '403' }, 0]);
+  eq(await onAssigned(J(200, { value: [asg(BUILD_A)] }), act), [{ ok: true }, 1], 'build A alone is cleared');
+});
+await t('T2: an update is refused unless the body names exactly the policy being written', async () => {
+  const c = mkCtx(store());
+  const x = Object.assign(BODY(), { name: 'X' });
+  const y = Object.assign(BODY(), { name: 'Y' });
+  await c.F.createPolicy(x, 'x');
+  await c.F.createPolicy(y, 'y');
+  eq(norm(await c.F.updatePolicy('x', y)), { refused: 'name' }, 'another policy body');
+  eq(norm(await c.F.updatePolicy('x', Object.assign(BODY(), { name: 'Z' }))), { refused: 'name' }, 'renamed body');
+  eq(c.__calls.filter((q) => q.method === 'PUT').length, 0, 'no PUT');
+});
+await t('T3: a lookup that finds two objects, or is blocked, leaves no id under the key', async () => {
+  for (const second of [J(200, { value: [{ id: 'a', name: 'n' }, { id: 'b', name: 'n' }] }), J(403, {})]) {
+    let n = 0;
+    const c = mkCtx((m) => (m === 'GET' ? (++n === 1 ? J(200, { value: [{ id: 'a', name: 'n' }] }) : second) : J(204, undefined)));
+    await c.F.findObject('policy', 'k', 'n');
+    await c.F.findObject('policy', 'k', 'n');
+    eq(norm(await c.F.deletePolicy('policy', 'k')), { refused: 'unrecorded' });
+    eq(posts(c), 0, 'no write');
+  }
+});
+await t('T4: build A with another intent is not the required assignment', async () => {
+  for (const intent of ['uninstall', 'available']) {
+    const c = mkCtx(app([{ id: 'as-0', intent, target: gt(BUILD_A) }]));
+    c.F.setBuildA(BUILD_A);
+    eq(norm(await c.F.readAppAssignments('app-1', BUILD_A)), { targets: 1, hasBuildA: false }, intent);
+    eq(norm(await c.F.addAppAssignment('app-1', BUILD_A)), { refused: 'other-intent' }, intent);
+    eq(posts(c), 0, 'no write');
+  }
+  const d = mkCtx(app([{ id: 'as-0', intent: 'required', target: gt(BUILD_A) }]));
+  d.F.setBuildA(BUILD_A);
+  await d.F.readAppAssignments('app-1', BUILD_A);
+  eq(norm(await d.F.addAppAssignment('app-1', BUILD_A)), { existing: true });
+});
+await t('T5: a ring id the page never looked up is refused with no PATCH', async () => {
+  const c = mkCtx(() => J(200, {}));
+  eq(norm(await c.F.patchRing('r9', { '@odata.type': '#microsoft.graph.windowsUpdateForBusinessConfiguration', prereleaseFeatures: 'x' })), { refused: 'unrecorded' });
+  eq(c.__calls.length, 0, 'no call');
+});
+await t('T6: an unreadable reply, a reply with no value array or a next link outside the base blocks, and nothing is created', async () => {
+  for (const [reply, want] of [[{ status: 200, unreadable: true }, 'unreadable'], [J(200, {}), 'unreadable'],
+    [J(200, { value: [], '@odata.nextLink': 'https://elsewhere.example/beta/x' }), 'nextlink']]) {
+    const c = mkCtx((m) => (m === 'GET' ? reply : J(201, { id: 'new' })));
+    c.F.stashBody('k', JSON.stringify(BODY()), VALUES);
+    eq(norm(await c.F.createPolicy('k', 'k')), { blocked: want });
+    eq([posts(c), c.__calls.length], [0, 1], 'no POST, no follow');
+  }
 });
 
 const passed = results.filter((r) => r[1]).length;
