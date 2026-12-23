@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// check-phase-161.21.mjs -- Phase 161.21 structural leaf (recipe 27 RE-264, Draft: the Windows 11 CIS Level 1 ledger and
+// check-phase-161.21.mjs -- Phase 161.21 structural leaf (recipe 27 RE-264, Draft or Approved: the Windows 11 CIS Level 1 ledger and
 // the report-only check through Intune)
 //
 // Standalone and hand-written, modelled on check-phase-161.12.mjs. STRUCTURAL ONLY: it says nothing about whether the
@@ -22,15 +22,15 @@
 //                       profile, manual exactly on the Manual rows, OC-4 to OC-6, closed class/comparator/scope sets and
 //                       the read-string grammar per class (the table is compared with the manifest only; the pair map
 //                       is compared by the plan's own verify, so this leaf reads no phase-directory file)
-//   V-161.21-FRONTMATTER recipe 27: nine keys in order, Draft, banner, H1, Summary opening, one blockquote of at most 200
+//   V-161.21-FRONTMATTER recipe 27: nine keys in order, Draft or Approved, banner, H1, Summary opening, one blockquote of at most 200
 //                       characters, the fifteen H2s once each in order
-//   V-161.21-REGISTRY   the RE-264 registry and filename-map rows verbatim and Draft, equal row counts, both canaries
+//   V-161.21-REGISTRY   the RE-264 registry and filename-map rows verbatim, the registry status equal to the recipe's, equal row counts, both canaries
 //   V-161.21-LEDGER     recipe 27: every manifest row once, in order, with its # and profile; L2 rows only in the one L2 table;
 //                       the closed disposition list; the closed Projected set; section headings with counts; owner controls OC-1 to OC-8
 //   V-161.21-ACCOUNT    recipe 27: the eleven Stand-alone account policy owner controls SA-1.1.1 to SA-1.2.4 once each in order under their own
 //                       subheading, the OC header, a closed disposition, a Pilot cell and the count line
 //   V-161.21-TOTALS     the Totals (with its projected pass count), Score, B only, Manual and Owner controls lines equal the tables and the manifest
-//   V-161.21-ROUTES     the Route cell form per disposition; rows 98.1 to 98.4 link recipe 26 Step 5; read-back in Notes for a recipe 05, 09 or 10 route
+//   V-161.21-ROUTES     the Route cell form per disposition; a recipe 28 link lands on the step that lists the row; rows 98.1 to 98.4 link recipe 26 Step 5; read-back in Notes for a recipe 05, 09 or 10 route
 //   V-161.21-NOPROSE    no Ensure-quote title shape in recipe 27, the script, the tests or the manifest; no line of recipe 27
 //                       opens with a benchmark section label (Rationale, Audit, Remediation, Impact, Default Value, Profile Applicability)
 //   V-161.21-FENCES     every fence of recipe 27 has a language tag and at most five body lines, and none holds a function, the
@@ -40,8 +40,9 @@
 //                       value on row 23.3; recipe 27 names 5.0.1 only in its Unsupported callouts and Summary for the CISO
 //   V-161.21-PILOT     every scored Pilot cell holds one dated pre-build pass or fail with a reason from the closed set, the Manual cells
 //                       are unchanged, OC-4 to OC-8 carry the same date, and the Verification [PILOT] paragraph states the cells' counts
-//   V-161.21-POSTBUILD  every scored Pilot cell carries one post-build segment under one date (the Manual cells none), and OC-4 to
-//                       OC-8 and the account policy rows carry the post-build reading; the post-build paragraph states the counts
+//   V-161.21-POSTBUILD  every scored Pilot cell carries one post-build segment (the Manual cells none) that agrees with its Projected
+//                       cell, under one date with OC-4 to OC-6; OC-7, OC-8 and the account policy rows carry a reading of their own
+//                       date; the post-build paragraph states the counts
 //   The ledger checks read recipe 27, the manifest and the script only. SCRIPTROWS also compares the ledger's Read, Expected and
 //   Scope cells with the script's table byte for byte, and NOSECRETS scans recipe 27 with a row-pinned GUID allowance.
 //
@@ -324,7 +325,8 @@ const RECIPE = 'docs/recipes/27-windows-11-cis-l1-compliance.md';
 const DOC_ID = 'RE-264';
 const TITLE = 'Windows 11 Build: CIS Level 1 Compliance Rule Ledger and Report-Only Check through Intune';
 const MAP_NAME = 'windows-11-build-cis-level-1-compliance-rule-ledger-and-report-only-check-through-intune.docx';
-const REG_ROW = '| ' + DOC_ID + ' | ' + RECIPE + ' | ' + TITLE + ' | Guide | Draft |';
+const regRow = (status) => '| ' + DOC_ID + ' | ' + RECIPE + ' | ' + TITLE + ' | Guide | ' + status + ' |';
+const STATUSES = ['Draft', 'Approved'];
 const MAP_ROW = '| ' + DOC_ID + ' | ' + RECIPE + ' | ' + MAP_NAME + ' |';
 const RE_INDEX = 'docs/_registry/RE-index.md';
 const FILENAME_MAP = 'scripts/pipeline/filename-map.md';
@@ -365,7 +367,7 @@ export function recipeProblems(text) {
   if (!fm) return ['no frontmatter'];
   if (Object.keys(fm).join(',') !== FM_KEYS.join(',')) problems.push('frontmatter keys are not exactly the nine required keys in order');
   if (fm.doc_id !== DOC_ID) problems.push('doc_id differs');
-  if (fm.status !== 'Draft') problems.push('status is not Draft');
+  if (!STATUSES.includes(fm.status)) problems.push('status is not Draft or Approved');
   if (fm.owner !== 'Intune Admin Lead') problems.push('owner differs');
   if (fm.doc_type !== 'Guide') problems.push('doc_type is not Guide');
   if (fm.platform !== 'Windows') problems.push('platform is not Windows');
@@ -401,11 +403,11 @@ export function recipeProblems(text) {
 }
 
 // The registry row, the map row, the two row counts and both canaries.
-export function registryProblems(reg, map, mapSrc, bundleSrc) {
+export function registryProblems(reg, map, mapSrc, bundleSrc, status) {
   const problems = [];
   const regLines = reg.split('\n');
   const mapLines = map.split('\n');
-  const n = regLines.filter((l) => l.trim() === REG_ROW).length;
+  const n = regLines.filter((l) => l.trim() === regRow(status)).length;
   if (n !== 1) problems.push(DOC_ID + ': the pinned registry row occurs ' + n + ' times, expected 1');
   const mn = mapLines.filter((l) => l.trim() === MAP_ROW).length;
   if (mn !== 1) problems.push(DOC_ID + ': the pinned filename-map row occurs ' + mn + ' times, expected 1');
@@ -436,7 +438,25 @@ const CISO_ROUTE = '[Decisions Pending the CISO](#decisions-pending-the-ciso)';
 // 161.22-13: a delivered row links the recipe 28 step that sets it; the step number and the anchor's number agree.
 const RECIPE28 = 'docs/recipes/28-windows-11-cis-l1-delivery.md';
 const R28_ROUTE = /^\[recipe 28 Step (\d+)\]\(28-windows-11-cis-l1-delivery\.md#(step-\1-[a-z0-9-]+)\)$/;
-const stepAnchors = (r28) => new Set((r28 ?? '').split('\n').filter((l) => /^### Step \d+: /.test(l)).map((l) => githubSlug(l.slice(4).trim())));
+// Each recipe 28 step by heading slug: the IDs in the first column of its "| CIS |" tables, whether it has one, and its text.
+function r28Steps(r28) {
+  const steps = new Map();
+  for (const text of (r28 ?? '').split(/^(?=###? )/m)) {
+    if (!/^### Step \d+: /.test(text)) continue;
+    const ids = new Set();
+    let inCis = false, table = false;
+    for (const l of text.split('\n')) {
+      const c = splitRow(l);
+      if (!c.length) inCis = false;
+      else if (c[0] === 'CIS') inCis = table = true;
+      else if (inCis) ids.add(c[0]);
+    }
+    steps.set(githubSlug(text.split('\n')[0].slice(4).trim()), { ids, table, text });
+  }
+  return steps;
+}
+// A step sets a row when its table lists it. Its text may name it only when the step has no table, or for an owner control.
+const stepSets = (step, id) => step.ids.has(id) || ((!step.table || id.startsWith('OC-')) && new RegExp('(?<![\\w.-])' + id.replace(/\./g, '\\.') + '(?![\\w-]|\\.\\d)').test(step.text));
 const PROJECTED = ['pass', 'fail (exception)', 'fail (pending)', 'n/a'];
 const FORBIDDEN = ['default-state', "Ensure '"];
 const WIN_DOC = /^\[recipe (05|09|10)\b[^\]]*\]\([^)\s]+\)$/;
@@ -574,7 +594,7 @@ export function ledgerProblems(text, man) {
 // disposition in the closed set, each Pilot cell not read or a dated pre-build or post-build reading, and the count line.
 export function accountProblems(text, r28 = readRaw(RECIPE28)) {
   const P = [];
-  const anchors = stepAnchors(r28);
+  const steps = r28Steps(r28);
   const oc = h2Tables(text, 'Owner Controls');
   if (!oc) return { problems: ['the Owner Controls section is missing'], rows: 0 };
   const n = oc.lines.filter((l) => l === ACCT_HEADING).length;
@@ -589,8 +609,8 @@ export function accountProblems(text, r28 = readRaw(RECIPE28)) {
     if (t.rows.map((c) => c[0]).join(' ') !== SA_IDS.join(' ')) P.push('the account policy rows are not ' + SA_IDS[0] + ' to ' + SA_IDS[SA_IDS.length - 1] + ' once each in order');
     const bad = t.rows.filter((c) => c.length !== OC_HEAD.length || !DISPS.includes(unwrap(c[4])) || !(c[7] === 'not read' || /^(?:pre|post)-build \d{4}-\d{2}-\d{2}: .+$/.test(c[7]))).length;
     if (bad) P.push('account policies: ' + bad + ' row(s) with a wrong shape, disposition or Pilot cell');
-    const unrouted = t.rows.filter((c) => unwrap(c[4]) === 'documented-route' && !anchors.has((c[5]?.match(R28_ROUTE) || [])[2])).length;
-    if (unrouted) P.push('account policies: ' + unrouted + ' documented-route row(s) without a recipe 28 step that exists');
+    const unrouted = t.rows.filter((c) => { const step = steps.get((c[5]?.match(R28_ROUTE) || [])[2]); return unwrap(c[4]) === 'documented-route' && !(step && stepSets(step, c[0])); }).length;
+    if (unrouted) P.push('account policies: ' + unrouted + ' documented-route row(s) without a recipe 28 step that exists and lists the row');
   }
   const cl = oc.lines.filter((l) => l.startsWith('**Account policy controls:**'));
   if (cl.length !== 1 || cl[0] !== '**Account policy controls:** ' + rows + ', outside the CIS totals.') P.push('the Account policy controls line is missing, repeated or differs from the ' + rows + ' rows');
@@ -640,7 +660,7 @@ export function totalsProblems(text, man) {
 
 // Route cell form per disposition. Link targets are resolved by the nav-hub link check, so this reads only the ledger.
 export function routesProblems(text, man, r28 = readRaw(RECIPE28)) {
-  const anchors = stepAnchors(r28);
+  const steps = r28Steps(r28);
   const P = [];
   const T = ledgerTables(text);
   if (!T.led) return { problems: ['the Rule Ledger section is missing'], rows: 0 };
@@ -651,7 +671,10 @@ export function routesProblems(text, man, r28 = readRaw(RECIPE28)) {
     n++;
     if (d === 'documented-route') {
       const m = route.match(R28_ROUTE);
-      if (m) { if (!anchors.has(m[2])) bad.push(id + ': recipe 28 has no step heading for #' + m[2]); }
+      if (m) {
+        if (!steps.has(m[2])) bad.push(id + ': recipe 28 has no step heading for #' + m[2]);
+        else if (!stepSets(steps.get(m[2]), id)) bad.push(id + ': recipe 28 step #' + m[2] + ' does not list it');
+      }
       else if (route !== R26_ROUTE && !(id.startsWith('OC-') && route === R25_ROUTE)) bad.push(id + ': documented-route without its recipe link');
     }
     else if (d === 'planned-route') {
@@ -899,7 +922,8 @@ export function pilotProblems(text) {
 }
 
 // The post-build reading (161.22-13): every scored row's Pilot cell carries exactly one post-build segment under the same
-// reason rule as the pre-build one, one date across all cells, none on a Manual row; OC-4 to OC-8 and the SA rows carry it too.
+// reason rule as the pre-build one, none on a Manual row; one date across the scored rows and OC-4 to OC-6. OC-7, OC-8 and the SA
+// rows carry it too, checked for form only. Each scored row's Projected cell agrees with its reading.
 const POST_SEG = /^; post-build (\d{4}-\d{2}-\d{2}): (pass|fail)(?: \((not set|not installed|no user policy store|unreadable|set-by-non-MDM|possible-default)\))?$/;
 export function postBuildProblems(text) {
   const T = ledgerTables(text);
@@ -907,7 +931,7 @@ export function postBuildProblems(text) {
   const P = [];
   const dates = new Set();
   const segs = (cell) => (cell || '').match(/; post-build [^;]*/g) || [];
-  let pass = 0, fail = 0, nonMdm = 0, dflt = 0, off = 0, manual = 0;
+  let pass = 0, fail = 0, nonMdm = 0, dflt = 0, off = 0, manual = 0, unlike = 0;
   for (const t of T.main) for (const c of t.rows) {
     if (c.length !== MAIN_HEAD.length) continue;
     const s = segs(c[9]);
@@ -916,29 +940,31 @@ export function postBuildProblems(text) {
     const flagged = m && (m[3] === 'set-by-non-MDM' || m[3] === 'possible-default');
     if (!m || (m[2] === 'pass' && m[3] && !flagged) || (m[2] === 'fail' && flagged)) { off++; continue; }
     dates.add(m[1]);
+    if (String(c[10]).split(' ')[0] !== m[2]) unlike++;
     if (m[2] === 'pass') pass++; else fail++;
     if (m[3] === 'set-by-non-MDM') nonMdm++;
     if (m[3] === 'possible-default') dflt++;
   }
   if (off) P.push(off + ' scored Pilot cell(s) do not carry exactly one well-formed post-build segment');
   if (manual) P.push(manual + ' Manual Pilot cell(s) carry a post-build segment');
+  if (unlike) P.push(unlike + ' scored row(s) whose Projected cell disagrees with the post-build result');
   const oc = T.ocT[0] ? T.ocT[0].rows : [];
   for (const id of ['OC-4', 'OC-5', 'OC-6', 'OC-7', 'OC-8']) {
     const s = segs((oc.find((r) => r[0] === id) || [])[7]);
     const m = s.length === 1 ? s[0].match(/^; post-build (\d{4}-\d{2}-\d{2}): (?:pass|fail|yes|no|unread)$/) : null;
-    if (!m) P.push(id + ' Pilot cell does not carry one post-build reading'); else dates.add(m[1]);
+    if (!m) P.push(id + ' Pilot cell does not carry one post-build reading');
+    else if (id !== 'OC-7' && id !== 'OC-8') dates.add(m[1]); // OC-7, OC-8 and the account rows are re-read on their own dates
   }
   const acct = h2Tables(text, 'Owner Controls')?.tables.find((t) => t.heading === ACCT_HEADING);
   const sa = (acct ? acct.rows : []).map((c) => (c[7] || '').match(/^post-build (\d{4}-\d{2}-\d{2}): (?:pass|fail)$/));
   if (sa.some((m) => !m)) P.push(sa.filter((m) => !m).length + ' account policy Pilot cell(s) are not one post-build reading');
-  sa.filter(Boolean).forEach((m) => dates.add(m[1]));
   if (dates.size !== 1) P.push('the post-build cells hold ' + dates.size + ' dates, not one');
   // The Verification paragraph states the cells' own date and counts.
   const paras = text.split(/\r?\n/).filter((l) => l.startsWith('**Post-build reading.** '));
   if (paras.length !== 1) P.push('the recipe holds ' + paras.length + ' post-build paragraph(s), not one');
   else {
     const get = (re) => (paras[0].match(re) || []).slice(1);
-    if (get(/Of the \d+ scored rows, (\d+) read pass and (\d+) read fail/).join() !== [pass, fail].join()) P.push('the post-build paragraph counts differ from the cells');
+    if (get(/Of the (\d+) scored rows, (\d+) read pass and (\d+) read fail/).join() !== [pass + fail, pass, fail].join()) P.push('the post-build paragraph counts differ from the cells');
     if (get(/(\d+) set-by-non-MDM and (\d+) possible-default/).join() !== [nonMdm, dflt].join()) P.push('the post-build paragraph class-ruled counts differ from the cells');
     if (!dates.has(get(/On (\d{4}-\d{2}-\d{2})/)[0])) P.push('the post-build paragraph date differs from the cells');
     if (!get(/Windows build (\d+\.\d+)/).length) P.push('the post-build paragraph names no Windows build');
@@ -1020,18 +1046,25 @@ check('V-161.21-FIXTURES', 'the manifest helper and the row-table helper fire on
   // Recipe and registry fixtures.
   const fmText = 'doc_id: ' + DOC_ID + '\nstatus: Draft\nowner: Intune Admin Lead\ndoc_type: Guide\nplatform: Windows\nlast_verified: 2026-12-18\nreview_by: 2027-03-18\napplies_to: x\naudience: admin';
   const bodyFor = (h2s) => h2s.map((h, i) => '## ' + h + '\n\n' + (i === 0 ? SUMMARY_OPENING + ' ' + Array(30).fill('word').join(' ') + '.\n\n> One short note.\n' : 'Text.\n')).join('\n');
-  const mkRecipe = (o = {}) => '---\n' + (o.fm ?? fmText) + '\n---\n\n' + (o.banner ?? '**Platform:** Windows · **Doc Type:** Guide · **Doc ID:** ' + DOC_ID + ' · **Status:** Draft') + '\n\n# ' + (o.title ?? TITLE) + '\n\n' + (o.body ?? bodyFor(H2S));
+  const bannerFor = (status) => '**Platform:** Windows · **Doc Type:** Guide · **Doc ID:** ' + DOC_ID + ' · **Status:** ' + status;
+  const fmApproved = fmText.replace('status: Draft', 'status: Approved');
+  const REG_ROW = regRow('Draft');
+  const approvedRow = regRow('Approved');
+  const mkRecipe = (o = {}) => '---\n' + (o.fm ?? fmText) + '\n---\n\n' + (o.banner ?? bannerFor('Draft')) + '\n\n# ' + (o.title ?? TITLE) + '\n\n' + (o.body ?? bodyFor(H2S));
   const rp = (o) => recipeProblems(mkRecipe(o)).join('; ');
   const regOf = (extra = '') => ['| RE-1 | a | b | Guide | Approved |', REG_ROW, extra].filter(Boolean).join('\n') + '\n';
   const mapOf = (extra = '') => ['| RE-1 | a | b.docx |', MAP_ROW, extra].filter(Boolean).join('\n') + '\n';
   const pad3 = (n) => String(n).padStart(3, '0'); // the canary regexes read three digits
   const canary = (n) => 'rows.length === ' + pad3(n) + ' // x\n';
   const bundleCanary = (n) => 'rows.length === ' + pad3(n) + ',\n \'rows.length=\'\n';
-  const rg = (reg = regOf(), map = mapOf(), ms = canary(2), bs = bundleCanary(1)) => registryProblems(reg, map, ms, bs).problems.join('; ');
+  const rg = (reg = regOf(), map = mapOf(), ms = canary(2), bs = bundleCanary(1), status = 'Draft') => registryProblems(reg, map, ms, bs, status).problems.join('; ');
   cases.push(
     ['a clean recipe stays silent for FRONTMATTER', rp(), (p) => p === ''],
     ['swapped frontmatter keys fire FRONTMATTER', rp({ fm: fmText.replace('doc_id: RE-264\nstatus: Draft', 'status: Draft\ndoc_id: RE-264') }), (p) => p.includes('keys')],
-    ['status Approved fires FRONTMATTER', rp({ fm: fmText.replace('status: Draft', 'status: Approved') }), (p) => p.includes('status')],
+    ['V3: Approved with an Approved banner and registry row stays silent', rp({ fm: fmApproved, banner: bannerFor('Approved') }) + rg(regOf().replace(REG_ROW, approvedRow), mapOf(), canary(2), bundleCanary(2), 'Approved'), (p) => p === ''],
+    ['V3: Approved with a Draft banner fires', rp({ fm: fmApproved }), (p) => p.includes('visible block')],
+    ['V3: a status outside the two fires', rp({ fm: fmText.replace('status: Draft', 'status: Retired'), banner: bannerFor('Retired') }), (p) => p.includes('status')],
+    ['V3: a registry row that disagrees with the frontmatter status fires', rg(regOf(), mapOf(), canary(2), bundleCanary(1), 'Approved'), (p) => p.includes('registry row occurs 0')],
     ['a wrong banner fires FRONTMATTER', rp({ banner: '**Platform:** macOS' }), (p) => p.includes('visible block')],
     ['a second H1 fires FRONTMATTER', rp({ body: '# Another\n\n' + bodyFor(H2S) }), (p) => p.includes('H1')],
     ['a missing H2 fires FRONTMATTER', rp({ body: bodyFor(H2S.filter((h) => h !== 'Steps')) }), (p) => p.includes('H2')],
@@ -1068,7 +1101,8 @@ check('V-161.21-FIXTURES', 'the manifest helper and the row-table helper fire on
   ].join('\n');
   const lg = (o) => ledgerProblems(ledgerOf(o), lm).join('; ');
   const tt = (o) => totalsProblems(ledgerOf(o), lm).problems.join('; ');
-  const S28 = '### Step 3: Create the thing\n';
+  const stepOf = (n, title, ids, text = '') => '### Step ' + n + ': ' + title + '\n\n| CIS | Setting | Value |\n|---|---|---|\n' + ids.map((id) => '| ' + id + ' | s | 1 |').join('\n') + '\n\n' + text + '\n';
+  const S28 = stepOf(3, 'Create the thing', ['1.1', 'SA-1.1.1']);
   const r28Link = '[recipe 28 Step 3](28-windows-11-cis-l1-delivery.md#step-3-create-the-thing)';
   const rtp = (o) => routesProblems(ledgerOf(o), lm, S28).problems.join('; ');
   const scriptRowsFx = [{ cis: '1.1', cmp: 'eq', exp: '1', read: 'HKLM\\X\\Y:Z', cls: 'mdmkey', scope: 'Both' }, { cis: '4.1.1', cmp: 'eq', exp: '1', read: 'HKLM\\X\\Y:Z', cls: 'mdmkey', scope: 'Both' },
@@ -1105,6 +1139,8 @@ check('V-161.21-FIXTURES', 'the manifest helper and the row-table helper fire on
     ['a clean ledger stays silent for ROUTES', rtp(), (p) => p === ''],
     ['a recipe 28 route with an existing step anchor stays silent', rtp({ r1: mrow(1, '1.1', 'L1', 'documented-route', r28Link) }), (p) => p === ''],
     ['a recipe 28 route with a missing anchor fires ROUTES', rtp({ r1: mrow(1, '1.1', 'L1', 'documented-route', r28Link.replace('the-thing', 'nothing')) }), (p) => p.includes('1.1: recipe 28 has no step heading')],
+    ['V2: a row listed only in another step\'s table fires ROUTES, even when the linked step\'s text names it', routesProblems(ledgerOf({ r1: mrow(1, '1.1', 'L1', 'documented-route', r28Link) }), lm, stepOf(3, 'Create the thing', ['9.9'], 'Row 1.1 is elsewhere.') + stepOf(4, 'Other', ['1.1'])).problems.join('; '), (p) => p.includes('1.1: recipe 28 step')],
+    ['V2: an OC ID named in the step\'s text stays silent', routesProblems(ledgerOf().replace(ocRow('OC-6'), ocRow('OC-6').replace('`planned-route`', '`documented-route`').replace('design item 5', r28Link)), lm, S28 + 'The policy also delivers owner control OC-6.\n').problems.join('; '), (p) => p === ''],
     ['98.1 off its recipe 26 link fires ROUTES', rtp({ r98: mrow(5, '98.1', 'L1', 'planned-route', 'design item 5') }), (p) => p.includes('98.1')],
     ['a planned route to recipe 09 without read-back fires ROUTES', rtp({ r1: mrow(1, '1.1', 'L1', 'planned-route', '[recipe 09 Step 6](09-x.md#s)') }), (p) => p.includes('read-back')],
     ['a planned route to recipe 09 with read-back stays silent', rtp({ r1: mrow(1, '1.1', 'L1', 'planned-route', '[recipe 09 Step 6](09-x.md#s)', 'Apply after a read-back.') }), (p) => p === ''],
@@ -1151,7 +1187,7 @@ check('V-161.21-FIXTURES', 'the manifest helper and the row-table helper fire on
     ['a 5.0.1 in recipe 27 inside the callouts stays silent for PINS', pinsProblems(PIN26, PIN27.replace('## Rule Ledger', 'v5.0.1\n\n## Rule Ledger')).join('; '), (p) => p === ''],
   );
   // Pilot fixtures: a five-row ledger (four scored, one Manual) with the eight owner controls and a [PILOT] paragraph.
-  const pcell = (cell, d = 'manual-audit') => '| ' + [1, '1.1', 'L1', 'S (`p`)', '`eq 1`', '`R`', '`' + d + '`', 'x', 'Both', cell, d === 'manual-audit' ? 'n/a' : 'pass', '-'].join(' | ') + ' |';
+  const pcell = (cell, d = 'manual-audit') => '| ' + [1, '1.1', 'L1', 'S (`p`)', '`eq 1`', '`R`', '`' + d + '`', 'x', 'Both', cell, d === 'manual-audit' ? 'n/a' : /post-build [\d-]+: fail/.test(cell) ? 'fail (pending)' : 'pass', '-'].join(' | ') + ' |';
   const PD = 'pre-build 2026-12-19';
   const pocRow = (id, cell) => '| ' + [id, 'C', '`eq 1`', '`R`', '`planned-route`', 'x', 'Both', cell, '-'].join(' | ') + ' |';
   const pocCells = { 'OC-1': 'not read', 'OC-2': 'not read (build B)', 'OC-3': 'not read', 'OC-4': PD + ': pass', 'OC-5': PD + ': fail', 'OC-6': PD + ': pass; escrow metadata yes', 'OC-7': PD + ': no', 'OC-8': PD + ': yes' };
@@ -1196,6 +1232,7 @@ check('V-161.21-FIXTURES', 'the manifest helper and the row-table helper fire on
     ['a post-build Pilot cell stays silent for ACCOUNT', ap({ first: { p: 'post-build 2026-12-22: pass' } }), (p) => p === ''],
     ['a documented-route account row to an existing step stays silent', ap({ first: { d: '`documented-route`', r: r28Link } }), (p) => p === ''],
     ['a documented-route account row to a missing step fires ACCOUNT', ap({ first: { d: '`documented-route`', r: r28Link.replace('the-thing', 'nothing') } }), (p) => p.includes('without a recipe 28 step')],
+    ['V2: an SA row absent from the linked step\'s table fires', accountProblems(acctOf({ first: { d: '`documented-route`', r: r28Link } }), stepOf(3, 'Create the thing', ['SA-1.1.2'])).problems.join('; '), (p) => p.includes('without a recipe 28 step')],
     ['a wrong count line fires ACCOUNT', ap({ count: '**Account policy controls:** 12, outside the CIS totals.' }), (p) => p.includes('Account policy controls line')],
     ['an account policy table in the Owner Controls section stays silent for LEDGER', ledgerProblems(ledgerOf().replace('## Decisions Pending the CISO', ACCT_HEADING + '\n\n| ' + OC_HEAD.join(' | ') + ' |\n|' + '---|'.repeat(OC_HEAD.length) + '\n' + saRow('SA-1.1.1') + '\n\n## Decisions Pending the CISO'), lm).join('; '), (p) => p === ''],
   );
@@ -1219,6 +1256,10 @@ check('V-161.21-FIXTURES', 'the manifest helper and the row-table helper fire on
     ['a post-build pass count that differs from the cells fires POSTBUILD', pb({ para: PPOST.replace('2 read pass', '3 read pass') }), (p) => p.includes('paragraph counts')],
     ['no post-build paragraph fires POSTBUILD', pb({ para: 'None.' }), (p) => p.includes('not one')],
     ['an SA cell still not read fires POSTBUILD', pb({ sa: 'not read' }), (p) => p.includes('account policy Pilot')],
+    ['V1: a later post-build date on OC-7 and on an account row stays silent', pb({ oc: { 'OC-7': pocCells['OC-7'] + '; post-build 2026-12-30: yes' }, sa: 'post-build 2026-12-30: pass' }), (p) => p === ''],
+    ['V1: a different post-build date on OC-5 fires', pb({ oc: { 'OC-5': pocCells['OC-5'] + '; post-build 2026-12-30: yes' } }), (p) => p.includes('dates, not one')],
+    ['V5: a wrong number of scored rows in the post-build paragraph fires', pb({ para: PPOST.replace('Of the 4', 'Of the 5') }), (p) => p.includes('paragraph counts')],
+    ['V5: a Projected cell that disagrees with its post-build result fires', postBuildProblems(postOf().replace('| fail (pending) |', '| pass |')).problems.join('; '), (p) => p.includes('Projected')],
   );
   const problems = cases.filter(([, p, test]) => !test(p)).map(([name]) => 'fixture failed: ' + name);
   if (cisCompare('4.10.2', '4.9.1') <= 0 || cisCompare('4.9', '4.9.1') >= 0) problems.push('cisCompare is not an integer segment compare');
@@ -1268,7 +1309,7 @@ check('V-161.21-NOSECRETS', 'no e-mail, recovery-key shape or key-material call 
 });
 
 // ── V-161.21-FRONTMATTER ──────────────────────────────────────────────────────────────────────
-check('V-161.21-FRONTMATTER', 'recipe 27 has the nine frontmatter keys in order, status Draft, the banner, one H1, a Summary opening, one blockquote of at most 200 characters and the fifteen H2s once each in order', () => {
+check('V-161.21-FRONTMATTER', 'recipe 27 has the nine frontmatter keys in order, status Draft or Approved, the banner, one H1, a Summary opening, one blockquote of at most 200 characters and the fifteen H2s once each in order', () => {
   const text = readRaw(RECIPE);
   if (text === null) return bad([RECIPE + ' missing']);
   const problems = recipeProblems(text);
@@ -1276,11 +1317,12 @@ check('V-161.21-FRONTMATTER', 'recipe 27 has the nine frontmatter keys in order,
 });
 
 // ── V-161.21-REGISTRY ─────────────────────────────────────────────────────────────────────────
-check('V-161.21-REGISTRY', 'the RE-264 row is verbatim and Draft in the registry and the filename map, the two row counts match, and both pipeline canaries equal the registry', () => {
+check('V-161.21-REGISTRY', 'the RE-264 registry row carries the recipe status, both pinned rows are verbatim, the two row counts match, and both pipeline canaries equal the registry', () => {
   const [reg, map, mapSrc, bundleSrc] = [RE_INDEX, FILENAME_MAP, MAP_SCRIPT, BUNDLE_SCRIPT].map(readRaw);
   if (!reg || !map || !mapSrc || !bundleSrc) return bad(['registry, filename map or pipeline script missing']);
-  const r = registryProblems(reg, map, mapSrc, bundleSrc);
-  return r.problems.length ? bad(r.problems) : ok(DOC_ID + ' verbatim and Draft; ' + r.regCount + ' registry rows = ' + r.mapCount + ' map rows; filename-map canary ' + r.mapCanary + '; publish-bundle canary ' + r.bundleCanary + ' = ' + r.approved + ' Approved');
+  const status = frontmatter(readRaw(RECIPE) ?? '')?.status;
+  const r = registryProblems(reg, map, mapSrc, bundleSrc, status);
+  return r.problems.length ? bad(r.problems) : ok(DOC_ID + ' verbatim and ' + status + '; ' + r.regCount + ' registry rows = ' + r.mapCount + ' map rows; filename-map canary ' + r.mapCanary + '; publish-bundle canary ' + r.bundleCanary + ' = ' + r.approved + ' Approved');
 });
 
 // ── V-161.21-LEDGER ───────────────────────────────────────────────────────────────────────────
@@ -1315,7 +1357,7 @@ check('V-161.21-TOTALS', 'recipe 27 states Totals, Score, B only, Manual and Own
 });
 
 // ── V-161.21-ROUTES ───────────────────────────────────────────────────────────────────────────
-check('V-161.21-ROUTES', 'every Route cell has the form its disposition allows, every recipe 28 link lands on a step heading, rows 98.1 to 98.4 link recipe 26 Step 5, and a recipe 05, 09 or 10 route carries the word read-back in Notes', () => {
+check('V-161.21-ROUTES', 'every Route cell has the form its disposition allows, every recipe 28 link lands on the step that lists the row, rows 98.1 to 98.4 link recipe 26 Step 5, and a recipe 05, 09 or 10 route carries the word read-back in Notes', () => {
   const text = readRaw(RECIPE);
   const man = readRaw(MANIFEST);
   if (text === null) return bad([RECIPE + ' missing']);

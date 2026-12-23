@@ -313,6 +313,8 @@ After the policy applies, open Company Portal and install an assigned Store app.
 | 8.2 | `device_vendor_msft_bitlocker_allowwarningforotherdiskencryption` | Disabled (`0`) |
 | 8.3 | `device_vendor_msft_bitlocker_allowstandarduserencryption` | Enabled (`1`) |
 
+The policy also delivers owner control OC-6 (BitLocker recovery key escrow).
+
 Row 4.11.7.3.1 denies write access to removable drives that BitLocker doesn't protect (reading of the registry value that the check reads, `RDVDenyWriteAccess`, not a Microsoft statement). Tell users before you assign the policy.
 
 ### Step 7: Keep the Windows LAPS policy for later
@@ -558,7 +560,6 @@ Before you change the ring, record its current values and its assignments. The p
 | CIS | Setting | Value |
 |---|---|---|
 | 104.1 | `ring:automaticUpdateMode` | Kept at the ring's current mode, which isn't `userDefined` |
-| 104.4 | `ring:installationSchedule` | Not set |
 | 104.5 | `ring:userPauseAccess` | `disabled` |
 
 The file also sets `prereleaseFeatures` to `notAllowed`, which agrees with row 104.3 in Step 2. The pilot's ring keeps its install mode and active hours, so row 104.4 isn't delivered: a scheduled install mode replaces the active hours and changes how every device on the ring installs updates. Row 104.2 is an exception for the pilot update ring only: by the owner's choice, that ring keeps a 0-day feature update deferral, so don't raise it there. The owner ruled that production rings use the CIS value of 180 days (`ge 180`), which this phase doesn't set (backlog 999.109).

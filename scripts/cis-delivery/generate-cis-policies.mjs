@@ -3,7 +3,7 @@
 // Reads the check script's row table and recipe 27's ledger, selects the rows this phase delivers, and derives a
 // policy key, a candidate settingDefinitionId and a value rule for each. Holds no tenant value, no CIS benchmark
 // text and no GUID, and prints counts only. Node built-ins only.
-// Modes: --self-test | --derive | --build-fixture <read.json>... | --emit [--check] [--keys a,b] [--compliance-av drop]
+// Modes: --self-test | --derive | --build-fixture <read.json>... | --emit [--check] [--compliance-av drop]
 //   [--ring-mode <enum> [--ring-schedule everyday]]; a ruling is kept in MAP as complianceAv, ringMode, ringSchedule
 // shortcut: derived IDs are candidates; nothing is written until the catalog read (161.22-03) confirms each one,
 // and 161.22-04 resolves child settings of a parent choice against that fixture.
@@ -117,10 +117,13 @@ export function areaKey(pair) {
   return area.startsWith('ADMX_') ? 'system-admx' : 'system-csp';
 }
 
-// A numeric value (an int rule, or the value of a child setting) must satisfy the row's own comparator and number.
+// The rule's value (an int, a child's value, else the choice) must satisfy the row's own comparator and number. A backing store's
+// choice is the policy state, whose polarity can differ from the registry number, so that one is not compared.
 export function floorProblem(row, rule) {
-  const v = rule && rule.int !== undefined ? rule.int : (rule && rule.child && typeof rule.child.value === 'number' ? rule.child.value : null);
-  if (v === null || row.pair === '-') return null;
+  if (!rule) return null;
+  const raw = String(rule.int !== undefined ? rule.int : rule.child ? rule.child.value : row.store !== 'backing' ? rule.choice : undefined);
+  const v = raw === 'true' ? 1 : raw === 'false' ? 0 : /^-?\d+$/.test(raw) ? Number(raw) : null;
+  if (v === null) return null;
   const nums = String(row.exp).split(',').map(Number);
   const n = nums[0];
   if (nums.some(Number.isNaN)) return null;
@@ -245,7 +248,7 @@ export function deriveAll(rows, ledger, map, opts = {}) {
       if (owner.has(id) && owner.get(id) !== key) problems.push(`${row.cis}: ${id} sits in two policies (${owner.get(id)}, ${key})`);
       owner.set(id, key);
     }
-    out.push({ cis: row.cis, key, id, src, rule, gap, pending: isPending, variants: [...(e.idAlt || []), ...(e.scope === 'both' ? scopeVariants(row.pair) : [])] });
+    out.push({ cis: row.cis, key, id, src, rule, gap, pending: isPending, disposition: (ledger[row.cis] || {}).disposition, variants: [...(e.idAlt || []), ...(e.scope === 'both' ? scopeVariants(row.pair) : [])] });
   }
   const live = out.filter((o) => !o.pending);
   const request = [...new Set(out.flatMap((o) => [o.id, ...o.variants]).filter(Boolean))].sort();
@@ -371,11 +374,14 @@ function setScalar(n, rule, cis) {
     if (n.int !== null && n.int !== rule.int) bindFail(cis, `two rows set different values on ${n.id}`);
     n.int = rule.int;
   } else if (rule.string !== undefined) {
+    const had = n.str ?? n.strs?.[0];
+    if (had != null && had !== rule.string) bindFail(cis, `two rows set different strings on ${n.id}`);
     if (t === 'SimpleSettingCollection') n.strs = [rule.string];
     else if (t === 'SimpleSetting' && /String/.test(n.d.valueType || '')) n.str = rule.string;
     else bindFail(cis, `string rule on a ${t} (${n.id})`);
   } else if (Array.isArray(rule.strings)) {
     if (t !== 'SimpleSettingCollection') bindFail(cis, `list rule on a ${t} (${n.id})`);
+    if (n.strs && JSON.stringify(n.strs) !== JSON.stringify(rule.strings)) bindFail(cis, `two rows set different lists on ${n.id}`);
     n.strs = rule.strings;
   } else bindFail(cis, `no value rule for ${n.id}`);
 }
@@ -525,7 +531,7 @@ export function build(fx, derived, map, opts = {}) {
   const counts = { policies: 0, settings: 0 };
   for (const key of ['audit', 'system-csp', 'system-admx', 'store-apps', 'firewall', 'bitlocker', 'laps', 'account-policy', 'user-rights', 'security-options', 'services', 'printing']) {
     const rs = (roots[key] || []).slice().sort((a, b) => (a.id < b.id ? -1 : 1));
-    if (!rs.length) { if (key === 'services' || key === 'laps') bindFail(key, 'no settings'); else bindFail(key, 'no settings'); }
+    if (!rs.length) bindFail(key, 'no settings');
     const t = tplOf[key];
     const settings = rs.map((r) => ({ '@odata.type': `${T}Setting`, settingInstance: inst(r, t ? t.settings.find((s) => s.settingDefinitionId === r.id) : null) }));
     const body = buildPolicy(key, settings, t ? { templateId: t.id, templateFamily: t.templateFamily } : null);
@@ -551,7 +557,8 @@ export function build(fx, derived, map, opts = {}) {
   const placeOf = (n) => n.key;
   const ringProp = { '104.1': 'automaticUpdateMode', '104.4': 'installationSchedule', '104.5': 'userPauseAccess' };
   const rm = rowsOut.filter((r) => !held[placeOf(r.node)]).map((r) => ({ cis: r.cis, policy: placeOf(r.node), setting: r.node.id, scope: /^user_/.test(r.node.id) ? 'user' : 'device', kind: kindOf(r.node), source: r.src }));
-  for (const o of derived.out) if (o.src === 'ring' && !o.pending) rm.push({ cis: o.cis, policy: 'ring', setting: `ring:${ringProp[o.cis]}`, scope: 'device', kind: 'ring', source: 'map' });
+  // A ring row is listed only when the ledger routes it to recipe 28 or the ring body sends its property.
+  for (const o of derived.out) if (o.src === 'ring' && !o.pending && (o.disposition === 'documented-route' || ringProp[o.cis] in files['ring.json'])) rm.push({ cis: o.cis, policy: 'ring', setting: `ring:${ringProp[o.cis]}`, scope: 'device', kind: 'ring', source: 'map' });
   rm.sort((a, b) => (a.policy < b.policy ? -1 : a.policy > b.policy ? 1 : cisCmp(a.cis, b.cis)));
   files['row-policy-map.tsv'] = `${ROWMAP_HEADER}\n${rm.map((r) => [r.cis, r.policy, r.setting, r.scope, r.kind, r.source].join('\t')).join('\n')}\n`;
   const text = Object.values(files).map((f) => (typeof f === 'string' ? f : JSON.stringify(f))).join('\n');
@@ -629,7 +636,7 @@ function loadDerived(argv) {
 }
 
 function runBuildFixture(argv) {
-  const files = argv.filter((a) => !a.startsWith('--'));
+  const files = argv.filter((a, i) => !a.startsWith('--') && argv[i - 1] !== '--d27');
   if (!files.length) { console.error('usage: --build-fixture <catalog-read.json> [more reads]'); process.exit(2); }
   const { derived, map } = loadDerived(argv);
   const defs = {};
@@ -653,34 +660,27 @@ function runBuildFixture(argv) {
 
 function runEmit(argv) {
   const check = argv.includes('--check');
-  const keys = argv.includes('--keys') ? argv[argv.indexOf('--keys') + 1].split(',') : null;
   const { derived, map } = loadDerived(argv);
   if (derived.problems.length) { for (const p of derived.problems) console.error(`REFUSED: ${p}`); process.exit(1); }
   const fx = readJson(PATHS.fixture);
   let r;
   try { r = build(fx, derived, map, emitOpts(argv, map)); } catch (e) { console.error(`REFUSED: ${e.message}`); process.exit(1); }
-  const names = Object.keys(r.files).filter((n) => !keys || keys.includes(n.replace(/\.json$/, '')) || (n === 'row-policy-map.tsv'));
-  let content = (n) => stringify(r.files[n]);
-  if (keys) {
-    const lines = r.files['row-policy-map.tsv'].split('\n');
-    const keep = [lines[0], ...lines.slice(1).filter((l) => l && keys.includes(l.split('\t')[1]))];
-    content = (n) => (n === 'row-policy-map.tsv' ? `${keep.join('\n')}\n` : stringify(r.files[n]));
-  }
+  const names = Object.keys(r.files);
   fs.mkdirSync(PATHS.pol, { recursive: true });
-  const ownerNames = keys ? [] : Object.keys(r.owner);
+  const ownerNames = Object.keys(r.owner);
   const differs = (dir, n, text) => !fs.existsSync(path.join(dir, n)) || fs.readFileSync(path.join(dir, n), 'utf8') !== text;
-  const diffs = [...names.filter((n) => differs(PATHS.pol, n, content(n))), ...ownerNames.filter((n) => differs(PATHS.owner, n, stringify(r.owner[n])))];
+  const diffs = [...names.filter((n) => differs(PATHS.pol, n, stringify(r.files[n]))), ...ownerNames.filter((n) => differs(PATHS.owner, n, stringify(r.owner[n])))];
   if (check) {
     if (diffs.length) { console.error(`generate-cis-policies check: ${diffs.length} file(s) differ: ${diffs.join(', ')}`); process.exit(1); }
     console.log(`generate-cis-policies check: ${names.length + ownerNames.length} file(s) identical`);
     return;
   }
-  for (const n of names) fs.writeFileSync(path.join(PATHS.pol, n), content(n));
-  if (ownerNames.length) fs.mkdirSync(PATHS.owner, { recursive: true });
+  for (const n of names) fs.writeFileSync(path.join(PATHS.pol, n), stringify(r.files[n]));
+  fs.mkdirSync(PATHS.owner, { recursive: true });
   for (const n of ownerNames) fs.writeFileSync(path.join(PATHS.owner, n), stringify(r.owner[n]));
   const c = r.counts;
   console.log(`GEN EMIT: policies=${c.policies} settings=${c.settings} rows=${c.rows} ring=${c.ring} gaps=${c.gaps} placeholders=${c.placeholders} ${today()}`);
-  console.log(`wrote ${names.length} file(s)${keys ? ` (keys ${keys.join(',')})` : ''}; ${diffs.length} changed; ${c.movedToCsp} top-level setting(s) moved from bitlocker to system-csp`);
+  console.log(`wrote ${names.length} file(s); ${diffs.length} changed; ${c.movedToCsp} top-level setting(s) moved from bitlocker to system-csp`);
 }
 
 
@@ -759,11 +759,19 @@ function selfTest() {
     assert.equal(r.counts.ring, 1);
   });
   t('D-17 amendment: only the ManagePreviewBuilds node may leave the ring; any other Update node named in MAP stays on it', () => {
-    const go = (cis, pair, id) => deriveAll([rowOf(cis, { pair })], led(cis), { rows: { [cis]: { key: 'system-csp', id, value: { choice: 0 } } } });
+    const go = (cis, pair, id) => deriveAll([rowOf(cis, { pair, exp: '0' })], led(cis), { rows: { [cis]: { key: 'system-csp', id, value: { choice: 0 } } } });
     const a = go('104.3', 'Update/ManagePreviewBuilds', UPDATE_IN_CSP);
     assert.deepEqual([a.out[0].key, a.out[0].id, a.counts.ring, a.problems.length], ['system-csp', UPDATE_IN_CSP, 0, 0]);
     const b = go('104.5', 'Update/SetDisablePauseUXAccess', 'device_vendor_msft_policy_config_update_setdisablepauseuxaccess');
     assert.deepEqual([b.out[0].key, b.out[0].id, b.counts.ring], ['ring', null, 1]);
+  });
+  t('G2: a choice or boolean that contradicts the ledger is a problem, pair "-" included; a backing-store choice is not compared', () => {
+    const map = readJson(PATHS.map);
+    const hits = (cis, value) => {
+      const rows = value ? { ...map.rows, [cis]: { ...map.rows[cis], value } } : map.rows;
+      return deriveAll(realRows, parseLedger(md), { ...map, rows }).problems.filter((p) => p.startsWith(`${cis}:`)).length;
+    };
+    assert.deepEqual([hits('1.1', { choice: 1 }), hits('37.1', { choice: 'false' }), hits('4.4.1')], [1, 1, 0]);
   });
   t('D-32: a legacy DeviceLock node is refused', () => {
     const legacy = `devicelock_${['min', 'device', 'password', 'length'].join('')}`;
@@ -832,6 +840,17 @@ function selfTest() {
     const cut = { ...fx, settings: { ...fx.settings } };
     delete cut.settings.device_vendor_msft_policy_config_devicelock_preventenablinglockscreencamera;
     assert.throws(() => build(cut, derived, map), /4\.1\.3\.1: setting ID not in the catalog fixture/);
+  });
+  t('G3: two rows that set different strings or lists on one node throw', () => {
+    const { map, fx } = emitted();
+    const run = (rows) => { const m = { ...map, rows: { ...map.rows, ...rows } }; return () => build(fx, deriveAll(realRows, parseLedger(md), m), m); };
+    const sa = map.rows['SA-1.2.4'];
+    assert.throws(run({ 'SA-1.2.4': { ...sa, value: { string: sa.value.string.replace('Duration:15', 'Duration:1') } } }), /SA-1\.2\.4: two rows set different strings/);
+    const [, ur] = Object.entries(map.rows).find(([, e]) => e.value && Array.isArray(e.value.strings) && e.value.strings.length && e.key === 'user-rights' && e.id);
+    assert.throws(run({ 'X.9': { ...ur, synthetic: true, value: { strings: ['*S-1-1-0', '*S-1-5-19'] } } }), /X\.9: two rows set different lists/);
+  });
+  t('G5: the row map holds ring rows for 104.1 (ledger route) and 104.5 (in the body), none for 104.4', () => {
+    assert.deepEqual(emitted().r.rows.filter((q) => q.policy === 'ring').map((q) => q.cis), ['104.1', '104.5']);
   });
   t('audit: every definition of every body is in the fixture, every option is real, and every omitted child is registered', () => {
     const { r, fx, map } = emitted();

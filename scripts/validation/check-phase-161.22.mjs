@@ -17,12 +17,12 @@
 //                       settings array; every setting ID and choice value exists in the fixture; no ID sits in two files; no
 //                       Update CSP ID (row 104.3's node excepted, D-17 amendment) or legacy DeviceLock node; every string is a number, an option, a well-known SID or a
 //                       placeholder; the compliance body has one 24-hour block action
-//   V-161.22-NOSECRETS  no e-mail shape, no domain-shaped SID and no GUID outside the fixture and the all-zero constant, counts only
+//   V-161.22-NOSECRETS  no e-mail shape, no domain-shaped or Entra SID and no GUID outside the fixture and the all-zero constant, counts only
 //   V-161.22-ROWMAP     the row map: exact header, every row once, closed policy keys, every setting in its policy body, every body
 //                       setting mapped or an ancestor of one, held keys with no row
 //   V-161.22-REGEN      the generator's --emit --check reads the committed files back byte for byte
-//   V-161.22-REGISTRY   the RE-265 registry and filename-map rows verbatim and Draft, equal row counts, both canaries
-//   V-161.22-FRONTMATTER recipe 28: nine keys in order, Draft, banner, H1, the nine H2s in order, at most one short blockquote
+//   V-161.22-REGISTRY   the RE-265 registry and filename-map rows verbatim, the registry status equal to the recipe's, equal row counts, both canaries
+//   V-161.22-FRONTMATTER recipe 28: nine keys in order, Draft or Approved, banner, H1, the nine H2s in order, at most one short blockquote
 //   V-161.22-STEPS      every row-map row once in recipe 28's step tables, and the report-only hand-off with placeholders
 //   V-161.22-NOPROSE    no GUID, e-mail or recommendation fragment; every angle-bracket token a placeholder
 //   V-161.22-WIRING     every relative link and fragment of recipe 28 resolves
@@ -132,16 +132,13 @@ export function bodyProblems(files, fx) {
     }
     if (NOT_POLICY.has(name)) continue;
     if (b.templateReference && !tplIds.has(b.templateReference.templateId)) P.push(name + ': template ID is not in the fixture');
-    for (const { id, inst, inGroup } of instances(b)) {
+    for (const { id, inst } of instances(b)) {
       const d = fx.settings[id] || (listed.has(id) ? {} : null);
       if (!d) { P.push(name + ': setting ID not in the fixture: ' + id); continue; }
       if (/_policy_config_update_/.test(id) && id !== UPDATE_IN_CSP) P.push(name + ': Update CSP setting ID ' + id);
       if (legacy.test(id)) P.push(name + ': legacy DeviceLock node ' + id);
-      if (!inGroup && !inst.settingInstanceTemplateReference && false) P.push('unreachable');
-      const top = instances(b).find((x) => x.id === id);
       if (owner.has(id) && owner.get(id) !== name) P.push('setting ID in two files: ' + id + ' (' + owner.get(id) + ', ' + name + ')');
       owner.set(id, name);
-      void top;
       if (inst.choiceSettingValue) {
         if (!(d.options || []).some((o) => o.itemId === inst.choiceSettingValue.value)) P.push(name + ': choice value is not an option of ' + id);
       } else if (inst.simpleSettingValue) {
@@ -151,8 +148,7 @@ export function bodyProblems(files, fx) {
       } else if (inst.simpleSettingCollectionValue) {
         const cv = inst.simpleSettingCollectionValue;
         if (!cv.length) P.push(name + ': empty collection on ' + id + ' (Graph refuses it)');
-        // One empty-string element is the "No One" form (the Policy CSP reads empty input as no accounts).
-        for (const x of cv) if (!(cv.length === 1 && x.value === '') && !stringOk(x.value)) P.push(name + ': collection string on ' + id + ' is not a well-known SID or placeholder');
+        for (const x of cv) if (!stringOk(x.value)) P.push(name + ': collection string on ' + id + ' is not a well-known SID or placeholder');
       }
     }
   }
@@ -167,8 +163,8 @@ export function secretProblems(files, fxText) {
   for (const [name, text] of Object.entries(files)) {
     const mails = (text.match(MAIL) || []).length;
     if (mails) P.push(name + ': ' + mails + ' e-mail shape(s)');
-    const sids = (text.match(/S-1-5-21-[\d-]+/g) || []).length;
-    if (sids) P.push(name + ': ' + sids + ' domain-shaped SID(s)');
+    const sids = (text.match(/S-1-(?:5-21|12-1)-[\d-]+/g) || []).length;
+    if (sids) P.push(name + ': ' + sids + ' domain-shaped or Entra SID(s)');
     const guids = (text.match(GUID) || []).filter((g) => !allowed.has(g.toLowerCase())).length;
     if (guids) P.push(name + ': ' + guids + ' GUID(s) outside the fixture');
   }
@@ -221,7 +217,9 @@ export function rowmapProblems(tsv, files, fx, map) {
 const RECIPE = 'docs/recipes/28-windows-11-cis-l1-delivery.md';
 const DOC_ID = 'RE-265';
 const TITLE = 'Windows 11 Build: CIS Level 1 Settings Catalog Delivery and Compliance Policy through Intune';
-const REG_ROW = '| ' + DOC_ID + ' | ' + RECIPE + ' | ' + TITLE + ' | Guide | Draft |';
+const regRow = (status) => '| ' + DOC_ID + ' | ' + RECIPE + ' | ' + TITLE + ' | Guide | ' + status + ' |';
+const STATUSES = ['Draft', 'Approved'];
+const statusOf = (text) => (text.match(/^---\n(?:(?!---).*\n)*?status:[ \t]*(\S+)/) || [])[1];
 const MAP_ROW = '| ' + DOC_ID + ' | ' + RECIPE + ' | windows-11-build-cis-level-1-settings-catalog-delivery-and-compliance-policy-through-intune.docx |';
 const FM_KEYS = ['doc_id', 'status', 'owner', 'doc_type', 'platform', 'last_verified', 'review_by', 'applies_to', 'audience'];
 const H2S = ['Summary', 'Prerequisites', 'Unsupported and Anti-Feature Callouts', 'Steps', 'Verification', 'Rollback/Recovery', 'Configuration-Caused Failures', 'Exceptions for the CISO', 'See Also'];
@@ -239,11 +237,11 @@ function fenceMask(lines) {
   return mask;
 }
 
-export function registryProblems(reg, map, mapSrc, bundleSrc) {
+export function registryProblems(reg, map, mapSrc, bundleSrc, status) {
   const P = [];
   const regLines = reg.split('\n');
   const mapLines = map.split('\n');
-  const n = regLines.filter((l) => l.trim() === REG_ROW).length;
+  const n = regLines.filter((l) => l.trim() === regRow(status)).length;
   if (n !== 1) P.push(DOC_ID + ': the pinned registry row occurs ' + n + ' times, expected 1');
   const mn = mapLines.filter((l) => l.trim() === MAP_ROW).length;
   if (mn !== 1) P.push(DOC_ID + ': the pinned filename-map row occurs ' + mn + ' times, expected 1');
@@ -265,10 +263,10 @@ export function frontmatterProblems(text) {
   if (!m) return ['no frontmatter'];
   const fm = Object.fromEntries(m[1].split('\n').map((l) => l.match(/^([A-Za-z_]+):\s*(.*)$/)).filter(Boolean).map((kv) => [kv[1], kv[2].trim()]));
   if (Object.keys(fm).join(',') !== FM_KEYS.join(',')) P.push('frontmatter keys are not exactly the nine required keys in order');
-  if (fm.doc_id !== DOC_ID || fm.status !== 'Draft' || fm.owner !== 'Intune Admin Lead' || fm.doc_type !== 'Guide' || fm.platform !== 'Windows' || fm.audience !== 'admin') P.push('a frontmatter value differs');
+  if (fm.doc_id !== DOC_ID || !STATUSES.includes(fm.status) || fm.owner !== 'Intune Admin Lead' || fm.doc_type !== 'Guide' || fm.platform !== 'Windows' || fm.audience !== 'admin') P.push('a frontmatter value differs');
   const days = (Date.parse(fm.review_by) - Date.parse(fm.last_verified)) / 86400000;
   if (!(days >= 1 && days <= 90)) P.push('review_by minus last_verified is ' + days + ' days, expected 1 to 90');
-  const banner = '**Platform:** Windows · **Doc Type:** Guide · **Doc ID:** ' + DOC_ID + ' · **Status:** Draft';
+  const banner = '**Platform:** Windows · **Doc Type:** Guide · **Doc ID:** ' + DOC_ID + ' · **Status:** ' + fm.status;
   if (text.slice(m[0].length).replace(/^\n+/, '').split('\n')[0] !== banner) P.push('the banner line differs');
   const lines = text.split('\n');
   const mask = fenceMask(lines);
@@ -426,17 +424,29 @@ const FIXTURE_CASES = () => {
     const noRow = ROWMAP_HEADER + '\n1.1\taudit\tc_d\tdevice\tstring\tmap\n';
     return rowmapProblems(noRow, files, fx, MAPX).some((p) => /no row maps/.test(p)) && rowmapProblems(mkTsv(), files, fx, { held: { audit: 'x' } }).some((p) => /held policy/.test(p));
   }]);
-  const reg = REG_ROW + '\n| RE-001 | a | b | Guide | Approved |\n';
+  const reg = regRow('Draft') + '\n| RE-001 | a | b | Guide | Approved |\n';
   const mp = MAP_ROW + '\n| RE-001 | a | c |\n';
   const ms = 'rows.length === 002';
   const canary = (n) => 'rows.length === ' + String(n).padStart(3, '0');
   const bs = (n) => canary(n) + ", 'rows.length='";
-  out.push(['registry check is silent on a clean set', () => registryProblems(reg, mp, ms, bs(1)).length === 0]);
-  out.push(['registry check fires on a status flip, a missing map row and both canaries', () => registryProblems(reg.replace('Guide | Draft', 'Guide | Approved'), mp, ms, bs(1)).length > 0 && registryProblems(reg, mp.replace(MAP_ROW + '\n', ''), ms, bs(1)).length > 0 && registryProblems(reg, mp, canary(3), bs(1)).length > 0 && registryProblems(reg, mp, ms, bs(2)).length > 0]);
+  const draft = (r, m, s, b) => registryProblems(r, m, s, b, 'Draft');
+  const approvedReg = reg.replace('Guide | Draft', 'Guide | Approved');
+  out.push(['registry check is silent on a clean set', () => draft(reg, mp, ms, bs(1)).length === 0]);
+  out.push(['registry check fires on a status flip, a missing map row and both canaries', () => draft(approvedReg, mp, ms, bs(1)).length > 0 && draft(reg, mp.replace(MAP_ROW + '\n', ''), ms, bs(1)).length > 0 && draft(reg, mp, canary(3), bs(1)).length > 0 && draft(reg, mp, ms, bs(2)).length > 0]);
   const fmv = { doc_id: DOC_ID, status: 'Draft', owner: 'Intune Admin Lead', doc_type: 'Guide', platform: 'Windows', last_verified: '2026-01-01', review_by: '2026-03-31', applies_to: 'x', audience: 'admin' };
   const doc = '---\n' + FM_KEYS.map((k) => k + ': ' + fmv[k]).join('\n') + '\n---\n\n**Platform:** Windows · **Doc Type:** Guide · **Doc ID:** ' + DOC_ID + ' · **Status:** Draft\n\n# ' + TITLE + '\n\n' + H2S.map((h) => '## ' + h + '\n\ntext\n').join('\n');
   out.push(['frontmatter check is silent on a clean recipe', () => frontmatterProblems(doc).length === 0]);
-  out.push(['frontmatter check fires on Approved, a missing H2 and two blockquotes', () => frontmatterProblems(doc.replace('status: Draft', 'status: Approved')).length > 0 && frontmatterProblems(doc.replace('## Verification', '## Checks')).length > 0 && frontmatterProblems(doc + '\n> a\n\n> b\n').length > 0]);
+  const approvedDoc = doc.replace('status: Draft', 'status: Approved').replace('**Status:** Draft', '**Status:** Approved');
+  out.push(['V3: Approved with an Approved banner and registry row stays silent', () => frontmatterProblems(approvedDoc).length === 0 && registryProblems(approvedReg, mp, ms, bs(2), 'Approved').length === 0]);
+  out.push(['V3: Approved with a Draft banner fires', () => frontmatterProblems(doc.replace('status: Draft', 'status: Approved')).some((p) => /banner/.test(p))]);
+  out.push(['V3: a status outside the two fires', () => frontmatterProblems(approvedDoc.replace(/Approved/g, 'Retired')).some((p) => /frontmatter value/.test(p))]);
+  out.push(['V3: a registry row that disagrees with the frontmatter status fires', () => registryProblems(reg, mp, ms, bs(1), 'Approved').some((p) => /registry row occurs 0/.test(p))]);
+  out.push(['V4: a one-element empty-string collection fires', () => bodyProblems({ ...files, 'audit.json': body('<POLICY_NAME_AUDIT>', [{ settingDefinitionId: 'c_d', simpleSettingCollectionValue: [{ value: '' }] }]) }, fx).some((p) => /collection string/.test(p))]);
+  out.push(['V4: an Entra-shaped SID fires in a body and in the fixture text', () => {
+    const sid = ['S-1-12', '1', '1', '2'].join('-');
+    return secretProblems({ 'a.json': sid }, '').length === 1 && secretProblems({ 'catalog-fixture.json': sid }, sid).length === 1;
+  }]);
+  out.push(['frontmatter check fires on a missing H2 and two blockquotes', () => frontmatterProblems(doc.replace('## Verification', '## Checks')).length > 0 && frontmatterProblems(doc + '\n> a\n\n> b\n').length > 0]);
   const tsv = ROWMAP_HEADER + '\n1.1\taudit\tc_d\tdevice\tstring\tmap\n';
   const rdoc = '## Steps\n\n| CIS | Setting | Value |\n|---|---|---|\n| 1.1 | \x60c_d\x60 | 1 |\n\n### Step 2: Hand off the Conditional Access specification\n\nReport-only, \x60<BREAK_GLASS_ACCOUNTS>\x60\n';
   out.push(['steps check is silent on a clean recipe', () => stepsProblems(rdoc, tsv).length === 0]);
@@ -480,14 +490,13 @@ check('V-161.22-POLICIES', 'every body is well formed and resolves against the f
   return p.length ? bad(p.slice(0, 8)) : ok(Object.keys(files).length + ' bodies checked');
 });
 
-check('V-161.22-NOSECRETS', 'no e-mail shape, domain SID or non-fixture GUID in the bodies, the row map or the fixture', () => {
+check('V-161.22-NOSECRETS', 'no e-mail shape, domain or Entra SID or non-fixture GUID in the bodies, the row map or the fixture', () => {
   const files = polFiles();
   const f = fixtureRead();
   const tsv = readRaw(POL + '/row-policy-map.tsv');
   if (!files || !f || tsv === null) return bad(['a delivery file is missing']);
-  const p = secretProblems({ ...files, 'row-policy-map.tsv': tsv }, f.text);
-  const fp = [...(f.text.match(MAIL) || [])].length ? ['fixture: e-mail shape'] : [];
-  return [...p, ...fp].length ? bad([...p, ...fp]) : ok('0 hits across ' + (Object.keys(files).length + 2) + ' files');
+  const p = secretProblems({ ...files, 'row-policy-map.tsv': tsv, 'catalog-fixture.json': f.text }, f.text);
+  return p.length ? bad(p) : ok('0 hits across ' + (Object.keys(files).length + 2) + ' files');
 });
 
 check('V-161.22-ROWMAP', 'the row map lists every delivered row once and agrees with the bodies and the fixture', () => {
@@ -505,14 +514,14 @@ check('V-161.22-REGEN', 'the generator reads the committed files back byte for b
   return r.status === 0 ? ok((r.stdout || '').trim()) : bad(['emit --check exit ' + r.status + ': ' + ((r.stderr || '').trim().slice(0, 200))]);
 });
 
-check('V-161.22-REGISTRY', 'the RE-265 row is verbatim and Draft in the registry and the filename map, the two row counts match, and both pipeline canaries equal the registry', () => {
+check('V-161.22-REGISTRY', 'the RE-265 registry row carries the recipe status, both pinned rows are verbatim, the two row counts match, and both pipeline canaries equal the registry', () => {
   const t = ['docs/_registry/RE-index.md', 'scripts/pipeline/filename-map.md', 'scripts/pipeline/build-filename-map.mjs', 'scripts/pipeline/build-publish-bundle.mjs'].map(readRaw);
   if (t.includes(null)) return bad(['a registry or pipeline file is missing']);
-  const p = registryProblems(...t);
+  const p = registryProblems(...t, statusOf(readRaw(RECIPE) ?? ''));
   return p.length ? bad(p) : ok('registry, map and canaries agree');
 });
 
-check('V-161.22-FRONTMATTER', 'recipe 28 has the nine frontmatter keys in order, status Draft, the banner, one H1, the nine H2s in order and at most one short blockquote', () => {
+check('V-161.22-FRONTMATTER', 'recipe 28 has the nine frontmatter keys in order, status Draft or Approved, the banner, one H1, the nine H2s in order and at most one short blockquote', () => {
   const text = readRaw(RECIPE);
   if (text === null) return bad([RECIPE + ' missing']);
   const p = frontmatterProblems(text);
