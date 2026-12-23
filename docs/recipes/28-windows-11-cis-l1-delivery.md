@@ -317,7 +317,7 @@ Row 4.11.7.3.1 denies write access to removable drives that BitLocker doesn't pr
 
 ### Step 7: Keep the Windows LAPS policy for later
 
-The file [laps.json](../../assets/recipes/28-windows-11-cis-l1-delivery/policies/laps.json) is an endpoint security policy for Windows LAPS, from the Account protection template. It isn't deployed or read on the pilot, because Microsoft Entra LAPS is off (backlog 999.107). The file has the placeholders `<POLICY_NAME_LAPS>` and `<LAPS_ACCOUNT_NAME>`. Before you create the policy, turn on Microsoft Entra LAPS. Rows 107.1 to 107.6 stay failing until the policy is deployed. For those rows, the file sets the backup directory to 1, the password age to 30 days, the complexity to 4, the length to 15, the action after sign-in to 3, and the delay before that action to 8. It also turns on automatic account management for a new account.
+The file [laps.json](../../assets/recipes/28-windows-11-cis-l1-delivery/policies/laps.json) is an endpoint security policy for Windows LAPS, from the Account protection template. It isn't deployed or read on the pilot, because Microsoft Entra LAPS is off (backlog 999.107). The file has the placeholders `<POLICY_NAME_LAPS>` and `<LAPS_ACCOUNT_NAME>`. Before you create the policy, turn on Microsoft Entra LAPS. Rows 107.1 to 107.6 stay failing until the policy is deployed. For those rows, the file sets the backup directory (107.1) to 1, the password age in days (107.2) to 30, the complexity (107.3) to 4, the length (107.4) to 15, the action after sign-in (107.5) to 3, and the delay before that action (107.6) to 8. It also turns on automatic account management for a new account.
 
 ### Step 8: Create the account policy
 
