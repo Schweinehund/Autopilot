@@ -30,7 +30,7 @@ The baseline applies after setup, not during it. Microsoft states: "ESP doesn't 
 - **The update ring from [recipe 05](05-enterprise-update-plan.md)** on the build devices.
 - **The check from [recipe 27](27-windows-11-cis-l1-compliance.md#steps)**, installed as a Remediation, for the reading.
 - **The client app of your serverless print service**, already added to Intune.
-- **A local administrator account that a support person can use.** The built-in Administrator is disabled, the baseline renames it, and Windows LAPS isn't deployed. The pilot also has an owner-requested policy, [local-admins.json](../../assets/recipes/28-windows-11-cis-l1-delivery/owner-policies/local-admins.json), that adds one directory group to the local Administrators group. It delivers no benchmark row. Rows 90.13 and 90.17 deny every local account sign-in over the network and through Remote Desktop, so plan to use this account at the device.
+- **A local administrator account that a support person can use.** The baseline renames the built-in Administrator and doesn't enable it, and Windows LAPS isn't deployed. The account's state wasn't read on the pilot. The pilot also has an owner-requested policy, [local-admins.json](../../assets/recipes/28-windows-11-cis-l1-delivery/owner-policies/local-admins.json), that adds one directory group to the local Administrators group. It delivers no benchmark row. Rows 90.13 and 90.17 deny every local account sign-in over the network and through Remote Desktop, so plan to use this account at the device (reading of the values, not a Microsoft statement).
 - **Microsoft Entra LAPS turned on** before you deploy the Windows LAPS policy.
 - **A private place for your values.** Policy names, account names, the sign-in notice, server names and group IDs don't belong in a public repository.
 
@@ -65,7 +65,7 @@ To create one of the configuration policies in Steps 1 to 12:
 1. Copy the step's policy file to a folder outside the repository.
 2. In the copy, replace the `name` placeholder and each placeholder that the step lists.
 3. With a Graph client that you trust, such as Graph Explorer, send the file as the body of a `POST` request to `https://graph.microsoft.com/beta/deviceManagement/configurationPolicies`.
-4. Send a `POST` request to `https://graph.microsoft.com/beta/deviceManagement/configurationPolicies/<POLICY_ID>/assign` with one group assignment target, the ID of `<BUILD_A_GROUP>`. This action replaces the policy's whole assignment list.
+4. Send a `POST` request to `https://graph.microsoft.com/beta/deviceManagement/configurationPolicies/<POLICY_ID>/assign` with one group assignment target, the ID of `<BUILD_A_GROUP>`. This action replaces the policy's whole assignment list (reasoning, not a Microsoft statement).
 5. Send a `GET` request to `https://graph.microsoft.com/beta/deviceManagement/configurationPolicies/<POLICY_ID>/settings`, and compare the settings with the file.
 
 In each table, the Value column holds the value that the file sends. For a choice setting, it's the option suffix of the setting ID, after the option's name where the name is short.
@@ -344,7 +344,7 @@ The pinned Intune benchmark holds no password or lockout row, so these values ar
 
 Microsoft states: "The DeviceLock CSP utilizes the Exchange ActiveSync Policy Engine. When password length and complexity rules are applied, all the local user and administrator accounts are marked to change their password at the next sign in to ensure complexity requirements are met." ([DeviceLock Policy CSP](https://learn.microsoft.com/windows/client-management/mdm/policy-csp-devicelock), page date 2026-10-14). Plan for that prompt on any local account that has a password.
 
-Five failed sign-ins lock a local account for 15 minutes. Once the Windows LAPS policy is deployed, its managed account is such a local account, so someone who guesses wrong five times can lock the recovery account for that time. The built-in Administrator is disabled and renamed.
+Five failed sign-ins lock a local account for 15 minutes. Once the Windows LAPS policy is deployed, its managed account is such a local account, so someone who guesses wrong five times can lock the recovery account for that time. The baseline renames the built-in Administrator and doesn't enable it.
 
 ### Step 9: Create the user rights policy
 
@@ -355,7 +355,7 @@ Five failed sign-ins lock a local account for 15 minutes. Once the Windows LAPS 
 
 The values are security identifiers. The name given for the `S-1-5-99` identifier is inferred, not read: its numbers match those of the `PrintSpoolerService` service identifier, which starts with `S-1-5-80`.
 
-Rows 90.13 and 90.17 deny every local account sign-in over the network and through Remote Desktop, including local administrator accounts.
+Rows 90.13 and 90.17 deny every local account sign-in over the network and through Remote Desktop, including local administrator accounts (reading of the values, not a Microsoft statement).
 
 | CIS | Setting | Value |
 |---|---|---|

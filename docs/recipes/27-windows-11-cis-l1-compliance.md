@@ -884,7 +884,7 @@ Nothing on screen is expected. The Remediation runs as SYSTEM in the background 
 
 ## Verification
 
-Check one pilot device before you widen anything. Read the Intune side first, then the device, and don't paste a host name or a serial number into a ticket. The build A pilot ran the check on 2026-12-19, before the delivery, and on 2026-12-22, after it. An item that still carries `[PILOT]` is unread, except the dated pre-build paragraph under Verification.
+Check one pilot device before you widen anything. Read the Intune side first, then the device, and don't paste a host name or a serial number into a ticket. The build A pilot ran the check on 2026-12-19, before the delivery, and on 2026-12-22, after it. An item that still carries `[PILOT]` is unread, except the dated pre-build paragraph in the Verification section.
 
 1. **The script's hash.** Compute the hash of the file in this repository as in Step 1 and compare it with the hash you wrote down at upload. Open the package's properties and confirm that the detection script is the file you uploaded. On 2026-12-19 the Graph read-back of the uploaded script matched this hash, and so did the read-back after the third round's re-upload and after the re-upload of 2026-12-22. Whether the portal lets you export that file byte for byte is `[PILOT]`.
 2. **The detection-only settings.** Open the package and confirm that the remediation script is empty, the logged-on credentials option is No, the signature check is No and the 64-bit option is Yes. On 2026-12-19 the Graph read-back showed the remediation script empty, the logged-on credentials option off, the signature check off and the 64-bit option on.

@@ -1,0 +1,13 @@
+23 | UNSUPPORTED | "and for Step 13 the `DeviceManagementApps.ReadWrite.All` permission" | checklist: - | No packet line or ledger excerpt holds this permission requirement, and the sentence isn't labeled as reasoning.
+
+31 | UNSUPPORTED | "`Allow` is the catalog's option name for value 1" | checklist: - | The sent value matches the committed body, but no packet line holds the catalog's option name. The label covers only a reading of the setting's name, not this claim.
+
+44 | UNSUPPORTED | "Rows 23.2, 50.1, and 91.1 turn on their features with UEFI lock." | checklist: - | The committed body shows only the option suffixes. No packet line ties them to a UEFI lock, and the sentence has no reasoning label.
+
+45 | UNSUPPORTED | "Removing the policy or sending the disabled option might not turn them off." | checklist: - | The sentence is hedged, but no packet line supports the behavior and it isn't labeled as reasoning.
+
+46 | UNSUPPORTED | "The catalog's option names say that the disabled option turns rows 23.2 and 91.1 off remotely" | checklist: - | The sentence attributes text to the catalog, but no packet line or ledger excerpt holds those option names.
+
+63 | UNSUPPORTED | "are set with UEFI lock (Step 10), so a policy change might not turn them off" | checklist: - | This repeats entries 44 and 45 and has the same gap: no supporting line and no reasoning label.
+
+TOTALS: entries=65 supported=59 not_supported=6
