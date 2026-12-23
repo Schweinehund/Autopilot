@@ -756,7 +756,7 @@ Plans:
 **Goal:** Close the remaining owner-baseline macOS build gaps on the two macOS POC build groups, piloted on the CIS pilot group first and confirmed by the next CIS L1 report reading: (1) Share iCloud Analytics off (CIS macOS 27 2.6.3.5, today only an admin audit in recipe 23's supplemental list); (2) Mac App Store off, so software installs only through Company Portal, with a check that Company Portal and Intune-delivered packages still install (recipe 21's Gatekeeper choice stays "App Store and identified developers" unless the pilot says otherwise); (3) Location Services kept on by deploying recipe 22 (Draft), whose pilot gate this phase runs; (4) the CIS L1 report script and its custom attribute assigned to both build groups, so default-state rules are monitored beyond the pilot Mac. **[SCOPE NOTE, owner rulings 2026-12-17]** Two more builds join: (5) block personal Apple Account sign-in, with approved exceptions (federated Managed Apple Accounts only); (6) Recovery Lock on, rotating every 6 months, piloted first with a wipe test because no source says whether the password survives a remote wipe. No build for: Listen for Siri (CIS 2.5.2.2, not applicable while Siri is off), external storage (CIS 5.3.2, the block-all stays as a recorded exception), iCloud Keychain (stays blocked), Remote Management (CIS 2.3.3.5, stays off by default, monitored by item 4). The CIS L2 password-complexity items 5.2.3 to 5.2.6 are adopted and already enforced by the CIS Password Policy. Also in scope: (7) a CIS L1 report reading on a SentinelOne build (V3) Mac enrolled on macOS 27 with the newer SentinelOne agent, because every pass reading so far comes from one Defender build (V3.1) Mac; (8) the baseline is ruled to macOS 27 only (owner ruling 2026-12-17), so discuss-phase decides how a macOS 26 Mac is kept out of the baseline or held until it updates (for example the compliance policy's minimum OS), and no macOS 26 route is built. Every CIS L1 setting is set for the pilot by owner direction, and settings may be adjusted later on end-user feedback. Tenant names, group IDs and the owner workbook's row IDs stay in the private ledger, never in the repo.
 **Requirements**: TBD
 **Depends on:** Phase 161.16 (CIS baseline objects on the build groups), recipe 22 (Phase 161.10)
-**Plans:** 8/12 plans executed
+**Plans:** 9/12 plans executed
 
 Plans:
 **Wave 1**
@@ -784,7 +784,7 @@ Plans:
 - [x] 161.20-08-PLAN.md — reading of record on the current build judged by the leaf, fleet view, and the pre-wipe gate with the password copied by the owner (D-27, D-28, D-03)
 
 **Wave 9** *(blocked on Wave 8 completion)*
-- [ ] 161.20-09-PLAN.md — the one-way wipe (V3 flip or V3.1 re-wipe), Recovery Lock across the wipe, the V3 reading or its backlog item, close re-read (D-01 to D-05, D-23)
+- [x] 161.20-09-PLAN.md — the one-way wipe (V3 flip or V3.1 re-wipe), Recovery Lock across the wipe, the V3 reading or its backlog item, close re-read (D-01 to D-05, D-23)
 
 **Wave 10** *(blocked on Wave 9 completion)*
 - [ ] 161.20-10-PLAN.md — recipe 21: iCloud Analytics manual read, App Store and Recovery Lock beside the five objects, banner and scope line (D-25, D-26, D-36)
@@ -2061,6 +2061,15 @@ Plans:
 ### Phase 999.112: Tidy the CIS delivery generator (BACKLOG)
 
 **Goal:** [Captured for future planning] From the Phase 161.22 ponytail audit (quick 261222-tl3). Write `catalog-fixture.json` with one setting per line (8,785 to about 419 lines), and delete the options for decisions already made: `--d27`, `--ring-mode`, `--ring-schedule`, `buildSetting` and the empty `owned_25_rows`. Keep `--compliance-av` until design item 6 re-reads the antivirus point.
+**Requirements:** TBD
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (promote with /gsd-review-backlog when ready)
+
+### Phase 999.113: SentinelOne pkg can't find its registration token on Intune installs (BACKLOG)
+
+**Goal:** [Captured for future planning] Phase 161.20 D-02 (161.20-09, 2026-12-23): Recipe 14's pre-install script writes the token to `/tmp/com.sentinelone.registration-token`, but the SentinelOne pkg preinstall reads the `com.sentinelone.registration-token` defaults domain or a file of that name next to the pkg (Intune's random temp folder), so the install aborts (PKInstall error 112; Intune shows 0x87D30143) on V3 Macs. Not a macOS 27 issue. Fix: deliver the token through a configuration profile for that domain, with the key name confirmed from SentinelOne docs, and correct recipe 14. The V3 reading ran with agent=error.
 **Requirements:** TBD
 **Plans:** 0 plans
 
