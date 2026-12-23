@@ -642,6 +642,19 @@ No open blockers. v1.22 shipped clean: 39/39 Validated, 6/6 phases verified, mil
 - **Phase 167:** adds the string '161.21' to `CHAIN_EXTRA`, like '161.10' to '161.20', never the number; `check-phase-138.mjs` is untouched by this phase (D-17).
 - 161.22: Entra LAPS is off and the owner lacks the role; the build A LAPS policy (D-20) and Windows LAPS rows are held until someone with Cloud Device Administrator or higher enables Entra LAPS
 
+**Phase 161.22 carry-forwards (2026-12-22; plans 1-15 executed):**
+
+- **Outcome:** recipe 28 (RE-265) delivers recipe 27's CIS L1 rows to build A. The reading of record on the rebuilt pilot is 304 of 329 scored rows pass and 25 fail (3 exceptions, 22 pending). Recipes 27 and 28 stay Draft.
+- **Owner rulings, 2026-12-22:** the row 104.2 exception covers the pilot update ring only, and production rings are to use the CIS value (999.109); the owner approves row 4.11.27.1 for build A. No Security approval is recorded for it.
+- **Close sequence still to run (D-25), in this order:** the ponytail audit of the phase diff; code review including the generator, its self-test, the phase leaf, the phase tools and the check-script and Pester changes; verification; secure-phase; the needle scan of both private ledgers over the whole outgoing range; push; the Jira Story follows the hook. The plans pushed nothing and moved no Jira issue.
+- **Raise with the owner at the push:** the `devicesReached=` ring counts in EVIDENCE; and the serverless print product name (D-34), which is still in this phase's RESEARCH and fact-check packet, in the design spec (already on origin) and in earlier unpushed commits.
+- **Flips at plan boundaries (from plan frontmatter):** WIN-19 to WIN-26, each by its own plan; all eight read Complete.
+- **Open items:** OC-1, the 82.13 class-ruling override, the second reader, the workbook merge and the Remediations licence stay in 999.102; the print test and two print routes in 999.103; the 8018000a stop after a wipe in 999.104; Windows LAPS in 999.107; the firewall compliance error in 999.108; the production deferral in 999.109; 999.101 keeps 17 carried rows.
+- **Conditional Access:** the policy is a hand-off in recipe 28 and is not built (D-23).
+- **Deferred ideas stay deferred:** a custom compliance script that gates on the CIS result, a wipe diagnosis and a per-row Edge ledger.
+- **Standing red:** `check-phase-161.12` fails on the untracked `sources/0` file, which this phase never touched.
+- **Phase 167:** adds the string '161.22' to `CHAIN_EXTRA`, never the number (the 161.22-01 scope note).
+
 ### Quick Tasks Completed
 
 | # | Description | Date | Commit | Directory |
