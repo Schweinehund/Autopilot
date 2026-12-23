@@ -5,16 +5,16 @@ milestone_name: phase summary (Phases 160-167) — IN PROGRESS
 current_phase: "161.20"
 current_phase_name: "macOS baseline gap build: iCloud Analytics off, Mac App Store off, Location Services on (recipe 22), plus decision-memo outcomes and CIS report on the build groups"
 status: executing
-stopped_at: Completed 161.22-14-PLAN.md
-last_updated: "2026-12-23T00:24:31.798Z"
+stopped_at: Completed 161.22-15-PLAN.md
+last_updated: "2026-12-23T01:50:33.882Z"
 last_activity: 2026-12-18
 last_activity_desc: Phase 161.20 execution started
-state_head: bc18c5d1fdd92d5c6c886ffcf750903b0cfb109f
+state_head: a4e6c4643e58f63f2ee15df37072596f2c9929e4
 progress:
   total_phases: 30
   completed_phases: 3
   total_plans: 175
-  completed_plans: 167
+  completed_plans: 168
   percent: 10
 ---
 
@@ -245,6 +245,7 @@ Previous activity: 2026-11-25 - recipe 18 owner pilot Steps 1-6 and Verification
 | Phase 161.22 P12 | 23min | 3 tasks | 7 files |
 | Phase 161.22 P13 | 28min | 3 tasks | 6 files |
 | Phase 161.22 P14 | 27min | 3 tasks | 9 files |
+| Phase 161.22 P15 | 25min | 3 tasks | 9 files |
 
 ## Accumulated Context
 
@@ -403,6 +404,7 @@ Previous activity: 2026-11-25 - recipe 18 owner pilot Steps 1-6 and Verification
 - [Phase 161.22]: OC-8 reads post-build yes with a note: Company Portal behaviour was observed before the wipe
 - [Phase 161.22]: 161.22-14: judge (260 entries, 22 not supported) and review (27 findings, all fixed) closed; no finding argued against a locked decision
 - [Phase 161.22]: 161.22-14: row 104.2's exception reason no longer states a ring deferral limit (two Microsoft sources disagree); exception unchanged. Owner to weigh it and whether Security confirms row 4.11.27.1
+- [Phase 161.22]: 161.22-15: owner rulings 2026-12-22: the row 104.2 exception covers the pilot update ring only (production uses the CIS value, 999.109); row 4.11.27.1 approved for build A by the owner
 
 ### Pending Todos
 
@@ -761,8 +763,8 @@ docs/android-lifecycle/01-android-prerequisites.md
 
 ## Session Continuity
 
-Last session: 2026-12-23T00:24:16.338Z
-Stopped at: Completed 161.22-14-PLAN.md
+Last session: 2026-12-23T01:50:17.164Z
+Stopped at: Completed 161.22-15-PLAN.md
 Resume file: None
 
 Next action: `/gsd-execute-phase 161` (resumes 161-04 at Task 2; safe-resume gate will flag the three Task 1 commits)
