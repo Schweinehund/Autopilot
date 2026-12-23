@@ -2030,3 +2030,12 @@ Plans:
 
 Plans:
 - [ ] TBD (promote with /gsd-review-backlog when ready)
+
+### Phase 999.109: Set the CIS feature update deferral on the production update rings (BACKLOG)
+
+**Goal:** [Captured for future planning] From the owner's ruling of 2026-12-22 on row 104.2 (Phase 161.22): before the build goes to production, set the feature update deferral on the production update rings to the CIS value of 180 days (`ge 180`), and align recipe 09, whose Step 6 sets the ring deferral to 0. The exception covers the pilot update ring only.
+**Requirements:** TBD
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (promote with /gsd-review-backlog when ready)

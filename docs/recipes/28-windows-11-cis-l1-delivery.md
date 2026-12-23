@@ -561,7 +561,7 @@ Before you change the ring, record its current values and its assignments. The p
 | 104.4 | `ring:installationSchedule` | Not set |
 | 104.5 | `ring:userPauseAccess` | `disabled` |
 
-The file also sets `prereleaseFeatures` to `notAllowed`, which agrees with row 104.3 in Step 2. The pilot's ring keeps its install mode and active hours, so row 104.4 isn't delivered: a scheduled install mode replaces the active hours and changes how every device on the ring installs updates. Row 104.2 is an exception, so don't raise the feature update deferral.
+The file also sets `prereleaseFeatures` to `notAllowed`, which agrees with row 104.3 in Step 2. The pilot's ring keeps its install mode and active hours, so row 104.4 isn't delivered: a scheduled install mode replaces the active hours and changes how every device on the ring installs updates. Row 104.2 is an exception for the pilot update ring only: by the owner's choice, that ring keeps a 0-day feature update deferral, so don't raise it there. The owner ruled that production rings use the CIS value of 180 days (`ge 180`), which isn't set yet (backlog 999.109).
 
 ### Step 16: Take the reading
 
@@ -646,7 +646,7 @@ The owner ruled three rows an exception. The [Exceptions register](27-windows-11
 
 | Row | What the build does | Register |
 |---|---|---|
-| 104.2 | Keeps the feature update deferral at 0 days. | [Exceptions register](27-windows-11-cis-l1-compliance.md#exceptions-and-deviations) |
+| 104.2 | Keeps the feature update deferral at 0 days on the pilot update ring only. Production rings are to use the CIS value of 180 days (backlog 999.109). | [Exceptions register](27-windows-11-cis-l1-compliance.md#exceptions-and-deviations) |
 | 82.10 | Keeps the Windows Subsystem for Linux service available. | [Exceptions register](27-windows-11-cis-l1-compliance.md#exceptions-and-deviations) |
 | 49.26 | Lets a standard user's session ask for administrator credentials on the secure desktop. | [Exceptions register](27-windows-11-cis-l1-compliance.md#exceptions-and-deviations) |
 
