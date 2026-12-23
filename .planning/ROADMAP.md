@@ -2039,3 +2039,30 @@ Plans:
 
 Plans:
 - [ ] TBD (promote with /gsd-review-backlog when ready)
+
+### Phase 999.110: Next revision of the CIS check script, before a wider rollout (BACKLOG)
+
+**Goal:** [Captured for future planning] From the Phase 161.22 code review and ponytail audit (quick 261222-tl3). One new upload of `cis-l1-check.ps1` should cover all of it: count users without a policy store in the per-user rows, and ignore leftover entries of users who are gone (WR-02); also require the service start type to be disabled for the delivered service rows (WR-03); read the SYSVOL path as well as NETLOGON for row 4.6.11.1 (WR-04); fail a negative number in the "at most" and "at least" comparisons (IN-01); and fail an empty `secedit` export (IN-02). No wrong reading is known on the pilot. Read the pilot again after the upload.
+**Requirements:** TBD
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (promote with /gsd-review-backlog when ready)
+
+### Phase 999.111: BitLocker recovery keys on PCs with a second internal drive (BACKLOG)
+
+**Goal:** [Captured for future planning] From the Phase 161.22 ponytail audit; the owner ruled on 2026-12-22 to warn now and test later. The build encrypts every internal drive silently, and rows 4.11.7.1.6 and 4.11.7.1.8 follow the CIS value, which does not require a key backup for fixed data drives, so a second drive might be encrypted with no saved key (not tested). First find out whether any laptop or workstation has two internal drives. If any does, test one, read whether the key of the second drive reaches Entra ID, then rule whether both rows become exceptions with the backup required. No such PC joins the build before that.
+**Requirements:** TBD
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (promote with /gsd-review-backlog when ready)
+
+### Phase 999.112: Tidy the CIS delivery generator (BACKLOG)
+
+**Goal:** [Captured for future planning] From the Phase 161.22 ponytail audit (quick 261222-tl3). Write `catalog-fixture.json` with one setting per line (8,785 to about 419 lines), and delete the options for decisions already made: `--d27`, `--ring-mode`, `--ring-schedule`, `buildSetting` and the empty `owned_25_rows`. Keep `--compliance-av` until design item 6 re-reads the antivirus point.
+**Requirements:** TBD
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (promote with /gsd-review-backlog when ready)
