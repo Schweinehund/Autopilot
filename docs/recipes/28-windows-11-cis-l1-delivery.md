@@ -58,7 +58,7 @@ Seven user rights rows that the benchmark sets to no account (90.1, 90.3, 90.9, 
 
 Create the policies in the order of the steps. Steps 1 to 7 are the lower-risk policies. Steps 8 to 12 can lock someone out or break a workflow, so check the device after Step 7 before you continue. The [row map](../../assets/recipes/28-windows-11-cis-l1-delivery/policies/row-policy-map.tsv) lists the policy and setting for each row.
 
-Rows 4.10.20.1.2, 4.11.5.1, 4.11.5.2, 4.11.30.1, 4.11.35.3.2, and 33.2 are user scope. Their policies still target the device group, and the check reads every user's store for them.
+Rows 4.10.20.1.2, 4.11.5.1, 4.11.5.2, 4.11.30.1, 4.11.35.3.2, and 33.2 are user scope. Their policies still target the device group, and the check reads the store of every user who has a policy store on the device.
 
 To create one of the configuration policies in Steps 1 to 12:
 
@@ -285,6 +285,11 @@ After the policy applies, open Company Portal and install an assigned Store app.
 - Placeholders: the policy name only
 - Target: `<BUILD_A_GROUP>`
 
+Before you assign the policy, check two things on the devices in `<BUILD_A_GROUP>`:
+
+- **No other disk encryption product.** Row 8.2 turns off the warning about other disk encryption. The [BitLocker CSP](https://learn.microsoft.com/windows/client-management/mdm/bitlocker-csp) page (December 3, 2026) warns that turning on BitLocker where another product already encrypts the disk "may render the device unusable" and that Windows then has to be reinstalled.
+- **No more than one internal drive.** Don't add a PC with more than one internal drive until backlog 999.111 is settled. The same page says that the row 8.3 value "will try to enable encryption on all fixed drives even if a current logged in user is standard user." Rows 4.11.7.1.6 and 4.11.7.1.8 follow the CIS value, False, so the policy doesn't require a key backup for a fixed data drive. The page also describes a key backup for fixed data drives, but the pilot didn't test it, so a second drive might be encrypted with no saved key.
+
 | CIS | Setting | Value |
 |---|---|---|
 | 4.11.7.1.1 | `device_vendor_msft_bitlocker_fixeddrivesrecoveryoptions` | Enabled (`1`) |
@@ -497,7 +502,7 @@ Rows 45.7 and 46.6 set SMB 3.1.1 as the lowest dialect, and row 46.7 requires en
 
 - File: [printing.json](../../assets/recipes/28-windows-11-cis-l1-delivery/policies/printing.json)
 - Type: settings catalog
-- Placeholders: the policy name, and `<PRINT_SERVER_LIST>` and `<PRINT_TRUSTED_SERVERS>`, your approved print servers. With no print server, remove the setting whose ID ends in `packagepointandprintserverlist_win7`, and send an empty string for `<PRINT_TRUSTED_SERVERS>`, as the pilot did.
+- Placeholders: the policy name, `<PRINT_SERVER_LIST>`, and `<PRINT_TRUSTED_SERVERS>`. `<PRINT_SERVER_LIST>` holds your approved print servers, one list item for each server. With no print server, remove the setting whose ID ends in `packagepointandprintserverlist_win7`. Leave `<PRINT_TRUSTED_SERVERS>` empty (send an empty string), as the pilot did: the file sends the check box for that list, `device_vendor_msft_policy_config_printers_pointandprintrestrictions_pointandprint_trustedservers_chk`, as False, so the list has no effect (reasoning from the file, not a Microsoft statement).
 - Target: `<BUILD_A_GROUP>`
 
 | CIS | Setting | Value |
