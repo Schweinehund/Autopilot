@@ -18,7 +18,7 @@ decisions:
 completed: 2026-12-24
 actuals:
   tasks: 3
-  commits: 1
+  commits: 2
 plan_head_before: d149bac6879e96ed8cbb400e3558dd342a3ad23d
 ---
 
@@ -35,13 +35,13 @@ Recipe 22 now tells the admin to read the Location Services setting and its owne
 | 41 (callouts table) | Use the plain file. Test the per-host file only as a fallback. | Use the plain path in Step 5. The pilot stored that write in the per-host file, so Step 8 reads that file. |
 | 169 (Step 5 method table) | "write the same plain file" | "write the same plain path" |
 | 185 (What the checks cover) | Said how `defaults` adds `.plist` was `[ASSUMED]`. | That note is replaced by the pilot reading. The owner-read `[ASSUMED]` stays. |
-| 238, 241 (Step 8 items 1 and 4) | Named no Location Services file for the owner read. | Name the per-host file. |
+| 238, 241 (Step 8 items 1 and 4) | Named no Location Services file for the owner read. | Say to read the per-host file, where the dated 27.2.1 pilot found the setting. The follow-up commit added the date and tag, which the first commit had left out. |
 | 239 (Step 8 item 2) | No failure-state note. | Finding 4 is added: the greyed automatic time zone switch, the time-only key's lock on **Set time and date automatically**, and `systemsetup -settimezone` confirmed with `readlink /etc/localtime`. Both Apple quotations stay byte-identical. |
 | 246 (follow-up owner check) | Ended with "The per-host UUID file isn't only a fallback". | Opens with "Read the per-host file under `ByHost`" and the dated reading. The `root:wheel` condition, the `_locationd:_locationd` community step and its hedges are unchanged. |
 | 296 (Verification owner read) | Named no file. | Names the per-host file and points to Step 8. |
 
 - **Prerequisites (lines 25 to 29):** they have no plain-file or fallback wording at the base, so nothing changed there. Line 65's "fallback" is the report-only route, which is a different subject, so it also stays.
-- **Fence check:** recomputed SHA-256 (LF) of the Step 5 fence is `96fdb437...e08e47` (2109 characters), and of the Step 7 fence is `f7937bda...a24a926` (924 characters). Both equal the hashes uploaded in 161.20-05. `status: Approved` is kept.
+- **Fence check (recomputed on the final text):** the SHA-256 (LF) of the Step 5 fence is `96fdb437...e08e47` (2109 characters), and of the Step 7 fence is `f7937bda...a24a926` (924 characters). Both equal the hashes uploaded in 161.20-05. `status: Approved` is kept.
 
 **Task 2: recipe 18 banner (999.118).** The line 21 banner now reads "The owner pilot read Steps 1 to 6 and Verification between 2026-11-25 and 2026-11-29. The Targeted policy in Steps 7 and 8 wasn't read." It is 137 characters and avoids the stale needle phrase.
 
@@ -79,10 +79,19 @@ Base is d149bac6. Every gate was run before and after the edits.
 
 ## Deviations from Plan
 
-None in scope. Two gates outside the plan's list, check-phase-161.16 and 161.9, were added because they read recipes 18 and 21.
+- Two gates outside the plan's list, check-phase-161.16 and 161.9, were added because they read recipes 18 and 21.
+- There are two commits instead of one. The first (43a7ad5a) left Step 8 items 1 and 4 stating the per-host file as a fact for every macOS version. The second dates and tags both as the 2026-12-19 macOS 27.2.1 reading, and every gate was rerun on that text with the same readings.
+- The google-style-verify idempotency step (sweep3) didn't run, because no subs TSV was applied.
 
 ## Not done
 
 - STATE.md, ROADMAP.md and the 999.114, 999.118 and 999.120 backlog notes weren't touched, because another session holds them. The orchestrator owns those flips.
 - One thing for the owner to see: Step 8 item 2 still says to turn Location Services off and then turn off **Set time zone automatically**. The pilot note says that switch is greyed out while Location Services is off, so the order may need to be swapped. The 161.20-05 record doesn't say which order works, so the instruction is unchanged.
+- The 246 and 296 instruction to read the per-host file rather than a plain file rests on one Mac on macOS 27.2.1. macOS 15 and 26 are unread (999.119).
 - Line 169 still says "plain-file `defaults write`" about the 2018 report. It is left as is.
+
+## Self-Check: PASSED
+
+- All four modified files and both quick files exist and are committed by path. Commit 43a7ad5a is an ancestor of HEAD.
+- `grep -rn "three of their tags\|Three tags added later" docs/` returns 0 hits.
+- The fence hashes at the final text equal the 161.20-05 upload. Frontmatter hunks: none.
