@@ -363,6 +363,10 @@ export function trimFixture(defs, templates, seed) {
 
 function bindFail(cis, msg) { throw new Error(`${cis}: ${msg}`); }
 
+// D-11: options no map path may choose. The benchmark warns against the Disabled option of the SMBv1 client driver setting,
+// because it removes the driver's registry entry instead of disabling the driver.
+const REFUSED_OPTIONS = { device_vendor_msft_policy_config_mssecurityguide_configuresmbv1clientdriver: [0] };
+
 // Sets a scalar value on a node, checking it against the catalog definition.
 function setScalar(n, rule, cis) {
   const t = defType(n.d);
@@ -370,6 +374,7 @@ function setScalar(n, rule, cis) {
     if (t !== 'ChoiceSetting') bindFail(cis, `choice rule on a ${t} (${n.id})`);
     const o = optOf(n.d, rule.choice);
     if (!o) bindFail(cis, `option ${rule.choice} is not an option of ${n.id}`);
+    if ((REFUSED_OPTIONS[n.id] || []).includes(Number(o.optionValue))) bindFail(cis, `option ${o.optionValue} of ${n.id} is refused (D-11)`);
     if (n.opt && n.opt !== o) bindFail(cis, `two rows choose different options of ${n.id}`);
     n.opt = o;
   } else if (rule.int !== undefined) {
@@ -978,10 +983,24 @@ function selfTest() {
     assert.equal(emitOpts(['--emit', '--compliance-av', 'keep'], map).complianceAv, 'keep');
     assert.throws(() => emitOpts(['--compliance-av', 'dorp'], {}), /keep or drop/);
   });
+  t('D-11: a map that chooses the Disabled option of the SMBv1 client driver setting is refused, naming the option', () => {
+    const { map, fx } = emitted();
+    const m = { ...map, rows: { ...map.rows, '4.4.2': { ...map.rows['4.4.2'], value: { choice: 0 } } } };
+    assert.throws(() => build(fx, deriveAll(realRows, parseLedger(md), m), m), /4\.4\.2: option 0 of .*configuresmbv1clientdriver is refused/);
+  });
+  t('D-10: row 4.4.2 binds the Enabled parent option with the disable-driver child option, and no Disabled option is emitted', () => {
+    const { r } = emitted();
+    const body = JSON.stringify(r.files['security-options.json']);
+    const P = 'device_vendor_msft_policy_config_mssecurityguide_configuresmbv1clientdriver';
+    assert.equal(body.includes(P + '_1"'), true);
+    assert.equal(body.includes(P + '_pol_secguide_smb1clientdriver_4"'), true);
+    assert.equal(body.includes(P + '_0"'), false);
+    assert.equal(r.rows.find((x) => x.cis === '4.4.2').policy, 'security-options');
+  });
   t('RP-5: the named gaps are exactly the ruled rows, and none is in the row map', () => {
     const { derived, r } = emitted();
     const gaps = derived.out.filter((o) => !o.pending && o.gap).map((o) => o.cis).sort(cisCmp);
-    const ruled = '4.4.2,82.3,82.7,82.8,82.11,82.13,82.20,82.22,82.24,82.26,82.27,82.28,82.29,82.32,82.33,82.36'.split(',').sort(cisCmp);
+    const ruled = '82.3,82.7,82.8,82.11,82.13,82.20,82.22,82.24,82.26,82.27,82.28,82.29,82.32,82.33,82.36'.split(',').sort(cisCmp);
     assert.deepEqual(gaps, ruled);
     assert.equal(r.rows.some((x) => gaps.includes(x.cis)), false);
   });

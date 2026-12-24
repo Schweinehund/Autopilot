@@ -19,7 +19,14 @@
       "reason": "backing-inverted"
     },
     "4.4.2": {
-      "gap": "smb1-driver-option-value"
+      "value": {
+        "choice": 1,
+        "child": {
+          "ref": "4.4.2",
+          "value": 4
+        }
+      },
+      "reason": "backing-same-polarity"
     },
     "4.4.3": {
       "value": {

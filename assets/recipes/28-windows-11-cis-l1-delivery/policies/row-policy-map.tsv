@@ -100,6 +100,7 @@ SA-1.2.4	account-policy	device_vendor_msft_policy_config_devicelock_accountlocko
 104.1	ring	ring:automaticUpdateMode	device	ring	map
 104.5	ring	ring:userPauseAccess	device	ring	map
 4.4.1	security-options	device_vendor_msft_policy_config_mssecurityguide_applyuacrestrictionstolocalaccountsonnetworklogon	device	choice	pair
+4.4.2	security-options	device_vendor_msft_policy_config_mssecurityguide_configuresmbv1clientdriver_pol_secguide_smb1clientdriver	device	choice	pair
 4.4.3	security-options	device_vendor_msft_policy_config_mssecurityguide_configuresmbv1server	device	choice	pair
 4.4.4	security-options	device_vendor_msft_policy_config_mssecurityguide_enablestructuredexceptionhandlingoverwriteprotection	device	choice	pair
 4.4.5	security-options	device_vendor_msft_policy_config_mssecurityguide_wdigestauthentication	device	choice	pair

@@ -404,6 +404,7 @@ Rows 90.13 and 90.17 deny every local account sign-in over the network and throu
 | CIS | Setting | Value |
 |---|---|---|
 | 4.4.1 | `device_vendor_msft_policy_config_mssecurityguide_applyuacrestrictionstolocalaccountsonnetworklogon` | Enabled (`1`) |
+| 4.4.2 | `device_vendor_msft_policy_config_mssecurityguide_configuresmbv1clientdriver_pol_secguide_smb1clientdriver` | Enabled, driver disabled (`4`) |
 | 4.4.3 | `device_vendor_msft_policy_config_mssecurityguide_configuresmbv1server` | Disabled (`0`) |
 | 4.4.4 | `device_vendor_msft_policy_config_mssecurityguide_enablestructuredexceptionhandlingoverwriteprotection` | Enabled (`1`) |
 | 4.4.5 | `device_vendor_msft_policy_config_mssecurityguide_wdigestauthentication` | Disabled (`0`) |
