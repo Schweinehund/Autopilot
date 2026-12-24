@@ -93,7 +93,7 @@ Microsoft's update policies page (page date 2026-02-24) describes **Delay in Day
 | Pilot group 3 days, broad group 10 days (this recipe's design default; no Microsoft or Apple source gives a value) | You want the pilot group to run an update for about a week before the broad group's deadline. | Delay in Days: 3 for `<PILOT_GROUP>` and 10 for `<BROAD_GROUP>`. |
 | Another pair of values | Your change calendar needs different windows. | Delay in Days: your values. |
 
-If a compliance policy that holds only **Minimum OS version** marks Macs below that version as noncompliant, set its **Mark device noncompliant** schedule to at least the group's Delay in Days, so the update deadline comes first, as [recipe 13 Step 4](13-macos-zero-trust-compliant-device-access.md#step-4-create-the-macos-compliance-policy) describes (reasoning, not a Microsoft statement).
+If a compliance policy that holds only **Minimum OS version** marks Macs below that version as noncompliant, set its **Mark device noncompliant** schedule to longer than the group's update deadline: the Delay in Days on a group with an Enforce Latest policy, or the Target Date Time of the Step 8 Targeted policy on a group that holds a major release (reasoning, not a Microsoft statement). That way the update deadline comes first, as [recipe 13 Step 4](13-macos-zero-trust-compliant-device-access.md#step-4-create-the-macos-compliance-policy) describes (reasoning, not a Microsoft statement).
 
 Microsoft's page describes **Install Time** as "Specify the local device time for when updates are enforced." It says the setting "is configured using the 24-hour clock format where midnight is `00:00` and 11:59pm is `23:59`" and "Ensure that you include the leading 0 on single digit hours."
 
