@@ -12,7 +12,7 @@ Build a standard Windows 11 user device that is provisioned by Windows Autopilot
 2. **On-premises access is needed.** Users reach on-premises file shares and printers, so the build includes Windows Hello for Business **cloud Kerberos trust**.
 3. **Two builds, mirroring macOS V3 and V3.1.**
    - **Build A:** SentinelOne plus Palo Alto GlobalProtect.
-   - **Build B:** Microsoft Defender for Endpoint plus Microsoft Global Secure Access.
+   - **Build B:** Microsoft Defender for Endpoint plus Microsoft Global Secure Access. **[OWNER RULING 2026-12-23]** Defender Antivirus runs in passive mode on build A, beside SentinelOne, and in active mode on build B. So both builds are onboarded to Defender for Endpoint.
 4. **Build A first**, same order as macOS.
 5. **A pilot device is on hand.** Its model, TPM and edition are read at pilot time.
 6. **No CIS SecureSuite membership, so write it straight from the CIS benchmark.** The settings are authored by hand in the Intune settings catalog from the CIS Microsoft Intune for Windows 11 benchmark, measured by our own report-only script. No CIS build kit and no CIS-CAT Pro.
