@@ -882,11 +882,11 @@ Plans:
 **Goal:** The sixth Windows 11 phase closes the CIS rows that build A still fails for reasons other than Windows LAPS, and revises the check script once. (1) Rows: an Intune Remediation turns off the services behind the 14 undelivered service rows (82.3, 82.7, 82.8, 82.11, 82.20, 82.22, 82.24, 82.26-82.29, 82.32, 82.33 and 82.36) and row 82.13; row 4.4.2 joins the security options policy, because its catalog setting exists; and row 104.4 is delivered by a scheduled install on the existing update ring (from backlog 999.101 and 999.102). (2) One revision of `cis-l1-check.ps1` covering backlog 999.110 (WR-02, WR-03, WR-04, IN-01 and IN-02) and the small check fixes in 999.101, with one upload. (3) A new pilot reading in place, projected at 320 of 329. **[SPLIT, OWNER RULING 2026-12-23]** Defender onboarding and passive mode moved to Phase 161.25. Not in scope: the print routes and print test (999.103), LAPS (999.107), production update rings (999.109), the final build A pilot test (design item 7) and build B (design item 8). Every tenant write follows the ledger first, owner GO, write, read-back order, and tenant names and IDs stay in the private ledger. Inserted 2026-12-23 by owner request. The design is `.planning/specs/2026-12-15-windows-11-autopilot-cis-l1-design.md`.
 **Requirements**: WIN-27, WIN-28, WIN-29, WIN-30, WIN-31, WIN-32
 **Depends on:** Phase 161.22 (the delivered policies and the pilot reading)
-**Plans:** 13 plans
+**Plans:** 1/13 plans executed
 
 Plans:
 **Wave 1**
-- [ ] 161.23-01-PLAN.md — Leak control (evidence check, ledger headings, needle scans), gate baselines, WIN-27 to WIN-32 inside a check-phase-54 bracket
+- [x] 161.23-01-PLAN.md — Leak control (evidence check, ledger headings, needle scans), gate baselines, WIN-27 to WIN-32 inside a check-phase-54 bracket
 
 **Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 161.23-02-PLAN.md — Read-only pilot pre-read (service keys and start values, SMBv1, enrollment route, SYSVOL, update values) and the RP premises, owner run
