@@ -4,7 +4,7 @@
 // policy key, a candidate settingDefinitionId and a value rule for each. Holds no tenant value, no CIS benchmark
 // text and no GUID, and prints counts only. Node built-ins only.
 // Modes: --self-test | --derive | --build-fixture <read.json>... | --emit [--check] [--compliance-av drop]
-//   [--ring-mode <enum> [--ring-schedule everyday]]; a ruling is kept in MAP as complianceAv, ringMode, ringSchedule
+//   [--ring-mode <enum> [--ring-schedule everyday [--ring-time hh:mm:ss]]]; a ruling is kept in MAP as complianceAv, ringMode, ringSchedule, ringTime
 // shortcut: derived IDs are candidates; nothing is written until the catalog read (161.22-03) confirms each one,
 // and 161.22-04 resolves child settings of a parent choice against that fixture.
 import fs from 'node:fs';
@@ -283,21 +283,23 @@ export const TPL_FIELDS = ['id', 'templateFamily', 'platforms', 'lifecycleState'
 const RING_MODES = ['notifyDownload', 'autoInstallAtMaintenanceTime', 'autoInstallAndRebootAtMaintenanceTime',
   'autoInstallAndRebootAtScheduledTime', 'autoInstallAndRebootWithoutEndUserControl', 'windowsDefault'];
 const RING_SCHEDULED = ['autoInstallAndRebootAtScheduledTime', 'autoInstallAndRebootWithoutEndUserControl'];
-export function ringBody({ ringMode, ringSchedule } = {}) {
+export function ringBody({ ringMode, ringSchedule, ringTime } = {}) {
   if (ringMode !== undefined && !RING_MODES.includes(ringMode)) throw new Error('--ring-mode is not a public automaticUpdateMode value other than userDefined');
   if (ringSchedule !== undefined && ringSchedule !== 'everyday') throw new Error('--ring-schedule takes everyday only');
   if (ringSchedule !== undefined && !RING_SCHEDULED.includes(ringMode)) throw new Error('--ring-schedule needs a scheduled --ring-mode');
+  if (ringTime !== undefined && ringSchedule === undefined) throw new Error('--ring-time needs a --ring-schedule');
+  if (ringTime !== undefined && !/^([01]\d|2[0-3]):[0-5]\d:[0-5]\d$/.test(ringTime)) throw new Error('--ring-time takes a 24-hour hh:mm:ss');
   return {
     '@odata.type': '#microsoft.graph.windowsUpdateForBusinessConfiguration',
     ...(ringMode ? { automaticUpdateMode: ringMode } : {}),
-    ...(ringSchedule ? { installationSchedule: { '@odata.type': '#microsoft.graph.windowsUpdateScheduledInstall', scheduledInstallDay: ringSchedule } } : {}),
+    ...(ringSchedule ? { installationSchedule: { '@odata.type': '#microsoft.graph.windowsUpdateScheduledInstall', scheduledInstallDay: ringSchedule, ...(ringTime ? { scheduledInstallTime: ringTime } : {}) } } : {}),
     prereleaseFeatures: 'notAllowed', userPauseAccess: 'disabled',
   };
 }
 // A flag wins over the ruling kept in MAP; the phase leaf runs a bare --emit --check, so a ruling must live in MAP (as d27 does).
 export function emitOpts(argv, map) {
   const flag = (n, d) => (argv.includes(n) ? String(argv[argv.indexOf(n) + 1]) : d);
-  const o = { complianceAv: flag('--compliance-av', map.complianceAv ?? 'keep'), ringMode: flag('--ring-mode', map.ringMode), ringSchedule: flag('--ring-schedule', map.ringSchedule) };
+  const o = { complianceAv: flag('--compliance-av', map.complianceAv ?? 'keep'), ringMode: flag('--ring-mode', map.ringMode), ringSchedule: flag('--ring-schedule', map.ringSchedule), ringTime: flag('--ring-time', map.ringTime) };
   if (!['keep', 'drop'].includes(o.complianceAv)) throw new Error('--compliance-av takes keep or drop');
   return o;
 }
@@ -858,8 +860,11 @@ function selfTest() {
     const [, ur] = Object.entries(map.rows).find(([, e]) => e.value && Array.isArray(e.value.strings) && e.value.strings.length && e.key === 'user-rights' && e.id);
     assert.throws(run({ 'X.9': { ...ur, synthetic: true, value: { strings: ['*S-1-1-0', '*S-1-5-19'] } } }), /X\.9: two rows set different lists/);
   });
-  t('G5: the row map holds ring rows for 104.1 (ledger route) and 104.5 (in the body), none for 104.4', () => {
-    assert.deepEqual(emitted().r.rows.filter((q) => q.policy === 'ring').map((q) => q.cis), ['104.1', '104.5']);
+  t('G5: without the ring ruling the row map holds ring rows for 104.1 (ledger route) and 104.5 (in the body); with the ruling kept in MAP it also holds 104.4', () => {
+    const { derived, map, fx, r } = emitted();
+    assert.deepEqual(r.rows.filter((q) => q.policy === 'ring').map((q) => q.cis), ['104.1', '104.5']);
+    const x = build(fx, derived, map, emitOpts(['--emit', '--check'], map));
+    assert.deepEqual(x.rows.filter((q) => q.policy === 'ring').map((q) => [q.cis, q.setting]), [['104.1', 'ring:automaticUpdateMode'], ['104.4', 'ring:installationSchedule'], ['104.5', 'ring:userPauseAccess']]);
   });
   t('audit: every definition of every body is in the fixture, every option is real, and every omitted child is registered', () => {
     const { r, fx, map } = emitted();
@@ -945,10 +950,23 @@ function selfTest() {
     const d = build(fx, derived, map, { complianceAv: 'drop' }).files['compliance.json'];
     assert.equal('antivirusRequired' in d || 'antiSpywareRequired' in d, false);
   });
-  t('D-17: the ring body carries the ring type and only its two properties (the pre-release one stays as written, though row 104.3 left the ring)', () => {
-    const ring = emitted().r.files['ring.json'];
-    assert.deepEqual(Object.keys(ring), ['@odata.type', 'prereleaseFeatures', 'userPauseAccess']);
+  t('D-17: the ring body carries the ring type, the ruled mode and schedule, and the two kept properties (the pre-release one stays as written, though row 104.3 left the ring)', () => {
+    const { derived, map, fx, r } = emitted();
+    assert.deepEqual(Object.keys(r.files['ring.json']), ['@odata.type', 'prereleaseFeatures', 'userPauseAccess']);
+    const ring = build(fx, derived, map, emitOpts(['--emit', '--check'], map)).files['ring.json'];
+    assert.deepEqual(Object.keys(ring), ['@odata.type', 'automaticUpdateMode', 'installationSchedule', 'prereleaseFeatures', 'userPauseAccess']);
     assert.equal(ring['@odata.type'], '#microsoft.graph.windowsUpdateForBusinessConfiguration');
+    assert.equal(ring.automaticUpdateMode, 'autoInstallAndRebootAtScheduledTime');
+    assert.deepEqual(ring.installationSchedule, { '@odata.type': '#microsoft.graph.windowsUpdateScheduledInstall', scheduledInstallDay: 'everyday', scheduledInstallTime: '03:00:00' });
+  });
+  t('D-14: --ring-time needs a ring schedule and a 24-hour hh:mm:ss, and the committed ring.json is the bare-emit body', () => {
+    const m = 'autoInstallAndRebootAtScheduledTime';
+    assert.throws(() => ringBody({ ringMode: m, ringTime: '03:00:00' }), /ring-time needs/);
+    for (const bad of ['3:00', '24:00:00', '03:60:00', '03:00:00Z', '']) assert.throws(() => ringBody({ ringMode: m, ringSchedule: 'everyday', ringTime: bad }), /hh:mm:ss/);
+    assert.equal(ringBody({ ringMode: m, ringSchedule: 'everyday', ringTime: '23:59:59' }).installationSchedule.scheduledInstallTime, '23:59:59');
+    assert.equal('scheduledInstallTime' in ringBody({ ringMode: m, ringSchedule: 'everyday' }).installationSchedule, false);
+    const { derived, map, fx } = emitted();
+    assert.deepEqual(JSON.parse(fs.readFileSync(path.join(PATHS.pol, 'ring.json'), 'utf8')), build(fx, derived, map, emitOpts(['--emit', '--check'], map)).files['ring.json']);
   });
   t('D-33: --ring-schedule without a scheduled --ring-mode is refused, and so is any day but everyday', () => {
     assert.throws(() => ringBody({ ringSchedule: 'everyday' }), /scheduled --ring-mode/);
@@ -961,14 +979,14 @@ function selfTest() {
   });
   t('D-33: no ruling puts a property outside the closed set in the ring body, and every property but the kept pre-release one has its ring row', () => {
     const { derived, map, fx } = emitted();
-    const bodies = [{}, ...RING_MODES.map((ringMode) => ({ ringMode })), ...RING_SCHEDULED.map((ringMode) => ({ ringMode, ringSchedule: 'everyday' }))];
+    const bodies = [{}, ...RING_MODES.map((ringMode) => ({ ringMode })), ...RING_SCHEDULED.map((ringMode) => ({ ringMode, ringSchedule: 'everyday' })), ...RING_SCHEDULED.map((ringMode) => ({ ringMode, ringSchedule: 'everyday', ringTime: '03:00:00' }))];
     for (const o of bodies) {
       const x = build(fx, derived, map, o);
       const rows = x.rows.filter((q) => q.policy === 'ring').map((q) => q.setting);
       const props = Object.keys(x.files['ring.json']).filter((k) => k !== '@odata.type');
       assert.equal(props.every((k) => ['automaticUpdateMode', 'installationSchedule', 'prereleaseFeatures', 'userPauseAccess'].includes(k) && (k === 'prereleaseFeatures' || rows.includes(`ring:${k}`))), true);
-      assert.equal(props.length, 2 + Object.keys(o).length);
-      if (o.ringSchedule) assert.deepEqual(x.files['ring.json'].installationSchedule, { '@odata.type': '#microsoft.graph.windowsUpdateScheduledInstall', scheduledInstallDay: 'everyday' });
+      assert.equal(props.length, 2 + Object.keys(o).filter((k) => k !== 'ringTime').length);
+      if (o.ringSchedule) assert.deepEqual(x.files['ring.json'].installationSchedule, { '@odata.type': '#microsoft.graph.windowsUpdateScheduledInstall', scheduledInstallDay: 'everyday', ...(o.ringTime ? { scheduledInstallTime: o.ringTime } : {}) });
     }
   });
   t('D-21: --compliance-av drop removes exactly the two Security Center antivirus properties', () => {
@@ -979,7 +997,10 @@ function selfTest() {
   });
   t('a ruling kept in MAP applies without a flag, a flag wins over it, and a mistyped --compliance-av is refused', () => {
     const map = { complianceAv: 'drop', ringMode: 'windowsDefault' };
-    assert.deepEqual(emitOpts(['--emit', '--check'], map), { complianceAv: 'drop', ringMode: 'windowsDefault', ringSchedule: undefined });
+    assert.deepEqual(emitOpts(['--emit', '--check'], map), { complianceAv: 'drop', ringMode: 'windowsDefault', ringSchedule: undefined, ringTime: undefined });
+    const ruled = { ringMode: 'autoInstallAndRebootAtScheduledTime', ringSchedule: 'everyday', ringTime: '03:00:00' };
+    assert.deepEqual(emitOpts(['--emit', '--check'], ruled), { complianceAv: 'keep', ...ruled });
+    assert.equal(emitOpts(['--emit', '--ring-time', '04:30:00'], ruled).ringTime, '04:30:00');
     assert.equal(emitOpts(['--emit', '--compliance-av', 'keep'], map).complianceAv, 'keep');
     assert.throws(() => emitOpts(['--compliance-av', 'dorp'], {}), /keep or drop/);
   });

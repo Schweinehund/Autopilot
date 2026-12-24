@@ -2451,6 +2451,9 @@
   },
   "owned_25_rows": [],
   "d27": "deliver",
+  "ringMode": "autoInstallAndRebootAtScheduledTime",
+  "ringSchedule": "everyday",
+  "ringTime": "03:00:00",
   "held": {
     "laps": "entra-laps-off"
   },

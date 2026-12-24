@@ -565,7 +565,8 @@ Before you change the ring, record its current values and its assignments. The p
 
 | CIS | Setting | Value |
 |---|---|---|
-| 104.1 | `ring:automaticUpdateMode` | Kept at the ring's current mode, which isn't `userDefined` |
+| 104.1 | `ring:automaticUpdateMode` | `autoInstallAndRebootAtScheduledTime` |
+| 104.4 | `ring:installationSchedule` | Every day (`everyday`) at `03:00:00` |
 | 104.5 | `ring:userPauseAccess` | `disabled` |
 
 The file also sets `prereleaseFeatures` to `notAllowed`, which agrees with row 104.3 in Step 2. The pilot's ring keeps its install mode and active hours, so row 104.4 isn't delivered: a scheduled install mode replaces the active hours and changes how every device on the ring installs updates. Row 104.2 is an exception for the pilot update ring only: by the owner's choice, that ring keeps a 0-day feature update deferral, so don't raise it there. The owner ruled that production rings use the CIS value of 180 days (`ge 180`), which this phase doesn't set (backlog 999.109).
