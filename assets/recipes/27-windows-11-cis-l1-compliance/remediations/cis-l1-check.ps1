@@ -24,6 +24,8 @@ $ValidClasses = @('pm', 'pm-user', 'mdmkey', 'hive', 'backing', 'svc', 'secedit-
 $ValidProfiles = @('L1', 'BL', 'OC')
 # Rows whose read value (a name or banner text) is never written: the CSV says present or absent only.
 $RedactPresence = @('49.3', '49.4', '49.9', '49.10')
+# D-08: the Xbox rows pass on the delivered value and on the service's own Start value 4 (row to service key).
+$CisXboxServices = @{ '82.37' = 'XboxGipSvc'; '82.38' = 'XblAuthManager'; '82.39' = 'XblGameSave'; '82.40' = 'XboxNetApiSvc' }
 
 $RowData = @'
 cis|prof|cls|scope|pair|mk|store|read|cmp|exp
@@ -281,21 +283,21 @@ cis|prof|cls|scope|pair|mk|store|read|cmp|exp
 81.3|L1|pm|Both|System/AllowTelemetry|WinningProvider|backing|HKLM\SOFTWARE\Policies\Microsoft\Windows\DataCollection:AllowTelemetry_PolicyManager|in|0,1
 81.6|L1|pm|Both|System/EnableOneSettingsAuditing|WinningProvider|backing|HKLM\SOFTWARE\Policies\Microsoft\Windows\DataCollection:EnableOneSettingsAuditing|eq|1
 82.3|L1|svc|Both|-|-|-|HKLM\SYSTEM\CurrentControlSet\Services\Browser:Start|eq-or-absent|4
-82.7|L1|pm|Both|SystemServices/ConfigureIISAdminServiceStartupMode|WinningProvider|providers|HKLM\SOFTWARE\Microsoft\PolicyManager\Providers\{MDM}\default\Device\SystemServices:ConfigureIISAdminServiceStartupMode|eq-or-absent|4
-82.8|L1|pm|Both|SystemServices/ConfigureInfraredMonitorServiceStartupMode|WinningProvider|providers|HKLM\SOFTWARE\Microsoft\PolicyManager\Providers\{MDM}\default\Device\SystemServices:ConfigureInfraredMonitorServiceStartupMode|eq-or-absent|4
+82.7|L1|svc|Both|-|-|-|HKLM\SYSTEM\CurrentControlSet\Services\IISADMIN:Start|eq-or-absent|4
+82.8|L1|svc|Both|-|-|-|HKLM\SYSTEM\CurrentControlSet\Services\irmon:Start|eq-or-absent|4
 82.10|L1|pm|Both|SystemServices/ConfigureLxssManagerServiceStartupMode|WinningProvider|providers|HKLM\SOFTWARE\Microsoft\PolicyManager\Providers\{MDM}\default\Device\SystemServices:ConfigureLxssManagerServiceStartupMode|eq-or-absent|4
-82.11|L1|pm|Both|SystemServices/ConfigureMicrosoftFTPServiceStartupMode|WinningProvider|providers|HKLM\SOFTWARE\Microsoft\PolicyManager\Providers\{MDM}\default\Device\SystemServices:ConfigureMicrosoftFTPServiceStartupMode|eq-or-absent|4
+82.11|L1|svc|Both|-|-|-|HKLM\SYSTEM\CurrentControlSet\Services\FTPSVC:Start|eq-or-absent|4
 82.13|L1|svc|Both|-|-|-|HKLM\SYSTEM\CurrentControlSet\Services\sshd:Start|eq-or-absent|4
-82.20|L1|pm|Both|SystemServices/ConfigureRemoteProcedureCallLocatorServiceStartupMode|WinningProvider|providers|HKLM\SOFTWARE\Microsoft\PolicyManager\Providers\{MDM}\default\Device\SystemServices:ConfigureRemoteProcedureCallLocatorServiceStartupMode|eq|4
-82.22|L1|pm|Both|SystemServices/ConfigureRoutingAndRemoteAccessServiceStartupMode|WinningProvider|providers|HKLM\SOFTWARE\Microsoft\PolicyManager\Providers\{MDM}\default\Device\SystemServices:ConfigureRoutingAndRemoteAccessServiceStartupMode|eq|4
-82.24|L1|pm|Both|SystemServices/ConfigureSimpleTCPIPServicesStartupMode|WinningProvider|providers|HKLM\SOFTWARE\Microsoft\PolicyManager\Providers\{MDM}\default\Device\SystemServices:ConfigureSimpleTCPIPServicesStartupMode|eq-or-absent|4
-82.26|L1|pm|Both|SystemServices/ConfigureSpecialAdministrationConsoleHelperServiceStartupMode|WinningProvider|providers|HKLM\SOFTWARE\Microsoft\PolicyManager\Providers\{MDM}\default\Device\SystemServices:ConfigureSpecialAdministrationConsoleHelperServiceStartupMode|eq-or-absent|4
-82.27|L1|pm|Both|SystemServices/ConfigureSSDPDiscoveryServiceStartupMode|WinningProvider|providers|HKLM\SOFTWARE\Microsoft\PolicyManager\Providers\{MDM}\default\Device\SystemServices:ConfigureSSDPDiscoveryServiceStartupMode|eq|4
-82.28|L1|pm|Both|SystemServices/ConfigureUPnPDeviceHostServiceStartupMode|WinningProvider|providers|HKLM\SOFTWARE\Microsoft\PolicyManager\Providers\{MDM}\default\Device\SystemServices:ConfigureUPnPDeviceHostServiceStartupMode|eq|4
-82.29|L1|pm|Both|SystemServices/ConfigureWebManagementServiceStartupMode|WinningProvider|providers|HKLM\SOFTWARE\Microsoft\PolicyManager\Providers\{MDM}\default\Device\SystemServices:ConfigureWebManagementServiceStartupMode|eq-or-absent|4
-82.32|L1|pm|Both|SystemServices/ConfigureWindowsMediaPlayerNetworkSharingServiceStartupMode|WinningProvider|providers|HKLM\SOFTWARE\Microsoft\PolicyManager\Providers\{MDM}\default\Device\SystemServices:ConfigureWindowsMediaPlayerNetworkSharingServiceStartupMode|eq-or-absent|4
-82.33|L1|pm|Both|SystemServices/ConfigureWindowsMobileHotspotServiceStartupMode|WinningProvider|providers|HKLM\SOFTWARE\Microsoft\PolicyManager\Providers\{MDM}\default\Device\SystemServices:ConfigureWindowsMobileHotspotServiceStartupMode|eq|4
-82.36|L1|pm|Both|SystemServices/ConfigureWorldWideWebPublishingServiceStartupMode|WinningProvider|providers|HKLM\SOFTWARE\Microsoft\PolicyManager\Providers\{MDM}\default\Device\SystemServices:ConfigureWorldWideWebPublishingServiceStartupMode|eq-or-absent|4
+82.20|L1|svc|Both|-|-|-|HKLM\SYSTEM\CurrentControlSet\Services\RpcLocator:Start|eq|4
+82.22|L1|svc|Both|-|-|-|HKLM\SYSTEM\CurrentControlSet\Services\RemoteAccess:Start|eq|4
+82.24|L1|svc|Both|-|-|-|HKLM\SYSTEM\CurrentControlSet\Services\simptcp:Start|eq-or-absent|4
+82.26|L1|svc|Both|-|-|-|HKLM\SYSTEM\CurrentControlSet\Services\sacsvr:Start|eq-or-absent|4
+82.27|L1|svc|Both|-|-|-|HKLM\SYSTEM\CurrentControlSet\Services\SSDPSRV:Start|eq|4
+82.28|L1|svc|Both|-|-|-|HKLM\SYSTEM\CurrentControlSet\Services\upnphost:Start|eq|4
+82.29|L1|svc|Both|-|-|-|HKLM\SYSTEM\CurrentControlSet\Services\WMSvc:Start|eq-or-absent|4
+82.32|L1|svc|Both|-|-|-|HKLM\SYSTEM\CurrentControlSet\Services\WMPNetworkSvc:Start|eq-or-absent|4
+82.33|L1|svc|Both|-|-|-|HKLM\SYSTEM\CurrentControlSet\Services\icssvc:Start|eq|4
+82.36|L1|svc|Both|-|-|-|HKLM\SYSTEM\CurrentControlSet\Services\W3SVC:Start|eq-or-absent|4
 82.37|L1|pm|Both|SystemServices/ConfigureXboxAccessoryManagementServiceStartupMode|WinningProvider|providers|HKLM\SOFTWARE\Microsoft\PolicyManager\Providers\{MDM}\default\Device\SystemServices:ConfigureXboxAccessoryManagementServiceStartupMode|eq|4
 82.38|L1|pm|Both|SystemServices/ConfigureXboxLiveAuthManagerServiceStartupMode|WinningProvider|providers|HKLM\SOFTWARE\Microsoft\PolicyManager\Providers\{MDM}\default\Device\SystemServices:ConfigureXboxLiveAuthManagerServiceStartupMode|eq|4
 82.39|L1|pm|Both|SystemServices/ConfigureXboxLiveGameSaveServiceStartupMode|WinningProvider|providers|HKLM\SOFTWARE\Microsoft\PolicyManager\Providers\{MDM}\default\Device\SystemServices:ConfigureXboxLiveGameSaveServiceStartupMode|eq|4
@@ -520,8 +522,14 @@ function Invoke-CisPmRow {
     param($Row, [string[]]$MdmIds)
     $r = Get-CisPmReading -Row $Row -Scope 'device' -MdmIds $MdmIds
     $ok = ($r.State -eq 'match' -and $r.PairKnown -eq 'yes')
-    Build-CisResult -Cis $Row.cis -Result $(if ($ok) { 'pass' } else { 'fail' }) -Value $r.Value -Source $Row.cls `
-        -PairKnown $r.PairKnown -Marker $r.Marker -ValueState $r.State
+    $state = $r.State; $value = $r.Value
+    if ($CisXboxServices.ContainsKey($Row.cis)) {
+        $start = Get-RegValue -Path ('HKLM\SYSTEM\CurrentControlSet\Services\' + $CisXboxServices[$Row.cis]) -Name 'Start'
+        if ($ok -and -not (Test-CisComparator -Cmp 'eq' -Actual $start -Expected '4')) { $ok = $false; $state = 'mismatch' }
+        $value = "$value start=$(if ($null -eq $start) { 'not set' } else { $start })"
+    }
+    Build-CisResult -Cis $Row.cis -Result $(if ($ok) { 'pass' } else { 'fail' }) -Value $value -Source $Row.cls `
+        -PairKnown $r.PairKnown -Marker $r.Marker -ValueState $state
 }
 
 function Invoke-CisPmUserRow {

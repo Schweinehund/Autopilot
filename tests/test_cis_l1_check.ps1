@@ -830,12 +830,15 @@ Describe 'Full row table (D-01, D-08, D-14, D-18, D-21, D-40)' {
     # Build A reading 1: the service policies leave only the marker in the current store and the value in the provider store.
     It 'reads every system-service policy row from the provider store and never from the current store' {
         $rows = @($script:Full | Where-Object { $_.pair -like 'SystemServices/*' })
-        $rows.Count | Should -Be 18
+        $rows.Count | Should -Be 5
         foreach ($row in $rows) {
             $policy = ($row.pair -split '/')[1]
             $current = 'software\microsoft\policymanager\current\device\systemservices|' + $policy.ToLowerInvariant()
             $script:Reg = @{}; $script:Children = @{}
             $null = Initialize-PmFake -Marker upper -Value 4 -Area SystemServices -Policy $policy
+            # D-08: the four Xbox rows also read the service's own Start value.
+            $xboxKey = @{ '82.37' = 'XboxGipSvc'; '82.38' = 'XblAuthManager'; '82.39' = 'XblGameSave'; '82.40' = 'XboxNetApiSvc' }[$row.cis]
+            if ($xboxKey) { Add-FakeValue -Path ('HKLM\SYSTEM\CurrentControlSet\Services\' + $xboxKey) -Name 'Start' -Value 4 }
             $script:Reg.ContainsKey($current) | Should -BeTrue
             $script:Reg.Remove($current)
             (Invoke-CisPmRow -Row $row -MdmIds @(Get-MdmEnrollmentIds)).result | Should -Be 'pass' -Because $row.cis
@@ -843,6 +846,77 @@ Describe 'Full row table (D-01, D-08, D-14, D-18, D-21, D-40)' {
             foreach ($k in @($script:Reg.Keys | Where-Object { $_ -like '*\providers\*' })) { $script:Reg.Remove($k) }
             (Invoke-CisPmRow -Row $row -MdmIds @(Get-MdmEnrollmentIds)).value_state | Should -Be 'absent' -Because $row.cis
         }
+    }
+    # D-01 and D-07: the 15 service rows read the service's own Start value, and every pass is flagged possible-default.
+    It 'scores each of the 15 service rows on the service Start value and flags every pass possible-default' {
+        $svc = [ordered]@{
+            '82.3' = 'Browser'; '82.7' = 'IISADMIN'; '82.8' = 'irmon'; '82.11' = 'FTPSVC'; '82.13' = 'sshd'
+            '82.20' = 'RpcLocator'; '82.22' = 'RemoteAccess'; '82.24' = 'simptcp'; '82.26' = 'sacsvr'; '82.27' = 'SSDPSRV'
+            '82.28' = 'upnphost'; '82.29' = 'WMSvc'; '82.32' = 'WMPNetworkSvc'; '82.33' = 'icssvc'; '82.36' = 'W3SVC'
+        }
+        $svc.Count | Should -Be 15
+        foreach ($cis in $svc.Keys) {
+            $row = @($script:Full | Where-Object { $_.cis -eq $cis })[0]
+            $path = 'HKLM\SYSTEM\CurrentControlSet\Services\' + $svc[$cis]
+            $row.cls | Should -Be 'svc' -Because $cis
+            $row.read | Should -Be "${path}:Start" -Because $cis
+            $script:Reg = @{}; $script:Children = @{}
+            Add-FakeValue -Path $path -Name 'Start' -Value 4
+            $on = Invoke-CisRegClassRow -Row $row
+            $on.result | Should -Be 'pass' -Because $cis
+            $on.flag | Should -Be 'possible-default' -Because $cis
+            Add-FakeValue -Path $path -Name 'Start' -Value 3
+            $off = Invoke-CisRegClassRow -Row $row
+            $off.result | Should -Be 'fail' -Because $cis
+            $off.flag | Should -Be '-' -Because $cis
+        }
+    }
+    It 'treats a service that is not installed as a pass on an eq-or-absent row and a fail on an eq row' {
+        $eqRows = @('82.20', '82.22', '82.27', '82.28', '82.33')
+        $none = @('82.3', '82.7', '82.8', '82.11', '82.13', '82.20', '82.22', '82.24', '82.26', '82.27', '82.28', '82.29', '82.32', '82.33', '82.36')
+        Add-FakeKey -Path 'HKLM\SYSTEM\CurrentControlSet\Services\other'
+        foreach ($cis in $none) {
+            $r = Invoke-CisRegClassRow -Row (@($script:Full | Where-Object { $_.cis -eq $cis })[0])
+            $r.value_state | Should -Be 'not-installed' -Because $cis
+            $r.value | Should -Be 'not installed' -Because $cis
+            if ($eqRows -contains $cis) { $r.result | Should -Be 'fail' -Because $cis; $r.flag | Should -Be '-' -Because $cis }
+            else { $r.result | Should -Be 'pass' -Because $cis; $r.flag | Should -Be 'possible-default' -Because $cis }
+        }
+    }
+    # D-08: the four Xbox rows need Intune's delivered value and the service's own Start value 4.
+    It 'passes an Xbox row only when the delivered value is 4 and the service Start is 4' {
+        $xbox = [ordered]@{ '82.37' = 'XboxGipSvc'; '82.38' = 'XblAuthManager'; '82.39' = 'XblGameSave'; '82.40' = 'XboxNetApiSvc' }
+        foreach ($cis in $xbox.Keys) {
+            $row = @($script:Full | Where-Object { $_.cis -eq $cis })[0]
+            $row.cls | Should -Be 'pm' -Because $cis
+            $policy = ($row.pair -split '/')[1]
+            $svcPath = 'HKLM\SYSTEM\CurrentControlSet\Services\' + $xbox[$cis]
+            $script:Reg = @{}; $script:Children = @{}
+            $null = Initialize-PmFake -Marker upper -Value 4 -Area SystemServices -Policy $policy
+            Add-FakeValue -Path $svcPath -Name 'Start' -Value 4
+            $ok = Invoke-CisPmRow -Row $row -MdmIds @(Get-MdmEnrollmentIds)
+            $ok.result | Should -Be 'pass' -Because $cis
+            $ok.value_state | Should -Be 'match' -Because $cis
+            $ok.value | Should -Be '4 start=4' -Because $cis
+            Add-FakeValue -Path $svcPath -Name 'Start' -Value 3
+            $bad = Invoke-CisPmRow -Row $row -MdmIds @(Get-MdmEnrollmentIds)
+            $bad.result | Should -Be 'fail' -Because $cis
+            $bad.value_state | Should -Be 'mismatch' -Because $cis
+            $bad.value | Should -Be '4 start=3' -Because $cis
+            $script:Reg.Remove((Get-FakeKey $svcPath) + '|start')
+            $gone = Invoke-CisPmRow -Row $row -MdmIds @(Get-MdmEnrollmentIds)
+            $gone.result | Should -Be 'fail' -Because $cis
+            $gone.value_state | Should -Be 'mismatch' -Because $cis
+            $gone.value | Should -Be '4 start=not set' -Because $cis
+        }
+    }
+    It 'fails an Xbox row with no delivered value even when the service Start is 4' {
+        $row = @($script:Full | Where-Object { $_.cis -eq '82.37' })[0]
+        $script:Reg = @{}; $script:Children = @{}
+        Add-FakeValue -Path 'HKLM\SYSTEM\CurrentControlSet\Services\XboxGipSvc' -Name 'Start' -Value 4
+        $r = Invoke-CisPmRow -Row $row -MdmIds @(Get-MdmEnrollmentIds)
+        $r.result | Should -Be 'fail'
+        $r.value_state | Should -Be 'absent'
     }
     It 'reads the policy key under its real name, with the space, for five backing rows' {
         $cases = @(
@@ -1136,8 +1210,15 @@ Describe 'Wave 0 offline (D-43)' -Tag Offline {
         # named on a Microsoft Learn page (SMB and OpenSSH guidance). The service rows read the Start value, so their
         # service names are in the table; only row 82.10 and the four Xbox rows still read the PolicyManager provider store.
         $script:Win11OnlyServices = @(
+            'FTPSVC'
+            'IISADMIN'
+            'irmon'
             'mrxsmb10'
+            'sacsvr'
+            'simptcp'
             'sshd'
+            'W3SVC'
+            'WMSvc'
         )
 
         # Policy pairs the dev machine's default store does not carry: the CSP-reference pairs of the pair map plus
@@ -1166,20 +1247,7 @@ Describe 'Wave 0 offline (D-43)' -Tag Offline {
             'Printers/ConfigureRpcListenerPolicy'
             'Printers/ConfigureRpcTcpPort'
             'Sudo/EnableSudo'
-            'SystemServices/ConfigureIISAdminServiceStartupMode'
-            'SystemServices/ConfigureInfraredMonitorServiceStartupMode'
             'SystemServices/ConfigureLxssManagerServiceStartupMode'
-            'SystemServices/ConfigureMicrosoftFTPServiceStartupMode'
-            'SystemServices/ConfigureRemoteProcedureCallLocatorServiceStartupMode'
-            'SystemServices/ConfigureRoutingAndRemoteAccessServiceStartupMode'
-            'SystemServices/ConfigureSSDPDiscoveryServiceStartupMode'
-            'SystemServices/ConfigureSimpleTCPIPServicesStartupMode'
-            'SystemServices/ConfigureSpecialAdministrationConsoleHelperServiceStartupMode'
-            'SystemServices/ConfigureUPnPDeviceHostServiceStartupMode'
-            'SystemServices/ConfigureWebManagementServiceStartupMode'
-            'SystemServices/ConfigureWindowsMediaPlayerNetworkSharingServiceStartupMode'
-            'SystemServices/ConfigureWindowsMobileHotspotServiceStartupMode'
-            'SystemServices/ConfigureWorldWideWebPublishingServiceStartupMode'
             'VirtualizationBasedTechnology/HypervisorEnforcedCodeIntegrity'
             'VirtualizationBasedTechnology/RequireUEFIMemoryAttributesTable'
             'WebThreatDefense/NotifyMalicious'
