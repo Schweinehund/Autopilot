@@ -79,6 +79,7 @@ const FORMS = [
   '^PREREAD ENROLLMENT: enrollments=' + N + ' sidValue=' + YN + ' upnValue=' + YN + ' route=' + alt(['sid', 'upn-identitystore', 'none']) + ' userStores=' + N + ' ' + D + '$',
   '^PREREAD ENROLLMENT NAMES: ' + '[A-Za-z0-9]+=' + alt(['sid', 'upn', 'guid', 'number', 'text', 'empty']) +
     '(?:,[A-Za-z0-9]+=' + alt(['sid', 'upn', 'guid', 'number', 'text', 'empty']) + ')* ' + D + '$',
+  '^PREREAD HOST: pilot by owner run, switch omitted, RUN label reads dev ' + D + '$', // 161.23-02 Task 2 attested host line (owner ran without -Pilot)
   '^PREREAD SYSVOL: netlogon=' + alt(['match', 'mismatch', 'absent']) + ' sysvol=' + alt(['match', 'mismatch', 'absent']) + ' ' + D + '$',
   '^PREREAD UPDATE: allowAutoUpdate=' + NU + ' scheduledInstallDay=' + NU + ' scheduledInstallTime=' + NU + ' qualityDeadline=' + NU + ' featureDeadline=' + NU + ' ' + D + '$',
   '^PREMISE ' + alt(['RP-1', 'RP-2', 'RP-3', 'RP-4', 'RP-5', 'RP-6', 'KEYS', 'NAMES', 'SYSVOL']) + ': ' + alt(['held', 'owner-continue', 'stop']) + ' ' + D + '$',
@@ -238,6 +239,9 @@ function selfTest() {
   } finally { rmSync(tmp, { recursive: true, force: true }); }
   check('case 16: scanned names cover tsv, csv and ps1 and exclude sources/',
     scannedName('a.tsv') && scannedName('b.csv') && scannedName('c.ps1') && !scannedName('sources/c.ps1') && !scannedName('d.zip'));
+  check('case 17: the attested pilot host line is accepted and a variant counts outside',
+    countOutside('PREREAD HOST: pilot by owner run, switch omitted, RUN label reads dev 2026-12-24').outside === 0 &&
+    countOutside('PREREAD HOST: pilot by owner run, switch omitted, RUN label reads pilot 2026-12-24').outside === 1);
   console.log('evcheck self-test: ' + pass + ' passed, ' + fail + ' failed');
   return fail === 0 ? 0 : 1;
 }
