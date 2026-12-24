@@ -1206,7 +1206,7 @@
         },
         "161.20": {
           "issueKey": "RTS-1070",
-          "status": "in_progress",
+          "status": "done",
           "name": "macOS baseline gap build: iCloud Analytics off, Mac App Store off, Location Services on (recipe 22), plus decision-memo outcomes and CIS report on the build groups"
         },
         "161.21": {
@@ -1244,7 +1244,7 @@
         },
         "macos-baseline-closeout-3": {
           "issueKey": "RTS-1073",
-          "status": "todo",
+          "status": "done",
           "name": "pilot Mac validation checklist"
         }
       }
