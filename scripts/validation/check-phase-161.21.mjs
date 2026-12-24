@@ -127,7 +127,7 @@ export function analyzeManifest(text, expect, manual) {
 // ── Row-table helpers ─────────────────────────────────────────────────────────────────────────
 const ROW_HEADER = 'cis|prof|cls|scope|pair|mk|store|read|cmp|exp';
 const CLASSES = ['pm', 'pm-user', 'mdmkey', 'hive', 'backing', 'svc', 'secedit-priv', 'secedit-sys', 'auditpol', 'manual', 'oc-join', 'oc-bitlocker'];
-const CMPS = ['eq', 'ne', 'ge', 'le', 'in', 'eq-or-absent', 'sids', 'incl', 'present'];
+const CMPS = ['eq', 'ne', 'ge', 'le', 'in', 'range', 'eq-or-absent', 'sids', 'incl', 'present'];
 const SCOPES = ['Both', 'A only', 'B only'];
 const PM_BASE = 'HKLM\\SOFTWARE\\Microsoft\\PolicyManager';
 const REG_READ = /^HKLM\\[^:]+:[^:]+$/;
@@ -205,6 +205,7 @@ export function analyzeRowTable(text, man) {
   count('read', (r) => CLASSES.includes(r.cls) && readProblem(r) !== '');
   count('sids', (r) => r.cmp === 'sids' && (r.cls !== 'secedit-priv' || !SID_SPEC.test(r.exp)));
   count('in-list', (r) => r.cmp === 'in' && !/^\d+(,\d+)*$/.test(r.exp));
+  count('range-grammar', (r) => r.cmp === 'range' && !/^\d+\.\.\d+$/.test(r.exp));
   const aud = rows.filter((r) => r.cls === 'auditpol').map((r) => r.read.toLowerCase());
   const got = {
     rows: rows.length, cis: cis.length, scored: cis.filter((r) => r.cls !== 'manual').length,
@@ -1008,6 +1009,8 @@ check('V-161.21-FIXTURES', 'the manifest helper and the row-table helper fire on
     ['a repeated OC number fires', rtRun(cleanRows + '\nOC-4|OC|oc-join|Both|-|-|-|dsregcmd /status|eq|x\nOC-4|OC|oc-join|Both|-|-|-|dsregcmd /status|eq|x'), (p) => p.includes('oc') || p.includes('unique')],
     ['a wildcard SID spec fires', rtRun(cleanRows.replace('1.1|L1|mdmkey|Both|-|-|-|HKLM\\SOFTWARE\\X\\Y:Z|eq|1', '1.1|L1|secedit-priv|Both|-|-|-|secedit [Privilege Rights] SeBackupPrivilege|sids|S-1-5-80-*')), (p) => p.includes('sids')],
     ['an exact SID spec stays silent', rtRun(cleanRows.replace('1.1|L1|mdmkey|Both|-|-|-|HKLM\\SOFTWARE\\X\\Y:Z|eq|1', '1.1|L1|secedit-priv|Both|-|-|-|secedit [Privilege Rights] SeBackupPrivilege|sids|S-1-5-32-544,?S-1-5-83-0')), (p) => p === ''],
+    ['a range row with lo..hi stays silent', rtRun(cleanRows.replace('1.1|L1|mdmkey|Both|-|-|-|HKLM\\SOFTWARE\\X\\Y:Z|eq|1', '1.1|L1|mdmkey|Both|-|-|-|HKLM\\SOFTWARE\\X\\Y:Z|range|1..900')), (p) => p === ''],
+    ['a range row written lo-hi fires range-grammar', rtRun(cleanRows.replace('1.1|L1|mdmkey|Both|-|-|-|HKLM\\SOFTWARE\\X\\Y:Z|eq|1', '1.1|L1|mdmkey|Both|-|-|-|HKLM\\SOFTWARE\\X\\Y:Z|range|1-900')), (p) => p.includes('range-grammar')],
     ['a missing table fires', analyzeRowTable('no table here', man).problems.join('; '), (p) => p.includes('not found')],
   );
   // Write and secrets fixtures. Shapes are built from pieces so no GUID, e-mail or key shape sits literally in this file.

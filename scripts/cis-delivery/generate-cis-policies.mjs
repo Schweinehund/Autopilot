@@ -124,6 +124,10 @@ export function floorProblem(row, rule) {
   const raw = String(rule.int !== undefined ? rule.int : rule.child ? rule.child.value : row.store !== 'backing' ? rule.choice : undefined);
   const v = raw === 'true' ? 1 : raw === 'false' ? 0 : /^-?\d+$/.test(raw) ? Number(raw) : null;
   if (v === null) return null;
+  if (row.cmp === 'range') {
+    const m = /^(\d+)\.\.(\d+)$/.exec(String(row.exp));
+    return m && v >= Number(m[1]) && v <= Number(m[2]) ? null : `${row.cis}: value ${v} breaks the row's own rule (range ${String(row.exp).slice(0, 20)})`;
+  }
   const nums = String(row.exp).split(',').map(Number);
   const n = nums[0];
   if (nums.some(Number.isNaN)) return null;
@@ -1008,6 +1012,10 @@ function selfTest() {
     assert.equal(val('4.11.15.2.2'), 196608);
     assert.deepEqual(['4.11.15.1.2', '4.11.15.3.2', '4.11.15.4.2'].map(val), [32768, 32768, 32768]);
     assert.equal(floorProblem({ cis: 'X', pair: 'A/B', cmp: 'ge', exp: '196608' }, { choice: 1, child: { value: 32768 } }) !== null, true);
+  });
+  t('Rule 1: a range row accepts a value inside lo..hi and names one outside it', () => {
+    assert.equal(floorProblem({ cis: 'X', pair: 'A/B', cmp: 'range', exp: '1..900' }, { int: 900 }), null);
+    assert.equal(floorProblem({ cis: 'X', pair: 'A/B', cmp: 'range', exp: '1..900' }, { int: 901 }) !== null, true);
   });
   t('no GUID shape in this source file', () => {
     const hex = (n) => `[0-9a-fA-F]{${n}}`;

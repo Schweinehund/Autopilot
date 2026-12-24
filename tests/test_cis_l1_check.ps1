@@ -124,6 +124,18 @@ Describe 'Comparator' {
         Test-CisComparator -Cmp 'in' -Actual 5 -Expected '4,6,7,8' | Should -BeFalse
         Test-CisComparator -Cmp 'eq' -Actual 'Require' -Expected 'require' | Should -BeTrue
     }
+    It 'range is an inclusive integer span and fails closed on anything else' {
+        Test-CisComparator -Cmp 'range' -Actual 900 -Expected '1..900' | Should -BeTrue
+        Test-CisComparator -Cmp 'range' -Actual 1 -Expected '1..900' | Should -BeTrue
+        Test-CisComparator -Cmp 'range' -Actual 0 -Expected '1..900' | Should -BeFalse
+        Test-CisComparator -Cmp 'range' -Actual 901 -Expected '1..900' | Should -BeFalse
+        Test-CisComparator -Cmp 'range' -Actual -5 -Expected '1..900' | Should -BeFalse
+        Test-CisComparator -Cmp 'range' -Actual 'abc' -Expected '1..900' | Should -BeFalse
+        Test-CisComparator -Cmp 'range' -Actual '' -Expected '1..900' | Should -BeFalse
+        Test-CisComparator -Cmp 'range' -Actual 8 -Expected '1..8' | Should -BeTrue
+        Test-CisComparator -Cmp 'range' -Actual 9 -Expected '1..8' | Should -BeFalse
+        Test-CisComparator -Cmp 'range' -Actual $null -Expected '1..8' | Should -BeFalse
+    }
     It 'treats a missing value as not matching, except for eq-or-absent' {
         Test-CisComparator -Cmp 'eq' -Actual $null -Expected '0' | Should -BeFalse
         Test-CisComparator -Cmp 'eq-or-absent' -Actual $null -Expected '4' | Should -BeTrue
@@ -782,7 +794,7 @@ Describe 'Full row table (D-01, D-08, D-14, D-18, D-21, D-40)' {
         @($script:Full | ForEach-Object { $_.cis } | Sort-Object -Unique).Count | Should -Be 339
     }
     It 'keeps every comparator in the closed set and a pair only on pm and pm-user rows' {
-        $cmps = @('eq', 'ne', 'ge', 'le', 'in', 'eq-or-absent', 'sids', 'incl', 'present')
+        $cmps = @('eq', 'ne', 'ge', 'le', 'in', 'range', 'eq-or-absent', 'sids', 'incl', 'present')
         @($script:Full | Where-Object { $cmps -notcontains $_.cmp }).Count | Should -Be 0
         @($script:Full | Where-Object { $_.cls -in 'pm', 'pm-user' -and $_.pair -notmatch '^[A-Za-z0-9_-]+/[A-Za-z0-9_-]+$' }).Count | Should -Be 0
         @($script:Full | Where-Object { $_.cls -notin 'pm', 'pm-user' -and $_.pair -ne '-' }).Count | Should -Be 0
