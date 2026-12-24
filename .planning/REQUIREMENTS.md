@@ -219,6 +219,12 @@ This section was added 2026-12-15 for Phase 161.17, the first phase of the Windo
 - [x] **WIN-24**: After every policy is assigned, the pilot is wiped and runs Windows Autopilot, and the reading of record is taken in order (an informational snapshot at the first desktop, every recipe 28 policy reading Succeeded, a BitLocker gate on protection, full encryption, the delivered encryption method and the order of key backup against encryption start, then a reboot and the existing Remediation's reading); the account-policy values are read on the device and the Windows LAPS-managed account is read for lockout and for password rotation after a deliberate use; every row whose reading differs from recipe 27's Projected cell, and every failed reading, is triaged as a delivery fix, a check-read fix or a CISO item, and backlog 999.101's named rows are settled or carried forward by name. [2026-12-22: "every policy" means every deployed policy. The Windows LAPS lockout and rotation readings are carried to backlog 999.107. The first-desktop snapshot was skipped. The BitLocker cipher proof failed, and encryption started before the first key backup; both are accepted by delegated auto-pick.]
 - [x] **WIN-25**: Recipe 27 gains a Projected column and a projected pass count on its Totals line before the reading of record; the ruled print, 104.2 and 82.10 rows sit in its Exceptions register; the deliverable check-only rows move to planned-route; the Stand-alone account-policy values join as owner controls; after the reading, every delivered row and owner control flips to documented-route with a link to its recipe 28 step and every scored Pilot cell carries the post-build reading; and check-phase-161.21.mjs reads green before and after each change.
 - [x] **WIN-26**: Recipe 28 is written under docs/recipes from the recipe template under the google-style standard and registered as a Draft row: one step per policy with each chosen value cited by CIS number and value, the print routes, the compliance policy, the update-ring step and the reading of record, a statement that the baseline applies in the background after setup, a ready-to-build Conditional Access hand-off in report-only with placeholders only, and no benchmark text or tenant value; it passed a fresh-process fact-check judge and an adversarial review with every finding dispositioned.
+- [ ] **WIN-27**: The CIS check scores rows 82.3, 82.7, 82.8, 82.11, 82.20, 82.22, 82.24, 82.26, 82.27, 82.28, 82.29, 82.32, 82.33 and 82.36 and row 82.13 on the service's own Start value (4, or a missing service only where the row's comparator is eq-or-absent), flags every passing service row possible-default, and requires Start 4 as well as Intune's delivered value for the four Xbox rows 82.37 to 82.40; recipe 27's Read cells and the Pester tests change in the same commit as the script, and the Pester file and check-phase-161.21.mjs read green.
+- [ ] **WIN-28**: Only on the owner's single go-ahead, one new Intune Remediation (a detection and a remediation script, run as SYSTEM in 64-bit PowerShell, every hour, assigned to the build A group only) disables and stops the services behind the 15 rows of WIN-27 that exist on the device, resolving each by its exact service name, never creating a missing service key and never touching row 82.10's service or the four Xbox services; it is read back with a script-hash match and its remediation switched on, run once on demand on the pilot, and its rollback is recorded.
+- [ ] **WIN-29**: Only on the owner's single go-ahead, row 4.4.2 joins the existing security options policy as the Enabled parent option with the disable-driver child option, built from the live policy's own settings plus this one setting and read back setting by setting; the generator refuses the Disabled parent option for this setting, with a test, and the recipe never rolls the row back with that option or by unassigning the policy.
+- [ ] **WIN-30**: Only on the owner's single go-ahead, with the ring's full object and assignments saved in the private ledger first and the devices it reaches counted, the update ring that build A is on switches to a scheduled install every day at 03:00 with nothing else changed, and its mode, day and time are read back; the generator's map and the committed ring body record it, recipe 28 states the value without promising that updates install at 03:00 while install deadlines are set, and recipe 05 points to it for CIS builds.
+- [ ] **WIN-31**: The check script is revised once and uploaded once into the existing check Remediation with a hash match: the enrolling user's result decides each per-user row, row 4.6.11.1 also reads the SYSVOL path, a negative number fails the at-most and at-least comparisons, an empty secedit export fails, an empty sign-in notice reads absent, rows 49.8 and 107.6 use a range comparator, and an audit policy read error is no longer labeled as a locale problem; the results intake tool also catches an unhyphenated 48-digit recovery key.
+- [ ] **WIN-32**: After the delivery the pilot is read again in place with no wipe; every changed row is compared with its projection and passes or is ruled by the owner, no row that passed before newly fails without an explanation, the GlobalProtect, mobile hotspot, network discovery and file share tests are recorded, and recipe 27's post-build cells, Projected cells, dispositions and Totals and recipe 28's counts are refreshed from that one reading.
 
 ### ClickOnce — STORIS SCiX kiosk investigation (CLK)
 
@@ -377,6 +383,12 @@ Which phases cover which requirements.
 | WIN-24 | Phase 161.22 | Complete |
 | WIN-25 | Phase 161.22 | Complete |
 | WIN-26 | Phase 161.22 | Complete |
+| WIN-27 | Phase 161.23 | Pending |
+| WIN-28 | Phase 161.23 | Pending |
+| WIN-29 | Phase 161.23 | Pending |
+| WIN-30 | Phase 161.23 | Pending |
+| WIN-31 | Phase 161.23 | Pending |
+| WIN-32 | Phase 161.23 | Pending |
 | CLK-01 | Phase 163 | Pending |
 | CLK-02 | Phase 163 | Pending |
 | HYG-01 | Phase 162 | Pending |
@@ -390,10 +402,10 @@ Which phases cover which requirements.
 
 **Coverage:**
 
-- v1.23 requirements: 103 total
-- Mapped to phases: 103
+- v1.23 requirements: 109 total
+- Mapped to phases: 109
 - Unmapped: 0
 
 ---
 *Requirements defined: 2026-09-10*
-*Last updated: 2026-12-20 (Phase 161.22 plan 01): 103/103 requirements mapped across 29 phases (160-167 plus the inserted 161.1 to 161.19, 161.21 and 161.22), zero orphans*
+*Last updated: 2026-12-24 (Phase 161.23 plan 01): 109/109 requirements mapped across 30 phases (160-167 plus the inserted 161.1 to 161.19, 161.21, 161.22 and 161.23), zero orphans*

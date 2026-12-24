@@ -28,7 +28,7 @@
 - ✅ **v1.1 APv2 Documentation & Admin Setup Guides** — Phases 11-19 (shipped 2026-04-13)
 - ✅ **v1.0 Autopilot Documentation & Troubleshooting Guides** — Phases 1-10 (shipped 2026-04-10)
 
-**Active milestone: v1.23.** Roadmap created 2026-09-10 — 103/103 requirements mapped across 29 phases (160-167 plus the inserted 161.1, 161.2, 161.3, 161.4, 161.5, 161.6, 161.7, 161.8, 161.9, 161.10, 161.11, 161.12, 161.13, 161.14, 161.15, 161.16, 161.17, 161.18, 161.19, 161.21 and 161.22; Phase 161.4 has no requirement ID yet), zero orphans. Phase numbering continues from the v1.22 close at Phase 159. Next: `/gsd-discuss-phase 160`.
+**Active milestone: v1.23.** Roadmap created 2026-09-10 — 109/109 requirements mapped across 30 phases (160-167 plus the inserted 161.1, 161.2, 161.3, 161.4, 161.5, 161.6, 161.7, 161.8, 161.9, 161.10, 161.11, 161.12, 161.13, 161.14, 161.15, 161.16, 161.17, 161.18, 161.19, 161.21, 161.22 and 161.23; Phase 161.4 has no requirement ID yet), zero orphans. Phase numbering continues from the v1.22 close at Phase 159. Next: `/gsd-discuss-phase 160`.
 
 ## Phases
 
@@ -880,7 +880,7 @@ Plans:
 ### Phase 161.23: Windows 11 build A follow-up: settings Intune cannot deliver and check script revision (INSERTED)
 
 **Goal:** The sixth Windows 11 phase closes the CIS rows that build A still fails for reasons other than Windows LAPS, and revises the check script once. (1) Rows: an Intune Remediation turns off the services behind the 14 undelivered service rows (82.3, 82.7, 82.8, 82.11, 82.20, 82.22, 82.24, 82.26-82.29, 82.32, 82.33 and 82.36) and row 82.13; row 4.4.2 joins the security options policy, because its catalog setting exists; and row 104.4 is delivered by a scheduled install on the existing update ring (from backlog 999.101 and 999.102). (2) One revision of `cis-l1-check.ps1` covering backlog 999.110 (WR-02, WR-03, WR-04, IN-01 and IN-02) and the small check fixes in 999.101, with one upload. (3) A new pilot reading in place, projected at 320 of 329. **[SPLIT, OWNER RULING 2026-12-23]** Defender onboarding and passive mode moved to Phase 161.25. Not in scope: the print routes and print test (999.103), LAPS (999.107), production update rings (999.109), the final build A pilot test (design item 7) and build B (design item 8). Every tenant write follows the ledger first, owner GO, write, read-back order, and tenant names and IDs stay in the private ledger. Inserted 2026-12-23 by owner request. The design is `.planning/specs/2026-12-15-windows-11-autopilot-cis-l1-design.md`.
-**Requirements**: TBD
+**Requirements**: WIN-27, WIN-28, WIN-29, WIN-30, WIN-31, WIN-32
 **Depends on:** Phase 161.22 (the delivered policies and the pilot reading)
 **Plans:** 13 plans
 
