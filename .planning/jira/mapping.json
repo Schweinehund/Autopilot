@@ -1222,12 +1222,17 @@
         "161.23": {
           "issueKey": "RTS-1114",
           "status": "todo",
-          "name": "Windows 11 build A follow-up: settings Intune cannot deliver, check script revision, and Defender Antivirus in passive mode beside SentinelOne"
+          "name": "Windows 11 build A follow-up: settings Intune cannot deliver and check script revision"
         },
         "161.24": {
           "issueKey": "RTS-1115",
           "status": "todo",
           "name": "Windows 11 build B: Defender for Endpoint with active Defender Antivirus, and Global Secure Access"
+        },
+        "161.25": {
+          "issueKey": "RTS-1117",
+          "status": "todo",
+          "name": "Windows 11 build A: Defender for Endpoint onboarding with Defender Antivirus in passive mode beside SentinelOne"
         },
         "161.26": {
           "issueKey": "RTS-1116",
