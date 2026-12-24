@@ -2104,7 +2104,7 @@ Plans:
 
 ### Phase 999.112: Tidy the CIS delivery generator (BACKLOG)
 
-**Goal:** [Captured for future planning] From the Phase 161.22 ponytail audit (quick 261222-tl3). Write `catalog-fixture.json` with one setting per line (8,785 to about 419 lines), and delete the options for decisions already made: `--d27`, `--ring-mode`, `--ring-schedule`, `buildSetting` and the empty `owned_25_rows`. Keep `--compliance-av` until design item 6 re-reads the antivirus point.
+**Goal:** [Captured for future planning] From the Phase 161.22 ponytail audit (quick 261222-tl3). Write `catalog-fixture.json` with one setting per line (8,785 to about 419 lines), and delete the options for decisions already made: `--d27`, `--ring-mode`, `--ring-schedule`, `buildSetting` and the empty `owned_25_rows`. Keep `--compliance-av` until design item 6 re-reads the antivirus point. [2026-12-23, Phase 161.23] Keep `--ring-mode` and `--ring-schedule` too: Phase 161.23 uses them for row 104.4.
 **Requirements:** TBD
 **Plans:** 0 plans
 
