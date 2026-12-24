@@ -136,7 +136,7 @@ A compliance policy defines what a compliant Mac is. Microsoft warns that withou
 
 4. Leave every password setting out of this policy. Microsoft warns that requiring a password in a compliance policy automatically expires the existing password for all accounts on the device, including those created by LAPS and Platform SSO. The [Local Password Policy (Passcode)](../admin-setup-macos/03-configuration-profiles.md#local-password-policy-passcode) section of the configuration-profiles guide explains why the corpus leaves password expiration not configured. For CIS Level 1 password values on Secure Enclave Macs, see the [password-policy decision in recipe 23](23-mac-cis-level-1-compliance.md#password-policy).
 
-5. Assign the policy to a group that holds every Mac you want to reach resources. Step 5 sets what happens to a Mac that receives no compliance policy. If you create the second policy that item 3 describes, assign it to the same group (reasoning, not a Microsoft statement).
+5. Assign the policy to a group that holds every Mac you want to reach resources. Step 5 sets what happens to a Mac that receives no compliance policy. If you create the second policy that item 3 describes, assign it only to Macs that this policy also reaches (reasoning, not a Microsoft statement).
 
 ### Step 5: Set the default for devices with no compliance policy
 
