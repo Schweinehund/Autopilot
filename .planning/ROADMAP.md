@@ -82,6 +82,7 @@ Full per-phase goals, dependencies, requirements and success criteria are in `##
 - [x] **Phase 161.21: Windows 11 CIS L1 ledger and report-only check recipe for the build groups** (INSERTED) — Fourth phase of the Windows 11 track: a per-recommendation ledger of the CIS Microsoft Intune for Windows 11 benchmark widened to every row of the owner baseline workbook's Windows worksheet (L1 and BitLocker scored, L2 recorded as deferred, owner controls with no CIS row), and a report-only PowerShell check read on the build A pilot (completed 2026-12-19)
 - [x] **Phase 161.22: Windows 11 CIS L1 settings catalog delivery and compliance policy for build A** (INSERTED) — Fifth phase of the Windows 11 track: deliver the CIS L1 settings and a compliance policy to build A, then re-read the device against the 161.21 ledger (completed 2026-12-23)
 - [ ] **Phase 161.23: Windows 11 build A follow-up: settings Intune cannot deliver, check script revision, and Defender Antivirus in passive mode beside SentinelOne** (INSERTED) — Sixth phase of the Windows 11 track: settle the 15 failing CIS rows that have no usable Intune setting and row 104.4, ship one revision of the CIS check script, and run Defender Antivirus in passive mode on build A while SentinelOne stays the active antivirus
+- [ ] **Phase 161.24: Windows 11 build B: Defender for Endpoint with active Defender Antivirus, and Global Secure Access** (INSERTED) — Seventh phase of the Windows 11 track: the proof-of-concept build, with Defender active instead of SentinelOne and Global Secure Access instead of GlobalProtect, built on the build A recipes and read on its own pilot device
 - [ ] **Phase 162: Riders — Glossary & DEFER-121-07-A Cleanup** — Add kiosk-class glossary terms and close the recurring `DEFER-121-07-A` open-item resurfacing
 - [ ] **Phase 163: STORIS ClickOnce Investigation** — Investigate the per-user ClickOnce install on the pilot device and record the outcome (positive or documented negative) in RE-237
 - [ ] **Phase 164: L2 Kiosk Block-Dialog Triage Runbook** — Ship and wire the numbered L2 runbook that triages the kiosk block-dialog symptom
@@ -883,6 +884,16 @@ Plans:
 
 Plans:
 - [ ] TBD (run /gsd-plan-phase 161.23 to break down)
+
+### Phase 161.24: Windows 11 build B: Defender for Endpoint with active Defender Antivirus, and Global Secure Access (INSERTED)
+
+**Goal:** The seventh Windows 11 phase takes build B from an empty group and group tag to a working pilot (design item 8). (1) Settle before any build work: whether the licenses cover Global Secure Access Private Access, which the design records as unverified; which device is the build B pilot; and how build B meets the compliance policy assigned to all devices, whose custom check looks for SentinelOne (exclude build B or accept Defender, a tenant-wide change on its own owner GO). (2) Give build B its own Autopilot profile, Enrollment Status Page, network, Windows Hello and CIS L1 assignments by reusing recipes 25, 26 and 28, without SentinelOne and GlobalProtect. (3) Onboard build B to Defender for Endpoint with the policy from Phase 161.23 and run Defender Antivirus in active mode (owner ruling 2026-12-23), with the settings that need active mode: tamper protection, network protection, attack surface reduction rules and the Defender Antivirus benchmark line (OC-1), plus OC-2. (4) Deploy the Global Secure Access client, with Private Access reaching the domain controllers, file servers and print servers, and private DNS. (5) Read the pilot: Autopilot through to the CIS check against the ledger, Windows Hello sign-in, a file share on and off the corporate network, onboarding state and active mode. The discussion decides whether this stays one phase or splits. Not in scope: the print test (999.103), LAPS (999.107) and Conditional Access, which the owner can't create (owner ruling 8). Every tenant write follows the ledger first, owner GO, write, read-back order, and tenant names and IDs stay in the private ledger. Inserted 2026-12-23 by owner request. The design is `.planning/specs/2026-12-15-windows-11-autopilot-cis-l1-design.md`, item 8.
+**Requirements**: TBD
+**Depends on:** Phase 161.23 (the Defender for Endpoint onboarding policy), Phase 161.22 (the CIS L1 policies), Phase 161.19 (Windows Hello), Phase 161.18 (the Autopilot recipe)
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (run /gsd-plan-phase 161.24 to break down)
 
 ### Phase 162: Riders — Glossary & DEFER-121-07-A Cleanup
 
