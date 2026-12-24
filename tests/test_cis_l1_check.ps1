@@ -830,7 +830,7 @@ Describe 'Full row table (D-01, D-08, D-14, D-18, D-21, D-40)' {
     # Build A reading 1: the service policies leave only the marker in the current store and the value in the provider store.
     It 'reads every system-service policy row from the provider store and never from the current store' {
         $rows = @($script:Full | Where-Object { $_.pair -like 'SystemServices/*' })
-        $rows.Count | Should -Be 19
+        $rows.Count | Should -Be 18
         foreach ($row in $rows) {
             $policy = ($row.pair -split '/')[1]
             $current = 'software\microsoft\policymanager\current\device\systemservices|' + $policy.ToLowerInvariant()
@@ -1133,8 +1133,8 @@ Describe 'Wave 0 offline (D-43)' -Tag Offline {
         )
 
         # Services the dev machine (Windows 10, no OpenSSH server) does not carry, read from the service Start key. Each is
-        # named on a Microsoft Learn page (SMB and OpenSSH guidance). The system-service rows read the PolicyManager
-        # provider store, so their service names don't appear in the table.
+        # named on a Microsoft Learn page (SMB and OpenSSH guidance). The service rows read the Start value, so their
+        # service names are in the table; only row 82.10 and the four Xbox rows still read the PolicyManager provider store.
         $script:Win11OnlyServices = @(
             'mrxsmb10'
             'sshd'
@@ -1166,7 +1166,6 @@ Describe 'Wave 0 offline (D-43)' -Tag Offline {
             'Printers/ConfigureRpcListenerPolicy'
             'Printers/ConfigureRpcTcpPort'
             'Sudo/EnableSudo'
-            'SystemServices/ConfigureComputerBrowserServiceStartupMode'
             'SystemServices/ConfigureIISAdminServiceStartupMode'
             'SystemServices/ConfigureInfraredMonitorServiceStartupMode'
             'SystemServices/ConfigureLxssManagerServiceStartupMode'

@@ -280,7 +280,7 @@ cis|prof|cls|scope|pair|mk|store|read|cmp|exp
 80.1|L1|pm|Both|Sudo/EnableSudo|WinningProvider|backing|HKLM\SOFTWARE\Policies\Microsoft\Windows\Sudo:Enabled|eq|0
 81.3|L1|pm|Both|System/AllowTelemetry|WinningProvider|backing|HKLM\SOFTWARE\Policies\Microsoft\Windows\DataCollection:AllowTelemetry_PolicyManager|in|0,1
 81.6|L1|pm|Both|System/EnableOneSettingsAuditing|WinningProvider|backing|HKLM\SOFTWARE\Policies\Microsoft\Windows\DataCollection:EnableOneSettingsAuditing|eq|1
-82.3|L1|pm|Both|SystemServices/ConfigureComputerBrowserServiceStartupMode|WinningProvider|providers|HKLM\SOFTWARE\Microsoft\PolicyManager\Providers\{MDM}\default\Device\SystemServices:ConfigureComputerBrowserServiceStartupMode|eq-or-absent|4
+82.3|L1|svc|Both|-|-|-|HKLM\SYSTEM\CurrentControlSet\Services\Browser:Start|eq-or-absent|4
 82.7|L1|pm|Both|SystemServices/ConfigureIISAdminServiceStartupMode|WinningProvider|providers|HKLM\SOFTWARE\Microsoft\PolicyManager\Providers\{MDM}\default\Device\SystemServices:ConfigureIISAdminServiceStartupMode|eq-or-absent|4
 82.8|L1|pm|Both|SystemServices/ConfigureInfraredMonitorServiceStartupMode|WinningProvider|providers|HKLM\SOFTWARE\Microsoft\PolicyManager\Providers\{MDM}\default\Device\SystemServices:ConfigureInfraredMonitorServiceStartupMode|eq-or-absent|4
 82.10|L1|pm|Both|SystemServices/ConfigureLxssManagerServiceStartupMode|WinningProvider|providers|HKLM\SOFTWARE\Microsoft\PolicyManager\Providers\{MDM}\default\Device\SystemServices:ConfigureLxssManagerServiceStartupMode|eq-or-absent|4
