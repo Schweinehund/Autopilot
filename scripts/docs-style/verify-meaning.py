@@ -25,7 +25,7 @@ Usage:
   python verify-meaning.py BASE [--dispositions FILE] [--json]
   python verify-meaning.py --self-test
 
-BASE is any git rev the pass started from. Run from the corpus root.
+BASE is any git rev the pass started from.
 """
 import re
 import sys
@@ -37,7 +37,8 @@ import collections
 
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-DISPOSITIONS = "_DISPOSITIONS.tsv"
+# Next to the script, so the default does not depend on the caller's cwd (999.116).
+DISPOSITIONS = pathlib.Path(__file__).resolve().with_name("_DISPOSITIONS.tsv")
 
 # ---------------------------------------------------------------- primitives
 
@@ -122,10 +123,15 @@ def prose_lines(text):
 # ---------------------------------------------------------------- the checks
 
 def check_frontmatter(f, old, new, add):
-    if frontmatter(old.split("\n")) != frontmatter(new.split("\n")):
+    a, b = frontmatter(old.split("\n")), frontmatter(new.split("\n"))
+    if a != b:
+        # The changed lines are the evidence, so each change gets its own
+        # fingerprint and a KEEP goes stale on the next edit (999.116).
+        changed = [x for x in a if x not in b] + [x for x in b if x not in a]
         add("frontmatter", f, 0,
             "YAML frontmatter changed. It is metadata with a controlled "
-            "vocabulary (audience:, owner:, doc_id), never prose.", "")
+            "vocabulary (audience:, owner:, doc_id), never prose.",
+            " | ".join(changed))
 
 
 def check_spans(f, old, new, add):
@@ -295,13 +301,17 @@ def run(base, disp_path):
                          "evidence": evidence, "id": fid})
 
     files = changed_files(base)
+    # git diff names paths from the repo root; read them from there, not the cwd (999.116).
+    root = subprocess.run(["git", "rev-parse", "--show-toplevel"],
+                          capture_output=True, text=True).stdout.strip()
     for f in files:
         old = git_show(base, f)
         if old is None:
             continue                      # new file: no before-state to preserve
-        if not pathlib.Path(f).exists():
+        path = pathlib.Path(root, f)
+        if not path.exists():
             continue                      # deleted file: no after-state to compare
-        new = pathlib.Path(f).read_text(encoding="utf-8", errors="replace")
+        new = path.read_text(encoding="utf-8", errors="replace")
         if old == new:
             continue
         for chk in CHECKS:
@@ -433,6 +443,18 @@ def self_test():
     print(f"  [{'ok' if reached == 5 else 'FAIL'}] judge worklist reaches all 5 "
           f"recorded inversions ({reached}/5, {hi} flagged high-risk)")
     failed += reached != 5
+
+    # 999.116: extra asserts, not a case, so the summary stays 10/10 (check-phase-154).
+    ids = []
+    for new_fm in ("audience: administrator", "audience: operator"):
+        check_frontmatter("fixture.md", "---\naudience: admin\n---\n",
+                          f"---\n{new_fm}\n---\n",
+                          lambda k, f, line, why, ev: ids.append(fingerprint(k, f, ev)))
+    fm_ok = len(ids) == 2 and ids[0] != ids[1]
+    abs_ok = DISPOSITIONS.is_absolute()
+    print(f"  [{'ok' if fm_ok else 'FAIL'}] two frontmatter changes get two fingerprints")
+    print(f"  [{'ok' if abs_ok else 'FAIL'}] default dispositions path is absolute")
+    failed += (not fm_ok) + (not abs_ok)
 
     print(f"\n{'PASS' if not failed else 'FAIL'}: {len(cases) + 1 - failed}/"
           f"{len(cases) + 1} self-test assertions")
