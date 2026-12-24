@@ -719,6 +719,7 @@ No open blockers. v1.22 shipped clean: 39/39 Validated, 6/6 phases verified, mil
 | 261218-woj | 161.20 ponytail fixes before plan 08: Recovery Lock hand-read with sudo, lsOwner accepts unread, backlog 999.99 SUMMARY recount; gates equal, needle scan hits=0 | 2026-12-18 | ca54dfc8 | [261218-woj-ponytail-fixes-161-20-sudo-reclock-and-l](./quick/261218-woj-ponytail-fixes-161-20-sudo-reclock-and-l/) |
 | 261219-ri9 | 161.21 close fixes to the report-only CIS check (WR-03, WR-06, WR-07, WR-09, ponytail 1-3, SECURITY F-2) | 2026-12-19 | a92caf8f | [261219-ri9-phase-161-21-close-fixes-to-the-report-o](./quick/261219-ri9-phase-161-21-close-fixes-to-the-report-o/) |
 | 261222-tl3 | 161.22 review fixes: tenant tool guards (T1-T8), generator checks (G1-G5), leaf rules (V1-V5), recipe 27 and 28 text (R1-R5) | 2026-12-22 | 335f3013 | [261222-tl3-161-22-review-fixes-tool-guards-generato](./quick/261222-tl3-161-22-review-fixes-tool-guards-generato/) |
+| 261223-szu | 161.20 close fixes: D-35 "longer than" in recipes 13/18 (owner RV-3), recipe 21 Step 11 note + Recovery Lock Intel quote, recipe 22 per-host contradiction, 08 SUMMARY recount, 999.117 done, 999.120 filed; gates equal, needle scan hits=0 | 2026-12-23 | 33b63645 | [261223-szu-161-20-close-fixes](./quick/261223-szu-161-20-close-fixes/) |
 
 ### Roadmap Evolution
 

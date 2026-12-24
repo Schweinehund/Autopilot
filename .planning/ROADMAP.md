@@ -2127,7 +2127,7 @@ Plans:
 
 ### Phase 999.117: Owner and orchestrator rulings owed from the 161.20 review (BACKLOG)
 
-**Goal:** [Captured for future planning] Phase 161.20 D-32 (161.20-12, 2026-12-23): (1) RV-3 argues that D-35's "at least the Delay in Days" lets an equal schedule mark a Mac before its update deadline, so recipes 13 and 18 may need "longer than" or a hedge; D-35 is locked, so nothing changed. (2) Three 161.20 plan SUMMARYs (06, 08 and 11) record the tenant's noncompliance schedule for recipe 13's pilot compliance policy in words; 06 and 08 are already on origin. Rule whether that is a tenant value under the privacy rule and what, if anything, changes before the push. (3) The same reading differs from recipe 13's one-day schedule, which D-35 keeps; rule whether recipe 13 or the tenant changes.
+**Goal:** [Captured for future planning] **[DONE 2026-12-23: item 1 RV-3 changed to "longer than" by quick 261223-szu; item 2 the owner kept the wording because CIS documentation is public.]** Phase 161.20 D-32 (161.20-12, 2026-12-23): (1) RV-3 argues that D-35's "at least the Delay in Days" lets an equal schedule mark a Mac before its update deadline, so recipes 13 and 18 may need "longer than" or a hedge; D-35 is locked, so nothing changed. (2) Three 161.20 plan SUMMARYs (06, 08 and 11) record the tenant's noncompliance schedule for recipe 13's pilot compliance policy in words; 06 and 08 are already on origin. Rule whether that is a tenant value under the privacy rule and what, if anything, changes before the push. (3) The same reading differs from recipe 13's one-day schedule, which D-35 keeps; rule whether recipe 13 or the tenant changes.
 **Requirements:** TBD
 **Plans:** 0 plans
 
@@ -2145,7 +2145,16 @@ Plans:
 
 ### Phase 999.119: Pilot reads owed from phase 161.20 (BACKLOG)
 
-**Goal:** [Captured for future planning] Phase 161.20 D-26 and D-21 (161.20-12, 2026-12-23): read on a build-group Mac and record dated: the scheduled 6-month Recovery Lock rotation (configured, not observed); whether unassigning the Recovery Lock policy clears the password; a macOS 26 Mac under the minimum-OS-only compliance policy; recipe 22 on an Ethernet-only Mac, on macOS 15, on macOS 26 and with a Standard user turning a switch off; and recipe 21's whole-recipe owner pilot, which stays owed (161.16 D-44). The VPP app update read stays with 999.98.
+**Goal:** [Captured for future planning] Phase 161.20 D-26 and D-21 (161.20-12, 2026-12-23): read on a build-group Mac and record dated: the scheduled 6-month Recovery Lock rotation (configured, not observed); whether unassigning the Recovery Lock policy clears the password; a macOS 26 Mac under the minimum-OS-only compliance policy; recipe 22 on an Ethernet-only Mac, on macOS 15, on macOS 26 and with a Standard user turning a switch off; and recipe 21's whole-recipe owner pilot, which stays owed (161.16 D-44). The VPP app update read stays with 999.98. Read the Recovery Lock policy result on an Intel Mac (161.20 ponytail finding 3).
+**Requirements:** TBD
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (promote with /gsd-review-backlog when ready)
+
+### Phase 999.120: Phase 161.20 close review deferrals (BACKLOG)
+
+**Goal:** [Captured for future planning] Phase 161.20 close (quick 261223-szu, 2026-12-23): nice-to-haves from the ponytail review of plans 08-12 and findings from 161.20-REVIEW.md, by ID. Ponytail 6: recipe 22 repeats its pilot facts in five places, so let Verification point at Step 8. Ponytail 7: add the App Store and Recovery Lock rows to recipe 21's Step 9 table and drop the three loose sentences. Ponytail 8: recipe 13 Step 4 item 3 quotes Microsoft's minimum-OS sentence twice. Ponytail 9: quote the saved unenroll sentence beside recipe 21's wipe reading. Ponytail 10: recipe 21's App Store subsection cites a second Apple commit and names no catalog setting. Ponytail 11: no check ties the dated readings in recipes 21 and 23 to EV. Ponytail 12: rule on the `[PILOT]` tag on recipe 22's governance sign-off line. WR-01: the DS judge layer had nothing to check, and its marker can't show that. WR-02: the per-file frontmatter dispositions silence every future frontmatter change on recipes 13 and 18. WR-03: V-161.20-READING passes on an empty reading set after the readings are due. WR-04: the reading parser keeps the last line it sees and misses duplicates. WR-05: the Recovery Lock check passes on any GO line, even after a later STOP. WR-06: the recipe 23 item 4 guard catches only one exact old ending. WR-07: the leaf and evcheck disagree on rule IDs that contain a hyphen. WR-08: the NOSECRETS serial scan misses table columns and skips `.mjs` files. WR-09: evcheck can't see a GUID in a UTF-16LE file. WR-10: a duplicated ledger row number is silently replaced by the later row. WR-11: the docs checks have one negative fixture, and the mutation self-check is only a log line. WR-12: the overlap check can only fire after the exact-match check has fired. IN-01: the serial regex's case-insensitive flag matches lowercase `mac-` in recipe filenames. IN-02: importing evcheck runs the whole script, which then exits the process. IN-03: the leaf's exported helpers assume LF line endings, and no fixture tests CRLF.
 **Requirements:** TBD
 **Plans:** 0 plans
 
