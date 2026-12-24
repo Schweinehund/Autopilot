@@ -124,6 +124,12 @@ Describe 'Comparator' {
         Test-CisComparator -Cmp 'in' -Actual 5 -Expected '4,6,7,8' | Should -BeFalse
         Test-CisComparator -Cmp 'eq' -Actual 'Require' -Expected 'require' | Should -BeTrue
     }
+    It 'a negative number fails the at-most and at-least comparisons (IN-01)' {
+        Test-CisComparator -Cmp 'ge' -Actual -1 -Expected '0' | Should -BeFalse
+        Test-CisComparator -Cmp 'le' -Actual -1 -Expected '90' | Should -BeFalse
+        Test-CisComparator -Cmp 'le' -Actual 0 -Expected '90' | Should -BeTrue
+        Test-CisComparator -Cmp 'ge' -Actual 0 -Expected '0' | Should -BeTrue
+    }
     It 'range is an inclusive integer span and fails closed on anything else' {
         Test-CisComparator -Cmp 'range' -Actual 900 -Expected '1..900' | Should -BeTrue
         Test-CisComparator -Cmp 'range' -Actual 1 -Expected '1..900' | Should -BeTrue
@@ -248,42 +254,75 @@ Describe 'pm-user rows (D-44)' {
     BeforeAll {
         function Get-FakeSid { param([int]$N = 1) 'S-1-5-21-{0}-{1}-{2}-100{3}' -f 111111111, 222222222, 333333333, $N }
         function Initialize-UserFake {
-            param([string]$Sid, $Value = 1, [bool]$Mdm = $true)
+            param([string]$Sid, $Value = 1, [bool]$Mdm = $true, [switch]$Enrolling)
             $guid = Get-FakeGuid
             Add-FakeValue -Path "HKLM\SOFTWARE\Microsoft\Enrollments\$guid" -Name 'ProviderID' -Value 'MS DM Server'
+            if ($Enrolling) { Add-FakeValue -Path "HKLM\SOFTWARE\Microsoft\Enrollments\$guid" -Name 'SID' -Value $Sid }
             Add-FakeValue -Path "HKLM\SOFTWARE\Microsoft\PolicyManager\current\$Sid\AttachmentManager" -Name 'DoNotPreserveZoneInformation_WinningProvider' -Value $(if ($Mdm) { $guid } else { Get-FakeGuid -Hex8 '88888888' })
             Add-FakeValue -Path "HKLM\SOFTWARE\Microsoft\PolicyManager\Providers\$guid\default\$Sid\AttachmentManager" -Name 'DoNotPreserveZoneInformation' -Value $Value
             Add-FakeKey -Path 'HKLM\SOFTWARE\Microsoft\PolicyManager\default\AttachmentManager\DoNotPreserveZoneInformation'
         }
         $script:UserRow = @(ConvertFrom-CisRowTable -Text ($script:Hdr + "`n" + '4.11.5.1|L1|pm-user|Both|AttachmentManager/DoNotPreserveZoneInformation|WinningProvider|providers|x:y|eq|1'))[0]
     }
-    It 'passes with users=2 when both user stores pass' {
-        Initialize-UserFake -Sid (Get-FakeSid 1)
+    It 'passes with users=2 others-without=0 when both user stores pass' {
+        Initialize-UserFake -Sid (Get-FakeSid 1) -Enrolling
         Initialize-UserFake -Sid (Get-FakeSid 2)
         $r = Invoke-CisPmUserRow -Row $script:UserRow -MdmIds @(Get-MdmEnrollmentIds)
         $r.result | Should -Be 'pass'
-        $r.value | Should -Be 'users=2'
+        $r.value | Should -Be 'users=2 others-without=0'
         $r.marker | Should -Be 'mdm'
     }
-    It 'fails the row when one store fails' {
+    It 'fails the row when the enrolling user store fails, whatever the other one holds' {
         Initialize-UserFake -Sid (Get-FakeSid 1)
-        Initialize-UserFake -Sid (Get-FakeSid 2) -Value 0
+        Initialize-UserFake -Sid (Get-FakeSid 2) -Value 0 -Enrolling
         (Invoke-CisPmUserRow -Row $script:UserRow -MdmIds @(Get-MdmEnrollmentIds)).result | Should -Be 'fail'
     }
-    It 'fails with no user policy store when no SID subkey matches' {
-        Add-FakeKey -Path 'HKLM\SOFTWARE\Microsoft\PolicyManager\current\device'
-        $r = Invoke-CisPmUserRow -Row $script:UserRow -MdmIds @()
+    It 'passes with others-without=1 when only another user lacks the value (D-18)' {
+        Initialize-UserFake -Sid (Get-FakeSid 1) -Enrolling
+        Add-FakeKey -Path ('HKLM\SOFTWARE\Microsoft\PolicyManager\current\' + (Get-FakeSid 2))
+        $r = Invoke-CisPmUserRow -Row $script:UserRow -MdmIds @(Get-MdmEnrollmentIds)
+        $r.result | Should -Be 'pass'
+        $r.value | Should -Be 'users=2 others-without=1'
+    }
+    It 'fails when the enrolling user value is absent while another user matches (D-19)' {
+        Initialize-UserFake -Sid (Get-FakeSid 2)
+        Add-FakeKey -Path ('HKLM\SOFTWARE\Microsoft\PolicyManager\current\' + (Get-FakeSid 1))
+        $guid = Get-FakeGuid
+        Add-FakeValue -Path "HKLM\SOFTWARE\Microsoft\Enrollments\$guid" -Name 'SID' -Value (Get-FakeSid 1)
+        $r = Invoke-CisPmUserRow -Row $script:UserRow -MdmIds @(Get-MdmEnrollmentIds)
         $r.result | Should -Be 'fail'
-        $r.value | Should -Be 'no user policy store'
+        $r.value_state | Should -Be 'absent'
+    }
+    It 'fails with no enrolling user when no enrollment value maps to a store (D-19)' {
+        Initialize-UserFake -Sid (Get-FakeSid 1)
+        Initialize-UserFake -Sid (Get-FakeSid 2)
+        $r = Invoke-CisPmUserRow -Row $script:UserRow -MdmIds @(Get-MdmEnrollmentIds)
+        $r.result | Should -Be 'fail'
+        $r.value | Should -Be 'no enrolling user users=2'
+    }
+    It 'finds the enrolling user through the UPN and the identity store, and writes neither (D-18)' {
+        $sid1 = Get-FakeSid 1; $sid2 = Get-FakeSid 2
+        Initialize-UserFake -Sid $sid1 -Value 0
+        Initialize-UserFake -Sid $sid2
+        $upn = 'u2' + '@' + 'fake.invalid'
+        Add-FakeValue -Path "HKLM\SOFTWARE\Microsoft\Enrollments\$(Get-FakeGuid)" -Name 'UPN' -Value $upn.ToUpperInvariant()
+        Add-FakeValue -Path "HKLM\SOFTWARE\Microsoft\IdentityStore\Cache\$sid1\IdentityCache\$sid1" -Name 'UserName' -Value ('u1' + '@' + 'fake.invalid')
+        Add-FakeValue -Path "HKLM\SOFTWARE\Microsoft\IdentityStore\Cache\$sid2\IdentityCache\$sid2" -Name 'UserName' -Value $upn
+        # user 2 is the enrolling user and passes; user 1 is another user without the value
+        $r = Invoke-CisPmUserRow -Row $script:UserRow -MdmIds @(Get-MdmEnrollmentIds)
+        $r.result | Should -Be 'pass'
+        $r.value | Should -Be 'users=2 others-without=1'
+        ($r.PSObject.Properties.Value -join ' ') | Should -Not -Match 'S-1-'
+        ($r.PSObject.Properties.Value -join ' ') | Should -Not -Match 'fake\.invalid'
     }
     It 'ignores the system SID and the _Classes suffix' {
-        Initialize-UserFake -Sid (Get-FakeSid 1)
+        Initialize-UserFake -Sid (Get-FakeSid 1) -Enrolling
         Add-FakeKey -Path 'HKLM\SOFTWARE\Microsoft\PolicyManager\current\S-1-5-18'
         Add-FakeKey -Path ('HKLM\SOFTWARE\Microsoft\PolicyManager\current\' + (Get-FakeSid 1) + '_Classes')
-        (Invoke-CisPmUserRow -Row $script:UserRow -MdmIds @(Get-MdmEnrollmentIds)).value | Should -Be 'users=1'
+        (Invoke-CisPmUserRow -Row $script:UserRow -MdmIds @(Get-MdmEnrollmentIds)).value | Should -Be 'users=1 others-without=0'
     }
     It 'writes no SID into any output field' {
-        Initialize-UserFake -Sid (Get-FakeSid 1) -Mdm $false
+        Initialize-UserFake -Sid (Get-FakeSid 1) -Mdm $false -Enrolling
         $r = Invoke-CisPmUserRow -Row $script:UserRow -MdmIds @(Get-MdmEnrollmentIds)
         ($r.PSObject.Properties.Value -join ' ') | Should -Not -Match 'S-1-'
         $r.marker | Should -Be 'other-provider'
@@ -441,6 +480,15 @@ Describe 'Get-SeceditExport seam' {
         Should -Invoke Remove-CisFile -ParameterFilter { $Path -like '*export.inf' } -Times 2 -Exactly
         Should -Invoke Remove-CisFile -ParameterFilter { $Path -like '*export.log' } -Times 2 -Exactly
     }
+    It 'reads as not available when a zero-exit export has no privilege section, so the empty-list rows fail (IN-02)' {
+        Mock Read-CisLines { @('[Unicode]', '[System Access]', 'EnableGuestAccount = 0', '[Version]') }
+        $e = Get-SeceditExport
+        $e.Ok | Should -BeFalse
+        $row = @(ConvertFrom-CisRowTable -Text ($script:Hdr + "`n" + '90.1|L1|secedit-priv|Both|-|-|-|secedit [Privilege Rights] SeTrustedCredManAccessPrivilege|sids|-'))[0]
+        $r = Invoke-CisSeceditRow -Row $row -Sec $e
+        $r.result | Should -Be 'fail'
+        $r.value | Should -Be 'unreadable (secedit)'
+    }
     It 'never runs the export when the subfolder fails the safety check' {
         Mock Test-CisSafePath { $false }
         (Get-SeceditExport).Ok | Should -BeFalse
@@ -458,7 +506,7 @@ Describe 'auditpol rows' {
     BeforeAll {
         function Get-AudGuid { '{0}-69ae-11d9-bed3-505054503030' -f '0cce923f' }
         function Get-AudRow { param($Cmp, $Exp) @(ConvertFrom-CisRowTable -Text ($script:Hdr + "`n" + '6.1|L1|auditpol|Both|-|-|-|auditpol {' + (Get-AudGuid) + "}|$Cmp|$Exp"))[0] }
-        function Get-Aud { param($Setting) [pscustomobject]@{ Locale = $true; Map = @{ (Get-AudGuid) = $Setting } } }
+        function Get-Aud { param($Setting) [pscustomobject]@{ Locale = $true; Status = 'ok'; Map = @{ (Get-AudGuid) = $Setting } } }
     }
     It 'incl Success passes on Success and on Success and Failure' {
         $row = Get-AudRow incl 'Success'
@@ -475,6 +523,19 @@ Describe 'auditpol rows' {
         $t.Locale | Should -BeFalse
         $r = Invoke-CisAuditpolRow -Row (Get-AudRow eq 'Success') -Aud $t
         $r.value | Should -Be 'unreadable (locale)'
+    }
+    It 'reads unreadable, not locale, when the auditpol run returns nothing (D-21)' {
+        Mock Invoke-AuditpolNative { @() }
+        $t = Get-AuditpolTable
+        $t.Locale | Should -BeFalse
+        $t.Status | Should -Be 'unreadable'
+        (Invoke-CisAuditpolRow -Row (Get-AudRow eq 'Success') -Aud $t).value | Should -Be 'unreadable'
+    }
+    It 'labels a non-English header locale and an English one ok (D-21)' {
+        Mock Invoke-AuditpolNative { @('Computername,Ziel,Unterkategorie,GUID,Einschluss,Ausschluss', ('HOST,System,x,{' + (Get-AudGuid) + '},Erfolg,')) }
+        (Get-AuditpolTable).Status | Should -Be 'locale'
+        Mock Invoke-AuditpolNative { @('Machine Name,Policy Target,Subcategory,Subcategory GUID,Inclusion Setting,Exclusion Setting', ('H,System,x,{' + (Get-AudGuid) + '},Success,')) }
+        (Get-AuditpolTable).Status | Should -Be 'ok'
     }
     It 'keeps the setting by GUID and never the Machine Name column' {
         Mock Invoke-AuditpolNative { @('Machine Name,Policy Target,Subcategory,Subcategory GUID,Inclusion Setting,Exclusion Setting', ('TESTHOST01,System,Credential Validation,{' + (Get-AudGuid) + '},Success and Failure,')) }
@@ -523,7 +584,7 @@ Describe 'Invoke-CisCheck over the fixture table' {
     It 'counts scored rows only: OC rows and manual rows never touch rows= or the exit code' {
         $null = Initialize-PmFake -Marker upper -Value 0
         Mock Get-SeceditExport { [pscustomobject]@{ Ok = $true; Privileges = @{ SeNetworkLogonRight = @('S-1-5-32-544', 'S-1-5-32-555') }; System = @{ EnableGuestAccount = '0'; NewAdministratorName = 'Boss' } } }
-        Mock Get-AuditpolTable { [pscustomobject]@{ Locale = $true; Map = @{ ('{0}-69ae-11d9-bed3-505054503030' -f '0cce923f') = 'Success and Failure' } } }
+        Mock Get-AuditpolTable { [pscustomobject]@{ Locale = $true; Status = 'ok'; Map = @{ ('{0}-69ae-11d9-bed3-505054503030' -f '0cce923f') = 'Success and Failure' } } }
         Mock Get-DsregState { [pscustomobject]@{ AzureAdJoined = $false; DomainJoined = $true } }
         Mock Get-BitLockerState { [pscustomobject]@{ Found = $false; Status = 0; Method = 0; Types = @() } }
         $code = Invoke-CisCheck -Table $script:FixtureTable
@@ -801,7 +862,7 @@ Describe 'Full row table (D-01, D-08, D-14, D-18, D-21, D-40)' {
     }
     It 'runs every row end to end with every read absent: rows=329 (pass + fail), one line within the limit, exit 1' {
         Mock Get-SeceditExport { [pscustomobject]@{ Ok = $false; Privileges = @{}; System = @{} } }
-        Mock Get-AuditpolTable { [pscustomobject]@{ Locale = $false; Map = @{} } }
+        Mock Get-AuditpolTable { [pscustomobject]@{ Locale = $false; Status = 'unreadable'; Map = @{} } }
         Mock Get-DsregState { [pscustomobject]@{ AzureAdJoined = $null; DomainJoined = $null } }
         Mock Get-BitLockerState { [pscustomobject]@{ Found = $false; Status = 0; Method = 0; Types = @() } }
         $code = Invoke-CisCheck
@@ -963,6 +1024,35 @@ Describe 'Full row table (D-01, D-08, D-14, D-18, D-21, D-40)' {
             }
         }
     }
+    It 'row 4.6.11.1 passes only when NETLOGON and SYSVOL both hold the expected value (D-20)' {
+        $row = @($script:Full | Where-Object { $_.cis -eq '4.6.11.1' })[0]
+        $good = 'RequireMutualAuthentication=1, RequireIntegrity=1, RequirePrivacy=1'
+        $hp = 'HKLM\SOFTWARE\Policies\Microsoft\Windows\NetworkProvider\HardenedPaths'
+        $cases = @(
+            @($good, $good, 'pass'), @($good, $null, 'fail'), @($good, 'RequireMutualAuthentication=0', 'fail'), @($null, $good, 'fail'))
+        foreach ($c in $cases) {
+            $script:Reg = @{}; $script:Children = @{}
+            $null = Initialize-PmFake -Marker upper -Area 'Connectivity' -Policy 'HardenedUNCPaths'
+            if ($null -ne $c[0]) { Add-FakeValue -Path $hp -Name '\\*\NETLOGON' -Value $c[0] }
+            if ($null -ne $c[1]) { Add-FakeValue -Path $hp -Name '\\*\SYSVOL' -Value $c[1] }
+            (Invoke-CisPmRow -Row $row -MdmIds @(Get-MdmEnrollmentIds)).result | Should -Be $c[2] -Because ("{0} / {1}" -f $c[0], $c[1])
+        }
+    }
+    It 'rows 49.9 and 49.10 read absent for an empty or whitespace notice and present for a real one (D-21)' {
+        foreach ($cis in '49.9', '49.10') {
+            $row = @($script:Full | Where-Object { $_.cis -eq $cis })[0]
+            $area, $policy = $row.pair -split '/'
+            $p = Split-CisRead -Read $row.read
+            foreach ($c in @(@('', 'fail', 'absent'), @('   ', 'fail', 'absent'), @('Some notice', 'pass', 'present'))) {
+                $script:Reg = @{}; $script:Children = @{}
+                $null = Initialize-PmFake -Marker upper -Area $area -Policy $policy
+                Add-FakeValue -Path $p.Path -Name $p.Name -Value $c[0]
+                $r = Invoke-CisRow -Row $row -Ctx @{ MdmIds = @(Get-MdmEnrollmentIds) }
+                $r.result | Should -Be $c[1] -Because "$cis '$($c[0])'"
+                $r.value | Should -Be $c[2] -Because "$cis '$($c[0])'"
+            }
+        }
+    }
     It 'reads rows 4.10.20.1.2 and 4.11.35.3.2 per user, and one user without the value fails the row' {
         foreach ($cis in '4.10.20.1.2', '4.11.35.3.2') {
             $row = @($script:Full | Where-Object { $_.cis -eq $cis })[0]
@@ -975,10 +1065,14 @@ Describe 'Full row table (D-01, D-08, D-14, D-18, D-21, D-40)' {
                 Add-FakeValue -Path "HKLM\SOFTWARE\Microsoft\PolicyManager\current\$sid\$area" -Name "${policy}_WinningProvider" -Value $guid
                 Add-FakeValue -Path "HKLM\SOFTWARE\Microsoft\PolicyManager\Providers\$guid\default\$sid\$area" -Name $policy -Value '<enabled/>'
             }
+            Add-FakeValue -Path "HKLM\SOFTWARE\Microsoft\Enrollments\$guid" -Name 'SID' -Value $sids[0]
             $r = Invoke-CisRow -Row $row -Ctx @{ MdmIds = @(Get-MdmEnrollmentIds) }
             $r.result | Should -Be 'pass' -Because $cis
-            $r.value | Should -Be 'users=2'
+            $r.value | Should -Be 'users=2 others-without=0'
             $script:Reg.Remove(("software\microsoft\policymanager\providers\$guid\default\$($sids[1])\$area|$policy").ToLowerInvariant())
+            (Invoke-CisRow -Row $row -Ctx @{ MdmIds = @(Get-MdmEnrollmentIds) }).result | Should -Be 'pass' -Because $cis
+            Add-FakeValue -Path "HKLM\SOFTWARE\Microsoft\PolicyManager\Providers\$guid\default\$($sids[1])\$area" -Name $policy -Value '<enabled/>'
+            $script:Reg.Remove(("software\microsoft\policymanager\providers\$guid\default\$($sids[0])\$area|$policy").ToLowerInvariant())
             $r = Invoke-CisRow -Row $row -Ctx @{ MdmIds = @(Get-MdmEnrollmentIds) }
             $r.result | Should -Be 'fail' -Because $cis
             $r.value_state | Should -Be 'absent'
@@ -1097,7 +1191,7 @@ Describe 'Read-error containment (WR-07)' {
         $script:Oc6Row = 'OC-6|OC|oc-bitlocker|Both|-|-|-|Win32_EncryptableVolume <SystemDrive>|incl|1,3'
         function Initialize-SharedMocks {
             Mock Get-SeceditExport { [pscustomobject]@{ Ok = $true; Privileges = @{}; System = @{} } }
-            Mock Get-AuditpolTable { [pscustomobject]@{ Locale = $true; Map = @{} } }
+            Mock Get-AuditpolTable { [pscustomobject]@{ Locale = $true; Status = 'ok'; Map = @{} } }
             Mock Get-DsregState { [pscustomobject]@{ AzureAdJoined = $true; DomainJoined = $false } }
             Mock Get-BitLockerState { [pscustomobject]@{ Found = $false; Status = 0; Method = 0; Types = @() } }
         }
@@ -1133,7 +1227,7 @@ Describe 'Read-error containment (WR-07)' {
         $csv = @($script:Csv -split '\r?\n')
         ($csv | Where-Object { $_ -like '90.1,*' }) | Should -Match ',unreadable \(secedit\),'
         ($csv | Where-Object { $_ -like '49.1,*' }) | Should -Match ',unreadable \(secedit\),'
-        ($csv | Where-Object { $_ -like '6.1,*' }) | Should -Match ',unreadable \(locale\),'
+        ($csv | Where-Object { $_ -like '6.1,*' }) | Should -Match ',unreadable,'
         ($csv | Where-Object { $_ -like 'OC-4,*' }) | Should -Match ',unreadable \(dsreg\),'
     }
     It 'still ends the run with unsafe-secedit when the secedit read refuses' {

@@ -26,6 +26,11 @@ $ValidProfiles = @('L1', 'BL', 'OC')
 $RedactPresence = @('49.3', '49.4', '49.9', '49.10')
 # D-08: the Xbox rows pass on the delivered value and on the service's own Start value 4 (row to service key).
 $CisXboxServices = @{ '82.37' = 'XboxGipSvc'; '82.38' = 'XblAuthManager'; '82.39' = 'XblGameSave'; '82.40' = 'XboxNetApiSvc' }
+# D-20: rows whose backing value is read under a second name of the same key; both names must compare eq.
+$CisSecondRead = @{ '4.6.11.1' = '\\*\SYSVOL' }
+# D-18: the enrollment values that name the enrolling user: a store SID (not seen on the pilot) or a UPN.
+$CisEnrollSidName = 'SID'
+$CisEnrollUpnName = 'UPN'
 
 $RowData = @'
 cis|prof|cls|scope|pair|mk|store|read|cmp|exp
@@ -427,6 +432,27 @@ function Test-CisMdmGuid {
     return $false
 }
 
+# D-18, D-19: the store SID of the user who enrolled the device, or $null. Route 1: an enrollment value that
+# equals a user-store SID. Route 2: the enrollment UPN matched, case-insensitively, to the UserName the identity
+# store caches for a user-store SID. The SID and the UPN stay inside this function; neither is returned as text.
+function Get-CisEnrollingUserSid {
+    param([string[]]$MdmIds, [string[]]$UserSids)
+    $root = 'HKLM\SOFTWARE\Microsoft\Enrollments'
+    foreach ($id in @($MdmIds)) {
+        $v = Get-RegValue -Path "$root\$id" -Name $CisEnrollSidName
+        if ($null -ne $v) { foreach ($u in @($UserSids)) { if ("$v" -ieq $u) { return $u } } }
+    }
+    foreach ($id in @($MdmIds)) {
+        $upn = Get-RegValue -Path "$root\$id" -Name $CisEnrollUpnName
+        if ($null -eq $upn -or "$upn".Trim() -eq '') { continue }
+        foreach ($u in @($UserSids)) {
+            $name = Get-RegValue -Path "HKLM\SOFTWARE\Microsoft\IdentityStore\Cache\$u\IdentityCache\$u" -Name 'UserName'
+            if ($null -ne $name -and "$name" -ieq "$upn") { return $u }
+        }
+    }
+    return $null
+}
+
 function Split-CisRead {
     param([string]$Read)
     $i = $Read.LastIndexOf(':')
@@ -450,6 +476,8 @@ function Test-CisComparator {
             # A bound only holds for integers: a value that does not parse fails closed.
             $x = 0L; $y = 0L
             if (-not ([long]::TryParse($a, [ref]$x) -and [long]::TryParse($Expected, [ref]$y))) { return $false }
+            # A negative number is not a valid setting, so it can never satisfy an at-most or at-least bound.
+            if ($x -lt 0) { return $false }
             return $(if ($Cmp -eq 'ge') { $x -ge $y } else { $x -le $y })
         }
         'range' {
@@ -517,11 +545,21 @@ function Get-CisPmReading {
             'backing' { $p = Split-CisRead -Read $Row.read; $value = Get-RegValue -Path $p.Path -Name $p.Name }
         }
     }
+    # An empty or whitespace text on a presence row is no text at all (an empty sign-in notice reads absent).
+    if ($Row.cmp -eq 'present' -and $null -ne $value -and "$value".Trim() -eq '') { $value = $null }
     $state = 'absent'
     if ($null -ne $value) { $state = if (Test-CisComparator -Cmp $Row.cmp -Actual $value -Expected $Row.exp) { 'match' } else { 'mismatch' } }
+    $text = $(if ($null -eq $value) { 'not set' } else { "$value" })
+    # D-20: a second name under the same key (SYSVOL beside NETLOGON) must hold the expected value too.
+    if ($marker -eq 'mdm' -and $Row.store -eq 'backing' -and $CisSecondRead.ContainsKey($Row.cis) -and $state -eq 'match') {
+        $p2 = Split-CisRead -Read $Row.read
+        $v2 = Get-RegValue -Path $p2.Path -Name $CisSecondRead[$Row.cis]
+        if ($null -eq $v2) { $state = 'absent'; $text = "$text second=not set" }
+        elseif (-not (Test-CisComparator -Cmp $Row.cmp -Actual $v2 -Expected $Row.exp)) { $state = 'mismatch'; $text = "$text second=mismatch" }
+    }
     [pscustomobject]@{
         PairKnown = $(if ($pairKnown) { 'yes' } else { 'no' }); Marker = $marker; State = $state
-        Value = $(if ($null -eq $value) { 'not set' } else { "$value" })
+        Value = $text
     }
 }
 
@@ -547,14 +585,23 @@ function Invoke-CisPmUserRow {
         $known = $(if (@(Get-RegSubKeyNames -Path "$PmBase\default\$area") -contains $policy) { 'yes' } else { 'no' })
         return Build-CisResult -Cis $Row.cis -Result 'fail' -Value 'no user policy store' -Source $Row.cls -PairKnown $known -Marker 'none' -ValueState 'absent'
     }
-    $reads = @(foreach ($sid in $sids) { Get-CisPmReading -Row $Row -Scope $sid -MdmIds $MdmIds })
-    $bad = @($reads | Where-Object { $_.State -ne 'match' -or $_.PairKnown -ne 'yes' })
-    $markers = @($reads | ForEach-Object { $_.Marker })
-    $marker = if (@($markers | Where-Object { $_ -ne 'mdm' }).Count -eq 0) { 'mdm' } elseif ($markers -contains 'none') { 'none' } else { 'other-provider' }
-    $state = if (@($reads | Where-Object { $_.State -eq 'absent' }).Count -gt 0) { 'absent' } elseif (@($reads | Where-Object { $_.State -eq 'mismatch' }).Count -gt 0) { 'mismatch' } else { 'match' }
-    $known = $(if (@($reads | Where-Object { $_.PairKnown -ne 'yes' }).Count -eq 0) { 'yes' } else { 'no' })
-    Build-CisResult -Cis $Row.cis -Result $(if ($bad.Count -eq 0) { 'pass' } else { 'fail' }) -Value "users=$($sids.Count)" -Source $Row.cls `
-        -PairKnown $known -Marker $marker -ValueState $state
+    # D-18, D-19: the enrolling user's reading decides the row; the other users are only counted.
+    $enrolling = Get-CisEnrollingUserSid -MdmIds $MdmIds -UserSids $sids
+    if ($null -eq $enrolling) {
+        $area = ($Row.pair -split '/', 2)[0]; $policy = ($Row.pair -split '/', 2)[1]
+        $known = $(if (@(Get-RegSubKeyNames -Path "$PmBase\default\$area") -contains $policy) { 'yes' } else { 'no' })
+        return Build-CisResult -Cis $Row.cis -Result 'fail' -Value "no enrolling user users=$($sids.Count)" -Source $Row.cls -PairKnown $known -Marker 'none' -ValueState 'absent'
+    }
+    $mine = Get-CisPmReading -Row $Row -Scope $enrolling -MdmIds $MdmIds
+    $without = 0
+    foreach ($sid in $sids) {
+        if ($sid -ieq $enrolling) { continue }
+        $o = Get-CisPmReading -Row $Row -Scope $sid -MdmIds $MdmIds
+        if ($o.State -ne 'match' -or $o.PairKnown -ne 'yes') { $without++ }
+    }
+    $ok = ($mine.State -eq 'match' -and $mine.PairKnown -eq 'yes')
+    Build-CisResult -Cis $Row.cis -Result $(if ($ok) { 'pass' } else { 'fail' }) -Value "users=$($sids.Count) others-without=$without" -Source $Row.cls `
+        -PairKnown $mine.PairKnown -Marker $mine.Marker -ValueState $mine.State
 }
 
 function Invoke-CisMdmKeyRow {
@@ -645,6 +692,8 @@ function Get-SeceditExport {
                 $sys[$key] = $val.Trim('"')
             }
         }
+        # No privilege line means the export is not usable: every empty-list row would otherwise pass on nothing.
+        if ($priv.Count -eq 0) { return $none }
         return [pscustomobject]@{ Ok = $true; Privileges = $priv; System = $sys }
     } finally {
         Remove-CisFile -Path $p.Inf
@@ -702,12 +751,16 @@ function Get-AuditpolTable {
     if ($english) {
         foreach ($r in $rows) { $map[$r.'Subcategory GUID'.Trim('{', '}').ToLowerInvariant()] = $r.'Inclusion Setting' }
     }
-    [pscustomobject]@{ Locale = $english; Map = $map }
+    $status = if ($english) { 'ok' } elseif ($rows.Count -gt 0) { 'locale' } else { 'unreadable' }
+    [pscustomobject]@{ Locale = $english; Status = $status; Map = $map }
 }
 
 function Invoke-CisAuditpolRow {
     param($Row, $Aud)
-    if (-not $Aud.Locale) { return Build-CisResult -Cis $Row.cis -Result 'fail' -Value 'unreadable (locale)' -Source $Row.cls -ValueState 'absent' }
+    if (-not $Aud.Locale) {
+        $label = $(if ($Aud.Status -eq 'locale') { 'unreadable (locale)' } else { 'unreadable' })
+        return Build-CisResult -Cis $Row.cis -Result 'fail' -Value $label -Source $Row.cls -ValueState 'absent'
+    }
     $g = [regex]::Match($Row.read, '\{([0-9a-fA-F-]+)\}').Groups[1].Value.ToLowerInvariant()
     if (-not $Aud.Map.ContainsKey($g)) { return Build-CisResult -Cis $Row.cis -Result 'fail' -Value 'unreadable (missing)' -Source $Row.cls -ValueState 'absent' }
     $v = $Aud.Map[$g]
@@ -970,7 +1023,7 @@ function Invoke-CisCheck {
             $ctx.Sec = Invoke-CisSharedRead -Read { Get-SeceditExport } -Known $known -Fallback ([pscustomobject]@{ Ok = $false; Privileges = @{}; System = @{} })
         }
         if ($cls -contains 'auditpol') {
-            $ctx.Aud = Invoke-CisSharedRead -Read { Get-AuditpolTable } -Known $known -Fallback ([pscustomobject]@{ Locale = $false; Map = @{} })
+            $ctx.Aud = Invoke-CisSharedRead -Read { Get-AuditpolTable } -Known $known -Fallback ([pscustomobject]@{ Locale = $false; Status = 'unreadable'; Map = @{} })
         }
         if ($cls -contains 'oc-join') {
             $ctx.Dsreg = Invoke-CisSharedRead -Read { Get-DsregState } -Known $known -Fallback ([pscustomobject]@{ AzureAdJoined = $null; DomainJoined = $null })
