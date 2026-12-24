@@ -84,7 +84,7 @@ Full per-phase goals, dependencies, requirements and success criteria are in `##
 - [ ] **Phase 161.23: Windows 11 build A follow-up: settings Intune cannot deliver and check script revision** (INSERTED) — Sixth phase of the Windows 11 track: deliver the 14 undelivered service rows and rows 82.13, 4.4.2 and 104.4 to build A, and ship one revision of the CIS check script
 - [ ] **Phase 161.24: Windows 11 build B: Defender for Endpoint with active Defender Antivirus, and Global Secure Access** (INSERTED) — Seventh phase of the Windows 11 track: the proof-of-concept build, with Defender active instead of SentinelOne and Global Secure Access instead of GlobalProtect, built on the build A recipes and read on its own pilot device
 - [ ] **Phase 161.25: Windows 11 build A: Defender for Endpoint onboarding with Defender Antivirus in passive mode beside SentinelOne** (INSERTED) — Split from Phase 161.23 on 2026-12-23: onboard build A to Defender for Endpoint and prove Defender Antivirus runs passive while SentinelOne stays the active antivirus; runs before Phase 161.24
-- [ ] **Phase 161.26: macOS SentinelOne registration token fix on Intune installs and the V3.1 CIS row 26 Mail smart-reply divergence (backlog 999.113 and 999.105)**
+- [ ] **Phase 161.26: macOS SentinelOne registration token fix on Intune installs and the V3.1 CIS row 26 Mail smart-reply divergence (backlog 999.113 and 999.105)** (INSERTED) — macOS follow-up to Phase 161.20: deliver the SentinelOne registration token where the Intune-installed pkg reads it, re-read the agent, correct recipe 14, and find why V3.1 fails the Mail smart-reply rule
 - [ ] **Phase 162: Riders — Glossary & DEFER-121-07-A Cleanup** — Add kiosk-class glossary terms and close the recurring `DEFER-121-07-A` open-item resurfacing
 - [ ] **Phase 163: STORIS ClickOnce Investigation** — Investigate the per-user ClickOnce install on the pilot device and record the outcome (positive or documented negative) in RE-237
 - [ ] **Phase 164: L2 Kiosk Block-Dialog Triage Runbook** — Ship and wire the numbered L2 runbook that triages the kiosk block-dialog symptom
@@ -911,7 +911,7 @@ Plans:
 
 **Goal:** Inserted 2026-12-23 by owner ruling at the 161.20 close (161.25 is reserved by a parallel build session). (1) Backlog 999.113: the SentinelOne pkg installed through Intune cannot find its registration token (PKInstall error 112, Intune 0x87D30143), because recipe 14 writes the token to a file path the pkg does not read; find the location the pkg reads from the vendor source, deliver the token through a configuration profile scoped to V3 only after the owner's go-ahead on exact values, re-read the agent on the V3 Mac, and correct recipe 14. (2) Backlog 999.105: find why V3.1 fails CIS row 26 `os_mail_smart_reply_disable` on scheduled scans while V3 passes, and fix the delivery or record the cause in recipes 21 and 23. No production policy writes; tenant values stay in the private ledger.
 **Requirements**: TBD
-**Depends on:** Phase 161
+**Depends on:** Phase 161.20
 **Plans:** 0 plans
 
 Plans:
