@@ -81,6 +81,7 @@ Full per-phase goals, dependencies, requirements and success criteria are in `##
 - [ ] **Phase 161.20: macOS baseline gap build: iCloud Analytics off, Mac App Store off, Location Services on (recipe 22), plus decision-memo outcomes and CIS report on the build groups**
 - [x] **Phase 161.21: Windows 11 CIS L1 ledger and report-only check recipe for the build groups** (INSERTED) — Fourth phase of the Windows 11 track: a per-recommendation ledger of the CIS Microsoft Intune for Windows 11 benchmark widened to every row of the owner baseline workbook's Windows worksheet (L1 and BitLocker scored, L2 recorded as deferred, owner controls with no CIS row), and a report-only PowerShell check read on the build A pilot (completed 2026-12-19)
 - [x] **Phase 161.22: Windows 11 CIS L1 settings catalog delivery and compliance policy for build A** (INSERTED) — Fifth phase of the Windows 11 track: deliver the CIS L1 settings and a compliance policy to build A, then re-read the device against the 161.21 ledger (completed 2026-12-23)
+- [ ] **Phase 161.23: Windows 11 build A follow-up: settings Intune cannot deliver, check script revision, and Defender Antivirus in passive mode beside SentinelOne** (INSERTED) — Sixth phase of the Windows 11 track: settle the 15 failing CIS rows that have no usable Intune setting and row 104.4, ship one revision of the CIS check script, and run Defender Antivirus in passive mode on build A while SentinelOne stays the active antivirus
 - [ ] **Phase 162: Riders — Glossary & DEFER-121-07-A Cleanup** — Add kiosk-class glossary terms and close the recurring `DEFER-121-07-A` open-item resurfacing
 - [ ] **Phase 163: STORIS ClickOnce Investigation** — Investigate the per-user ClickOnce install on the pilot device and record the outcome (positive or documented negative) in RE-237
 - [ ] **Phase 164: L2 Kiosk Block-Dialog Triage Runbook** — Ship and wire the numbered L2 runbook that triages the kiosk block-dialog symptom
@@ -872,6 +873,16 @@ Plans:
 - [x] 161.22-13-PLAN.md — Recipe 27 after the reading: flips to recipe 28, post-build cells, refreshed prose (WIN-25)
 - [x] 161.22-14-PLAN.md — Fresh-process fact-check judge and adversarial review, every finding closed (WIN-26)
 - [x] 161.22-15-PLAN.md — Close gates, backlog 999.101 and 999.102, STATE carry-forwards, needle scans over the outgoing range
+
+### Phase 161.23: Windows 11 build A follow-up: settings Intune cannot deliver, check script revision, and Defender Antivirus in passive mode beside SentinelOne (INSERTED)
+
+**Goal:** The sixth Windows 11 phase closes three open points on build A. (1) Rows with no usable Intune setting: decide per row whether a script delivers it or it becomes a proposed exception, for the 14 undelivered service rows (82.3, 82.7, 82.8, 82.11, 82.20, 82.22, 82.24, 82.26-82.29, 82.32, 82.33 and 82.36) and row 4.4.2, and settle row 104.4 (from backlog 999.101 and 999.102). (2) One revision of `cis-l1-check.ps1` covering backlog 999.110 (WR-02, WR-03, WR-04, IN-01 and IN-02), with one upload and a new pilot reading. (3) Defender Antivirus in passive mode on build A, with SentinelOne as the active antivirus. Microsoft Learn (compatibility page updated 2026-11-17, setup page updated 2026-12-14) says a Windows client with another antivirus goes passive when it is onboarded to Defender for Endpoint and is otherwise disabled, and it documents the `ForceDefenderPassiveMode` registry value for Windows Server only. So the planned route is onboarding, which amends the design's split (Defender for Endpoint on build B only). The discussion settles that amendment, who can onboard, the exclusions in both products, EDR in block mode, and the OC-1 and OC-2 ledger lines; the pilot proof reads the onboarding state as well as `AMRunningMode`, because Smart App Control can also cause passive mode. Not in scope: the print routes and print test (999.103), LAPS (999.107), the final build A pilot test (design item 7) and build B (design item 8). Every tenant write follows the ledger first, owner GO, write, read-back order, and tenant names and IDs stay in the private ledger. Inserted 2026-12-23 by owner request. The design is `.planning/specs/2026-12-15-windows-11-autopilot-cis-l1-design.md`, part of item 6.
+**Requirements**: TBD
+**Depends on:** Phase 161.22 (the delivered policies and the pilot reading)
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (run /gsd-plan-phase 161.23 to break down)
 
 ### Phase 162: Riders — Glossary & DEFER-121-07-A Cleanup
 
