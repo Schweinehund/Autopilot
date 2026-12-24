@@ -17,7 +17,12 @@
 //   V-161.20-NOSECRETS  no GUID-, e-mail- or serial-shaped token in the phase's text files outside sources/, and every READING line
 //                       of the evidence log matches its marker grammar (zero READING lines is valid until 161.20-08)
 //
-// 161.20-12 adds V-161.20-READING and V-161.20-DOCS.
+//   V-161.20-READING    every live READING line parses (or is BLOCKED); each data line has its FAILING and COMPARE lines; each COMPARE
+//                       line equals the line recomputed from its FAILING line; each VERDICT CIS line follows its COMPARE line, or
+//                       reads blocked only when that kind's last READING line is BLOCKED (D-27, D-28)
+//   V-161.20-DOCS       recipe 21's App Store and Recovery Lock subsections follow VERDICT APPSTORE and CHECKPOINT RECLOCK, its banner
+//                       keeps the four-tag phrase within 200 characters and it keeps 11 Step headings; recipe 22's three status
+//                       sites follow VERDICT R22; recipe 23's item 4 no longer reads as an admin audit (D-21, D-26, D-36)
 //
 // CLI: node scripts/validation/check-phase-161.20.mjs --compare <V3.1|V3>
 //   prints the one COMPARE line for that reading's FAILING line in the evidence log; exits 2 when there is no such line.
@@ -132,7 +137,7 @@ const READING_FORMS = [
   new RegExp('^READING ' + K + ': BLOCKED \\([A-Za-z0-9 ,.-]+ \\d{4}-\\d{2}-\\d{2}\\)$'),
 ];
 // Returns the problems and each reading's failing IDs by kind (V3.1, V3). A superseded line is skipped.
-// shortcut: a data line with no FAILING line is not flagged here (a plan appends them in turn); 161.20-12's READING check will.
+// A data line with no FAILING line is not flagged here; readingProblems below flags it.
 export function parseReadings(evidence) {
   const problems = [];
   const failing = {};
@@ -149,6 +154,75 @@ export function parseReadings(evidence) {
     if (k in failing && failing[k].length !== fail[k]) problems.push('READING ' + k + ': fail=' + fail[k] + ' but its FAILING line holds ' + failing[k].length + ' IDs');
   }
   return { problems, failing };
+}
+
+// ── READING (161.20-12): COMPARE lines recomputed, CIS verdicts tied to them ─────────────────
+// Kinds are matched as (V3\.1|V3) with the colon or space after them, so V3 never swallows V3.1.
+const KIND_RE = /^(?:READING|COMPARE|VERDICT CIS) (V3\.1|V3)[: ]/;
+const kindOf = (l) => l.match(KIND_RE)?.[1] ?? null;
+export function readingProblems(evidence) {
+  const { problems, failing } = parseReadings(evidence);
+  const reads = live(evidence, 'READING ');
+  const cmp = {};
+  for (const l of live(evidence, 'COMPARE ')) {
+    const k = kindOf(l);
+    if (!k) { problems.push('a COMPARE line names no reading kind'); continue; }
+    if (!failing[k]) problems.push('COMPARE ' + k + ' has no FAILING line');
+    else if (l !== compareLine(k, compareReading(failing[k]))) problems.push('COMPARE ' + k + ' differs from the line recomputed from its FAILING line');
+    cmp[k] = l;
+  }
+  // A data line needs its FAILING line and its COMPARE line (closes parseReadings' shortcut).
+  for (const k of ['V3.1', 'V3']) {
+    if (!reads.some((l) => l.startsWith('READING ' + k + ': date='))) continue;
+    if (!failing[k]) problems.push('READING ' + k + ' holds a data line but no FAILING line');
+    if (!cmp[k]) problems.push('READING ' + k + ' holds a data line but no COMPARE ' + k + ' line');
+  }
+  for (const l of live(evidence, 'VERDICT CIS ')) {
+    const m = l.match(/^VERDICT CIS (V3\.1|V3): (pass|divergence|blocked) \d{4}-\d{2}-\d{2}$/);
+    if (!m) { problems.push('a VERDICT CIS line matches no marker form'); continue; }
+    const [, k, v] = m;
+    const lastRead = reads.filter((x) => kindOf(x) === k).pop() ?? '';
+    if (v === 'blocked') {
+      if (!/: BLOCKED \(/.test(lastRead)) problems.push('VERDICT CIS ' + k + ' reads blocked, but its last READING line is not BLOCKED');
+    } else if ((cmp[k]?.match(/ verdict=(\w+)$/)?.[1] ?? null) !== v) {
+      problems.push('VERDICT CIS ' + k + ' reads ' + v + ', but its COMPARE line does not read verdict=' + v);
+    }
+  }
+  return problems;
+}
+
+// ── DOCS (161.20-12): the recipe write-back agrees with the evidence log ─────────────────────
+const RECIPE21 = 'docs/recipes/21-mac-secure-baseline.md';
+const RECIPE22 = 'docs/recipes/22-mac-location-services.md';
+const REGISTRY = 'docs/_registry/RE-index.md';
+const R21_STEPS = 11;
+const R21_BANNER_PHRASE = 'four of them weren\'t exercised';
+const lastWord = (evidence, lead) => live(evidence, lead).pop()?.slice(lead.length).trim().split(' ')[0] ?? null;
+// r21, r22, r23: recipe texts; registry: the RE-index text.
+export function docsProblems(evidence, r21, r22, r23, registry) {
+  const problems = [];
+  const L21 = r21.split('\n');
+  const has = (h) => L21.includes(h);
+  const appstorePass = lastWord(evidence, 'VERDICT APPSTORE:') === 'pass';
+  if (has('#### Block the Mac App Store') !== appstorePass) problems.push('recipe 21\'s App Store subsection disagrees with the last VERDICT APPSTORE line');
+  const reclockGo = live(evidence, 'CHECKPOINT RECLOCK: GO ').length > 0;
+  if (has('#### Turn on Recovery Lock') !== reclockGo) problems.push('recipe 21\'s Recovery Lock subsection disagrees with CHECKPOINT RECLOCK');
+  const banner = L21.find((l) => l.startsWith('> ')) ?? '';
+  if (!banner.includes(R21_BANNER_PHRASE)) problems.push('recipe 21\'s banner does not hold "' + R21_BANNER_PHRASE + '"');
+  if (banner.length > 200) problems.push('recipe 21\'s banner is ' + banner.length + ' characters, over 200');
+  const steps = L21.filter((l) => /^### Step \d+: /.test(l)).length;
+  if (steps !== R21_STEPS) problems.push('recipe 21 has ' + steps + ' Step headings, expected ' + R21_STEPS);
+  const want = lastWord(evidence, 'VERDICT R22:') === 'pass' ? 'Approved' : 'Draft';
+  const fm = r22.slice(0, Math.max(r22.indexOf('\n---', 3), 0)).match(/^status: (\S+)$/m)?.[1];
+  const vis = r22.match(/\*\*Status:\*\* (\w+)/)?.[1];
+  const row = registry.split('\n').find((l) => l.startsWith('| RE-259 |'))?.split('|').slice(1, -1).pop()?.trim();
+  for (const [label, v] of [['frontmatter status', fm], ['visible status', vis], ['RE-259 registry row', row]]) {
+    if (v !== want) problems.push('recipe 22\'s ' + label + ' reads ' + (v ?? 'nothing') + ', VERDICT R22 wants ' + want);
+  }
+  const item4 = r23.split('\n').find((l) => l.startsWith('4. 2.6.3.5 '));
+  if (!item4) problems.push('recipe 23 has no supplemental item 4 (2.6.3.5) line');
+  else if (item4.trimEnd().endsWith('an admin audit.')) problems.push('recipe 23\'s item 4 still reads as an admin audit');
+  return problems;
 }
 
 // ── NOSECRETS: GUID-shaped, e-mail-shaped and serial-shaped tokens ────────────────────────────
@@ -180,7 +254,7 @@ const ok = (detail) => ({ pass: true, detail });
 const bad = (problems) => ({ pass: false, detail: problems.join('; ') });
 
 // ── V-161.20-FIXTURES ─────────────────────────────────────────────────────────────────────────
-const EXPECT_CASES = 30;
+const EXPECT_CASES = 36;
 check('V-161.20-FIXTURES', () => {
   const failed = [];
   let n = 0;
@@ -249,6 +323,29 @@ check('V-161.20-FIXTURES', () => {
   const clean = secretCounts('rule_id with 1234-5678, a handle-like word and the serial number comes from the device record\n');
   t('secrets: a clean line counts nothing', clean.guid + clean.mail + clean.serial === 0);
   t('secrets: sources/ is outside the scan', !scanned('sources/x.html') && !scanned('a/sources/y.md') && scanned('161.20-EVIDENCE.md') && scanned('research-tools/notes.txt'));
+  // readingProblems: a V3.1 divergence and a V3 pass, each with its recomputed COMPARE line and verdict
+  const evRead = [
+    'READING V3.1: date=2026-01-02 build=27.2.1 rules=96 fail=3 source=attribute checked=' + T0,
+    'READING V3.1 FAILING: ' + [...E, row32].join(' '),
+    compareLine('V3.1', compareReading([...E, row32])),
+    'VERDICT CIS V3.1: divergence 2026-01-02',
+    'READING V3: date=2026-01-03 build=27.2.1 rules=96 fail=2 source=attribute checked=' + T0,
+    'READING V3 FAILING: ' + E.join(' '),
+    compareLine('V3', compareReading(E)),
+    'VERDICT CIS V3: pass 2026-01-03',
+  ].join('\n');
+  t('reading: recomputed COMPARE lines and matching verdicts are quiet', readingProblems(evRead).length === 0);
+  t('reading: a COMPARE line that says pass over a divergent set fires', readingProblems(evRead.replace('READING V3 FAILING: ' + E.join(' '), 'READING V3 FAILING: ' + E[0] + ' ' + row32)).some((p) => p.includes('COMPARE V3 differs')));
+  t('reading: a verdict that disagrees with its COMPARE line fires', readingProblems(evRead.replace('VERDICT CIS V3.1: divergence', 'VERDICT CIS V3.1: pass')).some((p) => p.includes('VERDICT CIS V3.1 reads pass')));
+  t('reading: blocked over a non-BLOCKED last reading fires', readingProblems(evRead.replace('VERDICT CIS V3: pass', 'VERDICT CIS V3: blocked')).some((p) => p.includes('last READING line is not BLOCKED')));
+  // docsProblems: a minimal good set of texts, then recipe 22 left Draft while VERDICT R22 reads pass
+  const evDocs = 'VERDICT APPSTORE: pass 2026-01-02\nCHECKPOINT RECLOCK: GO 2026-01-02\nVERDICT R22: pass 2026-01-02';
+  const r21 = ['> One Mac, and ' + R21_BANNER_PHRASE + '.', ...Array.from({ length: R21_STEPS }, (_, i) => '### Step ' + (i + 1) + ': x'), '#### Block the Mac App Store', '#### Turn on Recovery Lock'].join('\n');
+  const r22 = '---\nstatus: Approved\n---\n**Doc ID:** RE-259 · **Status:** Approved';
+  const reg = '| RE-259 | docs/recipes/22-mac-location-services.md | t | Guide | Approved |';
+  const r23d = '4. 2.6.3.5 Ensure X: a Mac with none meets the item.';
+  t('docs: texts that agree with the evidence are quiet', docsProblems(evDocs, r21, r22, r23d, reg).length === 0);
+  t('docs: recipe 22 left Draft under a passing VERDICT R22 fires', docsProblems(evDocs, r21, r22.replace('status: Approved', 'status: Draft'), r23d, reg).some((p) => p.includes('frontmatter status reads Draft')));
   if (n !== EXPECT_CASES) failed.push('fixture cases ' + n + ', expected ' + EXPECT_CASES);
   return failed.length ? bad(failed) : ok(EXPECT_CASES + ' fixture cases behave as designed');
 });
@@ -284,6 +381,27 @@ check('V-161.20-NOSECRETS', () => {
   if (evidence === null) problems.push(EVIDENCE_FILE + ' is missing');
   else problems.push(...parseReadings(evidence).problems);
   return problems.length ? bad(problems) : ok('no secret-shaped token across ' + files.length + ' text files; every READING line matches its marker form');
+});
+
+// ── V-161.20-READING ──────────────────────────────────────────────────────────────────────────
+check('V-161.20-READING', () => {
+  const { dir, missing } = phaseDir();
+  if (!dir) return bad([missing]);
+  const evidence = readFile(dir + '/' + EVIDENCE_FILE);
+  if (evidence === null) return bad([EVIDENCE_FILE + ' is missing']);
+  const problems = readingProblems(evidence);
+  return problems.length ? bad(problems) : ok(live(evidence, 'COMPARE ').length + ' COMPARE lines equal their recomputed lines and ' + live(evidence, 'VERDICT CIS ').length + ' VERDICT CIS lines follow them');
+});
+
+// ── V-161.20-DOCS ─────────────────────────────────────────────────────────────────────────────
+check('V-161.20-DOCS', () => {
+  const { dir, missing } = phaseDir();
+  if (!dir) return bad([missing]);
+  const texts = [dir + '/' + EVIDENCE_FILE, RECIPE21, RECIPE22, RECIPE23, REGISTRY].map((f) => [f, readFile(f)]);
+  const gone = texts.filter(([, t]) => t === null).map(([f]) => f + ' is missing');
+  if (gone.length) return bad(gone);
+  const problems = docsProblems(...texts.map(([, t]) => t));
+  return problems.length ? bad(problems) : ok('recipes 21, 22 and 23 and the RE-259 registry row agree with the evidence log');
 });
 
 // ── Run (only as the main module, so a mutation run can import the helpers) ────────────────────────
