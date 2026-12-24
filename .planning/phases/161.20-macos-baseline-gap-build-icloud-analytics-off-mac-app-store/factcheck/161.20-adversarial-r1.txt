@@ -1,0 +1,210 @@
+ADVERSARIAL REVIEW: Phase 161.20 changed lines, recipes 21, 22, 23, 13 and 18, and the RE-259 registry row
+
+I changed no file and ran no validation leaf. Pin results come from reading and searching the leaf sources, so rerun the leaves after any edit.
+
+Finder count: 55 (three parallel Finders returned 76 raw items, merged to 55)
+Adversary disproved: 22
+
+Referee confirmed 29 findings
+
+There are no Critical or High findings: 14 are Medium, 14 Low and 1 Info. The Adversary rated RV-1 High; the Referee set it to Medium.
+
+"05-SUMMARY" and "08-SUMMARY" are the phase's 161.20-05-SUMMARY.md and 161.20-08-SUMMARY.md. Every file is in docs/recipes/.
+
+**MEDIUM**
+
+**RV-1 | Medium | 22-mac-location-services.md:252 (also 41, 185, 241, 246)**
+- **Quote:** "The Location Services file wasn't owned by root"
+- **Wrong:** 05-SUMMARY:97-99 says the write landed in a per-host file and no plain file was created. The recipe's owner checks point at the plain file. Lines 41 and 246 call the per-host file only a fallback.
+- **Fix:**
+  - At 252, say the write landed in the per-host file under ByHost, that no plain `com.apple.locationd.plist` was created, and that the owner was read on the per-host file.
+  - Add a short pointer to that reading at 41, 185, 241 and 246.
+  - Keep the per-host path out of the `sh` code blocks, because leaf 161.10 rejects it there.
+
+**RV-2 | Medium | 13-macos-zero-trust-compliant-device-access.md:133**
+- **Quote:** "To keep Macs below a major macOS version out of a baseline"
+- **Wrong:** A compliance policy only marks a Mac. D-34 calls this gate report-only, and the baseline profiles still reach the Mac.
+- **Fix:** "To mark Macs below a major macOS version as noncompliant without changing..."
+
+**RV-3 | Medium | 13-macos-zero-trust-compliant-device-access.md:133 and 18-mac-ddm-software-updates.md:96**
+- **Quote:** "so that the update deadline comes before Intune marks the Mac"
+- **Wrong:** "At least" allows an equal schedule. Recipe 18:87 puts the deadline at the first Install Time after the delay, and 18:85 leaves the start point unclear. An equal schedule can therefore mark the Mac first.
+- **Fix:** Keep "at least", which D-35 locks. Change "comes before" to "can come before", and add: "An equal value can still mark the Mac first."
+
+**RV-4 | Medium | 18-mac-ddm-software-updates.md:96**
+- **Quote:** "If a compliance policy marks Macs below a minimum macOS version as noncompliant"
+- **Wrong:** This also covers recipe 13's main policy, whose schedule recipe 13:169 says stays as it is.
+- **Fix:** "If a second compliance policy that holds only **Minimum OS version** marks Macs noncompliant, set its..."
+
+**RV-5 | Medium | 13-macos-zero-trust-compliant-device-access.md:139 (gap left by 133)**
+- **Quote:** "Assign the policy to a group that holds every Mac you want to reach resources."
+- **Wrong:** Nothing says who gets the second policy. A Mac with only that policy escapes the no-policy default in Step 5. The Conditional Access effect isn't stated either.
+- **Fix:** Add: "Assign the second policy only to Macs that this policy also reaches. When it marks a Mac noncompliant, policy 1 can block that Mac once it's **On** (reasoning, not a Microsoft statement)."
+
+**RV-6 | Medium | 23-mac-cis-level-1-compliance.md:518**
+- **Quote:** "listed 5 Macs, and 2 of them reported a result. None was an exception Mac."
+- **Wrong:** 08-SUMMARY:79 says the 5 are device objects, 3 of them stale, and both live Macs reported. The line reads as if three Macs failed to report. "Exception Mac" is also undefined. The FLEET VIEW marker in Document B has the same loose wording.
+- **Fix:** "the two groups held 5 device objects, 3 of them stale. Both live Macs reported a result." Delete the exception sentence.
+
+**RV-7 | Medium | 23-mac-cis-level-1-compliance.md:514**
+- **Quote:** "read the reading of record that recipe 24 Step 7 describes"
+- **Wrong:** Recipe 24:517 describes the next scheduled scan, about a day after a restart. 08-SUMMARY:42 says this scan was started by hand about three and a half days after one, because the scheduled run had stopped.
+- **Fix:** Drop "that recipe 24 Step 7 describes", and add that the scan was started by hand more than three days after a restart.
+
+**RV-8 | Medium | 23-mac-cis-level-1-compliance.md:98 and 21-mac-secure-baseline.md:601**
+- **Quote (21:601):** "only one read so far in which all ten passed"
+- **Wrong:** The 2026-12-23 reading at 23:516 failed only rows 19 and 88, so it qualifies too. Line 23:98 makes the matching claim about those two rows.
+- **Fix:** Name both scans, 2026-12-14 and 2026-12-23 UTC, in each sentence.
+
+**RV-9 | Medium | 23-mac-cis-level-1-compliance.md:128-131**
+- **Quote:** "no reading follows that addition"
+- **Wrong:** The readings at 514 and 516 follow it, and rows 53 to 56 are in neither failing set.
+- **Fix:** In all four rows: "and the readings of 2026-12-22 and 2026-12-23 UTC, after that addition, read the rule passing."
+
+**RV-10 | Medium | 23-mac-cis-level-1-compliance.md:94**
+- **Quote:** "twelve minutes after a restart on 2026-12-15 UTC read it passing"
+- **Wrong:** Row 26's notes stop there. They omit the 2026-12-22 failure and the 2026-12-23 pass.
+- **Fix:** Append both readings, and say the failure's cause isn't known.
+
+**RV-11 | Medium | 21-mac-secure-baseline.md:620 (also 601)**
+- **Quote:** "Read the rules from the next scheduled scan after a restart"
+- **Wrong:** The advice implies that waiting clears a false failure. Row 26 failed more than three days after a restart.
+- **Fix:** Append: "**[PILOT]** On 2026-12-22 UTC a scan more than three days after a restart still failed the Mail smart reply rule, and its cause isn't known."
+
+**RV-12 | Medium | 23-mac-cis-level-1-compliance.md:54 (also 19 and 42)**
+- **Quote:** "One build-group reading is recorded"
+- **Wrong:** Verification now holds later build-group readings, including one divergence.
+- **Fix:** Make the three lines plural, and add the 2026-12-22 (3 fail) and 2026-12-23 (2 fail) results at 54. Leave the banner at 21 alone, because leaf 161.12:60 pins it.
+
+**RV-13 | Medium | 22-mac-location-services.md:275 (against changed lines 69 and 277)**
+- **Quote:** "So add `timeZone` to the existing Time Server profile"
+- **Wrong:** On a baseline Mac, that profile can be recipe 21 Step 8's shared one. Editing it would fix the zone for script-route Macs too.
+- **Fix:** Add: "Don't add `timeZone` to recipe 21 Step 8's shared payload. Copy its `timeServer` value instead."
+
+**RV-14 | Medium | 22-mac-location-services.md:277**
+- **Quote:** "can take a payload of this type that carries only `timeServer`"
+- **Wrong:** The note doesn't say that a baseline Mac on the Time Server route then holds two such payloads. Recipes 21:546 and 23:346 do.
+- **Fix:** Add that sentence, and tag which payload wins `[PILOT]`.
+
+**LOW**
+
+**RV-15 | Low | 13-macos-zero-trust-compliant-device-access.md:21**
+- **Quote:** "This recipe hasn't been pilot-tested in a tenant."
+- **Wrong:** Line 135 now records a tenant reading.
+- **Fix:** Add: "except for Step 4's second compliance policy, which one Mac read on 2026-12-19."
+
+**RV-16 | Low | 22-mac-location-services.md:9**
+- **Quote:** "a community method, unproven on those versions"
+- **Wrong:** "Those versions" includes macOS 27, which passed on one Mac (lines 19 and 21).
+- **Fix:** "a community method, unproven on macOS 15 and 26".
+
+**RV-17 | Low | 22-mac-location-services.md:250**
+- **Quote:** "a wrong city was set by hand"
+- **Wrong:** 05-SUMMARY:80 says a wrong zone was set with a command. 05-SUMMARY:102 says the settings-pane route is limited in this state.
+- **Fix:** "a wrong time zone was set with `systemsetup -settimezone`".
+
+**RV-18 | Low | 22-mac-location-services.md:252 and 296**
+- **Quote:** "The custom attribute read `ls=1 tzauto=1 tztimed=1`."
+- **Wrong:** 05-SUMMARY:101 says the first run still showed the old state. Only the run after the restart read this.
+- **Fix:** "After a restart, the custom attribute read..."
+
+**RV-19 | Low | 21-mac-secure-baseline.md:546**
+- **Quote:** "affects that write is `[PILOT]`"
+- **Wrong:** Recipe 22:252-254 answers this for one macOS 27.2.1 Mac.
+- **Fix:** Append: "**[PILOT]** On 2026-12-19 a Mac on macOS 27.2.1 that held the forced key passed recipe 22's Step 8 test, and no other version was read."
+
+**RV-20 | Low | 21-mac-secure-baseline.md:466**
+- **Quote:** "the admins who read those read this one, and this recipe changes no role"
+- **Wrong:** The same paragraph names a separate view permission that a custom role might not hold.
+- **Fix:** Add: "An admin with a custom role needs the view permission above (reasoning, not a Microsoft statement)." This changes no role, so D-24 holds.
+
+**RV-21 | Low | 21-mac-secure-baseline.md:466**
+- **Quote:** "the pilot needed no role change"
+- **Wrong:** Document B records only that no role changed, not that none was needed.
+- **Fix:** "the pilot made no role change".
+
+**RV-22 | Low | 21-mac-secure-baseline.md:446**
+- **Quote:** "The benchmark says the toggle appears only when a personal Apple Account is signed in"
+- **Wrong:** The paraphrase is accurate, but the saved source is Tenable's copy. It has no link and no claim-ledger row. The hand check gives no path and no expected state.
+- **Fix:** Name and link Tenable's copy, add a ledger row, label the conclusion as reasoning, and give the path and the expected state (off).
+
+**RV-23 | Low | 21-mac-secure-baseline.md:57**
+- **Quote:** "Find every object that already carries a setting this recipe sets"
+- **Wrong:** The list below it has no App Store or Recovery Lock item.
+- **Fix:** Add one item that covers both.
+
+**RV-24 | Low | 21-mac-secure-baseline.md:21**
+- **Quote:** "a pilot Mac read both on 2026-12-18 and 2026-12-19"
+- **Wrong:** The App Store block was read on 2026-12-18 and Recovery Lock on 2026-12-19. The line reads as both on both days.
+- **Fix:** "a pilot Mac read the App Store block on 2026-12-18 and Recovery Lock on 2026-12-19".
+
+**RV-25 | Low | 21-mac-secure-baseline.md:605**
+- **Quote:** "The pilot readings of 2026-12-14 follow each item"
+- **Wrong:** What the User Sees omits that the App Store won't open and that recoveryOS asks for a password.
+- **Fix:** Add one sentence for each, with its dated pilot reading (2026-12-18 and 2026-12-22).
+
+**RV-26 | Low | 23-mac-cis-level-1-compliance.md:520**
+- **Quote:** "but it covers one Mac"
+- **Wrong:** The reason for staying a Draft ignores the two new readings.
+- **Fix:** Append: "The readings of 2026-12-22 and 2026-12-23 UTC cover one Mac too, and the first failed row 26 with no known cause."
+
+**RV-27 | Low | 23-mac-cis-level-1-compliance.md:516**
+- **Quote:** "into the other build group"
+- **Wrong:** The recipe never defines a second build group.
+- **Fix:** "into a second group that takes the same baseline".
+
+**RV-28 | Low | 13-macos-zero-trust-compliant-device-access.md:133 and 22-mac-location-services.md:48**
+- **Quote (13:133):** "(reasoning, not a Microsoft statement `[ASSUMED]`)"
+- **Wrong:** Recipe 13 now uses `[ASSUMED]` and `[PILOT]` without defining them. Recipe 22's legend covers only the plain tag.
+- **Fix:** Define both tags in recipe 13. In both recipes, add: "A bold **[PILOT]** tag with a date marks a pilot reading."
+
+**INFO**
+
+**RV-29 | Info | 21-mac-secure-baseline.md:628**
+- **Quote:** "On a pilot Mac that `macOS Baseline - Recovery Lock` reaches, run the Step 6 check"
+- **Wrong:** Microsoft's article says Intel Macs can't have Recovery Lock, so they can't read the expected `1`. Line 464 already quotes the Apple silicon prerequisite, so the evidence is mixed.
+- **Fix:** "On a pilot Mac with Apple silicon that..."
+
+**HUNT LIST RESULTS**
+
+**1. Claims beyond the readings: defects found.**
+- See RV-1, 6, 7, 17, 18, 21 and 24.
+- The other dated pilot lines match Document B on date and field.
+- The unread items are stated as unread, and recipe 21's count of three unread tags is right.
+
+**2. Tenant values and identifiers: none found in the changed lines.**
+- A search for V3 and V3.1 across docs/recipes returned nothing.
+- The time zone names in recipe 22 are Apple's published examples.
+- No Recovery Lock password detail appears.
+
+**3. Moved pinned strings: none found.**
+- The Step headings, the count strings, "four of them weren't exercised" and recipe 23's banner still match their leaves.
+- This was a source check of the leaves, some of them read only in part.
+
+**4. Broken anchors or links: none found.** The new relative links resolve to real headings. External URLs weren't fetched.
+
+**5. Quotations missing from their source: none found.**
+- Every direct vendor quotation in the changed lines matches its saved source.
+- The one sourcing gap is the paraphrase in RV-22.
+
+**6. Contradictions: 17 findings.** See RV-4, 8 to 16, 19, 23 and 25 to 28, plus RV-1 for recipe 22's own steps. The known candidates:
+- **(a) Real:** RV-15. Only the banner needs to change; the later "hasn't been pilot-tested" sentences cover points still unread.
+- **(b) Real:** RV-16.
+- **(c) Partly real:** RV-19 covers line 546. The statement that recipe 22 wasn't on the 2026-12-14 Mac is still true, so leave line 83. The two-payload question also stays open, because the pilot used the script route.
+- **(d) Real:** RV-6. The term is defined nowhere in recipe 23.
+- **(e) Not a defect:** The row already says it's the stricter option and tags its effect on Intune packages `[PILOT]`. The default choice is unaffected. Two Finders wanted a caution there, so adding one is optional.
+
+**7. Locked decisions: one contradiction.**
+- RV-2's wording contradicts D-34, which calls the gate report-only.
+- No confirmed finding argues against a locked decision. RV-3 (D-35) and RV-20 (D-24) add caveats only.
+- **Question for the orchestrator:** should D-35's "at least" become "longer than"?
+
+The RE-259 registry row is clean: its path, title, type and Approved status match recipe 22.
+
+**REAL, BUT OUTSIDE THE TARGET (not in the count of 29)**
+- **Fix before any push:** 161.20-06-SUMMARY.md:94, 161.20-08-SUMMARY.md:106 and 166, and 161.20-11-SUMMARY.md:185 state a tenant compliance schedule, and the repository is public. I don't repeat it here. Reword the lines without the value. I didn't check whether they're already pushed.
+- **Recipe 24:194:** It says script-route Macs "take no Time Server payload", which contradicts 22:277 and 23:346.
+- **Recipe 24:517:** It has the same stale "only one read so far" claim as RV-8.
+- **Older defects that predate the phase:**
+  - Recipe 18:21's not-pilot-tested banner conflicts with 18:19.
+  - Recipe 23:180 and 23:450 hold stale counts.

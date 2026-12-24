@@ -1538,7 +1538,7 @@ Plans:
 
 ### Phase 999.57: timeServer for Macs on recipe 22's script route (BACKLOG)
 
-**Goal:** [Captured for future planning] Phase 161.12 D-17: ledger row 94 reads fail on recipe 22's script-route Macs and, on its Time Server route Macs, pass where `timeServer` is `time.apple.com` and fail for an organization time server unless the baseline value is tailored (projection Referee, quick 261204-06r), and recipe 22 says Macs on its script route take no Time Server payload. Decide whether those Macs get a `timeServer` route, and which value, and update the row. 2026-12-10: Phase 161.16 D-41 puts `timeServer` in recipe 21 Step 8, which also reaches script-route Macs, so recipe 22 Step 10's note that script-route Macs are a carve-out for a later phase is now stale and is corrected when this item closes; it stays open until a script-route Mac reads row 94. 2026-12-23: Phase 161.20 D-19 (161.20-11) corrected recipe 22 Step 10's note, which now says recipe 21 Step 8 gives script-route Macs a time-server-only payload with no `timeZone` key.
+**Goal:** [Captured for future planning] Phase 161.12 D-17: ledger row 94 reads fail on recipe 22's script-route Macs and, on its Time Server route Macs, pass where `timeServer` is `time.apple.com` and fail for an organization time server unless the baseline value is tailored (projection Referee, quick 261204-06r), and recipe 22 says Macs on its script route take no Time Server payload. Decide whether those Macs get a `timeServer` route, and which value, and update the row. 2026-12-10: Phase 161.16 D-41 puts `timeServer` in recipe 21 Step 8, which also reaches script-route Macs, so recipe 22 Step 10's note that script-route Macs are a carve-out for a later phase is now stale and is corrected when this item closes; it stays open until a script-route Mac reads row 94. 2026-12-23: Phase 161.20 D-19 (161.20-11) corrected recipe 22 Step 10's note, which now says recipe 21 Step 8 gives script-route Macs a time-server-only payload with no `timeZone` key. 2026-12-23: Phase 161.20 D-19 (161.20-12 review): recipe 24's note that script-route Macs take no Time Server payload is stale in the same way and is corrected when this item closes.
 **Requirements:** TBD
 **Plans:** 0 plans
 
@@ -2092,6 +2092,60 @@ Plans:
 ### Phase 999.113: SentinelOne pkg can't find its registration token on Intune installs (BACKLOG)
 
 **Goal:** [Captured for future planning] Phase 161.20 D-02 (161.20-09, 2026-12-23): Recipe 14's pre-install script writes the token to `/tmp/com.sentinelone.registration-token`, but the SentinelOne pkg preinstall reads the `com.sentinelone.registration-token` defaults domain or a file of that name next to the pkg (Intune's random temp folder), so the install aborts (PKInstall error 112; Intune shows 0x87D30143) on V3 Macs. Not a macOS 27 issue. Fix: deliver the token through a configuration profile for that domain, with the key name confirmed from SentinelOne docs, and correct recipe 14. The V3 reading ran with agent=error.
+**Requirements:** TBD
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (promote with /gsd-review-backlog when ready)
+
+### Phase 999.114: Recipe 22's Location Services write lands in the per-host file on macOS 27 (BACKLOG)
+
+**Goal:** [Captured for future planning] Phase 161.20 D-32 (161.20-12, 2026-12-23): the 161.20-05 pilot found that on macOS 27.2.1 the script's Location Services write lands in the per-host file under `ByHost` and no plain `.plist` is created, so recipe 22's `[ASSUMED]` note about `defaults` adding `.plist`, the Step 8 owner check, the follow-up owner check and the fallback wording in the prerequisites and the method text point at the wrong file (review finding RV-1; the dated pilot line was corrected in 161.20-12). Correct the method and owner-check prose without changing the Step 5 and Step 7 fenced blocks unless a new hash-matched upload follows, and add the failure-state notes from 161.20-05 (the greyed automatic time zone switch, and `systemsetup -settimezone` to set a wrong zone).
+**Requirements:** TBD
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (promote with /gsd-review-backlog when ready)
+
+### Phase 999.115: Refresh recipes 23 and 24 with the 161.20 readings of record (BACKLOG)
+
+**Goal:** [Captured for future planning] Phase 161.20 D-32 (161.20-12, 2026-12-23): the 161.20-12 review found recipe 23 and recipe 24 claims that the 2026-12-22 and 2026-12-23 UTC readings made stale, all in lines this phase left unchanged: recipe 23's Summary, ledger intro and projected count line still say one build-group reading is recorded (RV-12); ledger rows 53 to 56 say no reading follows the password addition (RV-9); row 26's notes stop at 2026-12-15 (RV-10, see 999.105); row 30's note and recipe 24 line 517 say the 2026-12-14 scan is the only clean one (RV-8); recipe 23 lines 180 and 450 hold older counts. Update them together with the leaves that pin recipe 23's Pilot slots and counts.
+**Requirements:** TBD
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (promote with /gsd-review-backlog when ready)
+
+### Phase 999.116: Docs-style verify-meaning blind spots found in 161.20 (BACKLOG)
+
+**Goal:** [Captured for future planning] Phase 161.20 D-32 (161.20-12, 2026-12-23): a frontmatter KEEP row in `scripts/docs-style/_DISPOSITIONS.tsv` is keyed by kind and file only, so once a recipe has one, every later frontmatter change on that recipe (including `status` and `applies_to`) passes verify-meaning unseen; recipes 13, 18, 21, 22 and 23 now carry such rows. Separately, verify-meaning's JUDGE WORKLIST lists a changed line whose only modal sits inside a vendor quotation that the new line keeps (recipe 22's Summary). Give frontmatter findings an evidence part, and skip modals inside quotations in the worklist.
+**Requirements:** TBD
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (promote with /gsd-review-backlog when ready)
+
+### Phase 999.117: Owner and orchestrator rulings owed from the 161.20 review (BACKLOG)
+
+**Goal:** [Captured for future planning] Phase 161.20 D-32 (161.20-12, 2026-12-23): (1) RV-3 argues that D-35's "at least the Delay in Days" lets an equal schedule mark a Mac before its update deadline, so recipes 13 and 18 may need "longer than" or a hedge; D-35 is locked, so nothing changed. (2) Three 161.20 plan SUMMARYs (06, 08 and 11) record the tenant's noncompliance schedule for recipe 13's pilot compliance policy in words; 06 and 08 are already on origin. Rule whether that is a tenant value under the privacy rule and what, if anything, changes before the push. (3) The same reading differs from recipe 13's one-day schedule, which D-35 keeps; rule whether recipe 13 or the tenant changes.
+**Requirements:** TBD
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (promote with /gsd-review-backlog when ready)
+
+### Phase 999.118: Recipe additions the 161.20 review asked for (BACKLOG)
+
+**Goal:** [Captured for future planning] Phase 161.20 D-32 (161.20-12, 2026-12-23): new content outside the phase's write-back: recipe 21 Step 1's inventory list has no App Store or Recovery Lock item (RV-23); recipe 21's What the User Sees has no line for the blocked App Store or the recoveryOS password prompt (RV-25); recipes 13 and 22 use `[ASSUMED]` and the bold dated `[PILOT]` form without a legend (RV-28); recipe 18's not-pilot-tested banner conflicts with its Summary (pre-existing).
+**Requirements:** TBD
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (promote with /gsd-review-backlog when ready)
+
+### Phase 999.119: Pilot reads owed from phase 161.20 (BACKLOG)
+
+**Goal:** [Captured for future planning] Phase 161.20 D-26 and D-21 (161.20-12, 2026-12-23): read on a build-group Mac and record dated: the scheduled 6-month Recovery Lock rotation (configured, not observed); whether unassigning the Recovery Lock policy clears the password; a macOS 26 Mac under the minimum-OS-only compliance policy; recipe 22 on an Ethernet-only Mac, on macOS 15, on macOS 26 and with a Standard user turning a switch off; and recipe 21's whole-recipe owner pilot, which stays owed (161.16 D-44). The VPP app update read stays with 999.98.
 **Requirements:** TBD
 **Plans:** 0 plans
 

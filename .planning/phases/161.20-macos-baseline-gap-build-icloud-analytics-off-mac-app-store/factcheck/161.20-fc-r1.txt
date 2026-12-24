@@ -1,0 +1,12 @@
+## 161.20 Fact-Check Result
+
+| # | Doc | Text (first 12 words) | Verdict | Ledger IDs | Reason |
+|---|---|---|---|---|---|
+| 14 | Recipe 21, Step 6 | CIS item 2.6.3.5 (Share iCloud Analytics) has no Apple setting and no | UNSUPPORTED | none | The wording is what checklist item 10 asks for, and the pilot line matches `ICLOUD ANALYTICS READ`. However, no ledger row supports "no Apple setting and no mSCP rule" or the benchmark statement about when the toggle appears, and neither is labeled as reasoning or as measured. Add a ledger row for each, or label the absence as measured by a search. |
+| 16 | Recipe 21, Block the Mac App Store | Create one settings catalog profile for the App Store and name it | CHECKLIST | A01, A02, A03, A10, A11 | Item 24. All the quotations match. "so neither one blocks the App Store on a Mac" is inferred from the `introduced: n/a` schema lines and has no explicit reasoning label. Its wording as a reading of those lines meets item 7, but not item 24. |
+| 27 | Recipe 21, Turn on Recovery Lock | To read the lock on a Mac, run mSCP's check for `os_recovery_lock_enable` | UNSUPPORTED | L01, L02, A04 | The command, the expected result, the Apple sentence and the pilot line all match. "because mSCP's compliance script runs its checks as root" is an mSCP statement with no ledger quote and no label. L01 and L02 show only the check command and its result. |
+| 53 | Recipe 23, supplemental item 4 | 2.6.3.5 Ensure Share iCloud Analytics Is Disabled: the toggle shows only when | CHECKLIST | none | Item 24. The content matches item 16. The general toggle behavior and the conclusion "so a Mac with none meets the item" have no source or reasoning label here. Document B holds one Mac's reading, which doesn't establish the general rule. |
+| 58 | Recipe 23, Verification | **[PILOT]** On 2026-12-22 the custom attribute view across both build groups listed | CHECKLIST | none | Item 18. The values and date match `FLEET VIEW`, and the line says that they don't gate a reading of record. "exception Mac" isn't defined in this line or anywhere in the packet's text of recipe 23. |
+| n/a (context line) | Recipe 22, front matter `applies_to` | ADE-enrolled, Intune-managed Macs on macOS 15, 26 or 27 that a root | CHECKLIST | none | Item 12. This unchanged line still calls the method "unproven on those versions", which includes macOS 27. That conflicts with `VERDICT R22: pass` and the new Summary and banner. It isn't an added line, so it's unnumbered and not counted in TOTALS. |
+
+TOTALS: entries=58 supported=53 not_supported=5

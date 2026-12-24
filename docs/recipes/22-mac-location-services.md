@@ -6,7 +6,7 @@ doc_type: Guide
 platform: macOS
 last_verified: 2026-12-23
 review_by: 2027-03-23
-applies_to: ADE-enrolled, Intune-managed Macs on macOS 15, 26 or 27 that a root Intune shell script (a community method, unproven on those versions) aims to keep on the right time zone, or that take a fixed time zone from the Time Server payload, assigned to a location pilot group, then a location group
+applies_to: ADE-enrolled, Intune-managed Macs on macOS 15, 26 or 27 that a root Intune shell script (a community method, read on one macOS 27 Mac and unproven on macOS 15 and 26) aims to keep on the right time zone, or that take a fixed time zone from the Time Server payload, assigned to a location pilot group, then a location group
 audience: admin
 ---
 
@@ -247,9 +247,9 @@ The owner check for the Location Services file. If its owner reads `root:wheel` 
 
 Ethernet-only Macs. If any Mac in scope runs Ethernet-only, repeat the test with Wi-Fi off and record the result `[PILOT]`. The script doesn't power Wi-Fi on.
 
-**[PILOT]** On 2026-12-19 one Mac on macOS 27.2.1 ran this test with the script frequency set to every 1 day. Before the run, the owner of each file was recorded, Location Services and **Set time zone automatically using your current location** were turned off, and a wrong city was set by hand. Intune then reported the script and the custom attribute as Succeeded.
+**[PILOT]** On 2026-12-19 one Mac on macOS 27.2.1 ran this test with the script frequency set to every 1 day. Before the run, the owner of each file was recorded, Location Services and **Set time zone automatically using your current location** were turned off, and a wrong time zone was set with `systemsetup -settimezone`. Intune then reported the script and the custom attribute as Succeeded.
 
-**[PILOT]** On 2026-12-19 the Location Services toggle and **Set time zone automatically** read on, and the time zone corrected itself with nobody touching Date & Time, so the Mac passed. The custom attribute read `ls=1 tzauto=1 tztimed=1`. The Location Services file wasn't owned by root, and both `timed` files had the `_timed:_timed` owner.
+**[PILOT]** On 2026-12-19 the Location Services toggle and **Set time zone automatically** read on, and the time zone corrected itself with nobody touching Date & Time, so the Mac passed. After a restart, the custom attribute read `ls=1 tzauto=1 tztimed=1`. The Location Services setting landed in the per-host file under `ByHost`, no plain `com.apple.locationd.plist` was created, and the per-host file wasn't owned by root, and both `timed` files had the `_timed:_timed` owner.
 
 **[PILOT]** On 2026-12-19 the same Mac also took the shared payload in recipe 21 Step 8. Its forced `TMAutomaticTimeOnlyEnabled` key stayed set, and its time server stayed in place.
 
@@ -276,6 +276,8 @@ Deliver the payload through the Intune settings catalog if it exposes the Time S
 
 **CIS Level 1 note.** The CIS time server rule reads the payload's `timeServer` key and expects `time.apple.com` as its value. Set `timeServer` beside the zone in this same payload, because Apple's file lists `multiple: false` for the payload, which means one copy (reasoning, not an Apple statement). An organization time server makes [recipe 23](23-mac-cis-level-1-compliance.md) read that rule as failing, unless the mSCP baseline's value is tailored. Macs on the script route can take a payload of this type that carries only `timeServer`: recipe 21 Step 8 gives each Mac it reaches one, with no `timeZone` key (Step 1). Apple's file describes `timeServer` as "The NTP server to connect to. In macOS 10.13 and later, only one time server is supported." and `timeZone` as "The time zone path location string in `/usr/share/zoneinfo/`; for example, `America/Denver` or `Zulu`.", so a payload without `timeZone` sets no fixed zone (reasoning, not an Apple statement).
 
+If the existing Time Server payload on a baseline Mac is recipe 21 Step 8's shared one, don't add `timeZone` to it, because it reaches every baseline Mac, including Macs on the script route. Copy its `timeServer` value into the new profile instead (reasoning, not an Apple statement). A Mac on this route then holds two payloads that carry `timeServer`, and Apple's file says the last one installed wins, so which one applies is `[PILOT]`.
+
 ## What the User Sees
 
 Each item here is `[PILOT]` unless a saved source states it, because one pilot Mac on macOS 27 read only some of them (Step 8). The Setup Assistant shows the Location Services pane, and the user can still skip it. The script notification doesn't appear, because Step 6 hides it. The two switches, Location Services and **Set time zone automatically**, are expected to turn on, at once or after a restart `[PILOT]`.
@@ -293,7 +295,7 @@ Check one Mac per macOS version before you widen the assignment. Read the Intune
 - [ ] Under **Devices** > **By platform** > **macOS** > **Organize devices** > **Custom attributes for macOS**, open the attribute. Microsoft says "The output echoed by the script is reported in the Result column." The Result reads `ls=1 tzauto=1 tztimed=1` and the expected zone. Here `tztimed=1` means that both `timed` items read 1 and both `timed` files have the `_timed:_timed` owner.
 - [ ] On the Mac, take the Step 8 command-line readings: the zone, `sudo defaults read` of each item and the owner of each file. They show what the script wrote, not that macOS honors it. The Step 8 pass condition is the test of that.
 
-**[PILOT]** On 2026-12-19 the pilot Mac on macOS 27 read Succeeded for the script and the custom attribute, and the attribute's Result read `ls=1 tzauto=1 tztimed=1`. Location Services and automatic time zone read on, and the zone corrected itself.
+**[PILOT]** On 2026-12-19 the pilot Mac on macOS 27 read Succeeded for the script and the custom attribute, and after a restart the attribute's Result read `ls=1 tzauto=1 tztimed=1`. Location Services and automatic time zone read on, and the zone corrected itself.
 
 Not read in that pilot: an Ethernet-only Mac `[PILOT]`, macOS 15 and 26 `[PILOT]`, and a Standard user turning a switch off `[PILOT]`.
 

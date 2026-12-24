@@ -18,7 +18,7 @@ audience: admin
 
 Following this recipe yields a Microsoft Entra tenant in which macOS access to all resources requires a Mac that Intune marks compliant, and in which users on Secure Enclave Macs are meant to meet the phishing-resistant authentication strength (whether they do is UNVERIFIED and not pilot-tested). The recipe is macOS-only and configures the tenant, not a device. [Recipe 11](11-mac-platform-sso-secure-enclave-key.md) and [recipe 12](12-mac-platform-sso-password-sync.md) build the Macs, and this recipe doesn't repeat their steps. You prepare the tenant, set up compliance, create the Conditional Access policies, and roll them out in stages.
 
-> This recipe hasn't been pilot-tested in a tenant.
+> This recipe hasn't been pilot-tested in a tenant, except Step 4's second compliance policy, which one Mac read on 2026-12-19.
 
 > Fact-check note: five sentences were reworded, and the adversarial-review fixes were added, after the last independent check. None has been judged again.
 
@@ -130,13 +130,13 @@ A compliance policy defines what a compliant Mac is. Microsoft warns that withou
    | 26 | Every Mac in your fleet registers during Setup Assistant on macOS 26 or later (path A2 in recipes 11 and 12). | `Minimum OS version` = `26`. Microsoft states that a device that doesn't meet the minimum OS version requirement is noncompliant. |
    | 15.3 | Your fleet includes Macs that use the registration-after-enrollment branch on macOS 15.3 or later (path A1). | `Minimum OS version` = `15.3`. Stated as reasoning, not as a Microsoft statement: Macs on macOS 15.3 or later meet this setting. |
 
-   To keep Macs below a major macOS version out of a baseline without changing this policy's grace period for its other settings, create a second compliance policy that holds only **Minimum OS version**, set to the version that the baseline needs. Set its **Mark device noncompliant** schedule (Step 6) to at least the group's **Delay in Days** from [recipe 18](18-mac-ddm-software-updates.md#step-3-choose-the-values), so that the update deadline comes before Intune marks the Mac (reasoning, not a Microsoft statement). Microsoft's [macOS compliance settings page](https://learn.microsoft.com/en-us/intune/device-security/compliance/ref-macos-settings) says "A device that doesn't meet the minimum OS version requirement is considered to be noncompliant." Each compliance policy carries its own actions for noncompliance (reasoning, not a Microsoft statement `[ASSUMED]`).
+   To mark Macs below a major macOS version as noncompliant without changing this policy's grace period for its other settings, create a second compliance policy that holds only **Minimum OS version**, set to the version that the baseline needs. Set its **Mark device noncompliant** schedule (Step 6) to at least the group's **Delay in Days** from [recipe 18](18-mac-ddm-software-updates.md#step-3-choose-the-values), so that the update deadline comes before Intune marks the Mac (reasoning, not a Microsoft statement). Microsoft's [macOS compliance settings page](https://learn.microsoft.com/en-us/intune/device-security/compliance/ref-macos-settings) says "A device that doesn't meet the minimum OS version requirement is considered to be noncompliant." Each compliance policy carries its own actions for noncompliance (reasoning, not a Microsoft statement `[ASSUMED]`).
 
    **[PILOT]** On 2026-12-19 a pilot group took a second policy with **Minimum OS version** set to `27` and no other setting, and a Mac on macOS 27 read compliant. No Mac in the pilot's groups ran macOS 26, so the state of a Mac below the minimum wasn't read.
 
 4. Leave every password setting out of this policy. Microsoft warns that requiring a password in a compliance policy automatically expires the existing password for all accounts on the device, including those created by LAPS and Platform SSO. The [Local Password Policy (Passcode)](../admin-setup-macos/03-configuration-profiles.md#local-password-policy-passcode) section of the configuration-profiles guide explains why the corpus leaves password expiration not configured. For CIS Level 1 password values on Secure Enclave Macs, see the [password-policy decision in recipe 23](23-mac-cis-level-1-compliance.md#password-policy).
 
-5. Assign the policy to a group that holds every Mac you want to reach resources. Step 5 sets what happens to a Mac that receives no compliance policy.
+5. Assign the policy to a group that holds every Mac you want to reach resources. Step 5 sets what happens to a Mac that receives no compliance policy. If you create the second policy that item 3 describes, assign it to the same group (reasoning, not a Microsoft statement).
 
 ### Step 5: Set the default for devices with no compliance policy
 
