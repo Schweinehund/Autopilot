@@ -600,6 +600,41 @@ This build creates no Conditional Access policy. Give the following specificatio
 
 Leave the policy in report-only until the sign-in logs show that the policy wouldn't block any account that you need.
 
+### Step 18: Turn off the services with a Remediation
+
+- Files: [cis-l1-services-detect.ps1](../../assets/recipes/28-windows-11-cis-l1-delivery/remediations/cis-l1-services-detect.ps1) and [cis-l1-services-remediate.ps1](../../assets/recipes/28-windows-11-cis-l1-delivery/remediations/cis-l1-services-remediate.ps1)
+- Type: Remediation (a detection script and a remediation script)
+- Placeholders: none
+- Target: `<BUILD_A_GROUP>` only
+
+This delivery found no settings catalog, endpoint security, or update ring setting that turns off the 15 services in the table, so a separate Remediation does it. The check in [recipe 27](27-windows-11-cis-l1-compliance.md#steps) stays detection-only and changes no setting.
+
+Create the Remediation as [recipe 27 Step 2](27-windows-11-cis-l1-compliance.md#step-2-create-the-remediation) describes for the check, with two differences: attach both scripts, and assign it to `<BUILD_A_GROUP>` only. Set **Run this script using the logged-on credentials** to No, **Enforce script signature check** to No, and **Run script in 64-bit PowerShell** to Yes. Set the schedule to hourly.
+
+For each listed service that exists on the device, the detection script reports a problem when its start value isn't `4` (Disabled) or the service is running. The remediation script then disables the service and stops it, and it stops the services that depend on it first. It never installs a service or creates a missing one, and it names each service that it fails to change. It leaves alone the Windows Subsystem for Linux service (row 82.10, an exception) and the four Xbox services, which the policy in Step 11 delivers.
+
+A device retrieves a new Remediation assignment once every 8 hours, and after a restart or a user sign-in ([Deploy Remediations](https://learn.microsoft.com/en-us/intune/device-management/tools/deploy-remediations), page date 2026-11-04). Run the Remediation on demand once after you assign it, as [recipe 27 Step 3](27-windows-11-cis-l1-compliance.md#step-3-run-it-once-on-demand) describes for the check.
+
+| CIS | Service | Passes when |
+|---|---|---|
+| 82.3 | `Browser` | Start `4`, or not installed |
+| 82.7 | `IISADMIN` | Start `4`, or not installed |
+| 82.8 | `irmon` | Start `4`, or not installed |
+| 82.11 | `FTPSVC` | Start `4`, or not installed |
+| 82.13 | `sshd` | Start `4`, or not installed |
+| 82.20 | `RpcLocator` | Start `4` |
+| 82.22 | `RemoteAccess` | Start `4` |
+| 82.24 | `simptcp` | Start `4`, or not installed |
+| 82.26 | `sacsvr` | Start `4`, or not installed |
+| 82.27 | `SSDPSRV` | Start `4` |
+| 82.28 | `upnphost` | Start `4` |
+| 82.29 | `WMSvc` | Start `4`, or not installed |
+| 82.32 | `WMPNetworkSvc` | Start `4`, or not installed |
+| 82.33 | `icssvc` | Start `4` |
+| 82.36 | `W3SVC` | Start `4`, or not installed |
+
+The Remediation runs every hour, so a service that you start again is disabled again until you unassign the Remediation (Rollback/Recovery).
+
 ## Verification
 
 The baseline lands in the background. Microsoft states: "ESP doesn't track security policies, such as device restrictions, but these policies are installed in the background." ([Set up the Enrollment Status Page](https://learn.microsoft.com/intune/device-enrollment/windows/setup-status-page), page date 2026-11-10). A user can reach the desktop before the settings apply.
