@@ -84,8 +84,9 @@ def git_show(rev, path):
 
 
 def changed_files(base):
+    # check=True: a bad BASE or a run outside a repo must fail, not check zero files and PASS.
     out = subprocess.run(["git", "diff", "--name-only", base],
-                         capture_output=True, text=True).stdout
+                         capture_output=True, text=True, check=True).stdout
     # .planning/STATE.md: the harness rewrites it at every plan boundary; it is planning state, not docs prose (999.49 IN-05).
     return [f for f in out.split() if f.endswith(".md") and f != ".planning/STATE.md"]
 
@@ -126,12 +127,14 @@ def check_frontmatter(f, old, new, add):
     a, b = frontmatter(old.split("\n")), frontmatter(new.split("\n"))
     if a != b:
         # The changed lines are the evidence, so each change gets its own
-        # fingerprint and a KEEP goes stale on the next edit (999.116).
+        # fingerprint and a KEEP goes stale on the next edit (999.116). A change
+        # that only moves lines leaves `changed` empty; the whole new frontmatter
+        # is then the evidence, so it never gets the old empty-evidence id.
         changed = [x for x in a if x not in b] + [x for x in b if x not in a]
         add("frontmatter", f, 0,
             "YAML frontmatter changed. It is metadata with a controlled "
             "vocabulary (audience:, owner:, doc_id), never prose.",
-            " | ".join(changed))
+            " | ".join(changed) or " | ".join(b))
 
 
 def check_spans(f, old, new, add):
@@ -303,7 +306,7 @@ def run(base, disp_path):
     files = changed_files(base)
     # git diff names paths from the repo root; read them from there, not the cwd (999.116).
     root = subprocess.run(["git", "rev-parse", "--show-toplevel"],
-                          capture_output=True, text=True).stdout.strip()
+                          capture_output=True, text=True, check=True).stdout.strip()
     for f in files:
         old = git_show(base, f)
         if old is None:
@@ -331,7 +334,11 @@ def main():
     base = sys.argv[1]
     disp_path = (sys.argv[sys.argv.index("--dispositions") + 1]
                  if "--dispositions" in sys.argv else DISPOSITIONS)
-    files, findings, live, worklist, disp = run(base, disp_path)
+    try:
+        files, findings, live, worklist, disp = run(base, disp_path)
+    except subprocess.CalledProcessError as e:
+        first = (e.stderr or "").strip().split("\n")[0]
+        sys.exit(f"verify-meaning: git failed, nothing checked: {first}")
 
     if "--json" in sys.argv:
         print(json.dumps({"findings": live, "judge_worklist": worklist}, indent=2))
@@ -455,6 +462,20 @@ def self_test():
     print(f"  [{'ok' if fm_ok else 'FAIL'}] two frontmatter changes get two fingerprints")
     print(f"  [{'ok' if abs_ok else 'FAIL'}] default dispositions path is absolute")
     failed += (not fm_ok) + (not abs_ok)
+    # 261224-bbq: a moved-lines-only change must not get the old empty-evidence id,
+    # and a bad BASE must raise instead of checking zero files.
+    moved = []
+    check_frontmatter("fixture.md", "---\na: 1\nb: 2\n---\n", "---\nb: 2\na: 1\n---\n",
+                      lambda k, f, line, why, ev: moved.append(fingerprint(k, f, ev)))
+    move_ok = len(moved) == 1 and moved[0] != fingerprint("frontmatter", "fixture.md", "")
+    try:
+        changed_files("nosuchrev-261224-bbq")
+        rev_ok = False
+    except subprocess.CalledProcessError:
+        rev_ok = True
+    print(f"  [{'ok' if move_ok else 'FAIL'}] a moved-lines-only frontmatter change has evidence")
+    print(f"  [{'ok' if rev_ok else 'FAIL'}] a bad BASE raises instead of passing")
+    failed += (not move_ok) + (not rev_ok)
 
     print(f"\n{'PASS' if not failed else 'FAIL'}: {len(cases) + 1 - failed}/"
           f"{len(cases) + 1} self-test assertions")
