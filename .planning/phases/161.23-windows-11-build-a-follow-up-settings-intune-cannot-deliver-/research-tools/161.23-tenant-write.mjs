@@ -66,7 +66,7 @@ function cis23Init() {
   g.__cis161_reads = g.__cis161_reads || 0;
   g.__cis161_tripped = g.__cis161_tripped || 0;
   g.__cis1623w = g.__cis1623w || { ids: {}, buildA: null, writes: 0, errors: [], names: {}, parts: {}, sealed: {}, snap: {}, ringSnap: {},
-    settings: {}, ringBody: null, sent: {} };
+    settings: {}, ringBody: null, sent: {}, scriptKeys: {} };
   return g.__cis1623w;
 }
 function cis23E(id) { return encodeURIComponent(String(id)); }
@@ -220,7 +220,15 @@ async function createScript(key, detectKey, remedKey) {
   const f = await cis23Register('script', key, key);
   if (f.blocked) return { blocked: f.blocked };
   if (f.found > 1) return { blocked: 'duplicate' };
-  if (f.found === 1) return { route: 'graph', ok: true, existed: true };
+  if (f.found === 1) {
+    // An object already carrying the name is trusted only after the same read-back as a fresh create (its content may have drifted).
+    st.scriptKeys[key] = { detectKey, remedKey };
+    const v = await readBackScript(key, detectKey, remedKey);
+    if (v.readback === 'match') return { route: 'graph', ok: true, existed: true };
+    delete st.ids[key];
+    delete st.scriptKeys[key];
+    return v.blocked || v.refused ? v : { refused: 'existing-mismatch' };
+  }
   const w = await cis23Call('POST', CIS23_KIND.script.path, { '@odata.type': CIS23_SCRIPT_TYPE, displayName: name, publisher: pub, version: '1',
     runAsAccount: 'system', runAs32Bit: false, enforceSignatureCheck: false, roleScopeTagIds: ['0'],
     detectionScriptContent: d.b64, remediationScriptContent: r.b64 });
@@ -228,6 +236,7 @@ async function createScript(key, detectKey, remedKey) {
   if (w.blocked) return { blocked: w.blocked };
   if (w.dropped || !w.body || !w.body.id) return { blocked: 'noid' };
   st.ids[key] = w.body.id;
+  st.scriptKeys[key] = { detectKey, remedKey };
   return { route: 'graph', ok: true, existed: false };
 }
 // The object's script text is hashed here and goes nowhere else. remedKey is optional (the check Remediation is read by its detection).
@@ -259,8 +268,14 @@ async function assignScript(key, groupId) {
   if (!cis23GroupOk(groupId === undefined ? cis23Init().buildA : groupId)) return { refused: 'group' };
   const known = cis23Known(key);
   if (!known) return { refused: 'unrecorded' };
+  const sk = cis23Init().scriptKeys[key];
+  if (!sk) return { refused: 'unverified' };
   const no = await cis23Foreign(known);
   if (no) return no;
+  // The content is read back against the sealed hashes immediately before the assignment: an object that drifted since the create is never assigned.
+  const v = await readBackScript(key, sk.detectKey, sk.remedKey);
+  if (v.blocked || v.refused) return v;
+  if (v.readback !== 'match') return { refused: 'content' };
   const w = await cis23Call('POST', cis23ScriptPath(known) + '/assign', { deviceHealthScriptAssignments: [{ target: cis23Target(cis23Init().buildA),
     runRemediationScript: true, runSchedule: { '@odata.type': CIS23_HOURLY, interval: 1 } }] });
   return w.blocked ? { blocked: w.blocked } : { ok: true };
@@ -277,13 +292,226 @@ async function readScriptAssignments(key) {
     hourly: sch['@odata.type'] === CIS23_HOURLY && Number(sch.interval) > 0 ? Number(sch.interval) : 0 };
 }
 
+// ---- the check upload (D-20): a PATCH of the existing check Remediation's detection script, read back by hash ----
+async function updateDetection(key, detectKey) {
+  const st = cis23Init();
+  const known = cis23Known(key);
+  if (!known) return { refused: 'unrecorded' };
+  const d = st.sealed[detectKey];
+  if (!d) return { refused: 'unsealed' };
+  const w = await cis23Call('PATCH', cis23ScriptPath(known), { '@odata.type': CIS23_SCRIPT_TYPE, detectionScriptContent: d.b64 });
+  if (w.blocked === '400') return { route: 'portal', status: 400 };
+  if (w.blocked) return { blocked: w.blocked };
+  const v = await readBackScript(key, detectKey);
+  return v.blocked || v.refused ? v : Object.assign({ route: 'graph', ok: true }, v);
+}
+// Rollback of the Remediation (D-09): an empty assignment list for a registered script, so the device stops running it.
+async function clearScriptAssignment(key) {
+  const known = cis23Known(key);
+  if (!known) return { refused: 'unrecorded' };
+  const no = await cis23Foreign(known);
+  if (no) return no;
+  const w = await cis23Call('POST', cis23ScriptPath(known) + '/assign', { deviceHealthScriptAssignments: [] });
+  if (w.blocked) return { blocked: w.blocked };
+  const r = await cis23Paged(cis23ScriptPath(known) + '/assignments');
+  return r.blocked ? { ok: true, blocked: r.blocked } : { ok: true, targets: r.items.length };
+}
+
+// ---- value helpers ----
+// Keys sorted, and arrays sorted by their elements' text: a settings collection is a set, and Graph may return it in another order.
+function cis23Canon(o) {
+  if (Array.isArray(o)) return '[' + o.map(cis23Canon).sort().join(',') + ']';
+  if (o && typeof o === 'object') return '{' + Object.keys(o).sort().map((k) => JSON.stringify(k) + ':' + cis23Canon(o[k])).join(',') + '}';
+  return JSON.stringify(o === undefined ? null : o);
+}
+// A settings tree -> multiset of 'definition=value' lines (children included, collections one line per element, lower case).
+function cis23Flatten(node, out) {
+  if (Array.isArray(node)) { node.forEach((n) => cis23Flatten(n, out)); return out; }
+  if (!node || typeof node !== 'object') return out;
+  if (node.settingInstance) return cis23Flatten(node.settingInstance, out);
+  if (typeof node.settingDefinitionId === 'string') {
+    const d = node.settingDefinitionId.toLowerCase();
+    if (node.choiceSettingValue) {
+      out.push(d + '=' + String(node.choiceSettingValue.value).toLowerCase());
+      cis23Flatten(node.choiceSettingValue.children, out);
+    } else if (node.choiceSettingCollectionValue) {
+      out.push(d + '=' + node.choiceSettingCollectionValue.map((v) => String(v.value).toLowerCase()).sort().join('|'));
+      node.choiceSettingCollectionValue.forEach((v) => cis23Flatten(v.children, out));
+    } else if (node.simpleSettingValue) out.push(d + '=' + String(node.simpleSettingValue.value));
+    else if (node.simpleSettingCollectionValue) out.push(d + '=' + node.simpleSettingCollectionValue.map((v) => String(v.value)).sort().join('|'));
+    else if (node.groupSettingCollectionValue) node.groupSettingCollectionValue.forEach((g) => { out.push(d + '=group'); cis23Flatten(g.children, out); });
+    else if (node.groupSettingValue) { out.push(d + '=group'); cis23Flatten(node.groupSettingValue.children, out); }
+    else out.push(d + '=');
+  }
+  return out;
+}
+function cis23Diff(want, got) {
+  const left = {};
+  got.forEach((l) => { left[l] = (left[l] || 0) + 1; });
+  let missing = 0;
+  want.forEach((l) => { if (left[l]) left[l]--; else missing++; });
+  return { missing, extra: Object.keys(left).reduce((n, l) => n + left[l], 0) };
+}
+function cis23Copy(o) { return o === undefined ? undefined : JSON.parse(JSON.stringify(o)); }
+
+// ---- the 4.4.2 update (D-11, D-12): the live policy's own settings plus the one committed setting ----
+var CIS23_SETTING_TYPE = '#microsoft.graph.deviceManagementConfigurationSetting';
+// Registers the policy by its private name, keeps it and all its settings privately, returns the count. After a write for this key was
+// sent, a second snapshot would replace the pre-change copy the rollback needs, so it is refused.
+async function snapshotPolicy(key, nameKey) {
+  const st = cis23Init();
+  if (st.sent[key]) return { refused: 'written' };
+  const f = await cis23Register('policy', key, nameKey);
+  if (f.blocked || f.refused) return f;
+  if (f.found !== 1) return f;
+  const id = st.ids[key];
+  const g = await cis23Call('GET', CIS23_KIND.policy.path + '/' + cis23E(id));
+  if (g.blocked) return { blocked: g.blocked };
+  if (g.dropped || !g.body) return { blocked: 'tripwire' };
+  const r = await cis23Paged(CIS23_KIND.policy.path + '/' + cis23E(id) + '/settings?$top=1000');
+  if (r.blocked) return { blocked: r.blocked };
+  st.snap[key] = { policy: cis23Copy(g.body), settings: cis23Copy(r.items) };
+  return { settings: r.items.length };
+}
+// The committed 4.4.2 setting instance (the wrapper or the bare instance). A whole policy body is refused.
+function stashSetting(key, json) {
+  let o = typeof json === 'string' ? JSON.parse(json) : cis23Copy(json);
+  if (!o || typeof o !== 'object' || Array.isArray(o.settings)) return { refused: 'body' };
+  if (!o.settingInstance && typeof o.settingDefinitionId === 'string') o = { '@odata.type': CIS23_SETTING_TYPE, settingInstance: o };
+  if (!o.settingInstance || typeof o.settingInstance.settingDefinitionId !== 'string') return { refused: 'body' };
+  cis23Init().settings[key] = o;
+  return { stashed: 1 };
+}
+async function addSettingFromLive(policyKey, settingKey) {
+  const st = cis23Init();
+  const known = cis23Known(policyKey);
+  const snap = st.snap[policyKey];
+  if (!known || !snap) return { refused: 'unrecorded' };
+  const add = st.settings[settingKey];
+  if (!add) return { refused: 'setting' };
+  if (!snap.settings.length) return { refused: 'empty' }; // a PUT built from nothing would wipe the policy
+  const inst = add.settingInstance;
+  const def = inst.settingDefinitionId.toLowerCase();
+  // D-11: the parent option ending _0 is Disabled, and it can remove the driver's registry entry.
+  if (inst.choiceSettingValue && String(inst.choiceSettingValue.value).toLowerCase() === def + '_0') return { refused: 'disabled' };
+  if (snap.settings.some((x) => x.settingInstance && String(x.settingInstance.settingDefinitionId).toLowerCase() === def)) return { refused: 'present' };
+  const p = snap.policy;
+  const body = { name: p.name, description: typeof p.description === 'string' ? p.description : '', platforms: p.platforms, technologies: p.technologies,
+    roleScopeTagIds: cis23Copy(p.roleScopeTagIds) };
+  if (p.templateReference) body.templateReference = cis23Copy(p.templateReference);
+  body.settings = snap.settings.map((x) => ({ '@odata.type': CIS23_SETTING_TYPE, settingInstance: cis23Copy(x.settingInstance) }));
+  body.settings.push({ '@odata.type': CIS23_SETTING_TYPE, settingInstance: cis23Copy(inst) });
+  st.sent[policyKey] = true;
+  const w = await cis23Call('PUT', CIS23_KIND.policy.path + '/' + cis23E(known), body);
+  if (w.blocked === '400') return { route: 'portal', status: 400 };
+  if (w.blocked) return { blocked: w.blocked };
+  const r = await cis23Paged(CIS23_KIND.policy.path + '/' + cis23E(known) + '/settings?$top=1000');
+  if (r.blocked) return { updated: true, blocked: r.blocked };
+  // Every setting that was live before must be there unchanged (canonical text of its instance); what is left over is the new one.
+  const left = {};
+  r.items.forEach((x, i) => { const c = cis23Canon(x.settingInstance); (left[c] = left[c] || []).push(i); });
+  let others = 0;
+  snap.settings.forEach((x) => { const l = left[cis23Canon(x.settingInstance)]; if (l && l.length) { l.pop(); others++; } });
+  const rest = [].concat(...Object.keys(left).map((c) => left[c].map((i) => r.items[i])));
+  const newOk = rest.length === 1 && (() => { const d = cis23Diff(cis23Flatten(inst, []), cis23Flatten(rest[0].settingInstance, [])); return d.missing === 0 && d.extra === 0; })();
+  const othersMatch = others === snap.settings.length && r.items.length === snap.settings.length + 1;
+  return { updated: true, sent: body.settings.length, readback: othersMatch && newOk ? 'match' : 'mismatch', settings: r.items.length, others, othersMatch: cis23Yn(othersMatch) };
+}
+
+// ---- the update ring (D-14, D-17): save the whole object first, send only the mode and the schedule, restore from the copy ----
+var CIS23_MODE_WORD = { autoInstallAndRebootAtScheduledTime: 'scheduled', autoInstallAtMaintenanceTime: 'maintenance',
+  autoInstallAndRebootAtMaintenanceTime: 'maintenanceReboot', autoInstallAndRebootWithoutEndUserControl: 'noUserControl' };
+// An enum word, short: the long update-mode names map to a short word so no reply carries a string over 24 characters.
+function cis23Word(m) { return CIS23_MODE_WORD[m] || (typeof m === 'string' && /^[A-Za-z]{1,24}$/.test(m) ? m : 'other'); }
+function cis23Hm(t) { const m = /^(\d{2}:\d{2})/.exec(String(t)); return m ? m[1] : 'none'; }
+function cis23HasActive(s) { return !!s && typeof s === 'object' && (/ActiveHoursInstall$/.test(String(s['@odata.type'])) || 'activeHoursStart' in s || 'activeHoursEnd' in s); }
+function cis23SchedType(s) {
+  if (!s || typeof s !== 'object') return 'none';
+  if (/ScheduledInstall$/.test(String(s['@odata.type'])) || 'scheduledInstallDay' in s) return 'scheduled';
+  return cis23HasActive(s) ? 'activeHours' : 'none';
+}
+// Every member the saved object names must match; a time compares as hh:mm:ss whatever fraction Graph adds.
+function cis23Holds(want, got) {
+  if (want === null || typeof want !== 'object') {
+    const norm = (x) => (typeof x === 'string' && /^\d{2}:\d{2}(:\d{2}(\.\d+)?)?$/.test(x) ? (x + ':00').slice(0, 8) : x);
+    return JSON.stringify(norm(want)) === JSON.stringify(norm(got));
+  }
+  return got !== null && typeof got === 'object' && Object.keys(want).every((k) => cis23Holds(want[k], got[k]));
+}
+async function snapshotRing(key, nameKey) {
+  const st = cis23Init();
+  if (st.sent[key]) return { refused: 'written' };
+  const f = await cis23Register('ring', key, nameKey);
+  if (f.blocked || f.refused) return f;
+  if (f.found !== 1) return f;
+  const id = st.ids[key];
+  const g = await cis23Call('GET', CIS23_KIND.ring.path + '/' + cis23E(id));
+  if (g.blocked) return { blocked: g.blocked };
+  if (g.dropped || !g.body) return { blocked: 'tripwire' };
+  const a = await cis23Paged(CIS23_KIND.ring.path + '/' + cis23E(id) + '/assignments');
+  if (a.blocked) return { blocked: a.blocked };
+  st.ringSnap[key] = { obj: cis23Copy(g.body), assigns: cis23Copy(a.items) };
+  return { props: Object.keys(g.body).length, assignments: a.items.length, scheduleType: cis23SchedType(g.body.installationSchedule), mode: cis23Word(g.body.automaticUpdateMode) };
+}
+// The committed ring body: only its mode and its schedule are ever sent.
+function stashRing(json) {
+  const o = typeof json === 'string' ? JSON.parse(json) : cis23Copy(json);
+  if (!o || o['@odata.type'] !== CIS23_RING_TYPE || typeof o.automaticUpdateMode !== 'string' || !o.installationSchedule) return { refused: 'body' };
+  cis23Init().ringBody = o;
+  return { stashed: 1 };
+}
+async function patchRingSchedule(key) {
+  const st = cis23Init();
+  const known = cis23Known(key);
+  if (!known || !st.ringSnap[key]) return { refused: 'unrecorded' };
+  const want = st.ringBody;
+  if (!want) return { refused: 'body' };
+  const body = { '@odata.type': CIS23_RING_TYPE, automaticUpdateMode: want.automaticUpdateMode, installationSchedule: cis23Copy(want.installationSchedule) };
+  st.sent[key] = true;
+  const w = await cis23Call('PATCH', CIS23_KIND.ring.path + '/' + cis23E(known), body);
+  if (w.blocked === '400') return { route: 'portal', status: 400 };
+  if (w.blocked) return { blocked: w.blocked };
+  const r = await cis23Call('GET', CIS23_KIND.ring.path + '/' + cis23E(known));
+  if (r.blocked) return { blocked: r.blocked };
+  if (r.dropped || !r.body) return { blocked: 'tripwire' };
+  const got = r.body.installationSchedule || {};
+  const ws = want.installationSchedule;
+  const same = r.body.automaticUpdateMode === want.automaticUpdateMode && cis23SchedType(got) === cis23SchedType(ws) &&
+    got.scheduledInstallDay === ws.scheduledInstallDay && cis23Hm(got.scheduledInstallTime) === cis23Hm(ws.scheduledInstallTime);
+  return { changed: 2, readback: same ? 'match' : 'mismatch', mode: cis23Word(r.body.automaticUpdateMode), day: cis23Word(got.scheduledInstallDay),
+    time: cis23Hm(got.scheduledInstallTime), activeHours: cis23HasActive(got) ? 'present' : 'gone' };
+}
+// Pitfall 2: sending the old mode back would not restore the active hours, so the saved schedule object goes back whole.
+async function restoreRing(key) {
+  const st = cis23Init();
+  const known = cis23Known(key);
+  const snap = st.ringSnap[key];
+  if (!known || !snap) return { refused: 'unrecorded' };
+  const saved = snap.obj;
+  const sched = saved.installationSchedule === undefined ? null : cis23Copy(saved.installationSchedule);
+  const w = await cis23Call('PATCH', CIS23_KIND.ring.path + '/' + cis23E(known), { '@odata.type': CIS23_RING_TYPE, automaticUpdateMode: saved.automaticUpdateMode, installationSchedule: sched });
+  if (w.blocked === '400') return { route: 'portal', status: 400 };
+  if (w.blocked) return { blocked: w.blocked };
+  const r = await cis23Call('GET', CIS23_KIND.ring.path + '/' + cis23E(known));
+  if (r.blocked) return { blocked: r.blocked };
+  if (r.dropped || !r.body) return { blocked: 'tripwire' };
+  const same = r.body.automaticUpdateMode === saved.automaticUpdateMode && (sched === null ? !r.body.installationSchedule : cis23Holds(sched, r.body.installationSchedule));
+  return { restored: true, readback: same ? 'match' : 'mismatch', mode: cis23Word(r.body.automaticUpdateMode), activeHours: cis23HasActive(r.body.installationSchedule) ? 'present' : 'gone' };
+}
+// The saved JSON of a snapshot (by the key it was taken under) for PRIV/work and WL only: the one call besides privateNames that returns text.
+function privateSnapshot(kind) {
+  const st = cis23Init();
+  return cis23Copy(st.snap[kind] || st.ringSnap[kind] || null);
+}
+
 // The EV TRIPWIRE line: reads made and replies dropped since the page loaded either module (the counters are shared).
 function tripwireTotals() { cis23Init(); return { reads: globalThis.__cis161_reads, tripped: globalThis.__cis161_tripped, writes: globalThis.__cis1623w.writes }; }
 // The only function that returns identifiers or error text: the orchestrator copies them to the private ledger, never to a committed file.
 function privateNames(key) { const s = cis23Init(); return key === 'ids' ? Object.assign({}, s.ids) : key === 'errors' ? s.errors.slice() : null; }
 
 globalThis.__cis1623w_fn = { setBuildA, setPrivateNames, stashScript, sealScript, findScript, createScript, readBackScript, assignScript,
-  readScriptAssignments, tripwireTotals, privateNames, allowed };
+  readScriptAssignments, updateDetection, clearScriptAssignment, snapshotPolicy, stashSetting, addSettingFromLive, snapshotRing, stashRing,
+  patchRingSchedule, restoreRing, privateSnapshot, tripwireTotals, privateNames, allowed };
 // ---- paste to here ----
 
 // ---- node-only: self-test below this line; do not paste ----
@@ -453,7 +681,9 @@ await t('create: a 400 returns the portal route and registers no id; a 403 is bl
   const d = mkCtx((m) => (m === 'GET' ? J(200, { value: [] }) : J(403, {})));
   d.F.setPrivateNames(NAMES); await sealBoth(d);
   eq(norm(await d.F.createScript('services', 'detect', 'remed')), { blocked: '403' });
-  const e = ctxWith({ list: [{ id: 'old-1', displayName: NAMES.services }] });
+  const e = ctxWith();
+  e.__state.scripts['old-1'] = { id: 'old-1', displayName: NAMES.services, runAsAccount: 'system', runAs32Bit: false,
+    detectionScriptContent: b64(DETECT), remediationScriptContent: b64(REMED) };
   await sealBoth(e);
   eq(norm(await e.F.createScript('services', 'detect', 'remed')), { route: 'graph', ok: true, existed: true });
   eq(posts(e), 0, 'no write');
@@ -483,6 +713,267 @@ await t('tripwire: a reply holding a key on the list is dropped and counted; scr
     norm(await g.F.assignScript('services')), norm(await g.F.readScriptAssignments('services')), norm(g.F.tripwireTotals()), norm(await g.F.findScript('services', 'services'))];
   eq(longStrings(outs, []), [], 'long strings');
   eq(Object.keys(g.F.privateNames('ids')), ['services']);
+});
+
+await t('create: an existing object with the wrong hash, wrong account or 32-bit is refused, its id is not kept, and nothing is posted', async () => {
+  for (const drift of [{ detectionScriptContent: b64('altered') }, { remediationScriptContent: b64('altered') }, { runAsAccount: 'user' }, { runAs32Bit: true }]) {
+    const c = ctxWith();
+    c.__state.scripts['old-1'] = Object.assign({ id: 'old-1', displayName: NAMES.services, runAsAccount: 'system', runAs32Bit: false,
+      detectionScriptContent: b64(DETECT), remediationScriptContent: b64(REMED) }, drift);
+    await sealBoth(c);
+    eq(norm(await c.F.createScript('services', 'detect', 'remed')), { refused: 'existing-mismatch' }, JSON.stringify(Object.keys(drift)));
+    eq(Object.keys(c.F.privateNames('ids')), [], 'no id kept');
+    eq(posts(c), 0, 'no write');
+    eq(norm(await c.F.assignScript('services')), { refused: 'unrecorded' });
+  }
+});
+await t('assign: content that drifted since the create is refused with no assign POST; an unverified (found-only) script is refused', async () => {
+  const c = ctxWith();
+  await sealBoth(c);
+  await c.F.createScript('services', 'detect', 'remed');
+  c.__state.scripts['id-1'].detectionScriptContent = b64('drift');
+  eq(norm(await c.F.assignScript('services')), { refused: 'content' });
+  c.__state.scripts['id-1'].detectionScriptContent = b64(DETECT);
+  c.__state.scripts['id-1'].runAsAccount = 'user';
+  eq(norm(await c.F.assignScript('services')), { refused: 'content' });
+  eq(c.__calls.filter((x) => x.path.endsWith('/assign')).length, 0, 'no assign POST');
+  c.__state.scripts['id-1'].runAsAccount = 'system';
+  eq(norm(await c.F.assignScript('services')), { ok: true });
+  const f = ctxWith();
+  await sealBoth(f);
+  f.__state.scripts['old-1'] = { id: 'old-1', displayName: NAMES.services };
+  await f.F.findScript('services', 'services');
+  eq(norm(await f.F.assignScript('services')), { refused: 'unverified' });
+});
+
+// ---- self-test, task 2: the check upload, the live-plus-one policy update, the ring snapshot, patch and restore, the rollback ----
+const NAMES2 = Object.assign({ secopt: 'Private Policy Name 5', ring: 'Private Ring Name 5' }, NAMES);
+const PTYPE = '#microsoft.graph.deviceManagementConfigurationSetting';
+const choice = (id, v, children) => ({ '@odata.type': PTYPE, settingInstance: {
+  '@odata.type': '#microsoft.graph.deviceManagementConfigurationChoiceSettingInstance', settingDefinitionId: id, settingInstanceTemplateReference: null,
+  choiceSettingValue: { value: v, settingValueTemplateReference: null, children: children || [] } } });
+const simple = (id, v) => ({ '@odata.type': PTYPE, settingInstance: {
+  '@odata.type': '#microsoft.graph.deviceManagementConfigurationSimpleSettingInstance', settingDefinitionId: id, settingInstanceTemplateReference: null,
+  simpleSettingValue: { value: v } } });
+const LIVE = () => [choice('dev_a', 'dev_a_1', [simple('dev_a_child', 5).settingInstance]), simple('dev_b', 'text'),
+  { '@odata.type': PTYPE, settingInstance: { settingDefinitionId: 'dev_c', simpleSettingCollectionValue: [{ value: 'z' }, { value: 'y' }] } }];
+const NEWDEF = 'dev_smb';
+const NEWSET = (parent) => choice(NEWDEF, NEWDEF + '_' + (parent === undefined ? 1 : parent), [choice(NEWDEF + '_child', NEWDEF + '_child_4').settingInstance]);
+// A mocked policy and ring surface. The policy's settings come back with an id each; a PUT replaces them; `mutAfter` changes what the tenant then returns.
+function polGraph(opts) {
+  opts = opts || {};
+  return (m, p, body, st) => {
+    st.pol = st.pol || { id: 'pol-1', name: NAMES2.secopt, description: 'd', platforms: 'windows10', technologies: 'mdm', roleScopeTagIds: ['0'],
+      templateReference: { templateId: '', templateFamily: 'none' }, settings: opts.live || LIVE() };
+    st.ring = st.ring || { id: 'ring-1', displayName: NAMES2.ring, '@odata.type': '#microsoft.graph.windowsUpdateForBusinessConfiguration',
+      automaticUpdateMode: 'autoInstallAtMaintenanceTime', prereleaseFeatures: 'notAllowed', userPauseAccess: 'disabled', deadlineForQualityUpdatesInDays: 3,
+      installationSchedule: { '@odata.type': '#microsoft.graph.windowsUpdateActiveHoursInstall', activeHoursStart: '08:00:00.0000000', activeHoursEnd: '17:00:00.0000000' } };
+    if (m === 'GET' && /^deviceManagement\/configurationPolicies\?/.test(p)) return J(200, { value: [{ id: 'pol-1', name: st.pol.name }].concat(opts.dupe ? [{ id: 'pol-2', name: st.pol.name }] : []) });
+    if (m === 'GET' && p === 'deviceManagement/configurationPolicies/pol-1') return J(200, Object.assign({}, st.pol, { settings: undefined }));
+    if (m === 'GET' && /^deviceManagement\/configurationPolicies\/pol-1\/settings/.test(p)) {
+      return J(200, { value: st.pol.settings.map((x, i) => ({ id: String(i), settingInstance: Object.assign({}, x.settingInstance) })) });
+    }
+    if (m === 'PUT' && p === 'deviceManagement/configurationPolicies/pol-1') {
+      if (opts.put400) return J(400, { error: { code: 'x', message: 'y' } });
+      st.put = body;
+      st.pol.settings = JSON.parse(JSON.stringify(body.settings));
+      if (opts.mutAfter) opts.mutAfter(st.pol.settings);
+      return J(204, undefined);
+    }
+    if (m === 'GET' && /^deviceManagement\/deviceConfigurations\?/.test(p)) return J(200, { value: [{ id: 'ring-1', displayName: st.ring.displayName }] });
+    if (m === 'GET' && p === 'deviceManagement/deviceConfigurations/ring-1') return J(200, st.ring);
+    if (m === 'GET' && p === 'deviceManagement/deviceConfigurations/ring-1/assignments') return J(200, { value: [{ id: 'a0', target: { groupId: 'ga-9' } }, { id: 'a1', target: { groupId: 'ga-8' } }] });
+    if (m === 'PATCH' && p === 'deviceManagement/deviceConfigurations/ring-1') {
+      st.ringPatch = (st.ringPatch || []).concat([body]);
+      if (opts.patch400) return J(400, {});
+      const sch = body.installationSchedule;
+      const tod = (x) => (typeof x === 'string' && x.length === 8 ? x + '.0000000' : x);
+      st.ring.automaticUpdateMode = body.automaticUpdateMode;
+      st.ring.installationSchedule = sch && opts.sticky ? Object.assign({}, st.ring.installationSchedule, sch) : sch && Object.assign({}, sch,
+        sch.scheduledInstallTime ? { scheduledInstallTime: tod(sch.scheduledInstallTime) } : {}, sch.activeHoursStart ? { activeHoursStart: tod(sch.activeHoursStart), activeHoursEnd: tod(sch.activeHoursEnd) } : {});
+      return J(204, undefined);
+    }
+    return graph(opts)(m, p, body, st);
+  };
+}
+function ctx2(opts) {
+  const c = mkCtx(polGraph(opts));
+  c.F.setBuildA(BUILD_A);
+  c.F.setPrivateNames(NAMES2);
+  return c;
+}
+const RING_BODY = { '@odata.type': '#microsoft.graph.windowsUpdateForBusinessConfiguration', automaticUpdateMode: 'autoInstallAndRebootAtScheduledTime',
+  installationSchedule: { '@odata.type': '#microsoft.graph.windowsUpdateScheduledInstall', scheduledInstallDay: 'everyday', scheduledInstallTime: '03:00:00' },
+  prereleaseFeatures: 'notAllowed', userPauseAccess: 'disabled' };
+const methodCalls = (c, m) => c.__calls.filter((x) => x.method === m);
+
+await t('updateDetection: the PATCH holds only the type and the detection content, the read-back hashes it; a 400 is the portal route', async () => {
+  const c = ctx2();
+  c.__state.scripts['chk-1'] = { id: 'chk-1', displayName: NAMES2.check, runAsAccount: 'system', runAs32Bit: false, detectionScriptContent: b64('old') };
+  c.F.stashScript('chk', b64(DETECT)); await c.F.sealScript('chk', sha(DETECT));
+  eq(norm(await c.F.updateDetection('chk', 'chk')), { refused: 'unrecorded' });
+  eq(c.__calls.length, 0, 'no call before the lookup');
+  eq(norm(await c.F.findScript('chk', 'check')), { found: 1 });
+  const r = norm(await c.F.updateDetection('chk', 'chk'));
+  eq(Object.keys(methodCalls(c, 'PATCH')[0].body), ['@odata.type', 'detectionScriptContent']);
+  eq([r.route, r.detectHash, r.runAsSystem, r.bits64, r.readback], ['graph', 'yes', 'yes', 'yes', 'match']);
+  const p4g = mkCtx((m, p, b, st) => (m === 'PATCH' ? J(400, {}) : graph()(m, p, b, st)));
+  p4g.__state.scripts['chk-1'] = { id: 'chk-1', displayName: NAMES2.check };
+  p4g.F.setPrivateNames(NAMES2); p4g.F.stashScript('chk', b64(DETECT)); await p4g.F.sealScript('chk', sha(DETECT)); await p4g.F.findScript('chk', 'check');
+  eq(norm(await p4g.F.updateDetection('chk', 'chk')), { route: 'portal', status: 400 });
+});
+await t('updateDetection: an unsealed key is refused with no PATCH', async () => {
+  const c = ctx2();
+  c.__state.scripts['chk-1'] = { id: 'chk-1', displayName: NAMES2.check };
+  await c.F.findScript('chk', 'check');
+  eq(norm(await c.F.updateDetection('chk', 'chk')), { refused: 'unsealed' });
+  eq(methodCalls(c, 'PATCH').length, 0);
+});
+await t('snapshotPolicy: registers the policy by its private name and keeps the settings privately; two matches register nothing', async () => {
+  const c = ctx2();
+  eq(norm(await c.F.snapshotPolicy('secopt', 'secopt')), { settings: 3 });
+  eq(Object.keys(c.F.privateNames('ids')), ['secopt']);
+  const snap = norm(c.F.privateSnapshot('secopt'));
+  eq([snap.settings.length, snap.policy.name], [3, NAMES2.secopt]);
+  const d = ctx2({ dupe: true });
+  eq(norm(await d.F.snapshotPolicy('secopt', 'secopt')), { found: 2 });
+  eq(Object.keys(d.F.privateNames('ids')), []);
+});
+await t('addSettingFromLive: the PUT is every live setting unchanged plus the one new setting; the read-back counts the others', async () => {
+  const c = ctx2();
+  await c.F.snapshotPolicy('secopt', 'secopt');
+  c.F.stashSetting('smb', JSON.stringify(NEWSET()));
+  const r = norm(await c.F.addSettingFromLive('secopt', 'smb'));
+  eq([r.readback, r.settings, r.others, r.othersMatch], ['match', 4, 3, 'yes']);
+  const put = c.__state.put;
+  eq(put.settings.length, 4);
+  eq(put.settings.slice(0, 3).map((x) => x.settingInstance.settingDefinitionId), ['dev_a', 'dev_b', 'dev_c']);
+  eq(put.settings[3].settingInstance.settingDefinitionId, NEWDEF);
+  eq([put.name, put.description, put.platforms, put.technologies, put.roleScopeTagIds, put.templateReference],
+    [NAMES2.secopt, 'd', 'windows10', 'mdm', ['0'], { templateId: '', templateFamily: 'none' }]);
+  eq(put.settings.some((x) => 'id' in x), false, 'no setting id in the body');
+});
+await t('addSettingFromLive: the Disabled parent option, a setting already present, a missing snapshot and an empty policy are refused with no PUT', async () => {
+  const c = ctx2();
+  c.F.stashSetting('smb', JSON.stringify(NEWSET()));
+  c.F.stashSetting('off', JSON.stringify(NEWSET(0)));
+  eq(norm(await c.F.addSettingFromLive('secopt', 'smb')), { refused: 'unrecorded' });
+  await c.F.snapshotPolicy('secopt', 'secopt');
+  eq(norm(await c.F.addSettingFromLive('secopt', 'off')), { refused: 'disabled' });
+  eq(norm(await c.F.addSettingFromLive('secopt', 'nokey')), { refused: 'setting' });
+  const dup = ctx2({ live: LIVE().concat([NEWSET()]) });
+  await dup.F.snapshotPolicy('secopt', 'secopt'); dup.F.stashSetting('smb', JSON.stringify(NEWSET()));
+  eq(norm(await dup.F.addSettingFromLive('secopt', 'smb')), { refused: 'present' });
+  const empty = ctx2({ live: [] });
+  await empty.F.snapshotPolicy('secopt', 'secopt'); empty.F.stashSetting('smb', JSON.stringify(NEWSET()));
+  eq(norm(await empty.F.addSettingFromLive('secopt', 'smb')), { refused: 'empty' });
+  eq([methodCalls(c, 'PUT').length, methodCalls(dup, 'PUT').length, methodCalls(empty, 'PUT').length], [0, 0, 0]);
+  eq(norm(c.F.stashSetting('whole2', JSON.stringify({ name: 'x', settings: [NEWSET()] }))), { refused: 'body' });
+});
+await t('addSettingFromLive: another setting changed by the write reads othersMatch no and a mismatch; a 400 is the portal route', async () => {
+  const c = ctx2({ mutAfter: (s) => { s[1].settingInstance.simpleSettingValue.value = 'other'; } });
+  await c.F.snapshotPolicy('secopt', 'secopt'); c.F.stashSetting('smb', JSON.stringify(NEWSET()));
+  const r = norm(await c.F.addSettingFromLive('secopt', 'smb'));
+  eq([r.readback, r.others, r.othersMatch], ['mismatch', 2, 'no']);
+  const p = ctx2({ put400: true });
+  await p.F.snapshotPolicy('secopt', 'secopt'); p.F.stashSetting('smb', JSON.stringify(NEWSET()));
+  eq(norm(await p.F.addSettingFromLive('secopt', 'smb')), { route: 'portal', status: 400 });
+});
+await t('addSettingFromLive: the read-back tolerates a reordered collection and extra instance fields but not a dropped child', async () => {
+  const ok = ctx2({ mutAfter: (s) => { s[2].settingInstance.simpleSettingCollectionValue.reverse(); } });
+  await ok.F.snapshotPolicy('secopt', 'secopt'); ok.F.stashSetting('smb', JSON.stringify(NEWSET()));
+  eq(norm(await ok.F.addSettingFromLive('secopt', 'smb')).othersMatch, 'yes');
+  const bad = ctx2({ mutAfter: (s) => { s[0].settingInstance.choiceSettingValue.children = []; } });
+  await bad.F.snapshotPolicy('secopt', 'secopt'); bad.F.stashSetting('smb', JSON.stringify(NEWSET()));
+  eq(norm(await bad.F.addSettingFromLive('secopt', 'smb')).othersMatch, 'no');
+});
+await t('snapshotPolicy and snapshotRing: refused once a write for that key was sent, so the saved copy stays the pre-change one', async () => {
+  const c = ctx2();
+  await c.F.snapshotPolicy('secopt', 'secopt'); c.F.stashSetting('smb', JSON.stringify(NEWSET()));
+  await c.F.addSettingFromLive('secopt', 'smb');
+  eq(norm(await c.F.snapshotPolicy('secopt', 'secopt')), { refused: 'written' });
+  eq(norm(c.F.privateSnapshot('secopt')).settings.length, 3, 'the saved copy is the live one before the write');
+  await c.F.snapshotRing('ring', 'ring'); c.F.stashRing(JSON.stringify(RING_BODY));
+  await c.F.patchRingSchedule('ring');
+  eq(norm(await c.F.snapshotRing('ring', 'ring')), { refused: 'written' });
+});
+await t('snapshotRing: keeps the whole object and its assignments privately and returns counts and words only', async () => {
+  const c = ctx2();
+  const r = norm(await c.F.snapshotRing('ring', 'ring'));
+  eq(r, { props: 8, assignments: 2, scheduleType: 'activeHours', mode: 'maintenance' });
+  const snap = norm(c.F.privateSnapshot('ring'));
+  eq([snap.obj.installationSchedule.activeHoursStart, snap.assigns.length], ['08:00:00.0000000', 2]);
+  eq(c.F.privateSnapshot('nothing'), null);
+});
+await t('patchRingSchedule: sends only the type, the mode and the schedule; 03:00:00.0000000 reads as 03:00; the active hours are gone', async () => {
+  const c = ctx2();
+  eq(norm(await c.F.patchRingSchedule('ring')), { refused: 'unrecorded' });
+  await c.F.snapshotRing('ring', 'ring');
+  eq(norm(await c.F.patchRingSchedule('ring')), { refused: 'body' });
+  c.F.stashRing(JSON.stringify(RING_BODY));
+  const r = norm(await c.F.patchRingSchedule('ring'));
+  eq(r, { changed: 2, readback: 'match', mode: 'scheduled', day: 'everyday', time: '03:00', activeHours: 'gone' });
+  const body = c.__state.ringPatch[0];
+  eq(Object.keys(body), ['@odata.type', 'automaticUpdateMode', 'installationSchedule']);
+  eq(body.installationSchedule.scheduledInstallTime, '03:00:00');
+});
+await t('patchRingSchedule: a read-back still holding active-hours members reports activeHours present; a 400 is the portal route', async () => {
+  const c = ctx2({ sticky: true });
+  await c.F.snapshotRing('ring', 'ring'); c.F.stashRing(JSON.stringify(RING_BODY));
+  const r = norm(await c.F.patchRingSchedule('ring'));
+  eq([r.activeHours, r.time, r.day], ['present', '03:00', 'everyday']);
+  const p = ctx2({ patch400: true });
+  await p.F.snapshotRing('ring', 'ring'); p.F.stashRing(JSON.stringify(RING_BODY));
+  eq(norm(await p.F.patchRingSchedule('ring')), { route: 'portal', status: 400 });
+});
+await t('patchRingSchedule: a day other than the committed one in the tenant reads a mismatch', async () => {
+  const m = mkCtx((me, pa, bo, st) => { const x = polGraph()(me, pa, bo, st); if (me === 'PATCH' && st.ring) st.ring.installationSchedule.scheduledInstallDay = 'sunday'; return x; });
+  m.F.setBuildA(BUILD_A); m.F.setPrivateNames(NAMES2);
+  await m.F.snapshotRing('ring', 'ring'); m.F.stashRing(JSON.stringify(RING_BODY));
+  const r = norm(await m.F.patchRingSchedule('ring'));
+  eq([r.readback, r.day], ['mismatch', 'sunday']);
+});
+await t('restoreRing: re-sends the saved mode and the saved schedule object whole, active hours included, and reads it back by value', async () => {
+  const c = ctx2();
+  eq(norm(await c.F.restoreRing('ring')), { refused: 'unrecorded' });
+  await c.F.snapshotRing('ring', 'ring'); c.F.stashRing(JSON.stringify(RING_BODY));
+  await c.F.patchRingSchedule('ring');
+  const r = norm(await c.F.restoreRing('ring'));
+  eq(r, { restored: true, readback: 'match', mode: 'maintenance', activeHours: 'present' });
+  const back = c.__state.ringPatch[1];
+  eq(Object.keys(back), ['@odata.type', 'automaticUpdateMode', 'installationSchedule']);
+  eq([back.automaticUpdateMode, back.installationSchedule['@odata.type'], back.installationSchedule.activeHoursStart, back.installationSchedule.activeHoursEnd],
+    ['autoInstallAtMaintenanceTime', '#microsoft.graph.windowsUpdateActiveHoursInstall', '08:00:00.0000000', '17:00:00.0000000']);
+});
+await t('clearScriptAssignment: an empty list to a registered script only; a foreign target or an unregistered id is refused with no POST', async () => {
+  const c = ctxWith();
+  await sealBoth(c);
+  eq(norm(await c.F.clearScriptAssignment('services')), { refused: 'unrecorded' });
+  await c.F.createScript('services', 'detect', 'remed');
+  await c.F.assignScript('services');
+  const n = posts(c);
+  eq(norm(await c.F.clearScriptAssignment('services')), { ok: true, targets: 0 });
+  const last = c.__calls.filter((x) => x.method === 'POST').pop();
+  eq([last.path.endsWith('/assign'), last.body], [true, { deviceHealthScriptAssignments: [] }]);
+  eq(posts(c), n + 1);
+  const f = ctxWith({ assigns: [{ target: { '@odata.type': '#microsoft.graph.groupAssignmentTarget', groupId: 'ga-other' } }] });
+  await sealBoth(f); await f.F.createScript('services', 'detect', 'remed');
+  const m = posts(f);
+  eq(norm(await f.F.clearScriptAssignment('services')), { refused: 'other-targets' });
+  eq(posts(f), m, 'no POST');
+});
+await t('returns: no function but privateNames and privateSnapshot returns a long string, and the tripwire counts the writes', async () => {
+  const c = ctx2();
+  c.__state.scripts['chk-1'] = { id: 'chk-1', displayName: NAMES2.check, runAsAccount: 'system', runAs32Bit: false };
+  c.F.stashScript('chk', b64(DETECT)); await c.F.sealScript('chk', sha(DETECT));
+  c.F.stashSetting('smb', JSON.stringify(NEWSET()));
+  const outs = [await c.F.findScript('chk', 'check'), await c.F.updateDetection('chk', 'chk'), await c.F.snapshotPolicy('secopt', 'secopt'),
+    await c.F.addSettingFromLive('secopt', 'smb'), await c.F.snapshotRing('ring', 'ring')];
+  c.F.stashRing(JSON.stringify(RING_BODY));
+  outs.push(await c.F.patchRingSchedule('ring'), await c.F.restoreRing('ring'), c.F.tripwireTotals());
+  eq(longStrings(norm(outs), []), [], 'long strings');
+  eq(norm(c.F.tripwireTotals()).writes, 4);
+  eq(Object.keys(c.F.privateNames('ids')).sort(), ['chk', 'ring', 'secopt']);
 });
 
 // ---- the end ----
@@ -515,6 +1006,19 @@ const pol = JSON.parse(readFileSync(rec('assets/recipes/28-windows-11-cis-l1-del
 const ring = JSON.parse(readFileSync(rec('assets/recipes/28-windows-11-cis-l1-delivery/policies/ring.json'), 'utf8'));
 const smb = (s) => s.settingInstance && s.settingInstance.settingDefinitionId === 'device_vendor_msft_policy_config_mssecurityguide_configuresmbv1clientdriver';
 const secoptSetting = pol.settings.filter(smb).length;
-const ringProps = ['automaticUpdateMode', 'installationSchedule'].filter((k) => k in ring).length;
+// The committed 4.4.2 setting and the committed ring body, through the real functions on a mock tenant: the live policy plus the one setting,
+// and a PATCH of the mode and the schedule only.
+const d = mkCtx(polGraph({ live: pol.settings.filter((x) => !smb(x)).slice(0, 5) }));
+d.F.setBuildA(BUILD_A); d.F.setPrivateNames(NAMES2);
+await d.F.snapshotPolicy('secopt', 'secopt');
+d.F.stashSetting('smb', JSON.stringify(pol.settings.find(smb)));
+const up = norm(await d.F.addSettingFromLive('secopt', 'smb'));
+await d.F.snapshotRing('ring', 'ring');
+d.F.stashRing(JSON.stringify(ring));
+const rp = norm(await d.F.patchRingSchedule('ring'));
+const ringProps = Object.keys(d.__state.ringPatch[0]).filter((k) => k !== '@odata.type').length;
+if (up.readback !== 'match' || up.othersMatch !== 'yes' || up.others !== 5 || rp.readback !== 'match' || rp.time !== '03:00' || rp.activeHours !== 'gone') {
+  console.error('dry-bodies: update ' + JSON.stringify(up) + ' ring ' + JSON.stringify(rp)); process.exit(1);
+}
 if (secoptSetting !== 1 || ringProps !== 2) { console.error('dry-bodies: setting count ' + secoptSetting + ' ring properties ' + ringProps); process.exit(1); }
 console.log('DRY BODIES: check=' + hashes.check + ' detect=' + hashes.detect + ' remediate=' + hashes.remediate + ' secoptSetting=' + secoptSetting + ' ringProps=' + ringProps + ' ' + new Date().toISOString().slice(0, 10));
