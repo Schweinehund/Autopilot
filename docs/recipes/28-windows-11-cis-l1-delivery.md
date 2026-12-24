@@ -48,8 +48,6 @@ The baseline applies after setup, not during it. Microsoft states: "ESP doesn't 
 
 These scored rows aren't delivered and read as failing:
 
-- **4.4.2** and **82.3, 82.7, 82.8, 82.11, 82.20, 82.22, 82.24, 82.26 to 82.29, 82.32, 82.33, and 82.36.** This delivery found no settings catalog, endpoint security, or update ring setting for them.
-- **104.4.** The install day takes effect only under a scheduled install mode (Step 15).
 - **107.1 to 107.6.** The Windows LAPS policy isn't deployed (Step 7).
 
 Seven user rights rows that the benchmark sets to no account (90.1, 90.3, 90.9, 90.11, 90.18, 90.23, and 90.28) are check-only: the Windows default grants them to no account, and the device refused the policy form of an empty list.
@@ -58,7 +56,7 @@ Seven user rights rows that the benchmark sets to no account (90.1, 90.3, 90.9, 
 
 Create the policies in the order of the steps. Steps 1 to 7 are the lower-risk policies. Steps 8 to 12 can lock someone out or break a workflow, so check the device after Step 7 before you continue. The [row map](../../assets/recipes/28-windows-11-cis-l1-delivery/policies/row-policy-map.tsv) lists the policy and setting for each row.
 
-Rows 4.10.20.1.2, 4.11.5.1, 4.11.5.2, 4.11.30.1, 4.11.35.3.2, and 33.2 are user scope. Their policies still target the device group, and the check reads the store of every user who has a policy store on the device.
+Rows 4.10.20.1.2, 4.11.5.1, 4.11.5.2, 4.11.30.1, 4.11.35.3.2, and 33.2 are user scope. Their policies still target the device group, and the check decides each of them by the policy store of the enrolling user, whom it finds through the device's MDM enrollment. That user can differ from the primary user that Intune shows. The check counts other users and doesn't fail the row for them, and it fails the row when it can't match an enrolling user.
 
 To create one of the configuration policies in Steps 1 to 12:
 
@@ -481,6 +479,8 @@ Rows 90.13 and 90.17 deny every local account sign-in over the network and throu
 
 The file also sets the elevation prompt for standard users (row 49.26) to 1, which asks for credentials on the secure desktop. That row is an exception, so it isn't in the table.
 
+Row 4.4.2 uses the Enabled option with the SMBv1 client driver set to disabled (`4`). Never use the Disabled option for it, because that option can remove the driver's registry entry. The generator refuses that option.
+
 Rows 23.2, 50.1, and 91.1 turn on their features with UEFI lock. Removing the policy or sending the disabled option might not turn them off. The catalog's option names say that the disabled option turns rows 23.2 and 91.1 off remotely if they were turned on without the lock. Decide how you'd clear a lock on a device before you assign this policy.
 
 Rows 45.7 and 46.6 set SMB 3.1.1 as the lowest dialect, and row 46.7 requires encryption, so a connection to a server or a peer that can't meet them can fail (reading of the values, not a Microsoft statement). Test your file shares before you widen the assignment.
@@ -569,7 +569,11 @@ Before you change the ring, record its current values and its assignments. The p
 | 104.4 | `ring:installationSchedule` | Every day (`everyday`) at `03:00:00` |
 | 104.5 | `ring:userPauseAccess` | `disabled` |
 
-The file also sets `prereleaseFeatures` to `notAllowed`, which agrees with row 104.3 in Step 2. The pilot's ring keeps its install mode and active hours, so row 104.4 isn't delivered: a scheduled install mode replaces the active hours and changes how every device on the ring installs updates. Row 104.2 is an exception for the pilot update ring only: by the owner's choice, that ring keeps a 0-day feature update deferral, so don't raise it there. The owner ruled that production rings use the CIS value of 180 days (`ge 180`), which this phase doesn't set (backlog 999.109).
+The file also sets `prereleaseFeatures` to `notAllowed`, which agrees with row 104.3 in Step 2. Row 104.4 is a scheduled install every day at 03:00. That mode replaces the ring's active hours, and it gives users a 15-minute countdown before a restart ([Update ring settings](https://learn.microsoft.com/intune/device-updates/windows/ref-update-ring-settings), page date 2026-11-11; the page lists active hours under other install modes only, so the loss of the active hours is reading of the page, not a Microsoft statement). The change reaches every device on the ring, and the people who use the other devices get no notice. Keep the record of the full ring object whole, because it's the rollback (Rollback/Recovery).
+
+The install deadlines stay set. Microsoft states for both deadline settings: "When this policy is used, the download, installation, and reboot settings from Update/AllowAutoUpdate are ignored." ([Update Policy CSP](https://learn.microsoft.com/windows/client-management/mdm/policy-csp-update), page date 2026-12-03). Updates may therefore install at another time than the schedule sets. Read when updates install on a device before you rely on the schedule. This schedule is the standard for production rings of the CIS build, which this recipe doesn't change (backlog 999.109).
+
+Row 104.2 is an exception for the pilot update ring only: by the owner's choice, that ring keeps a 0-day feature update deferral, so don't raise it there. The owner ruled that production rings use the CIS value of 180 days (`ge 180`), which this phase doesn't set (backlog 999.109).
 
 ### Step 16: Take the reading
 
@@ -613,7 +617,7 @@ Create the Remediation as [recipe 27 Step 2](27-windows-11-cis-l1-compliance.md#
 
 For each listed service that exists on the device, the detection script reports a problem when its start value isn't `4` (Disabled) or the service is running. The remediation script then disables the service and stops it, and it stops the services that depend on it first. It never installs a service or creates a missing one, and it names each service that it fails to change. It leaves alone the Windows Subsystem for Linux service (row 82.10, an exception) and the four Xbox services, which the policy in Step 11 delivers.
 
-A device retrieves a new Remediation assignment once every 8 hours, and after a restart or a user sign-in ([Deploy Remediations](https://learn.microsoft.com/en-us/intune/device-management/tools/deploy-remediations), page date 2026-11-04). Run the Remediation on demand once after you assign it, as [recipe 27 Step 3](27-windows-11-cis-l1-compliance.md#step-3-run-it-once-on-demand) describes for the check.
+A device retrieves a new Remediation assignment once every 8 hours, and after a restart or a user sign-in ([Deploy Remediations](https://learn.microsoft.com/intune/device-management/tools/deploy-remediations), page date 2026-11-04). Run the Remediation on demand once after you assign it, as [recipe 27 Step 3](27-windows-11-cis-l1-compliance.md#step-3-run-it-once-on-demand) describes for the check.
 
 | CIS | Service | Passes when |
 |---|---|---|
@@ -668,8 +672,11 @@ The reading doesn't show the following:
 1. Remove the policy's assignment, or remove one device from `<BUILD_A_GROUP>`.
 2. Sync the device and read it again. Don't assume that a setting returns to its Windows default when its policy goes away. Set the value that you want. Rows 23.2, 50.1, and 91.1 are set with UEFI lock (Step 10), so a policy change might not turn them off.
 3. For the ring, send a `PATCH` request with the values that you recorded in Step 15.
-4. Removing the BitLocker policy doesn't decrypt the drive (reasoning, not a Microsoft statement). Decrypt the drive only as a separate, approved action.
-5. Remove the compliance policy's assignment to stop the build requirements. The **All devices** policy still applies.
+4. For the services Remediation, remove its assignment from `<BUILD_A_GROUP>`, sync the device, and confirm in the admin center that the device no longer runs it. The Remediation runs every hour, so a service that you set back is disabled again while the assignment stays. Then set each service back. On the pilot, set the start values that you recorded before the change in your private ledger. On any other device, set the start type that Microsoft documents for the service, where it documents one. For example, [Security guidelines for disabling system services in Windows Server](https://learn.microsoft.com/windows-server/security/windows-services/security-guidelines-for-disabling-system-services-in-windows-server) lists a startup type for some of the 15 services (page date 2024-08-22; Windows Server guidance, not a Windows 11 statement). For the others, copy the start type from a device of the same build that the Remediation never reached.
+5. Never roll back row 4.4.2 with the Disabled option of its setting, or by removing the security options policy's assignment, which also removes every other setting in that policy. The Disabled option can remove the SMBv1 client driver's registry entry. If you need SMBv1, set an explicit start option on the child setting.
+6. For the ring, send a `PATCH` request with the recorded install mode and the whole recorded schedule object, because the install mode alone doesn't bring the active hours back (reasoning, not a Microsoft statement). Read back the mode, day, and time.
+7. Removing the BitLocker policy doesn't decrypt the drive (reasoning, not a Microsoft statement). Decrypt the drive only as a separate, approved action.
+8. Remove the compliance policy's assignment to stop the build requirements. The **All devices** policy still applies.
 
 ## Configuration-Caused Failures
 

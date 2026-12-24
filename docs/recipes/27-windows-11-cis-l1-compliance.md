@@ -50,7 +50,7 @@ The ledger holds every row of version 5.0.0 of the CIS benchmark for Intune on W
 The ledger uses seven dispositions:
 
 - `documented-route`: a recipe in this repository sets the value, and the Route cell links to the step.
-- `planned-route`: no recipe here delivers the setting of the value yet, although a row can still read pass, as row 82.13 does. The Route cell reads `design item 5`, the delivery item of the Windows build design.
+- `planned-route`: no recipe here delivers the setting of the value yet, although a row can still read pass. The Route cell reads `design item 5`, the delivery item of the Windows build design.
 - `check-only`: nothing sets the value, and the check only reads it. A row that has no effect on an Entra joined device carries an N/A note and is still read.
 - `decision-pending-CISO`: the benchmark value conflicts with a need of the build, so the row waits on a decision by the CISO.
 - `exception`: the owner ruled that the build deviates from the row, the ruling lets the row stand, and the CISO can reverse it. The check still reads the row, and the [Exceptions register](#exceptions-and-deviations) lists each one.
@@ -731,7 +731,7 @@ The check reads each row in one of a few ways, and each way has its own rule for
 
 | Read class | Rows | How a row passes |
 |---|---|---|
-| Policy | 223 rows, plus 6 user-scope rows | Proof of set, as the paragraph before this table describes. The six user-scope rows (33.2, 4.10.20.1.2, 4.11.5.1, 4.11.5.2, 4.11.30.1 and 4.11.35.3.2) read the store of every user who has a policy store on the device, so one failing store fails the row. The CSV records `users=<n>` and never a user identifier. A device with no user store reads `no user policy store` and fails. For a system service row, a pass proves that Intune delivered the setting, not that the service's start type is in effect. Row 82.13 is the exception (service Start, in the class rulings table). |
+| Policy | 209 rows, plus 6 user-scope rows | Proof of set, as the paragraph before this table describes. The six user-scope rows (33.2, 4.10.20.1.2, 4.11.5.1, 4.11.5.2, 4.11.30.1 and 4.11.35.3.2) are decided by the enrolling user's policy store, and the check finds that user through the device's MDM enrollment (reasoning from the enrollment's values, not a Microsoft statement). The enrolling user can differ from Intune's primary user. The check counts the other users in the value and doesn't fail the row for them. A device with no matched enrolling user fails the row. The CSV records `users=<n>` and never a user identifier. For the Xbox service rows (82.37 to 82.40), a pass proves that Intune delivered the setting and also needs the service's own start value to be `4`, so a missing service doesn't pass. Row 82.10 is the one system service row that still proves only delivery, not the service's start type in effect. The 15 service rows score as the service Start class in the class rulings table. |
 | Enrollment and provider keys | 35 rows | The value is read from a key that an MDM provider writes (reasoning from the key's location, not a Microsoft statement), and the row follows the value in effect. Row 15.2 also passes with no value while row 15.1 passes, as its Notes cell explains. |
 | User rights and security options | 34 rows and 3 rows | The value in effect from a security-policy export, because the export has no not-set state (reasoning, not a Microsoft statement). |
 | Audit policy | 27 rows | The value in effect from the audit settings, because they have no not-set state either (reasoning, not a Microsoft statement). |
@@ -742,7 +742,7 @@ Three class rulings cover the reads that have no source that proves a setting wa
 | Class ruling | Rule | Rows |
 |---|---|---|
 | Policy hive | A present value counts as set, an absent value fails, and the CSV flags every pass `set-by-non-MDM`. | No row holds this class today. |
-| Service Start | The value in effect decides. A service that isn't installed is its own state, `not-installed`, and the CSV flags a pass `possible-default`. | 82.13 |
+| Service Start | The service's own `Start` value decides, and `4` passes. A service that isn't installed is its own state, `not-installed`, and it passes only on a row that reads `eq-or-absent`. The CSV flags every pass `possible-default`, because the check can't tell who set the value. | 82.3, 82.7, 82.8, 82.11, 82.13, 82.20, 82.22, 82.24, 82.26, 82.27, 82.28, 82.29, 82.32, 82.33 and 82.36 |
 | Backing registry | The value in effect decides, and the CSV flags a pass `possible-default`. | No row holds this class today. |
 
 The 178 policy rows whose value sits in the policy's backing registry location aren't in the backing registry class. They still need the marker, so they follow proof of set. The ruling lists change only when triage of a pilot reading moves a row into a class, and the script's row table is where you read the current lists.
@@ -957,7 +957,7 @@ This summary is ready to forward. It holds the pilot's readings of 2026-12-19, b
 **Class rulings.** Three classes get a ruling because no source proves that Intune set the value. Rows read from a security-policy export or the audit settings also score the value in effect, with no override list. Name any row in the lists below to move it to `manual-audit`, which stops the check reading it once the script's row table changes to match and lowers the scored count, or to `decision-pending-CISO`, which blocks full compliance until you rule.
 
 - policy hive: no row today. Name any row you want moved.
-- service Start: row 82.13. Name the row, or leave it to score on the value in effect.
+- service Start: the 15 rows 82.3, 82.7, 82.8, 82.11, 82.13, 82.20, 82.22, 82.24, 82.26, 82.27, 82.28, 82.29, 82.32, 82.33 and 82.36. Name any row you want moved, or leave it to score on the value in effect.
 - backing registry: no row today. Name any row you want moved.
 
 **Full compliance.** Full CIS compliance at v5.0.0 means that every scored row reads pass on a build A device or carries an exception that the owner or you ruled, and any `decision-pending-CISO` row blocks it. Version 5.0.1 is reviewed only after that. The build doesn't meet it yet, because 22 scored rows fail without an exception.
