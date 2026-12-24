@@ -34,7 +34,7 @@ const WAVE1 = ['audit', 'system-csp', 'system-admx', 'store-apps', 'firewall', '
 const WAVE2 = ['account-policy', 'user-rights', 'security-options', 'services', 'printing'];
 const WAVE_KEYS = { 1: WAVE1, 2: WAVE1.concat(WAVE2), print: WAVE1.concat(WAVE2) };
 // GUID, SID, e-mail and the 48-digit recovery-key shape (D-26).
-const LEAK = /\{?[0-9a-fA-F]{8}-(?:[0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}\}?|S-1-\d+|[^\s@,"]+@[^\s@,"]+\.[^\s@,"]+|\d{6}(?:-\d{6}){7}/g;
+const LEAK = /\{?[0-9a-fA-F]{8}-(?:[0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}\}?|S-1-\d+|[^\s@,"]+@[^\s@,"]+\.[^\s@,"]+|\d{6}(?:-\d{6}){7}|\d{48}/g;
 
 export function readTable(file = SCRIPT) {
   const t = fs.readFileSync(file, 'utf8').replace(/\r/g, '');
@@ -275,11 +275,13 @@ function selfTest() {
     sid: ['S', '1', '5', '21', '1000'].join('-'),
     mail: 'someone' + '@' + 'example' + '.test',
     key48: Array.from({ length: 8 }, () => '123456').join('-'),
+    key48plain: Array.from({ length: 8 }, () => '123456').join(''),
   };
   for (const [k, v] of Object.entries(leaks)) {
     const r = inp(synth((x) => { by(x, '1.1').value = v; }));
     t(`leak ${k}: exit 2, count only`, r.rc === 2 && r.out.length === 1 && r.out[0] === 'csv-intake: leak=1');
   }
+  t('leak key48plain: a 47-digit run is not a leak', !inp(synth((x) => { by(x, '1.1').value = '1'.repeat(47); })).out.join().includes('leak='));
   t('leak in a record read: exit 2 too', analyzeRecord(synth((x) => { by(x, '1.1').value = leaks.guid; }), table, 1, proj(), D).rc === 2);
 
   const missing = synth().split('\r\n'); missing.splice(10, 1);
