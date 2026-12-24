@@ -882,10 +882,47 @@ Plans:
 **Goal:** The sixth Windows 11 phase closes the CIS rows that build A still fails for reasons other than Windows LAPS, and revises the check script once. (1) Rows: an Intune Remediation turns off the services behind the 14 undelivered service rows (82.3, 82.7, 82.8, 82.11, 82.20, 82.22, 82.24, 82.26-82.29, 82.32, 82.33 and 82.36) and row 82.13; row 4.4.2 joins the security options policy, because its catalog setting exists; and row 104.4 is delivered by a scheduled install on the existing update ring (from backlog 999.101 and 999.102). (2) One revision of `cis-l1-check.ps1` covering backlog 999.110 (WR-02, WR-03, WR-04, IN-01 and IN-02) and the small check fixes in 999.101, with one upload. (3) A new pilot reading in place, projected at 320 of 329. **[SPLIT, OWNER RULING 2026-12-23]** Defender onboarding and passive mode moved to Phase 161.25. Not in scope: the print routes and print test (999.103), LAPS (999.107), production update rings (999.109), the final build A pilot test (design item 7) and build B (design item 8). Every tenant write follows the ledger first, owner GO, write, read-back order, and tenant names and IDs stay in the private ledger. Inserted 2026-12-23 by owner request. The design is `.planning/specs/2026-12-15-windows-11-autopilot-cis-l1-design.md`.
 **Requirements**: TBD
 **Depends on:** Phase 161.22 (the delivered policies and the pilot reading)
-**Plans:** 0 plans
+**Plans:** 13 plans
 
 Plans:
-- [ ] TBD (run /gsd-plan-phase 161.23 to break down)
+**Wave 1**
+- [ ] 161.23-01-PLAN.md — Leak control (evidence check, ledger headings, needle scans), gate baselines, WIN-27 to WIN-32 inside a check-phase-54 bracket
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [ ] 161.23-02-PLAN.md — Read-only pilot pre-read (service keys and start values, SMBv1, enrollment route, SYSVOL, update values) and the RP premises, owner run
+
+**Wave 3** *(blocked on Wave 2 completion)*
+- [ ] 161.23-03-PLAN.md — Check script scores the 15 service rows on the service's own Start value, Xbox Start conjunct, recipe 27 Read cells and Pester (WIN-27)
+
+**Wave 4** *(blocked on Wave 3 completion)*
+- [ ] 161.23-04-PLAN.md — Check script fixes for 999.110 and D-21 (range comparator, enrolling user, SYSVOL, negative numbers, empty secedit and notice, audit status) and the intake's 48-digit key
+
+**Wave 5** *(blocked on Wave 4 completion)*
+- [ ] 161.23-05-PLAN.md — Generator: the 4.4.2 rule with the Disabled-option guard and the scheduled-install ring at 03:00, regenerated bodies and recipe 28 Step 10 and 15 table lines
+
+**Wave 6** *(blocked on Wave 5 completion)*
+- [ ] 161.23-06-PLAN.md — Services Remediation detection and remediation scripts with their Pester file
+
+**Wave 7** *(blocked on Wave 6 completion)*
+- [ ] 161.23-07-PLAN.md — In-page Graph write tool for the check upload, the services Remediation, the 4.4.2 setting and the ring, with snapshots and rollbacks
+
+**Wave 8** *(blocked on Wave 7 completion)*
+- [ ] 161.23-08-PLAN.md — Recipe prose: recipe 28 Step 18, Steps 10 and 15, rollbacks; recipe 27 read-class rulings; recipe 05 pointer; style pass and verify
+
+**Wave 9** *(blocked on Wave 8 completion)*
+- [ ] 161.23-09-PLAN.md — The single owner go-ahead with the pre-change reads, the check upload and reading A on the pilot in place (WIN-31)
+
+**Wave 10** *(blocked on Wave 9 completion)*
+- [ ] 161.23-10-PLAN.md — The services Remediation, pilot network tests, the 4.4.2 setting and the ring edit, each read back (WIN-28, WIN-29, WIN-30)
+
+**Wave 11** *(blocked on Wave 10 completion)*
+- [ ] 161.23-11-PLAN.md — Final reading in place, RP-4, file share and install time, and the D-27 close gate
+
+**Wave 12** *(blocked on Wave 11 completion)*
+- [ ] 161.23-12-PLAN.md — Ledger refresh from the one final reading: post-build cells, Projected, flips to Steps 10, 15 and 18, Totals and counts (WIN-32)
+
+**Wave 13** *(blocked on Wave 12 completion)*
+- [ ] 161.23-13-PLAN.md — Close gates, backlog 999.101, 999.102 and 999.110, STATE carry-forwards, needle scans over the outgoing range
 
 ### Phase 161.24: Windows 11 build B: Defender for Endpoint with active Defender Antivirus, and Global Secure Access (INSERTED)
 
