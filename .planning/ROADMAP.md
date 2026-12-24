@@ -83,6 +83,7 @@ Full per-phase goals, dependencies, requirements and success criteria are in `##
 - [x] **Phase 161.22: Windows 11 CIS L1 settings catalog delivery and compliance policy for build A** (INSERTED) — Fifth phase of the Windows 11 track: deliver the CIS L1 settings and a compliance policy to build A, then re-read the device against the 161.21 ledger (completed 2026-12-23)
 - [ ] **Phase 161.23: Windows 11 build A follow-up: settings Intune cannot deliver, check script revision, and Defender Antivirus in passive mode beside SentinelOne** (INSERTED) — Sixth phase of the Windows 11 track: settle the 15 failing CIS rows that have no usable Intune setting and row 104.4, ship one revision of the CIS check script, and run Defender Antivirus in passive mode on build A while SentinelOne stays the active antivirus
 - [ ] **Phase 161.24: Windows 11 build B: Defender for Endpoint with active Defender Antivirus, and Global Secure Access** (INSERTED) — Seventh phase of the Windows 11 track: the proof-of-concept build, with Defender active instead of SentinelOne and Global Secure Access instead of GlobalProtect, built on the build A recipes and read on its own pilot device
+- [ ] **Phase 161.26: macOS SentinelOne registration token fix on Intune installs and the V3.1 CIS row 26 Mail smart-reply divergence (backlog 999.113 and 999.105)**
 - [ ] **Phase 162: Riders — Glossary & DEFER-121-07-A Cleanup** — Add kiosk-class glossary terms and close the recurring `DEFER-121-07-A` open-item resurfacing
 - [ ] **Phase 163: STORIS ClickOnce Investigation** — Investigate the per-user ClickOnce install on the pilot device and record the outcome (positive or documented negative) in RE-237
 - [ ] **Phase 164: L2 Kiosk Block-Dialog Triage Runbook** — Ship and wire the numbered L2 runbook that triages the kiosk block-dialog symptom
@@ -894,6 +895,16 @@ Plans:
 
 Plans:
 - [ ] TBD (run /gsd-plan-phase 161.24 to break down)
+
+### Phase 161.26: macOS SentinelOne registration token fix on Intune installs and the V3.1 CIS row 26 Mail smart-reply divergence (backlog 999.113 and 999.105) (INSERTED)
+
+**Goal:** Inserted 2026-12-23 by owner ruling at the 161.20 close (161.25 is reserved by a parallel build session). (1) Backlog 999.113: the SentinelOne pkg installed through Intune cannot find its registration token (PKInstall error 112, Intune 0x87D30143), because recipe 14 writes the token to a file path the pkg does not read; find the location the pkg reads from the vendor source, deliver the token through a configuration profile scoped to V3 only after the owner's go-ahead on exact values, re-read the agent on the V3 Mac, and correct recipe 14. (2) Backlog 999.105: find why V3.1 fails CIS row 26 `os_mail_smart_reply_disable` on scheduled scans while V3 passes, and fix the delivery or record the cause in recipes 21 and 23. No production policy writes; tenant values stay in the private ledger.
+**Requirements**: TBD
+**Depends on:** Phase 161
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (run /gsd-plan-phase 161.26 to break down)
 
 ### Phase 162: Riders — Glossary & DEFER-121-07-A Cleanup
 
@@ -2019,7 +2030,7 @@ Plans:
 
 ### Phase 999.105: CIS L1 divergence on the build groups: row 26 (BACKLOG)
 
-**Goal:** [Captured for future planning] Phase 161.20 D-27 (161.20-08, 2026-12-22): the V3.1 reading of record on the reference Mac (macOS 27.2.1, a scan about three and a half days after the last restart) failed `os_mail_smart_reply_disable` (recipe 23 row 26) besides the expected rows 19 and 88, so the leaf's COMPARE reads verdict=divergence. No recorded cause covers it: recipe 24 Step 7 ties row 26 failures to scans minutes after a restart, and recipe 23 row 26 records that cause as unread. A stale scan from 2026-12-19, taken before the last restart, read row 26 passing and row 32 (`os_on_device_dictation_enforce`) failing, and row 32 passes now, so the two intelligence declaration rows may flip between scans. Diagnose why row 26 fails on a Mac that holds the intelligence settings declaration, read it again at a later scheduled scan, and record the cause or a fix against D-27.
+**Goal:** [Captured for future planning] **[PROMOTED 2026-12-23 to Phase 161.26 by owner ruling.]** Phase 161.20 D-27 (161.20-08, 2026-12-22): the V3.1 reading of record on the reference Mac (macOS 27.2.1, a scan about three and a half days after the last restart) failed `os_mail_smart_reply_disable` (recipe 23 row 26) besides the expected rows 19 and 88, so the leaf's COMPARE reads verdict=divergence. No recorded cause covers it: recipe 24 Step 7 ties row 26 failures to scans minutes after a restart, and recipe 23 row 26 records that cause as unread. A stale scan from 2026-12-19, taken before the last restart, read row 26 passing and row 32 (`os_on_device_dictation_enforce`) failing, and row 32 passes now, so the two intelligence declaration rows may flip between scans. Diagnose why row 26 fails on a Mac that holds the intelligence settings declaration, read it again at a later scheduled scan, and record the cause or a fix against D-27.
 **Requirements:** TBD
 **Plans:** 0 plans
 
@@ -2091,7 +2102,7 @@ Plans:
 
 ### Phase 999.113: SentinelOne pkg can't find its registration token on Intune installs (BACKLOG)
 
-**Goal:** [Captured for future planning] Phase 161.20 D-02 (161.20-09, 2026-12-23): Recipe 14's pre-install script writes the token to `/tmp/com.sentinelone.registration-token`, but the SentinelOne pkg preinstall reads the `com.sentinelone.registration-token` defaults domain or a file of that name next to the pkg (Intune's random temp folder), so the install aborts (PKInstall error 112; Intune shows 0x87D30143) on V3 Macs. Not a macOS 27 issue. Fix: deliver the token through a configuration profile for that domain, with the key name confirmed from SentinelOne docs, and correct recipe 14. The V3 reading ran with agent=error.
+**Goal:** [Captured for future planning] **[PROMOTED 2026-12-23 to Phase 161.26 by owner ruling.]** Phase 161.20 D-02 (161.20-09, 2026-12-23): Recipe 14's pre-install script writes the token to `/tmp/com.sentinelone.registration-token`, but the SentinelOne pkg preinstall reads the `com.sentinelone.registration-token` defaults domain or a file of that name next to the pkg (Intune's random temp folder), so the install aborts (PKInstall error 112; Intune shows 0x87D30143) on V3 Macs. Not a macOS 27 issue. Fix: deliver the token through a configuration profile for that domain, with the key name confirmed from SentinelOne docs, and correct recipe 14. The V3 reading ran with agent=error.
 **Requirements:** TBD
 **Plans:** 0 plans
 
