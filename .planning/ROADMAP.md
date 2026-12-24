@@ -2140,7 +2140,7 @@ Plans:
 
 ### Phase 999.116: Docs-style verify-meaning blind spots found in 161.20 (BACKLOG)
 
-**Goal:** [Captured for future planning] Phase 161.20 D-32 (161.20-12, 2026-12-23): a frontmatter KEEP row in `scripts/docs-style/_DISPOSITIONS.tsv` is keyed by kind and file only, so once a recipe has one, every later frontmatter change on that recipe (including `status` and `applies_to`) passes verify-meaning unseen; recipes 13, 18, 21, 22 and 23 now carry such rows. Separately, verify-meaning's JUDGE WORKLIST lists a changed line whose only modal sits inside a vendor quotation that the new line keeps (recipe 22's Summary). Give frontmatter findings an evidence part, and skip modals inside quotations in the worklist.
+**Goal:** [Captured for future planning] Phase 161.20 D-32 (161.20-12, 2026-12-23): a frontmatter KEEP row in `scripts/docs-style/_DISPOSITIONS.tsv` is keyed by kind and file only, so once a recipe has one, every later frontmatter change on that recipe (including `status` and `applies_to`) passes verify-meaning unseen; recipes 13, 18, 21, 22 and 23 now carry such rows. Separately, verify-meaning's JUDGE WORKLIST lists a changed line whose only modal sits inside a vendor quotation that the new line keeps (recipe 22's Summary). Give frontmatter findings an evidence part, and skip modals inside quotations in the worklist. Also: verify-meaning.py resolves its default `_DISPOSITIONS.tsv` against the current directory, so run from the repo root it ignores every row, and run from scripts/docs-style it reports PASS with no findings; pass `--dispositions scripts/docs-style/_DISPOSITIONS.tsv` from the root (found at the 161.20 close).
 **Requirements:** TBD
 **Plans:** 0 plans
 

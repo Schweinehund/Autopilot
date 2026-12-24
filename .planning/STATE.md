@@ -722,6 +722,7 @@ No open blockers. v1.22 shipped clean: 39/39 Validated, 6/6 phases verified, mil
 | 261219-ri9 | 161.21 close fixes to the report-only CIS check (WR-03, WR-06, WR-07, WR-09, ponytail 1-3, SECURITY F-2) | 2026-12-19 | a92caf8f | [261219-ri9-phase-161-21-close-fixes-to-the-report-o](./quick/261219-ri9-phase-161-21-close-fixes-to-the-report-o/) |
 | 261222-tl3 | 161.22 review fixes: tenant tool guards (T1-T8), generator checks (G1-G5), leaf rules (V1-V5), recipe 27 and 28 text (R1-R5) | 2026-12-22 | 335f3013 | [261222-tl3-161-22-review-fixes-tool-guards-generato](./quick/261222-tl3-161-22-review-fixes-tool-guards-generato/) |
 | 261223-szu | 161.20 close fixes: D-35 "longer than" in recipes 13/18 (owner RV-3), recipe 21 Step 11 note + Recovery Lock Intel quote, recipe 22 per-host contradiction, 08 SUMMARY recount, 999.117 done, 999.120 filed; gates equal, needle scan hits=0 | 2026-12-23 | 33b63645 | [261223-szu-161-20-close-fixes](./quick/261223-szu-161-20-close-fixes/) |
+| 261223-wrk | 161.20 adversarial review of the close rulings (Finder/Adversary/Referee): recipes 13/18 minimum-OS schedule as days until the Targeted or Enforce Latest deadline plus a check-in day (owner approved refined), recipe 13 pilot line, D-35/999.114/999.117/999.120 records, 11 KEEP rows for 161.20 planning findings; verify-meaning PASS from b42b70e9^ | 2026-12-23 | 537c7450 | [261223-wrk-161-20-adversarial-review-corrections](./quick/261223-wrk-161-20-adversarial-review-corrections/) |
 
 ### Roadmap Evolution
 
