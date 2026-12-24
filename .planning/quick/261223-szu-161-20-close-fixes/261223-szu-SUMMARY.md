@@ -8,7 +8,7 @@ commits:
   - records commit by the orchestrator (see note)
 ---
 
-> **Orchestrator ruling 2026-12-23:** the docs-style set guards `docs/` prose; the 08-SUMMARY `commits:` recount is a planning-metadata fix with the same shape as b42b70e9 (03-07, no DS run, no disposition row). The orchestrator committed the records outside the DS run and added no `_DISPOSITIONS` row. No claim-ledger row was added for the Intel quote (byte-checked against source line 41).
+> **Orchestrator ruling 2026-12-23, corrected by quick 261223-wrk:** the ruling read the docs-style set as guarding `docs/` prose only, which is wrong. verify-meaning checks every changed `.md` except `.planning/STATE.md`, so planning files are in scope. `b42b70e9` (the 03-07 recount) was never gated, so it isn't a precedent for skipping a row. The orchestrator committed the records in `8a87f47a` outside the DS run and added no `_DISPOSITIONS` row; quick 261223-wrk added the KEEP row for the 08-SUMMARY recount (`dd1999be5e60`) and the rows for the 03-07 recounts. No claim-ledger row was added for the Intel quote (byte-checked against source line 41).
 
 # Quick 261223-szu: phase 161.20 close fixes Summary
 
@@ -48,8 +48,8 @@ DS base `b42b70e9`; each line was read after every recipe edit and before each c
 
 ## Not done by design
 
-STATE.md isn't written (the orchestrator writes the Quick Tasks row). `261223-szu-PLAN.md` isn't in the plan's commit list, so it stays untracked. Nothing is pushed.
+STATE.md isn't written (the orchestrator writes the Quick Tasks row). `261223-szu-PLAN.md` wasn't in the plan's commit list; the orchestrator's records commit `8a87f47a` tracks it. Nothing is pushed.
 
-## Self-Check: FAILED (blocked)
+## Self-Check: records committed by the orchestrator, verify-meaning red until quick 261223-wrk
 
-Commit `33b63645` is in HEAD's history, and every gate was green before it. The records commit isn't made: verify-meaning fails on the 08-SUMMARY frontmatter recount. Every other gate was green in that run, and the needle scan read `files=4872 hits=0` with REVIEW, VERIFICATION and this file staged. They were unstaged again afterwards. For the ruling: `b42b70e9` made the same recount on plans 03-07 and touched no `_DISPOSITIONS` file, and `_DISPOSITIONS.tsv` line 42 (`813cb5e1a006`) is a KEEP row for a planning file's frontmatter.
+Commit `33b63645` is in HEAD's history, and every gate was green before it. The orchestrator committed the records as `8a87f47a`: 161.20-08-SUMMARY.md's recount, 161.20-REVIEW.md, 161.20-SECURITY.md, 161.20-VERIFICATION.md, ROADMAP 999.117 and 999.120, this quick's PLAN and this SUMMARY. At that commit verify-meaning (base `b42b70e9`) read `FAIL: 1 undispositioned finding(s)`, the `[frontmatter] dd1999be5e60` finding on 161.20-08-SUMMARY.md. Quick 261223-wrk added the KEEP row for it in `scripts/docs-style/_DISPOSITIONS.tsv`. Before the records commit, the needle scan read `files=4872 hits=0` with REVIEW, VERIFICATION and this file staged.
