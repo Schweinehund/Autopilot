@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // 161.22-05 PROJ: writes and checks the Projected cell of recipe 27 from ROWMAP, ring.json and each row's disposition (D-12).
 //   --write       insert or update the Projected cell on every main and L2 row (header and separator rows too)
-//   --flip        161.22-13: every planned-route main row that recipe 28 delivers becomes documented-route with its step link
+//   --flip        161.22-13: every planned-route main row that recipe 28 delivers becomes documented-route with its step link;
+//                 161.23-12: an unmapped planned-route row that one script step (a remediations/<name>.ps1 link) lists flips to it
 //   --check       write nothing; print the PROJECTED line; exit 1 if any cell differs from the rule or is missing
 //   --self-test   synthetic rows for each branch of the rule, a header insert and an idempotent second write
 // Rule (161.22-05-PLAN.md "Projected rule"): documented-route -> pass; planned-route with a ROWMAP row on device scope -> pass;
@@ -95,8 +96,25 @@ export function stepMap(r28) {
   return out;
 }
 
+// 161.23-12: the recipe 28 steps whose body links a remediations/<name>.ps1 file, with the CIS numbers in their tables.
+export function scriptSteps(r28) {
+  const out = [];
+  let step = null;
+  for (const line of r28.replace(/\r/g, '').split('\n')) {
+    const h = line.match(/^### (Step (\d+): .*)$/);
+    if (h) { step = { n: h[2], anchor: slug(h[1]), cis: new Set(), script: false }; out.push(step); continue; }
+    if (/^#{1,2} /.test(line)) step = null;
+    if (!step) continue;
+    if (/\/remediations\/[A-Za-z0-9._-]+\.ps1\)/.test(line)) step.script = true;
+    const row = line.match(/^\| (\d[\d.]*) \|/);
+    if (row) step.cis.add(row[1]);
+  }
+  return out.filter((s) => s.script).map(({ n, anchor, cis }) => ({ n, anchor, cis }));
+}
+
 // Disposition and Route of every delivered main row. laps is committed but not deployed (999.107), and 104.4 needs a schedule.
-export function flip(md, rowmap, steps, hasSchedule) {
+// A planned-route row with no ROWMAP entry flips to the one script step that lists it (161.23-12); two such steps throw.
+export function flip(md, rowmap, steps, hasSchedule, scripts = []) {
   let head = null, n = 0;
   const text = md.split('\n').map((line) => {
     if (!line.startsWith('|')) { head = null; return line; }
@@ -105,9 +123,18 @@ export function flip(md, rowmap, steps, hasSchedule) {
     if (!head) { head = c; return line; }
     const d = head.indexOf('Disposition'), r = head.indexOf('Route'), cis = c[head.indexOf('CIS')];
     const map = rowmap.get(cis);
-    if (head[1] !== 'CIS' || r !== d + 1 || c[d] !== '`planned-route`' || !map || map.policy === 'laps' || (cis === '104.4' && !hasSchedule)) return line;
-    const step = steps.get(map.policy);
-    if (!step || !step.cis.has(cis)) throw new Error(cis + ': no recipe 28 step table for policy ' + map.policy + ' holds it');
+    if (head[1] !== 'CIS' || r !== d + 1 || c[d] !== '`planned-route`') return line;
+    let step;
+    if (!map) {
+      const hits = scripts.filter((s) => s.cis.has(cis));
+      if (hits.length > 1) throw new Error(cis + ': ' + hits.length + ' recipe 28 script steps list it');
+      if (!hits.length) return line;
+      step = hits[0];
+    } else {
+      if (map.policy === 'laps' || (cis === '104.4' && !hasSchedule)) return line;
+      step = steps.get(map.policy);
+      if (!step || !step.cis.has(cis)) throw new Error(cis + ': no recipe 28 step table for policy ' + map.policy + ' holds it');
+    }
     n++;
     return line.slice(0, p[d] + 1) + ' `documented-route` | [recipe 28 Step ' + step.n + '](28-windows-11-cis-l1-delivery.md#' + step.anchor + ') ' + line.slice(p[r + 1]);
   }).join('\n');
@@ -182,6 +209,18 @@ function selfTest() {
   let threw = '';
   try { flip(fmd, new Map([['1.1', { policy: 'ring' }]]), steps, false); } catch (e) { threw = e.message.slice(0, 3); }
   t('a row outside its step table throws', threw, '1.1');
+  const sr = scriptSteps(['## Steps', '### Step 3: Policy', '[p](../../x/policies/audit.json)', '| 7.7 | s | v |',
+    '### Step 18: Turn off the services', '- Files: [d](../../x/remediations/d.ps1) and [r](../../x/remediations/r.ps1)', '| 7.7 | s | v |', '| 8.8 | s | v |',
+    '### Step 19: Other script', '[o](../../x/remediations/o.ps1)', '| 8.8 | s | v |', '## Verification', '| 6.6 | s | v |'].join('\n'));
+  t('script steps found', sr.map((s) => s.n + ':' + s.anchor + ':' + [...s.cis].join()).join(' '), '18:step-18-turn-off-the-services:7.7,8.8 19:step-19-other-script:8.8');
+  const smd = ['| # | CIS | Disposition | Route | Notes |', '|---|---|---|---|---|', '| 1 | 7.7 | `planned-route` | design item 5 | - |', '| 2 | 6.6 | `planned-route` | design item 5 | - |'].join('\n');
+  const sf = flip(smd, new Map(), steps, false, sr.slice(0, 1));
+  t('unmapped row listed by one script step flips', sf.n + ' ' + sf.text.split('\n')[2], '1 | 1 | 7.7 | `documented-route` | [recipe 28 Step 18](28-windows-11-cis-l1-delivery.md#step-18-turn-off-the-services) | - |');
+  t('unmapped row no script step lists is kept', sf.text.split('\n')[3], smd.split('\n')[3]);
+  threw = '';
+  try { flip(smd.replace('| 7.7 |', '| 8.8 |'), new Map(), steps, false, sr); } catch (e) { threw = e.message.split(':')[0]; }
+  t('a row two script steps list throws', threw, '8.8');
+  t('no fifth argument keeps the old results', JSON.stringify(flip(fmd, frm, steps, false)), JSON.stringify(f));
   console.log('projected self-test: ' + pass + ' passed, ' + fail + ' failed');
   process.exit(fail ? 1 : 0);
 }
@@ -192,7 +231,8 @@ function main() {
   if (mode !== '--write' && mode !== '--check' && mode !== '--flip') { console.error('usage: 161.22-projected.mjs --write | --check | --flip | --self-test'); process.exit(2); }
   const md = fs.readFileSync(R27, 'utf8');
   if (mode === '--flip') {
-    const f = flip(md, loadRowmap(), stepMap(fs.readFileSync(R28, 'utf8')), loadSchedule());
+    const r28 = fs.readFileSync(R28, 'utf8');
+    const f = flip(md, loadRowmap(), stepMap(r28), loadSchedule(), scriptSteps(r28));
     if (f.text !== md) fs.writeFileSync(R27, f.text);
     console.log('flipped rows ' + f.n);
     return;
