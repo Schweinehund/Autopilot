@@ -38,16 +38,16 @@ var CIS23_TRIP = ['preSharedKey', 'trustedRootCertificate', 'payload', 'passphra
 // The whole write surface. Anything not matched is refused before fetch is called. The three list reads carry a select that names
 // only the id and the name, so a list never returns another object's script text or settings.
 var CIS23_ALLOW = [
-  ['GET', /^deviceManagement\/deviceHealthScripts\?(?:[^#]*&)?(?:\$|%24)select=id,displayName(?:&[^#]*)?$/],
+  ['GET', /^deviceManagement\/deviceHealthScripts\?(?:[^#]*&)?(?:\$|%24)select=id(?:,|%2[cC])displayName(?:&[^#]*)?$/],
   ['GET', /^deviceManagement\/deviceHealthScripts\/[^/?]+(?:\/assignments)?$/],
   ['POST', /^deviceManagement\/deviceHealthScripts$/],
   ['PATCH', /^deviceManagement\/deviceHealthScripts\/[^/?]+$/],
   ['POST', /^deviceManagement\/deviceHealthScripts\/[^/?]+\/assign$/],
-  ['GET', /^deviceManagement\/configurationPolicies\?(?:[^#]*&)?(?:\$|%24)select=id,name(?:&[^#]*)?$/],
+  ['GET', /^deviceManagement\/configurationPolicies\?(?:[^#]*&)?(?:\$|%24)select=id(?:,|%2[cC])name(?:&[^#]*)?$/],
   ['GET', /^deviceManagement\/configurationPolicies\/[^/?]+$/],
   ['GET', /^deviceManagement\/configurationPolicies\/[^/?]+\/settings(?:\?[^#]*)?$/],
   ['PUT', /^deviceManagement\/configurationPolicies\/[^/?]+$/],
-  ['GET', /^deviceManagement\/deviceConfigurations\?(?:[^#]*&)?(?:\$|%24)select=id,displayName(?:&[^#]*)?$/],
+  ['GET', /^deviceManagement\/deviceConfigurations\?(?:[^#]*&)?(?:\$|%24)select=id(?:,|%2[cC])displayName(?:&[^#]*)?$/],
   ['GET', /^deviceManagement\/deviceConfigurations\/[^/?]+(?:\/assignments)?$/],
   ['PATCH', /^deviceManagement\/deviceConfigurations\/[^/?]+$/],
 ];
@@ -700,8 +700,11 @@ await t('endpoints: a method or path off the list is refused; the lists name onl
     A('PUT', 'deviceManagement/deviceConfigurations/x'), A('POST', 'deviceManagement/deviceConfigurations'), A('GET', 'groups/x/members'),
     A('GET', 'deviceManagement/deviceHealthScripts?$select=id,displayName,detectionScriptContent'), A('GET', 'deviceManagement/deviceHealthScripts'),
     A('GET', 'deviceManagement/deviceHealthScripts?$select=id,displayName&$top=100'), A('GET', 'deviceManagement/deviceHealthScripts/x'),
-    A('POST', 'deviceManagement/deviceHealthScripts/x/assign')],
-  [false, false, false, false, false, false, false, false, true, true, true]);
+    A('POST', 'deviceManagement/deviceHealthScripts/x/assign'),
+    A('GET', 'deviceManagement/deviceConfigurations?$select=id%2cdisplayName&$top=100&$skiptoken=abc'),
+    A('GET', 'deviceManagement/configurationPolicies?$select=id%2Cname&$top=100&$skiptoken=abc'),
+    A('GET', 'deviceManagement/deviceHealthScripts?$select=id%2cdisplayName%2cdetectionScriptContent&$top=100')],
+  [false, false, false, false, false, false, false, false, true, true, true, true, true, false]);
 });
 await t('tripwire: a reply holding a key on the list is dropped and counted; script text in a reply is not dropped; returns hold no long string', async () => {
   const c = ctxWith({ list: [{ id: 'old-1', displayName: NAMES.services, preSharedKey: 'x' }] });
