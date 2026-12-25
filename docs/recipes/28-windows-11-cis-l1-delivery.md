@@ -20,7 +20,7 @@ Following this recipe yields a build device group that receives the rows of vers
 
 The baseline applies after setup, not during it. Microsoft states: "ESP doesn't track security policies, such as device restrictions, but these policies are installed in the background." ([Set up the Enrollment Status Page](https://learn.microsoft.com/intune/device-enrollment/windows/setup-status-page), page date 2026-11-10). The first desktop can therefore appear before the baseline is in place.
 
-> On the pilot, 304 of 329 scored rows pass and 25 fail. Windows LAPS isn't deployed and printing isn't tested. This recipe is Draft.
+> On the pilot, read in place on 2026-12-25, 320 of 329 scored rows pass and 9 fail. Windows LAPS isn't deployed and printing isn't tested. This recipe is Draft.
 
 ## Prerequisites
 
@@ -613,11 +613,13 @@ Leave the policy in report-only until the sign-in logs show that the policy woul
 
 This delivery found no settings catalog, endpoint security, or update ring setting that turns off the 15 services in the table, so a separate Remediation does it. The check in [recipe 27](27-windows-11-cis-l1-compliance.md#steps) stays detection-only and changes no setting.
 
-Create the Remediation as [recipe 27 Step 2](27-windows-11-cis-l1-compliance.md#step-2-create-the-remediation) describes for the check, with two differences: attach both scripts, and assign it to `<BUILD_A_GROUP>` only. Set **Run this script using the logged-on credentials** to No, **Enforce script signature check** to No, and **Run script in 64-bit PowerShell** to Yes. Set the schedule to hourly.
+Create the Remediation as [recipe 27 Step 2](27-windows-11-cis-l1-compliance.md#step-2-create-the-remediation) describes for the check, with two differences: attach both scripts, and assign it to `<BUILD_A_GROUP>` only. Set **Run this script using the logged-on credentials** to No, **Enforce script signature check** to No, and **Run script in 64-bit PowerShell** to Yes. Set the schedule to hourly. The check's package leaves the publisher empty, so it gives you none to copy. Enter the publisher that your organization's other Remediations use. This recipe doesn't name one.
 
 For each listed service that exists on the device, the detection script reports a problem when its start value isn't `4` (Disabled) or the service is running. The remediation script then disables the service and stops it, and it stops the services that depend on it first. It never installs a service or creates a missing one, and it names each service that it fails to change. It leaves alone the Windows Subsystem for Linux service (row 82.10, an exception) and the four Xbox services, which the policy in Step 11 delivers.
 
 A device retrieves a new Remediation assignment once every 8 hours, and after a restart or a user sign-in ([Deploy Remediations](https://learn.microsoft.com/intune/device-management/tools/deploy-remediations), page date 2026-11-04). Run the Remediation on demand once after you assign it, as [recipe 27 Step 3](27-windows-11-cis-l1-compliance.md#step-3-run-it-once-on-demand) describes for the check.
+
+If you read the assignment back through Microsoft Graph, its `runRemediationScript` property reads `false`. On the pilot's tenant that property read `false` on every Remediation assignment, including ones made in the admin center for packages that hold a remediation script, and the services Remediation still fixed the services on the pilot. Confirm the remediation from the Remediation's device status in the admin center, not from that property.
 
 | CIS | Service | Passes when |
 |---|---|---|
@@ -639,21 +641,25 @@ A device retrieves a new Remediation assignment once every 8 hours, and after a 
 
 The Remediation runs every hour, so until you unassign the Remediation, it again disables any service that you start (Rollback/Recovery).
 
+Turning off `SSDPSRV` (82.27) and `upnphost` (82.28) turns off network discovery, which CIS intends. Windows then reports that network discovery is off and that turning it on needs administrator rights. Users can't find a file share by browsing the network, so they open it by its path.
+
 ## Verification
 
 The baseline lands in the background. Microsoft states: "ESP doesn't track security policies, such as device restrictions, but these policies are installed in the background." ([Set up the Enrollment Status Page](https://learn.microsoft.com/intune/device-enrollment/windows/setup-status-page), page date 2026-11-10). A user can reach the desktop before the settings apply.
 
-The pilot was wiped and set up again with Windows Autopilot, with every policy except Windows LAPS assigned. After the rebuild, the elevation prompt value for row 49.26 was changed to 1. After the first reading, row 104.3 was added to the system CSP policy and the check's reads were corrected. The final reading was taken on the same device, on Windows build 26300.10251:
+The pilot was wiped and set up again with Windows Autopilot, with every policy except Windows LAPS assigned. After the rebuild, the elevation prompt value for row 49.26 was changed to 1. After the first reading, row 104.3 was added to the system CSP policy and the check's reads were corrected. A reading on 2026-12-22 followed. Steps 10, 15 and 18 then added row 4.4.2, the scheduled install and the services Remediation, and the final reading was taken on the same pilot without a wipe, on 2026-12-25, on Windows build 26300.10251:
 
 | Reading | Result |
 |---|---|
 | Configuration policy status after the rebuild, read before row 104.3 was added | 12 of 12 succeeded (11 CIS policies and the local administrators policy) |
-| Scored rows | 304 of 329 pass, and 25 fail: 3 exceptions and 22 rows that aren't delivered |
+| Scored rows | 320 of 329 pass, and 9 fail: 3 exceptions and the 6 Windows LAPS rows |
 | Manual rows | 7, not read by the check |
-| Comparison with recipe 27's Projected column | 0 mismatches, after the check's reads and some Projected cells were corrected from the first reading |
-| Account policy values | 11 of 11 match |
-| Compliance | Compliant |
-| Elevation from a standard user's session | Prompts for credentials and works |
+| Comparison with recipe 27's Projected column | 0 mismatches, after the Projected cells of the 17 rows that Steps 10, 15 and 18 deliver were updated. Before that update, the only mismatches were the 16 rows whose result changed to pass. |
+| Account policy values, read on 2026-12-22 | 11 of 11 match |
+| Compliance, read on 2026-12-22 | Compliant |
+| Elevation from a standard user's session, tested on 2026-12-22 | Prompts for credentials and works |
+| Network checks after the services change | GlobalProtect connects and disconnects. Mobile hotspot is blocked. Network discovery is off, which CIS intends: rows 82.27 and 82.28 turn off the services it needs. A file share opens by its path, and it still opens after SMBv1 is turned off. |
+| Update install time | No update had installed under the schedule by the final reading, so the reading doesn't show when updates install. |
 
 Row 15.2 counts as a pass by inference. The pilot holds no value for that refresh interval, so the check accepts the documented default while row 15.1 passes.
 

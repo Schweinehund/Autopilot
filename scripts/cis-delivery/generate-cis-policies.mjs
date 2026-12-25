@@ -860,9 +860,9 @@ function selfTest() {
     const [, ur] = Object.entries(map.rows).find(([, e]) => e.value && Array.isArray(e.value.strings) && e.value.strings.length && e.key === 'user-rights' && e.id);
     assert.throws(run({ 'X.9': { ...ur, synthetic: true, value: { strings: ['*S-1-1-0', '*S-1-5-19'] } } }), /X\.9: two rows set different lists/);
   });
-  t('G5: without the ring ruling the row map holds ring rows for 104.1 (ledger route) and 104.5 (in the body); with the ruling kept in MAP it also holds 104.4', () => {
+  t('G5: without the ring ruling the row map holds ring rows for 104.1 and 104.4 (ledger routes; 104.4 since the 161.23-12 refresh) and 104.5 (in the body); with the ruling kept in MAP it holds the same three', () => {
     const { derived, map, fx, r } = emitted();
-    assert.deepEqual(r.rows.filter((q) => q.policy === 'ring').map((q) => q.cis), ['104.1', '104.5']);
+    assert.deepEqual(r.rows.filter((q) => q.policy === 'ring').map((q) => q.cis), ['104.1', '104.4', '104.5']);
     const x = build(fx, derived, map, emitOpts(['--emit', '--check'], map));
     assert.deepEqual(x.rows.filter((q) => q.policy === 'ring').map((q) => [q.cis, q.setting]), [['104.1', 'ring:automaticUpdateMode'], ['104.4', 'ring:installationSchedule'], ['104.5', 'ring:userPauseAccess']]);
   });
