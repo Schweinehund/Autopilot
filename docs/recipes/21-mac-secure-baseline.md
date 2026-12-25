@@ -6,7 +6,7 @@ doc_type: Guide
 platform: macOS
 last_verified: 2026-12-23
 review_by: 2027-03-23
-applies_to: ADE-enrolled, Intune-managed Macs on macOS 15, 26 or 27 that get a firewall, Gatekeeper, screen lock, login window, restrictions and external storage baseline from five Intune policy objects, a Screensaver Custom profile and, when the admin restricts Apple Intelligence and Siri, three declaration profiles, assigned to a baseline pilot group, then a baseline group
+applies_to: ADE-enrolled, Intune-managed Macs on macOS 15, 26 or 27 that get a firewall, Gatekeeper, screen lock, login window, restrictions and external storage baseline from five Intune policy objects, a Screensaver Custom profile, an App Store profile, a Recovery Lock profile for supervised Macs with Apple silicon and, when the admin restricts Apple Intelligence and Siri, three declaration profiles, assigned to a baseline pilot group, then a baseline group
 audience: admin
 ---
 

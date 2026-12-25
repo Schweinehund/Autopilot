@@ -197,6 +197,7 @@ const RECIPE22 = 'docs/recipes/22-mac-location-services.md';
 const REGISTRY = 'docs/_registry/RE-index.md';
 const R21_STEPS = 11;
 const R21_BANNER_PHRASE = 'four of them weren\'t exercised';
+const R21_LATER_PHRASE = 'tags added later weren\'t read'; // the form, not the count word
 const lastWord = (evidence, lead) => live(evidence, lead).pop()?.slice(lead.length).trim().split(' ')[0] ?? null;
 // r21, r22, r23: recipe texts; registry: the RE-index text.
 export function docsProblems(evidence, r21, r22, r23, registry) {
@@ -209,6 +210,7 @@ export function docsProblems(evidence, r21, r22, r23, registry) {
   if (has('#### Turn on Recovery Lock') !== reclockGo) problems.push('recipe 21\'s Recovery Lock subsection disagrees with CHECKPOINT RECLOCK');
   const banner = L21.find((l) => l.startsWith('> ')) ?? '';
   if (!banner.includes(R21_BANNER_PHRASE)) problems.push('recipe 21\'s banner does not hold "' + R21_BANNER_PHRASE + '"');
+  if (!banner.includes(R21_LATER_PHRASE)) problems.push('recipe 21\'s banner does not hold "' + R21_LATER_PHRASE + '"');
   if (banner.length > 200) problems.push('recipe 21\'s banner is ' + banner.length + ' characters, over 200');
   const steps = L21.filter((l) => /^### Step \d+: /.test(l)).length;
   if (steps !== R21_STEPS) problems.push('recipe 21 has ' + steps + ' Step headings, expected ' + R21_STEPS);
@@ -340,7 +342,7 @@ check('V-161.20-FIXTURES', () => {
   t('reading: blocked over a non-BLOCKED last reading fires', readingProblems(evRead.replace('VERDICT CIS V3: pass', 'VERDICT CIS V3: blocked')).some((p) => p.includes('last READING line is not BLOCKED')));
   // docsProblems: a minimal good set of texts, then recipe 22 left Draft while VERDICT R22 reads pass
   const evDocs = 'VERDICT APPSTORE: pass 2026-01-02\nCHECKPOINT RECLOCK: GO 2026-01-02\nVERDICT R22: pass 2026-01-02';
-  const r21 = ['> One Mac, and ' + R21_BANNER_PHRASE + '.', ...Array.from({ length: R21_STEPS }, (_, i) => '### Step ' + (i + 1) + ': x'), '#### Block the Mac App Store', '#### Turn on Recovery Lock'].join('\n');
+  const r21 = ['> One Mac, and ' + R21_BANNER_PHRASE + '. Two ' + R21_LATER_PHRASE + '.', ...Array.from({ length: R21_STEPS }, (_, i) => '### Step ' + (i + 1) + ': x'), '#### Block the Mac App Store', '#### Turn on Recovery Lock'].join('\n');
   const r22 = '---\nstatus: Approved\n---\n**Doc ID:** RE-259 · **Status:** Approved';
   const reg = '| RE-259 | docs/recipes/22-mac-location-services.md | t | Guide | Approved |';
   const r23d = '4. 2.6.3.5 Ensure X: a Mac with none meets the item.';
