@@ -4,7 +4,7 @@ status: Draft
 owner: Intune Admin Lead
 doc_type: Guide
 platform: Windows
-last_verified: 2026-12-22
+last_verified: 2026-12-25
 review_by: 2027-03-21
 applies_to: Microsoft Entra joined Windows 11 build devices that receive the CIS Level 1 baseline through Intune settings catalog and endpoint security policies
 audience: admin
@@ -577,7 +577,7 @@ Row 104.2 is an exception for the pilot update ring only: by the owner's choice,
 
 ### Step 16: Take the reading
 
-Take the reading on a device that was set up after you assigned every object.
+Take the reading on a device that was set up after you assigned every object. Assign the Step 18 Remediation first, and run it on demand on the device before you take the reading.
 
 1. Optional: at the first desktop, run the recipe 27 Remediation once. This snapshot shows what the background delivery hadn't yet applied, and it isn't scored. The pilot skipped it.
 2. Wait until every configuration policy reads **Succeeded** for the device. Read the per-device status through Graph, or use the device's status page in the admin center when Graph throttles.
@@ -611,15 +611,17 @@ Leave the policy in report-only until the sign-in logs show that the policy woul
 - Placeholders: none
 - Target: `<BUILD_A_GROUP>` only
 
-This delivery found no settings catalog, endpoint security, or update ring setting that turns off the 15 services in the table, so a separate Remediation does it. The check in [recipe 27](27-windows-11-cis-l1-compliance.md#steps) stays detection-only and changes no setting.
+This delivery found no settings catalog, endpoint security, or update ring setting that turns off the 15 services in the table, so a separate Remediation does it. Microsoft's [Policy CSP SystemServices](https://learn.microsoft.com/windows/client-management/mdm/policy-csp-systemservices) documents settings for 14 of the 15 services, all but `sshd`, on Windows 11, version 24H2 and later (page date 2026-10-14). When this delivery read the settings catalog, it didn't offer them. The check in [recipe 27](27-windows-11-cis-l1-compliance.md#steps) stays detection-only and changes no setting.
 
-Create the Remediation as [recipe 27 Step 2](27-windows-11-cis-l1-compliance.md#step-2-create-the-remediation) describes for the check, with two differences: attach both scripts, and assign it to `<BUILD_A_GROUP>` only. Set **Run this script using the logged-on credentials** to No, **Enforce script signature check** to No, and **Run script in 64-bit PowerShell** to Yes. Set the schedule to hourly. The check's package leaves **Publisher** empty, so it has no value to copy. Enter the publisher that your organization's other Remediations use. This recipe doesn't name one.
+Before you assign the Remediation, record each listed service's start value on the target devices in your private ledger.
 
-For each listed service that exists on the device, the detection script reports a problem when its start value isn't `4` (Disabled) or the service is running. The remediation script then disables the service and stops it, and it stops the services that depend on it first. It never installs a service or creates a missing one, and it names each service that it fails to change. It leaves alone the Windows Subsystem for Linux service (row 82.10, an exception) and the four Xbox services, which the policy in Step 11 delivers.
+Create the Remediation as [recipe 27 Step 2](27-windows-11-cis-l1-compliance.md#step-2-create-the-remediation) describes for the check, with two differences: attach both scripts, and assign it to `<BUILD_A_GROUP>` only. Set **Run this script using the logged-on credentials** to No, **Enforce script signature check** to No, and **Run script in 64-bit PowerShell** to Yes. Set the schedule to hourly. On the pilot's tenant, the check's package has an empty **Publisher** field. In the admin center, the field defaults to your name ([Deploy Remediations](https://learn.microsoft.com/intune/device-management/tools/deploy-remediations), page date 2026-11-04). Enter the publisher that your organization's other Remediations use. This recipe doesn't name one.
+
+For each listed service that exists on the device, the detection script reports a problem when its start value isn't `4` (Disabled) or the service is running. The remediation script then disables the service and stops it, and it stops the services that depend on it first. It never installs a service or creates a missing one, and it names each service that it fails to change. It leaves alone the Windows Subsystem for Linux service (row 82.10, an exception) and the four Xbox services, which the policy in Step 11 delivers. A listed service is unresolved when its registry key exists but the script can't match it to a Windows service by its exact name, or can't read it. The output counts it in `unresolved=` and names it in `keys=` for detection or `failedKeys=` for remediation. The Remediation then reports a failure on every run until you inspect that key on the device.
 
 A device retrieves a new Remediation assignment once every 8 hours, and after a restart or a user sign-in ([Deploy Remediations](https://learn.microsoft.com/intune/device-management/tools/deploy-remediations), page date 2026-11-04). Run the Remediation on demand once after you assign it, as [recipe 27 Step 3](27-windows-11-cis-l1-compliance.md#step-3-run-it-once-on-demand) describes for the check.
 
-If you read the assignment back through Microsoft Graph, its `runRemediationScript` property reads `false`. On the pilot's tenant, that property read `false` on every Remediation assignment, including ones made in the admin center for packages that hold a remediation script. The services Remediation still fixed the services on the pilot. Confirm the remediation from the Remediation's device status in the admin center, not from that property.
+On the pilot's tenant, the assignment's `runRemediationScript` property read `false` when read back through Microsoft Graph, on every Remediation assignment, including ones made in the admin center for packages that hold a remediation script. The services Remediation still fixed the services on the pilot. Confirm the remediation from the Remediation's device status in the admin center, not from that property.
 
 | CIS | Service | Passes when |
 |---|---|---|
@@ -641,7 +643,7 @@ If you read the assignment back through Microsoft Graph, its `runRemediationScri
 
 The Remediation runs every hour, so until you unassign the Remediation, it again disables any service that you start (Rollback/Recovery).
 
-Turning off `SSDPSRV` (82.27) and `upnphost` (82.28) turns off network discovery, which CIS intends. Windows then reports that network discovery is off and that turning it on needs administrator rights. Users can't find a file share by browsing the network, so they open it by its path.
+Turning off `SSDPSRV` (82.27) and `upnphost` (82.28) turns off network discovery, which CIS intends. On the pilot, Windows reported that network discovery and file sharing are off and that turning them on needs administrator rights. Users can't find a file share by browsing the network, so they open it by its path.
 
 ## Verification
 
@@ -654,7 +656,7 @@ The pilot was wiped and set up again with Windows Autopilot, with every policy e
 | Configuration policy status after the rebuild, read before row 104.3 was added | 12 of 12 succeeded (11 CIS policies and the local administrators policy) |
 | Scored rows | 320 of 329 pass, and 9 fail: 3 exceptions and the 6 Windows LAPS rows |
 | Manual rows | 7, not read by the check |
-| Comparison with recipe 27's Projected column | 0 mismatches, after the Projected cells of the 17 rows that Steps 10, 15 and 18 deliver were updated. Before that update, the only mismatches were the 16 rows whose result changed to pass. |
+| Comparison with recipe 27's Projected column | 0 mismatches, after the 17 rows that Steps 10, 15 and 18 deliver were updated (16 Projected cells changed to pass; row 82.13 already projected pass). Before that update, the only mismatches were the 16 rows whose result changed to pass. |
 | Account policy values, read on 2026-12-22 | 11 of 11 match |
 | Compliance, read on 2026-12-22 | Compliant |
 | Elevation from a standard user's session, tested on 2026-12-22 | Prompts for credentials and works |
@@ -677,12 +679,11 @@ The reading doesn't show the following:
 
 1. Remove the policy's assignment, or remove one device from `<BUILD_A_GROUP>`.
 2. Sync the device and read it again. Don't assume that a setting returns to its Windows default when its policy goes away. Set the value that you want. Rows 23.2, 50.1, and 91.1 are set with UEFI lock (Step 10), so a policy change might not turn them off.
-3. For the ring, send a `PATCH` request with the values that you recorded in Step 15.
-4. For the services Remediation, remove its assignment from `<BUILD_A_GROUP>`, sync the device, and confirm in the admin center that the device no longer runs it. The Remediation runs every hour, so while the assignment stays, it again disables any service that you set back. Then set each service back. On the pilot, set the start values that you recorded before the change in your private ledger. On any other device, set the start type that Microsoft documents for the service, where it documents one. For example, [Security guidelines for disabling system services in Windows Server](https://learn.microsoft.com/windows-server/security/windows-services/security-guidelines-for-disabling-system-services-in-windows-server) lists a startup type for some of the 15 services (page date 2024-08-22; Windows Server guidance, not a Windows 11 statement). For the others, copy the start type from a device of the same build that the Remediation never reached.
+3. For the ring, send a `PATCH` request with the values that you recorded in Step 15, including the recorded install mode and the whole recorded schedule object, because the install mode alone doesn't bring the active hours back (reasoning, not a Microsoft statement). Read back the mode, day, and time.
+4. For the services Remediation, remove its assignment from `<BUILD_A_GROUP>`, sync the device, and confirm in the admin center that the device no longer runs it. Then set each service back. On the pilot, set the start values that you recorded before the change in your private ledger. On any other device, set the start type that Microsoft documents for the service, where it documents one. For example, [Security guidelines for disabling system services in Windows Server](https://learn.microsoft.com/windows-server/security/windows-services/security-guidelines-for-disabling-system-services-in-windows-server) lists a startup type for some of the 15 services (page date 2024-08-22; Windows Server guidance, not a Windows 11 statement). For the others, copy the start type from a device of the same build that the Remediation never reached.
 5. Never roll back row 4.4.2 with the Disabled option of its setting, or by removing the security options policy's assignment, which also removes every other setting in that policy. The Disabled option can remove the SMBv1 client driver's registry entry. If you need SMBv1, set an explicit start option on the child setting.
-6. For the ring, send a `PATCH` request with the recorded install mode and the whole recorded schedule object, because the install mode alone doesn't bring the active hours back (reasoning, not a Microsoft statement). Read back the mode, day, and time.
-7. Removing the BitLocker policy doesn't decrypt the drive (reasoning, not a Microsoft statement). Decrypt the drive only as a separate, approved action.
-8. Remove the compliance policy's assignment to stop the build requirements. The **All devices** policy still applies.
+6. Removing the BitLocker policy doesn't decrypt the drive (reasoning, not a Microsoft statement). Decrypt the drive only as a separate, approved action.
+7. Remove the compliance policy's assignment to stop the build requirements. The **All devices** policy still applies.
 
 ## Configuration-Caused Failures
 

@@ -116,9 +116,9 @@ Continue to Step 2, which decides the hotpatch posture that applies to the deplo
 5. Understand what you do and do not have here. Nothing promotes validated content between cohorts for you, and the broad deployment ring's deferral expires on a calendar rather than on a compliance signal. Your gate is therefore manual: before each broad-ring deferral expires, check that every pilot device reports Compliant at **Intune admin center** > **Reports** > **Windows Updates** and that no driver-regression incident is open. If either check fails, extend the broad ring's deferral or pause the update—editing the policy is the only lever, because the policy objects are fixed and only the content advances.
 6. If you later enable Windows Autopatch, retire any policy left outside the resulting Autopatch group rather than leaving it assigned—an un-contained policy stays admin-authored and drifts against the service-managed devices it was written for.
 
-For a device on the CIS Level 1 build, set the ring to a scheduled install every day at 03:00 in place of active hours, as [recipe 28 Step 15](28-windows-11-cis-l1-delivery.md#step-15-set-the-update-ring) describes.
-
 **Source:** [Manage Windows Update for client policies](https://learn.microsoft.com/en-us/windows/deployment/update/waas-manage-updates-wufb) (updated 2025-10-02), as carried by [Windows WUfB Rings](../operations/patch-management/01-windows-wufb-rings.md#wufb-deployment-rings).
+
+For a device on the CIS Level 1 build, set the ring to a scheduled install every day at 03:00 in place of active hours, as [recipe 28 Step 15](28-windows-11-cis-l1-delivery.md#step-15-set-the-update-ring) describes.
 
 Continue to Step 2, which decides the hotpatch posture that applies to the deployment rings you now own.
 
