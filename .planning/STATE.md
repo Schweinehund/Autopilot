@@ -684,6 +684,18 @@ No open blockers. v1.22 shipped clean: 39/39 Validated, 6/6 phases verified, mil
 - **Standing red:** `check-phase-161.12` fails on the untracked `sources/0` file, which this phase never touched.
 - **Phase 167:** adds the string '161.22' to `CHAIN_EXTRA`, never the number (the 161.22-01 scope note).
 
+**Phase 161.23 carry-forwards (2026-12-25; plans 1-13 executed):**
+
+- **Outcome:** the services Remediation (recipe 28 Step 18), row 4.4.2 (Step 10) and the scheduled-install ring (Step 15) are live on build A, and the revised check is uploaded with a hash match. The final reading, taken in place, passes every row this phase targets, and the D-27 close gate reads no unexpected or open row. Recipes 27 and 28 stay Draft.
+- **Close sequence still to run (D-31), in this order:** the fact-check judge; the adversarial review; the ponytail audit of the phase diff; the code review, including the check script, both Pester files, the two services scripts, the generator and the phase tools; then verification; secure-phase; the needle scan of both private ledgers over the whole outgoing range; and the push, only on the owner's word. The Jira Story follows the hook. The plans pushed nothing and moved no Jira issue.
+- **Flips at plan boundaries (from plan frontmatter):** WIN-27 in plan 03, WIN-31 in plan 09, WIN-28 to WIN-30 in plan 10 and WIN-32 in plan 12. Plan 13 declares none.
+- **The pilot was not wiped (D-25):** the readings were taken in place. Design item 7 proves the fresh setup later.
+- **Production rings:** the scheduled-install standard for the production rings of the CIS build waits for backlog 999.109 (D-16). No recipe promises that updates install at 03:00 while the deadlines stay (D-15).
+- **Open items:** the Remediations licence confirmation stays in 999.102 and now gates delivery as well as reporting; the services Remediation's run on the pilot is evidence for the pilot, not a confirmation. Windows LAPS rows 107.1 to 107.6 stay in 999.107, and 999.101 keeps its carried items.
+- **Backlog candidates (the orchestrator files them after the audit):** the write tool's `remediate` read-back can never pass, because Graph does not keep `runRemediationScript` on read; the `-Pilot` switch did not reach the pre-read script on either owner run, so its RUN label read dev; and the bolded **Publisher** label in recipe 28 Step 18 is not confirmed against the admin center.
+- **Other phases:** Defender onboarding is Phase 161.25, and build B is Phase 161.24.
+- **Deferred ideas stay deferred:** Defender onboarding and passive mode (Phase 161.25), the production update rings (999.109) and the Windows LAPS rows (999.107).
+
 ### Quick Tasks Completed
 
 | # | Description | Date | Commit | Directory |
