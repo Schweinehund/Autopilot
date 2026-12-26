@@ -1221,7 +1221,7 @@
         },
         "161.23": {
           "issueKey": "RTS-1114",
-          "status": "todo",
+          "status": "done",
           "name": "Windows 11 build A follow-up: settings Intune cannot deliver and check script revision"
         },
         "161.24": {
@@ -1243,6 +1243,11 @@
           "issueKey": "RTS-1124",
           "status": "todo",
           "name": "macOS owed pilot reads from phase 161.20 on spare hardware"
+        },
+        "161.28": {
+          "issueKey": "RTS-1125",
+          "status": "todo",
+          "name": "Windows 11 build A final pilot (design item 7)"
         }
       },
       "note": "2026-11-18: auth restored; Epic and 9 phase Stories created and synced (160 Done, 161 In Progress, rest To Do). Superseded note: 2026-09-10: Epic NOT created. Atlassian MCP returns the generic 'trouble completing this action' error on every call and the REST fallback's refresh_token was rotated/invalidated by the earlier session. Re-run `/mcp` to re-auth, then `jira-milestone create v1.23` (fills epicKey, status=created) and `sync v1.23` after ROADMAP approval.",
